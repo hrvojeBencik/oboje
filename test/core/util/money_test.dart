@@ -49,6 +49,68 @@ void main() {
     });
   });
 
+  group('parseMoney separators', () {
+    test('single dot followed by three digits is thousands separator', () {
+      expect(parseMoney('1.240'), 124000);
+    });
+
+    test('repeated dots are all thousands separators', () {
+      expect(parseMoney('1.000.000'), 100000000);
+    });
+
+    test('single dot followed by one digit is decimal separator', () {
+      expect(parseMoney('1.5'), 150);
+    });
+
+    test('single dot followed by one digit after other digits', () {
+      expect(parseMoney('1240.5'), 124050);
+    });
+
+    test('dot thousands, comma decimal', () {
+      expect(parseMoney('1.240,50'), 124050);
+    });
+
+    test('comma thousands, dot decimal', () {
+      expect(parseMoney('1,240.50'), 124050);
+    });
+
+    test('comma-only decimal with leading zero', () {
+      expect(parseMoney('0,5'), 50);
+    });
+
+    test('comma-only decimal single digit', () {
+      expect(parseMoney('1,5'), 150);
+    });
+
+    test('more than two decimal digits after comma returns null', () {
+      expect(parseMoney('12,345'), isNull);
+    });
+
+    test('more than two decimal digits after dot returns null', () {
+      expect(parseMoney('1.2345'), isNull);
+    });
+
+    test('repeated dots not followed by three digits returns null', () {
+      expect(parseMoney('1.24.5'), isNull);
+    });
+
+    test('leading ASCII hyphen sign', () {
+      expect(parseMoney('-5'), -500);
+    });
+
+    test('leading unicode minus sign with currency symbol', () {
+      expect(parseMoney('− € 18,00'), -1800);
+    });
+
+    test('leading currency symbol with dot thousands and comma decimal', () {
+      expect(parseMoney('€ 1.240,50'), 124050);
+    });
+
+    test('leading currency code', () {
+      expect(parseMoney('RSD 5,00'), 500);
+    });
+  });
+
   group('currencySymbol', () {
     test('EUR maps to euro sign', () {
       expect(currencySymbol('EUR'), '€');

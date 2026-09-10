@@ -10,7 +10,8 @@ const Map<String, String> _currencySymbols = <String, String>{
 
 /// Symbol for an ISO currency code, e.g. EUR -> "€". Falls back to the code
 /// itself when no symbol is known (e.g. RSD -> "RSD").
-String currencySymbol(String currency) => _currencySymbols[currency] ?? currency;
+String currencySymbol(String currency) =>
+    _currencySymbols[currency] ?? currency;
 
 String _groupThousands(int value) {
   final String digits = value.toString();
@@ -31,7 +32,11 @@ String _groupThousands(int value) {
 /// Negative [minorUnits] always render with a leading U+2212 minus sign
 /// ("− "). When [showSign] is true, non-negative amounts are prefixed with
 /// "+ ".
-String formatMoney(int minorUnits, {required String currency, bool showSign = false}) {
+String formatMoney(
+  int minorUnits, {
+  required String currency,
+  bool showSign = false,
+}) {
   final bool isNegative = minorUnits < 0;
   final int absUnits = minorUnits.abs();
   final int major = absUnits ~/ 100;
@@ -45,50 +50,116 @@ String formatMoney(int minorUnits, {required String currency, bool showSign = fa
   return '$prefix$symbol $grouped,$decimals';
 }
 
+final RegExp _leadingSymbol = RegExp(r'^(€|\$|RSD)\s*');
+
+/// Splits [body] (already stripped of sign and currency symbol) into an
+/// integer part and a fraction part according to the separator rules, or
+/// returns null when the separators are inconsistent.
+({String integerPart, String fractionPart})? _splitSeparators(String body) {
+  final bool hasComma = body.contains(',');
+  final bool hasDot = body.contains('.');
+
+  if (hasComma && hasDot) {
+    // Whichever separator occurs last is the decimal separator; the other
+    // is a thousands separator and is stripped.
+    final int lastComma = body.lastIndexOf(',');
+    final int lastDot = body.lastIndexOf('.');
+    final String decimalChar = lastComma > lastDot ? ',' : '.';
+    final int decimalIndex = decimalChar == ',' ? lastComma : lastDot;
+    final String thousandsChar = decimalChar == ',' ? '.' : ',';
+    return (
+      integerPart: body
+          .substring(0, decimalIndex)
+          .replaceAll(thousandsChar, ''),
+      fractionPart: body.substring(decimalIndex + 1),
+    );
+  }
+
+  if (hasComma) {
+    final int commaIndex = body.lastIndexOf(',');
+    return (
+      integerPart: body.substring(0, commaIndex),
+      fractionPart: body.substring(commaIndex + 1),
+    );
+  }
+
+  if (hasDot) {
+    final List<String> segments = body.split('.');
+    final RegExp threeDigits = RegExp(r'^\d{3}$');
+    final bool allGroupsAreThousands = segments
+        .sublist(1)
+        .every(threeDigits.hasMatch);
+
+    if (segments.length > 2) {
+      // Repeated dots: every occurrence must be a thousands separator.
+      return allGroupsAreThousands
+          ? (integerPart: segments.join(), fractionPart: '')
+          : null;
+    }
+
+    // Exactly one dot: a thousands separator only when followed by exactly
+    // three digits; otherwise it is the decimal separator.
+    if (allGroupsAreThousands) {
+      return (integerPart: segments.join(), fractionPart: '');
+    }
+    return (integerPart: segments[0], fractionPart: segments[1]);
+  }
+
+  return (integerPart: body, fractionPart: '');
+}
+
 /// Parses a human-entered amount such as "1.240,50", "1240.5" or "42" into
 /// integer minor units. Returns null when [input] is not a valid amount.
 int? parseMoney(String input) {
-  final String trimmed = input.trim();
+  String trimmed = input.trim();
   if (trimmed.isEmpty) {
     return null;
   }
 
-  final bool hasComma = trimmed.contains(',');
-  final bool hasDot = trimmed.contains('.');
-
-  String integerPart;
-  String fractionPart;
-
-  if (hasComma && hasDot) {
-    // Dot is the thousands separator, comma is the decimal separator.
-    final int commaIndex = trimmed.lastIndexOf(',');
-    integerPart = trimmed.substring(0, commaIndex).replaceAll('.', '');
-    fractionPart = trimmed.substring(commaIndex + 1);
-  } else if (hasComma) {
-    final int commaIndex = trimmed.lastIndexOf(',');
-    integerPart = trimmed.substring(0, commaIndex);
-    fractionPart = trimmed.substring(commaIndex + 1);
-  } else if (hasDot) {
-    final int dotIndex = trimmed.lastIndexOf('.');
-    integerPart = trimmed.substring(0, dotIndex);
-    fractionPart = trimmed.substring(dotIndex + 1);
-  } else {
-    integerPart = trimmed;
-    fractionPart = '';
+  // Strip an optional leading sign and an optional leading currency
+  // symbol/code, in whichever order they appear (e.g. "− € 18,00").
+  bool isNegative = false;
+  for (int i = 0; i < 2; i++) {
+    if (trimmed.startsWith('-') || trimmed.startsWith('−')) {
+      isNegative = true;
+      trimmed = trimmed.substring(1).trim();
+      continue;
+    }
+    final Match? symbolMatch = _leadingSymbol.matchAsPrefix(trimmed);
+    if (symbolMatch != null) {
+      trimmed = trimmed.substring(symbolMatch.end).trim();
+      continue;
+    }
+    break;
   }
 
-  if (fractionPart.isNotEmpty && !RegExp(r'^\d+$').hasMatch(fractionPart)) {
+  if (trimmed.isEmpty) {
     return null;
   }
 
-  final int? majorValue = int.tryParse(integerPart);
-  if (majorValue == null) {
+  final ({String integerPart, String fractionPart})? split = _splitSeparators(
+    trimmed,
+  );
+  if (split == null) {
     return null;
   }
 
-  final int sign = majorValue < 0 ? -1 : 1;
+  final String integerPart = split.integerPart;
+  final String fractionPart = split.fractionPart;
+
+  if (!RegExp(r'^\d+$').hasMatch(integerPart) ||
+      (fractionPart.isNotEmpty && !RegExp(r'^\d+$').hasMatch(fractionPart))) {
+    return null;
+  }
+
+  if (fractionPart.length > 2) {
+    return null;
+  }
+
+  final int majorValue = int.parse(integerPart);
   final String fraction2 = fractionPart.padRight(2, '0');
-  final int minorValue = fraction2.isEmpty ? 0 : int.parse(fraction2.substring(0, 2));
+  final int minorValue = int.parse(fraction2);
 
-  return majorValue.abs() * 100 * sign + minorValue * sign;
+  final int magnitude = majorValue * 100 + minorValue;
+  return isNegative ? -magnitude : magnitude;
 }
