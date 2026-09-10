@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
+
+/// Text input matching `.input` in the design canvas: height 52 when
+/// single-line, surface fill, 1px border, radius 12, muted hint.
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    this.controller,
+    this.hint,
+    this.keyboardType,
+    this.onSubmitted,
+    this.leading,
+    this.autofocus = false,
+    this.maxLines = 1,
+  });
+
+  final TextEditingController? controller;
+  final String? hint;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onSubmitted;
+  final Widget? leading;
+  final bool autofocus;
+  final int maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool singleLine = maxLines == 1;
+    return Container(
+      constraints: BoxConstraints(
+        minHeight: singleLine ? AppSizes.controlHeight : 0,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      ),
+      child: Row(
+        children: [
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: AppSizes.s12),
+          ],
+          Expanded(
+            child: TextField(
+              controller: controller,
+              keyboardType: keyboardType,
+              onSubmitted: onSubmitted,
+              autofocus: autofocus,
+              maxLines: maxLines,
+              style: AppTextStyles.body,
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: AppTextStyles.body.copyWith(
+                  color: AppColors.textMuted,
+                ),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/app_section_header.dart';
 
-/// Home tab. Becomes a dashboard in a later milestone; for M0 it is a
-/// header-only placeholder.
+/// Home tab. Becomes a dashboard in a later milestone; for M0 it shows the
+/// shared header row and an empty state.
 @RoutePage()
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -21,18 +22,12 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.tabHome, style: AppTextStyles.title),
-                  ),
-                  const SizedBox(width: AppSizes.tapTarget),
-                ],
-              ),
-              const SizedBox(height: AppSizes.s24),
+              AppSectionHeader(title: l10n.tabHome),
               Expanded(
-                child: Center(
-                  child: Text('Coming soon', style: AppTextStyles.body),
+                child: AppEmptyState(
+                  icon: const Icon(Icons.home_outlined),
+                  title: l10n.emptyHomeTitle,
+                  body: l10n.emptyHomeBody,
                 ),
               ),
             ],

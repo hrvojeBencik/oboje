@@ -25,6 +25,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabCalendar => 'Calendar';
 
   @override
+  String get emptyHomeTitle => 'Nothing here yet';
+
+  @override
+  String get emptyHomeBody => 'Connect with your partner to get started.';
+
+  @override
   String get quickAddTitle => 'Add';
 
   @override

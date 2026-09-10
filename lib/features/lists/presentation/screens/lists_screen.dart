@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/app_section_header.dart';
 
 /// Lists tab. Shows the shared lists once Task 5/M1 land; for M0 it is a
 /// header plus an empty-state placeholder.
@@ -21,25 +22,12 @@ class ListsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.tabLists, style: AppTextStyles.title),
-                  ),
-                  const SizedBox(width: AppSizes.tapTarget),
-                ],
-              ),
-              const SizedBox(height: AppSizes.s24),
+              AppSectionHeader(title: l10n.tabLists),
               Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(l10n.emptyListsTitle, style: AppTextStyles.heading),
-                      const SizedBox(height: AppSizes.s8),
-                      Text(l10n.emptyListsBody, style: AppTextStyles.body),
-                    ],
-                  ),
+                child: AppEmptyState(
+                  icon: const Icon(Icons.checklist_rounded),
+                  title: l10n.emptyListsTitle,
+                  body: l10n.emptyListsBody,
                 ),
               ),
             ],

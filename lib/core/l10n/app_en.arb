@@ -5,6 +5,8 @@
   "tabLists": "Lists",
   "tabFinance": "Finance",
   "tabCalendar": "Calendar",
+  "emptyHomeTitle": "Nothing here yet",
+  "emptyHomeBody": "Connect with your partner to get started.",
   "quickAddTitle": "Add",
   "quickAddExpense": "Expense",
   "quickAddExpenseHint": "Amount, category, who paid",

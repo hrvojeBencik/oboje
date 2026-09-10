@@ -124,6 +124,18 @@ abstract class AppLocalizations {
   /// **'Calendar'**
   String get tabCalendar;
 
+  /// No description provided for @emptyHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyHomeTitle;
+
+  /// No description provided for @emptyHomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect with your partner to get started.'**
+  String get emptyHomeBody;
+
   /// No description provided for @quickAddTitle.
   ///
   /// In en, this message translates to:

@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/app_section_header.dart';
 
 /// Finance tab. Shows shared expenses once Task 5/M1 land; for M0 it is a
 /// header plus an empty-state placeholder.
@@ -21,28 +22,12 @@ class FinanceScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(l10n.tabFinance, style: AppTextStyles.title),
-                  ),
-                  const SizedBox(width: AppSizes.tapTarget),
-                ],
-              ),
-              const SizedBox(height: AppSizes.s24),
+              AppSectionHeader(title: l10n.tabFinance),
               Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        l10n.emptyFinanceTitle,
-                        style: AppTextStyles.heading,
-                      ),
-                      const SizedBox(height: AppSizes.s8),
-                      Text(l10n.emptyFinanceBody, style: AppTextStyles.body),
-                    ],
-                  ),
+                child: AppEmptyState(
+                  icon: const Icon(Icons.account_balance_wallet_outlined),
+                  title: l10n.emptyFinanceTitle,
+                  body: l10n.emptyFinanceBody,
                 ),
               ),
             ],
