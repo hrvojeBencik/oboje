@@ -21,6 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // TODO(M1): start SyncEngine after pairing
       context.router.replace(const HomeShellRoute());
     });
   }

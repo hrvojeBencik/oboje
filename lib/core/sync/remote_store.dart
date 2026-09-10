@@ -1,0 +1,53 @@
+/// A single row change, as read from or pushed to a [RemoteStore]: the
+/// table it belongs to, its id, its full JSON representation (snake_case
+/// keys, matching the Postgres schema — see `core/db/remote_json.dart`),
+/// and the row's `updated_at` used for last-write-wins conflict
+/// resolution.
+class RemoteChange {
+  const RemoteChange({
+    required this.tableName,
+    required this.rowId,
+    required this.row,
+    required this.updatedAt,
+  });
+
+  final String tableName;
+  final String rowId;
+  final Map<String, Object?> row;
+  final DateTime updatedAt;
+}
+
+/// Abstraction over the backend [SyncEngine] pushes local writes to and
+/// pulls remote writes from. M0 ships only [FakeRemoteStore]; a Supabase
+/// implementation replaces it in M1.
+abstract class RemoteStore {
+  /// Upsert a full row. Throws [RemoteRejected] for non-retryable errors,
+  /// any other exception is retryable.
+  Future<void> upsert(String tableName, Map<String, Object?> row);
+
+  /// Soft delete: sets deleted_at remotely.
+  Future<void> delete(String tableName, String rowId, DateTime deletedAt);
+
+  /// All rows of [tableName] for [partnershipId] changed after [since]
+  /// (null = everything).
+  Future<List<RemoteChange>> pullSince(
+    String tableName,
+    String partnershipId,
+    DateTime? since,
+  );
+
+  /// Live changes for the partnership across all tables.
+  Stream<RemoteChange> changes(String partnershipId);
+}
+
+/// Thrown by [RemoteStore.upsert] / [RemoteStore.delete] for errors that
+/// should never be retried (e.g. validation, permission). [SyncEngine]
+/// drops the outbox row instead of scheduling a retry when it sees this.
+class RemoteRejected implements Exception {
+  RemoteRejected(this.reason);
+
+  final String reason;
+
+  @override
+  String toString() => 'RemoteRejected: $reason';
+}

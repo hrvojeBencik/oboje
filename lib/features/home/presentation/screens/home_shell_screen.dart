@@ -1,8 +1,12 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/sync/sync_engine.dart';
+import '../../../../core/sync/sync_status.dart';
+import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
 
@@ -25,7 +29,20 @@ class HomeShellScreen extends StatelessWidget {
       builder: (BuildContext context, Widget child) {
         final TabsRouter tabsRouter = AutoTabsRouter.of(context);
         return Scaffold(
-          body: child,
+          body: Column(
+            children: [
+              StreamBuilder<SyncStatus>(
+                stream: getIt<SyncEngine>().status,
+                initialData: SyncStatus.idle,
+                builder: (context, snapshot) {
+                  return AppSyncStatusBar(
+                    status: snapshot.data ?? SyncStatus.idle,
+                  );
+                },
+              ),
+              Expanded(child: child),
+            ],
+          ),
           bottomNavigationBar: AppTabBar(
             currentIndex: tabsRouter.activeIndex,
             onTap: tabsRouter.setActiveIndex,

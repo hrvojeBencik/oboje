@@ -1,0 +1,287 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/sync/fake_remote_store.dart';
+import 'package:twogether_app/core/sync/remote_store.dart';
+import 'package:twogether_app/core/sync/sync_engine.dart';
+import 'package:twogether_app/core/sync/sync_status.dart';
+import 'package:twogether_app/core/util/clock.dart';
+
+void main() {
+  late AppDatabase db;
+  late FakeRemoteStore remote;
+  late SyncEngine engine;
+  final now = DateTime.utc(2026, 1, 1);
+
+  setUp(() {
+    db = AppDatabase.forTesting();
+    remote = FakeRemoteStore();
+    engine = SyncEngine(db, remote, FixedClock(now));
+  });
+
+  tearDown(() async {
+    await engine.stop();
+    await db.close();
+  });
+
+  Future<void> upsertList(String id, {DateTime? at, String name = 'name'}) {
+    final ts = at ?? now;
+    return db.listsDao.upsertList(
+      ListsCompanion.insert(
+        id: id,
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: ts,
+        updatedAt: ts,
+        name: name,
+        type: ListType.simple,
+        position: 0,
+      ),
+    );
+  }
+
+  Map<String, Object?> listJson(
+    String id, {
+    required DateTime updatedAt,
+    String name = 'remote',
+  }) {
+    return {
+      'id': id,
+      'partnership_id': 'p1',
+      'created_by': 'u1',
+      'created_at': now.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
+      'deleted_at': null,
+      'name': name,
+      'icon': null,
+      'type': 'simple',
+      'position': 0,
+    };
+  }
+
+  group('drain', () {
+    test('sends outbox rows in seq order and empties the outbox; status '
+        'goes pending then idle', () async {
+      await upsertList('l1');
+      await upsertList('l2');
+      await upsertList('l3');
+
+      final statuses = <SyncStatus>[];
+      final sub = engine.status.listen(statuses.add);
+
+      await engine.drain();
+      await pumpEventQueue();
+      await sub.cancel();
+
+      expect(remote.calls, [
+        'upsert:lists:l1',
+        'upsert:lists:l2',
+        'upsert:lists:l3',
+      ]);
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(statuses, [SyncStatus.pending, SyncStatus.idle]);
+    });
+
+    test('a retryable failure leaves the failed row and everything after it '
+        'pending, with attempts and lastError recorded; a later drain '
+        'resumes from there', () async {
+      await upsertList('l1');
+      await engine.drain();
+      remote.calls.clear();
+
+      await upsertList('l2');
+      await upsertList('l3');
+      remote.failNextWith(Exception('network down'));
+
+      await engine.drain();
+
+      final pending = await db.outboxDao.pending();
+      expect(pending.map((e) => e.rowId).toList(), ['l2', 'l3']);
+      expect(pending.first.attempts, 1);
+      expect(pending.first.lastError, contains('network down'));
+      expect(remote.calls, ['upsert:lists:l2']);
+
+      // Backoff is testable without waiting real seconds: drain() returns
+      // before the retry timer fires, and the chosen delay is exposed.
+      expect(engine.retryScheduled, isTrue);
+      expect(engine.lastScheduledRetryDelay, const Duration(seconds: 2));
+
+      // failNextWith was single-use, so it is already "cleared"; a second
+      // drain (as the real retry timer would eventually trigger) resumes.
+      await engine.drain();
+
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(remote.calls, [
+        'upsert:lists:l2',
+        'upsert:lists:l2',
+        'upsert:lists:l3',
+      ]);
+    });
+
+    test('rejectNext drops that row and continues; status is error after '
+        'the round and idle after the next fully successful drain', () async {
+      await upsertList('l1');
+      await upsertList('l2');
+      remote.rejectNext('duplicate');
+
+      final statuses = <SyncStatus>[];
+      final sub = engine.status.listen(statuses.add);
+
+      await engine.drain();
+      await pumpEventQueue();
+
+      expect(remote.calls, ['upsert:lists:l1', 'upsert:lists:l2']);
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(statuses.last, SyncStatus.error);
+
+      await upsertList('l3');
+      await engine.drain();
+      await pumpEventQueue();
+      await sub.cancel();
+
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(statuses.last, SyncStatus.idle);
+    });
+
+    test('concurrent drain() calls do not double-send', () async {
+      await upsertList('l1');
+      await upsertList('l2');
+      await upsertList('l3');
+
+      await Future.wait([engine.drain(), engine.drain()]);
+
+      expect(remote.calls, [
+        'upsert:lists:l1',
+        'upsert:lists:l2',
+        'upsert:lists:l3',
+      ]);
+      expect(await db.outboxDao.pending(), isEmpty);
+    });
+
+    test('a delete op calls RemoteStore.delete with the deleted_at from the '
+        'outbox payload', () async {
+      await upsertList('l1');
+      await engine.drain();
+      remote.calls.clear();
+
+      final deletedAt = now.add(const Duration(hours: 1));
+      await db.listsDao.softDeleteList('l1', deletedAt);
+
+      await engine.drain();
+
+      expect(remote.calls, ['delete:lists:l1']);
+      expect(await db.outboxDao.pending(), isEmpty);
+
+      final remoteRows = await remote.pullSince('lists', 'p1', null);
+      final remoteRow = remoteRows.singleWhere((c) => c.rowId == 'l1');
+      expect(DateTime.parse(remoteRow.row['deleted_at']! as String), deletedAt);
+    });
+  });
+
+  group('pullAll', () {
+    test('applies remote rows and stores lastPulledAt as the newest '
+        'updatedAt; a later pullAll only picks up rows after it', () async {
+      final t1 = now;
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'lists',
+          rowId: 'l1',
+          row: listJson('l1', updatedAt: t1, name: 'First'),
+          updatedAt: t1,
+        ),
+      );
+
+      await engine.pullAll('p1');
+
+      final lists = await db.listsDao.watchLists('p1').first;
+      expect(lists.single.name, 'First');
+      expect((await db.syncStateDao.lastPulledAt('lists'))?.toUtc(), t1);
+      // Nothing came back for other tables: their lastPulledAt is untouched.
+      expect(await db.syncStateDao.lastPulledAt('events'), null);
+
+      // A row exactly at the recorded `since` must not be re-applied...
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'lists',
+          rowId: 'l2',
+          row: listJson('l2', updatedAt: t1, name: 'AtBoundary'),
+          updatedAt: t1,
+        ),
+      );
+      // ...but one strictly after it must be.
+      final t2 = t1.add(const Duration(minutes: 1));
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'lists',
+          rowId: 'l3',
+          row: listJson('l3', updatedAt: t2, name: 'Second'),
+          updatedAt: t2,
+        ),
+      );
+
+      await engine.pullAll('p1');
+
+      final ids = (await db.listsDao.watchLists('p1').first).map((e) => e.id);
+      expect(ids, containsAll(['l1', 'l3']));
+      expect(ids, isNot(contains('l2')));
+      expect((await db.syncStateDao.lastPulledAt('lists'))?.toUtc(), t2);
+    });
+  });
+
+  group('live changes', () {
+    test('a pushed change with a newer updatedAt overwrites a local row; an '
+        'older one does not; neither enqueues an outbox row', () async {
+      await upsertList('l1', name: 'Original');
+      await engine.start('p1');
+
+      final older = now.subtract(const Duration(days: 1));
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'lists',
+          rowId: 'l1',
+          row: listJson('l1', updatedAt: older, name: 'Stale'),
+          updatedAt: older,
+        ),
+      );
+      await pumpEventQueue();
+
+      var current = await (db.select(
+        db.lists,
+      )..where((t) => t.id.equals('l1'))).getSingle();
+      expect(current.name, 'Original');
+
+      final newer = now.add(const Duration(days: 1));
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'lists',
+          rowId: 'l1',
+          row: listJson('l1', updatedAt: newer, name: 'Fresh'),
+          updatedAt: newer,
+        ),
+      );
+      await pumpEventQueue();
+
+      current = await (db.select(
+        db.lists,
+      )..where((t) => t.id.equals('l1'))).getSingle();
+      expect(current.name, 'Fresh');
+
+      expect(await db.outboxDao.pending(), isEmpty);
+    });
+  });
+
+  group('start', () {
+    test(
+      'is idempotent: a second call does not re-pull or re-subscribe',
+      () async {
+        await engine.start('p1');
+        final callsAfterFirstStart = List<String>.of(remote.calls);
+
+        await engine.start('p1');
+        await pumpEventQueue();
+
+        expect(remote.calls, callsAfterFirstStart);
+      },
+    );
+  });
+}

@@ -12,6 +12,22 @@ String _iso(DateTime value) => value.toUtc().toIso8601String();
 
 String? _isoOrNull(DateTime? value) => value == null ? null : _iso(value);
 
+DateTime _parseDate(Map<String, Object?> json, String key) =>
+    DateTime.parse(json[key]! as String).toUtc();
+
+DateTime? _parseDateOrNull(Map<String, Object?> json, String key) {
+  final value = json[key];
+  return value == null ? null : DateTime.parse(value as String).toUtc();
+}
+
+T _parseEnum<T extends Enum>(
+  List<T> values,
+  Map<String, Object?> json,
+  String key,
+) {
+  return values.byName(snakeCaseToEnumName(json[key]! as String));
+}
+
 /// Extension on [ProfileRow].
 extension ProfileRowRemoteJson on ProfileRow {
   Map<String, Object?> toRemoteJson() => {
@@ -191,4 +207,142 @@ extension EventRowRemoteJson on EventRow {
     'reminder_minutes': reminderMinutes,
     'is_pinned': isPinned,
   };
+}
+
+/// Inverse of the `toRemoteJson()` extensions above: turns remote JSON
+/// (snake_case keys, ISO-8601 UTC timestamps) back into the generated
+/// Drift row class, for `SyncEngine.applyRemote`. One static method per
+/// synced table that has an `applyRemote*` DAO method.
+class RemoteJson {
+  const RemoteJson._();
+
+  static PartnershipRow toPartnershipRow(Map<String, Object?> json) =>
+      PartnershipRow(
+        id: json['id']! as String,
+        user1Id: json['user1_id']! as String,
+        user2Id: json['user2_id'] as String?,
+        inviteCode: json['invite_code']! as String,
+        inviteExpiresAt: _parseDate(json, 'invite_expires_at'),
+        status: _parseEnum(PartnershipStatus.values, json, 'status'),
+        currency: json['currency']! as String,
+        connectedAt: _parseDateOrNull(json, 'connected_at'),
+        archivedAt: _parseDateOrNull(json, 'archived_at'),
+        createdAt: _parseDate(json, 'created_at'),
+        updatedAt: _parseDate(json, 'updated_at'),
+      );
+
+  static ListRow toListRow(Map<String, Object?> json) => ListRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    name: json['name']! as String,
+    icon: json['icon'] as String?,
+    type: _parseEnum(ListType.values, json, 'type'),
+    position: json['position']! as int,
+  );
+
+  static ListItemRow toListItemRow(Map<String, Object?> json) => ListItemRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    listId: json['list_id']! as String,
+    itemText: json['text']! as String,
+    isChecked: json['is_checked']! as bool,
+    checkedAt: _parseDateOrNull(json, 'checked_at'),
+    position: json['position']! as int,
+    description: json['description'] as String?,
+    url: json['url'] as String?,
+    dueDate: _parseDateOrNull(json, 'due_date'),
+    estimatedCost: json['estimated_cost'] as int?,
+    assignedTo: json['assigned_to'] as String?,
+    isPurchased: json['is_purchased']! as bool,
+    linkedTransactionId: json['linked_transaction_id'] as String?,
+  );
+
+  static CategoryRow toCategoryRow(Map<String, Object?> json) => CategoryRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    name: json['name']! as String,
+    icon: json['icon']! as String,
+    color: json['color']! as String,
+    kind: _parseEnum(CategoryKind.values, json, 'kind'),
+  );
+
+  static FundRow toFundRow(Map<String, Object?> json) => FundRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    name: json['name']! as String,
+    icon: json['icon']! as String,
+    targetAmount: json['target_amount'] as int?,
+    deadline: _parseDateOrNull(json, 'deadline'),
+  );
+
+  static TransactionRow toTransactionRow(Map<String, Object?> json) =>
+      TransactionRow(
+        id: json['id']! as String,
+        partnershipId: json['partnership_id']! as String,
+        createdBy: json['created_by']! as String,
+        createdAt: _parseDate(json, 'created_at'),
+        updatedAt: _parseDate(json, 'updated_at'),
+        deletedAt: _parseDateOrNull(json, 'deleted_at'),
+        amount: json['amount']! as int,
+        type: _parseEnum(TransactionType.values, json, 'type'),
+        categoryId: json['category_id'] as String?,
+        fundId: json['fund_id'] as String?,
+        paidBy: _parseEnum(Payer.values, json, 'paid_by'),
+        occurredOn: _parseDate(json, 'occurred_on'),
+        note: json['note'] as String?,
+        recurringRuleId: json['recurring_rule_id'] as String?,
+        sourceItemId: json['source_item_id'] as String?,
+      );
+
+  static RecurringRuleRow toRecurringRuleRow(Map<String, Object?> json) =>
+      RecurringRuleRow(
+        id: json['id']! as String,
+        partnershipId: json['partnership_id']! as String,
+        createdBy: json['created_by']! as String,
+        createdAt: _parseDate(json, 'created_at'),
+        updatedAt: _parseDate(json, 'updated_at'),
+        deletedAt: _parseDateOrNull(json, 'deleted_at'),
+        amount: json['amount']! as int,
+        type: _parseEnum(TransactionType.values, json, 'type'),
+        categoryId: json['category_id'] as String?,
+        fundId: json['fund_id'] as String?,
+        paidBy: _parseEnum(Payer.values, json, 'paid_by'),
+        note: json['note'] as String?,
+        frequency: _parseEnum(Frequency.values, json, 'frequency'),
+        nextRunOn: _parseDate(json, 'next_run_on'),
+        isActive: json['is_active']! as bool,
+      );
+
+  static EventRow toEventRow(Map<String, Object?> json) => EventRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    title: json['title']! as String,
+    startsAt: _parseDate(json, 'starts_at'),
+    endsAt: _parseDateOrNull(json, 'ends_at'),
+    allDay: json['all_day']! as bool,
+    location: json['location'] as String?,
+    category: json['category'] as String?,
+    reminderMinutes: json['reminder_minutes'] as int?,
+    isPinned: json['is_pinned']! as bool,
+  );
 }
