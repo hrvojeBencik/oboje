@@ -46,10 +46,21 @@ class SyncEngine {
       StreamController<SyncStatus>.broadcast();
   SyncStatus _status = SyncStatus.idle;
 
+  /// The engine's status right now, without subscribing to [status].
+  SyncStatus get currentStatus => _status;
+
   /// idle when the outbox is empty and no rejection is outstanding,
   /// pending while rows wait in the outbox, error after a rejection until
   /// the next drain ends with an empty outbox and no new rejection.
-  Stream<SyncStatus> get status => _statusController.stream;
+  ///
+  /// Replays [currentStatus] to every new subscriber first, so a listener
+  /// mounted after the fact (e.g. a `StreamBuilder` built well after the
+  /// last transition) still shows the right value instead of stalling on
+  /// whatever `initialData` it was given.
+  Stream<SyncStatus> get status async* {
+    yield currentStatus;
+    yield* _statusController.stream;
+  }
 
   bool _draining = false;
   bool _started = false;
@@ -108,29 +119,35 @@ class SyncEngine {
     _started = false;
   }
 
-  /// Processes up to 50 outbox rows in seq order. Re-entrant calls (a
-  /// drain already running) return immediately without doing anything.
+  /// Processes the whole outbox in seq order, 50 rows at a time: after a
+  /// fully successful batch it fetches the next one and keeps going until
+  /// none remain. A retryable failure stops the whole call (the failed row
+  /// and everything after it, in this batch and any later one, stays
+  /// pending) and schedules a retry; a [RemoteRejected] row is dropped and
+  /// the round continues. Re-entrant calls (a drain already running)
+  /// return immediately without doing anything.
   Future<void> drain() async {
     if (_draining) return;
     _draining = true;
     var rejectedThisRound = false;
     try {
-      final rows = await _db.outboxDao.pending(limit: 50);
-      if (rows.isNotEmpty) {
+      while (true) {
+        final rows = await _db.outboxDao.pending(limit: 50);
+        if (rows.isEmpty) break;
         _setStatus(SyncStatus.pending);
-      }
-      for (final row in rows) {
-        try {
-          await _push(row);
-          await _db.outboxDao.markDone(row.seq);
-        } on RemoteRejected catch (e) {
-          await _db.outboxDao.markDone(row.seq);
-          rejectedThisRound = true;
-          debugPrint('SyncEngine: dropped rejected outbox row: ${e.reason}');
-        } catch (e) {
-          await _db.outboxDao.markFailed(row.seq, e.toString());
-          _scheduleRetry(row.attempts + 1);
-          return;
+        for (final row in rows) {
+          try {
+            await _push(row);
+            await _db.outboxDao.markDone(row.seq);
+          } on RemoteRejected catch (e) {
+            await _db.outboxDao.markDone(row.seq);
+            rejectedThisRound = true;
+            debugPrint('SyncEngine: dropped rejected outbox row: ${e.reason}');
+          } catch (e) {
+            await _db.outboxDao.markFailed(row.seq, e.toString());
+            _scheduleRetry(row.attempts + 1);
+            return;
+          }
         }
       }
     } finally {

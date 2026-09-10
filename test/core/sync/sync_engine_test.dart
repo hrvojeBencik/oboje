@@ -79,7 +79,10 @@ void main() {
         'upsert:lists:l3',
       ]);
       expect(await db.outboxDao.pending(), isEmpty);
-      expect(statuses, [SyncStatus.pending, SyncStatus.idle]);
+      // The subscription is made while the engine is still idle, so the
+      // first event is that replayed current value, then the live pending
+      // -> idle transition.
+      expect(statuses, [SyncStatus.idle, SyncStatus.pending, SyncStatus.idle]);
     });
 
     test('a retryable failure leaves the failed row and everything after it '
@@ -158,6 +161,38 @@ void main() {
       expect(await db.outboxDao.pending(), isEmpty);
     });
 
+    test('drains the full backlog across multiple 50-row batches in one '
+        'call', () async {
+      for (var i = 1; i <= 120; i++) {
+        await upsertList('l$i');
+      }
+
+      await engine.drain();
+
+      expect(remote.calls, [for (var i = 1; i <= 120; i++) 'upsert:lists:l$i']);
+      expect(await db.outboxDao.pending(), isEmpty);
+    });
+
+    test('a retryable failure mid-backlog stops the round: earlier batches '
+        'already sent stay sent, the failed row is marked, the rest stays '
+        'pending', () async {
+      for (var i = 1; i <= 120; i++) {
+        await upsertList('l$i');
+      }
+      remote.failNextWith(Exception('network down'), afterSuccesses: 59);
+
+      await engine.drain();
+
+      // 59 succeed, then the 60th call is attempted (and logged) but throws.
+      expect(remote.calls.length, 60);
+      final pending = await db.outboxDao.pending(limit: 200);
+      expect(pending.length, 61);
+      expect(pending.first.rowId, 'l60');
+      expect(pending.first.attempts, 1);
+      expect(pending.first.lastError, contains('network down'));
+      expect(engine.retryScheduled, isTrue);
+    });
+
     test('a delete op calls RemoteStore.delete with the deleted_at from the '
         'outbox payload', () async {
       await upsertList('l1');
@@ -175,6 +210,55 @@ void main() {
       final remoteRows = await remote.pullSince('lists', 'p1', null);
       final remoteRow = remoteRows.singleWhere((c) => c.rowId == 'l1');
       expect(DateTime.parse(remoteRow.row['deleted_at']! as String), deletedAt);
+    });
+  });
+
+  group('status', () {
+    test('currentStatus and a fresh subscription both reflect a prior '
+        'rejection: the first event on the new stream is error', () async {
+      await upsertList('l1');
+      remote.rejectNext('duplicate');
+
+      await engine.drain();
+      await pumpEventQueue();
+
+      expect(engine.currentStatus, SyncStatus.error);
+      expect(await engine.status.first, SyncStatus.error);
+    });
+
+    test('two subscribers observe the same status sequence', () async {
+      await upsertList('l1');
+
+      final statusesA = <SyncStatus>[];
+      final statusesB = <SyncStatus>[];
+      final subA = engine.status.listen(statusesA.add);
+      final subB = engine.status.listen(statusesB.add);
+
+      await engine.drain();
+      await pumpEventQueue();
+      await subA.cancel();
+      await subB.cancel();
+
+      expect(statusesA, statusesB);
+      expect(statusesA, [SyncStatus.idle, SyncStatus.pending, SyncStatus.idle]);
+    });
+
+    test('setting the same status twice in a row emits only once', () async {
+      await upsertList('l1');
+      final statuses = <SyncStatus>[];
+      final sub = engine.status.listen(statuses.add);
+
+      await engine.drain();
+      await pumpEventQueue();
+      expect(statuses, [SyncStatus.idle, SyncStatus.pending, SyncStatus.idle]);
+
+      // The outbox is already empty, so this redundantly sets idle again;
+      // it must not produce a second idle event.
+      await engine.drain();
+      await pumpEventQueue();
+
+      expect(statuses, [SyncStatus.idle, SyncStatus.pending, SyncStatus.idle]);
+      await sub.cancel();
     });
   });
 

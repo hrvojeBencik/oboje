@@ -28,12 +28,13 @@ class HomeShellScreen extends StatelessWidget {
       ],
       builder: (BuildContext context, Widget child) {
         final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+        final SyncEngine syncEngine = getIt<SyncEngine>();
         return Scaffold(
           body: Column(
             children: [
               StreamBuilder<SyncStatus>(
-                stream: getIt<SyncEngine>().status,
-                initialData: SyncStatus.idle,
+                stream: syncEngine.status,
+                initialData: syncEngine.currentStatus,
                 builder: (context, snapshot) {
                   return AppSyncStatusBar(
                     status: snapshot.data ?? SyncStatus.idle,

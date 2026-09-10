@@ -20,10 +20,15 @@ class FakeRemoteStore implements RemoteStore {
 
   Object? _nextError;
   String? _nextRejectReason;
+  int _pendingSuccessesBeforeError = 0;
 
-  /// The next [upsert] or [delete] call throws [error] instead of writing.
-  /// Consumed once.
-  void failNextWith(Object error) => _nextError = error;
+  /// The [afterSuccesses]-th [upsert]/[delete] call after this is set (1
+  /// meaning the very next one, the default) throws [error] instead of
+  /// writing; the calls before it succeed normally. Consumed once.
+  void failNextWith(Object error, {int afterSuccesses = 0}) {
+    _nextError = error;
+    _pendingSuccessesBeforeError = afterSuccesses;
+  }
 
   /// The next [upsert] or [delete] call throws `RemoteRejected(reason)`
   /// instead of writing. Consumed once.
@@ -45,6 +50,10 @@ class FakeRemoteStore implements RemoteStore {
     }
     final error = _nextError;
     if (error != null) {
+      if (_pendingSuccessesBeforeError > 0) {
+        _pendingSuccessesBeforeError--;
+        return;
+      }
       _nextError = null;
       throw error;
     }
