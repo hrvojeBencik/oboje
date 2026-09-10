@@ -1,0 +1,60 @@
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+
+import 'converters.dart';
+import 'daos/events_dao.dart';
+import 'daos/finance_dao.dart';
+import 'daos/lists_dao.dart';
+import 'daos/outbox_dao.dart';
+import 'daos/partnership_dao.dart';
+import 'daos/recurring_rules_dao.dart';
+import 'tables/attachments.dart';
+import 'tables/categories.dart';
+import 'tables/events.dart';
+import 'tables/funds.dart';
+import 'tables/list_items.dart';
+import 'tables/lists.dart';
+import 'tables/outbox.dart';
+import 'tables/partnerships.dart';
+import 'tables/profiles.dart';
+import 'tables/recurring_rules.dart';
+import 'tables/sync_state.dart';
+import 'tables/transactions.dart';
+
+part 'app_database.g.dart';
+
+/// The app's local-first Drift database. UI reads only from here; every
+/// write also enqueues an [Outbox] row for the sync engine.
+@DriftDatabase(
+  tables: [
+    Profiles,
+    Partnerships,
+    Lists,
+    ListItems,
+    Attachments,
+    Categories,
+    Funds,
+    Transactions,
+    RecurringRules,
+    Events,
+    Outbox,
+    SyncState,
+  ],
+  daos: [
+    ListsDao,
+    FinanceDao,
+    RecurringRulesDao,
+    EventsDao,
+    PartnershipDao,
+    OutboxDao,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.e);
+
+  /// In-memory database for tests; nothing is persisted to disk.
+  AppDatabase.forTesting() : super(NativeDatabase.memory());
+
+  @override
+  int get schemaVersion => 1;
+}

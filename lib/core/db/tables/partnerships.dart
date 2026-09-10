@@ -1,0 +1,23 @@
+import 'package:drift/drift.dart';
+
+import '../converters.dart';
+
+/// A partnership pairing (at most) two users; `id` identifies the
+/// partnership itself, so it is not partnership-scoped.
+@DataClassName('PartnershipRow')
+class Partnerships extends Table {
+  TextColumn get id => text()();
+  TextColumn get user1Id => text()();
+  TextColumn get user2Id => text().nullable()();
+  TextColumn get inviteCode => text()();
+  DateTimeColumn get inviteExpiresAt => dateTime()();
+  TextColumn get status => text().map(partnershipStatusConverter)();
+  TextColumn get currency => text()();
+  DateTimeColumn get connectedAt => dateTime().nullable()();
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

@@ -1,0 +1,87 @@
+import 'package:drift/drift.dart';
+
+import '../app_database.dart';
+import '../converters.dart';
+import '../remote_json.dart';
+import '../tables/events.dart';
+
+part 'events_dao.g.dart';
+
+/// Reads and writes [Events]. Every write also enqueues an outbox row for
+/// the sync engine; [applyRemoteEvent] applies incoming remote changes
+/// with last-write-wins semantics and never enqueues.
+@DriftAccessor(tables: [Events])
+class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
+  EventsDao(super.db);
+
+  /// Events for [partnershipId] starting at or after [from], soonest
+  /// first, excluding soft-deleted.
+  Stream<List<EventRow>> watchUpcoming(String partnershipId, DateTime from) {
+    return (select(events)
+          ..where(
+            (t) =>
+                t.partnershipId.equals(partnershipId) &
+                t.deletedAt.isNull() &
+                t.startsAt.isBiggerOrEqualValue(from),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))
+        .watch();
+  }
+
+  /// Pinned events for [partnershipId], soonest first, excluding
+  /// soft-deleted.
+  Stream<List<EventRow>> watchPinned(String partnershipId) {
+    return (select(events)
+          ..where(
+            (t) =>
+                t.partnershipId.equals(partnershipId) &
+                t.deletedAt.isNull() &
+                t.isPinned.equals(true),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))
+        .watch();
+  }
+
+  /// Writes [c] and enqueues an upsert of the resulting row.
+  Future<void> upsertEvent(EventsCompanion c) async {
+    await transaction(() async {
+      await into(events).insertOnConflictUpdate(c);
+      final row = await (select(
+        events,
+      )..where((t) => t.id.equals(c.id.value))).getSingle();
+      await db.outboxDao.enqueue(
+        tableName: 'events',
+        rowId: row.id,
+        op: OutboxOp.upsert,
+        payload: row.toRemoteJson(),
+      );
+    });
+  }
+
+  /// Soft-deletes the event with [id] and enqueues the deletion.
+  Future<void> softDeleteEvent(String id, DateTime now) async {
+    await transaction(() async {
+      await (update(events)..where((t) => t.id.equals(id))).write(
+        EventsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+      );
+      await db.outboxDao.enqueue(
+        tableName: 'events',
+        rowId: id,
+        op: OutboxOp.delete,
+        payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
+      );
+    });
+  }
+
+  /// Applies an incoming remote event with last-write-wins semantics.
+  /// Never enqueues.
+  Future<void> applyRemoteEvent(EventRow row) async {
+    final existing = await (select(
+      events,
+    )..where((t) => t.id.equals(row.id))).getSingleOrNull();
+    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+      return;
+    }
+    await into(events).insertOnConflictUpdate(row);
+  }
+}

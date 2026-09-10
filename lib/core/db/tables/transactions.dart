@@ -1,0 +1,36 @@
+import 'package:drift/drift.dart';
+
+import '../converters.dart';
+import 'synced_table.dart';
+
+/// A single money movement: an expense, income, or a deposit/withdrawal
+/// against a fund.
+///
+/// A partial unique index guarantees that materializing a [RecurringRules]
+/// row for a given day is idempotent: at most one transaction may exist per
+/// `(recurring_rule_id, occurred_on)` pair, and rows not created from a
+/// recurring rule (`recurring_rule_id IS NULL`) are unconstrained.
+@TableIndex.sql(
+  'CREATE UNIQUE INDEX transactions_recurring_occurred '
+  'ON transactions (recurring_rule_id, occurred_on) '
+  'WHERE recurring_rule_id IS NOT NULL',
+)
+@DataClassName('TransactionRow')
+class Transactions extends Table with SyncedColumns {
+  /// Always positive, minor units.
+  IntColumn get amount => integer()();
+  TextColumn get type => text().map(transactionTypeConverter)();
+
+  /// Set for `expense` / `income` transactions.
+  TextColumn get categoryId => text().nullable()();
+
+  /// Set for `fund_deposit` / `fund_withdrawal` transactions.
+  TextColumn get fundId => text().nullable()();
+  TextColumn get paidBy => text().map(payerConverter)();
+  DateTimeColumn get occurredOn => dateTime()();
+  TextColumn get note => text().nullable()();
+  TextColumn get recurringRuleId => text().nullable()();
+
+  /// The list item that created this transaction, if any.
+  TextColumn get sourceItemId => text().nullable()();
+}

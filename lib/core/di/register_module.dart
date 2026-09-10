@@ -1,5 +1,7 @@
+import 'package:drift_flutter/drift_flutter.dart';
 import 'package:injectable/injectable.dart';
 
+import '../db/app_database.dart';
 import '../router/app_router.dart';
 import '../util/clock.dart';
 
@@ -12,4 +14,7 @@ abstract class RegisterModule {
 
   @lazySingleton
   AppRouter get router => AppRouter();
+
+  @lazySingleton
+  AppDatabase get db => AppDatabase(driftDatabase(name: 'twogether'));
 }
