@@ -28,7 +28,7 @@ _Palette _paletteFor(AppButtonVariant variant) {
       AppColors.textPrimary,
     ),
     AppButtonVariant.ghost => const _Palette(
-      Colors.transparent,
+      AppColors.transparent,
       AppColors.textPrimary,
     ),
     AppButtonVariant.danger => const _Palette(

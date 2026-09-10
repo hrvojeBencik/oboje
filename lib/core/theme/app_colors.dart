@@ -17,4 +17,5 @@ abstract class AppColors {
   static const Color dangerSoft = Color(0xFFF3DCD7);
   static const Color onAccent = Color(0xFFFFFFFF);
   static const Color shadow = Color(0x0D2C221E); // #2C221E at 5%
+  static const Color transparent = Color(0x00000000);
 }
