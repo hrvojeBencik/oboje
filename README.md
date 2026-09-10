@@ -1,3 +1,18 @@
-# twogether_app
+# Twogether
 
-A new Flutter project.
+A local-first Flutter app for couples to share lists, finances, and a calendar, built with Clean Architecture, flutter_bloc, drift, and auto_route.
+
+## Getting started
+
+```bash
+flutter pub get
+flutter gen-l10n
+dart run build_runner build --delete-conflicting-outputs
+flutter run
+```
+
+## Layout
+
+`lib/core` holds theme, DI, routing, the drift database, and the sync engine; `lib/shared/widgets` holds the reusable `App*` component library; `lib/features/<name>` holds one Clean Architecture slice (domain/data/presentation) per feature (home, lists, finance, calendar, splash); tests mirror this layout under `test/`.
+
+See the full design and architecture spec at [`../docs/superpowers/specs/2026-09-10-twogether-v1-design.md`](../docs/superpowers/specs/2026-09-10-twogether-v1-design.md).
