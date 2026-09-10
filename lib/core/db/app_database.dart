@@ -8,6 +8,7 @@ import 'daos/lists_dao.dart';
 import 'daos/outbox_dao.dart';
 import 'daos/partnership_dao.dart';
 import 'daos/recurring_rules_dao.dart';
+import 'daos/sync_state_dao.dart';
 import 'tables/attachments.dart';
 import 'tables/categories.dart';
 import 'tables/events.dart';
@@ -47,6 +48,7 @@ part 'app_database.g.dart';
     EventsDao,
     PartnershipDao,
     OutboxDao,
+    SyncStateDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {

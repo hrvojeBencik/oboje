@@ -100,15 +100,24 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   }
 
   /// Reassigns positions 0..n for [orderedIds] and enqueues an upsert for
-  /// each affected item.
+  /// each item whose position actually changed. Items already at their
+  /// target index are left untouched: no write, no outbox row.
   Future<void> reorderItems(
     String listId,
     List<String> orderedIds,
     DateTime now,
   ) async {
     await transaction(() async {
+      final current = await (select(
+        listItems,
+      )..where((t) => t.id.isIn(orderedIds))).get();
+      final positionById = {for (final row in current) row.id: row.position};
+
       for (var i = 0; i < orderedIds.length; i++) {
         final id = orderedIds[i];
+        if (positionById[id] == i) {
+          continue;
+        }
         await (update(listItems)..where((t) => t.id.equals(id))).write(
           ListItemsCompanion(position: Value(i), updatedAt: Value(now)),
         );

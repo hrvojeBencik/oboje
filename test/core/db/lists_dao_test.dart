@@ -106,6 +106,37 @@ void main() {
       },
     );
 
+    test('reorderItems enqueues nothing when the order is unchanged', () async {
+      await insertItem('a', position: 0, isChecked: false);
+      await insertItem('b', position: 1, isChecked: false);
+      await insertItem('c', position: 2, isChecked: false);
+      await clearOutbox();
+
+      await db.listsDao.reorderItems('l1', ['a', 'b', 'c'], now);
+
+      final items = await db.listsDao.watchItems('l1').first;
+      final positionById = {for (final item in items) item.id: item.position};
+      expect(positionById, {'a': 0, 'b': 1, 'c': 2});
+
+      expect(await db.outboxDao.pending(), isEmpty);
+    });
+
+    test(
+      'reorderItems only enqueues rows whose position actually changed',
+      () async {
+        await insertItem('a', position: 0, isChecked: false);
+        await insertItem('b', position: 1, isChecked: false);
+        await insertItem('c', position: 2, isChecked: false);
+        await clearOutbox();
+
+        await db.listsDao.reorderItems('l1', ['c', 'a', 'b'], now);
+
+        final pending = await db.outboxDao.pending();
+        expect(pending, hasLength(3));
+        expect(pending.map((e) => e.rowId).toSet(), {'a', 'b', 'c'});
+      },
+    );
+
     test('applyRemoteItem only overwrites with a strictly newer updatedAt '
         'and never enqueues', () async {
       await insertItem('a', position: 0, isChecked: false);

@@ -57,6 +57,19 @@ void main() {
       expect(row.lastError, 'network error again');
     });
 
+    test('markFailed called twice increments attempts to 2 and keeps the '
+        'latest error', () async {
+      final seq = await enqueue('1');
+
+      await db.outboxDao.markFailed(seq, 'first failure');
+      await db.outboxDao.markFailed(seq, 'second failure');
+
+      final row = (await db.outboxDao.pending()).single;
+
+      expect(row.attempts, 2);
+      expect(row.lastError, 'second failure');
+    });
+
     test(
       'watchPendingCount emits the count as rows are added and removed',
       () async {

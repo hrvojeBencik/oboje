@@ -47,15 +47,13 @@ class OutboxDao extends DatabaseAccessor<AppDatabase> with _$OutboxDaoMixin {
   }
 
   /// Records a failed sync attempt: increments [OutboxRow.attempts] and
-  /// stores [error] as [OutboxRow.lastError].
+  /// stores [error] as [OutboxRow.lastError]. Increments atomically in
+  /// SQL so concurrent callers never clobber each other's count.
   Future<void> markFailed(int seq, String error) async {
-    final row = await (select(
-      outbox,
-    )..where((t) => t.seq.equals(seq))).getSingle();
     await (update(outbox)..where((t) => t.seq.equals(seq))).write(
-      OutboxCompanion(
-        attempts: Value(row.attempts + 1),
-        lastError: Value(error),
+      OutboxCompanion.custom(
+        attempts: outbox.attempts + const Constant(1),
+        lastError: Constant(error),
       ),
     );
   }
