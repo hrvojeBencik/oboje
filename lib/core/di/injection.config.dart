@@ -21,6 +21,24 @@ import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
 import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
+import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
+    as _i894;
+import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
+    as _i99;
+import 'package:twogether_app/features/auth/domain/usecases/send_password_reset_use_case.dart'
+    as _i48;
+import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart'
+    as _i299;
+import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart'
+    as _i14;
+import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
+    as _i638;
+import 'package:twogether_app/features/auth/domain/usecases/sign_out_use_case.dart'
+    as _i127;
+import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart'
+    as _i266;
+import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
+    as _i829;
 
 const String _prod = 'prod';
 const String _test = 'test';
@@ -47,6 +65,37 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i60.RemoteStore>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i99.AuthRepository>(
+      () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
+    );
+    gh.factory<_i48.SendPasswordResetUseCase>(
+      () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i299.SignInWithAppleUseCase>(
+      () => _i299.SignInWithAppleUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i14.SignInWithEmailUseCase>(
+      () => _i14.SignInWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i638.SignInWithGoogleUseCase>(
+      () => _i638.SignInWithGoogleUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i127.SignOutUseCase>(
+      () => _i127.SignOutUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i266.SignUpWithEmailUseCase>(
+      () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i829.AuthCubit>(
+      () => _i829.AuthCubit(
+        gh<_i299.SignInWithAppleUseCase>(),
+        gh<_i638.SignInWithGoogleUseCase>(),
+        gh<_i14.SignInWithEmailUseCase>(),
+        gh<_i266.SignUpWithEmailUseCase>(),
+        gh<_i48.SendPasswordResetUseCase>(),
+        gh<_i127.SignOutUseCase>(),
       ),
     );
     return this;

@@ -85,4 +85,50 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncError =>
       'Some changes could not be saved. We will keep trying.';
+
+  @override
+  String get welcomeTagline => 'Lists, money and dates for the two of you.';
+
+  @override
+  String get continueWithApple => 'Continue with Apple';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueWithEmail => 'Continue with email';
+
+  @override
+  String get termsCaption =>
+      'By continuing you agree to the Terms and Privacy Policy.';
+
+  @override
+  String get emailAuthTitle => 'Email';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Sign up';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get emailHint => 'Email';
+
+  @override
+  String get passwordHint => 'Password';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetEmailSent => 'Check your inbox.';
+
+  @override
+  String get invalidEmail => 'Enter a valid email';
+
+  @override
+  String get passwordTooShort => 'Password must be at least 8 characters';
 }

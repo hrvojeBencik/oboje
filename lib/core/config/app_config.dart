@@ -6,6 +6,21 @@ abstract class AppConfig {
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const oauthRedirect = 'twogether://login-callback/';
 
+  /// Google OAuth Web client ID, used as `serverClientId` so Supabase can
+  /// verify the ID token. Empty unless U2 has been completed and the value
+  /// is passed via `env/dev.json`.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
+  /// Google OAuth iOS client ID, used as `clientId` on the iOS platform.
+  static const googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  static bool get isGoogleConfigured =>
+      googleWebClientId.isNotEmpty && googleIosClientId.isNotEmpty;
 }

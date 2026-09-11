@@ -24,5 +24,20 @@
   "emptyCalendarBody": "Add a date you both should remember.",
   "emptyCalendarAction": "New event",
   "syncWaiting": "Waiting to sync",
-  "syncError": "Some changes could not be saved. We will keep trying."
+  "syncError": "Some changes could not be saved. We will keep trying.",
+  "welcomeTagline": "Lists, money and dates for the two of you.",
+  "continueWithApple": "Continue with Apple",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithEmail": "Continue with email",
+  "termsCaption": "By continuing you agree to the Terms and Privacy Policy.",
+  "emailAuthTitle": "Email",
+  "signIn": "Sign in",
+  "signUp": "Sign up",
+  "createAccount": "Create account",
+  "emailHint": "Email",
+  "passwordHint": "Password",
+  "forgotPassword": "Forgot password?",
+  "resetEmailSent": "Check your inbox.",
+  "invalidEmail": "Enter a valid email",
+  "passwordTooShort": "Password must be at least 8 characters"
 }

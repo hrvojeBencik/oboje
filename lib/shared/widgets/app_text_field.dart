@@ -16,6 +16,7 @@ class AppTextField extends StatelessWidget {
     this.leading,
     this.autofocus = false,
     this.maxLines = 1,
+    this.obscureText = false,
   });
 
   final TextEditingController? controller;
@@ -25,6 +26,7 @@ class AppTextField extends StatelessWidget {
   final Widget? leading;
   final bool autofocus;
   final int maxLines;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +54,7 @@ class AppTextField extends StatelessWidget {
               onSubmitted: onSubmitted,
               autofocus: autofocus,
               maxLines: maxLines,
+              obscureText: obscureText,
               style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: hint,

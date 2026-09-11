@@ -4,39 +4,10 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
 
+part 'app_button_palette.dart';
+
 /// Visual treatment for [AppButton]; see `_boilerplate.html` `.btn-*`.
-enum AppButtonVariant { primary, finance, secondary, ghost, danger }
-
-class _Palette {
-  const _Palette(this.background, this.foreground);
-  final Color background;
-  final Color foreground;
-}
-
-_Palette _paletteFor(AppButtonVariant variant) {
-  return switch (variant) {
-    AppButtonVariant.primary => const _Palette(
-      AppColors.accent,
-      AppColors.onAccent,
-    ),
-    AppButtonVariant.finance => const _Palette(
-      AppColors.finance,
-      AppColors.onAccent,
-    ),
-    AppButtonVariant.secondary => const _Palette(
-      AppColors.surfaceAlt,
-      AppColors.textPrimary,
-    ),
-    AppButtonVariant.ghost => const _Palette(
-      AppColors.transparent,
-      AppColors.textPrimary,
-    ),
-    AppButtonVariant.danger => const _Palette(
-      AppColors.dangerSoft,
-      AppColors.danger,
-    ),
-  };
-}
+enum AppButtonVariant { primary, finance, secondary, ghost, danger, dark }
 
 /// Primary call-to-action control. Matches `.btn` / `.btn-*` in the design
 /// canvas: height 52, radius 12, `AppTextStyles.button` label.
