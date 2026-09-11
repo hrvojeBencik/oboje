@@ -8,7 +8,7 @@ A local-first Flutter app for couples to share lists, finances, and a calendar, 
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+flutter run --dart-define-from-file=env/dev.json
 ```
 
 ## Layout

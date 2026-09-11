@@ -6,4 +6,5 @@ import 'injection.config.dart';
 final GetIt getIt = GetIt.instance;
 
 @InjectableInit()
-Future<void> configureDependencies() async => getIt.init();
+Future<void> configureDependencies({String env = Environment.prod}) async =>
+    getIt.init(environment: env);

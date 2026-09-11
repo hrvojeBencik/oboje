@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:injectable/injectable.dart';
 import 'package:twogether_app/app.dart';
 import 'package:twogether_app/core/di/injection.dart';
 
 void main() {
   setUp(() async {
-    await configureDependencies();
+    await configureDependencies(env: Environment.test);
   });
 
   tearDown(() async {

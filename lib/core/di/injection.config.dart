@@ -12,6 +12,7 @@
 
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
@@ -20,6 +21,9 @@ import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
 import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
+
+const String _prod = 'prod';
+const String _test = 'test';
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -32,8 +36,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i841.Clock>(() => registerModule.clock);
     gh.lazySingleton<_i533.AppRouter>(() => registerModule.router);
     gh.lazySingleton<_i590.AppDatabase>(() => registerModule.db);
+    gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
-    gh.lazySingleton<_i60.RemoteStore>(() => _i592.FakeRemoteStore());
+    gh.lazySingleton<_i60.RemoteStore>(
+      () => _i592.FakeRemoteStore(),
+      registerFor: {_prod, _test},
+    );
     gh.lazySingleton<_i996.SyncEngine>(
       () => _i996.SyncEngine(
         gh<_i590.AppDatabase>(),

@@ -49,3 +49,6 @@ app.*.map.json
 
 # local environment config (never commit)
 env/dev.json
+
+# Supabase CLI local cache (never commit)
+supabase/.temp/

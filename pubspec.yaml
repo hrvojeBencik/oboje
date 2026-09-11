@@ -8,9 +8,9 @@ environment:
 
 dependencies:
   auto_route: ^11.1.0
+  crypto: ^3.0.7
   drift: ^2.35.0
   drift_flutter: ^0.3.1
-  equatable: ^2.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -19,12 +19,13 @@ dependencies:
   freezed_annotation: ^3.1.0
   get_it: ^9.2.1
   google_fonts: ^8.2.1
+  google_sign_in: ^7.2.0
   injectable: ^3.0.0
   intl: ^0.20.3
   json_annotation: ^4.12.0
-  path: ^1.9.1
-  path_provider: ^2.1.6
+  sign_in_with_apple: ^8.2.0
   sqlite3_flutter_libs: ^0.6.0+eol
+  supabase_flutter: ^2.17.2
 
 dev_dependencies:
   flutter_test:

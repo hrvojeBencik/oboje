@@ -5,10 +5,13 @@ import 'package:injectable/injectable.dart';
 import 'remote_store.dart';
 
 /// In-memory [RemoteStore]: keeps every synced table's rows in a nested
-/// map, in DI as the `RemoteStore` for all of M0, replaced by a Supabase
-/// implementation in M1. Also doubles as a test double via [failNextWith],
-/// [rejectNext], [calls] and [pushChange].
-@LazySingleton(as: RemoteStore)
+/// map. Registered as the `RemoteStore` for [Environment.test] (where it
+/// also doubles as a test double via [failNextWith], [rejectNext], [calls]
+/// and [pushChange]) and, temporarily, for [Environment.prod] too — until
+/// Task 5 adds `SupabaseRemoteStore` there is no prod `RemoteStore`
+/// implementation, and `SyncEngine` depends on one, so `prod` keeps this
+/// fake registered so `configureDependencies()` doesn't throw at startup.
+@LazySingleton(as: RemoteStore, env: [Environment.prod, Environment.test])
 class FakeRemoteStore implements RemoteStore {
   final Map<String, Map<String, Map<String, Object?>>> _tables = {};
   final StreamController<RemoteChange> _changesController =
