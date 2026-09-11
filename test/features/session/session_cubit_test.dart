@@ -1,0 +1,185 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/sync/sync_engine.dart';
+import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
+import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
+import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:twogether_app/features/profile/domain/entities/profile.dart';
+import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockProfileRepository extends Mock implements ProfileRepository {}
+
+class _MockPartnershipRepository extends Mock
+    implements PartnershipRepository {}
+
+class _MockSyncEngine extends Mock implements SyncEngine {}
+
+/// Lets buffered stream events and the `await`s inside `SessionCubit`'s
+/// handlers drain before we assert on `cubit.state` / verify mock calls.
+Future<void> _flush() async {
+  for (var i = 0; i < 10; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
+void main() {
+  late _MockAuthRepository authRepository;
+  late _MockProfileRepository profileRepository;
+  late _MockPartnershipRepository partnershipRepository;
+  late _MockSyncEngine syncEngine;
+  late AppDatabase db;
+  late StreamController<AuthUser?> authController;
+  late StreamController<Profile?> profileController;
+  late StreamController<Partnership?> partnershipController;
+
+  const user = AuthUser(id: 'u1', email: 'a@twogether.test');
+  const profileNoName = Profile(userId: 'u1', displayName: '');
+  const profileWithName = Profile(userId: 'u1', displayName: 'Mia');
+
+  final Partnership pendingPartnership = Partnership(
+    id: 'p1',
+    user1Id: 'u1',
+    inviteCode: 'K7M2QX',
+    inviteExpiresAt: DateTime.utc(2026, 9, 12),
+    status: PartnershipStatus.pending,
+    currency: 'EUR',
+  );
+  final Partnership activePartnership = pendingPartnership.copyWith(
+    status: PartnershipStatus.active,
+    user2Id: 'u2',
+    connectedAt: DateTime.utc(2026, 9, 13),
+  );
+  final Partnership archivedPartnership = activePartnership.copyWith(
+    status: PartnershipStatus.archived,
+    archivedAt: DateTime.utc(2026, 9, 14),
+  );
+
+  setUp(() {
+    authRepository = _MockAuthRepository();
+    profileRepository = _MockProfileRepository();
+    partnershipRepository = _MockPartnershipRepository();
+    syncEngine = _MockSyncEngine();
+    db = AppDatabase.forTesting();
+
+    authController = StreamController<AuthUser?>();
+    profileController = StreamController<Profile?>();
+    partnershipController = StreamController<Partnership?>();
+
+    when(() => authRepository.authState)
+        .thenAnswer((_) => authController.stream);
+    when(() => profileRepository.watchMine())
+        .thenAnswer((_) => profileController.stream);
+    when(() => partnershipRepository.watchCurrent())
+        .thenAnswer((_) => partnershipController.stream);
+    when(() => syncEngine.start(any())).thenAnswer((_) async {});
+    when(() => syncEngine.stop()).thenAnswer((_) async {});
+  });
+
+  tearDown(() async {
+    // Not every test subscribes to every controller (e.g. `needsProfile`
+    // never listens to `partnershipController`), and a single-subscription
+    // `StreamController`'s `close()` future only completes once its
+    // stream has been listened to — otherwise it waits forever. These are
+    // plain in-memory objects with nothing to leak, so just drop them.
+    await db.close();
+  });
+
+  SessionCubit buildCubit() => SessionCubit(
+    authRepository,
+    profileRepository,
+    partnershipRepository,
+    syncEngine,
+    db,
+  );
+
+  test('initial state is loading', () {
+    expect(buildCubit().state, const SessionState.loading());
+  });
+
+  test(
+    'signed-out auth stream emits signedOut and wipes the local database',
+    () async {
+      await db
+          .into(db.syncState)
+          .insert(
+            SyncStateCompanion.insert(
+              targetTable: 'lists',
+              lastPulledAt: Value(DateTime.utc(2026, 1, 1)),
+            ),
+          );
+
+      final cubit = buildCubit();
+      cubit.start();
+      authController.add(null);
+      await _flush();
+
+      expect(cubit.state, const SessionState.signedOut());
+      verify(() => syncEngine.stop()).called(1);
+      expect(await db.select(db.syncState).get(), isEmpty);
+    },
+  );
+
+  test('user with an empty display name emits needsProfile', () async {
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileNoName);
+    await _flush();
+
+    expect(cubit.state, const SessionState.needsProfile(user));
+    verifyNever(() => partnershipRepository.watchCurrent());
+  });
+
+  test('user with a name and a pending partnership emits needsPartner(user, pending)', () async {
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileWithName);
+    partnershipController.add(pendingPartnership);
+    await _flush();
+
+    expect(cubit.state, SessionState.needsPartner(user, pendingPartnership));
+    verifyNever(() => syncEngine.start(any()));
+  });
+
+  test('user with an active partnership emits ready and starts the sync engine '
+      'exactly once even if the stream re-emits the same row', () async {
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileWithName);
+    partnershipController.add(activePartnership);
+    await _flush();
+    partnershipController.add(activePartnership);
+    await _flush();
+
+    expect(cubit.state, SessionState.ready(user, activePartnership));
+    verify(() => syncEngine.start('p1')).called(1);
+  });
+
+  test('an active partnership going archived stops the sync engine and emits '
+      'needsPartner(user, null)', () async {
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileWithName);
+    partnershipController.add(activePartnership);
+    await _flush();
+    partnershipController.add(archivedPartnership);
+    await _flush();
+
+    expect(cubit.state, const SessionState.needsPartner(user, null));
+    verify(() => syncEngine.start('p1')).called(1);
+    verify(() => syncEngine.stop()).called(1);
+  });
+}

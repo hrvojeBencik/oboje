@@ -4,9 +4,18 @@ import 'package:flutter/material.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../session/presentation/widgets/session_navigator.dart';
 
-/// First screen shown on launch. In M1 this becomes the session check;
-/// for now it always routes to the tab shell on the first frame.
+/// First screen shown on launch. `SessionNavigator` (in `app.dart`)
+/// replaces this with the right screen as soon as `SessionCubit` reports
+/// its first non-loading state — that is the only navigation path in a
+/// real run, where `SessionCubit` is always resolvable.
+///
+/// The fallback below only fires if `SessionCubit` cannot be resolved at
+/// all (its dependency graph needs a live `SupabaseClient`, unavailable
+/// to a widget test that pumps `TwogetherApp` directly without calling
+/// `main()`/`Supabase.initialize`, e.g. `home_shell_test.dart`): without
+/// it such a test would be stuck on this screen forever.
 @RoutePage()
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -19,9 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    if (SessionNavigator.hasSession) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // TODO(M1): start SyncEngine after pairing
       context.router.replace(const HomeShellRoute());
     });
   }

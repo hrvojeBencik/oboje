@@ -58,6 +58,8 @@ import 'package:twogether_app/features/profile/domain/repositories/profile_repos
     as _i118;
 import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_cubit.dart'
     as _i598;
+import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
+    as _i212;
 
 const String _prod = 'prod';
 const String _test = 'test';
@@ -107,6 +109,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i212.SessionCubit>(
+      () => _i212.SessionCubit(
+        gh<_i99.AuthRepository>(),
+        gh<_i118.ProfileRepository>(),
+        gh<_i129.PartnershipRepository>(),
+        gh<_i996.SyncEngine>(),
+        gh<_i590.AppDatabase>(),
+      ),
     );
     gh.factory<_i734.CreatePartnershipUseCase>(
       () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),

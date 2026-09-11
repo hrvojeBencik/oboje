@@ -59,4 +59,15 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   int get schemaVersion => 1;
+
+  /// Deletes every row of every table, in one transaction. Called by
+  /// `SessionCubit` right before it emits `signedOut`, so no data from the
+  /// previous account lingers locally.
+  Future<void> clearAll() {
+    return transaction(() async {
+      for (final table in allTables) {
+        await delete(table).go();
+      }
+    });
+  }
 }

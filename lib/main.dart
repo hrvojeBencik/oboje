@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
+import 'features/session/presentation/bloc/session_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +22,6 @@ Future<void> main() async {
     ),
   );
   await configureDependencies();
+  getIt<SessionCubit>().start();
   runApp(const TwogetherApp());
 }
