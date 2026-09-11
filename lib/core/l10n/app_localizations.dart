@@ -127,13 +127,13 @@ abstract class AppLocalizations {
   /// No description provided for @emptyHomeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nothing here yet'**
+  /// **'You\'re all set'**
   String get emptyHomeTitle;
 
   /// No description provided for @emptyHomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Connect with your partner to get started.'**
+  /// **'Add a list, an expense or a date with the + button.'**
   String get emptyHomeBody;
 
   /// No description provided for @quickAddTitle.

@@ -39,37 +39,49 @@ class _PairingBody extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PairingHeader(title: l10n.pairingTitle),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.s16,
-                  AppSizes.s8,
-                  AppSizes.s16,
-                  AppSizes.s16,
+        child: BlocBuilder<PairingCubit, PairingState>(
+          builder: (BuildContext context, PairingState state) {
+            // Only the "waiting" and "entering" states get a working back
+            // chevron (back to "choose"); the pending partnership on the
+            // server stays valid, so re-entering "choose" and tapping
+            // Generate again just shows the same code (see
+            // PairingCubit.startGenerate). Other states show the settings
+            // shortcut instead - see PairingHeader.
+            final VoidCallback? onBack = switch (state) {
+              PairingWaiting() ||
+              PairingEntering() => context.read<PairingCubit>().backToChoose,
+              _ => null,
+            };
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PairingHeader(title: l10n.pairingTitle, onBack: onBack),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSizes.s16,
+                      AppSizes.s8,
+                      AppSizes.s16,
+                      AppSizes.s16,
+                    ),
+                    child: switch (state) {
+                      PairingChoose() => const PairingChooseView(),
+                      PairingGenerating() => const Center(
+                        child: CircularProgressIndicator(),
+                      ),
+                      PairingWaiting(:final pending) => PairingWaitingView(
+                        pending: pending,
+                      ),
+                      PairingEntering() => const PairingEnteringView(),
+                      PairingFailureState(:final code) => PairingFailureView(
+                        code: code,
+                      ),
+                    },
+                  ),
                 ),
-                child: BlocBuilder<PairingCubit, PairingState>(
-                  builder: (BuildContext context, PairingState state) =>
-                      switch (state) {
-                        PairingChoose() => const PairingChooseView(),
-                        PairingGenerating() => const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                        PairingWaiting(:final pending) => PairingWaitingView(
-                          pending: pending,
-                        ),
-                        PairingEntering() => const PairingEnteringView(),
-                        PairingFailureState(:final code) => PairingFailureView(
-                          code: code,
-                        ),
-                      },
-                ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

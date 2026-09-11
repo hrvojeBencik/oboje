@@ -13,15 +13,25 @@ class _MockCreatePartnership extends Mock implements CreatePartnershipUseCase {}
 
 class _MockJoinPartnership extends Mock implements JoinPartnershipUseCase {}
 
+class _MockPartnershipRepository extends Mock
+    implements PartnershipRepository {}
+
 void main() {
   late _MockCreatePartnership create;
   late _MockJoinPartnership join;
+  late _MockPartnershipRepository repository;
 
-  PairingCubit buildCubit() => PairingCubit(create, join);
+  PairingCubit buildCubit() => PairingCubit(create, join, repository);
 
   setUp(() {
     create = _MockCreatePartnership();
     join = _MockJoinPartnership();
+    repository = _MockPartnershipRepository();
+    // Only consulted by the already_has_partnership recovery path; most
+    // tests never call it, but stub it unconditionally so unrelated
+    // interactions don't throw a MissingStubError.
+    when(() => repository.watchCurrent())
+        .thenAnswer((_) => Stream<Partnership?>.value(null));
   });
 
   final Partnership partnership = Partnership(
@@ -55,7 +65,44 @@ void main() {
       'startGenerate failure emits failure with the raw code',
       setUp: () {
         when(() => create(currency: 'EUR'))
+            .thenThrow(const PairingFailure('code_generation_failed'));
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.startGenerate('EUR'),
+      expect: () => const <PairingState>[
+        PairingState.generating(),
+        PairingState.failure('code_generation_failed'),
+      ],
+    );
+
+    blocTest<PairingCubit, PairingState>(
+      'startGenerate reuses the existing pending partnership instead of '
+      'failing when create rejects with already_has_partnership',
+      setUp: () {
+        when(() => create(currency: 'EUR'))
             .thenThrow(const PairingFailure('already_has_partnership'));
+        when(() => repository.watchCurrent())
+            .thenAnswer((_) => Stream<Partnership?>.value(partnership));
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.startGenerate('EUR'),
+      expect: () => <PairingState>[
+        const PairingState.generating(),
+        PairingState.waiting(partnership),
+      ],
+      verify: (_) {
+        verify(() => repository.watchCurrent()).called(1);
+      },
+    );
+
+    blocTest<PairingCubit, PairingState>(
+      'startGenerate still fails if already_has_partnership is reported '
+      'but there is no pending partnership to show',
+      setUp: () {
+        when(() => create(currency: 'EUR'))
+            .thenThrow(const PairingFailure('already_has_partnership'));
+        when(() => repository.watchCurrent())
+            .thenAnswer((_) => Stream<Partnership?>.value(null));
       },
       build: buildCubit,
       act: (cubit) => cubit.startGenerate('EUR'),
@@ -70,6 +117,22 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.startEnter(),
       expect: () => const <PairingState>[PairingState.entering()],
+    );
+
+    blocTest<PairingCubit, PairingState>(
+      'backToChoose returns to the choose state from waiting',
+      build: buildCubit,
+      seed: () => PairingState.waiting(partnership),
+      act: (cubit) => cubit.backToChoose(),
+      expect: () => const <PairingState>[PairingState.choose()],
+    );
+
+    blocTest<PairingCubit, PairingState>(
+      'backToChoose returns to the choose state from entering',
+      build: buildCubit,
+      seed: () => const PairingState.entering(code: 'K7M2QX'),
+      act: (cubit) => cubit.backToChoose(),
+      expect: () => const <PairingState>[PairingState.choose()],
     );
 
     blocTest<PairingCubit, PairingState>(

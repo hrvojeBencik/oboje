@@ -12,20 +12,35 @@ import 'pairing_state.dart';
 /// to [PartnershipRepository.watchCurrent] once the partnership is active.
 @injectable
 class PairingCubit extends Cubit<PairingState> {
-  PairingCubit(this._create, this._join) : super(const PairingState.choose());
+  PairingCubit(this._create, this._join, this._repository)
+    : super(const PairingState.choose());
 
   final CreatePartnershipUseCase _create;
   final JoinPartnershipUseCase _join;
+  final PartnershipRepository _repository;
 
   /// Generates a code for [currency]. On success moves to
-  /// [PairingState.waiting]; a failed create ends the flow at
-  /// [PairingState.failure] since there is no form left to retry from.
+  /// [PairingState.waiting]. If a pending partnership already exists
+  /// server-side (the caller navigated back to "choose" from "waiting"
+  /// and tapped Generate again), `create_partnership` rejects with
+  /// `already_has_partnership` rather than creating a second one; that
+  /// case is not a failure, it just re-shows the existing pending
+  /// partnership read via [PartnershipRepository.watchCurrent]. Any other
+  /// failure ends the flow at [PairingState.failure] since there is no
+  /// form left to retry from.
   Future<void> startGenerate(String currency) async {
     emit(const PairingState.generating());
     try {
       final Partnership partnership = await _create(currency: currency);
       emit(PairingState.waiting(partnership));
     } on PairingFailure catch (e) {
+      if (e.code == 'already_has_partnership') {
+        final Partnership? pending = await _repository.watchCurrent().first;
+        if (pending != null) {
+          emit(PairingState.waiting(pending));
+          return;
+        }
+      }
       emit(PairingState.failure(e.code));
     } catch (_) {
       emit(const PairingState.failure('unknown'));
