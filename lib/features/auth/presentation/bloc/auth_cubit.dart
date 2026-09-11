@@ -68,6 +68,8 @@ class AuthCubit extends Cubit<AuthState> {
       emit(const AuthState.resetEmailSent());
     } on AuthFailure catch (e) {
       emit(AuthState.failure(AuthErrorCode.provider, message: e.message));
+    } catch (_) {
+      emit(const AuthState.failure(AuthErrorCode.provider, message: null));
     }
   }
 
@@ -84,6 +86,13 @@ class AuthCubit extends Cubit<AuthState> {
             ? const AuthState.idle()
             : AuthState.failure(AuthErrorCode.provider, message: e.message),
       );
+    } catch (_) {
+      // A repository is expected to only ever throw AuthFailure; this is a
+      // last-resort guard so a stray exception (e.g. one that slipped past
+      // the repository's own mapping) still never puts raw exception text
+      // — which can contain backend details like a hostname — in front of
+      // the user.
+      emit(const AuthState.failure(AuthErrorCode.provider, message: null));
     }
   }
 

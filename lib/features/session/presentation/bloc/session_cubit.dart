@@ -57,10 +57,12 @@ class SessionCubit extends Cubit<SessionState> {
     _authSub = _authRepository.authState.listen(_onAuthChanged);
   }
 
-  /// Re-reads the profile via [ProfileRepository.getMine]. Kept for
-  /// callers that want an immediate re-check; [SessionCubit] itself does
-  /// not need it since [ProfileRepository.watchMine] already reacts to a
-  /// saved name on its own.
+  /// Re-reads the profile via [ProfileRepository.getMine] and re-runs the
+  /// same derivation [ProfileRepository.watchMine]'s subscription uses.
+  /// Called by `ProfileSetupScreen` right after a successful save, so the
+  /// user moves on immediately rather than waiting on [watchMine] (which
+  /// depends on Supabase Realtime being configured for `profiles` and
+  /// delivering the update promptly).
   Future<void> refreshProfile() async {
     final AuthUser? user = _currentUser;
     if (user == null) return;

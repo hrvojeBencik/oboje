@@ -9,6 +9,7 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../../session/presentation/bloc/session_cubit.dart';
 import '../bloc/profile_setup_cubit.dart';
 import '../bloc/profile_setup_state.dart';
 
@@ -53,8 +54,15 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       body: BlocListener<ProfileSetupCubit, ProfileSetupState>(
+        // `ProfileSetupCubit` never navigates: `saved` here nudges
+        // `SessionCubit` to re-check the profile immediately, rather than
+        // waiting on it to notice via `ProfileRepository.watchMine`
+        // (Supabase Realtime for `profiles` can be slow, disabled, or —
+        // as it was until 20260911000400_profiles_realtime.sql — simply
+        // not configured to deliver updates at all).
         listener: (BuildContext context, ProfileSetupState state) =>
             state.whenOrNull(
+              saved: () => getIt<SessionCubit>().refreshProfile(),
               failure: (ProfileSetupError error) =>
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

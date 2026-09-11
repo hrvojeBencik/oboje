@@ -7,8 +7,10 @@ import 'auth_state.dart';
 /// Cubits have no [BuildContext] and so cannot call [AppLocalizations]
 /// directly; [AuthState.failure] carries a code instead, and the screens
 /// (which do have a [BuildContext]) resolve it here. [AuthErrorCode.provider]
-/// is always emitted with a non-null [message] (the provider/server's own
-/// error text), so that is shown as-is rather than through l10n.
+/// carries the provider/server's own error text as [message] and that is
+/// shown as-is; a `null` [message] means the failure was generic/unmapped
+/// (e.g. a network error that must not leak backend details like a
+/// hostname), so [AppLocalizations.genericError] is shown instead.
 String authErrorMessage(
   AppLocalizations l10n,
   AuthErrorCode code,
@@ -20,6 +22,6 @@ String authErrorMessage(
     case AuthErrorCode.passwordTooShort:
       return l10n.passwordTooShort;
     case AuthErrorCode.provider:
-      return message ?? '';
+      return message ?? l10n.genericError;
   }
 }

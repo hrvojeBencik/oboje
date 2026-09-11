@@ -4,9 +4,11 @@ import 'package:injectable/injectable.dart';
 import '../../domain/repositories/profile_repository.dart';
 import 'profile_setup_state.dart';
 
-/// Drives [ProfileSetupScreen]. Never navigates: once
-/// [ProfileRepository.watchMine] reflects the saved name, `SessionCubit`
-/// (Task 6) moves the user on to pairing.
+/// Drives [ProfileSetupScreen]. Never navigates itself: on [saved], the
+/// screen's `BlocListener` calls `SessionCubit.refreshProfile()`, which
+/// re-derives the session state and moves the user on to pairing (also
+/// backstopped by [ProfileRepository.watchMine], which the same
+/// `SessionCubit` subscribes to independently).
 @injectable
 class ProfileSetupCubit extends Cubit<ProfileSetupState> {
   ProfileSetupCubit(this._repository) : super(const ProfileSetupState.idle());

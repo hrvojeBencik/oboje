@@ -140,6 +140,26 @@ void main() {
     verifyNever(() => partnershipRepository.watchCurrent());
   });
 
+  test('refreshProfile re-reads getMine and advances needsProfile to '
+      'needsPartner once a name is set', () async {
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileNoName);
+    await _flush();
+    expect(cubit.state, const SessionState.needsProfile(user));
+
+    when(() => profileRepository.getMine())
+        .thenAnswer((_) async => profileWithName);
+    await cubit.refreshProfile();
+    await _flush();
+    partnershipController.add(pendingPartnership);
+    await _flush();
+
+    verify(() => profileRepository.getMine()).called(1);
+    expect(cubit.state, SessionState.needsPartner(user, pendingPartnership));
+  });
+
   test('user with a name and a pending partnership emits needsPartner(user, pending)', () async {
     final cubit = buildCubit();
     cubit.start();

@@ -6,10 +6,17 @@ import '../entities/auth_user.dart';
 /// (Apple/Google) rather than the provider rejecting the attempt; callers
 /// treat that as a silent return to [AuthState.idle] rather than a
 /// user-facing error.
+///
+/// [message] is `null` for a generic/network failure (a raw
+/// `ClientException`/`SocketException` etc. that reached the repository) so
+/// that never surfaces backend details like a hostname to the user; the UI
+/// falls back to [AppLocalizations.genericError] in that case. It is always
+/// non-null for a provider-reported failure (Apple/Google/Supabase Auth),
+/// whose text is safe and meaningful to show as-is.
 class AuthFailure implements Exception {
   const AuthFailure(this.message, {this.cancelled = false});
 
-  final String message;
+  final String? message;
   final bool cancelled;
 
   @override

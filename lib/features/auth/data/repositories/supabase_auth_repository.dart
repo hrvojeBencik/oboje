@@ -87,6 +87,14 @@ class SupabaseAuthRepository implements AuthRepository {
       throw AuthFailure(e.message);
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } on AuthFailure {
+      rethrow;
+    } catch (_) {
+      // Anything else (e.g. a ClientException/SocketException from a
+      // network failure) must never surface raw to the UI — it can
+      // contain backend details like a hostname. Map to a generic
+      // failure; the screen falls back to a localized message.
+      throw const AuthFailure(null);
     }
   }
 
@@ -138,6 +146,10 @@ class SupabaseAuthRepository implements AuthRepository {
       throw AuthFailure(e.description ?? 'Google sign-in failed');
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } on AuthFailure {
+      rethrow;
+    } catch (_) {
+      throw const AuthFailure(null);
     }
   }
 
@@ -150,6 +162,8 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth.signInWithPassword(email: email, password: password);
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } catch (_) {
+      throw const AuthFailure(null);
     }
   }
 
@@ -162,6 +176,8 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth.signUp(email: email, password: password);
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } catch (_) {
+      throw const AuthFailure(null);
     }
   }
 
@@ -174,6 +190,8 @@ class SupabaseAuthRepository implements AuthRepository {
       );
     } on AuthException catch (e) {
       throw AuthFailure(e.message);
+    } catch (_) {
+      throw const AuthFailure(null);
     }
   }
 

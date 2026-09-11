@@ -130,6 +130,26 @@ void main() {
     );
 
     blocTest<AuthCubit, AuthState>(
+      'a non-AuthFailure exception (e.g. a raw network error) emits '
+      'submitting then a generic provider failure, never the raw '
+      'exception text',
+      setUp: () {
+        when(
+          () => signInWithEmail(
+            email: any(named: 'email'),
+            password: any(named: 'password'),
+          ),
+        ).thenThrow(Exception('boom'));
+      },
+      build: buildCubit,
+      act: (cubit) => cubit.signInWithEmail('mia@example.com', 'password1'),
+      expect: () => const <AuthState>[
+        AuthState.submitting(AuthMethod.email),
+        AuthState.failure(AuthErrorCode.provider, message: null),
+      ],
+    );
+
+    blocTest<AuthCubit, AuthState>(
       'apple cancelled emits submitting then idle',
       setUp: () {
         when(() => signInWithApple())
