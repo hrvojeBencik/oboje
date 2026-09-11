@@ -5,8 +5,9 @@
 -- identity via auth.uid() inside the function body.
 --
 -- Exact raise message strings the client maps to user-facing copy:
--- 'already_has_partnership', 'invalid_code', 'expired', 'own_code',
--- 'already_paired'.
+-- 'already_has_partnership', 'code_generation_failed', 'invalid_code',
+-- 'expired', 'own_code', 'already_paired', 'no_active_partnership',
+-- 'not_authenticated'.
 
 create or replace function public.create_partnership(p_currency text)
 returns public.partnerships
@@ -21,6 +22,10 @@ declare
   v_attempt int := 0;
   v_i int;
 begin
+  if auth.uid() is null then
+    raise exception using message = 'not_authenticated';
+  end if;
+
   if exists (
     select 1 from public.partnerships
     where (user1_id = auth.uid() or user2_id = auth.uid())
@@ -69,6 +74,10 @@ as $$
 declare
   v_partnership public.partnerships;
 begin
+  if auth.uid() is null then
+    raise exception using message = 'not_authenticated';
+  end if;
+
   select * into v_partnership
   from public.partnerships
   where invite_code = upper(p_code) and status = 'pending';
@@ -96,7 +105,15 @@ begin
   update public.partnerships
   set user2_id = auth.uid(), status = 'active', connected_at = now()
   where id = v_partnership.id
-  returning * into v_partnership;
+    and status = 'pending';
+
+  if not found then
+    raise exception using message = 'invalid_code';
+  end if;
+
+  select * into v_partnership
+  from public.partnerships
+  where id = v_partnership.id;
 
   update public.profiles
   set current_partnership_id = v_partnership.id
@@ -129,6 +146,10 @@ declare
   v_user1 uuid;
   v_user2 uuid;
 begin
+  if auth.uid() is null then
+    raise exception using message = 'not_authenticated';
+  end if;
+
   select id, user1_id, user2_id into v_partnership_id, v_user1, v_user2
   from public.partnerships
   where (user1_id = auth.uid() or user2_id = auth.uid())
@@ -147,6 +168,10 @@ begin
   where user_id in (v_user1, v_user2);
 end;
 $$;
+
+revoke all on function public.create_partnership(text) from public, anon;
+revoke all on function public.join_partnership(text) from public, anon;
+revoke all on function public.disconnect_partnership() from public, anon;
 
 grant execute on function public.create_partnership(text) to authenticated;
 grant execute on function public.join_partnership(text) to authenticated;
