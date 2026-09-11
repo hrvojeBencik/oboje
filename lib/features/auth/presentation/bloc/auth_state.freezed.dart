@@ -126,12 +126,12 @@ return resetEmailSent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( AuthMethod method)?  submitting,TResult Function( String message)?  failure,TResult Function()?  resetEmailSent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function( AuthMethod method)?  submitting,TResult Function( AuthErrorCode code,  String? message)?  failure,TResult Function()?  resetEmailSent,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthIdle() when idle != null:
 return idle();case AuthSubmitting() when submitting != null:
 return submitting(_that.method);case AuthFailureState() when failure != null:
-return failure(_that.message);case AuthResetEmailSent() when resetEmailSent != null:
+return failure(_that.code,_that.message);case AuthResetEmailSent() when resetEmailSent != null:
 return resetEmailSent();case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return resetEmailSent();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( AuthMethod method)  submitting,required TResult Function( String message)  failure,required TResult Function()  resetEmailSent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function( AuthMethod method)  submitting,required TResult Function( AuthErrorCode code,  String? message)  failure,required TResult Function()  resetEmailSent,}) {final _that = this;
 switch (_that) {
 case AuthIdle():
 return idle();case AuthSubmitting():
 return submitting(_that.method);case AuthFailureState():
-return failure(_that.message);case AuthResetEmailSent():
+return failure(_that.code,_that.message);case AuthResetEmailSent():
 return resetEmailSent();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return resetEmailSent();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( AuthMethod method)?  submitting,TResult? Function( String message)?  failure,TResult? Function()?  resetEmailSent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function( AuthMethod method)?  submitting,TResult? Function( AuthErrorCode code,  String? message)?  failure,TResult? Function()?  resetEmailSent,}) {final _that = this;
 switch (_that) {
 case AuthIdle() when idle != null:
 return idle();case AuthSubmitting() when submitting != null:
 return submitting(_that.method);case AuthFailureState() when failure != null:
-return failure(_that.message);case AuthResetEmailSent() when resetEmailSent != null:
+return failure(_that.code,_that.message);case AuthResetEmailSent() when resetEmailSent != null:
 return resetEmailSent();case _:
   return null;
 
@@ -288,10 +288,11 @@ as AuthMethod,
 
 
 class AuthFailureState implements AuthState {
-  const AuthFailureState(this.message);
+  const AuthFailureState(this.code, {this.message});
   
 
- final  String message;
+ final  AuthErrorCode code;
+ final  String? message;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -303,18 +304,18 @@ $AuthFailureStateCopyWith<AuthFailureState> get copyWith => _$AuthFailureStateCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthFailureState&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthFailureState&&(identical(other.code, code) || other.code == code)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message);
+    return Object.hash(runtimeType,code,message);
 }
 
 @override
 String toString() {
-    return 'AuthState.failure(message: $message)';
+    return 'AuthState.failure(code: $code, message: $message)';
 }
 
 
@@ -325,7 +326,7 @@ abstract mixin class $AuthFailureStateCopyWith<$Res> implements $AuthStateCopyWi
   factory $AuthFailureStateCopyWith(AuthFailureState value, $Res Function(AuthFailureState) _then) = _$AuthFailureStateCopyWithImpl;
 @useResult
 $Res call({
- String message
+ AuthErrorCode code, String? message
 });
 
 
@@ -342,10 +343,11 @@ class _$AuthFailureStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? code = null,Object? message = freezed,}) {
   return _then(AuthFailureState(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as AuthErrorCode,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

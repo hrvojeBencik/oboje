@@ -38,7 +38,7 @@ class AuthCubit extends Cubit<AuthState> {
       _run(AuthMethod.google, _signInWithGoogle.call);
 
   Future<void> signInWithEmail(String email, String password) {
-    final String? error = _validate(email, password);
+    final AuthErrorCode? error = _validate(email, password);
     if (error != null) {
       emit(AuthState.failure(error));
       return Future<void>.value();
@@ -50,7 +50,7 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   Future<void> signUpWithEmail(String email, String password) {
-    final String? error = _validate(email, password);
+    final AuthErrorCode? error = _validate(email, password);
     if (error != null) {
       emit(AuthState.failure(error));
       return Future<void>.value();
@@ -67,7 +67,7 @@ class AuthCubit extends Cubit<AuthState> {
       await _sendPasswordReset(email);
       emit(const AuthState.resetEmailSent());
     } on AuthFailure catch (e) {
-      emit(AuthState.failure(e.message));
+      emit(AuthState.failure(AuthErrorCode.provider, message: e.message));
     }
   }
 
@@ -79,13 +79,17 @@ class AuthCubit extends Cubit<AuthState> {
       await action();
       emit(const AuthState.idle());
     } on AuthFailure catch (e) {
-      emit(e.cancelled ? const AuthState.idle() : AuthState.failure(e.message));
+      emit(
+        e.cancelled
+            ? const AuthState.idle()
+            : AuthState.failure(AuthErrorCode.provider, message: e.message),
+      );
     }
   }
 
-  String? _validate(String email, String password) {
-    if (!email.contains('@')) return 'Enter a valid email';
-    if (password.length < 8) return 'Password must be at least 8 characters';
+  AuthErrorCode? _validate(String email, String password) {
+    if (!email.contains('@')) return AuthErrorCode.invalidEmail;
+    if (password.length < 8) return AuthErrorCode.passwordTooShort;
     return null;
   }
 }

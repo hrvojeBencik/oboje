@@ -78,7 +78,9 @@ void main() {
       'invalid email emits failure and never calls the use case',
       build: buildCubit,
       act: (cubit) => cubit.signInWithEmail('not-an-email', 'password1'),
-      expect: () => const <AuthState>[AuthState.failure('Enter a valid email')],
+      expect: () => const <AuthState>[
+        AuthState.failure(AuthErrorCode.invalidEmail),
+      ],
       verify: (_) {
         verifyNever(
           () => signInWithEmail(
@@ -94,7 +96,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.signInWithEmail('mia@example.com', 'short'),
       expect: () => const <AuthState>[
-        AuthState.failure('Password must be at least 8 characters'),
+        AuthState.failure(AuthErrorCode.passwordTooShort),
       ],
       verify: (_) {
         verifyNever(
@@ -120,7 +122,10 @@ void main() {
       act: (cubit) => cubit.signInWithEmail('mia@example.com', 'password1'),
       expect: () => const <AuthState>[
         AuthState.submitting(AuthMethod.email),
-        AuthState.failure('Invalid login credentials'),
+        AuthState.failure(
+          AuthErrorCode.provider,
+          message: 'Invalid login credentials',
+        ),
       ],
     );
 

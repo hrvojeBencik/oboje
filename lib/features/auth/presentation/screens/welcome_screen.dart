@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../bloc/auth_cubit.dart';
+import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/social_sign_in_buttons.dart';
 import '../widgets/twogether_logo_mark.dart';
@@ -37,9 +38,10 @@ class _WelcomeBody extends StatelessWidget {
       backgroundColor: AppColors.background,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) => state.whenOrNull(
-          failure: (String message) =>
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(message))),
+          failure: (AuthErrorCode code, String? message) =>
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(authErrorMessage(l10n, code, message))),
+              ),
         ),
         child: SafeArea(
           child: Padding(

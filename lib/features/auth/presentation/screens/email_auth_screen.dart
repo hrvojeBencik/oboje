@@ -7,6 +7,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../bloc/auth_cubit.dart';
+import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/email_auth_form.dart';
 import '../widgets/email_auth_header.dart';
@@ -39,9 +40,10 @@ class _EmailAuthBody extends StatelessWidget {
           resetEmailSent: () =>
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(l10n.resetEmailSent))),
-          failure: (String message) =>
-              ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(message))),
+          failure: (AuthErrorCode code, String? message) =>
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(authErrorMessage(l10n, code, message))),
+              ),
         ),
         child: SafeArea(
           child: Padding(
