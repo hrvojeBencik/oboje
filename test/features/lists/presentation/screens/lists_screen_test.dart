@@ -1,0 +1,106 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/di/injection.dart';
+import 'package:twogether_app/core/l10n/app_localizations.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:twogether_app/features/lists/presentation/screens/lists_screen.dart';
+
+void main() {
+  setUp(() async {
+    await configureDependencies(env: Environment.test);
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+    );
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+  });
+
+  Future<void> pumpLists(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ListsScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  // Disposing ListsScreen's BlocProvider (by pumping something else in its
+  // place) cancels ListsCubit's drift stream subscription, which schedules
+  // drift's own real `Timer.run` to keep the query cache alive a beat longer
+  // (see the comment at `StreamQueryStore.markAsClosed`). The test framework
+  // disposes the tree itself once the test body returns, but only pumps with
+  // no explicit duration afterwards, which never calls `elapse()` and so
+  // never fires that timer — tripping its own end-of-test "no pending
+  // timers" check. Disposing (and pumping a real duration) ourselves here,
+  // as the last thing the test body does, fires it while we're still in
+  // control, so there's nothing left for that automatic disposal to trip on.
+  Future<void> disposeTree(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+
+  testWidgets('shows an existing list as a card', (tester) async {
+    // `createList` does real async work (a Drift/sqlite3 FFI round trip)
+    // that never resolves under the fake-async zone `testWidgets` runs in
+    // unless it runs for real via `runAsync` — without this the awaited
+    // Future simply never completes and the test hangs forever instead of
+    // failing.
+    final ListsRepository repository = getIt<ListsRepository>();
+    await tester.runAsync(
+      () => repository.createList(name: 'Groceries', type: ListType.simple),
+    );
+
+    await pumpLists(tester);
+
+    expect(find.text('Groceries'), findsOneWidget);
+    expect(find.text('Simple'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('empty state has a New list action that opens the sheet', (
+    tester,
+  ) async {
+    await pumpLists(tester);
+
+    expect(find.text('No lists yet'), findsOneWidget);
+
+    await tester.tap(find.text('New list'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('tapping + fills the new list sheet and Create adds a card', (
+    tester,
+  ) async {
+    await pumpLists(tester);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Weekend chores');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Weekend chores'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+}

@@ -63,6 +63,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyListsAction => 'New list';
 
   @override
+  String get listsTitle => 'Lists';
+
+  @override
+  String get newList => 'New list';
+
+  @override
+  String get listName => 'List name';
+
+  @override
+  String get listTypeLabel => 'Type';
+
+  @override
+  String get listTypeSimple => 'Simple';
+
+  @override
+  String get listTypeSimpleHint => 'Quick checklist';
+
+  @override
+  String get listTypeComplex => 'Complex';
+
+  @override
+  String get listTypeComplexHint => 'Notes, photos, cost, due dates';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String itemsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left',
+      one: '1 left',
+      zero: 'All done',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String estimatedSuffix(String amount) {
+    return '$amount est.';
+  }
+
+  @override
+  String get listDeleted => 'List deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get emptyFinanceTitle => 'No expenses this month';
 
   @override

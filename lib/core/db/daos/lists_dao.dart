@@ -32,6 +32,27 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         .watchSingleOrNull();
   }
 
+  /// One-shot lookup of the list with [id], or `null` if it doesn't exist or
+  /// is soft-deleted. Prefer this over `watchList(id).first` for a single
+  /// read: subscribing to and immediately cancelling a `.watch()` stream
+  /// schedules drift's own cleanup `Timer` (see `StreamQueryStore
+  /// .markAsClosed`), which real Flutter widget tests can trip over.
+  Future<ListRow?> getList(String id) {
+    return (select(
+      lists,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
+  /// One-shot lookup of every list within [partnershipId], excluding
+  /// soft-deleted ones. See [getList] for why this is preferred over
+  /// `watchLists(partnershipId).first` for a single read.
+  Future<List<ListRow>> getLists(String partnershipId) {
+    return (select(lists)..where(
+          (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+        ))
+        .get();
+  }
+
   /// Items for [listId]: unchecked items ordered by position first, then
   /// checked items ordered by position; excludes soft-deleted.
   Stream<List<ListItemRow>> watchItems(String listId) {
@@ -49,6 +70,15 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     return (select(
       listItems,
     )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
+  /// One-shot lookup of every item within [listId], excluding soft-deleted
+  /// ones. See [getList] for why this is preferred over
+  /// `watchItems(listId).first` for a single read.
+  Future<List<ListItemRow>> getItems(String listId) {
+    return (select(
+      listItems,
+    )..where((t) => t.listId.equals(listId) & t.deletedAt.isNull())).get();
   }
 
   /// Item counts and Σ `estimatedCost` per list within [partnershipId],

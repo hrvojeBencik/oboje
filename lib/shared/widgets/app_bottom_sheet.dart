@@ -15,6 +15,10 @@ abstract class AppBottomSheet {
     return showModalBottomSheet<T>(
       context: context,
       backgroundColor: AppColors.surface,
+      // Without this the sheet is capped at 9/16 of the screen height, so
+      // taller content (or a shorter screen with the keyboard open) simply
+      // overflows instead of scrolling.
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppSizes.radiusXl),
@@ -25,27 +29,31 @@ abstract class AppBottomSheet {
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusFull,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                if (title != null) ...[
-                  const SizedBox(height: AppSizes.s16),
-                  Text(title, style: AppTextStyles.heading),
+                  if (title != null) ...[
+                    const SizedBox(height: AppSizes.s16),
+                    Text(title, style: AppTextStyles.heading),
+                  ],
+                  const SizedBox(height: AppSizes.s12),
+                  child,
                 ],
-                const SizedBox(height: AppSizes.s12),
-                child,
-              ],
+              ),
             ),
           ),
         );

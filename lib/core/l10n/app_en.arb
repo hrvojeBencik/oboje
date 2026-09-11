@@ -17,6 +17,36 @@
   "emptyListsTitle": "No lists yet",
   "emptyListsBody": "Create one and it shows up on your partner's phone too.",
   "emptyListsAction": "New list",
+  "listsTitle": "Lists",
+  "newList": "New list",
+  "listName": "List name",
+  "listTypeLabel": "Type",
+  "listTypeSimple": "Simple",
+  "listTypeSimpleHint": "Quick checklist",
+  "listTypeComplex": "Complex",
+  "listTypeComplexHint": "Notes, photos, cost, due dates",
+  "create": "Create",
+  "itemsLeft": "{count, plural, =0{All done} =1{1 left} other{{count} left}}",
+  "@itemsLeft": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "itemsDone": "{done} of {total} done",
+  "@itemsDone": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "estimatedSuffix": "{amount} est.",
+  "@estimatedSuffix": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "listDeleted": "List deleted",
+  "undo": "Undo",
   "emptyFinanceTitle": "No expenses this month",
   "emptyFinanceBody": "Tap + to add one in three seconds.",
   "emptyFinanceAction": "Add expense",

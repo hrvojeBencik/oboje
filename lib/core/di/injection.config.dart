@@ -76,6 +76,8 @@ import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case
     as _i796;
 import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
     as _i215;
+import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
+    as _i628;
 import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
     as _i620;
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart'
@@ -245,6 +247,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i149.JoinPartnershipUseCase>(
       () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i628.ListsCubit>(
+      () => _i628.ListsCubit(
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i516.CreateListUseCase>(),
+        gh<_i430.DeleteListUseCase>(),
+        gh<_i923.ReorderListsUseCase>(),
+        gh<_i715.CurrentPartnership>(),
+      ),
     );
     gh.lazySingleton<_i996.SyncEngine>(
       () => _i996.SyncEngine(

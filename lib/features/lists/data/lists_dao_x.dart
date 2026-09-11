@@ -12,7 +12,7 @@ extension ListsDaoX on ListsDao {
   /// The list with [id], or throws a [StateError] if it doesn't exist or
   /// is soft-deleted.
   Future<ListRow> requireList(String id) async {
-    final row = await watchList(id).first;
+    final row = await getList(id);
     if (row == null) throw StateError('list not found: $id');
     return row;
   }
@@ -28,14 +28,14 @@ extension ListsDaoX on ListsDao {
   /// One past the highest current list position within [partnershipId],
   /// or `0` when there are no lists yet.
   Future<int> nextListPosition(String partnershipId) async {
-    final rows = await watchLists(partnershipId).first;
+    final rows = await getLists(partnershipId);
     return rows.isEmpty ? 0 : rows.map((r) => r.position).reduce(math.max) + 1;
   }
 
   /// One past the highest current item position within [listId], or `0`
   /// when the list has no items yet.
   Future<int> nextItemPosition(String listId) async {
-    final rows = await watchItems(listId).first;
+    final rows = await getItems(listId);
     return rows.isEmpty ? 0 : rows.map((r) => r.position).reduce(math.max) + 1;
   }
 }

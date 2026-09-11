@@ -71,7 +71,7 @@ class DriftListsRepository implements ListsRepository {
         position: await _dao.nextListPosition(partnershipId),
       ),
     );
-    return (await _dao.watchList(id).first)!.toEntity();
+    return (await _dao.getList(id))!.toEntity();
   }
 
   @override

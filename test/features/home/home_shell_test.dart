@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/app.dart';
@@ -62,5 +63,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No lists yet'), findsOneWidget);
+
+    // Disposing ListsScreen's BlocProvider cancels ListsCubit's drift
+    // stream subscription, which schedules drift's own real `Timer.run` to
+    // keep the query cache alive a beat longer (see the comment at
+    // `StreamQueryStore.markAsClosed`). The test framework disposes the
+    // tree itself once the test body returns, but only pumps with no
+    // explicit duration afterwards, which never calls `elapse()` and so
+    // never fires that timer — tripping its own end-of-test "no pending
+    // timers" check. Disposing (and pumping a real duration) ourselves
+    // here, as the last thing the test body does, fires it while we're
+    // still in control, so there's nothing left for that automatic
+    // disposal to trip on.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
   });
 }

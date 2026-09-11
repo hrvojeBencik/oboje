@@ -1,16 +1,42 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/session/current_partnership.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
-import '../../../../shared/widgets/app_section_header.dart';
+import '../../domain/entities/shopping_list.dart';
+import '../bloc/lists_cubit.dart';
+import '../bloc/lists_state.dart';
+import '../widgets/list_card.dart';
+import '../widgets/new_list_sheet.dart';
 
-/// Lists tab. Shows the shared lists once Task 5/M1 land; for M0 it is a
-/// header plus an empty-state placeholder.
+/// Lists tab: a header with a "New list" action, the shared lists as
+/// reorderable, swipe-to-delete cards, or an empty state. Matches
+/// `Lists.dc.html` / `EmptyLists.dc.html`.
 @RoutePage()
 class ListsScreen extends StatelessWidget {
   const ListsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<ListsCubit>(
+      create: (_) => getIt<ListsCubit>()..start(),
+      child: const _ListsScaffold(),
+    );
+  }
+}
+
+/// The screen's `Scaffold`, kept as a descendant of the `BlocProvider`
+/// above so its own `context` (used by the header's "+" action) can read
+/// [ListsCubit].
+class _ListsScaffold extends StatelessWidget {
+  const _ListsScaffold();
 
   @override
   Widget build(BuildContext context) {
@@ -22,18 +48,143 @@ class ListsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSectionHeader(title: l10n.tabLists),
-              Expanded(
-                child: AppEmptyState(
-                  icon: const Icon(Icons.checklist_rounded),
-                  title: l10n.emptyListsTitle,
-                  body: l10n.emptyListsBody,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.listsTitle, style: AppTextStyles.title),
+                  ),
+                  SizedBox(
+                    width: AppSizes.tapTarget,
+                    height: AppSizes.tapTarget,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.add),
+                      onPressed: () => showNewListSheet(context),
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: AppSizes.s8),
+              const Expanded(child: _ListsBody()),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Loads the active partnership's currency once and renders the loading,
+/// error, empty and loaded states, showing an undo SnackBar whenever a
+/// new delete becomes pending.
+class _ListsBody extends StatelessWidget {
+  const _ListsBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+
+    return BlocConsumer<ListsCubit, ListsState>(
+      listenWhen: (ListsState previous, ListsState current) =>
+          current is ListsLoaded &&
+          current.pendingDelete != null &&
+          (previous is! ListsLoaded ||
+              previous.pendingDelete?.id != current.pendingDelete?.id),
+      listener: (BuildContext context, ListsState state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.listDeleted),
+              action: SnackBarAction(
+                label: l10n.undo,
+                onPressed: context.read<ListsCubit>().undoDelete,
+              ),
+            ),
+          );
+      },
+      builder: (BuildContext context, ListsState state) {
+        return switch (state) {
+          ListsLoading() => const Center(child: CircularProgressIndicator()),
+          ListsError() => Center(child: Text(l10n.genericError)),
+          ListsLoaded(:final lists) when lists.isEmpty => AppEmptyState(
+            icon: const Icon(Icons.checklist_rounded),
+            title: l10n.emptyListsTitle,
+            body: l10n.emptyListsBody,
+            actionLabel: l10n.emptyListsAction,
+            onAction: () => showNewListSheet(context),
+          ),
+          ListsLoaded(:final lists) => _ListsReorderable(
+            lists: lists,
+            currency: currency,
+          ),
+        };
+      },
+    );
+  }
+}
+
+/// The populated state: a drag-to-reorder, swipe-to-delete list of
+/// [ListCard]s.
+class _ListsReorderable extends StatelessWidget {
+  const _ListsReorderable({required this.lists, required this.currency});
+
+  final List<ShoppingList> lists;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final ListsCubit cubit = context.read<ListsCubit>();
+    return ReorderableListView.builder(
+      buildDefaultDragHandles: false,
+      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      itemCount: lists.length,
+      onReorderItem: cubit.reorder,
+      itemBuilder: (BuildContext context, int index) {
+        final ShoppingList list = lists[index];
+        return Padding(
+          key: ValueKey(list.id),
+          padding: const EdgeInsets.only(bottom: AppSizes.s12),
+          child: Dismissible(
+            key: ValueKey('dismiss-${list.id}'),
+            direction: DismissDirection.endToStart,
+            onDismissed: (_) => cubit.deleteList(list.id),
+            background: const _DeleteBackground(),
+            child: ListCard(
+              list: list,
+              currency: currency,
+              dragHandle: ReorderableDragStartListener(
+                index: index,
+                child: const Icon(
+                  Icons.drag_indicator,
+                  color: AppColors.border,
+                  size: AppSizes.iconSm,
+                ),
+              ),
+              onTap: () =>
+                  context.router.push(ListDetailRoute(listId: list.id)),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DeleteBackground extends StatelessWidget {
+  const _DeleteBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: AppSizes.s24),
+      decoration: BoxDecoration(
+        color: AppColors.dangerSoft,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+      ),
+      child: const Icon(Icons.delete_outline, color: AppColors.danger),
     );
   }
 }

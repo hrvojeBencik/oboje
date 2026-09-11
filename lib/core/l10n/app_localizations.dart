@@ -196,6 +196,90 @@ abstract class AppLocalizations {
   /// **'New list'**
   String get emptyListsAction;
 
+  /// No description provided for @listsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get listsTitle;
+
+  /// No description provided for @newList.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get newList;
+
+  /// No description provided for @listName.
+  ///
+  /// In en, this message translates to:
+  /// **'List name'**
+  String get listName;
+
+  /// No description provided for @listTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get listTypeLabel;
+
+  /// No description provided for @listTypeSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get listTypeSimple;
+
+  /// No description provided for @listTypeSimpleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick checklist'**
+  String get listTypeSimpleHint;
+
+  /// No description provided for @listTypeComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex'**
+  String get listTypeComplex;
+
+  /// No description provided for @listTypeComplexHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes, photos, cost, due dates'**
+  String get listTypeComplexHint;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @itemsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All done} =1{1 left} other{{count} left}}'**
+  String itemsLeft(int count);
+
+  /// No description provided for @itemsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String itemsDone(int done, int total);
+
+  /// No description provided for @estimatedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} est.'**
+  String estimatedSuffix(String amount);
+
+  /// No description provided for @listDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'List deleted'**
+  String get listDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @emptyFinanceTitle.
   ///
   /// In en, this message translates to:
