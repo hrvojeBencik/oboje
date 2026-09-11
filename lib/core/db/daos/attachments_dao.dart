@@ -7,17 +7,15 @@ import '../tables/attachments.dart';
 
 part 'attachments_dao.g.dart';
 
-/// Reads and writes [Attachments]. [AttachmentRow.localPath] is a
-/// device-only column excluded from `toRemoteJson()`: writing it alone
-/// ([setLocalPath]) never enqueues, and [applyRemote] always preserves
-/// whatever local path is already on disk for that row.
+/// Reads and writes [Attachments]. [AttachmentRow.localPath] is device-only
+/// and excluded from `toRemoteJson()`: [setLocalPath] never enqueues, and
+/// [applyRemote] preserves the local path already on disk for that row.
 @DriftAccessor(tables: [Attachments])
 class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     with _$AttachmentsDaoMixin {
   AttachmentsDao(super.db);
 
-  /// Attachments for [parentId] of [type], ordered by position, excluding
-  /// soft-deleted.
+  /// Attachments for [parentId] of [type], ordered by position, excluding soft-deleted.
   Stream<List<AttachmentRow>> watchForParent(
     AttachmentParent type,
     String parentId,
@@ -49,8 +47,7 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Records that the file for [id] finished uploading to [storagePath]
-  /// and enqueues an upsert of the resulting row.
+  /// Records that [id] finished uploading to [storagePath], enqueues an upsert.
   Future<void> markUploaded(String id, String storagePath, DateTime now) async {
     await transaction(() async {
       await (update(attachments)..where((t) => t.id.equals(id))).write(
@@ -71,8 +68,7 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Records the device-local file path for [id]. `local_path` is
-  /// device-only, so this never enqueues.
+  /// Records the device-local file path for [id]. Device-only: never enqueues.
   Future<void> setLocalPath(String id, String path) {
     return (update(attachments)..where((t) => t.id.equals(id))).write(
       AttachmentsCompanion(localPath: Value(path)),
@@ -94,8 +90,13 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Attachments that have a local file copied but have not been uploaded
-  /// (and are not soft-deleted): what `AttachmentUploader` polls.
+  /// [id]'s local file is missing and will never upload: [softDelete] it
+  /// instead of blocking `AttachmentUploader` on it forever.
+  Future<void> markUnrecoverable(String id, DateTime now) =>
+      softDelete(id, now);
+
+  /// Rows with a local file but not yet uploaded (not soft-deleted): what
+  /// `AttachmentUploader` polls.
   Future<List<AttachmentRow>> pendingUploads() {
     return (select(attachments)..where(
           (t) =>
@@ -106,10 +107,7 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
-  /// Live version of [pendingUploads]: emits whenever the set of rows
-  /// waiting to be uploaded changes. `AttachmentUploader` subscribes to
-  /// this to know when to (re)drain, then reads the current batch via
-  /// [pendingUploads].
+  /// Live version of [pendingUploads]; used to know when to (re)drain.
   Stream<List<AttachmentRow>> watchPending() {
     return (select(attachments)..where(
           (t) =>
@@ -120,9 +118,9 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
-  /// One-shot lookup of every attachment for [parentId] of [type],
-  /// excluding soft-deleted. See `ListsDao.getList` for why this is
-  /// preferred over `watchForParent(...).first` for a single read.
+  /// One-shot lookup of every attachment for [parentId] of [type], excluding
+  /// soft-deleted (see `ListsDao.getList` for why this beats
+  /// `watchForParent(...).first`).
   Future<List<AttachmentRow>> getForParent(
     AttachmentParent type,
     String parentId,
@@ -136,10 +134,8 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
-  /// Applies an incoming remote attachment with last-write-wins semantics,
-  /// preserving whatever [AttachmentRow.localPath] is already stored
-  /// locally (it is never present in [row], since it is device-only and
-  /// excluded from the wire format). Never enqueues.
+  /// Applies an incoming remote attachment (last-write-wins), preserving
+  /// whatever [AttachmentRow.localPath] is stored locally. Never enqueues.
   Future<void> applyRemote(AttachmentRow row) async {
     final existing = await (select(
       attachments,

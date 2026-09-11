@@ -52,6 +52,13 @@ class AttachmentUploader {
   bool _draining = false;
   int _attempt = 0;
 
+  /// Ids of rows that failed this round and are waiting on [_retryTimer].
+  /// A successful upload elsewhere in the round changes what
+  /// `watchPending` sees and re-triggers [_drain] reactively; without this
+  /// set that reactive drain would retry a failed row immediately,
+  /// skipping the backoff.
+  final Set<String> _backingOff = {};
+
   /// Subscribes to `AttachmentsDao.watchPending` and starts draining
   /// whatever is already pending. Idempotent: a second call while already
   /// started does nothing.
@@ -72,27 +79,50 @@ class AttachmentUploader {
     _started = false;
     _draining = false;
     _attempt = 0;
+    _backingOff.clear();
   }
 
+  /// Drains one full round of [AttachmentsDao.pendingUploads]: a row whose
+  /// local file is gone is marked unrecoverable and skipped (never
+  /// retried), and a row whose upload throws is set aside so the *rest* of
+  /// the round still runs — one bad row must never head-of-line-block the
+  /// others. Any set-aside rows are retried together after one backoff.
   Future<void> _drain() async {
     if (_draining) return;
     _draining = true;
     try {
-      while (true) {
-        final pending = await _db.attachmentsDao.pendingUploads();
-        if (pending.isEmpty) return;
-        try {
-          await _uploadOne(pending.first);
-          _attempt = 0;
-        } catch (_) {
-          _attempt++;
-          _scheduleRetry();
-          return;
+      final pending = await _db.attachmentsDao.pendingUploads();
+      final batch = pending.where((r) => !_backingOff.contains(r.id));
+      if (batch.isEmpty) return;
+
+      final failures = <AttachmentRow>[];
+      for (final row in batch) {
+        if (!_hasLocalFile(row)) {
+          await _db.attachmentsDao.markUnrecoverable(row.id, _clock.now());
+          continue;
         }
+        try {
+          await _uploadOne(row);
+        } catch (_) {
+          failures.add(row);
+        }
+      }
+
+      if (failures.isEmpty) {
+        _attempt = 0;
+      } else {
+        _attempt++;
+        _backingOff.addAll(failures.map((r) => r.id));
+        _scheduleRetry();
       }
     } finally {
       _draining = false;
     }
+  }
+
+  bool _hasLocalFile(AttachmentRow row) {
+    final path = row.localPath;
+    return path != null && File(path).existsSync();
   }
 
   Future<void> _uploadOne(AttachmentRow row) async {
@@ -106,6 +136,7 @@ class AttachmentUploader {
     _retryTimer?.cancel();
     _retryTimer = Timer(_backoff(_attempt), () {
       _retryTimer = null;
+      _backingOff.clear();
       unawaited(_drain());
     });
   }

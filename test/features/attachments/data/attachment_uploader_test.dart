@@ -139,4 +139,94 @@ void main() {
       expect(storage.uploads, isEmpty);
     },
   );
+
+  test('a pending row whose local file is missing is soft-deleted (never '
+      'retried) instead of blocking the queue', () async {
+    await db.attachmentsDao.insertLocal(
+      AttachmentsCompanion.insert(
+        id: 'a1',
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: now,
+        updatedAt: now,
+        parentType: AttachmentParent.listItem,
+        parentId: 'item1',
+        localPath: Value('${tempDir.path}/does_not_exist.jpg'),
+        width: 10,
+        height: 10,
+        position: 0,
+      ),
+    );
+    await insertPending('a2');
+
+    uploader.start();
+    await pumpEventQueue();
+
+    // a1's file was gone: it never reached storage. a2 still uploaded.
+    expect(storage.uploads, ['p1/item1/a2.jpg']);
+
+    final a1 = await (db.select(
+      db.attachments,
+    )..where((t) => t.id.equals('a1'))).getSingle();
+    expect(a1.deletedAt, isNotNull);
+    expect(a1.storagePath, isNull);
+
+    final a2 = await (db.select(
+      db.attachments,
+    )..where((t) => t.id.equals('a2'))).getSingle();
+    expect(a2.storagePath, 'p1/item1/a2.jpg');
+
+    // The soft-delete enqueued a delete so the partner's copy vanishes
+    // too.
+    final pendingOutbox = await db.outboxDao.pending();
+    expect(
+      pendingOutbox.any((r) => r.rowId == 'a1' && r.op == OutboxOp.delete),
+      isTrue,
+    );
+
+    // Not retried: waiting past the backoff uploads nothing new for a1.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await pumpEventQueue();
+    expect(storage.uploads, ['p1/item1/a2.jpg']);
+  });
+
+  test('a failing row does not block the rest of the round: the other row '
+      'still uploads and only the failed one is retried', () async {
+    await insertPending('a1');
+    await insertPending('a2');
+    storage.failNextUpload();
+
+    uploader.start();
+    await pumpEventQueue();
+
+    // a1's upload failed, but a2 still uploaded in the same round.
+    expect(storage.uploads, ['p1/item1/a1.jpg', 'p1/item1/a2.jpg']);
+    final rowsAfterRound = await db.attachmentsDao.getForParent(
+      AttachmentParent.listItem,
+      'item1',
+    );
+    expect(
+      rowsAfterRound.firstWhere((r) => r.id == 'a2').storagePath,
+      'p1/item1/a2.jpg',
+    );
+    expect(rowsAfterRound.firstWhere((r) => r.id == 'a1').storagePath, isNull);
+
+    // Wait past the injected 10ms backoff for the retry to fire.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await pumpEventQueue();
+
+    expect(storage.uploads, [
+      'p1/item1/a1.jpg',
+      'p1/item1/a2.jpg',
+      'p1/item1/a1.jpg',
+    ]);
+    final rowsAfterRetry = await db.attachmentsDao.getForParent(
+      AttachmentParent.listItem,
+      'item1',
+    );
+    expect(
+      rowsAfterRetry.firstWhere((r) => r.id == 'a1').storagePath,
+      'p1/item1/a1.jpg',
+    );
+  });
 }
