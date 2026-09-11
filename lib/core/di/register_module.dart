@@ -16,8 +16,16 @@ abstract class RegisterModule {
   @lazySingleton
   AppRouter get router => AppRouter();
 
-  @lazySingleton
+  @LazySingleton(env: [Environment.prod])
   AppDatabase get db => AppDatabase(driftDatabase(name: 'twogether'));
+
+  /// In-memory, same-isolate database for [Environment.test]: the disk-backed
+  /// `db` above resolves its file path via `path_provider`, a platform
+  /// channel call that a widget test run through `SessionNavigator` /
+  /// `SessionCubit` (no `Supabase.initialize`, no platform embedding) has no
+  /// handler for and hangs on indefinitely rather than failing fast.
+  @LazySingleton(env: [Environment.test])
+  AppDatabase get testDb => AppDatabase.forTesting();
 
   /// Resolved lazily so `Supabase.instance.client` is never touched unless
   /// something actually depends on [SupabaseClient] (it is not constructed

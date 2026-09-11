@@ -16,51 +16,15 @@ import '../bloc/session_state.dart';
 /// from it happens here, the first time a non-[SessionLoading] state
 /// arrives — [SessionCubit.start] is called once from `main.dart`, right
 /// after DI is configured, before [runApp].
-///
-/// Resolving [SessionCubit] walks its whole dependency graph (auth /
-/// profile / partnership repositories), which needs a live
-/// `SupabaseClient` — unavailable to a widget test that pumps
-/// [TwogetherApp] directly without ever calling `main()` (no
-/// `Supabase.initialize`), such as `home_shell_test.dart`. When that
-/// resolution fails, this renders [child] unmodified and lets
-/// [SplashScreen]'s own defensive fallback take over instead of crashing
-/// the widget tree.
-class SessionNavigator extends StatefulWidget {
+class SessionNavigator extends StatelessWidget {
   const SessionNavigator({required this.child, super.key});
 
   final Widget child;
 
-  /// Whether [SessionCubit] can currently be resolved from [getIt] without
-  /// throwing. `SplashScreen` uses this to decide whether it needs its own
-  /// fallback navigation (see the class doc).
-  static bool get hasSession => resolveSessionCubit() != null;
-
-  /// Resolves [SessionCubit] from [getIt], swallowing any error from
-  /// constructing its dependency graph. Shared by [SessionNavigator] and
-  /// `SplashScreen`'s fallback check.
-  static SessionCubit? resolveSessionCubit() {
-    if (!getIt.isRegistered<SessionCubit>()) return null;
-    try {
-      return getIt<SessionCubit>();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  @override
-  State<SessionNavigator> createState() => _SessionNavigatorState();
-}
-
-class _SessionNavigatorState extends State<SessionNavigator> {
-  late final SessionCubit? _cubit = SessionNavigator.resolveSessionCubit();
-
   @override
   Widget build(BuildContext context) {
-    final SessionCubit? cubit = _cubit;
-    if (cubit == null) return widget.child;
-
     return BlocProvider<SessionCubit>.value(
-      value: cubit,
+      value: getIt<SessionCubit>(),
       child: BlocListener<SessionCubit, SessionState>(
         listenWhen: (previous, current) {
           final PageRouteInfo? target = _targetRoute(current);
@@ -73,7 +37,7 @@ class _SessionNavigatorState extends State<SessionNavigator> {
             getIt<AppRouter>().replaceAll([target]);
           }
         },
-        child: widget.child,
+        child: child,
       ),
     );
   }

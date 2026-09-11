@@ -21,6 +21,11 @@ import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
 import 'package:twogether_app/core/sync/supabase_remote_store.dart' as _i186;
 import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
+import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
+import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
+    as _i338;
+import 'package:twogether_app/core/testing/fake_profile_repository.dart'
+    as _i706;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
 import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
     as _i894;
@@ -74,9 +79,12 @@ extension GetItInjectableX on _i174.GetIt {
     final registerModule = _$RegisterModule();
     gh.lazySingleton<_i841.Clock>(() => registerModule.clock);
     gh.lazySingleton<_i533.AppRouter>(() => registerModule.router);
-    gh.lazySingleton<_i590.AppDatabase>(() => registerModule.db);
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
+    gh.lazySingleton<_i99.AuthRepository>(
+      () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i60.RemoteStore>(
       () => _i186.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -85,49 +93,17 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i592.FakeRemoteStore(),
       registerFor: {_test},
     );
-    gh.lazySingleton<_i996.SyncEngine>(
-      () => _i996.SyncEngine(
-        gh<_i590.AppDatabase>(),
-        gh<_i60.RemoteStore>(),
-        gh<_i841.Clock>(),
-      ),
+    gh.lazySingleton<_i99.AuthRepository>(
+      () => _i494.FakeAuthRepository(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i118.ProfileRepository>(
-      () => _i1062.SupabaseProfileRepository(
-        gh<_i454.SupabaseClient>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
-    gh.lazySingleton<_i99.AuthRepository>(
-      () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
+      () => _i706.FakeProfileRepository(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i129.PartnershipRepository>(
-      () => _i620.SupabasePartnershipRepository(
-        gh<_i454.SupabaseClient>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
-    gh.factory<_i598.ProfileSetupCubit>(
-      () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
-    );
-    gh.lazySingleton<_i212.SessionCubit>(
-      () => _i212.SessionCubit(
-        gh<_i99.AuthRepository>(),
-        gh<_i118.ProfileRepository>(),
-        gh<_i129.PartnershipRepository>(),
-        gh<_i996.SyncEngine>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
-    gh.factory<_i734.CreatePartnershipUseCase>(
-      () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
-    );
-    gh.factory<_i875.DisconnectPartnershipUseCase>(
-      () =>
-          _i875.DisconnectPartnershipUseCase(gh<_i129.PartnershipRepository>()),
-    );
-    gh.factory<_i149.JoinPartnershipUseCase>(
-      () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+      () => _i338.FakePartnershipRepository(),
+      registerFor: {_test},
     );
     gh.factory<_i48.SendPasswordResetUseCase>(
       () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
@@ -147,11 +123,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i266.SignUpWithEmailUseCase>(
       () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
     );
-    gh.factory<_i991.PairingCubit>(
-      () => _i991.PairingCubit(
-        gh<_i734.CreatePartnershipUseCase>(),
-        gh<_i149.JoinPartnershipUseCase>(),
-      ),
+    gh.lazySingleton<_i590.AppDatabase>(
+      () => registerModule.testDb,
+      registerFor: {_test},
     );
     gh.factory<_i829.AuthCubit>(
       () => _i829.AuthCubit(
@@ -161,6 +135,59 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i266.SignUpWithEmailUseCase>(),
         gh<_i48.SendPasswordResetUseCase>(),
         gh<_i127.SignOutUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i590.AppDatabase>(
+      () => registerModule.db,
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i118.ProfileRepository>(
+      () => _i1062.SupabaseProfileRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i590.AppDatabase>(),
+      ),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i129.PartnershipRepository>(
+      () => _i620.SupabasePartnershipRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i590.AppDatabase>(),
+      ),
+      registerFor: {_prod},
+    );
+    gh.factory<_i734.CreatePartnershipUseCase>(
+      () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i875.DisconnectPartnershipUseCase>(
+      () =>
+          _i875.DisconnectPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i149.JoinPartnershipUseCase>(
+      () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i991.PairingCubit>(
+      () => _i991.PairingCubit(
+        gh<_i734.CreatePartnershipUseCase>(),
+        gh<_i149.JoinPartnershipUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i996.SyncEngine>(
+      () => _i996.SyncEngine(
+        gh<_i590.AppDatabase>(),
+        gh<_i60.RemoteStore>(),
+        gh<_i841.Clock>(),
+      ),
+    );
+    gh.factory<_i598.ProfileSetupCubit>(
+      () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.lazySingleton<_i212.SessionCubit>(
+      () => _i212.SessionCubit(
+        gh<_i99.AuthRepository>(),
+        gh<_i118.ProfileRepository>(),
+        gh<_i129.PartnershipRepository>(),
+        gh<_i996.SyncEngine>(),
+        gh<_i590.AppDatabase>(),
       ),
     );
     return this;

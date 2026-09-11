@@ -27,8 +27,9 @@ const List<String> _knownFailureCodes = [
 /// row read is also mirrored into Drift via
 /// [PartnershipDao.applyRemote](../../../../core/db/daos/partnership_dao.dart)
 /// so Home can read it offline and Task 6's `SessionCubit` can watch it
-/// locally.
-@LazySingleton(as: PartnershipRepository)
+/// locally. `test` uses `FakePartnershipRepository` instead (see
+/// `core/testing/fake_partnership_repository.dart`).
+@LazySingleton(as: PartnershipRepository, env: [Environment.prod])
 class SupabasePartnershipRepository implements PartnershipRepository {
   SupabasePartnershipRepository(this._client, this._db);
 

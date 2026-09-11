@@ -28,8 +28,9 @@ String _generateNonce([int length = 32]) {
 }
 
 /// [AuthRepository] backed by Supabase Auth, with Apple, Google and
-/// email/password sign-in.
-@LazySingleton(as: AuthRepository)
+/// email/password sign-in. `test` uses
+/// `FakeAuthRepository` instead (see `core/testing/fake_auth_repository.dart`).
+@LazySingleton(as: AuthRepository, env: [Environment.prod])
 class SupabaseAuthRepository implements AuthRepository {
   SupabaseAuthRepository(this._client);
 

@@ -14,8 +14,10 @@ import '../../domain/repositories/profile_repository.dart';
 /// outbox row the sync engine carries to Supabase), and
 /// [PartnershipDao.applyRemoteProfile] for mirroring rows that come from
 /// the server (own profile and partner's) into Drift so Home can read
-/// names offline, without re-enqueueing them.
-@LazySingleton(as: ProfileRepository)
+/// names offline, without re-enqueueing them. `test` uses
+/// `FakeProfileRepository` instead (see
+/// `core/testing/fake_profile_repository.dart`).
+@LazySingleton(as: ProfileRepository, env: [Environment.prod])
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client, this._db);
 
