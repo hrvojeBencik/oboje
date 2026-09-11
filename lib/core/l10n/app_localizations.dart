@@ -358,6 +358,18 @@ abstract class AppLocalizations {
   /// **'Photo coming soon'**
   String get avatarComingSoon;
 
+  /// No description provided for @profileNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your name'**
+  String get profileNameRequired;
+
+  /// No description provided for @genericError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get genericError;
+
   /// No description provided for @pairingTitle.
   ///
   /// In en, this message translates to:

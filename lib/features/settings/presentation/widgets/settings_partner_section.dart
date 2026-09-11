@@ -10,6 +10,7 @@ import '../../../../shared/widgets/app_avatar.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../pairing/domain/usecases/disconnect_partnership_use_case.dart';
+import '../../../pairing/presentation/bloc/pairing_error_message.dart';
 import '../../../profile/domain/entities/profile.dart';
 import 'settings_group.dart';
 
@@ -56,8 +57,13 @@ class SettingsPartnerSection extends StatelessWidget {
       onDisconnected();
     } on PairingFailure catch (e) {
       if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(pairingErrorMessage(l10n, e.code))),
+      );
+    } catch (_) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.code)));
+          .showSnackBar(SnackBar(content: Text(l10n.genericError)));
     }
   }
 

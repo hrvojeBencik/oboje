@@ -16,15 +16,15 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
   Future<void> save(String name) async {
     final String trimmed = name.trim();
     if (trimmed.isEmpty) {
-      emit(const ProfileSetupState.failure('empty'));
+      emit(const ProfileSetupState.failure(ProfileSetupError.empty));
       return;
     }
     emit(const ProfileSetupState.saving());
     try {
       await _repository.updateDisplayName(trimmed);
       emit(const ProfileSetupState.saved());
-    } catch (e) {
-      emit(ProfileSetupState.failure(e.toString()));
+    } catch (_) {
+      emit(const ProfileSetupState.failure(ProfileSetupError.network));
     }
   }
 }

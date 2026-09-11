@@ -145,6 +145,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get avatarComingSoon => 'Photo coming soon';
 
   @override
+  String get profileNameRequired => 'Please enter your name';
+
+  @override
+  String get genericError => 'Something went wrong. Please try again.';
+
+  @override
   String get pairingTitle => 'Pair up';
 
   @override

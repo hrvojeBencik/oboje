@@ -9,9 +9,10 @@ import '../tables/profiles.dart';
 part 'partnership_dao.g.dart';
 
 /// Reads and writes [Partnerships] and [Profiles]. Every write also
-/// enqueues an outbox row for the sync engine; [applyRemote] applies
-/// incoming remote changes with last-write-wins semantics and never
-/// enqueues.
+/// enqueues an outbox row for the sync engine; `applyRemote*` methods apply
+/// incoming remote changes and never enqueue. [applyRemote] uses
+/// last-write-wins semantics; [applyRemoteProfile] is a plain upsert since
+/// profiles have no `updated_at`-based LWW requirement.
 @DriftAccessor(tables: [Partnerships, Profiles])
 class PartnershipDao extends DatabaseAccessor<AppDatabase>
     with _$PartnershipDaoMixin {
@@ -69,5 +70,27 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
         payload: row.toRemoteJson(),
       );
     });
+  }
+
+  /// The profile row for [userId], if any.
+  Future<ProfileRow?> getProfile(String userId) {
+    return (select(
+      profiles,
+    )..where((t) => t.userId.equals(userId))).getSingleOrNull();
+  }
+
+  /// The profile row for [userId], live, or `null` if it has not been
+  /// mirrored yet.
+  Stream<ProfileRow?> watchProfile(String userId) {
+    return (select(
+      profiles,
+    )..where((t) => t.userId.equals(userId))).watchSingleOrNull();
+  }
+
+  /// Mirrors an incoming remote profile row. Profiles have no
+  /// `updated_at`-based LWW requirement, so this is a plain upsert. Never
+  /// enqueues.
+  Future<void> applyRemoteProfile(ProfileRow row) async {
+    await into(profiles).insertOnConflictUpdate(row);
   }
 }

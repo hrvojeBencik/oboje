@@ -10,9 +10,11 @@ import '../../domain/repositories/profile_repository.dart';
 
 /// [ProfileRepository] backed by Supabase: `profiles` realtime streams for
 /// reads, [PartnershipDao.upsertProfile](../../../../core/db/daos/partnership_dao.dart)
-/// for writes (local-first: it enqueues an outbox row the sync engine
-/// carries to Supabase) and for mirroring remote reads into Drift so Home
-/// can read names offline.
+/// for the local write in [updateDisplayName] (local-first: it enqueues an
+/// outbox row the sync engine carries to Supabase), and
+/// [PartnershipDao.applyRemoteProfile] for mirroring rows that come from
+/// the server (own profile and partner's) into Drift so Home can read
+/// names offline, without re-enqueueing them.
 @LazySingleton(as: ProfileRepository)
 class SupabaseProfileRepository implements ProfileRepository {
   SupabaseProfileRepository(this._client, this._db);
@@ -41,7 +43,7 @@ class SupabaseProfileRepository implements ProfileRepository {
         .select()
         .eq('user_id', _uid)
         .maybeSingle();
-    return row == null ? null : _fromJson(row);
+    return row == null ? null : _mirror(row);
   }
 
   @override
@@ -72,7 +74,7 @@ class SupabaseProfileRepository implements ProfileRepository {
         .select()
         .eq('user_id', partnerId)
         .maybeSingle();
-    return row == null ? null : _fromJson(row);
+    return row == null ? null : _mirror(row);
   }
 
   Profile _fromJson(Map<String, dynamic> json) => Profile(
@@ -86,15 +88,13 @@ class SupabaseProfileRepository implements ProfileRepository {
     final DateTime updatedAt = DateTime.parse(json['updated_at']! as String)
         .toUtc();
     unawaited(
-      _db.partnershipDao.upsertProfile(
-        ProfilesCompanion(
-          userId: Value<String>(json['user_id']! as String),
-          displayName: Value<String>(json['display_name']! as String),
-          avatarUrl: Value<String?>(json['avatar_url'] as String?),
-          currentPartnershipId: Value<String?>(
-            json['current_partnership_id'] as String?,
-          ),
-          updatedAt: Value<DateTime>(updatedAt),
+      _db.partnershipDao.applyRemoteProfile(
+        ProfileRow(
+          userId: json['user_id']! as String,
+          displayName: json['display_name']! as String,
+          avatarUrl: json['avatar_url'] as String?,
+          currentPartnershipId: json['current_partnership_id'] as String?,
+          updatedAt: updatedAt,
         ),
       ),
     );

@@ -54,9 +54,15 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
       body: BlocListener<ProfileSetupCubit, ProfileSetupState>(
         listener: (BuildContext context, ProfileSetupState state) =>
             state.whenOrNull(
-              failure: (String message) =>
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(message))),
+              failure: (ProfileSetupError error) =>
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(switch (error) {
+                        ProfileSetupError.empty => l10n.profileNameRequired,
+                        ProfileSetupError.network => l10n.genericError,
+                      }),
+                    ),
+                  ),
             ),
         child: SafeArea(
           child: Padding(

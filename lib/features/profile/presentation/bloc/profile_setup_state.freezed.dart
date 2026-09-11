@@ -126,13 +126,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  saving,TResult Function()?  saved,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  saving,TResult Function()?  saved,TResult Function( ProfileSetupError error)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ProfileSetupIdle() when idle != null:
 return idle();case ProfileSetupSaving() when saving != null:
 return saving();case ProfileSetupSaved() when saved != null:
 return saved();case ProfileSetupFailureState() when failure != null:
-return failure(_that.message);case _:
+return failure(_that.error);case _:
   return orElse();
 
 }
@@ -150,13 +150,13 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  saving,required TResult Function()  saved,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  saving,required TResult Function()  saved,required TResult Function( ProfileSetupError error)  failure,}) {final _that = this;
 switch (_that) {
 case ProfileSetupIdle():
 return idle();case ProfileSetupSaving():
 return saving();case ProfileSetupSaved():
 return saved();case ProfileSetupFailureState():
-return failure(_that.message);}
+return failure(_that.error);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +170,13 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  saving,TResult? Function()?  saved,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  saving,TResult? Function()?  saved,TResult? Function( ProfileSetupError error)?  failure,}) {final _that = this;
 switch (_that) {
 case ProfileSetupIdle() when idle != null:
 return idle();case ProfileSetupSaving() when saving != null:
 return saving();case ProfileSetupSaved() when saved != null:
 return saved();case ProfileSetupFailureState() when failure != null:
-return failure(_that.message);case _:
+return failure(_that.error);case _:
   return null;
 
 }
@@ -284,10 +284,10 @@ String toString() {
 
 
 class ProfileSetupFailureState implements ProfileSetupState {
-  const ProfileSetupFailureState(this.message);
+  const ProfileSetupFailureState(this.error);
   
 
- final  String message;
+ final  ProfileSetupError error;
 
 /// Create a copy of ProfileSetupState
 /// with the given fields replaced by the non-null parameter values.
@@ -299,18 +299,18 @@ $ProfileSetupFailureStateCopyWith<ProfileSetupFailureState> get copyWith => _$Pr
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileSetupFailureState&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProfileSetupFailureState&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message);
+    return Object.hash(runtimeType,error);
 }
 
 @override
 String toString() {
-    return 'ProfileSetupState.failure(message: $message)';
+    return 'ProfileSetupState.failure(error: $error)';
 }
 
 
@@ -321,7 +321,7 @@ abstract mixin class $ProfileSetupFailureStateCopyWith<$Res> implements $Profile
   factory $ProfileSetupFailureStateCopyWith(ProfileSetupFailureState value, $Res Function(ProfileSetupFailureState) _then) = _$ProfileSetupFailureStateCopyWithImpl;
 @useResult
 $Res call({
- String message
+ ProfileSetupError error
 });
 
 
@@ -338,10 +338,10 @@ class _$ProfileSetupFailureStateCopyWithImpl<$Res>
 
 /// Create a copy of ProfileSetupState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? error = null,}) {
   return _then(ProfileSetupFailureState(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
+null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ProfileSetupError,
   ));
 }
 

@@ -44,6 +44,8 @@
   "profileSetupTitle": "Set up your profile",
   "profileSetupNameHint": "Your name",
   "avatarComingSoon": "Photo coming soon",
+  "profileNameRequired": "Please enter your name",
+  "genericError": "Something went wrong. Please try again.",
   "pairingTitle": "Pair up",
   "pairingChooseGenerateTitle": "Generate a code",
   "pairingChooseGenerateBody": "Create a code for your partner to enter",

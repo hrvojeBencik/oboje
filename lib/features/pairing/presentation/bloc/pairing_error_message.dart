@@ -17,6 +17,9 @@ String pairingErrorMessage(AppLocalizations l10n, String code) {
       return l10n.pairingOwnCode;
     case 'already_paired':
       return l10n.pairingAlreadyPaired;
+    case 'no_active_partnership':
+    case 'not_authenticated':
+      return l10n.genericError;
     default:
       return l10n.pairingUnknownError;
   }
