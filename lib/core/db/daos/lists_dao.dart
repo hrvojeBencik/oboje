@@ -51,6 +51,41 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
+  /// Item counts and Σ `estimatedCost` per list within [partnershipId],
+  /// live, excluding soft-deleted items: `open` is the unchecked-item
+  /// count, `total` is every item, `estimated` sums `estimatedCost` across
+  /// unchecked items only. A list with no items has no entry in the
+  /// returned map.
+  Stream<Map<String, ({int open, int total, int estimated})>> watchCounts(
+    String partnershipId,
+  ) {
+    final total = countAll();
+    final open = countAll(filter: listItems.isChecked.equals(false));
+    final estimated = coalesce([
+      listItems.estimatedCost.sum(filter: listItems.isChecked.equals(false)),
+      const Constant(0),
+    ]);
+
+    final query = selectOnly(listItems)
+      ..addColumns([listItems.listId, total, open, estimated])
+      ..where(
+        listItems.partnershipId.equals(partnershipId) &
+            listItems.deletedAt.isNull(),
+      )
+      ..groupBy([listItems.listId]);
+
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.read(listItems.listId)!: (
+            open: row.read(open) ?? 0,
+            total: row.read(total) ?? 0,
+            estimated: row.read(estimated) ?? 0,
+          ),
+      },
+    );
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertList(ListsCompanion c) async {
     await transaction(() async {

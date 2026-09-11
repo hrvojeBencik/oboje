@@ -1,0 +1,60 @@
+import '../../../../core/db/converters.dart' show ListType;
+import '../entities/list_item.dart';
+import '../entities/shopping_list.dart';
+
+/// Contract for reading and writing lists and their items, scoped to the
+/// caller's active partnership (`CurrentPartnership`). Implemented by
+/// [DriftListsRepository](../../data/repositories/drift_lists_repository.dart);
+/// tests may provide a fake.
+abstract class ListsRepository {
+  /// Lists for the active partnership, live, ordered by position, with
+  /// item counts, excluding soft-deleted.
+  Stream<List<ShoppingList>> watchLists();
+
+  /// The list with [listId], live, or `null` once it doesn't exist or is
+  /// soft-deleted.
+  Stream<ShoppingList?> watchList(String listId);
+
+  Future<ShoppingList> createList({
+    required String name,
+    String? icon,
+    required ListType type,
+  });
+
+  Future<void> renameList(String listId, {required String name, String? icon});
+
+  Future<void> deleteList(String listId);
+
+  Future<void> reorderLists(List<String> orderedIds);
+
+  /// Items for [listId], live: unchecked first by position, then checked
+  /// by position, excluding soft-deleted.
+  Stream<List<ListItem>> watchItems(String listId);
+
+  Future<ListItem> addItem(String listId, String text);
+
+  Future<void> setChecked(String itemId, bool checked);
+
+  Future<void> updateItem(
+    String itemId, {
+    String? text,
+    String? description,
+    String? url,
+    DateTime? dueDate,
+    bool clearDueDate = false,
+    int? estimatedCost,
+    bool clearEstimatedCost = false,
+    String? assignedTo,
+    bool clearAssignee = false,
+  });
+
+  Future<void> deleteItem(String itemId);
+
+  Future<void> reorderItems(String listId, List<String> orderedIds);
+
+  /// Sets `is_purchased` (and `is_checked = true` when [purchased] is
+  /// `true`) and emits
+  /// [ItemPurchased](../events/item_purchased.dart) on `AppEventBus` when
+  /// [purchased] is `true` and the item has a non-null `estimatedCost`.
+  Future<void> markPurchased(String itemId, {required bool purchased});
+}

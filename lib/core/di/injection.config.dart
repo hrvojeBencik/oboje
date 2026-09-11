@@ -46,6 +46,36 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
+    as _i795;
+import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart'
+    as _i895;
+import 'package:twogether_app/features/lists/domain/usecases/add_item_use_case.dart'
+    as _i285;
+import 'package:twogether_app/features/lists/domain/usecases/create_list_use_case.dart'
+    as _i516;
+import 'package:twogether_app/features/lists/domain/usecases/delete_item_use_case.dart'
+    as _i182;
+import 'package:twogether_app/features/lists/domain/usecases/delete_list_use_case.dart'
+    as _i430;
+import 'package:twogether_app/features/lists/domain/usecases/mark_purchased_use_case.dart'
+    as _i759;
+import 'package:twogether_app/features/lists/domain/usecases/rename_list_use_case.dart'
+    as _i472;
+import 'package:twogether_app/features/lists/domain/usecases/reorder_items_use_case.dart'
+    as _i872;
+import 'package:twogether_app/features/lists/domain/usecases/reorder_lists_use_case.dart'
+    as _i923;
+import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_case.dart'
+    as _i658;
+import 'package:twogether_app/features/lists/domain/usecases/update_item_use_case.dart'
+    as _i1006;
+import 'package:twogether_app/features/lists/domain/usecases/watch_items_use_case.dart'
+    as _i510;
+import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case.dart'
+    as _i796;
+import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
+    as _i215;
 import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
     as _i620;
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart'
@@ -144,6 +174,53 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.db,
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i895.ListsRepository>(
+      () => _i795.DriftListsRepository(
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+        gh<_i333.AppEventBus>(),
+      ),
+    );
+    gh.factory<_i285.AddItemUseCase>(
+      () => _i285.AddItemUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i516.CreateListUseCase>(
+      () => _i516.CreateListUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i182.DeleteItemUseCase>(
+      () => _i182.DeleteItemUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i430.DeleteListUseCase>(
+      () => _i430.DeleteListUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i759.MarkPurchasedUseCase>(
+      () => _i759.MarkPurchasedUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i472.RenameListUseCase>(
+      () => _i472.RenameListUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i872.ReorderItemsUseCase>(
+      () => _i872.ReorderItemsUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i923.ReorderListsUseCase>(
+      () => _i923.ReorderListsUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i658.SetCheckedUseCase>(
+      () => _i658.SetCheckedUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i1006.UpdateItemUseCase>(
+      () => _i1006.UpdateItemUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i510.WatchItemsUseCase>(
+      () => _i510.WatchItemsUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i796.WatchListUseCase>(
+      () => _i796.WatchListUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factory<_i215.WatchListsUseCase>(
+      () => _i215.WatchListsUseCase(gh<_i895.ListsRepository>()),
     );
     gh.lazySingleton<_i118.ProfileRepository>(
       () => _i1062.SupabaseProfileRepository(
