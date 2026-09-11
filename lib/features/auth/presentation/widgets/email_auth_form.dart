@@ -22,12 +22,14 @@ class EmailAuthForm extends StatefulWidget {
 class _EmailAuthFormState extends State<EmailAuthForm> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
+  final FocusNode _passwordFocus = FocusNode();
   int _mode = 0;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -59,12 +61,20 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
               controller: _email,
               hint: l10n.emailHint,
               keyboardType: TextInputType.emailAddress,
+              textCapitalization: TextCapitalization.none,
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
+              onSubmitted: (_) => _passwordFocus.requestFocus(),
             ),
             const SizedBox(height: AppSizes.s16),
             AppTextField(
               controller: _password,
+              focusNode: _passwordFocus,
               hint: l10n.passwordHint,
               obscureText: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => submitting ? null : _submit(cubit),
             ),
             const SizedBox(height: AppSizes.s12),
             Align(

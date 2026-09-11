@@ -51,6 +51,7 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
     final ProfileSetupCubit cubit = context.read<ProfileSetupCubit>();
     return Scaffold(
       backgroundColor: AppColors.background,
+      resizeToAvoidBottomInset: true,
       body: BlocListener<ProfileSetupCubit, ProfileSetupState>(
         listener: (BuildContext context, ProfileSetupState state) =>
             state.whenOrNull(
@@ -67,47 +68,56 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.s24),
-            child: Column(
-              children: [
-                const SizedBox(height: AppSizes.s16),
-                Text(l10n.profileSetupTitle, style: AppTextStyles.heading),
-                const SizedBox(height: AppSizes.s24),
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    shape: BoxShape.circle,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: AppSizes.s16),
+                  Text(l10n.profileSetupTitle, style: AppTextStyles.heading),
+                  const SizedBox(height: AppSizes.s24),
+                  Container(
+                    width: 96,
+                    height: 96,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surfaceAlt,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.camera_alt_outlined,
+                      size: AppSizes.iconMd,
+                      color: AppColors.textMuted,
+                    ),
                   ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.camera_alt_outlined,
-                    size: AppSizes.iconMd,
-                    color: AppColors.textMuted,
+                  const SizedBox(height: AppSizes.s16),
+                  Text(
+                    l10n.avatarComingSoon,
+                    style: AppTextStyles.label.copyWith(
+                      color: AppColors.finance,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSizes.s16),
-                Text(
-                  l10n.avatarComingSoon,
-                  style: AppTextStyles.label.copyWith(color: AppColors.finance),
-                ),
-                const SizedBox(height: AppSizes.s24),
-                AppTextField(
-                  hint: l10n.profileSetupNameHint,
-                  controller: _name,
-                ),
-                const Spacer(),
-                BlocBuilder<ProfileSetupCubit, ProfileSetupState>(
-                  builder: (BuildContext context, ProfileSetupState state) {
-                    final bool saving = state is ProfileSetupSaving;
-                    return AppButton(
-                      label: l10n.continueLabel,
-                      onPressed: saving ? null : () => cubit.save(_name.text),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSizes.s24),
-              ],
+                  const SizedBox(height: AppSizes.s24),
+                  AppTextField(
+                    hint: l10n.profileSetupNameHint,
+                    controller: _name,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => cubit.save(_name.text),
+                  ),
+                  const SizedBox(height: AppSizes.s32),
+                  BlocBuilder<ProfileSetupCubit, ProfileSetupState>(
+                    builder: (BuildContext context, ProfileSetupState state) {
+                      final bool saving = state is ProfileSetupSaving;
+                      return AppButton(
+                        label: l10n.continueLabel,
+                        onPressed: saving ? null : () => cubit.save(_name.text),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),

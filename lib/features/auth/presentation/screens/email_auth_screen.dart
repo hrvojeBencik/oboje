@@ -35,6 +35,7 @@ class _EmailAuthBody extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppColors.background,
+      resizeToAvoidBottomInset: true,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) => state.whenOrNull(
           resetEmailSent: () =>
@@ -48,13 +49,19 @@ class _EmailAuthBody extends StatelessWidget {
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                EmailAuthHeader(title: l10n.emailAuthTitle),
-                const SizedBox(height: AppSizes.s8),
-                const EmailAuthForm(),
-              ],
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EmailAuthHeader(title: l10n.emailAuthTitle),
+                  const SizedBox(height: AppSizes.s8),
+                  const EmailAuthForm(),
+                ],
+              ),
             ),
           ),
         ),

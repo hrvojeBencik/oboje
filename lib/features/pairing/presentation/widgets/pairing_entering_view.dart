@@ -24,6 +24,10 @@ class PairingEnteringView extends StatelessWidget {
       builder: (BuildContext context, PairingState state) {
         final PairingEntering entering = state as PairingEntering;
         return ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+          ),
           children: [
             Text(
               l10n.pairingEnterSubtitle,

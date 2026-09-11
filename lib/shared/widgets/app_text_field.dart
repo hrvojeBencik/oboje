@@ -17,6 +17,11 @@ class AppTextField extends StatelessWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.obscureText = false,
+    this.textCapitalization = TextCapitalization.sentences,
+    this.autocorrect = true,
+    this.textInputAction,
+    this.focusNode,
+    this.enableSuggestions = true,
   });
 
   final TextEditingController? controller;
@@ -27,6 +32,11 @@ class AppTextField extends StatelessWidget {
   final bool autofocus;
   final int maxLines;
   final bool obscureText;
+  final TextCapitalization textCapitalization;
+  final bool autocorrect;
+  final TextInputAction? textInputAction;
+  final FocusNode? focusNode;
+  final bool enableSuggestions;
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +60,16 @@ class AppTextField extends StatelessWidget {
           Expanded(
             child: TextField(
               controller: controller,
+              focusNode: focusNode,
               keyboardType: keyboardType,
               onSubmitted: onSubmitted,
               autofocus: autofocus,
               maxLines: maxLines,
               obscureText: obscureText,
+              textCapitalization: textCapitalization,
+              autocorrect: autocorrect,
+              enableSuggestions: enableSuggestions,
+              textInputAction: textInputAction,
               style: AppTextStyles.body,
               decoration: InputDecoration(
                 hintText: hint,
