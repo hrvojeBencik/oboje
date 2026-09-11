@@ -6,6 +6,10 @@ abstract class AppConfig {
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static const oauthRedirect = 'twogether://login-callback/';
 
+  /// Shown as the literal version caption on the Settings screen;
+  /// `package_info_plus` is not added in M1 (YAGNI).
+  static const appVersion = '0.1.0';
+
   /// Google OAuth Web client ID, used as `serverClientId` so Supabase can
   /// verify the ID token. Empty unless U2 has been completed and the value
   /// is passed via `env/dev.json`.

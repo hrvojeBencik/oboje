@@ -39,6 +39,24 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
+    as _i620;
+import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart'
+    as _i129;
+import 'package:twogether_app/features/pairing/domain/usecases/create_partnership_use_case.dart'
+    as _i734;
+import 'package:twogether_app/features/pairing/domain/usecases/disconnect_partnership_use_case.dart'
+    as _i875;
+import 'package:twogether_app/features/pairing/domain/usecases/join_partnership_use_case.dart'
+    as _i149;
+import 'package:twogether_app/features/pairing/presentation/bloc/pairing_cubit.dart'
+    as _i991;
+import 'package:twogether_app/features/profile/data/repositories/supabase_profile_repository.dart'
+    as _i1062;
+import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart'
+    as _i118;
+import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_cubit.dart'
+    as _i598;
 
 const String _prod = 'prod';
 const String _test = 'test';
@@ -67,8 +85,33 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.lazySingleton<_i118.ProfileRepository>(
+      () => _i1062.SupabaseProfileRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i590.AppDatabase>(),
+      ),
+    );
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
+    );
+    gh.lazySingleton<_i129.PartnershipRepository>(
+      () => _i620.SupabasePartnershipRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i590.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i598.ProfileSetupCubit>(
+      () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.factory<_i734.CreatePartnershipUseCase>(
+      () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i875.DisconnectPartnershipUseCase>(
+      () =>
+          _i875.DisconnectPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i149.JoinPartnershipUseCase>(
+      () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
     );
     gh.factory<_i48.SendPasswordResetUseCase>(
       () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
@@ -87,6 +130,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i266.SignUpWithEmailUseCase>(
       () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i991.PairingCubit>(
+      () => _i991.PairingCubit(
+        gh<_i734.CreatePartnershipUseCase>(),
+        gh<_i149.JoinPartnershipUseCase>(),
+      ),
     );
     gh.factory<_i829.AuthCubit>(
       () => _i829.AuthCubit(

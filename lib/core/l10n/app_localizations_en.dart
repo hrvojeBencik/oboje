@@ -131,4 +131,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get profileSetupTitle => 'Set up your profile';
+
+  @override
+  String get profileSetupNameHint => 'Your name';
+
+  @override
+  String get avatarComingSoon => 'Photo coming soon';
+
+  @override
+  String get pairingTitle => 'Pair up';
+
+  @override
+  String get pairingChooseGenerateTitle => 'Generate a code';
+
+  @override
+  String get pairingChooseGenerateBody =>
+      'Create a code for your partner to enter';
+
+  @override
+  String get pairingChooseEnterTitle => 'Enter a code';
+
+  @override
+  String get pairingChooseEnterBody => 'Type the code your partner shared';
+
+  @override
+  String get pairingGenerateSubtitle =>
+      'Share this code. It expires in 24 hours.';
+
+  @override
+  String pairingExpiresCaption(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get pairingShareCode => 'Share code';
+
+  @override
+  String get pairingCodeCopied => 'Code copied';
+
+  @override
+  String get pairingCurrencyLabel => 'Currency';
+
+  @override
+  String get pairingCurrencyCaption => 'Used for all amounts';
+
+  @override
+  String get pairingCurrencyPickerTitle => 'Choose currency';
+
+  @override
+  String get pairingWaitingLabel => 'Waiting for your partner…';
+
+  @override
+  String get pairingHaveCodeInstead => 'I have a code instead';
+
+  @override
+  String get pairingEnterSubtitle =>
+      'Enter the 6-character code your partner shared.';
+
+  @override
+  String get pairingConnect => 'Connect';
+
+  @override
+  String get pairingGenerateInstead => 'Generate a code instead';
+
+  @override
+  String get pairingInvalidCode => 'That code is not valid';
+
+  @override
+  String get pairingExpired => 'That code has expired';
+
+  @override
+  String get pairingOwnCode => 'That is your own code';
+
+  @override
+  String get pairingAlreadyPaired => 'You are already connected';
+
+  @override
+  String get pairingUnknownError => 'Something went wrong. Try again.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsProfileSection => 'PROFILE';
+
+  @override
+  String get settingsPartnerSection => 'PARTNER';
+
+  @override
+  String get settingsPartnershipSection => 'PARTNERSHIP';
+
+  @override
+  String get settingsAccountSection => 'ACCOUNT';
+
+  @override
+  String get settingsDisconnect => 'Disconnect';
+
+  @override
+  String settingsDisconnectConfirmTitle(String name) {
+    return 'Disconnect from $name?';
+  }
+
+  @override
+  String get settingsDisconnectConfirmBody =>
+      'You will both lose access to shared lists, expenses and events until you pair again.';
+
+  @override
+  String get settingsCancel => 'Cancel';
+
+  @override
+  String settingsConnectedSince(String date) {
+    return 'Connected since $date';
+  }
+
+  @override
+  String get settingsCurrencyLabel => 'Currency';
+
+  @override
+  String get settingsSignOut => 'Sign out';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Twogether $version';
+  }
 }

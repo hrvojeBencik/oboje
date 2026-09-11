@@ -1,0 +1,141 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/config/app_config.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../pairing/domain/entities/partnership.dart';
+import '../../../pairing/domain/repositories/partnership_repository.dart';
+import '../../../profile/domain/entities/profile.dart';
+import '../../../profile/domain/repositories/profile_repository.dart';
+import '../widgets/settings_account_section.dart';
+import '../widgets/settings_currency_section.dart';
+import '../widgets/settings_header.dart';
+import '../widgets/settings_partner_section.dart';
+import '../widgets/settings_profile_section.dart';
+
+/// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
+/// partnership currency (read-only) and account sign-out.
+@RoutePage()
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+/// Data shown on [SettingsScreen], loaded once and reloaded after actions
+/// that invalidate it (e.g. disconnecting).
+class SettingsData {
+  const SettingsData({
+    required this.mine,
+    required this.partnership,
+    required this.partner,
+  });
+
+  final Profile? mine;
+  final Partnership? partnership;
+  final Profile? partner;
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late Future<SettingsData> _future = _load();
+
+  Future<SettingsData> _load() async {
+    final ProfileRepository profiles = getIt<ProfileRepository>();
+    final Profile? mine = await profiles.getMine();
+    final Partnership? partnership = await getIt<PartnershipRepository>()
+        .watchCurrent()
+        .first;
+    final Profile? partner = partnership == null
+        ? null
+        : await profiles.getPartner(partnership.id);
+    return SettingsData(mine: mine, partnership: partnership, partner: partner);
+  }
+
+  void _reload() => setState(() => _future = _load());
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SettingsHeader(title: l10n.settingsTitle),
+            Expanded(
+              child: FutureBuilder<SettingsData>(
+                future: _future,
+                builder:
+                    (
+                      BuildContext context,
+                      AsyncSnapshot<SettingsData> snapshot,
+                    ) {
+                      final SettingsData? data = snapshot.data;
+                      if (data == null) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      return _SettingsList(
+                        data: data,
+                        email: getIt<AuthRepository>().currentUser?.email,
+                        onDisconnected: _reload,
+                      );
+                    },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsList extends StatelessWidget {
+  const _SettingsList({
+    required this.data,
+    required this.email,
+    required this.onDisconnected,
+  });
+
+  final SettingsData data;
+  final String? email;
+  final VoidCallback onDisconnected;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.s16,
+        vertical: AppSizes.s8,
+      ),
+      children: [
+        SettingsProfileSection(profile: data.mine, email: email),
+        const SizedBox(height: AppSizes.s16),
+        if (data.partnership != null && data.partner != null) ...[
+          SettingsPartnerSection(
+            partner: data.partner!,
+            partnership: data.partnership!,
+            onDisconnected: onDisconnected,
+          ),
+          const SizedBox(height: AppSizes.s16),
+          SettingsCurrencySection(currency: data.partnership!.currency),
+          const SizedBox(height: AppSizes.s16),
+        ],
+        const SettingsAccountSection(),
+        const SizedBox(height: AppSizes.s16),
+        Text(
+          l10n.settingsVersion(AppConfig.appVersion),
+          textAlign: TextAlign.center,
+          style: AppTextStyles.caption,
+        ),
+      ],
+    );
+  }
+}

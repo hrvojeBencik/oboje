@@ -39,5 +39,64 @@
   "forgotPassword": "Forgot password?",
   "resetEmailSent": "Check your inbox.",
   "invalidEmail": "Enter a valid email",
-  "passwordTooShort": "Password must be at least 8 characters"
+  "passwordTooShort": "Password must be at least 8 characters",
+  "continueLabel": "Continue",
+  "profileSetupTitle": "Set up your profile",
+  "profileSetupNameHint": "Your name",
+  "avatarComingSoon": "Photo coming soon",
+  "pairingTitle": "Pair up",
+  "pairingChooseGenerateTitle": "Generate a code",
+  "pairingChooseGenerateBody": "Create a code for your partner to enter",
+  "pairingChooseEnterTitle": "Enter a code",
+  "pairingChooseEnterBody": "Type the code your partner shared",
+  "pairingGenerateSubtitle": "Share this code. It expires in 24 hours.",
+  "pairingExpiresCaption": "Expires {date}",
+  "@pairingExpiresCaption": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "pairingShareCode": "Share code",
+  "pairingCodeCopied": "Code copied",
+  "pairingCurrencyLabel": "Currency",
+  "pairingCurrencyCaption": "Used for all amounts",
+  "pairingCurrencyPickerTitle": "Choose currency",
+  "pairingWaitingLabel": "Waiting for your partner…",
+  "pairingHaveCodeInstead": "I have a code instead",
+  "pairingEnterSubtitle": "Enter the 6-character code your partner shared.",
+  "pairingConnect": "Connect",
+  "pairingGenerateInstead": "Generate a code instead",
+  "pairingInvalidCode": "That code is not valid",
+  "pairingExpired": "That code has expired",
+  "pairingOwnCode": "That is your own code",
+  "pairingAlreadyPaired": "You are already connected",
+  "pairingUnknownError": "Something went wrong. Try again.",
+  "settingsTitle": "Settings",
+  "settingsProfileSection": "PROFILE",
+  "settingsPartnerSection": "PARTNER",
+  "settingsPartnershipSection": "PARTNERSHIP",
+  "settingsAccountSection": "ACCOUNT",
+  "settingsDisconnect": "Disconnect",
+  "settingsDisconnectConfirmTitle": "Disconnect from {name}?",
+  "@settingsDisconnectConfirmTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "settingsDisconnectConfirmBody": "You will both lose access to shared lists, expenses and events until you pair again.",
+  "settingsCancel": "Cancel",
+  "settingsConnectedSince": "Connected since {date}",
+  "@settingsConnectedSince": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "settingsCurrencyLabel": "Currency",
+  "settingsSignOut": "Sign out",
+  "settingsVersion": "Twogether {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  }
 }

@@ -1,0 +1,77 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../bloc/pairing_cubit.dart';
+import '../bloc/pairing_state.dart';
+import '../widgets/pairing_entering_view.dart';
+import '../widgets/pairing_failure_view.dart';
+import '../widgets/pairing_header.dart';
+import '../widgets/pairing_waiting_view.dart';
+import 'pairing_choose_view.dart';
+
+/// Pair-up flow: choose a mode, then either generate a code and wait, or
+/// enter a partner's code. Matches `PairingGenerate.dc.html` /
+/// `PairingEnter.dc.html`.
+@RoutePage()
+class PairingScreen extends StatelessWidget {
+  const PairingScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<PairingCubit>(),
+      child: const _PairingBody(),
+    );
+  }
+}
+
+class _PairingBody extends StatelessWidget {
+  const _PairingBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PairingHeader(title: l10n.pairingTitle),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.s16,
+                  AppSizes.s8,
+                  AppSizes.s16,
+                  AppSizes.s16,
+                ),
+                child: BlocBuilder<PairingCubit, PairingState>(
+                  builder: (BuildContext context, PairingState state) =>
+                      switch (state) {
+                        PairingChoose() => const PairingChooseView(),
+                        PairingGenerating() => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                        PairingWaiting(:final pending) => PairingWaitingView(
+                          pending: pending,
+                        ),
+                        PairingEntering() => const PairingEnteringView(),
+                        PairingFailureState(:final code) => PairingFailureView(
+                          code: code,
+                        ),
+                      },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

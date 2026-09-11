@@ -333,6 +333,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Password must be at least 8 characters'**
   String get passwordTooShort;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @profileSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your profile'**
+  String get profileSetupTitle;
+
+  /// No description provided for @profileSetupNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get profileSetupNameHint;
+
+  /// No description provided for @avatarComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo coming soon'**
+  String get avatarComingSoon;
+
+  /// No description provided for @pairingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair up'**
+  String get pairingTitle;
+
+  /// No description provided for @pairingChooseGenerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a code'**
+  String get pairingChooseGenerateTitle;
+
+  /// No description provided for @pairingChooseGenerateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a code for your partner to enter'**
+  String get pairingChooseGenerateBody;
+
+  /// No description provided for @pairingChooseEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a code'**
+  String get pairingChooseEnterTitle;
+
+  /// No description provided for @pairingChooseEnterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the code your partner shared'**
+  String get pairingChooseEnterBody;
+
+  /// No description provided for @pairingGenerateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code. It expires in 24 hours.'**
+  String get pairingGenerateSubtitle;
+
+  /// No description provided for @pairingExpiresCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String pairingExpiresCaption(String date);
+
+  /// No description provided for @pairingShareCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Share code'**
+  String get pairingShareCode;
+
+  /// No description provided for @pairingCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get pairingCodeCopied;
+
+  /// No description provided for @pairingCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get pairingCurrencyLabel;
+
+  /// No description provided for @pairingCurrencyCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for all amounts'**
+  String get pairingCurrencyCaption;
+
+  /// No description provided for @pairingCurrencyPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose currency'**
+  String get pairingCurrencyPickerTitle;
+
+  /// No description provided for @pairingWaitingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your partner…'**
+  String get pairingWaitingLabel;
+
+  /// No description provided for @pairingHaveCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'I have a code instead'**
+  String get pairingHaveCodeInstead;
+
+  /// No description provided for @pairingEnterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-character code your partner shared.'**
+  String get pairingEnterSubtitle;
+
+  /// No description provided for @pairingConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get pairingConnect;
+
+  /// No description provided for @pairingGenerateInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a code instead'**
+  String get pairingGenerateInstead;
+
+  /// No description provided for @pairingInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not valid'**
+  String get pairingInvalidCode;
+
+  /// No description provided for @pairingExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'That code has expired'**
+  String get pairingExpired;
+
+  /// No description provided for @pairingOwnCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That is your own code'**
+  String get pairingOwnCode;
+
+  /// No description provided for @pairingAlreadyPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already connected'**
+  String get pairingAlreadyPaired;
+
+  /// No description provided for @pairingUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get pairingUnknownError;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsProfileSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PROFILE'**
+  String get settingsProfileSection;
+
+  /// No description provided for @settingsPartnerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PARTNER'**
+  String get settingsPartnerSection;
+
+  /// No description provided for @settingsPartnershipSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PARTNERSHIP'**
+  String get settingsPartnershipSection;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get settingsDisconnect;
+
+  /// No description provided for @settingsDisconnectConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect from {name}?'**
+  String settingsDisconnectConfirmTitle(String name);
+
+  /// No description provided for @settingsDisconnectConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will both lose access to shared lists, expenses and events until you pair again.'**
+  String get settingsDisconnectConfirmBody;
+
+  /// No description provided for @settingsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get settingsCancel;
+
+  /// No description provided for @settingsConnectedSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected since {date}'**
+  String settingsConnectedSince(String date);
+
+  /// No description provided for @settingsCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get settingsCurrencyLabel;
+
+  /// No description provided for @settingsSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get settingsSignOut;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Twogether {version}'**
+  String settingsVersion(String version);
 }
 
 class _AppLocalizationsDelegate
