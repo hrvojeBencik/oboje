@@ -15,4 +15,4 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
-      - run: flutter test
+      - run: flutter test --exclude-tags integration

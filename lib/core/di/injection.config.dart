@@ -19,6 +19,7 @@ import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
+import 'package:twogether_app/core/sync/supabase_remote_store.dart' as _i186;
 import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
 import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
@@ -75,8 +76,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
     gh.lazySingleton<_i60.RemoteStore>(
+      () => _i186.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i60.RemoteStore>(
       () => _i592.FakeRemoteStore(),
-      registerFor: {_prod, _test},
+      registerFor: {_test},
     );
     gh.lazySingleton<_i996.SyncEngine>(
       () => _i996.SyncEngine(

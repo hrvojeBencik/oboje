@@ -1,0 +1,6 @@
+tags:
+  integration:
+    description: >-
+      Hits the real Supabase project instead of a fake/local double.
+      Skipped by default (see test/integration/supabase_remote_store_test.dart)
+      and excluded from `flutter test` in CI via --exclude-tags integration.
