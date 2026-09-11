@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/session/last_used_list.dart';
 import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
 import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:twogether_app/features/lists/domain/usecases/add_item_use_case.dart';
@@ -75,6 +76,7 @@ void main() {
   late _MockDeleteList deleteList;
   late AppDatabase db;
   late CurrentPartnership current;
+  late LastUsedList lastUsedList;
   late StreamController<ShoppingList?> listController;
   late StreamController<List<ListItem>> itemsController;
 
@@ -90,6 +92,7 @@ void main() {
     deleteList,
     db,
     current,
+    lastUsedList,
   );
 
   setUp(() {
@@ -109,6 +112,7 @@ void main() {
         partnerId: 'u2',
         currency: 'EUR',
       );
+    lastUsedList = LastUsedList();
     listController = StreamController<ShoppingList?>.broadcast();
     itemsController = StreamController<List<ListItem>>.broadcast();
     when(() => watchList('l1')).thenAnswer((_) => listController.stream);
@@ -161,11 +165,13 @@ void main() {
     );
 
     blocTest<ListDetailCubit, ListDetailState>(
-      'addItem trims the text and delegates to AddItemUseCase',
+      'addItem trims the text, delegates to AddItemUseCase and remembers '
+      'this list as last-used',
       build: buildCubit,
       act: (cubit) => cubit.addItem('  Bread  '),
       verify: (_) {
         verify(() => addItem('l1', 'Bread')).called(1);
+        expect(lastUsedList.listId, 'l1');
       },
     );
 

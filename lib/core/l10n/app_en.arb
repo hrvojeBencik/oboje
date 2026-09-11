@@ -175,5 +175,15 @@
   "undoPurchase": "Undo",
   "purchasedSnack": "Added to your purchases",
   "addExpenseComingSoon": "Add expense",
-  "save": "Save"
+  "save": "Save",
+  "quickAddItemTitle": "Add item",
+  "add": "Add",
+  "comingSoon": "Coming soon",
+  "createListFirst": "Create a list first",
+  "itemAddedTo": "Added to {list}",
+  "@itemAddedTo": {
+    "placeholders": {
+      "list": { "type": "String" }
+    }
+  }
 }

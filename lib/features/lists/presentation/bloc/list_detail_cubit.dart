@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/session/last_used_list.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/list_item.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -36,6 +37,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     this._deleteListUseCase,
     this._db,
     this._current,
+    this._lastUsedList,
   ) : super(const ListDetailState.loading());
 
   final String listId;
@@ -49,6 +51,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   final DeleteListUseCase _deleteListUseCase;
   final AppDatabase _db;
   final CurrentPartnership _current;
+  final LastUsedList _lastUsedList;
 
   /// Delay before a pending item delete is actually sent to the
   /// repository. Mutable (rather than constructor-injected) so tests can
@@ -93,6 +96,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     final String trimmed = text.trim();
     if (trimmed.isEmpty) return;
     await _addItemUseCase(listId, trimmed);
+    _lastUsedList.set(listId);
   }
 
   Future<void> toggle(ListItem item) => _setChecked(item.id, !item.isChecked);

@@ -18,6 +18,7 @@ import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
+import 'package:twogether_app/core/session/last_used_list.dart' as _i846;
 import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
@@ -100,6 +101,8 @@ import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit
     as _i671;
 import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
     as _i628;
+import 'package:twogether_app/features/lists/presentation/bloc/quick_add_item_cubit.dart'
+    as _i484;
 import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
     as _i620;
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart'
@@ -139,6 +142,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i715.CurrentPartnership>(
       () => _i715.CurrentPartnership(),
     );
+    gh.lazySingleton<_i846.LastUsedList>(() => _i846.LastUsedList());
     gh.lazySingleton<_i470.AttachmentFiles>(() => _i470.AttachmentFiles());
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i1021.FakePhotoPicker(),
@@ -316,6 +320,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factory<_i484.QuickAddItemCubit>(
+      () => _i484.QuickAddItemCubit(
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i285.AddItemUseCase>(),
+        gh<_i846.LastUsedList>(),
+      ),
+    );
     gh.lazySingleton<_i38.AttachmentUploader>(
       () => _i38.AttachmentUploader(
         gh<_i590.AppDatabase>(),
@@ -337,6 +348,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i430.DeleteListUseCase>(),
         gh<_i590.AppDatabase>(),
         gh<_i715.CurrentPartnership>(),
+        gh<_i846.LastUsedList>(),
       ),
     );
     gh.factoryParam<_i388.ItemDetailCubit, String, dynamic>(

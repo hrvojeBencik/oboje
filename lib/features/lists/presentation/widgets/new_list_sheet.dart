@@ -11,17 +11,21 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../bloc/lists_cubit.dart';
 
-/// Opens [NewListSheet], carrying the caller's [ListsCubit] across the
-/// modal route boundary (bottom sheets are not descendants of the calling
-/// widget tree, so `BlocProvider` must be re-established explicitly).
-Future<void> showNewListSheet(BuildContext context) {
+/// Opens [NewListSheet], carrying a [ListsCubit] across the modal route
+/// boundary (bottom sheets are not descendants of the calling widget
+/// tree, so `BlocProvider` must be re-established explicitly). Pass
+/// [cubit] when the caller has no `ListsCubit` ancestor of its own (e.g.
+/// the quick-add sheet, opened from the home shell); otherwise the
+/// nearest ancestor `ListsCubit` is reused so the new list appears in the
+/// caller's own list right away.
+Future<void> showNewListSheet(BuildContext context, {ListsCubit? cubit}) {
   final AppLocalizations l10n = AppLocalizations.of(context);
-  final ListsCubit cubit = context.read<ListsCubit>();
+  final ListsCubit resolved = cubit ?? context.read<ListsCubit>();
   return AppBottomSheet.show<void>(
     context,
     title: l10n.newList,
     child: BlocProvider<ListsCubit>.value(
-      value: cubit,
+      value: resolved,
       child: const NewListSheet(),
     ),
   );

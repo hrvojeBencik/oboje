@@ -6,9 +6,19 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
+import '../../../../features/lists/presentation/widgets/quick_add_item_sheet.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
+
+/// Opens the quick-add sheet, then chains into `QuickAddItemSheet` if
+/// the user tapped "List item".
+Future<void> _openQuickAdd(BuildContext context) async {
+  final QuickAddAction? action = await showQuickAddSheet(context);
+  if (action == QuickAddAction.listItem && context.mounted) {
+    await showQuickAddItemSheet(context);
+  }
+}
 
 /// Tab shell hosting Home, Lists, Finance and Calendar behind [AppTabBar],
 /// whose centered FAB opens the quick-add sheet.
@@ -47,7 +57,7 @@ class HomeShellScreen extends StatelessWidget {
           bottomNavigationBar: AppTabBar(
             currentIndex: tabsRouter.activeIndex,
             onTap: tabsRouter.setActiveIndex,
-            onFabPressed: () => showQuickAddSheet(context),
+            onFabPressed: () => _openQuickAdd(context),
             items: [
               AppTabItem(icon: Icons.home_outlined, label: l10n.tabHome),
               AppTabItem(icon: Icons.checklist_rounded, label: l10n.tabLists),

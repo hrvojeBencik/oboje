@@ -418,4 +418,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get quickAddItemTitle => 'Add item';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get createListFirst => 'Create a list first';
+
+  @override
+  String itemAddedTo(String list) {
+    return 'Added to $list';
+  }
 }

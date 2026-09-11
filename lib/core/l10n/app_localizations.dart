@@ -843,6 +843,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @quickAddItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get quickAddItemTitle;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @createListFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a list first'**
+  String get createListFirst;
+
+  /// No description provided for @itemAddedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {list}'**
+  String itemAddedTo(String list);
 }
 
 class _AppLocalizationsDelegate
