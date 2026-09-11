@@ -163,6 +163,20 @@ void main() {
       expect(await db.listsDao.getItem('a'), isNull);
     });
 
+    test('watchItem streams the row by id and null once soft-deleted, but '
+        'null before insertion', () async {
+      expect(await db.listsDao.watchItem('a').first, isNull);
+
+      await insertItem('a', position: 0, isChecked: false);
+      var row = await db.listsDao.watchItem('a').first;
+      expect(row?.id, 'a');
+      expect(row?.itemText, 'a text');
+
+      await db.listsDao.softDeleteItem('a', now);
+      row = await db.listsDao.watchItem('a').first;
+      expect(row, isNull);
+    });
+
     test(
       'reorderItems reassigns positions 0..n and enqueues one row per id',
       () async {

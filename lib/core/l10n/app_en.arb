@@ -158,5 +158,22 @@
     "placeholders": {
       "version": { "type": "String" }
     }
-  }
+  },
+  "description": "Description",
+  "descriptionHint": "Add notes, size, color…",
+  "link": "Link",
+  "linkHint": "Paste a link",
+  "dueDate": "Due date",
+  "noDueDate": "No due date",
+  "estimatedCost": "Estimated cost",
+  "assignedTo": "Assigned to",
+  "assigneeMe": "Me",
+  "assigneePartner": "Partner",
+  "assigneeNobody": "Nobody",
+  "markPurchased": "Mark as purchased",
+  "purchased": "Purchased",
+  "undoPurchase": "Undo",
+  "purchasedSnack": "Added to your purchases",
+  "addExpenseComingSoon": "Add expense",
+  "save": "Save"
 }

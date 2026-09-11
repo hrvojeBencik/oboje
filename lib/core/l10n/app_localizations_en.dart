@@ -367,4 +367,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsVersion(String version) {
     return 'Twogether $version';
   }
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get descriptionHint => 'Add notes, size, color…';
+
+  @override
+  String get link => 'Link';
+
+  @override
+  String get linkHint => 'Paste a link';
+
+  @override
+  String get dueDate => 'Due date';
+
+  @override
+  String get noDueDate => 'No due date';
+
+  @override
+  String get estimatedCost => 'Estimated cost';
+
+  @override
+  String get assignedTo => 'Assigned to';
+
+  @override
+  String get assigneeMe => 'Me';
+
+  @override
+  String get assigneePartner => 'Partner';
+
+  @override
+  String get assigneeNobody => 'Nobody';
+
+  @override
+  String get markPurchased => 'Mark as purchased';
+
+  @override
+  String get purchased => 'Purchased';
+
+  @override
+  String get undoPurchase => 'Undo';
+
+  @override
+  String get purchasedSnack => 'Added to your purchases';
+
+  @override
+  String get addExpenseComingSoon => 'Add expense';
+
+  @override
+  String get save => 'Save';
 }

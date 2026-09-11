@@ -7,6 +7,7 @@ import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import 'add_item_field.dart';
 import 'done_items_section.dart';
+import 'item_detail_sheet.dart';
 import 'list_detail_header.dart';
 import 'list_items_section.dart';
 
@@ -14,7 +15,8 @@ import 'list_items_section.dart';
 /// the reorderable unchecked items ([ListItemsSection]) then the Done
 /// section ([DoneItemsSection]), and a pinned [AddItemField] floating
 /// over the scroll content — matching `ListDetailSimple.dc.html` /
-/// `ListDetailComplex.dc.html`.
+/// `ListDetailComplex.dc.html`. Tapping a complex item's text opens
+/// `ItemDetailSheet` via [showItemDetailSheet].
 class ListDetailContent extends StatelessWidget {
   const ListDetailContent({
     super.key,
@@ -64,7 +66,8 @@ class ListDetailContent extends StatelessWidget {
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
                               onReorder: cubit.reorder,
-                              onOpenDetail: (_) {},
+                              onOpenDetail: (item) =>
+                                  showItemDetailSheet(context, item.id),
                             ),
                             DoneItemsSection(
                               items: done,
@@ -74,7 +77,8 @@ class ListDetailContent extends StatelessWidget {
                               partnerName: state.partnerName,
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
-                              onOpenDetail: (_) {},
+                              onOpenDetail: (item) =>
+                                  showItemDetailSheet(context, item.id),
                             ),
                           ],
                         ),

@@ -741,6 +741,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Twogether {version}'**
   String settingsVersion(String version);
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes, size, color…'**
+  String get descriptionHint;
+
+  /// No description provided for @link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get link;
+
+  /// No description provided for @linkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link'**
+  String get linkHint;
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDate;
+
+  /// No description provided for @noDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get noDueDate;
+
+  /// No description provided for @estimatedCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated cost'**
+  String get estimatedCost;
+
+  /// No description provided for @assignedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get assignedTo;
+
+  /// No description provided for @assigneeMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get assigneeMe;
+
+  /// No description provided for @assigneePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get assigneePartner;
+
+  /// No description provided for @assigneeNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody'**
+  String get assigneeNobody;
+
+  /// No description provided for @markPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as purchased'**
+  String get markPurchased;
+
+  /// No description provided for @purchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchased'**
+  String get purchased;
+
+  /// No description provided for @undoPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoPurchase;
+
+  /// No description provided for @purchasedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your purchases'**
+  String get purchasedSnack;
+
+  /// No description provided for @addExpenseComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get addExpenseComingSoon;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
 }
 
 class _AppLocalizationsDelegate

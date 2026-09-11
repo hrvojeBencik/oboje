@@ -13,6 +13,7 @@ class AppTextField extends StatelessWidget {
     this.hint,
     this.keyboardType,
     this.onSubmitted,
+    this.onChanged,
     this.leading,
     this.autofocus = false,
     this.maxLines = 1,
@@ -28,6 +29,7 @@ class AppTextField extends StatelessWidget {
   final String? hint;
   final TextInputType? keyboardType;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final Widget? leading;
   final bool autofocus;
   final int maxLines;
@@ -63,6 +65,7 @@ class AppTextField extends StatelessWidget {
               focusNode: focusNode,
               keyboardType: keyboardType,
               onSubmitted: onSubmitted,
+              onChanged: onChanged,
               autofocus: autofocus,
               maxLines: maxLines,
               obscureText: obscureText,

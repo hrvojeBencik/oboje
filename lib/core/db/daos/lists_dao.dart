@@ -72,6 +72,14 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
+  /// The item with [id], live, or `null` if it doesn't exist or is
+  /// soft-deleted.
+  Stream<ListItemRow?> watchItem(String id) {
+    return (select(listItems)
+          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
   /// One-shot lookup of every item within [listId], excluding soft-deleted
   /// ones. See [getList] for why this is preferred over
   /// `watchItems(listId).first` for a single read.

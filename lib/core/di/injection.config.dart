@@ -86,12 +86,16 @@ import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_cas
     as _i658;
 import 'package:twogether_app/features/lists/domain/usecases/update_item_use_case.dart'
     as _i1006;
+import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case.dart'
+    as _i942;
 import 'package:twogether_app/features/lists/domain/usecases/watch_items_use_case.dart'
     as _i510;
 import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case.dart'
     as _i796;
 import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
     as _i215;
+import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart'
+    as _i388;
 import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart'
     as _i671;
 import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
@@ -260,6 +264,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1006.UpdateItemUseCase>(
       () => _i1006.UpdateItemUseCase(gh<_i895.ListsRepository>()),
     );
+    gh.factory<_i942.WatchItemUseCase>(
+      () => _i942.WatchItemUseCase(gh<_i895.ListsRepository>()),
+    );
     gh.factory<_i510.WatchItemsUseCase>(
       () => _i510.WatchItemsUseCase(gh<_i895.ListsRepository>()),
     );
@@ -328,6 +335,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i872.ReorderItemsUseCase>(),
         gh<_i472.RenameListUseCase>(),
         gh<_i430.DeleteListUseCase>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+      ),
+    );
+    gh.factoryParam<_i388.ItemDetailCubit, String, dynamic>(
+      (itemId, _) => _i388.ItemDetailCubit(
+        itemId,
+        gh<_i942.WatchItemUseCase>(),
+        gh<_i1006.UpdateItemUseCase>(),
+        gh<_i759.MarkPurchasedUseCase>(),
+        gh<_i197.AttachmentsRepository>(),
         gh<_i590.AppDatabase>(),
         gh<_i715.CurrentPartnership>(),
       ),

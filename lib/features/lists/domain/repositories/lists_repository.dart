@@ -31,6 +31,10 @@ abstract class ListsRepository {
   /// by position, excluding soft-deleted.
   Stream<List<ListItem>> watchItems(String listId);
 
+  /// The item with [itemId], live, or `null` once it doesn't exist or is
+  /// soft-deleted.
+  Stream<ListItem?> watchItem(String itemId);
+
   Future<ListItem> addItem(String listId, String text);
 
   Future<void> setChecked(String itemId, bool checked);

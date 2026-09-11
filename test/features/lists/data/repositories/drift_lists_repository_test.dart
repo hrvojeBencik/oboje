@@ -123,6 +123,25 @@ void main() {
       expect(await repository.watchItems(list.id).first, isEmpty);
     });
 
+    test(
+      'watchItem streams the item by id and null once soft-deleted',
+      () async {
+        final list = await repository.createList(
+          name: 'Groceries',
+          type: ListType.simple,
+        );
+        final item = await repository.addItem(list.id, 'Milk');
+
+        final watched = await repository.watchItem(item.id).first;
+        expect(watched?.id, item.id);
+        expect(watched?.text, 'Milk');
+
+        await repository.deleteItem(item.id);
+
+        expect(await repository.watchItem(item.id).first, isNull);
+      },
+    );
+
     test('reorderItems reassigns positions', () async {
       final list = await repository.createList(
         name: 'Groceries',

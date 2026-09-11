@@ -106,6 +106,10 @@ class DriftListsRepository implements ListsRepository {
       .map((rows) => [for (final row in rows) row.toEntity()]);
 
   @override
+  Stream<ListItem?> watchItem(String itemId) =>
+      _dao.watchItem(itemId).map((row) => row?.toEntity());
+
+  @override
   Future<ListItem> addItem(String listId, String text) async {
     final now = _clock.now();
     final id = newId();
