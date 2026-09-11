@@ -38,21 +38,25 @@ class EstimatedCostRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => _open(context),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            l10n.estimatedCost,
-            style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
-          ),
-          Text(
-            estimatedCost == null
-                ? '—'
-                : formatMoney(estimatedCost!, currency: currency),
-            style: AppTextStyles.label,
-          ),
-        ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              l10n.estimatedCost,
+              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+            ),
+            Text(
+              estimatedCost == null
+                  ? '—'
+                  : formatMoney(estimatedCost!, currency: currency),
+              style: AppTextStyles.label,
+            ),
+          ],
+        ),
       ),
     );
   }

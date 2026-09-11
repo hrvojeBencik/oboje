@@ -81,4 +81,75 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets(
+    'tapping "Choose from library" in the add-photo action sheet calls '
+    'onPick(fromCamera: false) after the sheet has fully closed',
+    (tester) async {
+      bool? received;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AddPhotoTile(
+              onPick: (fromCamera) async {
+                // The sheet should already be gone by the time this runs.
+                received = fromCamera;
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(AddPhotoTile));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose from library'), findsOneWidget);
+      // The action sheet is still up at this point.
+      expect(received, isNull);
+
+      await tester.tap(find.text('Choose from library'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose from library'), findsNothing);
+      expect(received, isFalse);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'shows a generic-error SnackBar (instead of failing silently) when '
+    'onPick throws',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AddPhotoTile(
+              onPick: (_) async => throw StateError('picker blew up'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byType(AddPhotoTile));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Choose from library'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Something went wrong. Please try again.'),
+        findsOneWidget,
+        reason:
+            'AddPhotoTile should catch an exception from onPick and show '
+            'AppLocalizations.genericError instead of leaving it unhandled',
+      );
+
+      await disposeTree(tester);
+    },
+  );
 }

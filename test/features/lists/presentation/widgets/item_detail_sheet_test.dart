@@ -4,17 +4,22 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/testing/fake_photo_picker.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/attachments/data/attachment_files.dart';
+import 'package:twogether_app/features/attachments/data/photo_picker.dart';
 import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
 import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:twogether_app/features/lists/presentation/widgets/item_detail_sheet.dart';
+import 'package:twogether_app/shared/widgets/app_amount_numpad.dart';
 
 /// A minimal valid 1x1 transparent PNG, small enough to embed inline (same
 /// fixture `FakePhotoPicker` uses).
@@ -171,6 +176,151 @@ void main() {
       expect(find.text('Purchased'), findsOneWidget);
       expect(find.text('Undo'), findsOneWidget);
       expect(find.text('Mark as purchased'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets('tapping the Due date row opens a date picker and tapping the '
+      'Estimated cost row opens the amount numpad', (tester) async {
+    late ListItem item;
+    await tester.runAsync(() async {
+      final ListsRepository lists = getIt<ListsRepository>();
+      final ShoppingList list = await lists.createList(
+        name: 'Bathroom renovation',
+        type: ListType.complex,
+      );
+      item = await lists.addItem(list.id, 'Tiles for shower wall');
+      await lists.updateItem(item.id, description: 'Matte white 30x60');
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showItemDetailSheet(context, item.id),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Due date'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(DatePickerDialog),
+      findsOneWidget,
+      reason: 'tapping the Due date row should open a date picker',
+    );
+    // Dismiss the date picker with its own Cancel button before moving
+    // on, rather than an arbitrary barrier tap that could also dismiss
+    // the sheet underneath it.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Estimated cost'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(AppAmountNumpad),
+      findsOneWidget,
+      reason: 'tapping the Estimated cost row should open the numpad',
+    );
+
+    await disposeTree(tester);
+  });
+
+  testWidgets(
+    'choosing "Choose from library" from the add-photo tile picks a photo '
+    'and shows it in the gallery',
+    (tester) async {
+      late ListItem item;
+      await tester.runAsync(() async {
+        final ListsRepository lists = getIt<ListsRepository>();
+        final ShoppingList list = await lists.createList(
+          name: 'Bathroom renovation',
+          type: ListType.complex,
+        );
+        item = await lists.addItem(list.id, 'Tiles for shower wall');
+
+        // `AttachmentFiles` is registered for every environment (there is
+        // no test double, unlike `AppDatabase`/`AttachmentStorage`/etc.)
+        // and normally resolves the real app documents dir via
+        // `path_provider`, a platform channel plain `flutter_test` has no
+        // handler for. Swap in a temp-dir-backed instance before anything
+        // resolves the lazy singleton, so `addFromPicker`'s real,
+        // DI-wired path through `DriftAttachmentsRepository` can run
+        // end-to-end here instead of only being reachable via mocks.
+        final Directory tempDir = await Directory.systemTemp.createTemp(
+          'item_detail_sheet_test_attachments_',
+        );
+        getIt.unregister<AttachmentFiles>();
+        getIt.registerLazySingleton<AttachmentFiles>(
+          () => AttachmentFiles(dirProvider: () async => tempDir),
+        );
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showItemDetailSheet(context, item.id),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      // Opens the Camera/Library action sheet.
+      await tester.tap(find.byIcon(Icons.camera_alt_outlined).first);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Choose from library'));
+      await tester.pump();
+
+      // `addFromPicker` does real `dart:io` file writes and a real
+      // `dart:ui` image decode (see the `AttachmentFiles` override above),
+      // which need the real event loop rather than `testWidgets`'
+      // fake-async zone to ever complete, same as the other real-IO
+      // round trips in this file. Alternate short real waits with pumps
+      // so any real completions can flow back into the widget tree.
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      final FakePhotoPicker picker = getIt<PhotoPicker>() as FakePhotoPicker;
+      expect(
+        picker.lastSource,
+        ImageSource.gallery,
+        reason:
+            '"Choose from library" should call AttachmentsRepository.'
+            'addFromPicker(fromCamera: false), which picks from '
+            'ImageSource.gallery',
+      );
+      expect(
+        find.byType(Image),
+        findsOneWidget,
+        reason: 'a new attachment thumbnail should appear in the gallery',
+      );
 
       await disposeTree(tester);
     },
