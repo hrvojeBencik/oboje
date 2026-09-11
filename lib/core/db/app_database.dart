@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 import 'converters.dart';
+import 'daos/attachments_dao.dart';
 import 'daos/events_dao.dart';
 import 'daos/finance_dao.dart';
 import 'daos/lists_dao.dart';
@@ -43,6 +44,7 @@ part 'app_database.g.dart';
   ],
   daos: [
     ListsDao,
+    AttachmentsDao,
     FinanceDao,
     RecurringRulesDao,
     EventsDao,

@@ -265,6 +265,27 @@ class RemoteJson {
     linkedTransactionId: json['linked_transaction_id'] as String?,
   );
 
+  /// Inverse of [AttachmentRowRemoteJson.toRemoteJson]. `local_path` is
+  /// never present in [json] (device-only, never synced), so it is always
+  /// `null` here; callers that need to preserve an existing local path
+  /// (`AttachmentsDao.applyRemote`) merge it back in themselves.
+  static AttachmentRow toAttachmentRow(Map<String, Object?> json) =>
+      AttachmentRow(
+        id: json['id']! as String,
+        partnershipId: json['partnership_id']! as String,
+        createdBy: json['created_by']! as String,
+        createdAt: _parseDate(json, 'created_at'),
+        updatedAt: _parseDate(json, 'updated_at'),
+        deletedAt: _parseDateOrNull(json, 'deleted_at'),
+        parentType: _parseEnum(AttachmentParent.values, json, 'parent_type'),
+        parentId: json['parent_id']! as String,
+        storagePath: json['storage_path'] as String?,
+        localPath: null,
+        width: json['width']! as int,
+        height: json['height']! as int,
+        position: json['position']! as int,
+      );
+
   static CategoryRow toCategoryRow(Map<String, Object?> json) => CategoryRow(
     id: json['id']! as String,
     partnershipId: json['partnership_id']! as String,

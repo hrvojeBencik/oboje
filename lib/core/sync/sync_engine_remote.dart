@@ -28,9 +28,8 @@ extension SyncEngineRemote on SyncEngine {
   }
 
   /// Applies one incoming remote change with last-write-wins semantics via
-  /// the matching DAO; never enqueues. Unknown tables, and synced tables
-  /// without an `applyRemote*` DAO method yet (`attachments`), are logged
-  /// and ignored.
+  /// the matching DAO; never enqueues. Unknown tables are logged and
+  /// ignored.
   Future<void> applyRemote(RemoteChange change) async {
     switch (change.tableName) {
       case 'partnerships':
@@ -42,6 +41,10 @@ extension SyncEngineRemote on SyncEngine {
       case 'list_items':
         await _db.listsDao.applyRemoteItem(
           RemoteJson.toListItemRow(change.row),
+        );
+      case 'attachments':
+        await _db.attachmentsDao.applyRemote(
+          RemoteJson.toAttachmentRow(change.row),
         );
       case 'categories':
         await _db.financeDao.applyRemoteCategory(

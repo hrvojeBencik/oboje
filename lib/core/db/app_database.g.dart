@@ -8050,6 +8050,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE UNIQUE INDEX transactions_recurring_occurred ON transactions (recurring_rule_id, occurred_on) WHERE recurring_rule_id IS NOT NULL',
   );
   late final ListsDao listsDao = ListsDao(this as AppDatabase);
+  late final AttachmentsDao attachmentsDao = AttachmentsDao(
+    this as AppDatabase,
+  );
   late final FinanceDao financeDao = FinanceDao(this as AppDatabase);
   late final RecurringRulesDao recurringRulesDao = RecurringRulesDao(
     this as AppDatabase,

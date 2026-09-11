@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
@@ -29,6 +30,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._partnershipRepository,
     this._syncEngine,
     this._db,
+    this._currentPartnership,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -36,6 +38,7 @@ class SessionCubit extends Cubit<SessionState> {
   final PartnershipRepository _partnershipRepository;
   final SyncEngine _syncEngine;
   final AppDatabase _db;
+  final CurrentPartnership _currentPartnership;
 
   bool _started = false;
   AuthUser? _currentUser;
@@ -79,6 +82,7 @@ class SessionCubit extends Cubit<SessionState> {
 
     if (user == null) {
       _syncedPartnershipId = null;
+      _currentPartnership.clear();
       await _syncEngine.stop();
       await _db.clearAll();
       emit(const SessionState.signedOut());
@@ -112,6 +116,7 @@ class SessionCubit extends Cubit<SessionState> {
         partnership != null && partnership.status == PartnershipStatus.active;
     if (!isActive) {
       unawaited(_stopSync());
+      _currentPartnership.clear();
       final Partnership? pending =
           partnership != null && partnership.status == PartnershipStatus.pending
           ? partnership
@@ -124,6 +129,15 @@ class SessionCubit extends Cubit<SessionState> {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
     }
+    final String partnerId = partnership.user1Id == user.id
+        ? partnership.user2Id!
+        : partnership.user1Id;
+    _currentPartnership.set(
+      partnershipId: partnership.id,
+      userId: user.id,
+      partnerId: partnerId,
+      currency: partnership.currency,
+    );
     emit(SessionState.ready(user, partnership));
   }
 

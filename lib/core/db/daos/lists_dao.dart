@@ -25,6 +25,13 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         .watch();
   }
 
+  /// The list with [id], live, or `null` if it doesn't exist or is
+  /// soft-deleted.
+  Stream<ListRow?> watchList(String id) {
+    return (select(lists)..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
   /// Items for [listId]: unchecked items ordered by position first, then
   /// checked items ordered by position; excludes soft-deleted.
   Stream<List<ListItemRow>> watchItems(String listId) {
@@ -35,6 +42,13 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
             (t) => OrderingTerm.asc(t.position),
           ]))
         .watch();
+  }
+
+  /// The item with [id], or `null` if it doesn't exist or is soft-deleted.
+  Future<ListItemRow?> getItem(String id) {
+    return (select(
+      listItems,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.
@@ -96,6 +110,46 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         op: OutboxOp.delete,
         payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
       );
+    });
+  }
+
+  /// Reassigns positions 0..n for [orderedIds] within [partnershipId] and
+  /// enqueues an upsert for each list whose position actually changed.
+  /// Lists already at their target index are left untouched: no write, no
+  /// outbox row.
+  Future<void> reorderLists(
+    String partnershipId,
+    List<String> orderedIds,
+    DateTime now,
+  ) async {
+    await transaction(() async {
+      final current =
+          await (select(lists)..where(
+                (t) =>
+                    t.id.isIn(orderedIds) &
+                    t.partnershipId.equals(partnershipId),
+              ))
+              .get();
+      final positionById = {for (final row in current) row.id: row.position};
+
+      for (var i = 0; i < orderedIds.length; i++) {
+        final id = orderedIds[i];
+        if (positionById[id] == i) {
+          continue;
+        }
+        await (update(lists)..where((t) => t.id.equals(id))).write(
+          ListsCompanion(position: Value(i), updatedAt: Value(now)),
+        );
+        final row = await (select(
+          lists,
+        )..where((t) => t.id.equals(id))).getSingle();
+        await db.outboxDao.enqueue(
+          tableName: 'lists',
+          rowId: row.id,
+          op: OutboxOp.upsert,
+          payload: row.toRemoteJson(),
+        );
+      }
     });
   }
 

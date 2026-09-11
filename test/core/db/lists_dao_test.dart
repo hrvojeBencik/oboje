@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
@@ -41,6 +41,21 @@ void main() {
     );
   }
 
+  Future<void> insertList(String id, {required int position}) {
+    return db.listsDao.upsertList(
+      ListsCompanion.insert(
+        id: id,
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: now,
+        updatedAt: now,
+        name: '$id name',
+        type: ListType.simple,
+        position: position,
+      ),
+    );
+  }
+
   group('ListsDao lists', () {
     test('upsertList and softDeleteList update watchLists and enqueue both '
         'ops in order', () async {
@@ -73,6 +88,54 @@ void main() {
       ]);
       expect(pending.map((e) => e.rowId).toList(), ['l1', 'l1']);
     });
+
+    test('watchList streams the row by id and null once soft-deleted, but '
+        'null before insertion', () async {
+      expect(await db.listsDao.watchList('l1').first, isNull);
+
+      await insertList('l1', position: 0);
+      var row = await db.listsDao.watchList('l1').first;
+      expect(row?.id, 'l1');
+      expect(row?.name, 'l1 name');
+
+      await db.listsDao.softDeleteList('l1', now);
+      row = await db.listsDao.watchList('l1').first;
+      expect(row, isNull);
+    });
+
+    test(
+      'reorderLists reassigns positions 0..n and enqueues one row per id',
+      () async {
+        await insertList('a', position: 0);
+        await insertList('b', position: 1);
+        await insertList('c', position: 2);
+        await clearOutbox();
+
+        await db.listsDao.reorderLists('p1', ['c', 'a', 'b'], now);
+
+        final lists = await db.listsDao.watchLists('p1').first;
+        final positionById = {for (final list in lists) list.id: list.position};
+        expect(positionById, {'c': 0, 'a': 1, 'b': 2});
+
+        final pending = await db.outboxDao.pending();
+        expect(pending, hasLength(3));
+      },
+    );
+
+    test('reorderLists enqueues nothing when the order is unchanged', () async {
+      await insertList('a', position: 0);
+      await insertList('b', position: 1);
+      await insertList('c', position: 2);
+      await clearOutbox();
+
+      await db.listsDao.reorderLists('p1', ['a', 'b', 'c'], now);
+
+      final lists = await db.listsDao.watchLists('p1').first;
+      final positionById = {for (final list in lists) list.id: list.position};
+      expect(positionById, {'a': 0, 'b': 1, 'c': 2});
+
+      expect(await db.outboxDao.pending(), isEmpty);
+    });
   });
 
   group('ListsDao items', () {
@@ -85,6 +148,19 @@ void main() {
       final items = await db.listsDao.watchItems('l1').first;
 
       expect(items.map((e) => e.id).toList(), ['c', 'a', 'b']);
+    });
+
+    test('getItem returns the row by id, or null when missing or '
+        'soft-deleted', () async {
+      expect(await db.listsDao.getItem('a'), isNull);
+
+      await insertItem('a', position: 0, isChecked: false);
+      final row = await db.listsDao.getItem('a');
+      expect(row?.id, 'a');
+      expect(row?.itemText, 'a text');
+
+      await db.listsDao.softDeleteItem('a', now);
+      expect(await db.listsDao.getItem('a'), isNull);
     });
 
     test(

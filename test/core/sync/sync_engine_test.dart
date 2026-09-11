@@ -40,6 +40,27 @@ void main() {
     );
   }
 
+  Map<String, Object?> attachmentJson(
+    String id, {
+    required DateTime updatedAt,
+    String storagePath = 'remote/a.jpg',
+  }) {
+    return {
+      'id': id,
+      'partnership_id': 'p1',
+      'created_by': 'u1',
+      'created_at': now.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
+      'deleted_at': null,
+      'parent_type': 'list_item',
+      'parent_id': 'item1',
+      'storage_path': storagePath,
+      'width': 100,
+      'height': 100,
+      'position': 0,
+    };
+  }
+
   Map<String, Object?> listJson(
     String id, {
     required DateTime updatedAt,
@@ -309,6 +330,26 @@ void main() {
       expect(ids, containsAll(['l1', 'l3']));
       expect(ids, isNot(contains('l2')));
       expect((await db.syncStateDao.lastPulledAt('lists'))?.toUtc(), t2);
+    });
+
+    test('dispatches attachments to AttachmentsDao.applyRemote', () async {
+      remote.pushChange(
+        RemoteChange(
+          tableName: 'attachments',
+          rowId: 'a1',
+          row: attachmentJson('a1', updatedAt: now),
+          updatedAt: now,
+        ),
+      );
+
+      await engine.pullAll('p1');
+
+      final rows = await db.attachmentsDao
+          .watchForParent(AttachmentParent.listItem, 'item1')
+          .first;
+      expect(rows, hasLength(1));
+      expect(rows.single.storagePath, 'remote/a.jpg');
+      expect(rows.single.localPath, isNull);
     });
   });
 

@@ -17,6 +17,7 @@ import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
+import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
 import 'package:twogether_app/core/sync/supabase_remote_store.dart' as _i186;
@@ -81,6 +82,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i533.AppRouter>(() => registerModule.router);
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
+    gh.lazySingleton<_i715.CurrentPartnership>(
+      () => _i715.CurrentPartnership(),
+    );
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -175,6 +179,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
     );
+    gh.factory<_i991.PairingCubit>(
+      () => _i991.PairingCubit(
+        gh<_i734.CreatePartnershipUseCase>(),
+        gh<_i149.JoinPartnershipUseCase>(),
+        gh<_i129.PartnershipRepository>(),
+      ),
+    );
     gh.lazySingleton<_i212.SessionCubit>(
       () => _i212.SessionCubit(
         gh<_i99.AuthRepository>(),
@@ -182,13 +193,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i129.PartnershipRepository>(),
         gh<_i996.SyncEngine>(),
         gh<_i590.AppDatabase>(),
-      ),
-    );
-    gh.factory<_i991.PairingCubit>(
-      () => _i991.PairingCubit(
-        gh<_i734.CreatePartnershipUseCase>(),
-        gh<_i149.JoinPartnershipUseCase>(),
-        gh<_i129.PartnershipRepository>(),
+        gh<_i715.CurrentPartnership>(),
       ),
     );
     return this;

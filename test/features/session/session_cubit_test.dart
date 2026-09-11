@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/sync/sync_engine.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
@@ -37,6 +38,7 @@ void main() {
   late _MockProfileRepository profileRepository;
   late _MockPartnershipRepository partnershipRepository;
   late _MockSyncEngine syncEngine;
+  late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
   late StreamController<Profile?> profileController;
@@ -69,6 +71,7 @@ void main() {
     profileRepository = _MockProfileRepository();
     partnershipRepository = _MockPartnershipRepository();
     syncEngine = _MockSyncEngine();
+    currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
     authController = StreamController<AuthUser?>();
@@ -100,6 +103,7 @@ void main() {
     partnershipRepository,
     syncEngine,
     db,
+    currentPartnership,
   );
 
   test('initial state is loading', () {
@@ -126,6 +130,7 @@ void main() {
       expect(cubit.state, const SessionState.signedOut());
       verify(() => syncEngine.stop()).called(1);
       expect(await db.select(db.syncState).get(), isEmpty);
+      expect(currentPartnership.isActive, isFalse);
     },
   );
 
@@ -185,6 +190,11 @@ void main() {
 
     expect(cubit.state, SessionState.ready(user, activePartnership));
     verify(() => syncEngine.start('p1')).called(1);
+    expect(currentPartnership.isActive, isTrue);
+    expect(currentPartnership.partnershipId, 'p1');
+    expect(currentPartnership.userId, 'u1');
+    expect(currentPartnership.partnerId, 'u2');
+    expect(currentPartnership.currency, 'EUR');
   });
 
   test('an active partnership going archived stops the sync engine and emits '
@@ -201,5 +211,22 @@ void main() {
     expect(cubit.state, const SessionState.needsPartner(user, null));
     verify(() => syncEngine.start('p1')).called(1);
     verify(() => syncEngine.stop()).called(1);
+    expect(currentPartnership.isActive, isFalse);
   });
+
+  test(
+    'a ready session whose other id is user1 sets partnerId to user1',
+    () async {
+      final swapped = activePartnership.copyWith(user1Id: 'u2', user2Id: 'u1');
+      final cubit = buildCubit();
+      cubit.start();
+      authController.add(user);
+      profileController.add(profileWithName);
+      partnershipController.add(swapped);
+      await _flush();
+
+      expect(cubit.state, SessionState.ready(user, swapped));
+      expect(currentPartnership.partnerId, 'u2');
+    },
+  );
 }

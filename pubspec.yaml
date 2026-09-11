@@ -20,12 +20,15 @@ dependencies:
   get_it: ^9.2.1
   google_fonts: ^8.2.1
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.3
   injectable: ^3.0.0
   intl: ^0.20.3
   json_annotation: ^4.12.0
+  path_provider: ^2.1.6
   sign_in_with_apple: ^8.2.0
   sqlite3_flutter_libs: ^0.6.0+eol
   supabase_flutter: ^2.17.2
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
