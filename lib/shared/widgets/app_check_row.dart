@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_text_styles.dart';
+import 'app_check_row_text.dart';
 
 const double _checkSize = 24;
-const Duration _animationDuration = Duration(milliseconds: 200);
 
 /// Checkable list row matching `.check` / `.strike`: 24px box, radius 8,
 /// finance fill with white check when on, animated text + box, light
@@ -61,7 +61,7 @@ class AppCheckRow extends StatelessWidget {
             onTap: _handleTap,
             borderRadius: BorderRadius.circular(AppSizes.radiusSm),
             child: AnimatedContainer(
-              duration: _animationDuration,
+              duration: appCheckRowAnimationDuration,
               width: _checkSize,
               height: _checkSize,
               decoration: BoxDecoration(
@@ -85,18 +85,7 @@ class AppCheckRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  AnimatedDefaultTextStyle(
-                    duration: _animationDuration,
-                    style: AppTextStyles.body.copyWith(
-                      color: checked
-                          ? AppColors.textMuted
-                          : AppColors.textPrimary,
-                      decoration: checked
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
-                    child: Text(text),
-                  ),
+                  AppCheckRowText(text: text, checked: checked),
                   if (subtitle != null)
                     Text(subtitle!, style: AppTextStyles.caption),
                   ?meta,

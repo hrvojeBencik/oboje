@@ -1,14 +1,28 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
+import 'package:twogether_app/core/router/app_router.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:twogether_app/features/lists/presentation/screens/list_detail_screen.dart';
+
+/// A minimal two-route stack (Lists → Detail) used only by the
+/// disappearing-list test below, so it can push/pop through the real
+/// `context.router` without booting `AppRouter`'s splash/session/shell
+/// routes.
+class _TestRouter extends RootStackRouter {
+  @override
+  List<AutoRoute> get routes => [
+    AutoRoute(page: ListsRoute.page, initial: true),
+    AutoRoute(page: ListDetailRoute.page),
+  ];
+}
 
 void main() {
   // `ListDetailCubit.undoDelay` is left at its real 4s default here (unlike
@@ -124,4 +138,59 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets(
+    'pops back to Lists when the open list is deleted from under it',
+    (tester) async {
+      // Cubit-independent: goes through the real router + repository
+      // instead of driving `ListDetailCubit` directly, so it exercises
+      // the same push-then-disappear path a real device would hit when
+      // the partner deletes the list while it's open.
+      late ShoppingList list;
+      await tester.runAsync(
+        () => getIt<ListsRepository>()
+            .createList(name: 'Groceries', type: ListType.simple)
+            .then((ShoppingList created) => list = created),
+      );
+
+      final _TestRouter router = _TestRouter();
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router.config(),
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Groceries'), findsOneWidget);
+
+      await tester.tap(find.text('Groceries'));
+      await tester.pumpAndSettle();
+
+      // Now on the detail screen; the Lists screen behind it is off the
+      // visible tree.
+      expect(find.text('Add item'), findsOneWidget);
+
+      await tester.runAsync(() => getIt<ListsRepository>().deleteList(list.id));
+
+      // Bounded pumps instead of `pumpAndSettle`: this asserts the pop
+      // actually happens within a fixed number of frames rather than
+      // relying on the tree settling into stillness on its own.
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      // Back on the Lists screen. The deleted list itself is gone too
+      // (this went through the real repository), so it shows the empty
+      // state rather than the "Groceries" card again.
+      expect(find.text('Add item'), findsNothing);
+      expect(find.text('Lists'), findsOneWidget);
+      expect(find.text('No lists yet'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+    },
+  );
 }
