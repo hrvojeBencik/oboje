@@ -38,12 +38,20 @@ void main() {
       expect(isRejectedCode('42501'), isTrue);
     });
 
+    test('42703 (undefined column) is rejected', () {
+      expect(isRejectedCode('42703'), isTrue);
+    });
+
     test('23503 (foreign key violation) is rejected', () {
       expect(isRejectedCode('23503'), isTrue);
     });
 
     test('23505 (unique violation) is rejected', () {
       expect(isRejectedCode('23505'), isTrue);
+    });
+
+    test('22P02 (invalid input syntax, a data exception) is rejected', () {
+      expect(isRejectedCode('22P02'), isTrue);
     });
 
     test('null code is not rejected', () {
@@ -56,6 +64,11 @@ void main() {
 
     test('08006 (connection failure) is not rejected', () {
       expect(isRejectedCode('08006'), isFalse);
+    });
+
+    test('57014 (statement timeout, operator-intervention class) is not '
+        'rejected', () {
+      expect(isRejectedCode('57014'), isFalse);
     });
   });
 }

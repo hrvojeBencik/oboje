@@ -106,9 +106,9 @@ void main() {
       expect(statuses, [SyncStatus.idle, SyncStatus.pending, SyncStatus.idle]);
     });
 
-    test('a retryable failure leaves the failed row and everything after it '
-        'pending, with attempts and lastError recorded; a later drain '
-        'resumes from there', () async {
+    test('a retryable failure sets that row aside but the rest of the '
+        'round still runs; attempts and lastError are recorded; a later '
+        'drain resumes the set-aside row', () async {
       await upsertList('l1');
       await engine.drain();
       remote.calls.clear();
@@ -119,11 +119,13 @@ void main() {
 
       await engine.drain();
 
+      // l2 fails and is set aside, but l3 (after it in seq order) still
+      // gets sent this same round — no head-of-line blocking.
+      expect(remote.calls, ['upsert:lists:l2', 'upsert:lists:l3']);
       final pending = await db.outboxDao.pending();
-      expect(pending.map((e) => e.rowId).toList(), ['l2', 'l3']);
+      expect(pending.map((e) => e.rowId).toList(), ['l2']);
       expect(pending.first.attempts, 1);
       expect(pending.first.lastError, contains('network down'));
-      expect(remote.calls, ['upsert:lists:l2']);
 
       // Backoff is testable without waiting real seconds: drain() returns
       // before the retry timer fires, and the chosen delay is exposed.
@@ -131,14 +133,15 @@ void main() {
       expect(engine.lastScheduledRetryDelay, const Duration(seconds: 2));
 
       // failNextWith was single-use, so it is already "cleared"; a second
-      // drain (as the real retry timer would eventually trigger) resumes.
+      // drain (as the real retry timer would eventually trigger) resumes
+      // the row that was set aside.
       await engine.drain();
 
       expect(await db.outboxDao.pending(), isEmpty);
       expect(remote.calls, [
         'upsert:lists:l2',
-        'upsert:lists:l2',
         'upsert:lists:l3',
+        'upsert:lists:l2',
       ]);
     });
 
@@ -194,9 +197,9 @@ void main() {
       expect(await db.outboxDao.pending(), isEmpty);
     });
 
-    test('a retryable failure mid-backlog stops the round: earlier batches '
-        'already sent stay sent, the failed row is marked, the rest stays '
-        'pending', () async {
+    test('a retryable failure mid-backlog does not stop the round: every '
+        'other row across every batch still gets sent, only the failed '
+        'row stays pending', () async {
       for (var i = 1; i <= 120; i++) {
         await upsertList('l$i');
       }
@@ -204,13 +207,13 @@ void main() {
 
       await engine.drain();
 
-      // 59 succeed, then the 60th call is attempted (and logged) but throws.
-      expect(remote.calls.length, 60);
+      // All 120 rows are attempted (the 60th throws but is still logged
+      // as a call); only that one row is left behind.
+      expect(remote.calls.length, 120);
       final pending = await db.outboxDao.pending(limit: 200);
-      expect(pending.length, 61);
-      expect(pending.first.rowId, 'l60');
-      expect(pending.first.attempts, 1);
-      expect(pending.first.lastError, contains('network down'));
+      expect(pending.map((e) => e.rowId).toList(), ['l60']);
+      expect(pending.single.attempts, 1);
+      expect(pending.single.lastError, contains('network down'));
       expect(engine.retryScheduled, isTrue);
     });
 
@@ -231,6 +234,38 @@ void main() {
       final remoteRows = await remote.pullSince('lists', 'p1', null);
       final remoteRow = remoteRows.singleWhere((c) => c.rowId == 'l1');
       expect(DateTime.parse(remoteRow.row['deleted_at']! as String), deletedAt);
+    });
+
+    test('a row for a table no longer in syncedTables (e.g. a stale '
+        '"profiles" row from an older app version) is dropped without ever '
+        'calling the remote', () async {
+      await db.outboxDao.enqueue(
+        tableName: 'profiles',
+        rowId: 'u1',
+        op: OutboxOp.upsert,
+        payload: {'user_id': 'u1'},
+      );
+
+      await engine.drain();
+
+      expect(remote.calls, isEmpty);
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(engine.currentStatus, SyncStatus.error);
+    });
+
+    test('a row that has failed more than 20 times is dropped without a '
+        'further remote call', () async {
+      await upsertList('l1');
+      final seq = (await db.outboxDao.pending()).single.seq;
+      for (var i = 0; i < 21; i++) {
+        await db.outboxDao.markFailed(seq, 'still failing');
+      }
+
+      await engine.drain();
+
+      expect(remote.calls, isEmpty);
+      expect(await db.outboxDao.pending(), isEmpty);
+      expect(engine.currentStatus, SyncStatus.error);
     });
   });
 

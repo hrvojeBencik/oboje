@@ -119,44 +119,66 @@ class SyncEngine {
     _started = false;
   }
 
-  /// Processes the whole outbox in seq order, 50 rows at a time: after a
-  /// fully successful batch it fetches the next one and keeps going until
-  /// none remain. A retryable failure stops the whole call (the failed row
-  /// and everything after it, in this batch and any later one, stays
-  /// pending) and schedules a retry; a [RemoteRejected] row is dropped and
-  /// the round continues. Re-entrant calls (a drain already running)
-  /// return immediately without doing anything.
+  /// Processes the whole outbox in seq order, 50 rows at a time, fetching
+  /// the next batch until none remain (or every remaining row already
+  /// failed this round). No single bad row blocks the others: a row whose
+  /// push throws a retryable error is marked failed and set aside for the
+  /// rest of this call, while every other pending row still gets
+  /// processed; if any row failed, one retry timer is scheduled at the
+  /// end, backed off from the worst attempt count seen this round.
+  ///
+  /// A row is dropped outright instead (never retried, [SyncStatus.error]
+  /// instead of idle once the round ends) when the remote rejects it
+  /// ([RemoteRejected]), its `targetTable` is no longer in [syncedTables]
+  /// (cleanup for rows an older app version enqueued for a now-unsynced
+  /// table, e.g. stale `profiles` rows), or it has failed more than 20
+  /// times.
+  ///
+  /// Re-entrant calls (a drain already running) return immediately.
   Future<void> drain() async {
     if (_draining) return;
     _draining = true;
-    var rejectedThisRound = false;
+    var erroredThisRound = false;
+    final failedSeqs = <int>{};
+    var worstFailedAttempts = 0;
     try {
       while (true) {
         final rows = await _db.outboxDao.pending(limit: 50);
-        if (rows.isEmpty) break;
+        final batch = rows.where((row) => !failedSeqs.contains(row.seq));
+        if (batch.isEmpty) break;
         _setStatus(SyncStatus.pending);
-        for (final row in rows) {
-          try {
-            await _push(row);
-            await _db.outboxDao.markDone(row.seq);
-          } on RemoteRejected catch (e) {
-            await _db.outboxDao.markDone(row.seq);
-            rejectedThisRound = true;
-            debugPrint('SyncEngine: dropped rejected outbox row: ${e.reason}');
-          } catch (e) {
-            await _db.outboxDao.markFailed(row.seq, e.toString());
-            _scheduleRetry(row.attempts + 1);
-            return;
+        for (final row in batch) {
+          if (!syncedTables.contains(row.targetTable)) {
+            await _dropRow(row, 'table no longer synced');
+            erroredThisRound = true;
+          } else if (row.attempts > 20) {
+            await _dropRow(row, '${row.attempts} failed attempts');
+            erroredThisRound = true;
+          } else {
+            try {
+              await _push(row);
+              await _db.outboxDao.markDone(row.seq);
+            } on RemoteRejected catch (e) {
+              await _dropRow(row, 'rejected: ${e.reason}');
+              erroredThisRound = true;
+            } catch (e) {
+              await _db.outboxDao.markFailed(row.seq, e.toString());
+              failedSeqs.add(row.seq);
+              worstFailedAttempts = max(worstFailedAttempts, row.attempts + 1);
+            }
           }
         }
       }
     } finally {
       _draining = false;
     }
+    if (failedSeqs.isNotEmpty) {
+      _scheduleRetry(worstFailedAttempts);
+    }
     final stillPending = await _db.outboxDao.pending(limit: 1);
     if (stillPending.isNotEmpty) {
       _setStatus(SyncStatus.pending);
-    } else if (rejectedThisRound) {
+    } else if (erroredThisRound) {
       _setStatus(SyncStatus.error);
     } else {
       _setStatus(SyncStatus.idle);
@@ -174,6 +196,16 @@ class SyncEngine {
     } else {
       await _remote.upsert(row.targetTable, payload);
     }
+  }
+
+  /// Permanently removes [row] from the outbox without sending it,
+  /// logging why.
+  Future<void> _dropRow(OutboxRow row, String reason) async {
+    await _db.outboxDao.markDone(row.seq);
+    debugPrint(
+      'SyncEngine: dropped outbox row seq=${row.seq} '
+      'table=${row.targetTable}: $reason',
+    );
   }
 
   void _scheduleRetry(int attempts) {

@@ -7,14 +7,25 @@ import 'remote_store.dart';
 import 'sync_engine.dart';
 
 /// Postgres error codes [SyncEngine] should never retry: the write is
-/// permanently invalid (RLS denied it, or it violates a constraint), not
-/// a transient network/server problem.
+/// permanently invalid, not a transient network/server problem, so
+/// retrying it forever would only block every other outbox row behind it
+/// (see `SyncEngine.drain`).
 ///
-/// - `42501` row-level security policy violation
-/// - `23503` foreign key violation
-/// - `23505` unique violation
-bool isRejectedCode(String? code) =>
-    code == '42501' || code == '23503' || code == '23505';
+/// Any code in class `42` (syntax/access — e.g. `42501` RLS denied,
+/// `42703` undefined column), `23` (integrity constraint — e.g. `23503`
+/// foreign key, `23505` unique) or `22` (data exception — e.g. `22P02`
+/// invalid input syntax) is a permanent, client-side mistake in the row
+/// being sent: no amount of retrying fixes it. Everything else —
+/// PostgREST's own `PGRST*` codes, Postgres connection-class `08*`,
+/// operator-intervention class `57*`, and `null` (a bare network error,
+/// which carries no Postgres code at all) — is transient and stays
+/// retryable.
+bool isRejectedCode(String? code) {
+  if (code == null) return false;
+  return code.startsWith('42') ||
+      code.startsWith('23') ||
+      code.startsWith('22');
+}
 
 /// Builds a [RemoteChange] from a raw row returned by PostgREST or a
 /// realtime payload: `updated_at` (an ISO-8601 timestamp, or a bare

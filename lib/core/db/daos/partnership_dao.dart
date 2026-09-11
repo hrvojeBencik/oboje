@@ -57,6 +57,17 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.
+  ///
+  /// Not called anywhere in production: `profiles` is not in
+  /// `SyncEngine.syncedTables`, so a row enqueued here would sit in the
+  /// outbox forever, retried on every drain, blocking real rows behind it
+  /// (this is exactly how stale `profiles` rows ended up stuck at the
+  /// head of devices' outboxes). `SupabaseProfileRepository.updateDisplayName`
+  /// writes to Supabase directly and mirrors the result locally via
+  /// [applyRemoteProfile], which never enqueues — that is the only path
+  /// that should ever touch this table locally. Kept (rather than
+  /// deleted) only for the enqueue-semantics regression test in
+  /// `partnership_dao_test.dart`; do not call this from new code.
   Future<void> upsertProfile(ProfilesCompanion c) async {
     await transaction(() async {
       await into(profiles).insertOnConflictUpdate(c);
