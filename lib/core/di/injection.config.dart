@@ -76,6 +76,8 @@ import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case
     as _i796;
 import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
     as _i215;
+import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart'
+    as _i671;
 import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
     as _i628;
 import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
@@ -262,6 +264,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i60.RemoteStore>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
+      (listId, _) => _i671.ListDetailCubit(
+        listId,
+        gh<_i796.WatchListUseCase>(),
+        gh<_i510.WatchItemsUseCase>(),
+        gh<_i285.AddItemUseCase>(),
+        gh<_i658.SetCheckedUseCase>(),
+        gh<_i182.DeleteItemUseCase>(),
+        gh<_i872.ReorderItemsUseCase>(),
+        gh<_i472.RenameListUseCase>(),
+        gh<_i430.DeleteListUseCase>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
       ),
     );
     gh.factory<_i598.ProfileSetupCubit>(

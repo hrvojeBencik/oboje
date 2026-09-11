@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/db/converters.dart' show ListType;
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../domain/entities/list_item.dart';
+import 'list_item_row.dart';
+
+/// The unchecked items of a list: a `ReorderableListView` (long-press
+/// anywhere on a row to drag it; the default touch behavior needs no
+/// separate handle icon), each row swipe-to-delete. Checked items are
+/// rendered separately by `DoneItemsSection`, which follows immediately
+/// after this in the same `AppCard` and is not draggable. Embedded
+/// (`shrinkWrap`, non-scrolling) inside the screen's outer scroll view.
+class ListItemsSection extends StatelessWidget {
+  const ListItemsSection({
+    super.key,
+    required this.items,
+    required this.listType,
+    required this.currency,
+    required this.myName,
+    required this.partnerName,
+    required this.hasDone,
+    required this.onToggle,
+    required this.onDeleteItem,
+    required this.onReorder,
+    required this.onOpenDetail,
+  });
+
+  final List<ListItem> items;
+  final ListType listType;
+  final String currency;
+  final String? myName;
+  final String? partnerName;
+
+  /// Whether a Done section follows: when `true`, even the last row here
+  /// draws its bottom divider (it separates it from the Done caption).
+  final bool hasDone;
+  final ValueChanged<ListItem> onToggle;
+  final ValueChanged<String> onDeleteItem;
+  final void Function(int oldIndex, int newIndex) onReorder;
+  final ValueChanged<ListItem> onOpenDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox.shrink();
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      onReorderItem: onReorder,
+      itemCount: items.length,
+      itemBuilder: (BuildContext context, int index) {
+        final ListItem item = items[index];
+        return Dismissible(
+          key: ValueKey(item.id),
+          direction: DismissDirection.endToStart,
+          onDismissed: (_) => onDeleteItem(item.id),
+          background: const _DeleteBackground(),
+          child: ListItemRow(
+            item: item,
+            listType: listType,
+            currency: currency,
+            myName: myName,
+            partnerName: partnerName,
+            onToggle: onToggle,
+            onOpenDetail: onOpenDetail,
+            showDivider: hasDone || index < items.length - 1,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _DeleteBackground extends StatelessWidget {
+  const _DeleteBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.only(right: AppSizes.s24),
+      color: AppColors.dangerSoft,
+      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+    );
+  }
+}

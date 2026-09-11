@@ -11,6 +11,11 @@ const Duration _animationDuration = Duration(milliseconds: 200);
 /// Checkable list row matching `.check` / `.strike`: 24px box, radius 8,
 /// finance fill with white check when on, animated text + box, light
 /// haptic on toggle.
+///
+/// The checkbox always toggles via [onChanged]. The text/[meta] area also
+/// toggles by default, unless [onTextTap] is given, in which case tapping
+/// there calls it instead (used by complex list items, where tapping the
+/// text opens the item detail sheet instead of checking the item off).
 class AppCheckRow extends StatelessWidget {
   const AppCheckRow({
     super.key,
@@ -19,6 +24,8 @@ class AppCheckRow extends StatelessWidget {
     required this.onChanged,
     this.trailing,
     this.subtitle,
+    this.meta,
+    this.onTextTap,
   });
 
   final String text;
@@ -27,6 +34,14 @@ class AppCheckRow extends StatelessWidget {
   final Widget? trailing;
   final String? subtitle;
 
+  /// Extra widget rendered below the text (e.g. `ComplexItemMeta`), in
+  /// addition to (and independent of) the plain-string [subtitle].
+  final Widget? meta;
+
+  /// Called when the text/[meta] area is tapped, instead of toggling.
+  /// `null` preserves the default whole-row-toggles behavior.
+  final VoidCallback? onTextTap;
+
   void _handleTap() {
     HapticFeedback.lightImpact();
     onChanged(!checked);
@@ -34,16 +49,18 @@ class AppCheckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: _handleTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          vertical: AppSizes.s12,
-          horizontal: AppSizes.s4,
-        ),
-        child: Row(
-          children: [
-            AnimatedContainer(
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSizes.s12,
+        horizontal: AppSizes.s4,
+      ),
+      child: Row(
+        children: [
+          InkWell(
+            key: const Key('appCheckRowCheckbox'),
+            onTap: _handleTap,
+            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            child: AnimatedContainer(
               duration: _animationDuration,
               width: _checkSize,
               height: _checkSize,
@@ -59,8 +76,11 @@ class AppCheckRow extends StatelessWidget {
                   ? const Icon(Icons.check, size: 16, color: AppColors.onAccent)
                   : null,
             ),
-            const SizedBox(width: AppSizes.s12),
-            Expanded(
+          ),
+          const SizedBox(width: AppSizes.s12),
+          Expanded(
+            child: InkWell(
+              onTap: onTextTap ?? _handleTap,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -79,12 +99,13 @@ class AppCheckRow extends StatelessWidget {
                   ),
                   if (subtitle != null)
                     Text(subtitle!, style: AppTextStyles.caption),
+                  ?meta,
                 ],
               ),
             ),
-            ?trailing,
-          ],
-        ),
+          ),
+          ?trailing,
+        ],
       ),
     );
   }

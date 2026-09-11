@@ -118,6 +118,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get addItem => 'Add item';
+
+  @override
+  String get doneSection => 'Done';
+
+  @override
+  String sharedWith(String name) {
+    return 'shared with $name';
+  }
+
+  @override
+  String get renameList => 'Rename list';
+
+  @override
+  String get deleteList => 'Delete list';
+
+  @override
+  String deleteListConfirm(String name) {
+    return 'Delete \"$name\"? This can\'t be undone.';
+  }
+
+  @override
+  String get itemDeleted => 'Item deleted';
+
+  @override
+  String dueLabel(String date) {
+    return 'due $date';
+  }
+
+  @override
   String get emptyFinanceTitle => 'No expenses this month';
 
   @override

@@ -1,13 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../domain/entities/shopping_list.dart';
-import '../../domain/usecases/watch_list_use_case.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
+import '../bloc/list_detail_cubit.dart';
+import '../bloc/list_detail_state.dart';
+import '../widgets/list_detail_content.dart';
 
-/// Placeholder list detail screen: just enough to make
-/// `ListDetailRoute(listId: ...)` navigable from [ListsScreen]. Task 4
-/// replaces this with items, add-item, reorder and delete.
+/// List detail screen matching `ListDetailSimple.dc.html` /
+/// `ListDetailComplex.dc.html`. The loaded body lives in
+/// `widgets/list_detail_content.dart` (which composes
+/// `list_detail_header.dart`, `list_items_section.dart`,
+/// `done_items_section.dart` and `add_item_field.dart`) to keep this file
+/// within its line budget. Tapping a complex item's text is wired to
+/// `onOpenDetail`, a no-op until Task 5 adds the item detail sheet.
 @RoutePage()
 class ListDetailScreen extends StatelessWidget {
   const ListDetailScreen({super.key, required this.listId});
@@ -16,16 +24,51 @@ class ListDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: StreamBuilder<ShoppingList?>(
-          stream: getIt<WatchListUseCase>()(listId),
-          builder: (BuildContext context, AsyncSnapshot<ShoppingList?> snap) {
-            return Center(child: Text(snap.data?.name ?? ''));
-          },
+    return BlocProvider<ListDetailCubit>(
+      create: (_) => getIt<ListDetailCubit>(param1: listId)..start(),
+      child: const _ListDetailBody(),
+    );
+  }
+}
+
+/// Handles loading/missing/undo-snackbar wiring, then delegates to
+/// [ListDetailContent] once loaded.
+class _ListDetailBody extends StatelessWidget {
+  const _ListDetailBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    return BlocConsumer<ListDetailCubit, ListDetailState>(
+      listenWhen: (ListDetailState p, ListDetailState c) =>
+          c is ListDetailLoaded &&
+          c.pendingDelete != null &&
+          (p is! ListDetailLoaded ||
+              p.pendingDelete?.id != c.pendingDelete?.id),
+      listener: (BuildContext context, ListDetailState state) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.itemDeleted),
+              action: SnackBarAction(
+                label: l10n.undo,
+                onPressed: context.read<ListDetailCubit>().undoDelete,
+              ),
+            ),
+          );
+      },
+      builder: (BuildContext context, ListDetailState state) => switch (state) {
+        ListDetailLoading() => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
         ),
-      ),
+        ListDetailMissing() => const Scaffold(body: SizedBox.shrink()),
+        ListDetailLoaded() => ListDetailContent(
+          state: state,
+          currency: currency,
+        ),
+      },
     );
   }
 }

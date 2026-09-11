@@ -47,6 +47,29 @@
   },
   "listDeleted": "List deleted",
   "undo": "Undo",
+  "addItem": "Add item",
+  "doneSection": "Done",
+  "sharedWith": "shared with {name}",
+  "@sharedWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "renameList": "Rename list",
+  "deleteList": "Delete list",
+  "deleteListConfirm": "Delete \"{name}\"? This can't be undone.",
+  "@deleteListConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "itemDeleted": "Item deleted",
+  "dueLabel": "due {date}",
+  "@dueLabel": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
   "emptyFinanceTitle": "No expenses this month",
   "emptyFinanceBody": "Tap + to add one in three seconds.",
   "emptyFinanceAction": "Add expense",

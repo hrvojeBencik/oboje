@@ -27,6 +27,38 @@ void main() {
     expect(result, isTrue);
   });
 
+  testWidgets(
+    'tapping the text calls onTextTap instead of toggling when provided',
+    (WidgetTester tester) async {
+      bool toggled = false;
+      String? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: AppCheckRow(
+              text: 'Tiles',
+              checked: false,
+              onChanged: (_) => toggled = true,
+              onTextTap: () => tapped = 'Tiles',
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Tiles'));
+      await tester.pump();
+
+      expect(tapped, 'Tiles');
+      expect(toggled, isFalse);
+
+      await tester.tap(find.byKey(const Key('appCheckRowCheckbox')));
+      await tester.pump();
+
+      expect(toggled, isTrue);
+    },
+  );
+
   testWidgets('checked text has a strikethrough decoration', (
     WidgetTester tester,
   ) async {
