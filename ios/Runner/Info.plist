@@ -43,7 +43,7 @@
 			<string>com.twogether.twogetherApp.google</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>REPLACE_WITH_GOOGLE_REVERSED_CLIENT_ID</string>
+				<string>com.googleusercontent.apps.550259544746-39fkdvp8bpqtb8torsom56lf99q4l7eo</string>
 			</array>
 		</dict>
 	</array>
