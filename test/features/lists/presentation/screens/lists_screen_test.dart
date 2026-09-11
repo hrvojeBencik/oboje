@@ -7,6 +7,7 @@ import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart';
 import 'package:twogether_app/features/lists/presentation/screens/lists_screen.dart';
 
 void main() {
@@ -100,6 +101,58 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Weekend chores'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('swipe-delete a list shows undo and Undo restores it', (
+    tester,
+  ) async {
+    final ListsRepository repository = getIt<ListsRepository>();
+    await tester.runAsync(
+      () => repository.createList(name: 'Groceries', type: ListType.simple),
+    );
+
+    await pumpLists(tester);
+    expect(find.text('Groceries'), findsOneWidget);
+
+    await tester.drag(find.text('Groceries'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.text('List deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('Groceries'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('the undo SnackBar always disappears before ListsCubit.undoDelay '
+      'elapses, so Undo can never be tapped after the delete already fired', (
+    tester,
+  ) async {
+    final ListsRepository repository = getIt<ListsRepository>();
+    await tester.runAsync(
+      () => repository.createList(name: 'Groceries', type: ListType.simple),
+    );
+
+    await pumpLists(tester);
+
+    await tester.drag(find.text('Groceries'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    final SnackBar snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(
+      snackBar.duration,
+      lessThan(ListsCubit.undoDelay),
+      reason:
+          'the SnackBar must hide well before the deferred delete fires, '
+          'otherwise "Undo" can still be visible (and tappable) after the '
+          'repository delete already ran',
+    );
 
     await disposeTree(tester);
   });

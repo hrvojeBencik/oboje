@@ -8,8 +8,10 @@ import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/router/app_router.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
 import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart';
 import 'package:twogether_app/features/lists/presentation/screens/list_detail_screen.dart';
 
 /// A minimal two-route stack (Lists → Detail) used only by the
@@ -138,6 +140,107 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets(
+    'swipe-delete one of several items, then Undo restores just that one',
+    (tester) async {
+      await pumpDetail(tester);
+      await addItem(tester, 'Bread');
+      await addItem(tester, 'Milk');
+      await addItem(tester, 'Eggs');
+
+      // Swipe the FIRST (top) item, not the last, so the two below it have
+      // to shift up — exercises `ReorderableListView`'s bookkeeping instead
+      // of only ever deleting from the tail.
+      await tester.drag(find.text('Bread'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Item deleted'), findsOneWidget);
+      expect(find.text('Milk'), findsOneWidget);
+      expect(find.text('Eggs'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      expect(find.text('Bread'), findsOneWidget);
+      expect(find.text('Milk'), findsOneWidget);
+      expect(find.text('Eggs'), findsOneWidget);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets('swipe-delete then Undo restores the item in the repository too '
+      '(not just the UI) once undoDelay has fully elapsed', (tester) async {
+    final Duration originalDelay = ListDetailCubit.undoDelay;
+    // Long enough that the drag/settle/tap sequence above can never eat
+    // into it by accident, short enough to really wait out in a test.
+    ListDetailCubit.undoDelay = const Duration(milliseconds: 1200);
+    addTearDown(() => ListDetailCubit.undoDelay = originalDelay);
+
+    final ShoppingList list = await pumpDetail(tester);
+    await addItem(tester, 'Bread');
+
+    late String itemId;
+    await tester.runAsync(() async {
+      final List<ListItem> items = await getIt<ListsRepository>()
+          .watchItems(list.id)
+          .first;
+      itemId = items.first.id;
+    });
+
+    await tester.drag(find.text('Bread'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Item deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(find.text('Bread'), findsOneWidget);
+
+    // Wait out the full (shortened) undoDelay for real: if `undoDelete`
+    // failed to cancel the pending delete's Timer, this is where the
+    // repository call would fire despite Undo having been tapped.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1500)),
+    );
+    await tester.pump();
+
+    expect(find.text('Bread'), findsOneWidget);
+
+    ListItem? persisted;
+    await tester.runAsync(() async {
+      persisted = await getIt<ListsRepository>().watchItem(itemId).first;
+    });
+    expect(persisted, isNotNull, reason: 'item was deleted from the repo');
+
+    await disposeTree(tester);
+  });
+
+  testWidgets(
+    'the undo SnackBar always disappears before ListDetailCubit.undoDelay '
+    'elapses, so Undo can never be tapped after the delete already fired',
+    (tester) async {
+      await pumpDetail(tester);
+      await addItem(tester, 'Bread');
+
+      await tester.drag(find.text('Bread'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      final SnackBar snackBar = tester.widget<SnackBar>(find.byType(SnackBar));
+      expect(
+        snackBar.duration,
+        lessThan(ListDetailCubit.undoDelay),
+        reason:
+            'the SnackBar must hide well before the deferred delete fires, '
+            'otherwise "Undo" can still be visible (and tappable) after the '
+            'repository delete already ran',
+      );
+
+      await disposeTree(tester);
+    },
+  );
 
   testWidgets(
     'pops back to Lists when the open list is deleted from under it',

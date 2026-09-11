@@ -22,14 +22,18 @@ class AppSyncStatusBar extends StatelessWidget {
     final Color foreground = isError ? AppColors.danger : AppColors.textPrimary;
 
     return Container(
-      height: 36,
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s12),
+      constraints: const BoxConstraints(minHeight: 36),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSizes.s12,
+        vertical: AppSizes.s8,
+      ),
       decoration: BoxDecoration(
         color: isError ? AppColors.dangerSoft : AppColors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
             isError ? Icons.error_outline : Icons.schedule,
@@ -37,9 +41,13 @@ class AppSyncStatusBar extends StatelessWidget {
             color: foreground,
           ),
           const SizedBox(width: AppSizes.s8),
-          Text(
-            isError ? l10n.syncError : l10n.syncWaiting,
-            style: AppTextStyles.label.copyWith(color: foreground),
+          Expanded(
+            child: Text(
+              isError ? l10n.syncError : l10n.syncWaiting,
+              style: AppTextStyles.label.copyWith(color: foreground),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

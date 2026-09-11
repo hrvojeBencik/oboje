@@ -80,6 +80,15 @@ class SyncEngine {
   @visibleForTesting
   bool get retryScheduled => _retryTimer != null;
 
+  /// Diagnostics only (no UI reads this yet): the reason the most recent
+  /// outbox row was dropped — either the remote rejected it
+  /// ([RemoteRejected]) or it was dead-lettered locally (stale table, too
+  /// many failed attempts). Cleared once a drain finishes with nothing
+  /// pending and nothing errored, so a lingering value always reflects an
+  /// unresolved problem rather than history.
+  String? get lastRejectionMessage => _lastRejectionMessage;
+  String? _lastRejectionMessage;
+
   /// Pulls everything since the last sync, subscribes to live remote
   /// changes and starts draining the outbox. Idempotent: a second call
   /// while already started does nothing.
@@ -181,6 +190,9 @@ class SyncEngine {
     } else if (erroredThisRound) {
       _setStatus(SyncStatus.error);
     } else {
+      // A fully successful drain: nothing left pending, nothing dropped
+      // this round. Whatever rejection was outstanding no longer is.
+      _lastRejectionMessage = null;
       _setStatus(SyncStatus.idle);
     }
   }
@@ -199,12 +211,13 @@ class SyncEngine {
   }
 
   /// Permanently removes [row] from the outbox without sending it,
-  /// logging why.
+  /// recording and logging why.
   Future<void> _dropRow(OutboxRow row, String reason) async {
     await _db.outboxDao.markDone(row.seq);
+    _lastRejectionMessage = '${row.targetTable}/${row.rowId}: $reason';
     debugPrint(
-      'SyncEngine: dropped outbox row seq=${row.seq} '
-      'table=${row.targetTable}: $reason',
+      'SyncEngine: dropped outbox row table=${row.targetTable} '
+      'rowId=${row.rowId} seq=${row.seq}: $reason',
     );
   }
 

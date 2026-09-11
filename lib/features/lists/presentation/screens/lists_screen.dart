@@ -9,6 +9,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../bloc/lists_cubit.dart';
@@ -97,6 +98,11 @@ class _ListsBody extends StatelessWidget {
           ..showSnackBar(
             SnackBar(
               content: Text(l10n.listDeleted),
+              // See `undoSnackBarDuration`: must stay visibly shorter than
+              // `ListsCubit.undoDelay` (with margin) so the SnackBar can
+              // never still be showing "Undo" after the cubit's own timer
+              // has already flushed the delete to the repository.
+              duration: undoSnackBarDuration(ListsCubit.undoDelay),
               action: SnackBarAction(
                 label: l10n.undo,
                 onPressed: context.read<ListsCubit>().undoDelete,

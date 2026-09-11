@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import '../widgets/list_detail_content.dart';
@@ -72,6 +73,11 @@ class _ListDetailBody extends StatelessWidget {
             ..showSnackBar(
               SnackBar(
                 content: Text(l10n.itemDeleted),
+                // Must stay visibly shorter than `ListDetailCubit.undoDelay`
+                // (with margin) so the SnackBar can never still be showing
+                // "Undo" after the cubit's own timer has already flushed the
+                // delete to the repository — see `undoSnackBarDuration`.
+                duration: undoSnackBarDuration(ListDetailCubit.undoDelay),
                 action: SnackBarAction(
                   label: l10n.undo,
                   onPressed: context.read<ListDetailCubit>().undoDelete,

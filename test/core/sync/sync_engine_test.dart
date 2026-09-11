@@ -170,6 +170,36 @@ void main() {
       expect(statuses.last, SyncStatus.idle);
     });
 
+    test('a RemoteRejected row records lastRejectionMessage with the table '
+        'and row id, cleared once a later drain fully succeeds', () async {
+      await upsertList('l1');
+      remote.rejectNext('duplicate');
+
+      await engine.drain();
+
+      expect(engine.lastRejectionMessage, contains('lists'));
+      expect(engine.lastRejectionMessage, contains('l1'));
+
+      await upsertList('l2');
+      await engine.drain();
+
+      expect(engine.lastRejectionMessage, isNull);
+    });
+
+    test('a row dropped for having failed too many times also records '
+        'lastRejectionMessage with the table and row id', () async {
+      await upsertList('l1');
+      final seq = (await db.outboxDao.pending()).single.seq;
+      for (var i = 0; i < 21; i++) {
+        await db.outboxDao.markFailed(seq, 'still failing');
+      }
+
+      await engine.drain();
+
+      expect(engine.lastRejectionMessage, contains('lists'));
+      expect(engine.lastRejectionMessage, contains('l1'));
+    });
+
     test('concurrent drain() calls do not double-send', () async {
       await upsertList('l1');
       await upsertList('l2');
