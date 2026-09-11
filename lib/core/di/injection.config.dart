@@ -18,16 +18,32 @@ import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
+import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
+import 'package:twogether_app/core/sync/supabase_attachment_storage.dart'
+    as _i511;
 import 'package:twogether_app/core/sync/supabase_remote_store.dart' as _i186;
 import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
+import 'package:twogether_app/core/testing/fake_attachment_storage.dart'
+    as _i497;
 import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
     as _i338;
+import 'package:twogether_app/core/testing/fake_photo_picker.dart' as _i1021;
 import 'package:twogether_app/core/testing/fake_profile_repository.dart'
     as _i706;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
+import 'package:twogether_app/features/attachments/data/attachment_files.dart'
+    as _i470;
+import 'package:twogether_app/features/attachments/data/attachment_uploader.dart'
+    as _i38;
+import 'package:twogether_app/features/attachments/data/photo_picker.dart'
+    as _i277;
+import 'package:twogether_app/features/attachments/data/repositories/drift_attachments_repository.dart'
+    as _i201;
+import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart'
+    as _i197;
 import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
     as _i894;
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
@@ -101,8 +117,8 @@ import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_c
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
 
-const String _prod = 'prod';
 const String _test = 'test';
+const String _prod = 'prod';
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -119,6 +135,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i715.CurrentPartnership>(
       () => _i715.CurrentPartnership(),
     );
+    gh.lazySingleton<_i470.AttachmentFiles>(() => _i470.AttachmentFiles());
+    gh.lazySingleton<_i277.PhotoPicker>(
+      () => _i1021.FakePhotoPicker(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -129,6 +150,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i60.RemoteStore>(
       () => _i592.FakeRemoteStore(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i1050.AttachmentStorage>(
+      () => _i497.FakeAttachmentStorage(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i99.AuthRepository>(
@@ -161,6 +186,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i266.SignUpWithEmailUseCase>(
       () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
     );
+    gh.lazySingleton<_i1050.AttachmentStorage>(
+      () => _i511.SupabaseAttachmentStorage(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.testDb,
       registerFor: {_test},
@@ -185,6 +214,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i715.CurrentPartnership>(),
         gh<_i841.Clock>(),
         gh<_i333.AppEventBus>(),
+      ),
+    );
+    gh.lazySingleton<_i277.PhotoPicker>(
+      () => _i277.ImagePickerPhotoPicker(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i197.AttachmentsRepository>(
+      () => _i201.DriftAttachmentsRepository(
+        gh<_i590.AppDatabase>(),
+        gh<_i470.AttachmentFiles>(),
+        gh<_i277.PhotoPicker>(),
+        gh<_i1050.AttachmentStorage>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
       ),
     );
     gh.factory<_i285.AddItemUseCase>(
@@ -266,6 +309,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.lazySingleton<_i38.AttachmentUploader>(
+      () => _i38.AttachmentUploader(
+        gh<_i590.AppDatabase>(),
+        gh<_i1050.AttachmentStorage>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
       (listId, _) => _i671.ListDetailCubit(
         listId,
@@ -299,6 +350,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.SyncEngine>(),
         gh<_i590.AppDatabase>(),
         gh<_i715.CurrentPartnership>(),
+        gh<_i38.AttachmentUploader>(),
       ),
     );
     return this;

@@ -143,6 +143,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemDeleted => 'Item deleted';
 
   @override
+  String get photos => 'Photos';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromLibrary => 'Choose from library';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
   String dueLabel(String date) {
     return 'due $date';
   }

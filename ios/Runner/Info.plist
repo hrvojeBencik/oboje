@@ -49,6 +49,10 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Twogether uses the camera to add photos to list items.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Twogether uses your photos to attach them to list items.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

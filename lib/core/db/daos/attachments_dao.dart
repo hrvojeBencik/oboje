@@ -106,6 +106,36 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  /// Live version of [pendingUploads]: emits whenever the set of rows
+  /// waiting to be uploaded changes. `AttachmentUploader` subscribes to
+  /// this to know when to (re)drain, then reads the current batch via
+  /// [pendingUploads].
+  Stream<List<AttachmentRow>> watchPending() {
+    return (select(attachments)..where(
+          (t) =>
+              t.storagePath.isNull() &
+              t.localPath.isNotNull() &
+              t.deletedAt.isNull(),
+        ))
+        .watch();
+  }
+
+  /// One-shot lookup of every attachment for [parentId] of [type],
+  /// excluding soft-deleted. See `ListsDao.getList` for why this is
+  /// preferred over `watchForParent(...).first` for a single read.
+  Future<List<AttachmentRow>> getForParent(
+    AttachmentParent type,
+    String parentId,
+  ) {
+    return (select(attachments)..where(
+          (t) =>
+              t.parentType.equalsValue(type) &
+              t.parentId.equals(parentId) &
+              t.deletedAt.isNull(),
+        ))
+        .get();
+  }
+
   /// Applies an incoming remote attachment with last-write-wins semantics,
   /// preserving whatever [AttachmentRow.localPath] is already stored
   /// locally (it is never present in [row], since it is device-only and

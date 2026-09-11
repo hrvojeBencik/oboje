@@ -7,6 +7,7 @@ import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/sync/sync_engine.dart';
+import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
@@ -25,6 +26,8 @@ class _MockPartnershipRepository extends Mock
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
 
+class _MockAttachmentUploader extends Mock implements AttachmentUploader {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -38,6 +41,7 @@ void main() {
   late _MockProfileRepository profileRepository;
   late _MockPartnershipRepository partnershipRepository;
   late _MockSyncEngine syncEngine;
+  late _MockAttachmentUploader attachmentUploader;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -71,6 +75,7 @@ void main() {
     profileRepository = _MockProfileRepository();
     partnershipRepository = _MockPartnershipRepository();
     syncEngine = _MockSyncEngine();
+    attachmentUploader = _MockAttachmentUploader();
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -86,6 +91,7 @@ void main() {
         .thenAnswer((_) => partnershipController.stream);
     when(() => syncEngine.start(any())).thenAnswer((_) async {});
     when(() => syncEngine.stop()).thenAnswer((_) async {});
+    when(() => attachmentUploader.stop()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -104,6 +110,7 @@ void main() {
     syncEngine,
     db,
     currentPartnership,
+    attachmentUploader,
   );
 
   test('initial state is loading', () {
@@ -129,6 +136,7 @@ void main() {
 
       expect(cubit.state, const SessionState.signedOut());
       verify(() => syncEngine.stop()).called(1);
+      verify(() => attachmentUploader.stop()).called(1);
       expect(await db.select(db.syncState).get(), isEmpty);
       expect(currentPartnership.isActive, isFalse);
     },
@@ -190,6 +198,7 @@ void main() {
 
     expect(cubit.state, SessionState.ready(user, activePartnership));
     verify(() => syncEngine.start('p1')).called(1);
+    verify(() => attachmentUploader.start()).called(1);
     expect(currentPartnership.isActive, isTrue);
     expect(currentPartnership.partnershipId, 'p1');
     expect(currentPartnership.userId, 'u1');
@@ -211,6 +220,7 @@ void main() {
     expect(cubit.state, const SessionState.needsPartner(user, null));
     verify(() => syncEngine.start('p1')).called(1);
     verify(() => syncEngine.stop()).called(1);
+    verify(() => attachmentUploader.stop()).called(1);
     expect(currentPartnership.isActive, isFalse);
   });
 

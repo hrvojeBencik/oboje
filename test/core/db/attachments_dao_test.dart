@@ -152,6 +152,52 @@ void main() {
     });
   });
 
+  group('AttachmentsDao.watchPending', () {
+    test(
+      'emits whenever the set of rows waiting to be uploaded changes',
+      () async {
+        final emissions = <List<String>>[];
+        final sub = db.attachmentsDao.watchPending().listen(
+          (rows) => emissions.add(rows.map((r) => r.id).toList()),
+        );
+        addTearDown(sub.cancel);
+
+        await db.attachmentsDao.insertLocal(
+          companion('done', storagePath: 'r/done.jpg'),
+        );
+        await pumpEventQueue();
+        await db.attachmentsDao.insertLocal(
+          companion('a', localPath: '/tmp/a.jpg'),
+        );
+        await pumpEventQueue();
+        await db.attachmentsDao.markUploaded('a', 'r/a.jpg', now);
+        await pumpEventQueue();
+
+        expect(emissions, <List<String>>[
+          [],
+          ['a'],
+          [],
+        ]);
+      },
+    );
+  });
+
+  group('AttachmentsDao.getForParent', () {
+    test('returns every non-deleted row for the parent, any order', () async {
+      await db.attachmentsDao.insertLocal(companion('a', position: 0));
+      await db.attachmentsDao.insertLocal(companion('b', position: 1));
+      await db.attachmentsDao.insertLocal(companion('c', position: 2));
+      await db.attachmentsDao.softDelete('c', now);
+
+      final rows = await db.attachmentsDao.getForParent(
+        AttachmentParent.listItem,
+        'item1',
+      );
+
+      expect(rows.map((e) => e.id).toSet(), {'a', 'b'});
+    });
+  });
+
   group('AttachmentsDao.applyRemote', () {
     test('inserts a new row as-is', () async {
       await db.attachmentsDao.applyRemote(

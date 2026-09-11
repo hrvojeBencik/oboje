@@ -1,0 +1,112 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:injectable/injectable.dart';
+
+import '../../../core/db/app_database.dart';
+import '../../../core/session/current_partnership.dart';
+import '../../../core/sync/attachment_storage.dart';
+import '../../../core/util/clock.dart';
+
+/// The delay before retrying the [attempt]-th failed upload. A named
+/// typedef (rather than an inline function type) because `injectable`'s
+/// code generator cannot resolve an anonymous function-typed constructor
+/// parameter.
+typedef UploadBackoff = Duration Function(int attempt);
+
+/// Default retry backoff for a failed upload: 5s, 30s, then 5min for every
+/// attempt after that — same shape as `SyncEngine`'s retry, just with
+/// fixed steps instead of exponential backoff (there are far fewer
+/// attachments in flight than outbox rows).
+Duration _defaultBackoff(int attempt) {
+  if (attempt <= 1) return const Duration(seconds: 5);
+  if (attempt == 2) return const Duration(seconds: 30);
+  return const Duration(minutes: 5);
+}
+
+/// Uploads locally-added photo attachments — rows with a `localPath` but
+/// no `storagePath` yet, `AttachmentsDao.watchPending` — to
+/// `<partnershipId>/<parentId>/<id>.jpg` in the `attachments` Storage
+/// bucket ([AttachmentStorage]), one at a time, then marks each uploaded.
+/// Runs alongside `SyncEngine`: `SessionCubit` calls [start] right after
+/// `syncEngine.start` and [stop] together with `syncEngine.stop`.
+@lazySingleton
+class AttachmentUploader {
+  AttachmentUploader(
+    this._db,
+    this._storage,
+    this._current,
+    this._clock, {
+    @ignoreParam this._backoff = _defaultBackoff,
+  });
+
+  final AppDatabase _db;
+  final AttachmentStorage _storage;
+  final CurrentPartnership _current;
+  final Clock _clock;
+  final UploadBackoff _backoff;
+
+  StreamSubscription<Object?>? _pendingSub;
+  Timer? _retryTimer;
+  bool _started = false;
+  bool _draining = false;
+  int _attempt = 0;
+
+  /// Subscribes to `AttachmentsDao.watchPending` and starts draining
+  /// whatever is already pending. Idempotent: a second call while already
+  /// started does nothing.
+  void start() {
+    if (_started) return;
+    _started = true;
+    _pendingSub = _db.attachmentsDao.watchPending().listen((_) {
+      unawaited(_drain());
+    });
+  }
+
+  /// Cancels the subscription and any scheduled retry.
+  Future<void> stop() async {
+    await _pendingSub?.cancel();
+    _pendingSub = null;
+    _retryTimer?.cancel();
+    _retryTimer = null;
+    _started = false;
+    _draining = false;
+    _attempt = 0;
+  }
+
+  Future<void> _drain() async {
+    if (_draining) return;
+    _draining = true;
+    try {
+      while (true) {
+        final pending = await _db.attachmentsDao.pendingUploads();
+        if (pending.isEmpty) return;
+        try {
+          await _uploadOne(pending.first);
+          _attempt = 0;
+        } catch (_) {
+          _attempt++;
+          _scheduleRetry();
+          return;
+        }
+      }
+    } finally {
+      _draining = false;
+    }
+  }
+
+  Future<void> _uploadOne(AttachmentRow row) async {
+    final String partnershipId = _current.requirePartnershipId();
+    final String path = '$partnershipId/${row.parentId}/${row.id}.jpg';
+    await _storage.upload(path, File(row.localPath!));
+    await _db.attachmentsDao.markUploaded(row.id, path, _clock.now());
+  }
+
+  void _scheduleRetry() {
+    _retryTimer?.cancel();
+    _retryTimer = Timer(_backoff(_attempt), () {
+      _retryTimer = null;
+      unawaited(_drain());
+    });
+  }
+}

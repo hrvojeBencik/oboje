@@ -64,6 +64,11 @@
     }
   },
   "itemDeleted": "Item deleted",
+  "photos": "Photos",
+  "addPhoto": "Add photo",
+  "takePhoto": "Take photo",
+  "chooseFromLibrary": "Choose from library",
+  "removePhoto": "Remove photo",
   "dueLabel": "due {date}",
   "@dueLabel": {
     "placeholders": {

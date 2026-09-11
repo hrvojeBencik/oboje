@@ -7,6 +7,7 @@ import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../pairing/domain/entities/partnership.dart';
@@ -15,8 +16,9 @@ import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import 'session_state.dart';
 
-/// Decides which screen the app is showing and drives [SyncEngine]'s
-/// lifecycle from three streams: [AuthRepository.authState],
+/// Decides which screen the app is showing and drives [SyncEngine]'s and
+/// [AttachmentUploader]'s lifecycle (the latter always alongside the
+/// former) from three streams: [AuthRepository.authState],
 /// [ProfileRepository.watchMine] and [PartnershipRepository.watchCurrent].
 ///
 /// A singleton (there is exactly one session): [start] is called once from
@@ -31,6 +33,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._syncEngine,
     this._db,
     this._currentPartnership,
+    this._attachmentUploader,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -39,6 +42,7 @@ class SessionCubit extends Cubit<SessionState> {
   final SyncEngine _syncEngine;
   final AppDatabase _db;
   final CurrentPartnership _currentPartnership;
+  final AttachmentUploader _attachmentUploader;
 
   bool _started = false;
   AuthUser? _currentUser;
@@ -84,6 +88,7 @@ class SessionCubit extends Cubit<SessionState> {
       _syncedPartnershipId = null;
       _currentPartnership.clear();
       await _syncEngine.stop();
+      await _attachmentUploader.stop();
       await _db.clearAll();
       emit(const SessionState.signedOut());
       return;
@@ -125,10 +130,6 @@ class SessionCubit extends Cubit<SessionState> {
       return;
     }
 
-    if (_syncedPartnershipId != partnership.id) {
-      _syncedPartnershipId = partnership.id;
-      unawaited(_syncEngine.start(partnership.id));
-    }
     final String partnerId = partnership.user1Id == user.id
         ? partnership.user2Id!
         : partnership.user1Id;
@@ -138,6 +139,11 @@ class SessionCubit extends Cubit<SessionState> {
       partnerId: partnerId,
       currency: partnership.currency,
     );
+    if (_syncedPartnershipId != partnership.id) {
+      _syncedPartnershipId = partnership.id;
+      unawaited(_syncEngine.start(partnership.id));
+      _attachmentUploader.start();
+    }
     emit(SessionState.ready(user, partnership));
   }
 
@@ -145,6 +151,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (_syncedPartnershipId == null) return;
     _syncedPartnershipId = null;
     await _syncEngine.stop();
+    await _attachmentUploader.stop();
   }
 
   @override
