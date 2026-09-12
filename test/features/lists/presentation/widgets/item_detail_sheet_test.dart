@@ -108,11 +108,7 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () => showItemDetailSheet(
-                  context,
-                  item.id,
-                  onPurchasedWithCost: () {},
-                ),
+                onPressed: () => showItemDetailSheet(context, item.id),
                 child: const Text('Open'),
               ),
             ),
@@ -165,11 +161,7 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () => showItemDetailSheet(
-                  context,
-                  item.id,
-                  onPurchasedWithCost: () {},
-                ),
+                onPressed: () => showItemDetailSheet(context, item.id),
                 child: const Text('Open'),
               ),
             ),
@@ -210,11 +202,7 @@ void main() {
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => showItemDetailSheet(
-                context,
-                item.id,
-                onPurchasedWithCost: () {},
-              ),
+              onPressed: () => showItemDetailSheet(context, item.id),
               child: const Text('Open'),
             ),
           ),
@@ -287,11 +275,7 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () => showItemDetailSheet(
-                  context,
-                  item.id,
-                  onPurchasedWithCost: () {},
-                ),
+                onPressed: () => showItemDetailSheet(context, item.id),
                 child: const Text('Open'),
               ),
             ),

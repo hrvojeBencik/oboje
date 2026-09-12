@@ -257,58 +257,6 @@ void main() {
   );
 
   testWidgets(
-    'marking a complex item with a cost as purchased shows the purchase '
-    'SnackBar (from the screen, not the sheet — see showItemDetailSheet\'s '
-    'onPurchasedWithCost doc) and it is gone after 5s',
-    (tester) async {
-      final ShoppingList list = await pumpDetail(
-        tester,
-        type: ListType.complex,
-      );
-      await addItem(tester, 'Grout');
-
-      late String itemId;
-      await tester.runAsync(() async {
-        final List<ListItem> items = await getIt<ListsRepository>()
-            .watchItems(list.id)
-            .first;
-        itemId = items.first.id;
-        await getIt<ListsRepository>().updateItem(itemId, estimatedCost: 1500);
-      });
-
-      await tester.tap(find.text('Grout'));
-      await tester.pumpAndSettle();
-
-      // The sheet's content is a `SingleChildScrollView`
-      // (`AppBottomSheet`); with every field populated "Mark as purchased"
-      // can sit below the test surface's default fold.
-      await tester.ensureVisible(find.text('Mark as purchased'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Mark as purchased'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Added to your purchases'), findsOneWidget);
-
-      // Advance well past the SnackBar's own 4s `duration` (and well
-      // short of `ListDetailCubit.undoDelay`, which is unrelated to this
-      // SnackBar) and let its exit animation finish.
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text('Added to your purchases'),
-        findsNothing,
-        reason:
-            'the purchase SnackBar must auto-dismiss on its own — this is '
-            'what broke when it was shown from inside the closing sheet '
-            'instead of from the screen',
-      );
-
-      await disposeTree(tester);
-    },
-  );
-
-  testWidgets(
     'pops back to Lists when the open list is deleted from under it',
     (tester) async {
       // Cubit-independent: goes through the real router + repository

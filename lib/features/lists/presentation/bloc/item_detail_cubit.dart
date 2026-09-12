@@ -47,8 +47,6 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
 
   StreamSubscription<({ListItem? item, List<Attachment> attachments})>?
   _subscription;
-  final StreamController<ItemDetailEffect> _effects =
-      StreamController<ItemDetailEffect>.broadcast();
   Timer? _textTimer;
   Timer? _descriptionTimer;
   Timer? _urlTimer;
@@ -59,9 +57,6 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
   List<Attachment> _lastAttachments = const <Attachment>[];
   String? _partnerName;
   String? _myName;
-
-  /// Fires once per [ItemDetailEffect], e.g. to show a SnackBar.
-  Stream<ItemDetailEffect> get effects => _effects.stream;
 
   /// Subscribes to the live item + attachments streams and kicks off a
   /// one-shot load of both display names. Safe to call again; the
@@ -116,17 +111,18 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
       ? _updateItem(itemId, clearAssignee: true)
       : _updateItem(itemId, assignedTo: userId);
 
-  /// Flips `isPurchased` and, when the item is being marked purchased
-  /// (not undone) and has a non-null estimated cost, emits
-  /// [ItemDetailEffect.purchasedWithCost].
+  /// Flips `isPurchased`. When the item is being marked purchased (not
+  /// undone) and has a non-null estimated cost, the repository itself
+  /// emits `ItemPurchased` on `AppEventBus`
+  /// (../../domain/events/item_purchased.dart), which
+  /// `PurchaseToExpenseBridge`
+  /// (../../../finance/data/purchase_to_expense_bridge.dart) turns into
+  /// the "Added to your purchases" SnackBar — this cubit doesn't need to
+  /// know about that.
   Future<void> togglePurchased() async {
     final ListItem? item = _lastItem;
     if (item == null) return;
-    final bool purchased = !item.isPurchased;
-    await _markPurchased(itemId, purchased: purchased);
-    if (purchased && item.estimatedCost != null) {
-      _effects.add(ItemDetailEffect.purchasedWithCost);
-    }
+    await _markPurchased(itemId, purchased: !item.isPurchased);
   }
 
   Future<void> addPhoto({required bool fromCamera}) async {
@@ -196,7 +192,6 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     await _flushDescription();
     await _flushUrl();
     await _subscription?.cancel();
-    await _effects.close();
     return super.close();
   }
 }

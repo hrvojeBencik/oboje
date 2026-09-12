@@ -8,14 +8,18 @@ import 'quick_add_row.dart';
 /// Which shortcut the user tapped in [showQuickAddSheet], or `null` if
 /// the sheet was dismissed (swipe, tap outside) without tapping one.
 enum QuickAddAction {
-  /// "List item" — the only shortcut that's built so far.
+  /// "Expense" — opens `AddTransactionSheet`.
+  expense,
+
+  /// "List item" — chains into `QuickAddItemSheet`.
   listItem,
 }
 
 /// Opens the quick-add sheet with the three shortcuts from the FabMenu
-/// mockup: expense, list item, event. Expense and Event are disabled
-/// (M3/M4); List item pops with [QuickAddAction.listItem] so the caller
-/// can chain into `QuickAddItemSheet`.
+/// mockup: expense, list item, event. Event is disabled (M4); Expense
+/// pops with [QuickAddAction.expense] and List item with
+/// [QuickAddAction.listItem] so the caller can chain into the right
+/// sheet.
 Future<QuickAddAction?> showQuickAddSheet(BuildContext context) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   return AppBottomSheet.show<QuickAddAction>(
@@ -29,8 +33,8 @@ Future<QuickAddAction?> showQuickAddSheet(BuildContext context) {
           iconBackground: AppColors.financeSoft,
           iconColor: AppColors.finance,
           label: l10n.quickAddExpense,
-          hint: l10n.comingSoon,
-          enabled: false,
+          hint: l10n.quickAddExpenseHint,
+          onTap: () => Navigator.of(context).pop(QuickAddAction.expense),
         ),
         QuickAddRow(
           icon: Icons.checklist_rounded,

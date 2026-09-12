@@ -414,7 +414,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchasedSnack => 'Added to your purchases';
 
   @override
-  String get addExpenseComingSoon => 'Add expense';
+  String get addExpense => 'Add expense';
 
   @override
   String get save => 'Save';
@@ -435,4 +435,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String itemAddedTo(String list) {
     return 'Added to $list';
   }
+
+  @override
+  String get addTransactionTitle => 'Add transaction';
+
+  @override
+  String get typeExpense => 'Expense';
+
+  @override
+  String get typeIncome => 'Income';
+
+  @override
+  String get typeFund => 'Fund';
+
+  @override
+  String get payerMe => 'Me';
+
+  @override
+  String get payerShared => 'Shared';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get noteHint => 'Add a note';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get chooseCategory => 'Choose a category';
+
+  @override
+  String get chooseFund => 'Choose a fund';
+
+  @override
+  String get transactionSaved => 'Transaction saved';
 }

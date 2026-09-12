@@ -1,0 +1,48 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../../../core/db/converters.dart' show Payer;
+import '../../domain/entities/category.dart';
+import '../../domain/entities/fund.dart';
+import '../../domain/entities/transaction.dart';
+
+part 'add_transaction_state.freezed.dart';
+
+/// Which kind of money movement `AddTransactionSheet` is creating.
+/// Mapped to `TransactionType` on submit (add_transaction_cubit.dart):
+/// [fund] always becomes `fundDeposit` — withdrawals happen from
+/// `FundDetailScreen` (Task 3), never from this sheet.
+enum AddTransactionType { expense, income, fund }
+
+/// UI state for `AddTransactionCubit` (add_transaction_cubit.dart),
+/// matching `AddExpense.dc.html`.
+@freezed
+sealed class AddTransactionState with _$AddTransactionState {
+  /// [amountInput] is the raw numpad-built string (`''`, `'64'`,
+  /// `'64,3'`); parse it with `parseMoney` (../../../../core/util/money.dart)
+  /// for the amount in minor units. [categories] is filtered by
+  /// `type`/kind and ordered most-used-first by the sheet; [funds] backs
+  /// the chip row instead when [type] is `fund`, which also hides the
+  /// payer segment (fund deposits are always `Payer.shared`).
+  /// [partnerName] is `null` until the one-shot profile lookup resolves.
+  const factory AddTransactionState.editing({
+    required AddTransactionType type,
+    required String amountInput,
+    String? categoryId,
+    String? fundId,
+    required Payer payer,
+    required DateTime date,
+    @Default('') String note,
+    @Default(false) bool submitting,
+    @Default(<Category>[]) List<Category> categories,
+    @Default(<Fund>[]) List<Fund> funds,
+    String? partnerName,
+  }) = AddTransactionEditing;
+
+  const factory AddTransactionState.saved(Transaction transaction) =
+      AddTransactionSaved;
+
+  /// [code] is a `FinanceFailure.code` (../../domain/finance_failure.dart)
+  /// or `'unknown'` for anything else thrown by `addTransaction`.
+  const factory AddTransactionState.failure(String code) =
+      AddTransactionFailure;
+}

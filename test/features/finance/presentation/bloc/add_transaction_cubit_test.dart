@@ -1,0 +1,396 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
+import 'package:twogether_app/features/finance/domain/finance_failure.dart';
+import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_cubit.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_state.dart';
+
+class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
+
+class _MockWatchFunds extends Mock implements WatchFundsUseCase {}
+
+class _MockWatchTransactions extends Mock implements WatchTransactionsUseCase {}
+
+class _MockAddTransaction extends Mock implements AddTransactionUseCase {}
+
+Transaction _transaction({String id = 't1'}) => Transaction(
+  id: id,
+  amount: 6430,
+  type: TransactionType.expense,
+  categoryId: 'c1',
+  paidBy: Payer.user1,
+  occurredOn: DateTime.utc(2026, 3, 1),
+  createdBy: 'u1',
+  updatedAt: DateTime.utc(2026, 3, 1),
+);
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(TransactionType.expense);
+    registerFallbackValue(Payer.shared);
+    registerFallbackValue(DateTime.utc(2026));
+  });
+
+  late _MockWatchCategories watchCategories;
+  late _MockWatchFunds watchFunds;
+  late _MockWatchTransactions watchTransactions;
+  late _MockAddTransaction addTransaction;
+  late AppDatabase db;
+  late CurrentPartnership current;
+  final now = DateTime.utc(2026, 3, 15);
+
+  AddTransactionCubit buildCubit({AddTransactionPrefill? prefill}) =>
+      AddTransactionCubit(
+        prefill,
+        watchCategories,
+        watchFunds,
+        watchTransactions,
+        addTransaction,
+        FixedClock(now),
+        current,
+        db,
+      );
+
+  setUp(() {
+    watchCategories = _MockWatchCategories();
+    watchFunds = _MockWatchFunds();
+    watchTransactions = _MockWatchTransactions();
+    addTransaction = _MockAddTransaction();
+    db = AppDatabase.forTesting();
+    current = CurrentPartnership()
+      ..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+    when(() => watchCategories()).thenAnswer((_) => const Stream.empty());
+    when(() => watchFunds()).thenAnswer((_) => const Stream.empty());
+    when(() => watchTransactions(from: any(named: 'from')))
+        .thenAnswer((_) => const Stream.empty());
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  group('numpad normalisation', () {
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      "'0' then '0' stays '0' (leading zero stripped)",
+      build: buildCubit,
+      act: (cubit) {
+        cubit.keyPressed('0');
+        cubit.keyPressed('0');
+      },
+      // The second '0' reproduces an identical `AddTransactionEditing`
+      // (same amountInput and every other field), which `Cubit.emit`
+      // treats as a no-op — only one state change actually goes out.
+      expect: () => [
+        isA<AddTransactionEditing>().having(
+          (s) => s.amountInput,
+          'amountInput',
+          '0',
+        ),
+      ],
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      "'1', ',', '5' builds '1,5'",
+      build: buildCubit,
+      act: (cubit) {
+        cubit.keyPressed('1');
+        cubit.keyPressed(',');
+        cubit.keyPressed('5');
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.amountInput, '1,5');
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'a third decimal digit is ignored',
+      build: buildCubit,
+      act: (cubit) {
+        for (final key in ['1', ',', '5', '5', '5']) {
+          cubit.keyPressed(key);
+        }
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.amountInput, '1,55');
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'backspace removes the last character',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.keyPressed('6');
+        cubit.keyPressed('4');
+        cubit.keyPressed('backspace');
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.amountInput, '6');
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'backspace on an empty amount is a no-op',
+      build: buildCubit,
+      act: (cubit) => cubit.keyPressed('backspace'),
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.amountInput, '');
+      },
+    );
+  });
+
+  group('submit', () {
+    setUp(() {
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenAnswer((_) async => _transaction());
+    });
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'expense: submits TransactionType.expense with the chosen category '
+      'and payer, ending in saved(transaction)',
+      build: buildCubit,
+      act: (cubit) {
+        for (final key in ['6', '4', ',', '3']) {
+          cubit.keyPressed(key);
+        }
+        cubit.selectCategory('c1');
+        return cubit.submit();
+      },
+      verify: (cubit) {
+        verify(
+          () => addTransaction(
+            amount: 6430,
+            type: TransactionType.expense,
+            categoryId: 'c1',
+            fundId: null,
+            paidBy: Payer.user1,
+            occurredOn: now,
+            note: null,
+            sourceItemId: null,
+          ),
+        ).called(1);
+        expect(cubit.state, AddTransactionState.saved(_transaction()));
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'income: submits TransactionType.income',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.typeChanged(AddTransactionType.income);
+        cubit.keyPressed('5');
+        cubit.selectCategory('c2');
+        await cubit.submit();
+      },
+      verify: (_) {
+        verify(
+          () => addTransaction(
+            amount: 500,
+            type: TransactionType.income,
+            categoryId: 'c2',
+            fundId: null,
+            paidBy: Payer.user1,
+            occurredOn: now,
+            note: null,
+            sourceItemId: null,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'fund: submits TransactionType.fundDeposit paid by Payer.shared',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.typeChanged(AddTransactionType.fund);
+        cubit.keyPressed('9');
+        cubit.selectFund('f1');
+        await cubit.submit();
+      },
+      verify: (_) {
+        verify(
+          () => addTransaction(
+            amount: 900,
+            type: TransactionType.fundDeposit,
+            categoryId: null,
+            fundId: 'f1',
+            paidBy: Payer.shared,
+            occurredOn: now,
+            note: null,
+            sourceItemId: null,
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'fund: does nothing (no call, no failure) until a fund is chosen',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.typeChanged(AddTransactionType.fund);
+        cubit.keyPressed('9');
+        await cubit.submit();
+      },
+      verify: (cubit) {
+        verifyNever(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        );
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.submitting, isFalse);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'expense: does nothing until a category is chosen, even with an '
+      'amount',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.keyPressed('9');
+        await cubit.submit();
+      },
+      verify: (cubit) {
+        verifyNever(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        );
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.submitting, isFalse);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'does nothing while the amount is zero',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.selectCategory('c1');
+        await cubit.submit();
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.submitting, isFalse);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'a source item id from the prefill is forwarded on submit',
+      build: () => buildCubit(
+        prefill: const AddTransactionPrefill(
+          amountMinor: 1500,
+          note: 'Tiles',
+          sourceItemId: 'item-1',
+        ),
+      ),
+      act: (cubit) {
+        cubit.selectCategory('c1');
+        return cubit.submit();
+      },
+      verify: (_) {
+        verify(
+          () => addTransaction(
+            amount: 1500,
+            type: TransactionType.expense,
+            categoryId: 'c1',
+            fundId: null,
+            paidBy: Payer.user1,
+            occurredOn: now,
+            note: 'Tiles',
+            sourceItemId: 'item-1',
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'a FinanceFailure from the use case emits failure(code)',
+      build: buildCubit,
+      setUp: () {
+        when(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        ).thenThrow(const FinanceFailure('insufficient_funds'));
+      },
+      act: (cubit) {
+        cubit.keyPressed('9');
+        cubit.selectCategory('c1');
+        return cubit.submit();
+      },
+      verify: (cubit) {
+        expect(
+          cubit.state,
+          const AddTransactionState.failure('insufficient_funds'),
+        );
+      },
+    );
+  });
+
+  test('prefill seeds amountInput, note and categoryId', () {
+    final cubit = buildCubit(
+      prefill: const AddTransactionPrefill(
+        amountMinor: 1550,
+        note: 'Tiles',
+        sourceItemId: 'item-1',
+        categoryId: 'c1',
+      ),
+    );
+    final state = cubit.state as AddTransactionEditing;
+    expect(state.amountInput, '15,50');
+    expect(state.note, 'Tiles');
+    expect(state.categoryId, 'c1');
+  });
+}

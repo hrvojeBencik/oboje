@@ -832,11 +832,11 @@ abstract class AppLocalizations {
   /// **'Added to your purchases'**
   String get purchasedSnack;
 
-  /// No description provided for @addExpenseComingSoon.
+  /// No description provided for @addExpense.
   ///
   /// In en, this message translates to:
   /// **'Add expense'**
-  String get addExpenseComingSoon;
+  String get addExpense;
 
   /// No description provided for @save.
   ///
@@ -873,6 +873,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added to {list}'**
   String itemAddedTo(String list);
+
+  /// No description provided for @addTransactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transaction'**
+  String get addTransactionTitle;
+
+  /// No description provided for @typeExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get typeExpense;
+
+  /// No description provided for @typeIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get typeIncome;
+
+  /// No description provided for @typeFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get typeFund;
+
+  /// No description provided for @payerMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get payerMe;
+
+  /// No description provided for @payerShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get payerShared;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get noteHint;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
+
+  /// No description provided for @chooseCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category'**
+  String get chooseCategory;
+
+  /// No description provided for @chooseFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a fund'**
+  String get chooseFund;
+
+  /// No description provided for @transactionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction saved'**
+  String get transactionSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -17,6 +17,7 @@ import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
+import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
 import 'package:twogether_app/core/session/last_used_list.dart' as _i846;
 import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
@@ -64,12 +65,26 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart'
+    as _i563;
 import 'package:twogether_app/features/finance/data/recurring_materializer.dart'
     as _i600;
 import 'package:twogether_app/features/finance/data/repositories/drift_finance_repository.dart'
     as _i486;
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart'
     as _i627;
+import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart'
+    as _i935;
+import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart'
+    as _i796;
+import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart'
+    as _i1069;
+import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart'
+    as _i124;
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_cubit.dart'
+    as _i542;
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_prefill.dart'
+    as _i887;
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i795;
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart'
@@ -99,7 +114,7 @@ import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case
 import 'package:twogether_app/features/lists/domain/usecases/watch_items_use_case.dart'
     as _i510;
 import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case.dart'
-    as _i796;
+    as _i797;
 import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
     as _i215;
 import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart'
@@ -143,9 +158,9 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
     gh.lazySingleton<_i841.Clock>(() => registerModule.clock);
-    gh.lazySingleton<_i533.AppRouter>(() => registerModule.router);
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
+    gh.lazySingleton<_i247.RootNavigator>(() => _i247.RootNavigator());
     gh.lazySingleton<_i715.CurrentPartnership>(
       () => _i715.CurrentPartnership(),
     );
@@ -205,6 +220,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i511.SupabaseAttachmentStorage(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i533.AppRouter>(
+      () => registerModule.router(gh<_i247.RootNavigator>()),
+    );
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.testDb,
       registerFor: {_test},
@@ -241,6 +259,18 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i277.ImagePickerPhotoPicker(),
       registerFor: {_prod},
+    );
+    gh.factory<_i935.AddTransactionUseCase>(
+      () => _i935.AddTransactionUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i796.WatchCategoriesUseCase>(
+      () => _i796.WatchCategoriesUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i1069.WatchFundsUseCase>(
+      () => _i1069.WatchFundsUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i124.WatchTransactionsUseCase>(
+      () => _i124.WatchTransactionsUseCase(gh<_i627.FinanceRepository>()),
     );
     gh.lazySingleton<_i197.AttachmentsRepository>(
       () => _i201.DriftAttachmentsRepository(
@@ -288,8 +318,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i510.WatchItemsUseCase>(
       () => _i510.WatchItemsUseCase(gh<_i895.ListsRepository>()),
     );
-    gh.factory<_i796.WatchListUseCase>(
-      () => _i796.WatchListUseCase(gh<_i895.ListsRepository>()),
+    gh.factory<_i797.WatchListUseCase>(
+      () => _i797.WatchListUseCase(gh<_i895.ListsRepository>()),
     );
     gh.factory<_i215.WatchListsUseCase>(
       () => _i215.WatchListsUseCase(gh<_i895.ListsRepository>()),
@@ -308,6 +338,13 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i563.PurchaseToExpenseBridge>(
+      () => _i563.PurchaseToExpenseBridge(
+        gh<_i333.AppEventBus>(),
+        gh<_i247.RootNavigator>(),
+        gh<_i895.ListsRepository>(),
+      ),
+    );
     gh.factory<_i734.CreatePartnershipUseCase>(
       () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
     );
@@ -317,6 +354,22 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i149.JoinPartnershipUseCase>(
       () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factoryParam<
+      _i542.AddTransactionCubit,
+      _i887.AddTransactionPrefill?,
+      dynamic
+    >(
+      (prefill, _) => _i542.AddTransactionCubit(
+        prefill,
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i1069.WatchFundsUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
+        gh<_i935.AddTransactionUseCase>(),
+        gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+      ),
     );
     gh.factory<_i628.ListsCubit>(
       () => _i628.ListsCubit(
@@ -358,7 +411,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
       (listId, _) => _i671.ListDetailCubit(
         listId,
-        gh<_i796.WatchListUseCase>(),
+        gh<_i797.WatchListUseCase>(),
         gh<_i510.WatchItemsUseCase>(),
         gh<_i285.AddItemUseCase>(),
         gh<_i658.SetCheckedUseCase>(),
@@ -406,6 +459,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i38.AttachmentUploader>(),
         gh<_i142.LifecycleSync>(),
         gh<_i600.RecurringMaterializer>(),
+        gh<_i563.PurchaseToExpenseBridge>(),
       ),
     );
     return this;

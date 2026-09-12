@@ -22,15 +22,10 @@ class ListDetailContent extends StatelessWidget {
     super.key,
     required this.state,
     required this.currency,
-    required this.onPurchasedWithCost,
   });
 
   final ListDetailLoaded state;
   final String currency;
-
-  /// Forwarded to [showItemDetailSheet]; shown by `list_detail_screen.dart`
-  /// via the screen's own `ScaffoldMessenger`, not by the sheet itself.
-  final VoidCallback onPurchasedWithCost;
 
   @override
   Widget build(BuildContext context) {
@@ -71,11 +66,8 @@ class ListDetailContent extends StatelessWidget {
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
                               onReorder: cubit.reorder,
-                              onOpenDetail: (item) => showItemDetailSheet(
-                                context,
-                                item.id,
-                                onPurchasedWithCost: onPurchasedWithCost,
-                              ),
+                              onOpenDetail: (item) =>
+                                  showItemDetailSheet(context, item.id),
                             ),
                             DoneItemsSection(
                               items: done,
@@ -85,11 +77,8 @@ class ListDetailContent extends StatelessWidget {
                               partnerName: state.partnerName,
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
-                              onOpenDetail: (item) => showItemDetailSheet(
-                                context,
-                                item.id,
-                                onPurchasedWithCost: onPurchasedWithCost,
-                              ),
+                              onOpenDetail: (item) =>
+                                  showItemDetailSheet(context, item.id),
                             ),
                           ],
                         ),

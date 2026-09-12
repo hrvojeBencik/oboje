@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/converters.dart'
+    show CategoryKind, ListType;
+import 'package:twogether_app/core/di/injection.dart';
+import 'package:twogether_app/core/events/app_event_bus.dart';
+import 'package:twogether_app/core/l10n/app_localizations.dart';
+import 'package:twogether_app/core/router/root_navigator.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart';
+import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
+import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
+import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:twogether_app/features/lists/domain/events/item_purchased.dart';
+import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+
+void main() {
+  setUp(() async {
+    await configureDependencies(env: Environment.test);
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+  });
+
+  // See `quick_add_item_sheet_test.dart` for why the tree is disposed
+  // explicitly (drift's own cleanup `Timer` on stream cancellation).
+  Future<void> disposeTree(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+
+  testWidgets(
+    'ItemPurchased with a cost shows the purchase SnackBar; its action '
+    'opens AddTransactionSheet prefilled with the amount, and Save links '
+    'the transaction back onto the item',
+    (tester) async {
+      // The Add-transaction sheet this test opens is taller than
+      // flutter_test's default 800x600 surface, which would leave "Home"
+      // and "Save" off-screen — see `add_transaction_sheet_test.dart`.
+      final Size originalSize = tester.view.physicalSize;
+      final double originalRatio = tester.view.devicePixelRatio;
+      tester.view.physicalSize = const Size(393 * 3, 1400 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(() {
+        tester.view.physicalSize = originalSize;
+        tester.view.devicePixelRatio = originalRatio;
+        tester.view.reset();
+      });
+
+      late String itemId;
+      await tester.runAsync(() async {
+        await getIt<FinanceRepository>().addCategory(
+          name: 'Home',
+          icon: '🏠',
+          color: '#4A6B5D',
+          kind: CategoryKind.expense,
+        );
+        final ShoppingList list = await getIt<ListsRepository>().createList(
+          name: 'Bathroom renovation',
+          type: ListType.complex,
+        );
+        final ListItem item = await getIt<ListsRepository>().addItem(
+          list.id,
+          'Tiles for shower wall',
+        );
+        itemId = item.id;
+      });
+
+      // A minimal `MaterialApp` keyed by the real `RootNavigator` is
+      // enough for the bridge to find a `BuildContext` — booting the
+      // whole `TwogetherApp` (router, `SessionCubit`, `SyncEngine`, the
+      // pairing/auth fakes) isn't needed to exercise the bridge itself
+      // and only adds fragile, unrelated moving parts.
+      final RootNavigator rootNavigator = getIt<RootNavigator>();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          navigatorKey: rootNavigator.navigatorKey,
+          home: const Scaffold(body: SizedBox.shrink()),
+        ),
+      );
+
+      final PurchaseToExpenseBridge bridge = getIt<PurchaseToExpenseBridge>();
+      bridge.start();
+
+      // Emitted directly (this is exactly what
+      // `ListsRepository.markPurchased` does internally once an item
+      // with a cost is marked purchased — see its own tests for that
+      // half of the contract) so the bridge's reaction — a SnackBar,
+      // which starts a real `AnimationController` — runs in the test's
+      // normal zone rather than inside a `tester.runAsync` callback:
+      // `WidgetTester.runAsync`'s own doc warns that a widget test can
+      // hang forever on a Future/animation a `runAsync` callback started
+      // ("Fake async environment is unable to resolve a future that was
+      // created in runAsync").
+      getIt<AppEventBus>().emit(
+        ItemPurchased(
+          itemId: itemId,
+          listId: 'l1',
+          listName: 'Bathroom renovation',
+          text: 'Tiles for shower wall',
+          estimatedCost: 3200,
+        ),
+      );
+      // A bounded `pump` (not `pumpAndSettle`, which would wait out the
+      // SnackBar's whole `duration`) that also lets its entrance slide-in
+      // transition finish, so the tap below lands on its final resting
+      // position instead of mid-animation.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Added to your purchases'), findsOneWidget);
+      expect(find.text('Add expense'), findsOneWidget);
+
+      await tester.tap(find.text('Add expense'));
+      await tester.pumpAndSettle();
+
+      // Prefilled amount and note, from the purchased item.
+      expect(find.text('€ 32,00'), findsOneWidget);
+      expect(find.text('Tiles for shower wall'), findsOneWidget);
+
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      ListItem? updatedItem;
+      List<Transaction> transactions = const <Transaction>[];
+      await tester.runAsync(() async {
+        updatedItem = await getIt<ListsRepository>().watchItem(itemId).first;
+        transactions = await getIt<FinanceRepository>()
+            .watchTransactions()
+            .first;
+      });
+
+      expect(updatedItem?.linkedTransactionId, isNotNull);
+      final Transaction transaction = transactions.singleWhere(
+        (Transaction t) => t.sourceItemId == itemId,
+      );
+      expect(transaction.amount, 3200);
+      expect(transaction.id, updatedItem?.linkedTransactionId);
+
+      await disposeTree(tester);
+    },
+  );
+}

@@ -11,6 +11,7 @@ import 'package:twogether_app/core/sync/sync_engine.dart';
 import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart';
 import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
@@ -35,6 +36,9 @@ class _MockLifecycleSync extends Mock implements LifecycleSync {}
 class _MockRecurringMaterializer extends Mock
     implements RecurringMaterializer {}
 
+class _MockPurchaseToExpenseBridge extends Mock
+    implements PurchaseToExpenseBridge {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -51,6 +55,7 @@ void main() {
   late _MockAttachmentUploader attachmentUploader;
   late _MockLifecycleSync lifecycleSync;
   late _MockRecurringMaterializer recurringMaterializer;
+  late _MockPurchaseToExpenseBridge purchaseToExpenseBridge;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -87,6 +92,7 @@ void main() {
     attachmentUploader = _MockAttachmentUploader();
     lifecycleSync = _MockLifecycleSync();
     recurringMaterializer = _MockRecurringMaterializer();
+    purchaseToExpenseBridge = _MockPurchaseToExpenseBridge();
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -104,6 +110,8 @@ void main() {
     when(() => syncEngine.stop()).thenAnswer((_) async {});
     when(() => attachmentUploader.stop()).thenAnswer((_) async {});
     when(() => recurringMaterializer.run()).thenAnswer((_) async => 0);
+    when(() => purchaseToExpenseBridge.start()).thenReturn(null);
+    when(() => purchaseToExpenseBridge.close()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -125,6 +133,7 @@ void main() {
     attachmentUploader,
     lifecycleSync,
     recurringMaterializer,
+    purchaseToExpenseBridge,
   );
 
   test('initial state is loading', () {

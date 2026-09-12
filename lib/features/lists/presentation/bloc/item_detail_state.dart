@@ -25,14 +25,3 @@ sealed class ItemDetailState with _$ItemDetailState {
   /// itself.
   const factory ItemDetailState.missing() = ItemDetailMissing;
 }
-
-/// One-shot signal from [ItemDetailCubit] to the sheet. Carried on a
-/// separate `Stream` rather than folded into [ItemDetailState] because it
-/// must fire exactly once per occurrence (a SnackBar) instead of being
-/// replayed on every rebuild the way a state value would be.
-enum ItemDetailEffect {
-  /// The item was just marked purchased and had a non-null estimated
-  /// cost: show "Added to your purchases" with a disabled "Add expense"
-  /// action.
-  purchasedWithCost,
-}

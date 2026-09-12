@@ -6,17 +6,32 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
+import '../../../../features/finance/domain/entities/transaction.dart';
+import '../../../../features/finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../../../features/lists/presentation/widgets/quick_add_item_sheet.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
 
-/// Opens the quick-add sheet, then chains into `QuickAddItemSheet` if
-/// the user tapped "List item".
+/// Opens the quick-add sheet, then chains into `AddTransactionSheet` or
+/// `QuickAddItemSheet` depending on which shortcut was tapped.
 Future<void> _openQuickAdd(BuildContext context) async {
   final QuickAddAction? action = await showQuickAddSheet(context);
-  if (action == QuickAddAction.listItem && context.mounted) {
-    await showQuickAddItemSheet(context);
+  if (!context.mounted) return;
+  switch (action) {
+    case QuickAddAction.expense:
+      final Transaction? transaction = await showAddTransactionSheet(context);
+      if (transaction != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).transactionSaved),
+          ),
+        );
+      }
+    case QuickAddAction.listItem:
+      await showQuickAddItemSheet(context);
+    case null:
+      break;
   }
 }
 

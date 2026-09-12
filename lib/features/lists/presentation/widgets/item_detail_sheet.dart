@@ -20,45 +20,26 @@ import 'purchase_button.dart';
 
 /// Opens the item detail sheet for [itemId], matching `ItemDetail.dc.html`.
 ///
-/// [onPurchasedWithCost] fires once per [ItemDetailEffect.purchasedWithCost]
-/// emitted by the cubit while the sheet is open. It is invoked directly
-/// (not via the sheet's own, soon-to-be-popped `BuildContext`) so the
-/// caller can show its "Added to your purchases" SnackBar from a context
-/// that outlives the sheet — see `list_detail_screen.dart`, which is also
-/// where `persist: false` is set on that SnackBar: that flag, not context
-/// lifetime, is what actually made it stick on screen forever (see that
-/// method's doc for the full explanation from Flutter's `scaffold.dart` /
-/// `snack_bar.dart`). Keeping the show call out of the sheet regardless is
-/// still the right shape here — the sheet shouldn't need to know about the
-/// screen's `ScaffoldMessenger` at all.
-Future<void> showItemDetailSheet(
-  BuildContext context,
-  String itemId, {
-  required VoidCallback onPurchasedWithCost,
-}) {
+/// Marking an item purchased with a non-null estimated cost is handled
+/// globally by `PurchaseToExpenseBridge`
+/// (../../../finance/data/purchase_to_expense_bridge.dart), which listens
+/// on `AppEventBus` for `ItemPurchased`
+/// (../../domain/events/item_purchased.dart) regardless of whether this
+/// sheet is open, so this function doesn't need a callback for it.
+Future<void> showItemDetailSheet(BuildContext context, String itemId) {
   final ItemDetailCubit cubit = getIt<ItemDetailCubit>(param1: itemId)..start();
-  final StreamSubscription<ItemDetailEffect> effectSub = cubit.effects.listen((
-    ItemDetailEffect effect,
-  ) {
-    if (effect == ItemDetailEffect.purchasedWithCost) onPurchasedWithCost();
-  });
   return AppBottomSheet.show<void>(
     context,
     child: BlocProvider<ItemDetailCubit>.value(
       value: cubit,
       child: const ItemDetailSheet(),
     ),
-  ).whenComplete(() {
-    unawaited(effectSub.cancel());
-    unawaited(cubit.close());
-  });
+  ).whenComplete(() => unawaited(cubit.close()));
 }
 
 /// Sheet body: editable heading/description/url fields, photos, due
 /// date, estimated cost, assignee and the purchase button. Pops itself
-/// once the item disappears. The "Added to your purchases" SnackBar for
-/// [ItemDetailEffect.purchasedWithCost] is shown by the caller of
-/// [showItemDetailSheet], not by this widget — see that function's doc.
+/// once the item disappears.
 class ItemDetailSheet extends StatelessWidget {
   const ItemDetailSheet({super.key});
 

@@ -222,59 +222,21 @@ void main() {
       },
     );
 
-    test('togglePurchased emits purchasedWithCost only when the item has an '
-        'estimated cost', () async {
-      final cubit = buildCubit();
-      final List<ItemDetailEffect> effects = [];
-      final sub = cubit.effects.listen(effects.add);
-
-      cubit.start();
-      itemController.add(_item(estimatedCost: null));
-      attachmentsController.add(const <Attachment>[]);
-      await Future<void>.delayed(Duration.zero);
-      await cubit.togglePurchased();
-
-      expect(effects, isEmpty);
-      await sub.cancel();
-      await cubit.close();
-    });
-
-    test('togglePurchased emits purchasedWithCost when the item has an '
-        'estimated cost and is being marked purchased', () async {
-      final cubit = buildCubit();
-      final List<ItemDetailEffect> effects = [];
-      final sub = cubit.effects.listen(effects.add);
-
-      cubit.start();
-      itemController.add(_item(estimatedCost: 32000));
-      attachmentsController.add(const <Attachment>[]);
-      await Future<void>.delayed(Duration.zero);
-      await cubit.togglePurchased();
-      await Future<void>.delayed(Duration.zero);
-
-      expect(effects, [ItemDetailEffect.purchasedWithCost]);
-      await sub.cancel();
-      await cubit.close();
-    });
-
-    test('togglePurchased does not emit purchasedWithCost when undoing a '
-        'purchase, even with an estimated cost', () async {
-      final cubit = buildCubit();
-      final List<ItemDetailEffect> effects = [];
-      final sub = cubit.effects.listen(effects.add);
-
-      cubit.start();
-      itemController.add(_item(estimatedCost: 32000, isPurchased: true));
-      attachmentsController.add(const <Attachment>[]);
-      await Future<void>.delayed(Duration.zero);
-      await cubit.togglePurchased();
-      await Future<void>.delayed(Duration.zero);
-
-      expect(effects, isEmpty);
-      verify(() => markPurchased('i1', purchased: false)).called(1);
-      await sub.cancel();
-      await cubit.close();
-    });
+    blocTest<ItemDetailCubit, ItemDetailState>(
+      'togglePurchased calls MarkPurchasedUseCase with the inverse of the '
+      'current value when undoing a purchase',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.start();
+        itemController.add(_item(estimatedCost: 32000, isPurchased: true));
+        attachmentsController.add(const <Attachment>[]);
+        await Future<void>.delayed(Duration.zero);
+        await cubit.togglePurchased();
+      },
+      verify: (_) {
+        verify(() => markPurchased('i1', purchased: false)).called(1);
+      },
+    );
 
     blocTest<ItemDetailCubit, ItemDetailState>(
       'addPhoto(fromCamera: true) delegates to AttachmentsRepository',

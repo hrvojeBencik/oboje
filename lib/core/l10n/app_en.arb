@@ -174,7 +174,7 @@
   "purchased": "Purchased",
   "undoPurchase": "Undo",
   "purchasedSnack": "Added to your purchases",
-  "addExpenseComingSoon": "Add expense",
+  "addExpense": "Add expense",
   "save": "Save",
   "quickAddItemTitle": "Add item",
   "add": "Add",
@@ -185,5 +185,18 @@
     "placeholders": {
       "list": { "type": "String" }
     }
-  }
+  },
+  "addTransactionTitle": "Add transaction",
+  "typeExpense": "Expense",
+  "typeIncome": "Income",
+  "typeFund": "Fund",
+  "payerMe": "Me",
+  "payerShared": "Shared",
+  "today": "Today",
+  "note": "Note",
+  "noteHint": "Add a note",
+  "receipt": "Receipt",
+  "chooseCategory": "Choose a category",
+  "chooseFund": "Choose a fund",
+  "transactionSaved": "Transaction saved"
 }

@@ -11,6 +11,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../finance/data/purchase_to_expense_bridge.dart';
 import '../../../finance/data/recurring_materializer.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
@@ -38,6 +39,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._attachmentUploader,
     this._lifecycleSync,
     this._recurringMaterializer,
+    this._purchaseToExpenseBridge,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -49,6 +51,7 @@ class SessionCubit extends Cubit<SessionState> {
   final AttachmentUploader _attachmentUploader;
   final LifecycleSync _lifecycleSync;
   final RecurringMaterializer _recurringMaterializer;
+  final PurchaseToExpenseBridge _purchaseToExpenseBridge;
 
   bool _started = false;
   bool _recurringHookRegistered = false;
@@ -68,6 +71,9 @@ class SessionCubit extends Cubit<SessionState> {
   void start() {
     if (_started) return;
     _started = true;
+    // Harmless with no active partnership: nothing can emit
+    // `ItemPurchased` (the event it listens for) until one exists.
+    _purchaseToExpenseBridge.start();
     _authSub = _authRepository.authState.listen(_onAuthChanged);
   }
 
@@ -175,6 +181,7 @@ class SessionCubit extends Cubit<SessionState> {
     await _authSub?.cancel();
     await _profileSub?.cancel();
     await _partnershipSub?.cancel();
+    await _purchaseToExpenseBridge.close();
     return super.close();
   }
 }

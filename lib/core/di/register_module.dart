@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../db/app_database.dart';
 import '../router/app_router.dart';
+import '../router/root_navigator.dart';
 import '../util/clock.dart';
 
 /// Provides third-party and framework instances that cannot carry
@@ -13,8 +14,12 @@ abstract class RegisterModule {
   @lazySingleton
   Clock get clock => SystemClock();
 
+  /// A method (not a getter) so injectable injects [rootNavigator] as it
+  /// would a constructor parameter — see the "register module" section of
+  /// the injectable README.
   @lazySingleton
-  AppRouter get router => AppRouter();
+  AppRouter router(RootNavigator rootNavigator) =>
+      AppRouter(navigatorKey: rootNavigator.navigatorKey);
 
   @LazySingleton(env: [Environment.prod])
   AppDatabase get db => AppDatabase(driftDatabase(name: 'twogether'));

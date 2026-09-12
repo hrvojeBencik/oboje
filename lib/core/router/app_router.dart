@@ -6,6 +6,12 @@ export 'app_router.gr.dart';
 
 @AutoRouterConfig(replaceInRouteName: 'Screen,Route')
 class AppRouter extends RootStackRouter {
+  /// [navigatorKey] is `RootNavigator.navigatorKey`
+  /// (../router/root_navigator.dart), wired in `RegisterModule` so
+  /// singletons with no `BuildContext` of their own (e.g.
+  /// `PurchaseToExpenseBridge`) can still reach one.
+  AppRouter({super.navigatorKey});
+
   @override
   List<AutoRoute> get routes => [
     AutoRoute(page: SplashRoute.page, initial: true),

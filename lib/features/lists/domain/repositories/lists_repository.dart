@@ -61,4 +61,10 @@ abstract class ListsRepository {
   /// [ItemPurchased](../events/item_purchased.dart) on `AppEventBus` when
   /// [purchased] is `true` and the item has a non-null `estimatedCost`.
   Future<void> markPurchased(String itemId, {required bool purchased});
+
+  /// Sets `linkedTransactionId` on the item with [itemId], e.g. once
+  /// `PurchaseToExpenseBridge`
+  /// (../../../finance/data/purchase_to_expense_bridge.dart) has saved the
+  /// expense created from it.
+  Future<void> linkTransaction(String itemId, String transactionId);
 }

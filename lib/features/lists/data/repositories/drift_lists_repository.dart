@@ -201,4 +201,8 @@ class DriftListsRepository implements ListsRepository {
       );
     }
   }
+
+  @override
+  Future<void> linkTransaction(String itemId, String transactionId) =>
+      _dao.linkTransaction(itemId, transactionId, _clock.now());
 }

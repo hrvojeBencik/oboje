@@ -261,6 +261,32 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     });
   }
 
+  /// Sets `linkedTransactionId` on the item with [id] and enqueues the
+  /// upsert.
+  Future<void> linkTransaction(
+    String id,
+    String transactionId,
+    DateTime now,
+  ) async {
+    await transaction(() async {
+      await (update(listItems)..where((t) => t.id.equals(id))).write(
+        ListItemsCompanion(
+          linkedTransactionId: Value(transactionId),
+          updatedAt: Value(now),
+        ),
+      );
+      final row = await (select(
+        listItems,
+      )..where((t) => t.id.equals(id))).getSingle();
+      await db.outboxDao.enqueue(
+        tableName: 'list_items',
+        rowId: row.id,
+        op: OutboxOp.upsert,
+        payload: row.toRemoteJson(),
+      );
+    });
+  }
+
   /// Applies an incoming remote list with last-write-wins semantics.
   /// Never enqueues.
   Future<void> applyRemoteList(ListRow row) async {
