@@ -4,9 +4,11 @@ import 'dart:math' as math;
 /// cubit's deferred-delete `Timer` (see `ListDetailCubit.deleteItem` /
 /// `ListsCubit.deleteList`).
 ///
-/// Flutter's `SnackBar` defaults its `duration` to exactly 4 seconds, which
-/// happens to equal the cubits' own `undoDelay` default — two independently
-/// created `Timer`s racing on the same nominal duration. Whichever fires
+/// Flutter's `SnackBar` defaults its `duration` to exactly 4 seconds. If a
+/// SnackBar's duration were left at that default (or otherwise allowed to
+/// equal the cubit's own `undoDelay`), the SnackBar's dismiss `Timer` and
+/// the cubit's delete `Timer` would be two independently created `Timer`s
+/// racing on the same nominal duration. Whichever fires
 /// first depends on frame-scheduling jitter between when the delete timer
 /// starts (immediately, on swipe) and when the SnackBar's own timer starts
 /// (one frame later, once it's actually shown), so on a slow enough frame

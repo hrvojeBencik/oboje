@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -20,55 +19,48 @@ import 'item_detail_fields.dart';
 import 'purchase_button.dart';
 
 /// Opens the item detail sheet for [itemId], matching `ItemDetail.dc.html`.
-Future<void> showItemDetailSheet(BuildContext context, String itemId) {
+///
+/// [onPurchasedWithCost] fires once per [ItemDetailEffect.purchasedWithCost]
+/// emitted by the cubit while the sheet is open. It is invoked directly
+/// (not via the sheet's own, soon-to-be-popped `BuildContext`) so the
+/// caller can show its "Added to your purchases" SnackBar from a context
+/// that outlives the sheet — see `list_detail_screen.dart`, which is also
+/// where `persist: false` is set on that SnackBar: that flag, not context
+/// lifetime, is what actually made it stick on screen forever (see that
+/// method's doc for the full explanation from Flutter's `scaffold.dart` /
+/// `snack_bar.dart`). Keeping the show call out of the sheet regardless is
+/// still the right shape here — the sheet shouldn't need to know about the
+/// screen's `ScaffoldMessenger` at all.
+Future<void> showItemDetailSheet(
+  BuildContext context,
+  String itemId, {
+  required VoidCallback onPurchasedWithCost,
+}) {
+  final ItemDetailCubit cubit = getIt<ItemDetailCubit>(param1: itemId)..start();
+  final StreamSubscription<ItemDetailEffect> effectSub = cubit.effects.listen((
+    ItemDetailEffect effect,
+  ) {
+    if (effect == ItemDetailEffect.purchasedWithCost) onPurchasedWithCost();
+  });
   return AppBottomSheet.show<void>(
     context,
-    child: BlocProvider<ItemDetailCubit>(
-      create: (_) => getIt<ItemDetailCubit>(param1: itemId)..start(),
+    child: BlocProvider<ItemDetailCubit>.value(
+      value: cubit,
       child: const ItemDetailSheet(),
     ),
-  );
+  ).whenComplete(() {
+    unawaited(effectSub.cancel());
+    unawaited(cubit.close());
+  });
 }
 
 /// Sheet body: editable heading/description/url fields, photos, due
 /// date, estimated cost, assignee and the purchase button. Pops itself
-/// once the item disappears, and shows the "Added to your purchases"
-/// SnackBar when `ItemDetailCubit.effects` emits
-/// [ItemDetailEffect.purchasedWithCost].
-class ItemDetailSheet extends StatefulWidget {
+/// once the item disappears. The "Added to your purchases" SnackBar for
+/// [ItemDetailEffect.purchasedWithCost] is shown by the caller of
+/// [showItemDetailSheet], not by this widget — see that function's doc.
+class ItemDetailSheet extends StatelessWidget {
   const ItemDetailSheet({super.key});
-
-  @override
-  State<ItemDetailSheet> createState() => _ItemDetailSheetState();
-}
-
-class _ItemDetailSheetState extends State<ItemDetailSheet> {
-  StreamSubscription<ItemDetailEffect>? _effectSub;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _effectSub ??= context.read<ItemDetailCubit>().effects.listen((_) {
-      if (!mounted) return;
-      final AppLocalizations l10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.purchasedSnack),
-          action: SnackBarAction(
-            label: l10n.addExpenseComingSoon,
-            textColor: AppColors.textMuted,
-            onPressed: () {},
-          ),
-        ),
-      );
-    });
-  }
-
-  @override
-  void dispose() {
-    unawaited(_effectSub?.cancel());
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {

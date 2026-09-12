@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
@@ -110,8 +111,45 @@ class _ListDetailBody extends StatelessWidget {
               ListDetailLoaded() => ListDetailContent(
                 state: state,
                 currency: currency,
+                onPurchasedWithCost: () =>
+                    _showPurchasedSnackBar(context, l10n),
               ),
             },
+      ),
+    );
+  }
+
+  /// Shown from the screen's own, stable `context` (see
+  /// `showItemDetailSheet`'s doc for why this is no longer shown from
+  /// inside the sheet itself).
+  ///
+  /// `persist: false` is the actual fix for the SnackBar never dismissing:
+  /// `SnackBar`'s constructor defaults `persist` to `action != null`
+  /// (`persist = persist ?? action != null` in `snack_bar.dart`), and this
+  /// SnackBar has an action ("Add expense"). With `persist` left at its
+  /// default `true`, `ScaffoldMessengerState`'s own auto-dismiss `Timer`
+  /// still gets scheduled (`_snackBarTimer` in `scaffold.dart`) but its
+  /// callback is a no-op — `if (snackBar.persist) return;` — so the
+  /// SnackBar never calls `hideCurrentSnackBar()` on its own and stays on
+  /// screen until something else explicitly hides it. Nothing else did
+  /// here (unlike the "Item deleted" SnackBar above, which the
+  /// pendingDelete-cleared `BlocListener` explicitly hides), which is
+  /// exactly the bug: reproduced on-device, the SnackBar stayed up well
+  /// past its 4-second `duration`, both when the sheet was closed
+  /// immediately and when it was left open past that duration first.
+  /// `duration` still bounds the explicit auto-dismiss now that `persist`
+  /// is `false`.
+  void _showPurchasedSnackBar(BuildContext context, AppLocalizations l10n) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.purchasedSnack),
+        duration: const Duration(seconds: 4),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.addExpenseComingSoon,
+          textColor: AppColors.textMuted,
+          onPressed: () {},
+        ),
       ),
     );
   }

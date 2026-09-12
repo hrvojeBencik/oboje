@@ -55,9 +55,9 @@ class ListDetailCubit extends Cubit<ListDetailState> {
 
   /// Delay before a pending item delete is actually sent to the
   /// repository. Mutable (rather than constructor-injected) so tests can
-  /// shrink it instead of waiting out the real 4 seconds; reset it in
+  /// shrink it instead of waiting out the real 6 seconds; reset it in
   /// `tearDown`.
-  static Duration undoDelay = const Duration(seconds: 4);
+  static Duration undoDelay = const Duration(seconds: 6);
 
   StreamSubscription<({ShoppingList? list, List<ListItem> items})>?
   _subscription;
