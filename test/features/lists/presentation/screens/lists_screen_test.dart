@@ -123,9 +123,16 @@ void main() {
 
     await tester.tap(find.text('Undo'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Groceries'), findsOneWidget);
+    expect(
+      find.text('List deleted'),
+      findsNothing,
+      reason:
+          'the SnackBar must disappear immediately once Undo is tapped, '
+          'not linger until its own duration elapses',
+    );
 
     await disposeTree(tester);
   });

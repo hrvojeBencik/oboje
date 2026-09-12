@@ -60,6 +60,20 @@ class _ListDetailBody extends StatelessWidget {
             unawaited(context.router.maybePop());
           },
         ),
+        // Hides the "Item deleted" SnackBar the instant a pending delete is
+        // cancelled (Undo tapped, or a new delete flushes this one first)
+        // instead of leaving it visible until its own duration elapses —
+        // otherwise a user who already tapped Undo sees it linger and can
+        // mistake that for Undo not having worked.
+        BlocListener<ListDetailCubit, ListDetailState>(
+          listenWhen: (ListDetailState p, ListDetailState c) =>
+              p is ListDetailLoaded &&
+              p.pendingDelete != null &&
+              (c is! ListDetailLoaded || c.pendingDelete == null),
+          listener: (BuildContext context, ListDetailState state) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          },
+        ),
       ],
       child: BlocConsumer<ListDetailCubit, ListDetailState>(
         listenWhen: (ListDetailState p, ListDetailState c) =>
