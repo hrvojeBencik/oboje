@@ -181,5 +181,100 @@ void main() {
         throwsA(isA<Exception>()),
       );
     });
+
+    test('watchFundBalances groups by fund, excluding soft-deleted', () async {
+      await addTransaction(
+        't1',
+        type: TransactionType.fundDeposit,
+        amount: 10000,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        fundId: 'f1',
+      );
+      await addTransaction(
+        't2',
+        type: TransactionType.fundWithdrawal,
+        amount: 4000,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        fundId: 'f1',
+      );
+      await addTransaction(
+        't3',
+        type: TransactionType.fundDeposit,
+        amount: 5000,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        fundId: 'f2',
+      );
+      await addTransaction(
+        't4',
+        type: TransactionType.fundDeposit,
+        amount: 99999,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        fundId: 'f2',
+      );
+      await db.financeDao.softDeleteTransaction('t4', now);
+
+      final balances = await db.financeDao.watchFundBalances('p1').first;
+
+      expect(balances, {'f1': 6000, 'f2': 5000});
+    });
+
+    test('countTransactionsForCategory counts only non-deleted rows', () async {
+      await addTransaction(
+        't1',
+        type: TransactionType.expense,
+        amount: 1000,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        categoryId: 'c1',
+      );
+      await addTransaction(
+        't2',
+        type: TransactionType.expense,
+        amount: 2000,
+        paidBy: Payer.shared,
+        occurredOn: now,
+        categoryId: 'c1',
+      );
+      await db.financeDao.softDeleteTransaction('t2', now);
+
+      expect(await db.financeDao.countTransactionsForCategory('c1'), 1);
+      expect(await db.financeDao.countTransactionsForCategory('c2'), 0);
+    });
+
+    test('tryInsertMaterialized returns false and skips the write when the '
+        '(recurring_rule_id, occurred_on) pair already exists', () async {
+      Future<bool> tryInsert(String id, int amount) {
+        return db.financeDao.tryInsertMaterialized(
+          TransactionsCompanion.insert(
+            id: id,
+            partnershipId: 'p1',
+            createdBy: 'u1',
+            createdAt: now,
+            updatedAt: now,
+            amount: amount,
+            type: TransactionType.expense,
+            paidBy: Payer.shared,
+            occurredOn: now,
+            recurringRuleId: const Value('r1'),
+          ),
+        );
+      }
+
+      expect(await tryInsert('t1', 1000), isTrue);
+      expect(await tryInsert('t2', 2000), isFalse);
+
+      final rows = await db.select(db.transactions).get();
+      expect(rows, hasLength(1));
+      expect(rows.single.id, 't1');
+      final pending = await db.outboxDao.pending(limit: 10);
+      expect(
+        pending.where((r) => r.targetTable == 'transactions'),
+        hasLength(1),
+      );
+    });
   });
 }

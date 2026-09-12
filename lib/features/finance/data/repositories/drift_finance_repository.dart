@@ -1,0 +1,223 @@
+import 'package:drift/drift.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../../../core/db/app_database.dart';
+import '../../../../core/db/converters.dart'
+    show CategoryKind, Frequency, Payer, TransactionType;
+import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/clock.dart';
+import '../../../../core/util/ids.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/entities/fund.dart';
+import '../../domain/entities/month_summary.dart';
+import '../../domain/entities/recurring_rule.dart';
+import '../../domain/entities/transaction.dart';
+import '../../domain/finance_failure.dart';
+import '../../domain/materialize_recurring.dart';
+import '../../domain/repositories/finance_repository.dart';
+import '../combine_latest.dart';
+import '../finance_dao_x.dart';
+import '../mappers/finance_mappers.dart';
+
+part 'drift_finance_repository_transactions.dart';
+part 'drift_finance_repository_recurring.dart';
+
+/// [FinanceRepository] backed by Drift via [AppDatabase.financeDao] and
+/// [AppDatabase.recurringRulesDao]. Split across this file (categories,
+/// funds, month summary) and two `part`s to stay within the line budget:
+/// [_TransactionsMixin] (transactions) and [_RecurringMixin] (recurring
+/// rules + materialization). Read-before-write helpers: `FinanceDaoX`
+/// (../finance_dao_x.dart); row ↔ entity mapping: `../mappers/finance_mappers.dart`.
+@LazySingleton(as: FinanceRepository)
+class DriftFinanceRepository
+    with _TransactionsMixin, _RecurringMixin
+    implements FinanceRepository {
+  DriftFinanceRepository(this._db, this._current, this._clock);
+
+  @override
+  final AppDatabase _db;
+  @override
+  final CurrentPartnership _current;
+  @override
+  final Clock _clock;
+
+  // -- Categories ------------------------------------------------------
+
+  @override
+  Stream<List<Category>> watchCategories() {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchCategories(partnershipId)
+        .map((rows) => [for (final row in rows) row.toEntity()]);
+  }
+
+  @override
+  Future<Category> addCategory({
+    required String name,
+    required String icon,
+    required String color,
+    required CategoryKind kind,
+  }) async {
+    final partnershipId = _current.requirePartnershipId();
+    final now = _clock.now();
+    final id = newId();
+    await _db.financeDao.upsertCategory(
+      CategoriesCompanion.insert(
+        id: id,
+        partnershipId: partnershipId,
+        createdBy: _current.userId!,
+        createdAt: now,
+        updatedAt: now,
+        name: name,
+        icon: icon,
+        color: color,
+        kind: kind,
+      ),
+    );
+    return (await _db.financeDao.getCategory(id))!.toEntity();
+  }
+
+  @override
+  Future<void> renameCategory(String categoryId, String name) async {
+    final row = await _db.financeDao.requireCategory(categoryId);
+    final updated = row.copyWith(name: name, updatedAt: _clock.now());
+    await _db.financeDao.upsertCategory(updated.toCompanion(false));
+  }
+
+  @override
+  Future<void> deleteCategory(String categoryId) async {
+    final inUse = await _db.financeDao.countTransactionsForCategory(categoryId);
+    if (inUse > 0) throw const FinanceFailure('category_in_use');
+    await _db.financeDao.softDeleteCategory(categoryId, _clock.now());
+  }
+
+  // -- Funds -------------------------------------------------------------
+
+  @override
+  Stream<List<Fund>> watchFunds() {
+    final partnershipId = _current.requirePartnershipId();
+    return combineLatest(
+      _db.financeDao.watchFunds(partnershipId),
+      _db.financeDao.watchFundBalances(partnershipId),
+      (rows, balances) => [
+        for (final row in rows) row.toEntity(balances[row.id]),
+      ],
+    );
+  }
+
+  @override
+  Stream<Fund?> watchFund(String fundId) {
+    final partnershipId = _current.requirePartnershipId();
+    return combineLatest(
+      _db.financeDao.watchFund(fundId),
+      _db.financeDao.watchFundBalances(partnershipId),
+      (row, balances) => row?.toEntity(balances[row.id]),
+    );
+  }
+
+  @override
+  Future<Fund> createFund({
+    required String name,
+    required String icon,
+    int? targetAmount,
+    DateTime? deadline,
+  }) async {
+    final partnershipId = _current.requirePartnershipId();
+    final now = _clock.now();
+    final id = newId();
+    await _db.financeDao.upsertFund(
+      FundsCompanion.insert(
+        id: id,
+        partnershipId: partnershipId,
+        createdBy: _current.userId!,
+        createdAt: now,
+        updatedAt: now,
+        name: name,
+        icon: icon,
+        targetAmount: Value(targetAmount),
+        deadline: Value(deadline),
+      ),
+    );
+    return (await _db.financeDao.getFund(id))!.toEntity();
+  }
+
+  @override
+  Future<void> updateFund(
+    String fundId, {
+    String? name,
+    String? icon,
+    int? targetAmount,
+    bool clearTargetAmount = false,
+    DateTime? deadline,
+    bool clearDeadline = false,
+  }) async {
+    final row = await _db.financeDao.requireFund(fundId);
+    final updated = row.copyWith(
+      name: name ?? row.name,
+      icon: icon ?? row.icon,
+      targetAmount: clearTargetAmount
+          ? const Value(null)
+          : optionalValue(targetAmount),
+      deadline: clearDeadline ? const Value(null) : optionalValue(deadline),
+      updatedAt: _clock.now(),
+    );
+    await _db.financeDao.upsertFund(updated.toCompanion(false));
+  }
+
+  @override
+  Future<void> deleteFund(String fundId) async {
+    final balance = await _db.financeDao.fundBalance(fundId);
+    if (balance != 0) throw const FinanceFailure('fund_not_empty');
+    await _db.financeDao.softDeleteFund(fundId, _clock.now());
+  }
+
+  // -- Month summary -------------------------------------------------------
+
+  @override
+  Stream<MonthSummary> watchMonthSummary(DateTime month) {
+    final partnershipId = _current.requirePartnershipId();
+    final start = DateTime.utc(month.year, month.month);
+    final end = DateTime.utc(month.year, month.month + 1, 0);
+    return _db.financeDao
+        .watchTransactions(partnershipId, from: start, to: end)
+        .map((rows) => _summarize(rows, start, _current.isUser1));
+  }
+
+  static MonthSummary _summarize(
+    List<TransactionRow> rows,
+    DateTime month,
+    bool isUser1,
+  ) {
+    var spend = 0;
+    var income = 0;
+    var user1 = 0;
+    var user2 = 0;
+    for (final row in rows) {
+      switch (row.type) {
+        case TransactionType.expense:
+          spend += row.amount;
+          switch (row.paidBy) {
+            case Payer.user1:
+              user1 += row.amount;
+            case Payer.user2:
+              user2 += row.amount;
+            case Payer.shared:
+              break;
+          }
+        case TransactionType.income:
+          income += row.amount;
+        case TransactionType.fundDeposit:
+        case TransactionType.fundWithdrawal:
+          break;
+      }
+    }
+    final diff = user1 - user2;
+    final settleUp = isUser1 ? diff ~/ 2 : -(diff ~/ 2);
+    return MonthSummary(
+      month: month,
+      spend: spend,
+      income: income,
+      settleUp: settleUp,
+    );
+  }
+}

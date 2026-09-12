@@ -1,0 +1,103 @@
+part of 'drift_finance_repository.dart';
+
+/// Transaction CRUD for [DriftFinanceRepository], split out to stay
+/// within that file's line budget. Not a standalone `FinanceRepository`
+/// implementation: relies on `_db`, `_current` and `_clock` being
+/// supplied by the class it's mixed into.
+mixin _TransactionsMixin {
+  AppDatabase get _db;
+  CurrentPartnership get _current;
+  Clock get _clock;
+
+  Stream<List<Transaction>> watchTransactions({
+    DateTime? from,
+    DateTime? to,
+    String? categoryId,
+    String? fundId,
+    Payer? paidBy,
+  }) {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchTransactions(
+          partnershipId,
+          from: from,
+          to: to,
+          categoryId: categoryId,
+          fundId: fundId,
+          paidBy: paidBy,
+        )
+        .map((rows) => [for (final row in rows) row.toEntity()]);
+  }
+
+  Stream<Transaction?> watchTransaction(String transactionId) => _db.financeDao
+      .watchTransaction(transactionId)
+      .map((row) => row?.toEntity());
+
+  Future<Transaction> addTransaction({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    required DateTime occurredOn,
+    String? note,
+    String? sourceItemId,
+  }) async {
+    final partnershipId = _current.requirePartnershipId();
+    if (type == TransactionType.fundWithdrawal && fundId != null) {
+      final balance = await _db.financeDao.fundBalance(fundId);
+      if (amount > balance) throw const FinanceFailure('insufficient_funds');
+    }
+
+    final now = _clock.now();
+    final id = newId();
+    await _db.financeDao.upsertTransaction(
+      TransactionsCompanion.insert(
+        id: id,
+        partnershipId: partnershipId,
+        createdBy: _current.userId!,
+        createdAt: now,
+        updatedAt: now,
+        amount: amount,
+        type: type,
+        categoryId: Value(categoryId),
+        fundId: Value(fundId),
+        paidBy: paidBy,
+        occurredOn: occurredOn,
+        note: Value(note),
+        sourceItemId: Value(sourceItemId),
+      ),
+    );
+    return (await _db.financeDao.getTransaction(id))!.toEntity();
+  }
+
+  Future<void> updateTransaction(
+    String transactionId, {
+    int? amount,
+    TransactionType? type,
+    String? categoryId,
+    bool clearCategory = false,
+    String? fundId,
+    bool clearFund = false,
+    Payer? paidBy,
+    DateTime? occurredOn,
+    String? note,
+    bool clearNote = false,
+  }) async {
+    final row = await _db.financeDao.requireTransaction(transactionId);
+    final updated = row.copyWith(
+      amount: amount ?? row.amount,
+      type: type ?? row.type,
+      categoryId: clearCategory ? const Value(null) : optionalValue(categoryId),
+      fundId: clearFund ? const Value(null) : optionalValue(fundId),
+      paidBy: paidBy ?? row.paidBy,
+      occurredOn: occurredOn ?? row.occurredOn,
+      note: clearNote ? const Value(null) : optionalValue(note),
+      updatedAt: _clock.now(),
+    );
+    await _db.financeDao.upsertTransaction(updated.toCompanion(false));
+  }
+
+  Future<void> deleteTransaction(String transactionId) =>
+      _db.financeDao.softDeleteTransaction(transactionId, _clock.now());
+}

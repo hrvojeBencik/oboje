@@ -14,6 +14,7 @@ void main() {
     expect(current.userId, isNull);
     expect(current.partnerId, isNull);
     expect(current.currency, isNull);
+    expect(current.isUser1, isFalse);
   });
 
   test('set populates every field and marks it active', () {
@@ -29,6 +30,32 @@ void main() {
     expect(current.userId, 'u1');
     expect(current.partnerId, 'u2');
     expect(current.currency, 'EUR');
+    // user1Id wasn't supplied.
+    expect(current.isUser1, isFalse);
+  });
+
+  test('isUser1 is true when userId matches the supplied user1Id', () {
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+
+    expect(current.isUser1, isTrue);
+  });
+
+  test('isUser1 is false when userId does not match user1Id', () {
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u2',
+      partnerId: 'u1',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+
+    expect(current.isUser1, isFalse);
   });
 
   test('clear resets every field and marks it inactive', () {
@@ -37,6 +64,7 @@ void main() {
       userId: 'u1',
       partnerId: 'u2',
       currency: 'EUR',
+      user1Id: 'u1',
     );
 
     current.clear();
@@ -46,6 +74,7 @@ void main() {
     expect(current.userId, isNull);
     expect(current.partnerId, isNull);
     expect(current.currency, isNull);
+    expect(current.isUser1, isFalse);
   });
 
   test('requirePartnershipId returns the id once set', () {

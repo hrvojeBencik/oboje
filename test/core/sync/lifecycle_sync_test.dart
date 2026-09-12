@@ -81,6 +81,21 @@ void main() {
       expect(ensureConnectedCount(), 1);
     });
 
+    test(
+      'addResumeHook runs the hook on start() and on every resume',
+      () async {
+        var calls = 0;
+        lifecycleSync.addResumeHook(() async => calls++);
+
+        lifecycleSync.start();
+        await settle();
+        expect(calls, 1);
+
+        await resume();
+        expect(calls, 2);
+      },
+    );
+
     test('a resumed transition runs another resync pass', () async {
       lifecycleSync.start();
       await settle();

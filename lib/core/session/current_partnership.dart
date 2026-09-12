@@ -11,6 +11,7 @@ class CurrentPartnership {
   String? _userId;
   String? _partnerId;
   String? _currency;
+  String? _user1Id;
 
   /// The id of the active partnership, or `null` if there isn't one.
   String? get partnershipId => _partnershipId;
@@ -27,17 +28,26 @@ class CurrentPartnership {
   /// Whether a partnership is currently active.
   bool get isActive => _partnershipId != null;
 
-  /// Sets every field, marking a partnership active.
+  /// Whether the signed-in user is `user1` of the active partnership
+  /// (false when there isn't one, or when [user1Id] wasn't supplied to
+  /// [set]). Used to sign `MonthSummary.settleUp` from this user's
+  /// perspective (spec §4.2).
+  bool get isUser1 => _userId != null && _userId == _user1Id;
+
+  /// Sets every field, marking a partnership active. [user1Id] is the
+  /// partnership's creator id; omit it only where `isUser1` isn't needed.
   void set({
     required String partnershipId,
     required String userId,
     required String partnerId,
     required String currency,
+    String? user1Id,
   }) {
     _partnershipId = partnershipId;
     _userId = userId;
     _partnerId = partnerId;
     _currency = currency;
+    _user1Id = user1Id;
   }
 
   /// Resets every field to `null`.
@@ -46,6 +56,7 @@ class CurrentPartnership {
     _userId = null;
     _partnerId = null;
     _currency = null;
+    _user1Id = null;
   }
 
   /// [partnershipId], or throws a [StateError] if there is no active

@@ -32,6 +32,59 @@ class RecurringRulesDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  /// Every rule for [partnershipId] (active and inactive), ordered by
+  /// next run date, excluding soft-deleted. For the management screen;
+  /// see [watchActiveRules] for materialization.
+  Stream<List<RecurringRuleRow>> watchRules(String partnershipId) {
+    return (select(recurringRules)
+          ..where(
+            (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.nextRunOn)]))
+        .watch();
+  }
+
+  /// The rule with [id], or `null` if it doesn't exist or is
+  /// soft-deleted.
+  Future<RecurringRuleRow?> getRule(String id) {
+    return (select(
+      recurringRules,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
+  /// Active, non-deleted rules for [partnershipId] whose `nextRunOn` is on
+  /// or before [today] — due for materialization.
+  Future<List<RecurringRuleRow>> due(String partnershipId, DateTime today) {
+    return (select(recurringRules)..where(
+          (t) =>
+              t.partnershipId.equals(partnershipId) &
+              t.deletedAt.isNull() &
+              t.isActive.equals(true) &
+              t.nextRunOn.isSmallerOrEqualValue(today),
+        ))
+        .get();
+  }
+
+  /// Advances the rule's `nextRunOn` to [nextRunOn] (past every occurrence
+  /// materialized for it) and enqueues the upsert.
+  Future<void> markRun(String id, DateTime nextRunOn, DateTime now) async {
+    await (update(recurringRules)..where((t) => t.id.equals(id))).write(
+      RecurringRulesCompanion(
+        nextRunOn: Value(nextRunOn),
+        updatedAt: Value(now),
+      ),
+    );
+    final row = await (select(
+      recurringRules,
+    )..where((t) => t.id.equals(id))).getSingle();
+    await db.outboxDao.enqueue(
+      tableName: 'recurring_rules',
+      rowId: row.id,
+      op: OutboxOp.upsert,
+      payload: row.toRemoteJson(),
+    );
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertRule(RecurringRulesCompanion c) async {
     await transaction(() async {

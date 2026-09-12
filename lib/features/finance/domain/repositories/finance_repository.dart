@@ -1,0 +1,152 @@
+import '../../../../core/db/converters.dart'
+    show CategoryKind, Frequency, Payer, TransactionType;
+import '../entities/category.dart';
+import '../entities/fund.dart';
+import '../entities/month_summary.dart';
+import '../entities/recurring_rule.dart';
+import '../entities/transaction.dart';
+
+/// Contract for reading and writing categories, funds, transactions and
+/// recurring rules, scoped to the caller's active partnership
+/// (`CurrentPartnership`). Implemented by
+/// [DriftFinanceRepository](../../data/repositories/drift_finance_repository.dart);
+/// tests may provide a fake. See `FinanceFailure`
+/// (../finance_failure.dart) for the rule violations some of these
+/// methods can throw.
+abstract class FinanceRepository {
+  /// Categories for the active partnership, live, excluding hidden
+  /// (soft-deleted) ones.
+  Stream<List<Category>> watchCategories();
+
+  Future<Category> addCategory({
+    required String name,
+    required String icon,
+    required String color,
+    required CategoryKind kind,
+  });
+
+  Future<void> renameCategory(String categoryId, String name);
+
+  /// Soft-deletes the category. Throws `FinanceFailure('category_in_use')`
+  /// when any transaction still references it.
+  Future<void> deleteCategory(String categoryId);
+
+  /// Funds for the active partnership, live, with [Fund.balance] derived
+  /// from their transactions.
+  Stream<List<Fund>> watchFunds();
+
+  /// The fund with [fundId], live, or `null` once it doesn't exist or is
+  /// soft-deleted.
+  Stream<Fund?> watchFund(String fundId);
+
+  Future<Fund> createFund({
+    required String name,
+    required String icon,
+    int? targetAmount,
+    DateTime? deadline,
+  });
+
+  Future<void> updateFund(
+    String fundId, {
+    String? name,
+    String? icon,
+    int? targetAmount,
+    bool clearTargetAmount = false,
+    DateTime? deadline,
+    bool clearDeadline = false,
+  });
+
+  /// Soft-deletes the fund. Throws `FinanceFailure('fund_not_empty')`
+  /// when its balance isn't zero.
+  Future<void> deleteFund(String fundId);
+
+  /// Transactions for the active partnership, live, newest first,
+  /// optionally restricted by [from]/[to] (inclusive), [categoryId],
+  /// [fundId] or [paidBy].
+  Stream<List<Transaction>> watchTransactions({
+    DateTime? from,
+    DateTime? to,
+    String? categoryId,
+    String? fundId,
+    Payer? paidBy,
+  });
+
+  /// The transaction with [transactionId], live, or `null` once it
+  /// doesn't exist or is soft-deleted.
+  Stream<Transaction?> watchTransaction(String transactionId);
+
+  /// Records a money movement. Throws
+  /// `FinanceFailure('insufficient_funds')` when [type] is
+  /// `fundWithdrawal` and [amount] exceeds the fund's current balance.
+  Future<Transaction> addTransaction({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    required DateTime occurredOn,
+    String? note,
+    String? sourceItemId,
+  });
+
+  Future<void> updateTransaction(
+    String transactionId, {
+    int? amount,
+    TransactionType? type,
+    String? categoryId,
+    bool clearCategory = false,
+    String? fundId,
+    bool clearFund = false,
+    Payer? paidBy,
+    DateTime? occurredOn,
+    String? note,
+    bool clearNote = false,
+  });
+
+  Future<void> deleteTransaction(String transactionId);
+
+  /// Spend, income and settle-up for [month]'s calendar month (spec
+  /// §4.2), live.
+  Stream<MonthSummary> watchMonthSummary(DateTime month);
+
+  /// Recurring rules for the active partnership, live, ordered by next
+  /// run date, including inactive ones.
+  Stream<List<RecurringRule>> watchRules();
+
+  Future<RecurringRule> addRule({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    String? note,
+    required Frequency frequency,
+    required DateTime nextRunOn,
+  });
+
+  Future<void> updateRule(
+    String ruleId, {
+    int? amount,
+    TransactionType? type,
+    String? categoryId,
+    bool clearCategory = false,
+    String? fundId,
+    bool clearFund = false,
+    Payer? paidBy,
+    String? note,
+    bool clearNote = false,
+    Frequency? frequency,
+    DateTime? nextRunOn,
+  });
+
+  Future<void> setRuleActive(String ruleId, bool isActive);
+
+  Future<void> deleteRule(String ruleId);
+
+  /// Materializes every rule due on or before [today] (spec §4.1) into a
+  /// transaction per missed occurrence, advancing `nextRunOn` past every
+  /// occurrence produced. Idempotent: re-running for the same [today]
+  /// inserts nothing more, via the unique `(recurring_rule_id,
+  /// occurred_on)` index. Returns the number of transactions inserted.
+  Future<int> materializeDueRules(DateTime today);
+}

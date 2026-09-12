@@ -29,7 +29,17 @@ class LifecycleSync with WidgetsBindingObserver {
   final SyncEngine _syncEngine;
   final RemoteStore _remote;
 
+  final List<Future<void> Function()> _resumeHooks = [];
+
   bool _observing = false;
+
+  /// Registers [hook] to run every time [_resync] runs (app resume, and
+  /// once when [start] itself runs). Used by `RecurringMaterializer` so
+  /// rules due while the app was backgrounded are caught on foreground
+  /// too. Hooks are never removed; call at most once per hook instance.
+  void addResumeHook(Future<void> Function() hook) {
+    _resumeHooks.add(hook);
+  }
 
   /// Whether [start] has been called and [stop] hasn't since.
   bool get isStarted => _observing;
@@ -66,5 +76,8 @@ class LifecycleSync with WidgetsBindingObserver {
     await _syncEngine.pullAll(partnershipId);
     await _syncEngine.drain();
     await _remote.ensureConnected();
+    for (final hook in _resumeHooks) {
+      await hook();
+    }
   }
 }

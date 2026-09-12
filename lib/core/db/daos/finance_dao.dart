@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../app_database.dart';
 import '../converters.dart';
@@ -8,6 +9,13 @@ import '../tables/funds.dart';
 import '../tables/transactions.dart';
 
 part 'finance_dao.g.dart';
+
+/// SQLite extended result code for a violated `UNIQUE` constraint (see
+/// https://sqlite.org/rescode.html#constraint_unique). Used by
+/// [FinanceDao.tryInsertMaterialized] to recognize a re-materialization
+/// of an occurrence that was already inserted, rather than some other
+/// failure.
+const _sqliteConstraintUnique = 2067;
 
 /// Reads and writes [Transactions], [Funds] and [Categories], plus the
 /// derived values computed from them (fund balance, monthly spend,
@@ -21,11 +29,15 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   FinanceDao(super.db);
 
   /// Transactions for [partnershipId], newest first, excluding
-  /// soft-deleted, optionally restricted to `[from, to]` (inclusive).
+  /// soft-deleted, optionally restricted to `[from, to]` (inclusive) and/or
+  /// by [categoryId], [fundId] or [paidBy].
   Stream<List<TransactionRow>> watchTransactions(
     String partnershipId, {
     DateTime? from,
     DateTime? to,
+    String? categoryId,
+    String? fundId,
+    Payer? paidBy,
   }) {
     final query = select(transactions)
       ..where(
@@ -37,8 +49,47 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     if (to != null) {
       query.where((t) => t.occurredOn.isSmallerOrEqualValue(to));
     }
+    if (categoryId != null) {
+      query.where((t) => t.categoryId.equals(categoryId));
+    }
+    if (fundId != null) {
+      query.where((t) => t.fundId.equals(fundId));
+    }
+    if (paidBy != null) {
+      query.where((t) => t.paidBy.equalsValue(paidBy));
+    }
     query.orderBy([(t) => OrderingTerm.desc(t.occurredOn)]);
     return query.watch();
+  }
+
+  /// The transaction with [id], or `null` if it doesn't exist or is
+  /// soft-deleted. Prefer this over `watchTransaction(id).first` for a
+  /// single read (see `ListsDao.getList` for why).
+  Future<TransactionRow?> getTransaction(String id) {
+    return (select(
+      transactions,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
+  /// The transaction with [id], live, or `null` once it doesn't exist or
+  /// is soft-deleted.
+  Stream<TransactionRow?> watchTransaction(String id) {
+    return (select(transactions)
+          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
+  /// Count of non-soft-deleted transactions referencing category [id],
+  /// used to refuse deleting a category still in use.
+  Future<int> countTransactionsForCategory(String id) async {
+    final count = countAll();
+    final query = selectOnly(transactions)
+      ..addColumns([count])
+      ..where(
+        transactions.categoryId.equals(id) & transactions.deletedAt.isNull(),
+      );
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
   }
 
   /// Funds for [partnershipId], excluding soft-deleted.
@@ -51,6 +102,55 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
         .watch();
   }
 
+  /// The fund with [id], or `null` if it doesn't exist or is soft-deleted.
+  Future<FundRow?> getFund(String id) {
+    return (select(
+      funds,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
+  /// The fund with [id], live, or `null` once it doesn't exist or is
+  /// soft-deleted.
+  Stream<FundRow?> watchFund(String id) {
+    return (select(funds)..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
+  /// Live balance (Σ deposits − Σ withdrawals) per fund id within
+  /// [partnershipId], excluding soft-deleted transactions. A fund with no
+  /// transactions yet has no entry in the returned map.
+  Stream<Map<String, int>> watchFundBalances(String partnershipId) {
+    final deposits = coalesce([
+      transactions.amount.sum(
+        filter: transactions.type.equalsValue(TransactionType.fundDeposit),
+      ),
+      const Constant(0),
+    ]);
+    final withdrawals = coalesce([
+      transactions.amount.sum(
+        filter: transactions.type.equalsValue(TransactionType.fundWithdrawal),
+      ),
+      const Constant(0),
+    ]);
+
+    final query = selectOnly(transactions)
+      ..addColumns([transactions.fundId, deposits, withdrawals])
+      ..where(
+        transactions.partnershipId.equals(partnershipId) &
+            transactions.deletedAt.isNull() &
+            transactions.fundId.isNotNull(),
+      )
+      ..groupBy([transactions.fundId]);
+
+    return query.watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.read(transactions.fundId)!:
+              (row.read(deposits) ?? 0) - (row.read(withdrawals) ?? 0),
+      },
+    );
+  }
+
   /// Categories for [partnershipId], excluding soft-deleted.
   Stream<List<CategoryRow>> watchCategories(String partnershipId) {
     return (select(categories)
@@ -59,6 +159,14 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           )
           ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .watch();
+  }
+
+  /// The category with [id], or `null` if it doesn't exist or is
+  /// soft-deleted.
+  Future<CategoryRow?> getCategory(String id) {
+    return (select(
+      categories,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Σ fund_deposit − Σ fund_withdrawal for [fundId], excluding
@@ -143,6 +251,31 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
         payload: row.toRemoteJson(),
       );
     });
+  }
+
+  /// Inserts a transaction materialized from a recurring rule occurrence
+  /// and enqueues the outbox upsert. Returns `false` without writing
+  /// anything when a transaction for the same `(recurring_rule_id,
+  /// occurred_on)` pair already exists — the unique index makes
+  /// re-materializing the same occurrence a no-op — `true` otherwise.
+  /// Rethrows any other constraint failure.
+  Future<bool> tryInsertMaterialized(TransactionsCompanion c) async {
+    try {
+      await into(transactions).insert(c);
+    } on SqliteException catch (e) {
+      if (e.extendedResultCode == _sqliteConstraintUnique) return false;
+      rethrow;
+    }
+    final row = await (select(
+      transactions,
+    )..where((t) => t.id.equals(c.id.value))).getSingle();
+    await db.outboxDao.enqueue(
+      tableName: 'transactions',
+      rowId: row.id,
+      op: OutboxOp.upsert,
+      payload: row.toRemoteJson(),
+    );
+    return true;
   }
 
   /// Soft-deletes the transaction with [id] and enqueues the deletion.

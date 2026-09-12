@@ -64,6 +64,12 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/finance/data/recurring_materializer.dart'
+    as _i600;
+import 'package:twogether_app/features/finance/data/repositories/drift_finance_repository.dart'
+    as _i486;
+import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart'
+    as _i627;
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i795;
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart'
@@ -217,6 +223,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.db,
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i627.FinanceRepository>(
+      () => _i486.DriftFinanceRepository(
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i895.ListsRepository>(
       () => _i795.DriftListsRepository(
         gh<_i590.AppDatabase>(),
@@ -321,6 +334,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.lazySingleton<_i600.RecurringMaterializer>(
+      () => _i600.RecurringMaterializer(
+        gh<_i627.FinanceRepository>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factory<_i484.QuickAddItemCubit>(
       () => _i484.QuickAddItemCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -386,6 +405,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i715.CurrentPartnership>(),
         gh<_i38.AttachmentUploader>(),
         gh<_i142.LifecycleSync>(),
+        gh<_i600.RecurringMaterializer>(),
       ),
     );
     return this;

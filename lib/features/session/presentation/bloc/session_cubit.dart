@@ -11,6 +11,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../finance/data/recurring_materializer.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
@@ -36,6 +37,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._currentPartnership,
     this._attachmentUploader,
     this._lifecycleSync,
+    this._recurringMaterializer,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -46,8 +48,10 @@ class SessionCubit extends Cubit<SessionState> {
   final CurrentPartnership _currentPartnership;
   final AttachmentUploader _attachmentUploader;
   final LifecycleSync _lifecycleSync;
+  final RecurringMaterializer _recurringMaterializer;
 
   bool _started = false;
+  bool _recurringHookRegistered = false;
   AuthUser? _currentUser;
 
   /// The partnership id [SyncEngine.start] was last called with, or `null`
@@ -142,13 +146,19 @@ class SessionCubit extends Cubit<SessionState> {
       userId: user.id,
       partnerId: partnerId,
       currency: partnership.currency,
+      user1Id: partnership.user1Id,
     );
     if (_syncedPartnershipId != partnership.id) {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
       _attachmentUploader.start();
       _lifecycleSync.start();
+      if (!_recurringHookRegistered) {
+        _recurringHookRegistered = true;
+        _lifecycleSync.addResumeHook(_recurringMaterializer.run);
+      }
     }
+    unawaited(_recurringMaterializer.run());
     emit(SessionState.ready(user, partnership));
   }
 

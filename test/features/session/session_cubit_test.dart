@@ -11,6 +11,7 @@ import 'package:twogether_app/core/sync/sync_engine.dart';
 import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
 import 'package:twogether_app/features/profile/domain/entities/profile.dart';
@@ -31,6 +32,9 @@ class _MockAttachmentUploader extends Mock implements AttachmentUploader {}
 
 class _MockLifecycleSync extends Mock implements LifecycleSync {}
 
+class _MockRecurringMaterializer extends Mock
+    implements RecurringMaterializer {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -46,6 +50,7 @@ void main() {
   late _MockSyncEngine syncEngine;
   late _MockAttachmentUploader attachmentUploader;
   late _MockLifecycleSync lifecycleSync;
+  late _MockRecurringMaterializer recurringMaterializer;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -81,6 +86,7 @@ void main() {
     syncEngine = _MockSyncEngine();
     attachmentUploader = _MockAttachmentUploader();
     lifecycleSync = _MockLifecycleSync();
+    recurringMaterializer = _MockRecurringMaterializer();
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -97,6 +103,7 @@ void main() {
     when(() => syncEngine.start(any())).thenAnswer((_) async {});
     when(() => syncEngine.stop()).thenAnswer((_) async {});
     when(() => attachmentUploader.stop()).thenAnswer((_) async {});
+    when(() => recurringMaterializer.run()).thenAnswer((_) async => 0);
   });
 
   tearDown(() async {
@@ -117,6 +124,7 @@ void main() {
     currentPartnership,
     attachmentUploader,
     lifecycleSync,
+    recurringMaterializer,
   );
 
   test('initial state is loading', () {
@@ -207,11 +215,15 @@ void main() {
     verify(() => syncEngine.start('p1')).called(1);
     verify(() => attachmentUploader.start()).called(1);
     verify(() => lifecycleSync.start()).called(1);
+    verify(() => lifecycleSync.addResumeHook(any())).called(1);
+    // Once per `ready` emission, including the re-emitted duplicate.
+    verify(() => recurringMaterializer.run()).called(2);
     expect(currentPartnership.isActive, isTrue);
     expect(currentPartnership.partnershipId, 'p1');
     expect(currentPartnership.userId, 'u1');
     expect(currentPartnership.partnerId, 'u2');
     expect(currentPartnership.currency, 'EUR');
+    expect(currentPartnership.isUser1, isTrue);
   });
 
   test('an active partnership going archived stops the sync engine and emits '
@@ -246,6 +258,7 @@ void main() {
 
       expect(cubit.state, SessionState.ready(user, swapped));
       expect(currentPartnership.partnerId, 'u2');
+      expect(currentPartnership.isUser1, isFalse);
     },
   );
 }
