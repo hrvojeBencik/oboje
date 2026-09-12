@@ -120,4 +120,12 @@ class FakeRemoteStore implements RemoteStore {
   @override
   Stream<RemoteChange> changes(String partnershipId) =>
       _changesController.stream;
+
+  /// No realtime connection to reconnect in this in-memory double; still
+  /// logged to [calls] so tests (e.g. `LifecycleSync`'s) can assert it was
+  /// invoked.
+  @override
+  Future<void> ensureConnected() async {
+    calls.add('ensureConnected');
+  }
 }

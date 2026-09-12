@@ -38,6 +38,15 @@ abstract class RemoteStore {
 
   /// Live changes for the partnership across all tables.
   Stream<RemoteChange> changes(String partnershipId);
+
+  /// Reconnects the realtime subscription behind the most recent [changes]
+  /// call if it isn't currently connected; a no-op otherwise (including
+  /// when nothing has subscribed to [changes] yet). Called by
+  /// `LifecycleSync` after the app resumes from the background, since a
+  /// dropped channel's own reconnect backoff may not have caught up yet —
+  /// see `RealtimeChannelManager`. [FakeRemoteStore] models no realtime
+  /// connection of its own, so it implements this as a no-op.
+  Future<void> ensureConnected();
 }
 
 /// Thrown by [RemoteStore.upsert] / [RemoteStore.delete] for errors that

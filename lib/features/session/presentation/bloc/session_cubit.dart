@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/sync/lifecycle_sync.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
@@ -34,6 +35,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._db,
     this._currentPartnership,
     this._attachmentUploader,
+    this._lifecycleSync,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -43,6 +45,7 @@ class SessionCubit extends Cubit<SessionState> {
   final AppDatabase _db;
   final CurrentPartnership _currentPartnership;
   final AttachmentUploader _attachmentUploader;
+  final LifecycleSync _lifecycleSync;
 
   bool _started = false;
   AuthUser? _currentUser;
@@ -87,6 +90,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (user == null) {
       _syncedPartnershipId = null;
       _currentPartnership.clear();
+      _lifecycleSync.stop();
       await _syncEngine.stop();
       await _attachmentUploader.stop();
       await _db.clearAll();
@@ -143,6 +147,7 @@ class SessionCubit extends Cubit<SessionState> {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
       _attachmentUploader.start();
+      _lifecycleSync.start();
     }
     emit(SessionState.ready(user, partnership));
   }
@@ -150,6 +155,7 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> _stopSync() async {
     if (_syncedPartnershipId == null) return;
     _syncedPartnershipId = null;
+    _lifecycleSync.stop();
     await _syncEngine.stop();
     await _attachmentUploader.stop();
   }

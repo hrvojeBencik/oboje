@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'realtime_channel_manager.dart';
 import 'remote_store.dart';
 import 'sync_engine.dart';
 
@@ -56,6 +57,11 @@ class SupabaseRemoteStore implements RemoteStore {
   SupabaseRemoteStore(this._client);
 
   final SupabaseClient _client;
+
+  /// Backs the most recent live [changes] subscription, if one is
+  /// currently listened to. [ensureConnected] asks it to reconnect right
+  /// away when the app resumes — see `LifecycleSync`.
+  RealtimeChannelManager<RealtimeChannel>? _activeManager;
 
   @override
   Future<void> upsert(String tableName, Map<String, Object?> row) async {
@@ -117,40 +123,55 @@ class SupabaseRemoteStore implements RemoteStore {
   @override
   Stream<RemoteChange> changes(String partnershipId) {
     late final StreamController<RemoteChange> controller;
-    RealtimeChannel? channel;
+
+    RealtimeChannel createChannel() {
+      final ch = _client.channel('sync:$partnershipId');
+      for (final table in SyncEngine.syncedTables) {
+        ch.onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: table,
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: _filterColumn(table),
+            value: partnershipId,
+          ),
+          callback: (payload) {
+            // Deletes are soft (an UPDATE that sets deleted_at); a real
+            // Postgres DELETE event carries no `new` row, so there is
+            // nothing meaningful to apply — ignore it.
+            if (payload.newRecord.isEmpty) return;
+            controller.add(remoteChangeFromRow(table, payload.newRecord));
+          },
+        );
+      }
+      return ch;
+    }
 
     controller = StreamController<RemoteChange>.broadcast(
       onListen: () {
-        final ch = _client.channel('sync:$partnershipId');
-        channel = ch;
-        for (final table in SyncEngine.syncedTables) {
-          ch.onPostgresChanges(
-            event: PostgresChangeEvent.all,
-            schema: 'public',
-            table: table,
-            filter: PostgresChangeFilter(
-              type: PostgresChangeFilterType.eq,
-              column: _filterColumn(table),
-              value: partnershipId,
-            ),
-            callback: (payload) {
-              // Deletes are soft (an UPDATE that sets deleted_at); a real
-              // Postgres DELETE event carries no `new` row, so there is
-              // nothing meaningful to apply — ignore it.
-              if (payload.newRecord.isEmpty) return;
-              controller.add(remoteChangeFromRow(table, payload.newRecord));
-            },
-          );
-        }
-        ch.subscribe();
+        final manager = RealtimeChannelManager<RealtimeChannel>(
+          createChannel: createChannel,
+          subscribe: (channel, callback) => channel.subscribe(callback),
+          removeChannel: (channel) async {
+            await _client.removeChannel(channel);
+          },
+        );
+        _activeManager = manager;
+        manager.start();
       },
       onCancel: () async {
-        final ch = channel;
-        channel = null;
-        if (ch != null) await _client.removeChannel(ch);
+        final manager = _activeManager;
+        _activeManager = null;
+        await manager?.stop();
       },
     );
 
     return controller.stream;
+  }
+
+  @override
+  Future<void> ensureConnected() async {
+    await _activeManager?.ensureConnected();
   }
 }

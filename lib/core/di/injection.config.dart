@@ -21,6 +21,7 @@ import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
 import 'package:twogether_app/core/session/last_used_list.dart' as _i846;
 import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
+import 'package:twogether_app/core/sync/lifecycle_sync.dart' as _i142;
 import 'package:twogether_app/core/sync/remote_store.dart' as _i60;
 import 'package:twogether_app/core/sync/supabase_attachment_storage.dart'
     as _i511;
@@ -365,6 +366,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
     );
+    gh.lazySingleton<_i142.LifecycleSync>(
+      () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
+    );
     gh.factory<_i991.PairingCubit>(
       () => _i991.PairingCubit(
         gh<_i734.CreatePartnershipUseCase>(),
@@ -381,6 +385,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i38.AttachmentUploader>(),
+        gh<_i142.LifecycleSync>(),
       ),
     );
     return this;

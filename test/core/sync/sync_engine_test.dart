@@ -473,5 +473,56 @@ void main() {
         expect(remote.calls, callsAfterFirstStart);
       },
     );
+
+    test('isStarted and activePartnershipId reflect start/stop', () async {
+      expect(engine.isStarted, isFalse);
+      expect(engine.activePartnershipId, isNull);
+
+      await engine.start('p1');
+      expect(engine.isStarted, isTrue);
+      expect(engine.activePartnershipId, 'p1');
+
+      await engine.stop();
+      expect(engine.isStarted, isFalse);
+      expect(engine.activePartnershipId, isNull);
+    });
+  });
+
+  group('poll', () {
+    test('while started, a periodic tick pulls the active partnership again '
+        '(a safety net alongside the realtime channel — see '
+        'RealtimeChannelManager)', () async {
+      final pollEngine = SyncEngine(
+        db,
+        remote,
+        FixedClock(now),
+        pollInterval: const Duration(milliseconds: 10),
+      );
+      addTearDown(pollEngine.stop);
+
+      await pollEngine.start('p1');
+      remote.calls.clear();
+
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(remote.calls.where((c) => c.startsWith('pullSince:')), isNotEmpty);
+    });
+
+    test('stop cancels the poll timer: no further ticks afterwards', () async {
+      final pollEngine = SyncEngine(
+        db,
+        remote,
+        FixedClock(now),
+        pollInterval: const Duration(milliseconds: 10),
+      );
+
+      await pollEngine.start('p1');
+      await pollEngine.stop();
+      remote.calls.clear();
+
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(remote.calls, isEmpty);
+    });
   });
 }

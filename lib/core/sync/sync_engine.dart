@@ -23,11 +23,25 @@ part 'sync_engine_remote.dart';
 /// of this library) to keep this file under the ~200-line guideline.
 @lazySingleton
 class SyncEngine {
-  SyncEngine(this._db, this._remote, this._clock);
+  SyncEngine(
+    this._db,
+    this._remote,
+    this._clock, {
+    @ignoreParam this.pollInterval = const Duration(seconds: 60),
+  });
 
   final AppDatabase _db;
   final RemoteStore _remote;
   final Clock _clock;
+
+  /// How often [start] re-pulls everything for the active partnership as a
+  /// safety net, in case the realtime channel or the outbox's own
+  /// debounced drain missed something (e.g. a change that arrived while
+  /// the channel was reconnecting — see `RealtimeChannelManager`). Cheap:
+  /// [pullAll] filters each table by `lastPulledAt`, so a tick with
+  /// nothing new does one no-op query per synced table. Overridable so
+  /// tests don't wait 60 real seconds.
+  final Duration pollInterval;
 
   /// Tables kept in sync, in the order [pullAll] pulls them.
   static const syncedTables = [
@@ -69,6 +83,16 @@ class SyncEngine {
   int _lastPendingCount = 0;
   Timer? _debounceTimer;
   Timer? _retryTimer;
+  Timer? _pollTimer;
+  String? _activePartnershipId;
+
+  /// Whether [start] has been called and [stop] hasn't since. Used by
+  /// `LifecycleSync` to decide whether a resume-triggered resync applies.
+  bool get isStarted => _started;
+
+  /// The partnership id passed to [start], or `null` when not started.
+  /// Used by `LifecycleSync` to know what to re-pull on resume.
+  String? get activePartnershipId => _activePartnershipId;
 
   /// Set whenever a retry is scheduled after a retryable failure; cleared
   /// when the timer fires or [stop] cancels it. Lets tests assert a retry
@@ -95,6 +119,7 @@ class SyncEngine {
   Future<void> start(String partnershipId) async {
     if (_started) return;
     _started = true;
+    _activePartnershipId = partnershipId;
 
     await pullAll(partnershipId);
 
@@ -110,11 +135,14 @@ class SyncEngine {
         _debounceTimer = Timer(const Duration(milliseconds: 300), drain);
       }
     });
+    _pollTimer = Timer.periodic(pollInterval, (_) {
+      unawaited(pullAll(partnershipId));
+    });
 
     await drain();
   }
 
-  /// Cancels live subscriptions and any pending retry/debounce timer.
+  /// Cancels live subscriptions and any pending retry/debounce/poll timer.
   /// Does not change [status]: the last known state stays valid.
   Future<void> stop() async {
     await _changesSub?.cancel();
@@ -125,7 +153,10 @@ class SyncEngine {
     _debounceTimer = null;
     _retryTimer?.cancel();
     _retryTimer = null;
+    _pollTimer?.cancel();
+    _pollTimer = null;
     _started = false;
+    _activePartnershipId = null;
   }
 
   /// Processes the whole outbox in seq order, 50 rows at a time, fetching

@@ -1,0 +1,70 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:injectable/injectable.dart';
+
+import 'remote_store.dart';
+import 'sync_engine.dart';
+
+/// Re-syncs when the app comes back to the foreground.
+///
+/// Observed on device: after the app was interrupted (backgrounded, or
+/// briefly covered by another app), the realtime channel can drop without
+/// [SyncEngine] noticing — a `closed`/`channelError`/`timedOut` channel
+/// with no active reconnect in flight (see `RealtimeChannelManager`) simply
+/// stops delivering changes until something kicks it. This class is that
+/// kick: on every `resumed` transition (and once when [start] itself
+/// runs, covering the case where sync starts while already foregrounded)
+/// it re-pulls everything for the active partnership, drains the outbox in
+/// case a `Timer` was frozen while backgrounded, and asks the
+/// [RemoteStore] to reconnect its realtime channel if it isn't already.
+///
+/// `SessionCubit` calls [start] right after `SyncEngine.start` and [stop]
+/// alongside `SyncEngine.stop` — this never runs without an active sync
+/// session.
+@lazySingleton
+class LifecycleSync with WidgetsBindingObserver {
+  LifecycleSync(this._syncEngine, this._remote);
+
+  final SyncEngine _syncEngine;
+  final RemoteStore _remote;
+
+  bool _observing = false;
+
+  /// Whether [start] has been called and [stop] hasn't since.
+  bool get isStarted => _observing;
+
+  /// Registers this as a [WidgetsBindingObserver] and runs one resync pass
+  /// immediately. Idempotent: a second call while already started does
+  /// nothing.
+  void start() {
+    if (_observing) return;
+    _observing = true;
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_resync());
+  }
+
+  /// Unregisters the observer. Does not touch [SyncEngine] or
+  /// [RemoteStore] state.
+  void stop() {
+    if (!_observing) return;
+    _observing = false;
+    WidgetsBinding.instance.removeObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_resync());
+    }
+  }
+
+  Future<void> _resync() async {
+    if (!_syncEngine.isStarted) return;
+    final partnershipId = _syncEngine.activePartnershipId;
+    if (partnershipId == null) return;
+    await _syncEngine.pullAll(partnershipId);
+    await _syncEngine.drain();
+    await _remote.ensureConnected();
+  }
+}
