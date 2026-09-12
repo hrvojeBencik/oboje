@@ -7,6 +7,7 @@ import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/testing/fake_auth_repository.dart';
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
 import 'package:twogether_app/core/testing/fake_profile_repository.dart';
+import 'package:twogether_app/core/testing/test_services.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
@@ -21,6 +22,11 @@ void main() {
   });
 
   tearDown(() async {
+    // Driving SessionCubit to `ready` (below) starts SyncEngine's
+    // periodic poll timer among other background services; nothing else
+    // stops them once the widget tree is torn down, so they'd otherwise
+    // leak past this test and trip flutter_test's pending-timer check.
+    await stopBackgroundServices();
     await getIt.reset();
   });
 
@@ -77,5 +83,13 @@ void main() {
     // disposal to trip on.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
+
+    // Reaching `ready` above started SyncEngine's periodic poll timer
+    // (among other background services) — a real, non-widget `Timer`
+    // that the widget-tree disposal just above never touches. flutter_test
+    // checks for pending timers immediately after this test body returns
+    // (before `tearDown` runs), so it must be stopped here rather than in
+    // `tearDown`.
+    await stopBackgroundServices();
   });
 }

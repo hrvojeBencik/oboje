@@ -1,0 +1,41 @@
+import '../di/injection.dart';
+import '../sync/lifecycle_sync.dart';
+import '../sync/sync_engine.dart';
+import '../../features/attachments/data/attachment_uploader.dart';
+
+/// Stops every background service `SessionCubit` starts once it reaches
+/// `SessionState.ready` — [SyncEngine] (whose `pollInterval` timer is the
+/// one that trips flutter_test's "pending timer" check), [LifecycleSync]
+/// and [AttachmentUploader].
+///
+/// A widget test that drives `SessionCubit` to `ready` (directly, or via
+/// pumping `TwogetherApp` and calling `getIt<SessionCubit>().start()`)
+/// leaves these running: the test framework tears down the widget tree,
+/// but nothing tells the singletons living in [getIt] to stop, so their
+/// timers/subscriptions outlive the test.
+///
+/// Call this as the last thing in the *test body itself* — not in
+/// `tearDown`. `flutter_test` asserts there are no pending timers
+/// immediately after the `testWidgets` callback returns, and that check
+/// runs before any `tearDown` callback does, so stopping these services
+/// from `tearDown` is too late to satisfy it (confirmed by running it
+/// that way: the assertion still fires). It is still fine — and
+/// recommended as a defensive backstop — to also call this from
+/// `tearDown` before `getIt.reset()`, since resetting first would drop
+/// the registrations this needs to look them up; just don't rely on the
+/// `tearDown` call alone.
+///
+/// Each lookup is guarded by [GetIt.isRegistered] so this is safe to call
+/// from a test whose dependency graph doesn't happen to register one of
+/// these (or hasn't been configured at all).
+Future<void> stopBackgroundServices() async {
+  if (getIt.isRegistered<SyncEngine>()) {
+    await getIt<SyncEngine>().stop();
+  }
+  if (getIt.isRegistered<AttachmentUploader>()) {
+    await getIt<AttachmentUploader>().stop();
+  }
+  if (getIt.isRegistered<LifecycleSync>()) {
+    getIt<LifecycleSync>().stop();
+  }
+}

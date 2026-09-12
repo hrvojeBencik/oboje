@@ -4,6 +4,7 @@ import 'package:twogether_app/app.dart';
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/testing/fake_auth_repository.dart';
 import 'package:twogether_app/core/testing/fake_profile_repository.dart';
+import 'package:twogether_app/core/testing/test_services.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:twogether_app/features/auth/presentation/screens/welcome_screen.dart';
@@ -26,6 +27,11 @@ void main() {
   });
 
   tearDown(() async {
+    // None of the scenarios in this file reach `SessionState.ready`, but
+    // stop unconditionally (it's a no-op when nothing was started) so a
+    // future test added here that does reach `ready` doesn't leak
+    // SyncEngine's poll timer past the test.
+    await stopBackgroundServices();
     await getIt.reset();
   });
 

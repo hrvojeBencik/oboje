@@ -455,5 +455,87 @@ void main() {
       rules = await repository.watchRules().first;
       expect(rules, isEmpty);
     });
+
+    test('materializeDueRules derives the same transaction id on two '
+        'independent devices for the same rule and occurrence, so a second '
+        "device's materialization converges instead of duplicating", () async {
+      // Simulates both partners' devices independently materializing
+      // the same recurring rule: two separate in-memory databases, each
+      // with its own repository, holding the same rule row (as sync
+      // would replicate it) with the same id.
+      final rule = await repository.addRule(
+        amount: 4500,
+        type: TransactionType.expense,
+        paidBy: Payer.shared,
+        frequency: Frequency.monthly,
+        nextRunOn: DateTime.utc(2026, 1, 15),
+      );
+
+      final otherDb = AppDatabase.forTesting();
+      addTearDown(otherDb.close);
+      final otherCurrent = CurrentPartnership()
+        ..set(
+          partnershipId: 'p1',
+          userId: 'u2',
+          partnerId: 'u1',
+          currency: 'EUR',
+          user1Id: 'u1',
+        );
+      final otherRepository = DriftFinanceRepository(
+        otherDb,
+        otherCurrent,
+        FixedClock(now),
+      );
+      await otherDb.recurringRulesDao.upsertRule(
+        RecurringRulesCompanion.insert(
+          id: rule.id,
+          partnershipId: 'p1',
+          createdBy: 'u1',
+          createdAt: now,
+          updatedAt: now,
+          amount: rule.amount,
+          type: rule.type,
+          paidBy: rule.paidBy,
+          frequency: rule.frequency,
+          nextRunOn: rule.nextRunOn,
+        ),
+      );
+
+      final today = DateTime.utc(2026, 3, 15);
+      final insertedHere = await repository.materializeDueRules(today);
+      final insertedThere = await otherRepository.materializeDueRules(today);
+      expect(insertedHere, 3);
+      expect(insertedThere, 3);
+
+      final idsHere =
+          (await repository
+                  .watchTransactions(
+                    from: DateTime.utc(2026, 1, 1),
+                    to: DateTime.utc(2026, 3, 31),
+                  )
+                  .first)
+              .map((t) => t.id)
+              .toSet();
+      final idsThere =
+          (await otherRepository
+                  .watchTransactions(
+                    from: DateTime.utc(2026, 1, 1),
+                    to: DateTime.utc(2026, 3, 31),
+                  )
+                  .first)
+              .map((t) => t.id)
+              .toSet();
+
+      expect(idsHere, hasLength(3));
+      // Both devices land on the exact same three ids, so a remote
+      // upsert of one device's rows into the other converges onto the
+      // same rows instead of creating duplicates.
+      expect(idsHere, idsThere);
+
+      // Re-running materialization for the same rule (e.g. the
+      // materializer firing again on the same device) must still
+      // insert nothing new: the local unique index dedupes it.
+      expect(await repository.materializeDueRules(today), 0);
+    });
   });
 }

@@ -93,6 +93,16 @@ mixin _RecurringMixin {
   /// exists, via the unique `(recurring_rule_id, occurred_on)` index),
   /// and `nextRunOn` is advanced regardless, so a rule can never get
   /// stuck retrying an occurrence that was already materialized.
+  ///
+  /// Both partners' devices run this materializer independently, so the
+  /// same (rule, occurrence date) pair can be produced on each device
+  /// around the same time. The materialized transaction's id is derived
+  /// deterministically from the rule id and the occurrence date
+  /// ([deterministicId]) rather than [newId], so both devices land on the
+  /// exact same id: the local unique index still dedupes a re-run on one
+  /// device, and the remote upsert converges the two devices' rows into
+  /// one instead of leaving an orphaned duplicate on whichever device
+  /// loses the race.
   Future<int> materializeDueRules(DateTime today) async {
     final partnershipId = _current.requirePartnershipId();
     final dueRows = await _db.recurringRulesDao.due(partnershipId, today);
@@ -109,7 +119,10 @@ mixin _RecurringMixin {
           final now = _clock.now();
           final ok = await _db.financeDao.tryInsertMaterialized(
             TransactionsCompanion.insert(
-              id: newId(),
+              id: deterministicId(
+                run.rule.id,
+                occurredOn.toUtc().toIso8601String().substring(0, 10),
+              ),
               partnershipId: partnershipId,
               createdBy: row.createdBy,
               createdAt: now,
