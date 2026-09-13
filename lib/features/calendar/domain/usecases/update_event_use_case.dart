@@ -1,0 +1,40 @@
+import 'package:injectable/injectable.dart';
+
+import '../repositories/events_repository.dart';
+
+@injectable
+class UpdateEventUseCase {
+  const UpdateEventUseCase(this._repository);
+
+  final EventsRepository _repository;
+
+  Future<void> call(
+    String eventId, {
+    String? title,
+    DateTime? startsAt,
+    DateTime? endsAt,
+    bool clearEndsAt = false,
+    bool? allDay,
+    String? location,
+    bool clearLocation = false,
+    String? category,
+    bool clearCategory = false,
+    int? reminderMinutes,
+    bool clearReminderMinutes = false,
+    bool? isPinned,
+  }) => _repository.updateEvent(
+    eventId,
+    title: title,
+    startsAt: startsAt,
+    endsAt: endsAt,
+    clearEndsAt: clearEndsAt,
+    allDay: allDay,
+    location: location,
+    clearLocation: clearLocation,
+    category: category,
+    clearCategory: clearCategory,
+    reminderMinutes: reminderMinutes,
+    clearReminderMinutes: clearReminderMinutes,
+    isPinned: isPinned,
+  );
+}

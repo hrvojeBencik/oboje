@@ -65,6 +65,34 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/calendar/data/repositories/drift_events_repository.dart'
+    as _i1015;
+import 'package:twogether_app/features/calendar/domain/entities/event.dart'
+    as _i839;
+import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart'
+    as _i597;
+import 'package:twogether_app/features/calendar/domain/usecases/add_event_use_case.dart'
+    as _i630;
+import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart'
+    as _i379;
+import 'package:twogether_app/features/calendar/domain/usecases/set_pinned_use_case.dart'
+    as _i125;
+import 'package:twogether_app/features/calendar/domain/usecases/update_event_use_case.dart'
+    as _i2;
+import 'package:twogether_app/features/calendar/domain/usecases/watch_event_use_case.dart'
+    as _i352;
+import 'package:twogether_app/features/calendar/domain/usecases/watch_past_events_use_case.dart'
+    as _i208;
+import 'package:twogether_app/features/calendar/domain/usecases/watch_pinned_events_use_case.dart'
+    as _i345;
+import 'package:twogether_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart'
+    as _i202;
+import 'package:twogether_app/features/calendar/presentation/bloc/add_event_cubit.dart'
+    as _i132;
+import 'package:twogether_app/features/calendar/presentation/bloc/calendar_cubit.dart'
+    as _i351;
+import 'package:twogether_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
+    as _i857;
 import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart'
     as _i563;
 import 'package:twogether_app/features/finance/data/recurring_materializer.dart'
@@ -298,6 +326,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i277.ImagePickerPhotoPicker(),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i597.EventsRepository>(
+      () => _i1015.DriftEventsRepository(
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factory<_i532.AddCategoryUseCase>(
       () => _i532.AddCategoryUseCase(gh<_i627.FinanceRepository>()),
     );
@@ -421,6 +456,30 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.factory<_i630.AddEventUseCase>(
+      () => _i630.AddEventUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i379.DeleteEventUseCase>(
+      () => _i379.DeleteEventUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i125.SetPinnedUseCase>(
+      () => _i125.SetPinnedUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i2.UpdateEventUseCase>(
+      () => _i2.UpdateEventUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i352.WatchEventUseCase>(
+      () => _i352.WatchEventUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i208.WatchPastEventsUseCase>(
+      () => _i208.WatchPastEventsUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i345.WatchPinnedEventsUseCase>(
+      () => _i345.WatchPinnedEventsUseCase(gh<_i597.EventsRepository>()),
+    );
+    gh.factory<_i202.WatchUpcomingEventsUseCase>(
+      () => _i202.WatchUpcomingEventsUseCase(gh<_i597.EventsRepository>()),
+    );
     gh.lazySingleton<_i563.PurchaseToExpenseBridge>(
       () => _i563.PurchaseToExpenseBridge(
         gh<_i333.AppEventBus>(),
@@ -455,6 +514,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i149.JoinPartnershipUseCase>(
       () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
     );
+    gh.factory<_i351.CalendarCubit>(
+      () => _i351.CalendarCubit(
+        gh<_i202.WatchUpcomingEventsUseCase>(),
+        gh<_i208.WatchPastEventsUseCase>(),
+        gh<_i379.DeleteEventUseCase>(),
+        gh<_i125.SetPinnedUseCase>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factoryParam<_i547.FundDetailCubit, String, dynamic>(
       (fundId, _) => _i547.FundDetailCubit(
         fundId,
@@ -463,6 +531,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i989.DeleteFundUseCase>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
+      ),
+    );
+    gh.factoryParam<_i857.EventDetailCubit, String, dynamic>(
+      (eventId, _) => _i857.EventDetailCubit(
+        eventId,
+        gh<_i352.WatchEventUseCase>(),
+        gh<_i125.SetPinnedUseCase>(),
+        gh<_i379.DeleteEventUseCase>(),
+        gh<_i841.Clock>(),
       ),
     );
     gh.factory<_i628.ListsCubit>(
@@ -513,6 +590,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i1050.AttachmentStorage>(),
         gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+      ),
+    );
+    gh.factoryParam<_i132.AddEventCubit, _i839.Event?, dynamic>(
+      (editing, _) => _i132.AddEventCubit(
+        editing,
+        gh<_i630.AddEventUseCase>(),
+        gh<_i2.UpdateEventUseCase>(),
         gh<_i841.Clock>(),
       ),
     );

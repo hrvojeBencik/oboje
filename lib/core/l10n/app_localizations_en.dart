@@ -669,4 +669,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get todayGroup => 'TODAY';
+
+  @override
+  String get thisWeekGroup => 'THIS WEEK';
+
+  @override
+  String get laterGroup => 'LATER';
+
+  @override
+  String get earlier => 'Earlier';
+
+  @override
+  String get allDay => 'All day';
+
+  @override
+  String get newEvent => 'New event';
+
+  @override
+  String get editEvent => 'Edit event';
+
+  @override
+  String get eventTitleHint => 'Event title';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get locationHint => 'Location';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get reminderNone => 'None';
+
+  @override
+  String get reminder15m => '15 min';
+
+  @override
+  String get reminder1h => '1 hour';
+
+  @override
+  String get reminder1d => '1 day';
+
+  @override
+  String get reminder1w => '1 week';
+
+  @override
+  String get noReminder => 'No reminder';
+
+  @override
+  String remindBefore(String label) {
+    return 'Remind $label before';
+  }
+
+  @override
+  String get pinCountdown => 'Pin countdown on Home';
+
+  @override
+  String get showCountdownOnHome => 'Show countdown on Home';
+
+  @override
+  String get deleteEvent => 'Delete event';
+
+  @override
+  String deleteEventConfirm(String title) {
+    return 'Delete \"$title\"? This can\'t be undone.';
+  }
+
+  @override
+  String get eventDeleted => 'Event deleted';
+
+  @override
+  String pinnedDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return 'PINNED · $_temp0';
+  }
 }

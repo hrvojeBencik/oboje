@@ -1,0 +1,342 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_chip.dart';
+import '../../../../shared/widgets/app_text_field.dart';
+import '../../domain/entities/event.dart';
+import '../../domain/reminder_option.dart';
+import '../bloc/add_event_cubit.dart';
+import '../bloc/add_event_state.dart';
+
+/// Opens `AddEventSheet` for creating a new event, or editing [editing]
+/// when given, matching `AddEvent.dc.html`. Resolves once the sheet is
+/// dismissed, with the saved `Event` if Save succeeded, or `null`
+/// otherwise.
+///
+/// Builds its own keyboard-safe modal instead of the shared
+/// `AppBottomSheet` (../../../../shared/widgets/app_bottom_sheet.dart),
+/// matching `AddTransactionSheet`
+/// (../../../finance/presentation/widgets/add_transaction_sheet.dart) —
+/// see that file's doc comment for why `AppBottomSheet` doesn't cope with
+/// a focused text field.
+Future<Event?> showAddEventSheet(BuildContext context, {Event? editing}) {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final AddEventCubit cubit = getIt<AddEventCubit>(param1: editing);
+  return showModalBottomSheet<Event>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppSizes.radiusXl),
+      ),
+    ),
+    builder: (BuildContext sheetContext) => BlocProvider<AddEventCubit>.value(
+      value: cubit,
+      child: AddEventSheet(
+        title: cubit.isEditing ? l10n.editEvent : l10n.newEvent,
+      ),
+    ),
+  ).whenComplete(() => unawaited(cubit.close()));
+}
+
+/// Sheet chrome (grabber + title) plus body: title, date/time, all-day,
+/// location, reminder and pin fields. Pops itself with the saved event
+/// once `AddEventCubit` emits `saved`.
+class AddEventSheet extends StatelessWidget {
+  const AddEventSheet({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.92;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSizes.s16),
+            Text(title, style: AppTextStyles.heading),
+            const SizedBox(height: AppSizes.s12),
+            BlocConsumer<AddEventCubit, AddEventState>(
+              listener: (BuildContext context, AddEventState state) {
+                switch (state) {
+                  case AddEventSaved(:final event):
+                    Navigator.of(context).pop(event);
+                  case AddEventFailure():
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
+                  case AddEventEditing():
+                    break;
+                }
+              },
+              builder: (BuildContext context, AddEventState state) {
+                if (state is! AddEventEditing) {
+                  return const SizedBox(
+                    height: 120,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return _AddEventForm(state: state);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AddEventForm extends StatefulWidget {
+  const _AddEventForm({required this.state});
+
+  final AddEventEditing state;
+
+  @override
+  State<_AddEventForm> createState() => _AddEventFormState();
+}
+
+class _AddEventFormState extends State<_AddEventForm> {
+  late final TextEditingController _titleController = TextEditingController(
+    text: widget.state.title,
+  );
+  late final TextEditingController _locationController = TextEditingController(
+    text: widget.state.location,
+  );
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _locationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AddEventCubit cubit = context.read<AddEventCubit>();
+    final AddEventEditing state = widget.state;
+    final bool canSave = state.title.trim().isNotEmpty && !state.submitting;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSizes.s16,
+      children: [
+        AppTextField(
+          controller: _titleController,
+          hint: l10n.eventTitleHint,
+          autofocus: !cubit.isEditing,
+          textCapitalization: TextCapitalization.sentences,
+          onChanged: cubit.titleChanged,
+        ),
+        Row(
+          spacing: AppSizes.s12,
+          children: [
+            Expanded(
+              child: _DateField(
+                date: state.startsAt,
+                onChanged: cubit.selectDate,
+              ),
+            ),
+            if (!state.allDay)
+              Expanded(
+                child: _TimeField(
+                  date: state.startsAt,
+                  onChanged: cubit.selectTime,
+                ),
+              ),
+          ],
+        ),
+        _ToggleRow(
+          label: l10n.allDay,
+          value: state.allDay,
+          onChanged: cubit.toggleAllDay,
+        ),
+        AppTextField(
+          controller: _locationController,
+          hint: l10n.locationHint,
+          onChanged: cubit.locationChanged,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSizes.s8,
+          children: [
+            Text(
+              l10n.reminder,
+              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+            ),
+            Wrap(
+              spacing: AppSizes.s8,
+              runSpacing: AppSizes.s8,
+              children: [
+                for (final ReminderOption option in ReminderOption.values)
+                  AppChip(
+                    label: _reminderLabel(l10n, option),
+                    selected: state.reminder == option,
+                    onTap: () => cubit.selectReminder(option),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        _ToggleRow(
+          label: l10n.pinCountdown,
+          value: state.isPinned,
+          onChanged: cubit.togglePinned,
+        ),
+        AppButton(label: l10n.save, onPressed: canSave ? cubit.submit : null),
+      ],
+    );
+  }
+
+  String _reminderLabel(AppLocalizations l10n, ReminderOption option) =>
+      switch (option) {
+        ReminderOption.none => l10n.reminderNone,
+        ReminderOption.m15 => l10n.reminder15m,
+        ReminderOption.h1 => l10n.reminder1h,
+        ReminderOption.d1 => l10n.reminder1d,
+        ReminderOption.w1 => l10n.reminder1w,
+      };
+}
+
+/// Toggle row matching `.row` + a switch, used for "All day" and "Pin
+/// countdown on Home".
+class _ToggleRow extends StatelessWidget {
+  const _ToggleRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: AppTextStyles.label)),
+        Switch(
+          value: value,
+          activeTrackColor: AppColors.finance,
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+}
+
+/// Filled date input matching `.input.filled`; tapping opens a themed
+/// `showDatePicker`.
+class _DateField extends StatelessWidget {
+  const _DateField({required this.date, required this.onChanged});
+
+  final DateTime date;
+  final ValueChanged<DateTime> onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final DateTime now = DateTime.now();
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: date,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (picked != null) onChanged(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _pick(context),
+      child: Container(
+        height: AppSizes.controlHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        ),
+        child: Text(
+          DateFormat('EEE, d MMM').format(date),
+          style: AppTextStyles.body,
+        ),
+      ),
+    );
+  }
+}
+
+/// Filled time input matching `.input.filled`; tapping opens a themed
+/// `showTimePicker`.
+class _TimeField extends StatelessWidget {
+  const _TimeField({required this.date, required this.onChanged});
+
+  final DateTime date;
+  final void Function(int hour, int minute) onChanged;
+
+  Future<void> _pick(BuildContext context) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(date),
+    );
+    if (picked != null) onChanged(picked.hour, picked.minute);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _pick(context),
+      child: Container(
+        height: AppSizes.controlHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+        alignment: Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        ),
+        child: Text(
+          DateFormat('HH:mm').format(date),
+          style: AppTextStyles.body,
+        ),
+      ),
+    );
+  }
+}

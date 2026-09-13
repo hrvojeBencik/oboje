@@ -1,16 +1,33 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../shared/widgets/app_empty_state.dart';
-import '../../../../shared/widgets/app_section_header.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../bloc/calendar_cubit.dart';
+import '../widgets/add_event_sheet.dart';
+import '../widgets/calendar_body.dart';
 
-/// Calendar tab. Shows shared events once Task 5/M1 land; for M0 it is a
-/// header plus an empty-state placeholder.
+/// Calendar tab: header with a "+" that opens `AddEventSheet`, then the
+/// agenda ([CalendarBody]), matching `Calendar.dc.html` /
+/// `EmptyCalendar.dc.html`.
 @RoutePage()
 class CalendarScreen extends StatelessWidget {
   const CalendarScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<CalendarCubit>(
+      create: (_) => getIt<CalendarCubit>()..start(),
+      child: const _CalendarScaffold(),
+    );
+  }
+}
+
+class _CalendarScaffold extends StatelessWidget {
+  const _CalendarScaffold();
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +39,19 @@ class CalendarScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSectionHeader(title: l10n.tabCalendar),
-              Expanded(
-                child: AppEmptyState(
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  title: l10n.emptyCalendarTitle,
-                  body: l10n.emptyCalendarBody,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.calendarTitle, style: AppTextStyles.title),
+                  ),
+                  IconButton(
+                    onPressed: () => showAddEventSheet(context),
+                    icon: const Icon(Icons.add),
+                  ),
+                ],
               ),
+              const SizedBox(height: AppSizes.s8),
+              const Expanded(child: CalendarBody()),
             ],
           ),
         ),

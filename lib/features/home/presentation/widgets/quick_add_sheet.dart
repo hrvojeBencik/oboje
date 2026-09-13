@@ -13,13 +13,14 @@ enum QuickAddAction {
 
   /// "List item" — chains into `QuickAddItemSheet`.
   listItem,
+
+  /// "Event" — chains into `AddEventSheet`.
+  event,
 }
 
 /// Opens the quick-add sheet with the three shortcuts from the FabMenu
-/// mockup: expense, list item, event. Event is disabled (M4); Expense
-/// pops with [QuickAddAction.expense] and List item with
-/// [QuickAddAction.listItem] so the caller can chain into the right
-/// sheet.
+/// mockup: expense, list item, event. Each pops with its
+/// [QuickAddAction] so the caller can chain into the right sheet.
 Future<QuickAddAction?> showQuickAddSheet(BuildContext context) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   return AppBottomSheet.show<QuickAddAction>(
@@ -49,8 +50,8 @@ Future<QuickAddAction?> showQuickAddSheet(BuildContext context) {
           iconBackground: AppColors.accentSoft,
           iconColor: AppColors.accentText,
           label: l10n.quickAddEvent,
-          hint: l10n.comingSoon,
-          enabled: false,
+          hint: l10n.quickAddEventHint,
+          onTap: () => Navigator.of(context).pop(QuickAddAction.event),
         ),
       ],
     ),

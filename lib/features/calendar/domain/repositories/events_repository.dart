@@ -1,0 +1,53 @@
+import '../entities/event.dart';
+
+/// Contract for reading and writing shared calendar events, scoped to the
+/// caller's active partnership (`CurrentPartnership`). Implemented by
+/// [DriftEventsRepository](../../data/repositories/drift_events_repository.dart);
+/// tests may provide a fake.
+abstract class EventsRepository {
+  /// Events starting at or after [from], live, soonest first, excluding
+  /// soft-deleted.
+  Stream<List<Event>> watchUpcoming(DateTime from);
+
+  /// Events starting before [before], live, most recent first, excluding
+  /// soft-deleted, capped at [limit].
+  Stream<List<Event>> watchPast(DateTime before, {int limit = 20});
+
+  /// Pinned events, live, soonest first, excluding soft-deleted.
+  Stream<List<Event>> watchPinned();
+
+  /// The event with [eventId], live, or `null` once it doesn't exist or
+  /// is soft-deleted.
+  Stream<Event?> watchEvent(String eventId);
+
+  Future<Event> addEvent({
+    required String title,
+    required DateTime startsAt,
+    DateTime? endsAt,
+    bool allDay = false,
+    String? location,
+    String? category,
+    int? reminderMinutes,
+    bool isPinned = false,
+  });
+
+  Future<void> updateEvent(
+    String eventId, {
+    String? title,
+    DateTime? startsAt,
+    DateTime? endsAt,
+    bool clearEndsAt = false,
+    bool? allDay,
+    String? location,
+    bool clearLocation = false,
+    String? category,
+    bool clearCategory = false,
+    int? reminderMinutes,
+    bool clearReminderMinutes = false,
+    bool? isPinned,
+  });
+
+  Future<void> deleteEvent(String eventId);
+
+  Future<void> setPinned(String eventId, bool isPinned);
+}

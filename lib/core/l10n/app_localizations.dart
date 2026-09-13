@@ -1293,6 +1293,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @todayGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get todayGroup;
+
+  /// No description provided for @thisWeekGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'THIS WEEK'**
+  String get thisWeekGroup;
+
+  /// No description provided for @laterGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'LATER'**
+  String get laterGroup;
+
+  /// No description provided for @earlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlier;
+
+  /// No description provided for @allDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get allDay;
+
+  /// No description provided for @newEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'New event'**
+  String get newEvent;
+
+  /// No description provided for @editEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get editEvent;
+
+  /// No description provided for @eventTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Event title'**
+  String get eventTitleHint;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationHint;
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminder;
+
+  /// No description provided for @reminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get reminderNone;
+
+  /// No description provided for @reminder15m.
+  ///
+  /// In en, this message translates to:
+  /// **'15 min'**
+  String get reminder15m;
+
+  /// No description provided for @reminder1h.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get reminder1h;
+
+  /// No description provided for @reminder1d.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day'**
+  String get reminder1d;
+
+  /// No description provided for @reminder1w.
+  ///
+  /// In en, this message translates to:
+  /// **'1 week'**
+  String get reminder1w;
+
+  /// No description provided for @noReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get noReminder;
+
+  /// No description provided for @remindBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {label} before'**
+  String remindBefore(String label);
+
+  /// No description provided for @pinCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin countdown on Home'**
+  String get pinCountdown;
+
+  /// No description provided for @showCountdownOnHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Show countdown on Home'**
+  String get showCountdownOnHome;
+
+  /// No description provided for @deleteEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete event'**
+  String get deleteEvent;
+
+  /// No description provided for @deleteEventConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"? This can\'t be undone.'**
+  String deleteEventConfirm(String title);
+
+  /// No description provided for @eventDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Event deleted'**
+  String get eventDeleted;
+
+  /// No description provided for @pinnedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'PINNED · {days, plural, one{{days} day} other{{days} days}}'**
+  String pinnedDays(int days);
 }
 
 class _AppLocalizationsDelegate

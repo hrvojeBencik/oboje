@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
+import '../../../../features/calendar/presentation/widgets/add_event_sheet.dart';
 import '../../../../features/finance/domain/entities/transaction.dart';
 import '../../../../features/finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../../../features/lists/presentation/widgets/quick_add_item_sheet.dart';
@@ -30,6 +31,8 @@ Future<void> _openQuickAdd(BuildContext context) async {
       }
     case QuickAddAction.listItem:
       await showQuickAddItemSheet(context);
+    case QuickAddAction.event:
+      await showAddEventSheet(context);
     case null:
       break;
   }

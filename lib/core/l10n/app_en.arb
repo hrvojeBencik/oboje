@@ -311,5 +311,45 @@
   "categoryDeleted": "Category deleted",
   "kindExpense": "Expense",
   "kindIncome": "Income",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "calendarTitle": "Calendar",
+  "todayGroup": "TODAY",
+  "thisWeekGroup": "THIS WEEK",
+  "laterGroup": "LATER",
+  "earlier": "Earlier",
+  "allDay": "All day",
+  "newEvent": "New event",
+  "editEvent": "Edit event",
+  "eventTitleHint": "Event title",
+  "location": "Location",
+  "locationHint": "Location",
+  "reminder": "Reminder",
+  "reminderNone": "None",
+  "reminder15m": "15 min",
+  "reminder1h": "1 hour",
+  "reminder1d": "1 day",
+  "reminder1w": "1 week",
+  "noReminder": "No reminder",
+  "remindBefore": "Remind {label} before",
+  "@remindBefore": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "pinCountdown": "Pin countdown on Home",
+  "showCountdownOnHome": "Show countdown on Home",
+  "deleteEvent": "Delete event",
+  "deleteEventConfirm": "Delete \"{title}\"? This can't be undone.",
+  "@deleteEventConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "eventDeleted": "Event deleted",
+  "pinnedDays": "PINNED · {days, plural, one{{days} day} other{{days} days}}",
+  "@pinnedDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  }
 }

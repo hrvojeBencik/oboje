@@ -42,6 +42,41 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         .watch();
   }
 
+  /// Events for [partnershipId] starting before [before], most recent
+  /// first, excluding soft-deleted, capped at [limit].
+  Stream<List<EventRow>> watchPast(
+    String partnershipId,
+    DateTime before, {
+    int limit = 20,
+  }) {
+    return (select(events)
+          ..where(
+            (t) =>
+                t.partnershipId.equals(partnershipId) &
+                t.deletedAt.isNull() &
+                t.startsAt.isSmallerThanValue(before),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.startsAt)])
+          ..limit(limit))
+        .watch();
+  }
+
+  /// The event with [id], live, or `null` once it doesn't exist or is
+  /// soft-deleted.
+  Stream<EventRow?> watchEvent(String id) {
+    return (select(events)
+          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+        .watchSingleOrNull();
+  }
+
+  /// The event with [id], or `null` if it doesn't exist or is
+  /// soft-deleted. One-shot (not live).
+  Future<EventRow?> getEvent(String id) {
+    return (select(
+      events,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertEvent(EventsCompanion c) async {
     await transaction(() async {

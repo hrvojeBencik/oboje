@@ -1,0 +1,23 @@
+/// Row ↔ entity mapping for the calendar feature, kept out of
+/// `DriftEventsRepository` to keep that file within its line budget.
+library;
+
+import '../../../../core/db/app_database.dart';
+import '../../domain/entities/event.dart' as domain;
+
+/// Extension on [EventRow].
+extension EventRowMapper on EventRow {
+  domain.Event toEntity() => domain.Event(
+    id: id,
+    title: title,
+    startsAt: startsAt,
+    endsAt: endsAt,
+    allDay: allDay,
+    location: location,
+    category: category,
+    reminderMinutes: reminderMinutes,
+    isPinned: isPinned,
+    createdBy: createdBy,
+    updatedAt: updatedAt,
+  );
+}

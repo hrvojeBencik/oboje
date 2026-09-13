@@ -1,0 +1,180 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/util/undo_snackbar.dart';
+import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_empty_state.dart';
+import '../../domain/entities/event.dart';
+import '../bloc/calendar_cubit.dart';
+import '../bloc/calendar_state.dart';
+import 'add_event_sheet.dart';
+import 'agenda_event_row.dart';
+import 'agenda_group_view.dart';
+
+/// Loading/error/loaded switch plus the "Event deleted" undo SnackBar,
+/// matching the pattern in `FinanceBody`
+/// (../../../finance/presentation/widgets/finance_body.dart).
+class CalendarBody extends StatelessWidget {
+  const CalendarBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CalendarCubit, CalendarState>(
+          listenWhen: (CalendarState previous, CalendarState current) =>
+              previous is CalendarLoaded &&
+              previous.pendingDelete != null &&
+              (current is! CalendarLoaded || current.pendingDelete == null),
+          listener: (BuildContext context, CalendarState state) {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          },
+        ),
+      ],
+      child: BlocConsumer<CalendarCubit, CalendarState>(
+        listenWhen: (CalendarState previous, CalendarState current) =>
+            current is CalendarLoaded &&
+            current.pendingDelete != null &&
+            (previous is! CalendarLoaded ||
+                previous.pendingDelete?.id != current.pendingDelete?.id),
+        listener: (BuildContext context, CalendarState state) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(l10n.eventDeleted),
+                duration: undoSnackBarDuration(CalendarCubit.undoDelay),
+                action: SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: context.read<CalendarCubit>().undoDelete,
+                ),
+              ),
+            );
+        },
+        builder: (BuildContext context, CalendarState state) {
+          return switch (state) {
+            CalendarLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            CalendarError() => Center(child: Text(l10n.genericError)),
+            CalendarLoaded() => _CalendarLoadedView(state: state),
+          };
+        },
+      ),
+    );
+  }
+}
+
+class _CalendarLoadedView extends StatelessWidget {
+  const _CalendarLoadedView({required this.state});
+
+  final CalendarLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CalendarCubit cubit = context.read<CalendarCubit>();
+
+    if (state.groups.isEmpty) {
+      return AppEmptyState(
+        icon: const Icon(Icons.calendar_today_outlined),
+        title: l10n.emptyCalendarTitle,
+        body: l10n.emptyCalendarBody,
+        actionLabel: l10n.emptyCalendarAction,
+        onAction: () => showAddEventSheet(context),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      children: [
+        for (final group in state.groups) ...[
+          AgendaGroupView(
+            group: group,
+            pinnedIds: state.pinnedIds,
+            onTap: (Event event) =>
+                context.router.push(EventDetailRoute(eventId: event.id)),
+            onDelete: cubit.deleteEvent,
+          ),
+          const SizedBox(height: AppSizes.s16 + 4),
+        ],
+        _EarlierSection(state: state),
+      ],
+    );
+  }
+}
+
+/// The "Earlier" expander at the bottom of the agenda: a tap target that
+/// lazily loads the last 20 past events ([CalendarCubit.loadEarlier]),
+/// then shows them collapsed-by-default per the plan.
+class _EarlierSection extends StatelessWidget {
+  const _EarlierSection({required this.state});
+
+  final CalendarLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CalendarCubit cubit = context.read<CalendarCubit>();
+
+    if (!state.showEarlier) {
+      return Center(
+        child: TextButton(
+          onPressed: cubit.loadEarlier,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.earlier,
+                style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+              ),
+              const SizedBox(width: AppSizes.s4 + 2),
+              const Icon(
+                Icons.keyboard_arrow_down,
+                size: AppSizes.iconSm,
+                color: AppColors.textMuted,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (state.earlierEvents.isEmpty) return const SizedBox.shrink();
+
+    final int count = state.earlierEvents.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.earlier,
+          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: AppSizes.s8),
+        AppCard(
+          child: Column(
+            children: [
+              for (int i = 0; i < count; i++)
+                AgendaEventRow(
+                  event: state.earlierEvents[i],
+                  isPinned: state.earlierEvents[i].isPinned,
+                  showDateInCaption: true,
+                  showDivider: i < count - 1,
+                  onTap: () => context.router.push(
+                    EventDetailRoute(eventId: state.earlierEvents[i].id),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
