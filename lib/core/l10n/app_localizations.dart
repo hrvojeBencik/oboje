@@ -951,6 +951,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transaction saved'**
   String get transactionSaved;
+
+  /// No description provided for @editTransactionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit transaction'**
+  String get editTransactionTitle;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionDeleted;
+
+  /// No description provided for @financeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get financeTitle;
+
+  /// No description provided for @monthSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'{month} SPEND'**
+  String monthSpend(String month);
+
+  /// No description provided for @segmentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get segmentTransactions;
+
+  /// No description provided for @segmentFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Funds'**
+  String get segmentFunds;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get todayLabel;
+
+  /// No description provided for @yesterdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'YESTERDAY'**
+  String get yesterdayLabel;
+
+  /// No description provided for @paidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'paid by {name}'**
+  String paidBy(String name);
+
+  /// No description provided for @settleUpAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get settleUpAction;
+
+  /// No description provided for @markSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as settled'**
+  String get markSettled;
+
+  /// No description provided for @settledUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Settled up'**
+  String get settledUp;
+
+  /// No description provided for @settleUpOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you {amount}'**
+  String settleUpOwesYou(String name, String amount);
+
+  /// No description provided for @settleUpYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name} {amount}'**
+  String settleUpYouOwe(String name, String amount);
+
+  /// No description provided for @newFund.
+  ///
+  /// In en, this message translates to:
+  /// **'New fund'**
+  String get newFund;
+
+  /// No description provided for @editFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit fund'**
+  String get editFund;
+
+  /// No description provided for @deleteFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete fund'**
+  String get deleteFund;
+
+  /// No description provided for @fundNotEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the balance to zero before deleting this fund.'**
+  String get fundNotEmpty;
+
+  /// No description provided for @fundName.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund name'**
+  String get fundName;
+
+  /// No description provided for @fundTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount'**
+  String get fundTarget;
+
+  /// No description provided for @fundDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get fundDeadlineLabel;
+
+  /// No description provided for @fundDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'by {date}'**
+  String fundDeadline(String date);
+
+  /// No description provided for @fundOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {target}'**
+  String fundOf(String current, String target);
+
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get goalReached;
+
+  /// No description provided for @toGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to go'**
+  String toGo(String amount);
+
+  /// No description provided for @fundBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'BALANCE'**
+  String get fundBalanceLabel;
+
+  /// No description provided for @deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit'**
+  String get deposit;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @emptyFundsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No funds yet'**
+  String get emptyFundsTitle;
+
+  /// No description provided for @emptyFundsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one to start saving toward something together.'**
+  String get emptyFundsBody;
 }
 
 class _AppLocalizationsDelegate

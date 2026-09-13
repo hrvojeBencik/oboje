@@ -474,4 +474,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transactionSaved => 'Transaction saved';
+
+  @override
+  String get editTransactionTitle => 'Edit transaction';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get financeTitle => 'Finance';
+
+  @override
+  String monthSpend(String month) {
+    return '$month SPEND';
+  }
+
+  @override
+  String get segmentTransactions => 'Transactions';
+
+  @override
+  String get segmentFunds => 'Funds';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get todayLabel => 'TODAY';
+
+  @override
+  String get yesterdayLabel => 'YESTERDAY';
+
+  @override
+  String paidBy(String name) {
+    return 'paid by $name';
+  }
+
+  @override
+  String get settleUpAction => 'Settle up';
+
+  @override
+  String get markSettled => 'Mark as settled';
+
+  @override
+  String get settledUp => 'Settled up';
+
+  @override
+  String settleUpOwesYou(String name, String amount) {
+    return '$name owes you $amount';
+  }
+
+  @override
+  String settleUpYouOwe(String name, String amount) {
+    return 'You owe $name $amount';
+  }
+
+  @override
+  String get newFund => 'New fund';
+
+  @override
+  String get editFund => 'Edit fund';
+
+  @override
+  String get deleteFund => 'Delete fund';
+
+  @override
+  String get fundNotEmpty =>
+      'Withdraw the balance to zero before deleting this fund.';
+
+  @override
+  String get fundName => 'Fund name';
+
+  @override
+  String get fundTarget => 'Target amount';
+
+  @override
+  String get fundDeadlineLabel => 'Deadline';
+
+  @override
+  String fundDeadline(String date) {
+    return 'by $date';
+  }
+
+  @override
+  String fundOf(String current, String target) {
+    return '$current of $target';
+  }
+
+  @override
+  String get goalReached => 'Goal reached';
+
+  @override
+  String toGo(String amount) {
+    return '$amount to go';
+  }
+
+  @override
+  String get fundBalanceLabel => 'BALANCE';
+
+  @override
+  String get deposit => 'Deposit';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get emptyFundsTitle => 'No funds yet';
+
+  @override
+  String get emptyFundsBody =>
+      'Create one to start saving toward something together.';
 }

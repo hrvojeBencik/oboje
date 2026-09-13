@@ -37,7 +37,9 @@ Future<Transaction?> showAddTransactionSheet(
     ..start();
   return AppBottomSheet.show<Transaction>(
     context,
-    title: l10n.addTransactionTitle,
+    title: cubit.isEditing
+        ? l10n.editTransactionTitle
+        : l10n.addTransactionTitle,
     child: BlocProvider<AddTransactionCubit>.value(
       value: cubit,
       child: const AddTransactionSheet(),
@@ -111,10 +113,17 @@ class _AddTransactionFormState extends State<_AddTransactionForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSizes.s16,
       children: [
-        AppSegmentedControl(
-          segments: [l10n.typeExpense, l10n.typeIncome, l10n.typeFund],
-          selectedIndex: state.type.index,
-          onChanged: (int i) => cubit.typeChanged(AddTransactionType.values[i]),
+        IgnorePointer(
+          ignoring: cubit.typeLocked,
+          child: Opacity(
+            opacity: cubit.typeLocked ? 0.6 : 1,
+            child: AppSegmentedControl(
+              segments: [l10n.typeExpense, l10n.typeIncome, l10n.typeFund],
+              selectedIndex: state.type.index,
+              onChanged: (int i) =>
+                  cubit.typeChanged(AddTransactionType.values[i]),
+            ),
+          ),
         ),
         AmountDisplay(amountInput: state.amountInput, currency: currency),
         CategoryChipRow(

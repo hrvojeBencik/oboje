@@ -14,6 +14,7 @@ import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_transaction_use_case.dart';
+import '../../domain/usecases/update_transaction_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_funds_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
@@ -39,18 +40,21 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     this._watchFunds,
     this._watchTransactions,
     this._addTransaction,
+    this._updateTransaction,
     this._clock,
     this._current,
     this._db,
   ) : super(
         AddTransactionState.editing(
-          type: AddTransactionType.expense,
-          amountInput: prefill == null
+          type: prefill?.initialType ?? AddTransactionType.expense,
+          amountInput: prefill?.amountMinor == null
               ? ''
-              : _amountInputFromMinor(prefill.amountMinor),
+              : amountInputFromMinor(prefill!.amountMinor!),
           categoryId: prefill?.categoryId,
-          payer: _current.isUser1 ? Payer.user1 : Payer.user2,
-          date: _clock.now(),
+          fundId: prefill?.fundId,
+          payer:
+              prefill?.payer ?? (_current.isUser1 ? Payer.user1 : Payer.user2),
+          date: prefill?.occurredOn ?? _clock.now(),
           note: prefill?.note ?? '',
         ),
       );
@@ -60,6 +64,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final WatchFundsUseCase _watchFunds;
   final WatchTransactionsUseCase _watchTransactions;
   final AddTransactionUseCase _addTransaction;
+  final UpdateTransactionUseCase _updateTransaction;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
@@ -71,6 +76,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
 
   /// The `Payer` value representing the partner.
   Payer get partnerPayer => _current.isUser1 ? Payer.user2 : Payer.user1;
+
+  /// Whether this sheet is editing an existing transaction (opened via
+  /// `AddTransactionPrefill.existing`) rather than creating one.
+  bool get isEditing => prefill?.editing != null;
+
+  /// Whether the type segment is pinned (see `AddTransactionPrefill.
+  /// fixedType`) and shouldn't respond to taps.
+  bool get typeLocked => prefill?.fixedType != null;
 
   /// Subscribes to the live categories/funds/recent-transactions streams
   /// (the last 90 days, for the most-used-first ordering) and kicks off a
@@ -103,6 +116,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   }
 
   void typeChanged(AddTransactionType type) {
+    if (typeLocked) return;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(type: type, categoryId: null, fundId: null));
@@ -114,7 +128,9 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   void keyPressed(String key) {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    emit(current.copyWith(amountInput: _applyKey(current.amountInput, key)));
+    emit(
+      current.copyWith(amountInput: applyNumpadKey(current.amountInput, key)),
+    );
   }
 
   void selectCategory(String categoryId) {
@@ -147,8 +163,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     emit(current.copyWith(note: note));
   }
 
-  /// Validates, then calls `addTransaction`: `fund` always maps to
-  /// `fundDeposit` with `Payer.shared` (deposits are always shared); does
+  /// Validates, then either updates the transaction being edited
+  /// ([isEditing]) or calls `addTransaction`: `fund` always maps to
+  /// `fundDeposit` with `Payer.shared` (deposits are always shared)
+  /// unless [AddTransactionPrefill.fixedType] pins a different type (e.g.
+  /// Withdraw's `fundWithdrawal`, or an edit's original type). Does
   /// nothing (no state change) if the amount isn't a positive number, or
   /// a category/fund hasn't been chosen — the sheet's Save button is
   /// disabled in that case, so this is a defensive no-op, not the
@@ -163,20 +182,58 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (!isFund && current.categoryId == null) return;
 
     emit(current.copyWith(submitting: true));
-    final TransactionType type = switch (current.type) {
-      AddTransactionType.expense => TransactionType.expense,
-      AddTransactionType.income => TransactionType.income,
-      AddTransactionType.fund => TransactionType.fundDeposit,
-    };
+    final TransactionType type =
+        prefill?.fixedType ??
+        switch (current.type) {
+          AddTransactionType.expense => TransactionType.expense,
+          AddTransactionType.income => TransactionType.income,
+          AddTransactionType.fund => TransactionType.fundDeposit,
+        };
+    final String? categoryId = isFund ? null : current.categoryId;
+    final String? fundId = isFund ? current.fundId : null;
+    final Payer paidBy = isFund ? Payer.shared : current.payer;
+    final String? note = current.note.trim().isEmpty
+        ? null
+        : current.note.trim();
     try {
+      final Transaction? editing = prefill?.editing;
+      if (editing != null) {
+        await _updateTransaction(
+          editing.id,
+          amount: amount,
+          type: type,
+          categoryId: categoryId,
+          clearCategory: isFund,
+          fundId: fundId,
+          clearFund: !isFund,
+          paidBy: paidBy,
+          occurredOn: current.date,
+          note: note,
+          clearNote: note == null,
+        );
+        emit(
+          AddTransactionState.saved(
+            editing.copyWith(
+              amount: amount,
+              type: type,
+              categoryId: categoryId,
+              fundId: fundId,
+              paidBy: paidBy,
+              occurredOn: current.date,
+              note: note,
+            ),
+          ),
+        );
+        return;
+      }
       final Transaction transaction = await _addTransaction(
         amount: amount,
         type: type,
-        categoryId: isFund ? null : current.categoryId,
-        fundId: isFund ? current.fundId : null,
-        paidBy: isFund ? Payer.shared : current.payer,
+        categoryId: categoryId,
+        fundId: fundId,
+        paidBy: paidBy,
         occurredOn: current.date,
-        note: current.note.trim().isEmpty ? null : current.note.trim(),
+        note: note,
         sourceItemId: prefill?.sourceItemId,
       );
       emit(AddTransactionState.saved(transaction));
@@ -196,26 +253,6 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (current is AddTransactionEditing) {
       emit(current.copyWith(partnerName: partner?.displayName));
     }
-  }
-
-  static String _amountInputFromMinor(int minor) =>
-      (minor / 100).toStringAsFixed(2).replaceAll('.', ',');
-
-  static String _applyKey(String input, String key) {
-    if (key == 'backspace') {
-      return input.isEmpty ? input : input.substring(0, input.length - 1);
-    }
-    if (key == ',') {
-      return (input.isNotEmpty && !input.contains(',')) ? '$input,' : input;
-    }
-    final int commaIndex = input.indexOf(',');
-    if (commaIndex != -1 && input.length - commaIndex - 1 >= 2) {
-      return input; // Already two decimals: ignore further digits.
-    }
-    if (input == '0') {
-      return key; // Leading zero stripped: replace, don't append.
-    }
-    return '$input$key';
   }
 
   static List<Category> _orderedByUsage(

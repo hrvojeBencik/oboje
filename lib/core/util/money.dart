@@ -163,3 +163,34 @@ int? parseMoney(String input) {
   final int magnitude = majorValue * 100 + minorValue;
   return isNegative ? -magnitude : magnitude;
 }
+
+/// Applies one `AppAmountNumpad` key (a digit, `','` or `'backspace'`) to
+/// [input], the raw numpad-built string `parseMoney` later parses.
+/// Strips leading zeros (`'0'` then `'5'` -> `'5'`, not `'05'`), allows at
+/// most one comma, and ignores digits once two decimals have been typed.
+/// Shared by `AddTransactionCubit`
+/// (../../features/finance/presentation/bloc/add_transaction_cubit.dart)
+/// and `FundFormSheet`
+/// (../../features/finance/presentation/widgets/fund_form_sheet.dart).
+String applyNumpadKey(String input, String key) {
+  if (key == 'backspace') {
+    return input.isEmpty ? input : input.substring(0, input.length - 1);
+  }
+  if (key == ',') {
+    return (input.isNotEmpty && !input.contains(',')) ? '$input,' : input;
+  }
+  final int commaIndex = input.indexOf(',');
+  if (commaIndex != -1 && input.length - commaIndex - 1 >= 2) {
+    return input; // Already two decimals: ignore further digits.
+  }
+  if (input == '0') {
+    return key; // Leading zero stripped: replace, don't append.
+  }
+  return '$input$key';
+}
+
+/// The numpad-built string that would produce [minor] via `parseMoney`
+/// (e.g. `1550` -> `'15,50'`), used to seed a numpad-driven amount field
+/// from an existing value.
+String amountInputFromMinor(int minor) =>
+    (minor / 100).toStringAsFixed(2).replaceAll('.', ',');

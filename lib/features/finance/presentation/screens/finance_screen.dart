@@ -1,16 +1,34 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../shared/widgets/app_empty_state.dart';
-import '../../../../shared/widgets/app_section_header.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../bloc/finance_cubit.dart';
+import '../widgets/finance_add_button.dart';
+import '../widgets/finance_body.dart';
 
-/// Finance tab. Shows shared expenses once Task 5/M1 land; for M0 it is a
-/// header plus an empty-state placeholder.
+/// Finance tab: header with a segment-aware add action, month summary,
+/// settle-up line, and the Transactions/Funds segments, matching
+/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html` /
+/// `EmptyFinance.dc.html`.
 @RoutePage()
 class FinanceScreen extends StatelessWidget {
   const FinanceScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<FinanceCubit>(
+      create: (_) => getIt<FinanceCubit>()..start(),
+      child: const _FinanceScaffold(),
+    );
+  }
+}
+
+class _FinanceScaffold extends StatelessWidget {
+  const _FinanceScaffold();
 
   @override
   Widget build(BuildContext context) {
@@ -22,14 +40,16 @@ class FinanceScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppSectionHeader(title: l10n.tabFinance),
-              Expanded(
-                child: AppEmptyState(
-                  icon: const Icon(Icons.account_balance_wallet_outlined),
-                  title: l10n.emptyFinanceTitle,
-                  body: l10n.emptyFinanceBody,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(l10n.financeTitle, style: AppTextStyles.title),
+                  ),
+                  const FinanceAddButton(),
+                ],
               ),
+              const SizedBox(height: AppSizes.s8),
+              const Expanded(child: FinanceBody()),
             ],
           ),
         ),

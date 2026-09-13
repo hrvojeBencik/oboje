@@ -10,6 +10,7 @@ import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/update_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
@@ -24,6 +25,8 @@ class _MockWatchFunds extends Mock implements WatchFundsUseCase {}
 class _MockWatchTransactions extends Mock implements WatchTransactionsUseCase {}
 
 class _MockAddTransaction extends Mock implements AddTransactionUseCase {}
+
+class _MockUpdateTransaction extends Mock implements UpdateTransactionUseCase {}
 
 Transaction _transaction({String id = 't1'}) => Transaction(
   id: id,
@@ -47,6 +50,7 @@ void main() {
   late _MockWatchFunds watchFunds;
   late _MockWatchTransactions watchTransactions;
   late _MockAddTransaction addTransaction;
+  late _MockUpdateTransaction updateTransaction;
   late AppDatabase db;
   late CurrentPartnership current;
   final now = DateTime.utc(2026, 3, 15);
@@ -58,6 +62,7 @@ void main() {
         watchFunds,
         watchTransactions,
         addTransaction,
+        updateTransaction,
         FixedClock(now),
         current,
         db,
@@ -68,6 +73,7 @@ void main() {
     watchFunds = _MockWatchFunds();
     watchTransactions = _MockWatchTransactions();
     addTransaction = _MockAddTransaction();
+    updateTransaction = _MockUpdateTransaction();
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
       ..set(
@@ -392,5 +398,163 @@ void main() {
     expect(state.amountInput, '15,50');
     expect(state.note, 'Tiles');
     expect(state.categoryId, 'c1');
+  });
+
+  test('a null amountMinor prefill leaves the amount empty (fund '
+      'deposit/withdraw open with no amount typed yet)', () {
+    final cubit = buildCubit(
+      prefill: const AddTransactionPrefill(
+        fundId: 'f1',
+        initialType: AddTransactionType.fund,
+      ),
+    );
+    final state = cubit.state as AddTransactionEditing;
+    expect(state.amountInput, '');
+    expect(state.type, AddTransactionType.fund);
+    expect(state.fundId, 'f1');
+  });
+
+  group('withdraw prefill (fixedType pinned)', () {
+    test('locks the type and typeChanged is a no-op', () {
+      final cubit = buildCubit(
+        prefill: const AddTransactionPrefill(
+          fundId: 'f1',
+          initialType: AddTransactionType.fund,
+          fixedType: TransactionType.fundWithdrawal,
+        ),
+      );
+      expect(cubit.typeLocked, isTrue);
+
+      cubit.typeChanged(AddTransactionType.expense);
+
+      final state = cubit.state as AddTransactionEditing;
+      expect(state.type, AddTransactionType.fund);
+    });
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'submits TransactionType.fundWithdrawal, not fundDeposit',
+      build: () => buildCubit(
+        prefill: const AddTransactionPrefill(
+          fundId: 'f1',
+          initialType: AddTransactionType.fund,
+          fixedType: TransactionType.fundWithdrawal,
+        ),
+      ),
+      setUp: () {
+        when(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        ).thenAnswer((_) async => _transaction());
+      },
+      act: (cubit) {
+        cubit.keyPressed('9');
+        return cubit.submit();
+      },
+      verify: (_) {
+        verify(
+          () => addTransaction(
+            amount: 900,
+            type: TransactionType.fundWithdrawal,
+            categoryId: null,
+            fundId: 'f1',
+            paidBy: Payer.shared,
+            occurredOn: now,
+            note: null,
+            sourceItemId: null,
+          ),
+        ).called(1);
+      },
+    );
+  });
+
+  group('editing an existing transaction', () {
+    final existing = _transaction(id: 't9');
+
+    test('.existing() seeds every field and pins the type', () {
+      final cubit = buildCubit(
+        prefill: AddTransactionPrefill.existing(existing),
+      );
+      final state = cubit.state as AddTransactionEditing;
+      expect(state.amountInput, '64,30');
+      expect(state.categoryId, 'c1');
+      expect(state.payer, Payer.user1);
+      expect(state.date, existing.occurredOn);
+      expect(cubit.isEditing, isTrue);
+      expect(cubit.typeLocked, isTrue);
+    });
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'submit calls updateTransaction (not addTransaction) and ends in '
+      'saved(...) with the edited amount',
+      build: () =>
+          buildCubit(prefill: AddTransactionPrefill.existing(existing)),
+      setUp: () {
+        when(
+          () => updateTransaction(
+            any(),
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            clearCategory: any(named: 'clearCategory'),
+            fundId: any(named: 'fundId'),
+            clearFund: any(named: 'clearFund'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            clearNote: any(named: 'clearNote'),
+          ),
+        ).thenAnswer((_) async {});
+      },
+      act: (cubit) {
+        cubit.keyPressed('backspace');
+        cubit.keyPressed('backspace');
+        cubit.keyPressed('0');
+        cubit.keyPressed('0');
+        return cubit.submit();
+      },
+      verify: (cubit) {
+        verify(
+          () => updateTransaction(
+            't9',
+            amount: 6400,
+            type: TransactionType.expense,
+            categoryId: 'c1',
+            clearCategory: false,
+            fundId: null,
+            clearFund: true,
+            paidBy: Payer.user1,
+            occurredOn: existing.occurredOn,
+            note: null,
+            clearNote: true,
+          ),
+        ).called(1);
+        verifyNever(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        );
+        expect(
+          cubit.state,
+          AddTransactionState.saved(
+            existing.copyWith(amount: 6400, note: null),
+          ),
+        );
+      },
+    );
   });
 }

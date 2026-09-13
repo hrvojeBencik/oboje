@@ -73,18 +73,38 @@ import 'package:twogether_app/features/finance/data/repositories/drift_finance_r
     as _i486;
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart'
     as _i627;
+import 'package:twogether_app/features/finance/domain/usecases/add_category_use_case.dart'
+    as _i532;
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart'
     as _i935;
+import 'package:twogether_app/features/finance/domain/usecases/create_fund_use_case.dart'
+    as _i178;
+import 'package:twogether_app/features/finance/domain/usecases/delete_fund_use_case.dart'
+    as _i989;
+import 'package:twogether_app/features/finance/domain/usecases/delete_transaction_use_case.dart'
+    as _i131;
+import 'package:twogether_app/features/finance/domain/usecases/update_fund_use_case.dart'
+    as _i331;
+import 'package:twogether_app/features/finance/domain/usecases/update_transaction_use_case.dart'
+    as _i378;
 import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart'
     as _i796;
+import 'package:twogether_app/features/finance/domain/usecases/watch_fund_use_case.dart'
+    as _i1009;
 import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart'
     as _i1069;
+import 'package:twogether_app/features/finance/domain/usecases/watch_month_summary_use_case.dart'
+    as _i205;
 import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart'
     as _i124;
 import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_cubit.dart'
     as _i542;
 import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_prefill.dart'
     as _i887;
+import 'package:twogether_app/features/finance/presentation/bloc/finance_cubit.dart'
+    as _i668;
+import 'package:twogether_app/features/finance/presentation/bloc/fund_detail_cubit.dart'
+    as _i547;
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i795;
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart'
@@ -260,14 +280,38 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i277.ImagePickerPhotoPicker(),
       registerFor: {_prod},
     );
+    gh.factory<_i532.AddCategoryUseCase>(
+      () => _i532.AddCategoryUseCase(gh<_i627.FinanceRepository>()),
+    );
     gh.factory<_i935.AddTransactionUseCase>(
       () => _i935.AddTransactionUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i178.CreateFundUseCase>(
+      () => _i178.CreateFundUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i989.DeleteFundUseCase>(
+      () => _i989.DeleteFundUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i131.DeleteTransactionUseCase>(
+      () => _i131.DeleteTransactionUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i331.UpdateFundUseCase>(
+      () => _i331.UpdateFundUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i378.UpdateTransactionUseCase>(
+      () => _i378.UpdateTransactionUseCase(gh<_i627.FinanceRepository>()),
     );
     gh.factory<_i796.WatchCategoriesUseCase>(
       () => _i796.WatchCategoriesUseCase(gh<_i627.FinanceRepository>()),
     );
+    gh.factory<_i1009.WatchFundUseCase>(
+      () => _i1009.WatchFundUseCase(gh<_i627.FinanceRepository>()),
+    );
     gh.factory<_i1069.WatchFundsUseCase>(
       () => _i1069.WatchFundsUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i205.WatchMonthSummaryUseCase>(
+      () => _i205.WatchMonthSummaryUseCase(gh<_i627.FinanceRepository>()),
     );
     gh.factory<_i124.WatchTransactionsUseCase>(
       () => _i124.WatchTransactionsUseCase(gh<_i627.FinanceRepository>()),
@@ -345,16 +389,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i895.ListsRepository>(),
       ),
     );
-    gh.factory<_i734.CreatePartnershipUseCase>(
-      () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
-    );
-    gh.factory<_i875.DisconnectPartnershipUseCase>(
-      () =>
-          _i875.DisconnectPartnershipUseCase(gh<_i129.PartnershipRepository>()),
-    );
-    gh.factory<_i149.JoinPartnershipUseCase>(
-      () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
-    );
     gh.factoryParam<
       _i542.AddTransactionCubit,
       _i887.AddTransactionPrefill?,
@@ -366,7 +400,28 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1069.WatchFundsUseCase>(),
         gh<_i124.WatchTransactionsUseCase>(),
         gh<_i935.AddTransactionUseCase>(),
+        gh<_i378.UpdateTransactionUseCase>(),
         gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i734.CreatePartnershipUseCase>(
+      () => _i734.CreatePartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i875.DisconnectPartnershipUseCase>(
+      () =>
+          _i875.DisconnectPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factory<_i149.JoinPartnershipUseCase>(
+      () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
+    );
+    gh.factoryParam<_i547.FundDetailCubit, String, dynamic>(
+      (fundId, _) => _i547.FundDetailCubit(
+        fundId,
+        gh<_i1009.WatchFundUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
+        gh<_i989.DeleteFundUseCase>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
       ),
@@ -391,6 +446,20 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i600.RecurringMaterializer(
         gh<_i627.FinanceRepository>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.factory<_i668.FinanceCubit>(
+      () => _i668.FinanceCubit(
+        gh<_i205.WatchMonthSummaryUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i1069.WatchFundsUseCase>(),
+        gh<_i131.DeleteTransactionUseCase>(),
+        gh<_i532.AddCategoryUseCase>(),
+        gh<_i935.AddTransactionUseCase>(),
+        gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
       ),
     );
     gh.factory<_i484.QuickAddItemCubit>(

@@ -21,16 +21,24 @@ class AmountDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final int? minor = parseMoney(amountInput);
     return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            minor == null ? '—' : formatMoney(minor, currency: currency),
-            style: AppTextStyles.amount(44),
-          ),
-          const SizedBox(width: 4),
-          Container(width: 2, height: 36, color: AppColors.accent),
-        ],
+      // `FittedBox` (not a bare `Row`): a large seeded/typed amount (e.g.
+      // withdrawing several hundred at 44px Sora) can be wider than the
+      // sheet, and unlike ellipsis-truncating a label, silently clipping
+      // digits off a money amount would misrepresent it — shrinking the
+      // whole row to fit keeps every digit visible instead.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              minor == null ? '—' : formatMoney(minor, currency: currency),
+              style: AppTextStyles.amount(44),
+            ),
+            const SizedBox(width: 4),
+            Container(width: 2, height: 36, color: AppColors.accent),
+          ],
+        ),
       ),
     );
   }

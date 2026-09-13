@@ -53,10 +53,19 @@ class AppButton extends StatelessWidget {
                     icon!,
                     const SizedBox(width: AppSizes.s8),
                   ],
-                  Text(
-                    label,
-                    style: AppTextStyles.button.copyWith(
-                      color: palette.foreground,
+                  // `Flexible` + ellipsis rather than a bare `Text`: a
+                  // narrow fixed-width button (e.g. `AppEmptyState`'s
+                  // 200px action) must shrink a too-long label instead of
+                  // overflowing the `Row` — which, unlike a clipped
+                  // visual truncation, is a hard `FlutterError` that
+                  // crashes layout entirely.
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.button.copyWith(
+                        color: palette.foreground,
+                      ),
                     ),
                   ),
                 ],

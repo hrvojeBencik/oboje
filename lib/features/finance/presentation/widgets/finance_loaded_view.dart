@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../shared/widgets/app_segmented_control.dart';
+import '../bloc/finance_cubit.dart';
+import '../bloc/finance_state.dart';
+import 'finance_funds_view.dart';
+import 'finance_header.dart';
+import 'finance_transactions_view.dart';
+
+/// The populated screen: [FinanceHeader], the Transactions/Funds
+/// segmented control, then whichever segment's view.
+class FinanceLoadedView extends StatelessWidget {
+  const FinanceLoadedView({super.key, required this.state});
+
+  final FinanceLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final FinanceCubit cubit = context.read<FinanceCubit>();
+    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FinanceHeader(state: state, currency: currency),
+        const SizedBox(height: AppSizes.s24),
+        AppSegmentedControl(
+          segments: [l10n.segmentTransactions, l10n.segmentFunds],
+          selectedIndex: state.segment.index,
+          onChanged: (int i) => cubit.setSegment(FinanceSegment.values[i]),
+        ),
+        const SizedBox(height: AppSizes.s16),
+        Expanded(
+          child: state.segment == FinanceSegment.transactions
+              ? FinanceTransactionsView(state: state, currency: currency)
+              : FinanceFundsView(state: state, currency: currency),
+        ),
+      ],
+    );
+  }
+}

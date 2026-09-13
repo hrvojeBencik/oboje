@@ -198,5 +198,75 @@
   "receipt": "Receipt",
   "chooseCategory": "Choose a category",
   "chooseFund": "Choose a fund",
-  "transactionSaved": "Transaction saved"
+  "transactionSaved": "Transaction saved",
+  "editTransactionTitle": "Edit transaction",
+  "transactionDeleted": "Transaction deleted",
+  "financeTitle": "Finance",
+  "monthSpend": "{month} SPEND",
+  "@monthSpend": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "segmentTransactions": "Transactions",
+  "segmentFunds": "Funds",
+  "filterAll": "All",
+  "todayLabel": "TODAY",
+  "yesterdayLabel": "YESTERDAY",
+  "paidBy": "paid by {name}",
+  "@paidBy": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "settleUpAction": "Settle up",
+  "markSettled": "Mark as settled",
+  "settledUp": "Settled up",
+  "settleUpOwesYou": "{name} owes you {amount}",
+  "@settleUpOwesYou": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "settleUpYouOwe": "You owe {name} {amount}",
+  "@settleUpYouOwe": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "newFund": "New fund",
+  "editFund": "Edit fund",
+  "deleteFund": "Delete fund",
+  "fundNotEmpty": "Withdraw the balance to zero before deleting this fund.",
+  "fundName": "Fund name",
+  "fundTarget": "Target amount",
+  "fundDeadlineLabel": "Deadline",
+  "fundDeadline": "by {date}",
+  "@fundDeadline": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "fundOf": "{current} of {target}",
+  "@fundOf": {
+    "placeholders": {
+      "current": { "type": "String" },
+      "target": { "type": "String" }
+    }
+  },
+  "goalReached": "Goal reached",
+  "toGo": "{amount} to go",
+  "@toGo": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "fundBalanceLabel": "BALANCE",
+  "deposit": "Deposit",
+  "withdraw": "Withdraw",
+  "history": "History",
+  "emptyFundsTitle": "No funds yet",
+  "emptyFundsBody": "Create one to start saving toward something together."
 }
