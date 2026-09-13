@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
+import '../../core/theme/app_text_styles.dart';
 
 const List<String> _keys = <String>[
   '1',
@@ -68,7 +68,8 @@ class _NumpadKey extends StatelessWidget {
                 )
               : Text(
                   value,
-                  style: GoogleFonts.sora(
+                  style: const TextStyle(
+                    fontFamily: AppFonts.heading,
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary,

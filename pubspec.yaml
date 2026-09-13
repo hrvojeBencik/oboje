@@ -19,7 +19,6 @@ dependencies:
     sdk: flutter
   freezed_annotation: ^3.1.0
   get_it: ^9.2.1
-  google_fonts: ^8.2.1
   google_sign_in: ^7.2.0
   image_picker: ^1.2.3
   injectable: ^3.0.0
@@ -45,7 +44,20 @@ dev_dependencies:
   drift_dev: ^2.35.0
   mocktail: ^1.0.5
   bloc_test: ^10.0.0
+  image: ^4.3.0
+  flutter_launcher_icons: ^0.14.3
 
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/icon/
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora.ttf
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans.ttf
+        - asset: assets/fonts/PlusJakartaSans-Italic.ttf
+          style: italic
