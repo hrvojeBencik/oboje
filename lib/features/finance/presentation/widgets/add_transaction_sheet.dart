@@ -122,10 +122,19 @@ class AddTransactionSheet extends StatelessWidget {
                 switch (state) {
                   case AddTransactionSaved(:final transaction):
                     Navigator.of(context).pop(transaction);
-                  case AddTransactionFailure():
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
+                  case AddTransactionEditing(errorCode: final errorCode?):
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(_errorMessage(l10n, errorCode)),
+                        persist: false,
+                      ),
+                    );
+                    // Clears the code right after showing it so the same
+                    // failure (e.g. two over-balance attempts in a row)
+                    // can trigger this listener again — it only reacts
+                    // to a *change* in `errorCode`, and a code left in
+                    // place would never re-fire for a repeat.
+                    context.read<AddTransactionCubit>().clearError();
                   case AddTransactionEditing():
                     break;
                 }
@@ -145,6 +154,33 @@ class AddTransactionSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Maps a `FinanceFailure.code`/`AddTransactionEditing.errorCode`
+/// (../bloc/add_transaction_state.dart) to a localized SnackBar message.
+/// Anything not called out explicitly — `'unknown'`, `'timeout'`, or a
+/// code this sheet doesn't otherwise expect — falls back to a generic
+/// message rather than surfacing a raw code to the user.
+String _errorMessage(AppLocalizations l10n, String code) => switch (code) {
+  'insufficient_funds' => l10n.insufficientFunds,
+  'fund_not_empty' => l10n.fundNotEmpty,
+  'category_in_use' => l10n.categoryInUse,
+  _ => l10n.genericError,
+};
+
+/// Whether [state]'s typed amount is more than [AddTransactionEditing.
+/// fundBalance] on a Withdraw sheet (`cubit.isWithdrawal`) — guards Save
+/// against the common case client-side; `submit` still re-checks against
+/// the live balance server-side (`FinanceFailure('insufficient_funds')`)
+/// since [AddTransactionEditing.fundBalance] is only a one-shot snapshot
+/// from when the sheet opened (see `AddTransactionCubit._loadFundBalance`).
+bool _exceedsFundBalance(
+  AddTransactionCubit cubit,
+  AddTransactionEditing state,
+) {
+  if (!cubit.isWithdrawal || state.fundBalance == null) return false;
+  final int? amount = parseMoney(state.amountInput);
+  return amount != null && amount > state.fundBalance!;
 }
 
 class _AddTransactionForm extends StatefulWidget {
@@ -207,7 +243,8 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
         amount != null &&
         amount > 0 &&
         (isFund ? state.fundId != null : state.categoryId != null) &&
-        !state.submitting;
+        !state.submitting &&
+        !_exceedsFundBalance(cubit, state);
     final bool showNote = _noteExpanded || state.note.isNotEmpty;
 
     return Column(
@@ -241,6 +278,7 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
           label: l10n.save,
           variant: AppButtonVariant.finance,
           onPressed: canSave ? cubit.submit : null,
+          loading: state.submitting,
         ),
       ],
     );
@@ -265,6 +303,7 @@ class _FormTop extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isFund = state.type == AddTransactionType.fund;
+    final bool exceedsBalance = _exceedsFundBalance(cubit, state);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -284,6 +323,17 @@ class _FormTop extends StatelessWidget {
           ),
         ),
         AmountDisplay(amountInput: state.amountInput, currency: currency),
+        if (cubit.isWithdrawal && state.fundBalance != null)
+          Center(
+            child: Text(
+              l10n.availableBalance(
+                formatMoney(state.fundBalance!, currency: currency),
+              ),
+              style: AppTextStyles.caption.copyWith(
+                color: exceedsBalance ? AppColors.danger : AppColors.textMuted,
+              ),
+            ),
+          ),
         CategoryChipRow(
           type: state.type,
           categories: state.categories,

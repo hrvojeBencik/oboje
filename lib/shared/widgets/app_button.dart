@@ -19,6 +19,7 @@ class AppButton extends StatelessWidget {
     this.variant = AppButtonVariant.primary,
     this.icon,
     this.expand = true,
+    this.loading = false,
   });
 
   final String label;
@@ -26,6 +27,13 @@ class AppButton extends StatelessWidget {
   final AppButtonVariant variant;
   final Widget? icon;
   final bool expand;
+
+  /// Swaps [label] for a small spinner (same size/color scheme, no
+  /// layout jump) while an async action this button triggers is in
+  /// flight — e.g. `AddTransactionSheet`'s Save during `submit()`. Purely
+  /// visual: callers still pass `onPressed: null` themselves to actually
+  /// disable the tap.
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -49,25 +57,38 @@ class AppButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  if (icon != null) ...[
-                    icon!,
-                    const SizedBox(width: AppSizes.s8),
-                  ],
-                  // `Flexible` + ellipsis rather than a bare `Text`: a
-                  // narrow fixed-width button (e.g. `AppEmptyState`'s
-                  // 200px action) must shrink a too-long label instead of
-                  // overflowing the `Row` — which, unlike a clipped
-                  // visual truncation, is a hard `FlutterError` that
-                  // crashes layout entirely.
-                  Flexible(
-                    child: Text(
-                      label,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.button.copyWith(
-                        color: palette.foreground,
+                  if (loading)
+                    SizedBox(
+                      width: AppSizes.s16,
+                      height: AppSizes.s16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          palette.foreground,
+                        ),
+                      ),
+                    )
+                  else ...[
+                    if (icon != null) ...[
+                      icon!,
+                      const SizedBox(width: AppSizes.s8),
+                    ],
+                    // `Flexible` + ellipsis rather than a bare `Text`: a
+                    // narrow fixed-width button (e.g. `AppEmptyState`'s
+                    // 200px action) must shrink a too-long label instead
+                    // of overflowing the `Row` — which, unlike a clipped
+                    // visual truncation, is a hard `FlutterError` that
+                    // crashes layout entirely.
+                    Flexible(
+                      child: Text(
+                        label,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.button.copyWith(
+                          color: palette.foreground,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/db/converters.dart' show CategoryKind;
+import 'package:twogether_app/core/db/converters.dart'
+    show CategoryKind, Payer, TransactionType;
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
+import 'package:twogether_app/features/finance/domain/finance_failure.dart';
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_state.dart';
 import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 import 'package:twogether_app/shared/widgets/app_button.dart';
 
@@ -51,7 +57,10 @@ void main() {
     });
   }
 
-  Future<void> pumpSheetOpener(WidgetTester tester) async {
+  Future<void> pumpSheetOpener(
+    WidgetTester tester, {
+    AddTransactionPrefill? prefill,
+  }) async {
     useTallSurface(tester);
     await tester.pumpWidget(
       MaterialApp(
@@ -62,7 +71,8 @@ void main() {
           builder: (BuildContext context) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () => showAddTransactionSheet(context),
+                onPressed: () =>
+                    showAddTransactionSheet(context, prefill: prefill),
                 child: const Text('open'),
               ),
             ),
@@ -258,4 +268,112 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets('a withdrawal rejected by the repository shows the SnackBar and '
+      'leaves Save enabled again, instead of an unrecoverable spinner', (
+    tester,
+  ) async {
+    // The client-side guard (`_exceedsFundBalance`) only knows the
+    // fund's balance as of when the sheet opened — a one-shot load,
+    // not a live subscription (see `AddTransactionCubit.
+    // _loadFundBalance`'s doc comment for why) — so it can't catch
+    // every case the repository itself still guards against (e.g. the
+    // partner withdrawing at the same time from their own device).
+    // Standing in for that race without actually racing two real
+    // writes against the same in-test database (which the widget
+    // tree's live subscriptions can't reliably observe — see
+    // `fund_detail_screen_test.dart`'s `pumpDetail` doc comment on a
+    // second real-DB write issued after the tree is already pumped
+    // and subscribed), this swaps in a fake `AddTransactionUseCase`
+    // that always throws `FinanceFailure('insufficient_funds')`,
+    // leaving everything else (categories/funds/fund-balance) on the
+    // real repository.
+    getIt.unregister<AddTransactionUseCase>();
+    getIt.registerFactory<AddTransactionUseCase>(
+      () => _AlwaysInsufficientFunds(),
+    );
+
+    late Fund fund;
+    await tester.runAsync(() async {
+      final FinanceRepository repository = getIt<FinanceRepository>();
+      fund = await repository.createFund(name: 'Holiday', icon: '✈️');
+      await repository.addTransaction(
+        amount: 5000,
+        type: TransactionType.fundDeposit,
+        fundId: fund.id,
+        paidBy: Payer.shared,
+        occurredOn: DateTime.now(),
+      );
+    });
+
+    await pumpSheetOpener(
+      tester,
+      prefill: AddTransactionPrefill(
+        fundId: fund.id,
+        initialType: AddTransactionType.fund,
+        fixedType: TransactionType.fundWithdrawal,
+      ),
+    );
+
+    final AppLocalizations l10n = AppLocalizations.of(
+      tester.element(find.text('open')),
+    );
+    expect(find.text(l10n.availableBalance('€ 50,00')), findsOneWidget);
+
+    // 40,00 — comfortably within the known (€ 50,00) balance, so the
+    // guard doesn't block Save; the fake use case rejects it anyway.
+    for (final String key in ['4', '0', ',', '0', '0']) {
+      await tester.tap(find.text(key));
+      await tester.pump();
+    }
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
+          .onPressed,
+      isNotNull,
+    );
+
+    await tester.tap(find.text('Save'));
+    // Not `pumpAndSettle`: before this fix, `submit`'s failure replaced
+    // `editing` with a separate `failure` state the sheet only ever
+    // rendered as an indefinitely-animating spinner, which
+    // `pumpAndSettle` would wait on forever. Bounded pumps are enough
+    // for the fake use case's rejected Future and the SnackBar's
+    // entrance animation to land.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text(l10n.insufficientFunds), findsOneWidget);
+    // The amount is still there and Save is tappable again — the sheet
+    // recovered instead of getting stuck.
+    expect(find.text('€ 40,00'), findsOneWidget);
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
+          .onPressed,
+      isNotNull,
+    );
+
+    await disposeTree(tester);
+  });
+}
+
+/// Stands in for a `FinanceFailure('insufficient_funds')` the real
+/// repository would throw (see `drift_finance_repository_transactions.
+/// dart`'s `addTransaction`) — used above to simulate a rejection the
+/// sheet's client-side balance guard didn't see coming, without racing
+/// two real writes against the same in-test database.
+class _AlwaysInsufficientFunds implements AddTransactionUseCase {
+  @override
+  Future<Transaction> call({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    required DateTime occurredOn,
+    String? note,
+    String? sourceItemId,
+  }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));
 }

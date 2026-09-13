@@ -53,4 +53,20 @@ void main() {
 
     expect(pressed, isFalse);
   });
+
+  testWidgets('loading swaps the label for a small progress indicator', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const Scaffold(
+          body: AppButton(label: 'Save', onPressed: null, loading: true),
+        ),
+      ),
+    );
+
+    expect(find.text('Save'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
 }

@@ -24,6 +24,17 @@ sealed class AddTransactionState with _$AddTransactionState {
   /// the chip row instead when [type] is `fund`, which also hides the
   /// payer segment (fund deposits are always `Payer.shared`).
   /// [partnerName] is `null` until the one-shot profile lookup resolves.
+  /// [fundBalance] is a one-shot load of the selected fund's balance
+  /// (minor units) when the sheet opens with a `fundId` prefilled — used
+  /// by the withdraw-amount guard and its "Available: € x" caption; it
+  /// does not track later changes to the fund's balance (see
+  /// `AddTransactionCubit._loadFundBalance`). [errorCode] is a
+  /// `FinanceFailure.code` (../../domain/finance_failure.dart), `'unknown'`
+  /// for anything else thrown by `submit`, or `'timeout'` when the
+  /// submit watchdog fires; it's set (with [submitting] reset to
+  /// `false`) instead of replacing this state with a separate failure
+  /// state, so the user's input survives a failed save. Cleared via
+  /// `AddTransactionCubit.clearError` once the sheet has shown it.
   const factory AddTransactionState.editing({
     required AddTransactionType type,
     required String amountInput,
@@ -36,13 +47,10 @@ sealed class AddTransactionState with _$AddTransactionState {
     @Default(<Category>[]) List<Category> categories,
     @Default(<Fund>[]) List<Fund> funds,
     String? partnerName,
+    int? fundBalance,
+    String? errorCode,
   }) = AddTransactionEditing;
 
   const factory AddTransactionState.saved(Transaction transaction) =
       AddTransactionSaved;
-
-  /// [code] is a `FinanceFailure.code` (../../domain/finance_failure.dart)
-  /// or `'unknown'` for anything else thrown by `addTransaction`.
-  const factory AddTransactionState.failure(String code) =
-      AddTransactionFailure;
 }

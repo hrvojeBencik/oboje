@@ -56,13 +56,12 @@ extension AddTransactionStatePatterns on AddTransactionState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddTransactionEditing value)?  editing,TResult Function( AddTransactionSaved value)?  saved,TResult Function( AddTransactionFailure value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddTransactionEditing value)?  editing,TResult Function( AddTransactionSaved value)?  saved,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that);case AddTransactionSaved() when saved != null:
-return saved(_that);case AddTransactionFailure() when failure != null:
-return failure(_that);case _:
+return saved(_that);case _:
   return orElse();
 
 }
@@ -80,13 +79,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddTransactionEditing value)  editing,required TResult Function( AddTransactionSaved value)  saved,required TResult Function( AddTransactionFailure value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddTransactionEditing value)  editing,required TResult Function( AddTransactionSaved value)  saved,}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing():
 return editing(_that);case AddTransactionSaved():
-return saved(_that);case AddTransactionFailure():
-return failure(_that);}
+return saved(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -100,13 +98,12 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddTransactionEditing value)?  editing,TResult? Function( AddTransactionSaved value)?  saved,TResult? Function( AddTransactionFailure value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddTransactionEditing value)?  editing,TResult? Function( AddTransactionSaved value)?  saved,}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that);case AddTransactionSaved() when saved != null:
-return saved(_that);case AddTransactionFailure() when failure != null:
-return failure(_that);case _:
+return saved(_that);case _:
   return null;
 
 }
@@ -123,12 +120,11 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName)?  editing,TResult Function( Transaction transaction)?  saved,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode)?  editing,TResult Function( Transaction transaction)?  saved,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
-return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case AddTransactionFailure() when failure != null:
-return failure(_that.code);case _:
+return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode);case AddTransactionSaved() when saved != null:
+return saved(_that.transaction);case _:
   return orElse();
 
 }
@@ -146,12 +142,11 @@ return failure(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName)  editing,required TResult Function( Transaction transaction)  saved,required TResult Function( String code)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode)  editing,required TResult Function( Transaction transaction)  saved,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing():
-return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName);case AddTransactionSaved():
-return saved(_that.transaction);case AddTransactionFailure():
-return failure(_that.code);}
+return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode);case AddTransactionSaved():
+return saved(_that.transaction);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -165,12 +160,11 @@ return failure(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName)?  editing,TResult? Function( Transaction transaction)?  saved,TResult? Function( String code)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode)?  editing,TResult? Function( Transaction transaction)?  saved,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
-return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case AddTransactionFailure() when failure != null:
-return failure(_that.code);case _:
+return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode);case AddTransactionSaved() when saved != null:
+return saved(_that.transaction);case _:
   return null;
 
 }
@@ -182,7 +176,7 @@ return failure(_that.code);case _:
 
 
 class AddTransactionEditing implements AddTransactionState {
-  const AddTransactionEditing({required this.type, required this.amountInput, this.categoryId, this.fundId, required this.payer, required this.date, this.note = '', this.submitting = false,  List<Category> categories = const <Category>[],  List<Fund> funds = const <Fund>[], this.partnerName}): _categories = categories,_funds = funds;
+  const AddTransactionEditing({required this.type, required this.amountInput, this.categoryId, this.fundId, required this.payer, required this.date, this.note = '', this.submitting = false,  List<Category> categories = const <Category>[],  List<Fund> funds = const <Fund>[], this.partnerName, this.fundBalance, this.errorCode}): _categories = categories,_funds = funds;
   
 
  final  AddTransactionType type;
@@ -208,6 +202,8 @@ class AddTransactionEditing implements AddTransactionState {
 }
 
  final  String? partnerName;
+ final  int? fundBalance;
+ final  String? errorCode;
 
 /// Create a copy of AddTransactionState
 /// with the given fields replaced by the non-null parameter values.
@@ -219,18 +215,18 @@ $AddTransactionEditingCopyWith<AddTransactionEditing> get copyWith => _$AddTrans
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionEditing&&(identical(other.type, type) || other.type == type)&&(identical(other.amountInput, amountInput) || other.amountInput == amountInput)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.fundId, fundId) || other.fundId == fundId)&&(identical(other.payer, payer) || other.payer == payer)&&(identical(other.date, date) || other.date == date)&&(identical(other.note, note) || other.note == note)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionEditing&&(identical(other.type, type) || other.type == type)&&(identical(other.amountInput, amountInput) || other.amountInput == amountInput)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.fundId, fundId) || other.fundId == fundId)&&(identical(other.payer, payer) || other.payer == payer)&&(identical(other.date, date) || other.date == date)&&(identical(other.note, note) || other.note == note)&&(identical(other.submitting, submitting) || other.submitting == submitting)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName)&&(identical(other.fundBalance, fundBalance) || other.fundBalance == fundBalance)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,type,amountInput,categoryId,fundId,payer,date,note,submitting,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_funds),partnerName);
+    return Object.hash(runtimeType,type,amountInput,categoryId,fundId,payer,date,note,submitting,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_funds),partnerName,fundBalance,errorCode);
 }
 
 @override
 String toString() {
-    return 'AddTransactionState.editing(type: $type, amountInput: $amountInput, categoryId: $categoryId, fundId: $fundId, payer: $payer, date: $date, note: $note, submitting: $submitting, categories: $categories, funds: $funds, partnerName: $partnerName)';
+    return 'AddTransactionState.editing(type: $type, amountInput: $amountInput, categoryId: $categoryId, fundId: $fundId, payer: $payer, date: $date, note: $note, submitting: $submitting, categories: $categories, funds: $funds, partnerName: $partnerName, fundBalance: $fundBalance, errorCode: $errorCode)';
 }
 
 
@@ -241,7 +237,7 @@ abstract mixin class $AddTransactionEditingCopyWith<$Res> implements $AddTransac
   factory $AddTransactionEditingCopyWith(AddTransactionEditing value, $Res Function(AddTransactionEditing) _then) = _$AddTransactionEditingCopyWithImpl;
 @useResult
 $Res call({
- AddTransactionType type, String amountInput, String? categoryId, String? fundId, Payer payer, DateTime date, String note, bool submitting, List<Category> categories, List<Fund> funds, String? partnerName
+ AddTransactionType type, String amountInput, String? categoryId, String? fundId, Payer payer, DateTime date, String note, bool submitting, List<Category> categories, List<Fund> funds, String? partnerName, int? fundBalance, String? errorCode
 });
 
 
@@ -258,7 +254,7 @@ class _$AddTransactionEditingCopyWithImpl<$Res>
 
 /// Create a copy of AddTransactionState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? type = null,Object? amountInput = null,Object? categoryId = freezed,Object? fundId = freezed,Object? payer = null,Object? date = null,Object? note = null,Object? submitting = null,Object? categories = null,Object? funds = null,Object? partnerName = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? type = null,Object? amountInput = null,Object? categoryId = freezed,Object? fundId = freezed,Object? payer = null,Object? date = null,Object? note = null,Object? submitting = null,Object? categories = null,Object? funds = null,Object? partnerName = freezed,Object? fundBalance = freezed,Object? errorCode = freezed,}) {
   return _then(AddTransactionEditing(
 type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as AddTransactionType,amountInput: null == amountInput ? _self.amountInput : amountInput // ignore: cast_nullable_to_non_nullable
@@ -271,6 +267,8 @@ as String,submitting: null == submitting ? _self.submitting : submitting // igno
 as bool,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,funds: null == funds ? _self._funds : funds // ignore: cast_nullable_to_non_nullable
 as List<Fund>,partnerName: freezed == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
+as String?,fundBalance: freezed == fundBalance ? _self.fundBalance : fundBalance // ignore: cast_nullable_to_non_nullable
+as int?,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -353,74 +351,6 @@ $TransactionCopyWith<$Res> get transaction {
     return _then(_self.copyWith(transaction: value));
   });
 }
-}
-
-/// @nodoc
-
-
-class AddTransactionFailure implements AddTransactionState {
-  const AddTransactionFailure(this.code);
-  
-
- final  String code;
-
-/// Create a copy of AddTransactionState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$AddTransactionFailureCopyWith<AddTransactionFailure> get copyWith => _$AddTransactionFailureCopyWithImpl<AddTransactionFailure>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionFailure&&(identical(other.code, code) || other.code == code));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,code);
-}
-
-@override
-String toString() {
-    return 'AddTransactionState.failure(code: $code)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $AddTransactionFailureCopyWith<$Res> implements $AddTransactionStateCopyWith<$Res> {
-  factory $AddTransactionFailureCopyWith(AddTransactionFailure value, $Res Function(AddTransactionFailure) _then) = _$AddTransactionFailureCopyWithImpl;
-@useResult
-$Res call({
- String code
-});
-
-
-
-
-}
-/// @nodoc
-class _$AddTransactionFailureCopyWithImpl<$Res>
-    implements $AddTransactionFailureCopyWith<$Res> {
-  _$AddTransactionFailureCopyWithImpl(this._self, this._then);
-
-  final AddTransactionFailure _self;
-  final $Res Function(AddTransactionFailure) _then;
-
-/// Create a copy of AddTransactionState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
-  return _then(AddTransactionFailure(
-null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
 }
 
 // dart format on

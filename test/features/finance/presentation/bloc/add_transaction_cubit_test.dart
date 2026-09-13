@@ -7,11 +7,13 @@ import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/update_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_fund_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
 import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_cubit.dart';
@@ -21,6 +23,8 @@ import 'package:twogether_app/features/finance/presentation/bloc/add_transaction
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 
 class _MockWatchFunds extends Mock implements WatchFundsUseCase {}
+
+class _MockWatchFund extends Mock implements WatchFundUseCase {}
 
 class _MockWatchTransactions extends Mock implements WatchTransactionsUseCase {}
 
@@ -48,18 +52,21 @@ void main() {
 
   late _MockWatchCategories watchCategories;
   late _MockWatchFunds watchFunds;
+  late _MockWatchFund watchFund;
   late _MockWatchTransactions watchTransactions;
   late _MockAddTransaction addTransaction;
   late _MockUpdateTransaction updateTransaction;
   late AppDatabase db;
   late CurrentPartnership current;
   final now = DateTime.utc(2026, 3, 15);
+  final defaultSubmitTimeout = AddTransactionCubit.submitTimeout;
 
   AddTransactionCubit buildCubit({AddTransactionPrefill? prefill}) =>
       AddTransactionCubit(
         prefill,
         watchCategories,
         watchFunds,
+        watchFund,
         watchTransactions,
         addTransaction,
         updateTransaction,
@@ -71,6 +78,7 @@ void main() {
   setUp(() {
     watchCategories = _MockWatchCategories();
     watchFunds = _MockWatchFunds();
+    watchFund = _MockWatchFund();
     watchTransactions = _MockWatchTransactions();
     addTransaction = _MockAddTransaction();
     updateTransaction = _MockUpdateTransaction();
@@ -85,12 +93,14 @@ void main() {
       );
     when(() => watchCategories()).thenAnswer((_) => const Stream.empty());
     when(() => watchFunds()).thenAnswer((_) => const Stream.empty());
+    when(() => watchFund(any())).thenAnswer((_) => const Stream<Fund?>.empty());
     when(() => watchTransactions(from: any(named: 'from')))
         .thenAnswer((_) => const Stream.empty());
   });
 
   tearDown(() async {
     await db.close();
+    AddTransactionCubit.submitTimeout = defaultSubmitTimeout;
   });
 
   group('numpad normalisation', () {
@@ -355,7 +365,8 @@ void main() {
     );
 
     blocTest<AddTransactionCubit, AddTransactionState>(
-      'a FinanceFailure from the use case emits failure(code)',
+      'a FinanceFailure from the use case stays in editing with '
+      'errorCode set and the input preserved',
       build: buildCubit,
       setUp: () {
         when(
@@ -377,12 +388,101 @@ void main() {
         return cubit.submit();
       },
       verify: (cubit) {
-        expect(
-          cubit.state,
-          const AddTransactionState.failure('insufficient_funds'),
-        );
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.errorCode, 'insufficient_funds');
+        expect(state.submitting, isFalse);
+        // The amount and category the user entered are still there —
+        // the whole point of not replacing this with a separate
+        // failure state.
+        expect(state.amountInput, '9');
+        expect(state.categoryId, 'c1');
       },
     );
+
+    blocTest<AddTransactionCubit, AddTransactionState>(
+      'an unexpected exception from the use case sets errorCode "unknown"',
+      build: buildCubit,
+      setUp: () {
+        when(
+          () => addTransaction(
+            amount: any(named: 'amount'),
+            type: any(named: 'type'),
+            categoryId: any(named: 'categoryId'),
+            fundId: any(named: 'fundId'),
+            paidBy: any(named: 'paidBy'),
+            occurredOn: any(named: 'occurredOn'),
+            note: any(named: 'note'),
+            sourceItemId: any(named: 'sourceItemId'),
+          ),
+        ).thenThrow(StateError('boom'));
+      },
+      act: (cubit) {
+        cubit.keyPressed('9');
+        cubit.selectCategory('c1');
+        return cubit.submit();
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddTransactionEditing;
+        expect(state.errorCode, 'unknown');
+        expect(state.submitting, isFalse);
+      },
+    );
+
+    test('clearError resets errorCode back to null', () async {
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenThrow(const FinanceFailure('insufficient_funds'));
+      final cubit = buildCubit();
+      cubit.keyPressed('9');
+      cubit.selectCategory('c1');
+      await cubit.submit();
+      expect((cubit.state as AddTransactionEditing).errorCode, isNotNull);
+
+      cubit.clearError();
+
+      final state = cubit.state as AddTransactionEditing;
+      expect(state.errorCode, isNull);
+      // Clearing again (nothing to clear) is a no-op, not a crash or a
+      // spurious extra emission.
+      cubit.clearError();
+      expect(cubit.state, state);
+    });
+
+    test('a submit that never resolves times out into errorCode "timeout" '
+        'instead of leaving the sheet submitting forever', () async {
+      AddTransactionCubit.submitTimeout = const Duration(milliseconds: 20);
+      final completer = Completer<Transaction>();
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenAnswer((_) => completer.future);
+      final cubit = buildCubit();
+      cubit.keyPressed('9');
+      cubit.selectCategory('c1');
+
+      await cubit.submit();
+
+      final state = cubit.state as AddTransactionEditing;
+      expect(state.errorCode, 'timeout');
+      expect(state.submitting, isFalse);
+    });
   });
 
   test('prefill seeds amountInput, note and categoryId', () {
@@ -473,6 +573,29 @@ void main() {
         ).called(1);
       },
     );
+
+    test('isWithdrawal is true, and start() loads fundBalance from '
+        'WatchFundUseCase', () async {
+      when(() => watchFund('f1')).thenAnswer(
+        (_) => Stream.value(
+          const Fund(id: 'f1', name: 'Holiday', icon: '✈️', balance: 5000),
+        ),
+      );
+      final cubit = buildCubit(
+        prefill: const AddTransactionPrefill(
+          fundId: 'f1',
+          initialType: AddTransactionType.fund,
+          fixedType: TransactionType.fundWithdrawal,
+        ),
+      );
+      expect(cubit.isWithdrawal, isTrue);
+      expect((cubit.state as AddTransactionEditing).fundBalance, isNull);
+
+      cubit.start();
+      await pumpEventQueue();
+
+      expect((cubit.state as AddTransactionEditing).fundBalance, 5000);
+    });
   });
 
   group('editing an existing transaction', () {

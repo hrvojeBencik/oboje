@@ -9,6 +9,7 @@ import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:twogether_app/features/finance/presentation/screens/fund_detail_screen.dart';
+import 'package:twogether_app/shared/widgets/app_button.dart';
 
 void main() {
   setUp(() async {
@@ -128,37 +129,42 @@ void main() {
     await disposeTree(tester);
   });
 
-  testWidgets(
-    'Withdraw for more than the balance is refused and the balance stays '
-    'put',
-    (tester) async {
-      await pumpDetail(tester, seedDeposit: 10000);
-      expect(find.text('€ 100,00'), findsOneWidget);
+  testWidgets('Withdraw for more than the balance disables Save and shows the '
+      'available balance, instead of letting the user hit an unrecoverable '
+      'spinner', (tester) async {
+    await pumpDetail(tester, seedDeposit: 10000);
+    expect(find.text('€ 100,00'), findsOneWidget);
 
-      final AppLocalizations l10n = AppLocalizations.of(
-        tester.element(find.text('Italy trip')),
-      );
+    final AppLocalizations l10n = AppLocalizations.of(
+      tester.element(find.text('Italy trip')),
+    );
 
-      await tester.tap(find.text('Withdraw'));
-      await tester.pumpAndSettle();
-      await typeAmount(tester, ['1', '5', '0', ',', '0', '0']);
-      await tester.tap(find.text('Save'));
-      // Not `pumpAndSettle`: `AddTransactionCubit.submit` emits `failure`,
-      // which the sheet renders as a `CircularProgressIndicator` (it only
-      // shows the form again for `AddTransactionEditing`) — an
-      // indefinitely-animating widget `pumpAndSettle` would wait on
-      // forever. Bounded pumps let the repository's rejected Future and
-      // the SnackBar's entrance animation land instead.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Withdraw'));
+    await tester.pumpAndSettle();
 
-      expect(find.text(l10n.genericError), findsOneWidget);
-      // The sheet stayed open (save failed); the balance underneath is
-      // unaffected either way.
-      expect(find.text('€ 100,00'), findsOneWidget);
+    // The sheet's one-shot fund-balance load has landed.
+    expect(find.text(l10n.availableBalance('€ 100,00')), findsOneWidget);
 
-      await disposeTree(tester);
-    },
-  );
+    await typeAmount(tester, ['1', '5', '0', ',', '0', '0']);
+
+    // The guard (add_transaction_sheet.dart's `_exceedsFundBalance`)
+    // disables Save client-side before the amount ever reaches the
+    // repository, so there's nothing here for `submit` to fail on —
+    // unlike before this fix, when the same over-balance amount hit
+    // `FinanceFailure('insufficient_funds')` and left the sheet stuck
+    // on a spinner (see `add_transaction_cubit_test.dart` and
+    // `add_transaction_sheet_test.dart` for that failure/recovery path
+    // itself, exercised via a race the client-side guard can't see).
+    expect(
+      tester
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
+          .onPressed,
+      isNull,
+    );
+    // The sheet stayed open with the typed amount still there; the
+    // balance underneath is unaffected either way.
+    expect(find.text('€ 100,00'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 }

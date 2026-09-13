@@ -16,6 +16,7 @@ import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_transaction_use_case.dart';
 import '../../domain/usecases/update_transaction_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
+import '../../domain/usecases/watch_fund_use_case.dart';
 import '../../domain/usecases/watch_funds_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
 import 'add_transaction_prefill.dart';
@@ -38,6 +39,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     @factoryParam this.prefill,
     this._watchCategories,
     this._watchFunds,
+    this._watchFund,
     this._watchTransactions,
     this._addTransaction,
     this._updateTransaction,
@@ -62,12 +64,21 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final AddTransactionPrefill? prefill;
   final WatchCategoriesUseCase _watchCategories;
   final WatchFundsUseCase _watchFunds;
+  final WatchFundUseCase _watchFund;
   final WatchTransactionsUseCase _watchTransactions;
   final AddTransactionUseCase _addTransaction;
   final UpdateTransactionUseCase _updateTransaction;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
+
+  /// How long `submit` waits for the use case call before giving up and
+  /// surfacing `errorCode: 'timeout'` — a watchdog against a call that
+  /// never resolves (e.g. a dropped connection), which used to leave the
+  /// sheet spinning forever. A `static` field (not an instance one) so
+  /// tests can shorten it without threading a constructor param through
+  /// every call site / the DI graph.
+  static Duration submitTimeout = const Duration(seconds: 15);
 
   StreamSubscription<_SheetData>? _subscription;
 
@@ -113,6 +124,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           );
         });
     unawaited(_loadPartnerName());
+    unawaited(_loadFundBalance());
   }
 
   void typeChanged(AddTransactionType type) {
@@ -163,6 +175,25 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     emit(current.copyWith(note: note));
   }
 
+  /// Whether [AddTransactionPrefill.fixedType] pins this sheet to a fund
+  /// withdrawal (`FundActionButtons`' Withdraw button) — used by the
+  /// sheet to guard Save against an amount over [AddTransactionEditing.
+  /// fundBalance] and show the "Available: € x" caption.
+  bool get isWithdrawal => prefill?.fixedType == TransactionType.fundWithdrawal;
+
+  /// Clears a surfaced [AddTransactionEditing.errorCode] once the sheet
+  /// has shown it (its `BlocListener` calls this right after the
+  /// SnackBar), so the same failure can fire again on a second attempt —
+  /// `BlocListener` only reacts to a *change*, so a code left in place
+  /// would never re-trigger the listener for a repeat of the same error.
+  void clearError() {
+    final AddTransactionState current = state;
+    if (current is! AddTransactionEditing || current.errorCode == null) {
+      return;
+    }
+    emit(current.copyWith(errorCode: null));
+  }
+
   /// Validates, then either updates the transaction being edited
   /// ([isEditing]) or calls `addTransaction`: `fund` always maps to
   /// `fundDeposit` with `Payer.shared` (deposits are always shared)
@@ -172,6 +203,16 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// a category/fund hasn't been chosen — the sheet's Save button is
   /// disabled in that case, so this is a defensive no-op, not the
   /// primary guard.
+  ///
+  /// The use case call is raced against [submitTimeout]: if it hasn't
+  /// resolved by then, this gives up and surfaces `errorCode: 'timeout'`
+  /// rather than leaving the sheet's Save button spinning forever with
+  /// no way out. Any other failure — `FinanceFailure` (e.g. a partner's
+  /// concurrent withdrawal made this one exceed the fund's balance after
+  /// all, despite the sheet's own guard) or anything else thrown —
+  /// resets [AddTransactionEditing.submitting] and sets [AddTransactionEditing.
+  /// errorCode] on the *original* editing state instead of replacing it,
+  /// so the amount/category/note/etc the user typed survive the failure.
   Future<void> submit() async {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
@@ -181,7 +222,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (isFund && current.fundId == null) return;
     if (!isFund && current.categoryId == null) return;
 
-    emit(current.copyWith(submitting: true));
+    emit(current.copyWith(submitting: true, errorCode: null));
     final TransactionType type =
         prefill?.fixedType ??
         switch (current.type) {
@@ -198,19 +239,21 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     try {
       final Transaction? editing = prefill?.editing;
       if (editing != null) {
-        await _updateTransaction(
-          editing.id,
-          amount: amount,
-          type: type,
-          categoryId: categoryId,
-          clearCategory: isFund,
-          fundId: fundId,
-          clearFund: !isFund,
-          paidBy: paidBy,
-          occurredOn: current.date,
-          note: note,
-          clearNote: note == null,
-        );
+        await Future.any([
+          _updateTransaction(
+            editing.id,
+            amount: amount,
+            type: type,
+            categoryId: categoryId,
+            clearCategory: isFund,
+            fundId: fundId,
+            clearFund: !isFund,
+            paidBy: paidBy,
+            occurredOn: current.date,
+            note: note,
+            clearNote: note == null,
+          ),
+        ]).timeout(submitTimeout);
         emit(
           AddTransactionState.saved(
             editing.copyWith(
@@ -226,21 +269,25 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         );
         return;
       }
-      final Transaction transaction = await _addTransaction(
-        amount: amount,
-        type: type,
-        categoryId: categoryId,
-        fundId: fundId,
-        paidBy: paidBy,
-        occurredOn: current.date,
-        note: note,
-        sourceItemId: prefill?.sourceItemId,
-      );
+      final Transaction transaction = await Future.any([
+        _addTransaction(
+          amount: amount,
+          type: type,
+          categoryId: categoryId,
+          fundId: fundId,
+          paidBy: paidBy,
+          occurredOn: current.date,
+          note: note,
+          sourceItemId: prefill?.sourceItemId,
+        ),
+      ]).timeout(submitTimeout);
       emit(AddTransactionState.saved(transaction));
+    } on TimeoutException {
+      emit(current.copyWith(submitting: false, errorCode: 'timeout'));
     } on FinanceFailure catch (e) {
-      emit(AddTransactionState.failure(e.code));
+      emit(current.copyWith(submitting: false, errorCode: e.code));
     } catch (_) {
-      emit(const AddTransactionState.failure('unknown'));
+      emit(current.copyWith(submitting: false, errorCode: 'unknown'));
     }
   }
 
@@ -252,6 +299,24 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final AddTransactionState current = state;
     if (current is AddTransactionEditing) {
       emit(current.copyWith(partnerName: partner?.displayName));
+    }
+  }
+
+  /// One-shot load of the selected fund's balance, for the withdraw
+  /// guard/caption. Deliberately a single snapshot (`.first`), not a
+  /// live subscription like [_watchFunds] above: the guard is a UX
+  /// nicety against the common case, not the source of truth — the
+  /// repository itself re-checks the balance at submit time and still
+  /// throws `FinanceFailure('insufficient_funds')` if a concurrent
+  /// change (e.g. the partner withdrawing at the same time) made this
+  /// no longer fit, which `submit`'s `catch` surfaces as usual.
+  Future<void> _loadFundBalance() async {
+    final String? fundId = prefill?.fundId;
+    if (fundId == null) return;
+    final Fund? fund = await _watchFund(fundId).first;
+    final AddTransactionState current = state;
+    if (current is AddTransactionEditing) {
+      emit(current.copyWith(fundBalance: fund?.balance));
     }
   }
 
