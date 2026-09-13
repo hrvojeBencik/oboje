@@ -12,6 +12,7 @@ import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/month_summary.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
+import 'package:twogether_app/features/finance/domain/transaction_day_group.dart';
 import 'package:twogether_app/features/finance/domain/usecases/add_category_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/delete_transaction_use_case.dart';
@@ -375,10 +376,11 @@ void main() {
         );
         verify(
           () => addTransaction(
-            // rawDifference (17040), not settleUp (8520): the debtor's
-            // payment must close the full gap, not half of it.
-            amount: 17040,
-            type: TransactionType.expense,
+            // settleUp (8520), the amount actually owed, not
+            // rawDifference (17040): a `settlement` moves the balance by
+            // twice its amount, so the owed amount alone closes the gap.
+            amount: 8520,
+            type: TransactionType.settlement,
             categoryId: 'settle-cat',
             fundId: null,
             paidBy: Payer.user2,
@@ -441,9 +443,9 @@ void main() {
         ).called(1);
         verify(
           () => addTransaction(
-            // rawDifference (6000), not settleUp (3000): see above.
-            amount: 6000,
-            type: TransactionType.expense,
+            // settleUp (3000), not rawDifference (6000): see above.
+            amount: 3000,
+            type: TransactionType.settlement,
             categoryId: 'new-cat',
             fundId: null,
             paidBy: Payer.user1,
@@ -457,13 +459,14 @@ void main() {
   });
 
   group('settleUp end-to-end (real DriftFinanceRepository)', () {
-    // Regression test for the settle-up algebra: inserting an expense of
-    // X paid by the debtor shifts the difference by 2 * X, so closing a
-    // gap of `rawDifference` requires X == rawDifference.abs(), not
-    // settleUp.abs() (which only closes half the gap). Exercised against
-    // the real repository/DB so the fix is verified end to end, not just
-    // against the mocked use cases above. Run for both `isUser1` cases
-    // since the sign flip is perspective-dependent.
+    // Regression test for the settle-up fix: a settlement is a transfer,
+    // not spend, so it must not double-count the settled amount as
+    // spend. Recording it as a `settlement` of X (== settleUp.abs())
+    // paid by the debtor shifts `rawDifference` by 2 * X, closing the
+    // gap, while `spend` stays at the sum of the original expenses only.
+    // Exercised against the real repository/DB so the fix is verified
+    // end to end, not just against the mocked use cases above. Run for
+    // both `isUser1` cases since the sign flip is perspective-dependent.
     Future<void> runScenario({required bool isUser1}) async {
       final AppDatabase realDb = AppDatabase.forTesting();
       addTearDown(() => realDb.close());
@@ -513,6 +516,7 @@ void main() {
       final FinanceLoaded before = cubit.state as FinanceLoaded;
       expect(before.summary.settleUp, isUser1 ? 4000 : -4000);
       expect(before.summary.rawDifference, isUser1 ? 8000 : -8000);
+      expect(before.summary.spend, 12000);
 
       await cubit.settleUp();
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -520,6 +524,18 @@ void main() {
       final FinanceLoaded after = cubit.state as FinanceLoaded;
       expect(after.summary.settleUp, 0);
       expect(after.summary.rawDifference, 0);
+      // Spend stays at 120,00 (not 160,00): the settlement is a
+      // transfer, not spend.
+      expect(after.summary.spend, 12000);
+
+      final List<Transaction> settlements = [
+        for (final TransactionDayGroup group in after.groups)
+          for (final Transaction t in group.transactions)
+            if (t.type == TransactionType.settlement) t,
+      ];
+      expect(settlements, hasLength(1));
+      expect(settlements.single.amount, 4000);
+      expect(settlements.single.paidBy, Payer.user2);
     }
 
     test('isUser1 true: settling closes the full gap', () async {

@@ -236,13 +236,22 @@
       "amount": { "type": "String" }
     }
   },
-  "settleUpExplain": "This records a transfer of {amount} between you so the balance resets to zero.",
+  "settleUpExplain": "This records a payment of {amount} from {from} to {to}.",
   "@settleUpExplain": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": { "type": "String" },
+      "from": { "type": "String" },
+      "to": { "type": "String" }
     }
   },
   "settleUpNote": "Settle up",
+  "settlementCaption": "{payer} paid {other}",
+  "@settlementCaption": {
+    "placeholders": {
+      "payer": { "type": "String" },
+      "other": { "type": "String" }
+    }
+  },
   "newFund": "New fund",
   "editFund": "Edit fund",
   "deleteFund": "Delete fund",

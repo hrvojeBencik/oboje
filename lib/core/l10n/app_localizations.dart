@@ -1045,14 +1045,20 @@ abstract class AppLocalizations {
   /// No description provided for @settleUpExplain.
   ///
   /// In en, this message translates to:
-  /// **'This records a transfer of {amount} between you so the balance resets to zero.'**
-  String settleUpExplain(String amount);
+  /// **'This records a payment of {amount} from {from} to {to}.'**
+  String settleUpExplain(String amount, String from, String to);
 
   /// No description provided for @settleUpNote.
   ///
   /// In en, this message translates to:
   /// **'Settle up'**
   String get settleUpNote;
+
+  /// No description provided for @settlementCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'{payer} paid {other}'**
+  String settlementCaption(String payer, String other);
 
   /// No description provided for @newFund.
   ///

@@ -65,6 +65,11 @@ class AddTransactionPrefill {
           TransactionType.income => AddTransactionType.income,
           TransactionType.fundDeposit ||
           TransactionType.fundWithdrawal => AddTransactionType.fund,
+          // A settlement can't be created from the sheet, but editing one
+          // still routes through here; `fixedType` (below) keeps it a
+          // settlement regardless of this initial segment, and the
+          // segment is locked whenever `fixedType` is set.
+          TransactionType.settlement => AddTransactionType.expense,
         },
         fixedType: transaction.type,
         payer: transaction.paidBy,

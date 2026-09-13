@@ -188,6 +188,17 @@ class DriftFinanceRepository
         .map((rows) => _summarize(rows, start, _current.isUser1));
   }
 
+  /// [rows] already come from `watchTransactions`, scoped to the month.
+  /// `settlement` rows are excluded from [MonthSummary.spend]/`income`
+  /// (they're a transfer, not spend) but still move the balance: a
+  /// settlement paid by the debtor closes the gap it was created for, so
+  /// it must shift `diff` by twice its amount, same as the old (buggy)
+  /// approach of recording it as an `expense` did — except now that
+  /// shift comes from its own term instead of inflating `spend`. A
+  /// settlement paid by user1 pushes `diff` up (towards user1 being owed
+  /// more / owing less); paid by user2 it pushes `diff` down — the
+  /// opposite of an `expense`, because paying a settlement discharges
+  /// debt rather than creating it.
   static MonthSummary _summarize(
     List<TransactionRow> rows,
     DateTime month,
@@ -197,6 +208,8 @@ class DriftFinanceRepository
     var income = 0;
     var user1 = 0;
     var user2 = 0;
+    var settlementUser1 = 0;
+    var settlementUser2 = 0;
     for (final row in rows) {
       switch (row.type) {
         case TransactionType.expense:
@@ -211,12 +224,21 @@ class DriftFinanceRepository
           }
         case TransactionType.income:
           income += row.amount;
+        case TransactionType.settlement:
+          switch (row.paidBy) {
+            case Payer.user1:
+              settlementUser1 += row.amount;
+            case Payer.user2:
+              settlementUser2 += row.amount;
+            case Payer.shared:
+              break;
+          }
         case TransactionType.fundDeposit:
         case TransactionType.fundWithdrawal:
           break;
       }
     }
-    final diff = user1 - user2;
+    final diff = user1 - user2 + 2 * settlementUser1 - 2 * settlementUser2;
     final rawDifference = isUser1 ? diff : -diff;
     final settleUp = rawDifference ~/ 2;
     return MonthSummary(

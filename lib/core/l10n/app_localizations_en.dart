@@ -529,12 +529,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String settleUpExplain(String amount) {
-    return 'This records a transfer of $amount between you so the balance resets to zero.';
+  String settleUpExplain(String amount, String from, String to) {
+    return 'This records a payment of $amount from $from to $to.';
   }
 
   @override
   String get settleUpNote => 'Settle up';
+
+  @override
+  String settlementCaption(String payer, String other) {
+    return '$payer paid $other';
+  }
 
   @override
   String get newFund => 'New fund';

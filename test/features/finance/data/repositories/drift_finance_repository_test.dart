@@ -428,6 +428,57 @@ void main() {
       expect(fromUser2.settleUp, -2000);
       expect(fromUser2.rawDifference, -4000);
     });
+
+    test('a settlement excludes from spend and closes the gap it was '
+        'created for, and a smaller manual settlement only closes part '
+        'of it', () async {
+      await repository.addTransaction(
+        amount: 10000,
+        type: TransactionType.expense,
+        paidBy: Payer.user1,
+        occurredOn: now,
+      );
+      await repository.addTransaction(
+        amount: 2000,
+        type: TransactionType.expense,
+        paidBy: Payer.user2,
+        occurredOn: now,
+      );
+
+      // diff = 100,00 - 20,00 = 80,00 -> settleUp = +40,00 for user1.
+      var summary = await repository.watchMonthSummary(now).first;
+      expect(summary.settleUp, 4000);
+      expect(summary.rawDifference, 8000);
+      expect(summary.spend, 12000);
+
+      // A partial manual settlement of 10,00 paid by the debtor (user2)
+      // only closes a quarter of the 80,00 raw gap: 80,00 - 2*10,00 =
+      // 60,00, so settleUp drops from 40,00 to 30,00, not to zero.
+      await repository.addTransaction(
+        amount: 1000,
+        type: TransactionType.settlement,
+        paidBy: Payer.user2,
+        occurredOn: now,
+      );
+      summary = await repository.watchMonthSummary(now).first;
+      expect(summary.settleUp, 3000);
+      expect(summary.rawDifference, 6000);
+      // Still 120,00: the settlement is a transfer, not spend.
+      expect(summary.spend, 12000);
+
+      // Settling the rest (30,00, the amount actually owed now) zeroes
+      // the balance.
+      await repository.addTransaction(
+        amount: 3000,
+        type: TransactionType.settlement,
+        paidBy: Payer.user2,
+        occurredOn: now,
+      );
+      summary = await repository.watchMonthSummary(now).first;
+      expect(summary.settleUp, 0);
+      expect(summary.rawDifference, 0);
+      expect(summary.spend, 12000);
+    });
   });
 
   group('recurring rules', () {

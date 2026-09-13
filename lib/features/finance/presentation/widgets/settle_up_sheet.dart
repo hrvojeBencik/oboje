@@ -57,6 +57,12 @@ class _SettleUpSheetBody extends StatelessWidget {
           Text(
             l10n.settleUpExplain(
               formatMoney(settleUp.abs(), currency: currency),
+              settleUp > 0
+                  ? (loaded?.partnerName ?? '')
+                  : (loaded?.myName ?? l10n.payerMe),
+              settleUp > 0
+                  ? (loaded?.myName ?? l10n.payerMe)
+                  : (loaded?.partnerName ?? ''),
             ),
             style: AppTextStyles.caption,
           ),

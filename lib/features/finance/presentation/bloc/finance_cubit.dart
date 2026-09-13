@@ -40,9 +40,14 @@ typedef _AllData = ({
 /// funds streams, segment + category/payer filters, month navigation,
 /// delete-with-undo (pattern from `ListsCubit`,
 /// ../../../lists/presentation/bloc/lists_cubit.dart) and settle-up
-/// (spec §5.2: an `expense` transaction for `|summary.rawDifference|`,
+/// (spec §5.2: a `settlement` transaction for `|summary.settleUp|` — the
+/// amount actually owed, not `rawDifference`, which is twice that —
 /// paid by whichever side the balance says owes the other, under a
-/// system "Settle up" category found by name or created on demand).
+/// system "Settle up" category found by name or created on demand). A
+/// `settlement` is a transfer, not spend: it's excluded from
+/// `MonthSummary.spend` (see `DriftFinanceRepository._summarize`),
+/// unlike the old approach of recording it as an `expense`, which
+/// double-counted the settled amount as spend for the month.
 @injectable
 class FinanceCubit extends Cubit<FinanceState> {
   FinanceCubit(
@@ -144,13 +149,16 @@ class FinanceCubit extends Cubit<FinanceState> {
     _emitBuilt();
   }
 
-  /// Inserts the balancing `expense` transaction described above and
+  /// Inserts the balancing `settlement` transaction described above,
   /// zeroing `summary.settleUp`. A no-op while the balance is already
-  /// zero. The inserted amount is `summary.rawDifference.abs()` (not
-  /// `summary.settleUp.abs()`, which only closes half the gap — see
-  /// `MonthSummary.rawDifference`). [note] is the transaction note to
-  /// record (callers pass the localized `settleUpNote` string, since a
-  /// `Cubit` has no `BuildContext`/`AppLocalizations` of its own).
+  /// zero. The inserted amount is `summary.settleUp.abs()` — the amount
+  /// actually owed — not `summary.rawDifference.abs()`, which is twice
+  /// that (see `MonthSummary.rawDifference`): a `settlement` moves the
+  /// balance by twice its amount, unlike an `expense`, so recording the
+  /// real owed amount is what's needed to close the gap. [note] is the
+  /// transaction note to record (callers pass the localized
+  /// `settleUpNote` string, since a `Cubit` has no
+  /// `BuildContext`/`AppLocalizations` of its own).
   Future<void> settleUp({String? note}) async {
     final _AllData? data = _lastData;
     if (data == null || data.summary.settleUp == 0) return;
@@ -168,8 +176,8 @@ class FinanceCubit extends Cubit<FinanceState> {
     final Payer me = _current.isUser1 ? Payer.user1 : Payer.user2;
     final Payer partner = _current.isUser1 ? Payer.user2 : Payer.user1;
     await _addTransaction(
-      amount: data.summary.rawDifference.abs(),
-      type: TransactionType.expense,
+      amount: data.summary.settleUp.abs(),
+      type: TransactionType.settlement,
       categoryId: category.id,
       paidBy: partnerOwesMe ? partner : me,
       occurredOn: _clock.now(),

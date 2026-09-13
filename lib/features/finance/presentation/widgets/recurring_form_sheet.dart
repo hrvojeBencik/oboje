@@ -77,11 +77,15 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   Payer get _partnerPayer =>
       getIt<CurrentPartnership>().isUser1 ? Payer.user2 : Payer.user1;
 
+  // `settlement` never appears here — there are no settlement recurring
+  // rules — but the switch must stay exhaustive over `TransactionType`.
   static AddTransactionType _typeFor(TransactionType? type) => switch (type) {
     TransactionType.income => AddTransactionType.income,
     TransactionType.fundDeposit ||
     TransactionType.fundWithdrawal => AddTransactionType.fund,
-    TransactionType.expense || null => AddTransactionType.expense,
+    TransactionType.expense ||
+    TransactionType.settlement ||
+    null => AddTransactionType.expense,
   };
 
   @override

@@ -12,8 +12,18 @@ enum AttachmentParent { listItem, transaction }
 /// Whether a category is used for expenses or income.
 enum CategoryKind { expense, income }
 
-/// The kind of money movement a transaction represents.
-enum TransactionType { expense, income, fundDeposit, fundWithdrawal }
+/// The kind of money movement a transaction represents. [settlement] is a
+/// transfer between partners that closes (some of) the month's balance
+/// gap — it is never spend or income, so it is excluded from
+/// `MonthSummary.spend`/`income` (see `DriftFinanceRepository._summarize`)
+/// and never appears as a `recurring_rules.type`.
+enum TransactionType {
+  expense,
+  income,
+  fundDeposit,
+  fundWithdrawal,
+  settlement,
+}
 
 /// Who paid for a transaction.
 enum Payer { user1, user2, shared }

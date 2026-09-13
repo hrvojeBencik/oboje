@@ -30,7 +30,12 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
 
   /// Transactions for [partnershipId], newest first, excluding
   /// soft-deleted, optionally restricted to `[from, to]` (inclusive) and/or
-  /// by [categoryId], [fundId] or [paidBy].
+  /// by [categoryId], [fundId] or [paidBy]. A `settlement` transaction is
+  /// only ever returned when [categoryId] is `null` ("All"): it carries
+  /// the "Settle up" system category so the balance transfer has
+  /// somewhere to live, but it isn't a browsable expense category, so
+  /// filtering to any specific category (including "Settle up" itself)
+  /// hides it.
   Stream<List<TransactionRow>> watchTransactions(
     String partnershipId, {
     DateTime? from,
@@ -50,7 +55,11 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
       query.where((t) => t.occurredOn.isSmallerOrEqualValue(to));
     }
     if (categoryId != null) {
-      query.where((t) => t.categoryId.equals(categoryId));
+      query.where(
+        (t) =>
+            t.categoryId.equals(categoryId) &
+            t.type.equalsValue(TransactionType.settlement).not(),
+      );
     }
     if (fundId != null) {
       query.where((t) => t.fundId.equals(fundId));
