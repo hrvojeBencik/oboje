@@ -1408,6 +1408,12 @@ abstract class AppLocalizations {
   /// **'Remind {label} before'**
   String remindBefore(String label);
 
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'in {label} · {time}'**
+  String reminderBody(String label, String time);
+
   /// No description provided for @pinCountdown.
   ///
   /// In en, this message translates to:

@@ -11,6 +11,7 @@ import '../../../../core/sync/sync_engine.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../calendar/data/reminder_scheduler.dart';
 import '../../../finance/data/purchase_to_expense_bridge.dart';
 import '../../../finance/data/recurring_materializer.dart';
 import '../../../pairing/domain/entities/partnership.dart';
@@ -19,10 +20,11 @@ import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import 'session_state.dart';
 
-/// Decides which screen the app is showing and drives [SyncEngine]'s and
-/// [AttachmentUploader]'s lifecycle (the latter always alongside the
-/// former) from three streams: [AuthRepository.authState],
-/// [ProfileRepository.watchMine] and [PartnershipRepository.watchCurrent].
+/// Decides which screen the app is showing and drives [SyncEngine]'s,
+/// [AttachmentUploader]'s and [ReminderScheduler]'s lifecycle (the latter
+/// two always alongside the former) from three streams:
+/// [AuthRepository.authState], [ProfileRepository.watchMine] and
+/// [PartnershipRepository.watchCurrent].
 ///
 /// A singleton (there is exactly one session): [start] is called once from
 /// `main.dart`, right after `configureDependencies()`; [SessionNavigator]
@@ -40,6 +42,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._lifecycleSync,
     this._recurringMaterializer,
     this._purchaseToExpenseBridge,
+    this._reminderScheduler,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -52,9 +55,11 @@ class SessionCubit extends Cubit<SessionState> {
   final LifecycleSync _lifecycleSync;
   final RecurringMaterializer _recurringMaterializer;
   final PurchaseToExpenseBridge _purchaseToExpenseBridge;
+  final ReminderScheduler _reminderScheduler;
 
   bool _started = false;
   bool _recurringHookRegistered = false;
+  bool _reminderHookRegistered = false;
   AuthUser? _currentUser;
 
   /// The partnership id [SyncEngine.start] was last called with, or `null`
@@ -103,6 +108,7 @@ class SessionCubit extends Cubit<SessionState> {
       _lifecycleSync.stop();
       await _syncEngine.stop();
       await _attachmentUploader.stop();
+      await _reminderScheduler.stop();
       await _db.clearAll();
       emit(const SessionState.signedOut());
       return;
@@ -159,9 +165,14 @@ class SessionCubit extends Cubit<SessionState> {
       unawaited(_syncEngine.start(partnership.id));
       _attachmentUploader.start();
       _lifecycleSync.start();
+      _reminderScheduler.start();
       if (!_recurringHookRegistered) {
         _recurringHookRegistered = true;
         _lifecycleSync.addResumeHook(_recurringMaterializer.run);
+      }
+      if (!_reminderHookRegistered) {
+        _reminderHookRegistered = true;
+        _lifecycleSync.addResumeHook(_reminderScheduler.reschedule);
       }
     }
     unawaited(_recurringMaterializer.run());
@@ -174,6 +185,7 @@ class SessionCubit extends Cubit<SessionState> {
     _lifecycleSync.stop();
     await _syncEngine.stop();
     await _attachmentUploader.stop();
+    await _reminderScheduler.stop();
   }
 
   @override

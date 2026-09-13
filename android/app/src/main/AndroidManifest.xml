@@ -1,4 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- flutter_local_notifications: POST_NOTIFICATIONS lets ReminderScheduler
+         (lib/features/calendar/data/reminder_scheduler.dart) actually show a
+         scheduled notification on Android 13+ (granted via
+         NotificationGateway.requestPermission, called lazily — never at
+         launch); RECEIVE_BOOT_COMPLETED lets the plugin's boot receiver
+         below re-arm scheduled notifications after a device reboot. No
+         exact-alarm permission is requested — scheduling uses
+         AndroidScheduleMode.inexactAllowWhileIdle, which needs none. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="twogether_app"
         android:name="${applicationName}"
@@ -36,6 +46,20 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- flutter_local_notifications: required so the plugin can show a
+             notification once its scheduled alarm fires, and re-schedule
+             pending ones after a reboot (see the manifest permissions
+             above). Names per the plugin's README "AndroidManifest.xml
+             setup" section. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

@@ -11,6 +11,7 @@ import 'package:twogether_app/core/sync/sync_engine.dart';
 import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
 import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart';
 import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart';
 import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
@@ -39,6 +40,8 @@ class _MockRecurringMaterializer extends Mock
 class _MockPurchaseToExpenseBridge extends Mock
     implements PurchaseToExpenseBridge {}
 
+class _MockReminderScheduler extends Mock implements ReminderScheduler {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -56,6 +59,7 @@ void main() {
   late _MockLifecycleSync lifecycleSync;
   late _MockRecurringMaterializer recurringMaterializer;
   late _MockPurchaseToExpenseBridge purchaseToExpenseBridge;
+  late _MockReminderScheduler reminderScheduler;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -93,6 +97,7 @@ void main() {
     lifecycleSync = _MockLifecycleSync();
     recurringMaterializer = _MockRecurringMaterializer();
     purchaseToExpenseBridge = _MockPurchaseToExpenseBridge();
+    reminderScheduler = _MockReminderScheduler();
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -112,6 +117,8 @@ void main() {
     when(() => recurringMaterializer.run()).thenAnswer((_) async => 0);
     when(() => purchaseToExpenseBridge.start()).thenReturn(null);
     when(() => purchaseToExpenseBridge.close()).thenAnswer((_) async {});
+    when(() => reminderScheduler.start()).thenReturn(null);
+    when(() => reminderScheduler.stop()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -134,6 +141,7 @@ void main() {
     lifecycleSync,
     recurringMaterializer,
     purchaseToExpenseBridge,
+    reminderScheduler,
   );
 
   test('initial state is loading', () {
@@ -161,6 +169,7 @@ void main() {
       verify(() => syncEngine.stop()).called(1);
       verify(() => attachmentUploader.stop()).called(1);
       verify(() => lifecycleSync.stop()).called(1);
+      verify(() => reminderScheduler.stop()).called(1);
       expect(await db.select(db.syncState).get(), isEmpty);
       expect(currentPartnership.isActive, isFalse);
     },
@@ -224,7 +233,9 @@ void main() {
     verify(() => syncEngine.start('p1')).called(1);
     verify(() => attachmentUploader.start()).called(1);
     verify(() => lifecycleSync.start()).called(1);
-    verify(() => lifecycleSync.addResumeHook(any())).called(1);
+    verify(() => reminderScheduler.start()).called(1);
+    // One hook each for `RecurringMaterializer` and `ReminderScheduler`.
+    verify(() => lifecycleSync.addResumeHook(any())).called(2);
     // Once per `ready` emission, including the re-emitted duplicate.
     verify(() => recurringMaterializer.run()).called(2);
     expect(currentPartnership.isActive, isTrue);
@@ -251,6 +262,7 @@ void main() {
     verify(() => syncEngine.stop()).called(1);
     verify(() => attachmentUploader.stop()).called(1);
     verify(() => lifecycleSync.stop()).called(1);
+    verify(() => reminderScheduler.stop()).called(1);
     expect(currentPartnership.isActive, isFalse);
   });
 

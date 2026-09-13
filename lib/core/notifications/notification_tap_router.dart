@@ -1,0 +1,63 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/widgets.dart';
+import 'package:injectable/injectable.dart';
+
+import '../router/app_router.dart';
+import '../router/root_navigator.dart';
+import 'notification_gateway.dart';
+
+/// Pushes `EventDetailRoute` when the user taps a reminder notification
+/// (`ReminderScheduler`, `features/calendar/data/reminder_scheduler.dart`
+/// schedules them with the event id as payload). Started once from
+/// `main.dart`, right alongside `SessionCubit.start()` — unlike the
+/// scheduler itself, this has nothing to do with an active partnership
+/// (there's nothing to navigate to until a notification is tapped, so
+/// subscribing early is harmless) and must be listening before any
+/// cold-start tap payload is replayed on [NotificationGateway.taps].
+@lazySingleton
+class NotificationTapRouter {
+  NotificationTapRouter(this._gateway, this._rootNavigator);
+
+  final NotificationGateway _gateway;
+  final RootNavigator _rootNavigator;
+
+  StreamSubscription<String>? _sub;
+
+  /// Subscribes to [NotificationGateway.taps]. Idempotent: a second call
+  /// while already started does nothing.
+  void start() {
+    if (_sub != null) return;
+    _sub = _gateway.taps.listen(_onTap);
+  }
+
+  void _onTap(String payload) {
+    if (_tryPush(payload)) return;
+    // Cold-start tap: `taps` can replay the launch payload before
+    // `RootNavigator.navigatorKey` is attached to a working `Navigator`
+    // (this is subscribed to before `runApp`), so `overlayContext` isn't
+    // available yet. A *single* `addPostFrameCallback` isn't enough on its
+    // own: the app's very first drawn frame can still be a placeholder
+    // (e.g. the router resolving its initial route asynchronously) with
+    // no attached `Navigator` yet, and a post-frame callback only fires
+    // once. So retry on every subsequent frame until one finds a context.
+    _retryOnNextFrame(payload);
+  }
+
+  void _retryOnNextFrame(String payload) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_tryPush(payload)) return;
+      _retryOnNextFrame(payload);
+    });
+  }
+
+  /// Pushes `EventDetailRoute` if a usable [BuildContext] is available right
+  /// now; returns whether it did.
+  bool _tryPush(String payload) {
+    final BuildContext? context = _rootNavigator.overlayContext;
+    if (context == null) return false;
+    unawaited(context.router.push(EventDetailRoute(eventId: payload)));
+    return true;
+  }
+}

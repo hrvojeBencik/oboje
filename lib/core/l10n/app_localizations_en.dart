@@ -730,6 +730,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reminderBody(String label, String time) {
+    return 'in $label · $time';
+  }
+
+  @override
   String get pinCountdown => 'Pin countdown on Home';
 
   @override

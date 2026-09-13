@@ -336,6 +336,13 @@
       "label": { "type": "String" }
     }
   },
+  "reminderBody": "in {label} · {time}",
+  "@reminderBody": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
   "pinCountdown": "Pin countdown on Home",
   "showCountdownOnHome": "Show countdown on Home",
   "deleteEvent": "Delete event",

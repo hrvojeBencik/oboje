@@ -16,6 +16,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
+import 'package:twogether_app/core/notifications/local_notification_gateway.dart'
+    as _i825;
+import 'package:twogether_app/core/notifications/notification_gateway.dart'
+    as _i761;
+import 'package:twogether_app/core/notifications/notification_tap_router.dart'
+    as _i374;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
@@ -31,6 +37,8 @@ import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/testing/fake_attachment_storage.dart'
     as _i497;
 import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
+import 'package:twogether_app/core/testing/fake_notification_gateway.dart'
+    as _i965;
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
     as _i338;
 import 'package:twogether_app/core/testing/fake_photo_picker.dart' as _i1021;
@@ -65,6 +73,8 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart'
+    as _i990;
 import 'package:twogether_app/features/calendar/data/repositories/drift_events_repository.dart'
     as _i1015;
 import 'package:twogether_app/features/calendar/domain/entities/event.dart'
@@ -240,6 +250,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i761.NotificationGateway>(
+      () => _i965.FakeNotificationGateway(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i60.RemoteStore>(
       () => _i186.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -292,6 +306,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.testDb,
       registerFor: {_test},
+    );
+    gh.lazySingleton<_i761.NotificationGateway>(
+      () => _i825.LocalNotificationGateway(),
+      registerFor: {_prod},
     );
     gh.factory<_i829.AuthCubit>(
       () => _i829.AuthCubit(
@@ -455,6 +473,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
       ),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i374.NotificationTapRouter>(
+      () => _i374.NotificationTapRouter(
+        gh<_i761.NotificationGateway>(),
+        gh<_i247.RootNavigator>(),
+      ),
     );
     gh.factory<_i630.AddEventUseCase>(
       () => _i630.AddEventUseCase(gh<_i597.EventsRepository>()),
@@ -625,6 +649,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i846.LastUsedList>(),
       ),
     );
+    gh.lazySingleton<_i990.ReminderScheduler>(
+      () => _i990.ReminderScheduler(
+        gh<_i597.EventsRepository>(),
+        gh<_i761.NotificationGateway>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factoryParam<_i388.ItemDetailCubit, String, dynamic>(
       (itemId, _) => _i388.ItemDetailCubit(
         itemId,
@@ -673,6 +704,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i142.LifecycleSync>(),
         gh<_i600.RecurringMaterializer>(),
         gh<_i563.PurchaseToExpenseBridge>(),
+        gh<_i990.ReminderScheduler>(),
       ),
     );
     return this;

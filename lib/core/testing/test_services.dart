@@ -2,11 +2,12 @@ import '../di/injection.dart';
 import '../sync/lifecycle_sync.dart';
 import '../sync/sync_engine.dart';
 import '../../features/attachments/data/attachment_uploader.dart';
+import '../../features/calendar/data/reminder_scheduler.dart';
 
 /// Stops every background service `SessionCubit` starts once it reaches
 /// `SessionState.ready` — [SyncEngine] (whose `pollInterval` timer is the
-/// one that trips flutter_test's "pending timer" check), [LifecycleSync]
-/// and [AttachmentUploader].
+/// one that trips flutter_test's "pending timer" check), [LifecycleSync],
+/// [AttachmentUploader] and [ReminderScheduler].
 ///
 /// A widget test that drives `SessionCubit` to `ready` (directly, or via
 /// pumping `TwogetherApp` and calling `getIt<SessionCubit>().start()`)
@@ -34,6 +35,9 @@ Future<void> stopBackgroundServices() async {
   }
   if (getIt.isRegistered<AttachmentUploader>()) {
     await getIt<AttachmentUploader>().stop();
+  }
+  if (getIt.isRegistered<ReminderScheduler>()) {
+    await getIt<ReminderScheduler>().stop();
   }
   if (getIt.isRegistered<LifecycleSync>()) {
     getIt<LifecycleSync>().stop();
