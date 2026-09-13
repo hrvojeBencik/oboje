@@ -18,14 +18,24 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
     with _$PartnershipDaoMixin {
   PartnershipDao(super.db);
 
-  /// The active partnership [userId] belongs to, if any.
-  Stream<PartnershipRow?> watchActive(String userId) {
-    return (select(partnerships)..where(
-          (t) =>
-              t.status.equalsValue(PartnershipStatus.active) &
-              (t.user1Id.equals(userId) | t.user2Id.equals(userId)),
-        ))
-        .watchSingleOrNull();
+  /// [userId]'s current (pending or active) partnership, live — the
+  /// newest by `createdAt`, same pick `SupabasePartnershipRepository
+  /// .watchCurrent`'s `_pickCurrent` makes remotely. Archived partnerships
+  /// never count as "current". Used by `SessionCubit` to derive its
+  /// landing state from Drift alone, before any remote read answers.
+  Stream<PartnershipRow?> watchActiveForUser(String userId) {
+    final query = select(partnerships)
+      ..where(
+        (t) =>
+            (t.status.equalsValue(PartnershipStatus.active) |
+                t.status.equalsValue(PartnershipStatus.pending)) &
+            (t.user1Id.equals(userId) | t.user2Id.equals(userId)),
+      )
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+      ])
+      ..limit(1);
+    return query.watchSingleOrNull();
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.

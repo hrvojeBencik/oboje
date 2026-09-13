@@ -18,6 +18,14 @@ sealed class SessionState with _$SessionState {
   /// No signed-in user. The local database has already been wiped.
   const factory SessionState.signedOut() = SessionSignedOut;
 
+  /// Signed in, but nothing is mirrored locally yet (first launch on this
+  /// device) and the remote profile/partnership read has failed or not
+  /// answered within [SessionCubit.remoteTimeout]. `SplashScreen` stays up
+  /// and shows a "Can't reach the server" message with a retry action
+  /// ([SessionCubit.retry]). Once a remote read succeeds, this advances to
+  /// whichever of [needsProfile] / [needsPartner] / [ready] it implies.
+  const factory SessionState.offline(AuthUser user) = SessionOffline;
+
   /// Signed in, but the profile has no display name yet.
   const factory SessionState.needsProfile(AuthUser user) = SessionNeedsProfile;
 

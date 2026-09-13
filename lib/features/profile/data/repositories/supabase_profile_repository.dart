@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -39,17 +41,29 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   String get _uid => _client.auth.currentUser!.id;
 
+  /// The `profiles` realtime stream is wrapped in [_ResilientRealtimeSub]
+  /// rather than listened to directly: a socket/DNS error used to
+  /// terminate this stream (and, through it, `SessionCubit`'s
+  /// subscription), leaving the Splash screen hanging forever with no
+  /// retry. Now such an error is caught, logged, and the underlying
+  /// stream is re-opened with backoff instead.
   @override
   Stream<Profile?> watchMine() {
-    final Stream<Profile?> remote = _client
-        .from('profiles')
-        .stream(primaryKey: <String>['user_id'])
-        .eq('user_id', _uid)
-        .map(
-          (List<Map<String, dynamic>> rows) =>
-              rows.isEmpty ? null : _mirror(rows.first),
-        );
-    return _merge(remote, _updates.stream);
+    final String uid = _uid;
+    final StreamController<Profile?> remoteController =
+        StreamController<Profile?>.broadcast();
+    final _ResilientRealtimeSub sub = _ResilientRealtimeSub(
+      label: 'profiles(user_id=$uid)',
+      open: () => _client
+          .from('profiles')
+          .stream(primaryKey: <String>['user_id'])
+          .eq('user_id', uid),
+      onRows: (rows) {
+        remoteController.add(rows.isEmpty ? null : _mirror(rows.first));
+      },
+    )..start();
+    remoteController.onCancel = sub.cancel;
+    return _merge(remoteController.stream, _updates.stream);
   }
 
   @override
@@ -140,5 +154,69 @@ class SupabaseProfileRepository implements ProfileRepository {
       },
     );
     return controller.stream;
+  }
+}
+
+/// Keeps a Supabase realtime `stream()` alive across socket/DNS errors:
+/// on error, logs and re-opens [open] after an exponential backoff (1s,
+/// 2s, 4s, ... capped at 30s; reset to 1s after the next successful data
+/// event) instead of letting the error propagate to the caller.
+class _ResilientRealtimeSub {
+  _ResilientRealtimeSub({
+    required this.label,
+    required this.open,
+    required this.onRows,
+  });
+
+  final String label;
+  final Stream<List<Map<String, dynamic>>> Function() open;
+  final void Function(List<Map<String, dynamic>> rows) onRows;
+
+  static const Duration _initialBackoff = Duration(seconds: 1);
+  static const Duration _maxBackoff = Duration(seconds: 30);
+
+  StreamSubscription<List<Map<String, dynamic>>>? _sub;
+  Timer? _retryTimer;
+  Duration _backoff = _initialBackoff;
+  bool _cancelled = false;
+
+  void start() => _subscribe();
+
+  void _subscribe() {
+    if (_cancelled) return;
+    _sub = open().listen(
+      (rows) {
+        _backoff = _initialBackoff;
+        onRows(rows);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        debugPrint(
+          '$label: realtime stream error, retrying in $_backoff: $error',
+        );
+        unawaited(_sub?.cancel());
+        _scheduleRetry();
+      },
+    );
+  }
+
+  void _scheduleRetry() {
+    if (_cancelled) return;
+    _retryTimer?.cancel();
+    final Duration delay = _backoff;
+    _retryTimer = Timer(delay, () {
+      if (!_cancelled) _subscribe();
+    });
+    _backoff = Duration(
+      milliseconds: math.min(
+        _backoff.inMilliseconds * 2,
+        _maxBackoff.inMilliseconds,
+      ),
+    );
+  }
+
+  Future<void> cancel() async {
+    _cancelled = true;
+    _retryTimer?.cancel();
+    await _sub?.cancel();
   }
 }

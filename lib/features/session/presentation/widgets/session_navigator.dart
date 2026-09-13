@@ -13,9 +13,12 @@ import '../bloc/session_state.dart';
 /// state, unless the top route is already there (`router.current.name`).
 ///
 /// [SplashScreen] does not navigate itself; the first `replaceAll` away
-/// from it happens here, the first time a non-[SessionLoading] state
-/// arrives — [SessionCubit.start] is called once from `main.dart`, right
-/// after DI is configured, before [runApp].
+/// from it happens here, the first time a state other than
+/// [SessionLoading]/[SessionOffline] arrives — both map to `null` (stay
+/// put), so a device with nothing mirrored locally yet and no network
+/// stays on Splash instead of bouncing to a route it can't back up with
+/// data. [SessionCubit.start] is called once from `main.dart`, right after
+/// DI is configured, before [runApp].
 class SessionNavigator extends StatelessWidget {
   const SessionNavigator({required this.child, super.key});
 
@@ -45,6 +48,9 @@ class SessionNavigator extends StatelessWidget {
 
 PageRouteInfo? _targetRoute(SessionState state) => switch (state) {
   SessionLoading() => null,
+  // Nothing mirrored locally yet and the remote read hasn't answered:
+  // stay on Splash, which shows its own offline message/retry action.
+  SessionOffline() => null,
   SessionSignedOut() => const WelcomeRoute(),
   SessionNeedsProfile() => const ProfileSetupRoute(),
   SessionNeedsPartner() => const PairingRoute(),

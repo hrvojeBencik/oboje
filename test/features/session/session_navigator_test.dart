@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/app.dart';
@@ -13,8 +15,38 @@ import 'package:twogether_app/features/profile/domain/entities/profile.dart';
 import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
 import 'package:twogether_app/features/profile/presentation/screens/profile_setup_screen.dart';
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
+import 'package:twogether_app/features/splash/presentation/screens/splash_screen.dart';
 
 const AuthUser _user = AuthUser(id: 'test-user', email: 'test@twogether.test');
+
+/// [ProfileRepository] whose [watchMine] never emits until [emit] is
+/// called — unlike [FakeProfileRepository], which always yields its
+/// current value (even `null`) as soon as it's listened to. Used to
+/// simulate a remote read that hangs (e.g. a DNS outage) rather than one
+/// that answers quickly with "no profile yet".
+class _HangingProfileRepository implements ProfileRepository {
+  Profile? _profile;
+  final StreamController<Profile?> _controller =
+      StreamController<Profile?>.broadcast();
+
+  void emit(Profile? profile) {
+    _profile = profile;
+    _controller.add(profile);
+  }
+
+  @override
+  Stream<Profile?> watchMine() => _controller.stream;
+
+  @override
+  Future<Profile?> getMine() async => _profile;
+
+  @override
+  Future<void> updateDisplayName(String name) async {}
+
+  @override
+  Future<Profile?> getPartner(String partnershipId) async => null;
+}
 
 void main() {
   late FakeAuthRepository authRepo;
@@ -71,4 +103,40 @@ void main() {
 
     expect(find.byType(PairingScreen), findsOneWidget);
   });
+
+  testWidgets(
+    'signed-in user with no local data and a hanging profile read stays on '
+    'Splash and goes offline, then advances once the read finally answers',
+    (tester) async {
+      final Duration originalRemoteTimeout = SessionCubit.remoteTimeout;
+      SessionCubit.remoteTimeout = const Duration(milliseconds: 30);
+      addTearDown(() => SessionCubit.remoteTimeout = originalRemoteTimeout);
+
+      final _HangingProfileRepository hanging = _HangingProfileRepository();
+      getIt.unregister<ProfileRepository>();
+      getIt.registerLazySingleton<ProfileRepository>(() => hanging);
+
+      await tester.pumpWidget(const TwogetherApp());
+
+      authRepo.setUser(_user);
+      getIt<SessionCubit>().start();
+      // Settles once `remoteTimeout` (virtualized by flutter_test's fake
+      // clock, so this doesn't really wait 30ms of wall time) elapses with
+      // nothing mirrored locally and no remote answer.
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(getIt<SessionCubit>().state, const SessionState.offline(_user));
+
+      // The read finally answers: this must cancel the retry loop
+      // `SessionCubit` started (otherwise its pending `Timer` trips
+      // flutter_test's "pending timer" check at the end of this test) and
+      // advance past Splash.
+      hanging.emit(const Profile(userId: 'test-user', displayName: 'Mia'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(find.byType(PairingScreen), findsOneWidget);
+    },
+  );
 }
