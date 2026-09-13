@@ -34,7 +34,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   /// those cubits, the deletion itself already happened by the time this
   /// fires (see [deleteCategory]'s doc comment) — this timer only bounds
   /// how long [undoDelete] can still reverse it.
-  static Duration undoDelay = const Duration(seconds: 6);
+  static Duration undoDelay = const Duration(seconds: 8);
 
   StreamSubscription<List<Category>>? _subscription;
   Timer? _undoTimer;

@@ -138,7 +138,7 @@ void main() {
     });
 
     tearDown(() {
-      CategoriesCubit.undoDelay = const Duration(seconds: 6);
+      CategoriesCubit.undoDelay = const Duration(seconds: 8);
     });
 
     test(

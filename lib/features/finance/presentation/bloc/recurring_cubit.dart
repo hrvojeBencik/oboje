@@ -55,7 +55,7 @@ class RecurringCubit extends Cubit<RecurringState> {
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
-  static Duration undoDelay = const Duration(seconds: 6);
+  static Duration undoDelay = const Duration(seconds: 8);
 
   StreamSubscription<_AllData>? _subscription;
   _AllData? _lastData;

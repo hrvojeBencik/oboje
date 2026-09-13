@@ -97,7 +97,7 @@ void main() {
   });
 
   tearDown(() async {
-    RecurringCubit.undoDelay = const Duration(seconds: 6);
+    RecurringCubit.undoDelay = const Duration(seconds: 8);
     await rulesController.close();
     await categoriesController.close();
     await fundsController.close();

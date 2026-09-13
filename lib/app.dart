@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/router/app_router.dart';
+import 'core/router/root_navigator.dart';
 import 'core/theme/app_theme.dart';
 import 'features/session/presentation/widgets/session_navigator.dart';
 
@@ -16,7 +17,15 @@ class TwogetherApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return SessionNavigator(
       child: MaterialApp.router(
-        routerConfig: getIt<AppRouter>().config(),
+        // Registers `RootNavigator.observer` on the root navigator and
+        // every nested one (auto_route calls this builder again for each
+        // nested `AutoRouter`/`AutoTabsRouter`), so
+        // `PurchaseToExpenseBridge` can tell whether a modal bottom sheet
+        // or dialog is open anywhere in the app before showing its
+        // SnackBar — see `PopupRouteObserver`'s doc.
+        routerConfig: getIt<AppRouter>().config(
+          navigatorObservers: () => [getIt<RootNavigator>().observer],
+        ),
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

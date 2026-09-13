@@ -156,4 +156,120 @@ void main() {
       await disposeTree(tester);
     },
   );
+
+  testWidgets('ItemPurchased while a modal bottom sheet is open is queued: no '
+      'SnackBar shows until the sheet closes, then it shows with a working '
+      'Add expense action', (tester) async {
+    // Same oversized surface as the test above, since this one also
+    // opens `AddTransactionSheet`.
+    final Size originalSize = tester.view.physicalSize;
+    final double originalRatio = tester.view.devicePixelRatio;
+    tester.view.physicalSize = const Size(393 * 3, 1400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(() {
+      tester.view.physicalSize = originalSize;
+      tester.view.devicePixelRatio = originalRatio;
+      tester.view.reset();
+    });
+
+    late String itemId;
+    await tester.runAsync(() async {
+      await getIt<FinanceRepository>().addCategory(
+        name: 'Home',
+        icon: '🏠',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+      );
+      final ShoppingList list = await getIt<ListsRepository>().createList(
+        name: 'Bathroom renovation',
+        type: ListType.complex,
+      );
+      final ListItem item = await getIt<ListsRepository>().addItem(
+        list.id,
+        'Lamp',
+      );
+      itemId = item.id;
+    });
+
+    // `navigatorObservers` here is what `TwogetherApp` wires up for real
+    // via `AppRouter.config(navigatorObservers: () =>
+    // [rootNavigator.observer])`; registering the same instance
+    // directly on this bare `MaterialApp`'s own (only) `Navigator` is
+    // enough to exercise it without booting the whole app/router.
+    final RootNavigator rootNavigator = getIt<RootNavigator>();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        navigatorKey: rootNavigator.navigatorKey,
+        navigatorObservers: [rootNavigator.observer],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                builder: (_) => const SizedBox(height: 200),
+              ),
+              child: const Text('Open sheet'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // Stand-in for the item detail sheet still being open at the moment
+    // `ItemPurchased` fires — any modal bottom sheet route exercises
+    // `PopupRouteObserver` the same way.
+    await tester.tap(find.text('Open sheet'));
+    await tester.pumpAndSettle();
+    expect(rootNavigator.observer.popupOnTop, isTrue);
+
+    final PurchaseToExpenseBridge bridge = getIt<PurchaseToExpenseBridge>();
+    bridge.start();
+
+    getIt<AppEventBus>().emit(
+      ItemPurchased(
+        itemId: itemId,
+        listId: 'l1',
+        listName: 'Bathroom renovation',
+        text: 'Lamp',
+        estimatedCost: 1500,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      find.text('Added to your purchases'),
+      findsNothing,
+      reason:
+          'a SnackBar shown while the sheet is open would render '
+          'underneath it and auto-dismiss before the sheet closes, so it '
+          'must not show yet',
+    );
+
+    // Close the sheet (swipe-down or barrier tap on device; popping the
+    // route directly is the same signal `PopupRouteObserver` reacts to).
+    Navigator.of(tester.element(find.byType(SizedBox))).pop();
+    await tester.pumpAndSettle();
+
+    expect(rootNavigator.observer.popupOnTop, isFalse);
+    expect(
+      find.text('Added to your purchases'),
+      findsOneWidget,
+      reason:
+          'once the sheet closes and popupsCleared fires, the queued '
+          'SnackBar must show',
+    );
+    expect(find.text('Add expense'), findsOneWidget);
+
+    await tester.tap(find.text('Add expense'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('€ 15,00'), findsOneWidget);
+    expect(find.text('Lamp'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 }

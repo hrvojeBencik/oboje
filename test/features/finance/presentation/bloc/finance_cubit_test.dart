@@ -143,7 +143,7 @@ void main() {
   });
 
   tearDown(() async {
-    FinanceCubit.undoDelay = const Duration(seconds: 6);
+    FinanceCubit.undoDelay = const Duration(seconds: 8);
     await summaryController.close();
     await transactionsController.close();
     await categoriesController.close();
