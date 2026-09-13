@@ -8,7 +8,7 @@ abstract class AppConfig {
 
   /// Shown as the literal version caption on the Settings screen;
   /// `package_info_plus` is not added in M1 (YAGNI).
-  static const appVersion = '0.1.0';
+  static const appVersion = '1.0.0';
 
   /// Google OAuth Web client ID, used as `serverClientId` so Supabase can
   /// verify the ID token. Empty unless U2 has been completed and the value
