@@ -198,6 +198,7 @@ class _AddEventFormState extends State<_AddEventForm> {
           onSelect: cubit.selectReminder,
         ),
         _ToggleRow(
+          switchKey: const Key('pin-toggle'),
           label: l10n.pinCountdown,
           value: state.isPinned,
           onChanged: cubit.togglePinned,
@@ -286,23 +287,33 @@ class _ToggleRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.switchKey,
   });
 
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
+  final Key? switchKey;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: AppTextStyles.label)),
-        Switch(
-          value: value,
-          activeTrackColor: AppColors.finance,
-          onChanged: onChanged,
-        ),
-      ],
+    // The whole row toggles, not just the small `Switch` hit target — it
+    // sits inside a `SingleChildScrollView` (`AddEventSheet`), and a tap
+    // that lands a few pixels off the switch's thumb/track should still
+    // register instead of silently doing nothing.
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: AppTextStyles.label)),
+          Switch(
+            key: switchKey,
+            value: value,
+            activeTrackColor: AppColors.finance,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
     );
   }
 }
