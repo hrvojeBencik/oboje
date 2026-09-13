@@ -131,6 +131,32 @@ void main() {
     },
   );
 
+  testWidgets('hides the system "Settle up" category from the category chips', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await getIt<FinanceRepository>().addCategory(
+        name: 'Groceries',
+        icon: '🛒',
+        color: '#FF8A65',
+        kind: CategoryKind.expense,
+      );
+      await getIt<FinanceRepository>().addCategory(
+        name: 'Settle up',
+        icon: 'wallet',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+      );
+    });
+
+    await pumpSheetOpener(tester);
+
+    expect(find.text('Groceries'), findsOneWidget);
+    expect(find.text('Settle up'), findsNothing);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('Save stays disabled until an amount and a category are set', (
     tester,
   ) async {

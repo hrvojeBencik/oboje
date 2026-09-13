@@ -32,7 +32,6 @@ class EventDetailContent extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EventDetailCubit cubit = context.read<EventDetailCubit>();
     final Event event = state.event;
-    final DateTime startsLocal = event.startsAt.toLocal();
 
     return Scaffold(
       body: SafeArea(
@@ -41,19 +40,7 @@ class EventDetailContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => context.router.maybePop(),
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const Spacer(),
-                  EventDetailMenu(event: event),
-                ],
-              ),
+              _DetailHeader(event: event),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: AppSizes.s32),
@@ -69,60 +56,9 @@ class EventDetailContent extends StatelessWidget {
                     ],
                     Text(event.title, style: AppTextStyles.title),
                     const SizedBox(height: AppSizes.s16),
-                    AppCard(
-                      child: Column(
-                        children: [
-                          _DetailRow(
-                            icon: Icons.calendar_today_outlined,
-                            label: DateFormat('EEE, d MMM yyyy')
-                                .format(startsLocal),
-                            caption: _timeCaption(l10n, event),
-                          ),
-                          if (event.location != null &&
-                              event.location!.isNotEmpty) ...[
-                            const Divider(
-                              height: 1,
-                              thickness: 1,
-                              color: AppColors.border,
-                            ),
-                            _DetailRow(
-                              icon: Icons.location_on_outlined,
-                              label: event.location!,
-                            ),
-                          ],
-                          const Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: AppColors.border,
-                          ),
-                          _DetailRow(
-                            icon: Icons.schedule_outlined,
-                            label: _reminderLabel(l10n, event),
-                          ),
-                        ],
-                      ),
-                    ),
+                    _DetailCard(event: event, l10n: l10n),
                     const SizedBox(height: AppSizes.s16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.s4,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.showCountdownOnHome,
-                              style: AppTextStyles.label,
-                            ),
-                          ),
-                          Switch(
-                            value: event.isPinned,
-                            activeTrackColor: AppColors.finance,
-                            onChanged: cubit.setPinned,
-                          ),
-                        ],
-                      ),
-                    ),
+                    _PinnedToggleRow(event: event, cubit: cubit, l10n: l10n),
                     const SizedBox(height: AppSizes.s24),
                     AppButton(
                       label: l10n.deleteEvent,
@@ -198,6 +134,95 @@ class EventDetailContent extends StatelessWidget {
     if (confirmed != true) return;
     await cubit.deleteEvent();
     if (context.mounted) unawaited(context.router.maybePop());
+  }
+}
+
+/// Back button and [EventDetailMenu], above the scrollable content.
+class _DetailHeader extends StatelessWidget {
+  const _DetailHeader({required this.event});
+
+  final Event event;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: () => context.router.maybePop(),
+          icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+        ),
+        const Spacer(),
+        EventDetailMenu(event: event),
+      ],
+    );
+  }
+}
+
+/// The date/location/reminder rows card.
+class _DetailCard extends StatelessWidget {
+  const _DetailCard({required this.event, required this.l10n});
+
+  final Event event;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime startsLocal = event.startsAt.toLocal();
+    return AppCard(
+      child: Column(
+        children: [
+          _DetailRow(
+            icon: Icons.calendar_today_outlined,
+            label: DateFormat('EEE, d MMM yyyy').format(startsLocal),
+            caption: EventDetailContent._timeCaption(l10n, event),
+          ),
+          if (event.location != null && event.location!.isNotEmpty) ...[
+            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            _DetailRow(
+              icon: Icons.location_on_outlined,
+              label: event.location!,
+            ),
+          ],
+          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          _DetailRow(
+            icon: Icons.schedule_outlined,
+            label: EventDetailContent._reminderLabel(l10n, event),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The "Show countdown on Home" switch row.
+class _PinnedToggleRow extends StatelessWidget {
+  const _PinnedToggleRow({
+    required this.event,
+    required this.cubit,
+    required this.l10n,
+  });
+
+  final Event event;
+  final EventDetailCubit cubit;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(l10n.showCountdownOnHome, style: AppTextStyles.label),
+          ),
+          Switch(
+            value: event.isPinned,
+            activeTrackColor: AppColors.finance,
+            onChanged: cubit.setPinned,
+          ),
+        ],
+      ),
+    );
   }
 }
 

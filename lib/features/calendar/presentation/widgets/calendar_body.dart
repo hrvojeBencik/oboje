@@ -121,35 +121,56 @@ class _EarlierSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final CalendarCubit cubit = context.read<CalendarCubit>();
-
     if (!state.showEarlier) {
-      return Center(
-        child: TextButton(
-          onPressed: cubit.loadEarlier,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.earlier,
-                style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
-              ),
-              const SizedBox(width: AppSizes.s4 + 2),
-              const Icon(
-                Icons.keyboard_arrow_down,
-                size: AppSizes.iconSm,
-                color: AppColors.textMuted,
-              ),
-            ],
-          ),
-        ),
-      );
+      return _EarlierToggle(onTap: context.read<CalendarCubit>().loadEarlier);
     }
-
     if (state.earlierEvents.isEmpty) return const SizedBox.shrink();
+    return _EarlierList(events: state.earlierEvents);
+  }
+}
 
-    final int count = state.earlierEvents.length;
+/// The collapsed "Earlier ⌄" tap target.
+class _EarlierToggle extends StatelessWidget {
+  const _EarlierToggle({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Center(
+      child: TextButton(
+        onPressed: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.earlier,
+              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+            ),
+            const SizedBox(width: AppSizes.s4 + 2),
+            const Icon(
+              Icons.keyboard_arrow_down,
+              size: AppSizes.iconSm,
+              color: AppColors.textMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The expanded list of earlier (past) events.
+class _EarlierList extends StatelessWidget {
+  const _EarlierList({required this.events});
+
+  final List<Event> events;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int count = events.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -163,12 +184,12 @@ class _EarlierSection extends StatelessWidget {
             children: [
               for (int i = 0; i < count; i++)
                 AgendaEventRow(
-                  event: state.earlierEvents[i],
-                  isPinned: state.earlierEvents[i].isPinned,
+                  event: events[i],
+                  isPinned: events[i].isPinned,
                   showDateInCaption: true,
                   showDivider: i < count - 1,
                   onTap: () => context.router.push(
-                    EventDetailRoute(eventId: state.earlierEvents[i].id),
+                    EventDetailRoute(eventId: events[i].id),
                   ),
                 ),
             ],

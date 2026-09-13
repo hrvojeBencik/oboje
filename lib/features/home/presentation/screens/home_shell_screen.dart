@@ -10,6 +10,7 @@ import '../../../../features/calendar/presentation/widgets/add_event_sheet.dart'
 import '../../../../features/finance/domain/entities/transaction.dart';
 import '../../../../features/finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../../../features/lists/presentation/widgets/quick_add_item_sheet.dart';
+import '../../../../features/session/presentation/bloc/session_cubit.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
@@ -56,19 +57,10 @@ class HomeShellScreen extends StatelessWidget {
       ],
       builder: (BuildContext context, Widget child) {
         final TabsRouter tabsRouter = AutoTabsRouter.of(context);
-        final SyncEngine syncEngine = getIt<SyncEngine>();
         return Scaffold(
           body: Column(
             children: [
-              StreamBuilder<SyncStatus>(
-                stream: syncEngine.status,
-                initialData: syncEngine.currentStatus,
-                builder: (context, snapshot) {
-                  return AppSyncStatusBar(
-                    status: snapshot.data ?? SyncStatus.idle,
-                  );
-                },
-              ),
+              const _ShellSyncStatusBar(),
               Expanded(child: child),
             ],
           ),
@@ -89,6 +81,38 @@ class HomeShellScreen extends StatelessWidget {
               ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+/// Combines `SyncEngine.status` with `SessionCubit.offline` for
+/// [AppSyncStatusBar]. Nested `StreamBuilder`s rather than a shared
+/// `combineLatest` helper: both streams already replay their current
+/// value to a new subscriber (see each getter's doc comment), so there is
+/// no "wait for both to have emitted once" concern a real combine-latest
+/// would otherwise need to handle.
+class _ShellSyncStatusBar extends StatelessWidget {
+  const _ShellSyncStatusBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final SyncEngine syncEngine = getIt<SyncEngine>();
+    final SessionCubit session = getIt<SessionCubit>();
+    return StreamBuilder<bool>(
+      stream: session.offline,
+      initialData: session.isOffline,
+      builder: (context, offlineSnapshot) {
+        return StreamBuilder<SyncStatus>(
+          stream: syncEngine.status,
+          initialData: syncEngine.currentStatus,
+          builder: (context, statusSnapshot) {
+            return AppSyncStatusBar(
+              status: statusSnapshot.data ?? SyncStatus.idle,
+              offline: offlineSnapshot.data ?? false,
+            );
+          },
         );
       },
     );

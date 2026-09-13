@@ -298,6 +298,12 @@ abstract class AppLocalizations {
   /// **'shared with {name}'**
   String sharedWith(String name);
 
+  /// No description provided for @sharedWithPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'shared with your partner'**
+  String get sharedWithPartner;
+
   /// No description provided for @renameList.
   ///
   /// In en, this message translates to:
@@ -405,6 +411,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some changes could not be saved. We will keep trying.'**
   String get syncError;
+
+  /// No description provided for @offlineBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · changes will sync later'**
+  String get offlineBar;
 
   /// No description provided for @welcomeTagline.
   ///
@@ -664,6 +676,12 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again.'**
   String get pairingUnknownError;
 
+  /// No description provided for @archivedPartnershipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your previous partnership is archived. Its data stays readable after you pair again.'**
+  String get archivedPartnershipNote;
+
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -765,6 +783,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paste a link'**
   String get linkHint;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
 
   /// No description provided for @dueDate.
   ///

@@ -38,6 +38,21 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
     return query.watchSingleOrNull();
   }
 
+  /// Whether [userId] has an `archived` partnership row locally — shown
+  /// as a caption on the Pairing screen (`PairingCubit.hasArchived`) so a
+  /// re-pairing user knows their previous partnership's data is still
+  /// around, just read-only until they pair again.
+  Future<bool> hasArchivedForUser(String userId) async {
+    final query = select(partnerships)
+      ..where(
+        (t) =>
+            t.status.equalsValue(PartnershipStatus.archived) &
+            (t.user1Id.equals(userId) | t.user2Id.equals(userId)),
+      )
+      ..limit(1);
+    return (await query.get()).isNotEmpty;
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsert(PartnershipsCompanion c) async {
     await transaction(() async {

@@ -103,8 +103,21 @@ class SessionCubit extends Cubit<SessionState> {
   /// `true` while the most recent remote profile/partnership attempt has
   /// failed or timed out and nothing more recent has succeeded yet.
   /// `SplashScreen` uses this (together with [SessionState.offline]) to
-  /// show its "can't reach the server" message.
-  Stream<bool> get offline => _offlineController.stream;
+  /// show its "can't reach the server" message; `HomeShellScreen` combines
+  /// it with `SyncEngine.status` for [AppSyncStatusBar](
+  /// ../../../../shared/widgets/app_sync_status_bar.dart)'s offline
+  /// variant.
+  ///
+  /// Replays [isOffline] to every new subscriber first, same reasoning as
+  /// `SyncEngine.status`'s doc comment: a listener mounted after the fact
+  /// still sees the right value instead of stalling on `initialData`.
+  Stream<bool> get offline async* {
+    yield _isOffline;
+    yield* _offlineController.stream;
+  }
+
+  /// [offline]'s current value, without subscribing to the stream.
+  bool get isOffline => _isOffline;
 
   /// Subscribes to [AuthRepository.authState]. Idempotent: a second call
   /// does nothing.

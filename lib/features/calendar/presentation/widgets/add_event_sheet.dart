@@ -60,7 +60,6 @@ class AddEventSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.92;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -76,45 +75,66 @@ class AddEventSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusFull),
-                ),
-              ),
-            ),
+            const _SheetGrabber(),
             const SizedBox(height: AppSizes.s16),
             Text(title, style: AppTextStyles.heading),
             const SizedBox(height: AppSizes.s12),
-            BlocConsumer<AddEventCubit, AddEventState>(
-              listener: (BuildContext context, AddEventState state) {
-                switch (state) {
-                  case AddEventSaved(:final event):
-                    Navigator.of(context).pop(event);
-                  case AddEventFailure():
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
-                  case AddEventEditing():
-                    break;
-                }
-              },
-              builder: (BuildContext context, AddEventState state) {
-                if (state is! AddEventEditing) {
-                  return const SizedBox(
-                    height: 120,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return _AddEventForm(state: state);
-              },
-            ),
+            const _AddEventBody(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The small draggable handle at the top of the sheet.
+class _SheetGrabber extends StatelessWidget {
+  const _SheetGrabber();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 40,
+        height: 4,
+        decoration: BoxDecoration(
+          color: AppColors.border,
+          borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pops the sheet with the saved event, shows an error SnackBar on
+/// failure, and renders [_AddEventForm] once loaded.
+class _AddEventBody extends StatelessWidget {
+  const _AddEventBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return BlocConsumer<AddEventCubit, AddEventState>(
+      listener: (BuildContext context, AddEventState state) {
+        switch (state) {
+          case AddEventSaved(:final event):
+            Navigator.of(context).pop(event);
+          case AddEventFailure():
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.genericError)));
+          case AddEventEditing():
+            break;
+        }
+      },
+      builder: (BuildContext context, AddEventState state) {
+        if (state is! AddEventEditing) {
+          return const SizedBox(
+            height: 120,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        return _AddEventForm(state: state);
+      },
     );
   }
 }
@@ -162,24 +182,7 @@ class _AddEventFormState extends State<_AddEventForm> {
           textCapitalization: TextCapitalization.sentences,
           onChanged: cubit.titleChanged,
         ),
-        Row(
-          spacing: AppSizes.s12,
-          children: [
-            Expanded(
-              child: _DateField(
-                date: state.startsAt,
-                onChanged: cubit.selectDate,
-              ),
-            ),
-            if (!state.allDay)
-              Expanded(
-                child: _TimeField(
-                  date: state.startsAt,
-                  onChanged: cubit.selectTime,
-                ),
-              ),
-          ],
-        ),
+        _DateTimeRow(state: state, cubit: cubit),
         _ToggleRow(
           label: l10n.allDay,
           value: state.allDay,
@@ -190,27 +193,9 @@ class _AddEventFormState extends State<_AddEventForm> {
           hint: l10n.locationHint,
           onChanged: cubit.locationChanged,
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSizes.s8,
-          children: [
-            Text(
-              l10n.reminder,
-              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
-            ),
-            Wrap(
-              spacing: AppSizes.s8,
-              runSpacing: AppSizes.s8,
-              children: [
-                for (final ReminderOption option in ReminderOption.values)
-                  AppChip(
-                    label: _reminderLabel(l10n, option),
-                    selected: state.reminder == option,
-                    onTap: () => cubit.selectReminder(option),
-                  ),
-              ],
-            ),
-          ],
+        _ReminderSection(
+          selected: state.reminder,
+          onSelect: cubit.selectReminder,
         ),
         _ToggleRow(
           label: l10n.pinCountdown,
@@ -221,8 +206,43 @@ class _AddEventFormState extends State<_AddEventForm> {
       ],
     );
   }
+}
 
-  String _reminderLabel(AppLocalizations l10n, ReminderOption option) =>
+/// The date field, plus the time field when the event is not all-day.
+class _DateTimeRow extends StatelessWidget {
+  const _DateTimeRow({required this.state, required this.cubit});
+
+  final AddEventEditing state;
+  final AddEventCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      spacing: AppSizes.s12,
+      children: [
+        Expanded(
+          child: _DateField(date: state.startsAt, onChanged: cubit.selectDate),
+        ),
+        if (!state.allDay)
+          Expanded(
+            child: _TimeField(
+              date: state.startsAt,
+              onChanged: cubit.selectTime,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The reminder label and its row of selectable chips.
+class _ReminderSection extends StatelessWidget {
+  const _ReminderSection({required this.selected, required this.onSelect});
+
+  final ReminderOption selected;
+  final ValueChanged<ReminderOption> onSelect;
+
+  static String _label(AppLocalizations l10n, ReminderOption option) =>
       switch (option) {
         ReminderOption.none => l10n.reminderNone,
         ReminderOption.m15 => l10n.reminder15m,
@@ -230,6 +250,33 @@ class _AddEventFormState extends State<_AddEventForm> {
         ReminderOption.d1 => l10n.reminder1d,
         ReminderOption.w1 => l10n.reminder1w,
       };
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSizes.s8,
+      children: [
+        Text(
+          l10n.reminder,
+          style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+        ),
+        Wrap(
+          spacing: AppSizes.s8,
+          runSpacing: AppSizes.s8,
+          children: [
+            for (final ReminderOption option in ReminderOption.values)
+              AppChip(
+                label: _label(l10n, option),
+                selected: selected == option,
+                onTap: () => onSelect(option),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Toggle row matching `.row` + a switch, used for "All day" and "Pin

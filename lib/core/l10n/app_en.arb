@@ -55,6 +55,7 @@
       "name": { "type": "String" }
     }
   },
+  "sharedWithPartner": "shared with your partner",
   "renameList": "Rename list",
   "deleteList": "Delete list",
   "deleteListConfirm": "Delete \"{name}\"? This can't be undone.",
@@ -83,6 +84,7 @@
   "emptyCalendarAction": "New event",
   "syncWaiting": "Waiting to sync",
   "syncError": "Some changes could not be saved. We will keep trying.",
+  "offlineBar": "Offline · changes will sync later",
   "welcomeTagline": "Lists, money and dates for the two of you.",
   "continueWithApple": "Continue with Apple",
   "continueWithGoogle": "Continue with Google",
@@ -131,6 +133,7 @@
   "pairingOwnCode": "That is your own code",
   "pairingAlreadyPaired": "You are already connected",
   "pairingUnknownError": "Something went wrong. Try again.",
+  "archivedPartnershipNote": "Your previous partnership is archived. Its data stays readable after you pair again.",
   "settingsTitle": "Settings",
   "settingsProfileSection": "PROFILE",
   "settingsPartnerSection": "PARTNER",
@@ -163,6 +166,7 @@
   "descriptionHint": "Add notes, size, color…",
   "link": "Link",
   "linkHint": "Paste a link",
+  "copied": "Copied",
   "dueDate": "Due date",
   "noDueDate": "No due date",
   "estimatedCost": "Estimated cost",

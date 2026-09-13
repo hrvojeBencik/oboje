@@ -610,6 +610,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factory<_i991.PairingCubit>(
+      () => _i991.PairingCubit(
+        gh<_i734.CreatePartnershipUseCase>(),
+        gh<_i149.JoinPartnershipUseCase>(),
+        gh<_i129.PartnershipRepository>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+      ),
+    );
     gh.factory<_i380.HomeCubit>(
       () => _i380.HomeCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -686,13 +695,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i142.LifecycleSync>(
       () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
-    );
-    gh.factory<_i991.PairingCubit>(
-      () => _i991.PairingCubit(
-        gh<_i734.CreatePartnershipUseCase>(),
-        gh<_i149.JoinPartnershipUseCase>(),
-        gh<_i129.PartnershipRepository>(),
-      ),
     );
     gh.factory<_i864.RecurringCubit>(
       () => _i864.RecurringCubit(

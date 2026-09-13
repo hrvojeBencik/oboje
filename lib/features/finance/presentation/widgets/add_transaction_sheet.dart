@@ -253,22 +253,14 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
       spacing: AppSizes.s16,
       children: [
         _FormTop(state: state, cubit: cubit, currency: currency),
-        Wrap(
-          spacing: AppSizes.s8,
-          runSpacing: AppSizes.s8,
-          children: [
-            DateChip(date: state.date, onChanged: cubit.selectDate),
-            // Attachments for transactions are M5: shown, but inert.
-            Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
-            AppChip(
-              label: l10n.note,
-              selected: showNote,
-              onTap: () {
-                setState(() => _noteExpanded = true);
-                _ensureSaveVisible();
-              },
-            ),
-          ],
+        _ChipsRow(
+          date: state.date,
+          onDateChanged: cubit.selectDate,
+          noteExpanded: showNote,
+          onNoteTap: () {
+            setState(() => _noteExpanded = true);
+            _ensureSaveVisible();
+          },
         ),
         if (showNote)
           NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
@@ -280,6 +272,37 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
           onPressed: canSave ? cubit.submit : null,
           loading: state.submitting,
         ),
+      ],
+    );
+  }
+}
+
+/// Date / receipt / note chips row, split out of `_AddTransactionFormState
+/// .build` to keep it short. The receipt chip is shown but inert
+/// (attachments for transactions are M5).
+class _ChipsRow extends StatelessWidget {
+  const _ChipsRow({
+    required this.date,
+    required this.onDateChanged,
+    required this.noteExpanded,
+    required this.onNoteTap,
+  });
+
+  final DateTime date;
+  final ValueChanged<DateTime> onDateChanged;
+  final bool noteExpanded;
+  final VoidCallback onNoteTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Wrap(
+      spacing: AppSizes.s8,
+      runSpacing: AppSizes.s8,
+      children: [
+        DateChip(date: date, onChanged: onDateChanged),
+        Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
+        AppChip(label: l10n.note, selected: noteExpanded, onTap: onNoteTap),
       ],
     );
   }

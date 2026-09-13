@@ -138,6 +138,100 @@ void main() {
   );
 
   testWidgets(
+    'shows the real display names on the assignee chips once profiles '
+    'are known',
+    (tester) async {
+      late ListItem item;
+      await tester.runAsync(() async {
+        final ListsRepository lists = getIt<ListsRepository>();
+        final ShoppingList list = await lists.createList(
+          name: 'Bathroom renovation',
+          type: ListType.complex,
+        );
+        item = await lists.addItem(list.id, 'Tiles for shower wall');
+        await lists.updateItem(item.id, assignedTo: 'u1');
+        final now = DateTime.utc(2026, 1, 1);
+        final AppDatabase db = getIt<AppDatabase>();
+        await db.partnershipDao.applyRemoteProfile(
+          ProfileRow(userId: 'u1', displayName: 'Mia', updatedAt: now),
+        );
+        await db.partnershipDao.applyRemoteProfile(
+          ProfileRow(userId: 'u2', displayName: 'Ana', updatedAt: now),
+        );
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showItemDetailSheet(context, item.id),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mia'), findsOneWidget);
+      expect(find.text('Ana'), findsOneWidget);
+      expect(find.text('Me'), findsNothing);
+      expect(find.text('Partner'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'long-pressing the URL field copies it and shows a "Copied" SnackBar',
+    (tester) async {
+      late ListItem item;
+      await tester.runAsync(() async {
+        final ListsRepository lists = getIt<ListsRepository>();
+        final ShoppingList list = await lists.createList(
+          name: 'Bathroom renovation',
+          type: ListType.complex,
+        );
+        item = await lists.addItem(list.id, 'Tiles for shower wall');
+        await lists.updateItem(item.id, url: 'bauhaus.rs/tiles-matte-white');
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showItemDetailSheet(context, item.id),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Copied'), findsOneWidget);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
     'shows "No due date" and the purchased/undo state when the item has '
     'no due date and is already purchased',
     (tester) async {

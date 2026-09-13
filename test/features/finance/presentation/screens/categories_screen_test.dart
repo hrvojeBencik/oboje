@@ -75,6 +75,34 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets(
+    'hides the system "Settle up" category from the management list',
+    (tester) async {
+      final FinanceRepository repository = getIt<FinanceRepository>();
+      await tester.runAsync(() async {
+        await repository.addCategory(
+          name: 'Groceries',
+          icon: 'piggy-bank',
+          color: '#FF8A65',
+          kind: CategoryKind.expense,
+        );
+        await repository.addCategory(
+          name: 'Settle up',
+          icon: 'wallet',
+          color: '#4A6B5D',
+          kind: CategoryKind.expense,
+        );
+      });
+
+      await pumpCategories(tester);
+
+      expect(find.text('Groceries'), findsOneWidget);
+      expect(find.text('Settle up'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
+
   testWidgets('tapping "+" opens the add-category form with a name field, kind '
       'segment, icon picker and Save action (not a blank scrim)', (
     tester,

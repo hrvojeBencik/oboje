@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
 import 'package:twogether_app/features/pairing/domain/usecases/create_partnership_use_case.dart';
@@ -16,17 +18,29 @@ class _MockJoinPartnership extends Mock implements JoinPartnershipUseCase {}
 class _MockPartnershipRepository extends Mock
     implements PartnershipRepository {}
 
+class _MockAppDatabase extends Mock implements AppDatabase {}
+
 void main() {
   late _MockCreatePartnership create;
   late _MockJoinPartnership join;
   late _MockPartnershipRepository repository;
+  late _MockAppDatabase db;
+  late CurrentPartnership current;
 
-  PairingCubit buildCubit() => PairingCubit(create, join, repository);
+  // `db`/`current` are unused by every test below: `current.userId` is
+  // `null` (a fresh `CurrentPartnership`), so `PairingCubit`'s one-shot
+  // archived-partnership check (`_loadHasArchived`) short-circuits before
+  // ever touching `db`. See `pairing_cubit_archived_test.dart` for that
+  // check's own coverage, with a real database.
+  PairingCubit buildCubit() =>
+      PairingCubit(create, join, repository, db, current);
 
   setUp(() {
     create = _MockCreatePartnership();
     join = _MockJoinPartnership();
     repository = _MockPartnershipRepository();
+    db = _MockAppDatabase();
+    current = CurrentPartnership();
     // Only consulted by the already_has_partnership recovery path; most
     // tests never call it, but stub it unconditionally so unrelated
     // interactions don't throw a MissingStubError.

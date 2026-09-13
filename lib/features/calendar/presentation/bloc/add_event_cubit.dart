@@ -80,11 +80,22 @@ class AddEventCubit extends Cubit<AddEventState> {
     );
   }
 
+  /// Toggling all-day on normalises `startsAt` to local midnight of the
+  /// currently chosen date, so the event has no time-of-day component.
   void toggleAllDay(bool allDay) {
     final AddEventState current = state;
     if (current is! AddEventEditing) return;
-    emit(current.copyWith(allDay: allDay));
+    emit(
+      current.copyWith(
+        allDay: allDay,
+        startsAt: allDay ? _midnight(current.startsAt) : current.startsAt,
+      ),
+    );
   }
+
+  /// Local midnight of [date]'s calendar day.
+  static DateTime _midnight(DateTime date) =>
+      DateTime(date.year, date.month, date.day);
 
   void locationChanged(String location) {
     final AddEventState current = state;
@@ -119,29 +130,36 @@ class AddEventCubit extends Cubit<AddEventState> {
         ? null
         : current.location.trim();
     final int? reminderMinutes = current.reminder.minutes;
+    // All-day events never carry a time-of-day or an end time, so
+    // re-normalise defensively even though `toggleAllDay` already does.
+    final DateTime startsAt = current.allDay
+        ? _midnight(current.startsAt)
+        : current.startsAt;
     try {
       final Event? existing = editing;
       if (existing != null) {
         await _updateEvent(
           existing.id,
           title: title,
-          startsAt: current.startsAt,
+          startsAt: startsAt,
           allDay: current.allDay,
           location: location,
           clearLocation: location == null,
           reminderMinutes: reminderMinutes,
           clearReminderMinutes: reminderMinutes == null,
           isPinned: current.isPinned,
+          clearEndsAt: current.allDay,
         );
         emit(
           AddEventState.saved(
             existing.copyWith(
               title: title,
-              startsAt: current.startsAt,
+              startsAt: startsAt,
               allDay: current.allDay,
               location: location,
               reminderMinutes: reminderMinutes,
               isPinned: current.isPinned,
+              endsAt: current.allDay ? null : existing.endsAt,
             ),
           ),
         );
@@ -149,7 +167,7 @@ class AddEventCubit extends Cubit<AddEventState> {
       }
       final Event event = await _addEvent(
         title: title,
-        startsAt: current.startsAt,
+        startsAt: startsAt,
         allDay: current.allDay,
         location: location,
         reminderMinutes: reminderMinutes,

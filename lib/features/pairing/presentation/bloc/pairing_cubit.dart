@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/db/app_database.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../domain/entities/partnership.dart';
 import '../../domain/repositories/partnership_repository.dart';
 import '../../domain/usecases/create_partnership_use_case.dart';
@@ -12,12 +16,45 @@ import 'pairing_state.dart';
 /// to [PartnershipRepository.watchCurrent] once the partnership is active.
 @injectable
 class PairingCubit extends Cubit<PairingState> {
-  PairingCubit(this._create, this._join, this._repository)
-    : super(const PairingState.choose());
+  PairingCubit(
+    this._create,
+    this._join,
+    this._repository,
+    this._db,
+    this._current,
+  ) : super(const PairingState.choose()) {
+    unawaited(_loadHasArchived());
+  }
 
   final CreatePartnershipUseCase _create;
   final JoinPartnershipUseCase _join;
   final PartnershipRepository _repository;
+  final AppDatabase _db;
+  final CurrentPartnership _current;
+
+  /// Convenience accessor for `PairingChooseView`'s caption, backed by
+  /// [PairingState.choose]'s own field so a change to it triggers the
+  /// usual `BlocBuilder` rebuild rather than needing a separate stream.
+  bool get hasArchived {
+    final PairingState current = state;
+    return current is PairingChoose && current.hasArchived;
+  }
+
+  /// One-shot check for an archived partnership left over from before
+  /// this user's current (or absent) partnership, run once at
+  /// construction. Only updates state while still on `choose` — if the
+  /// user has already moved on (generating/waiting/entering) by the time
+  /// this resolves, there is nothing showing the caption anyway.
+  Future<void> _loadHasArchived() async {
+    final String? userId = _current.userId;
+    if (userId == null) return;
+    final bool hasArchived = await _db.partnershipDao.hasArchivedForUser(
+      userId,
+    );
+    if (!isClosed && hasArchived && state is PairingChoose) {
+      emit(const PairingState.choose(hasArchived: true));
+    }
+  }
 
   /// Generates a code for [currency]. On success moves to
   /// [PairingState.waiting]. If a pending partnership already exists
@@ -52,7 +89,7 @@ class PairingCubit extends Cubit<PairingState> {
 
   /// Returns to the initial choose-a-flow screen (the "I have a code
   /// instead" / "Generate a code instead" links).
-  void backToChoose() => emit(const PairingState.choose());
+  void backToChoose() => emit(PairingState.choose(hasArchived: hasArchived));
 
   /// Uppercases, strips non-alphanumeric characters and caps [value] at 6
   /// characters. Clears any previous [PairingEntering.errorCode].

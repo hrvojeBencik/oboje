@@ -12,8 +12,13 @@ part 'pairing_state.freezed.dart';
 /// `pairingErrorMessage`.
 @freezed
 sealed class PairingState with _$PairingState {
-  /// Two cards: generate a code, or enter one.
-  const factory PairingState.choose() = PairingChoose;
+  /// Two cards: generate a code, or enter one. [hasArchived] is a
+  /// one-shot `PartnershipDao.hasArchivedForUser` read, `false` until it
+  /// resolves (or when there's genuinely no archived partnership); drives
+  /// the "previous partnership is archived" caption on
+  /// `PairingChooseView`.
+  const factory PairingState.choose({@Default(false) bool hasArchived}) =
+      PairingChoose;
 
   /// `create_partnership` is in flight.
   const factory PairingState.generating() = PairingGenerating;

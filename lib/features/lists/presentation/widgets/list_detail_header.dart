@@ -29,9 +29,10 @@ class ListDetailHeader extends StatelessWidget {
     if (list.type == ListType.simple) {
       final String base = l10n.itemsLeft(list.openCount);
       final String? name = partnerName;
-      return name == null || name.isEmpty
-          ? base
-          : '$base · ${l10n.sharedWith(name)}';
+      final String shared = name == null || name.isEmpty
+          ? l10n.sharedWithPartner
+          : l10n.sharedWith(name);
+      return '$base · $shared';
     }
     final int done = list.totalCount - list.openCount;
     final String base = l10n.itemsDone(done, list.totalCount);

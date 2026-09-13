@@ -18,7 +18,8 @@ import '../bloc/item_detail_cubit.dart';
 /// first built; later rebuilds (a partner's edit, or this sheet's own
 /// save round-trip) never overwrite it, so in-progress typing is never
 /// clobbered. Every change calls straight through to `ItemDetailCubit`'s
-/// debounced save methods. Long-pressing the URL field copies it.
+/// debounced save methods. Long-pressing the URL field copies it and
+/// shows a "Copied" SnackBar.
 class ItemDetailFields extends StatefulWidget {
   const ItemDetailFields({super.key, required this.item});
 
@@ -76,6 +77,8 @@ class _ItemDetailFieldsState extends State<ItemDetailFields> {
           onLongPress: () {
             if (_url.text.isEmpty) return;
             unawaited(Clipboard.setData(ClipboardData(text: _url.text)));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(l10n.copied)));
           },
           child: AppTextField(
             controller: _url,

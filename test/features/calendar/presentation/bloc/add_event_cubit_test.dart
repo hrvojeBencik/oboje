@@ -69,6 +69,37 @@ void main() {
     );
 
     blocTest<AddEventCubit, AddEventState>(
+      'toggleAllDay(true) normalises startsAt to local midnight',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.selectDate(DateTime(2026, 4, 1));
+        cubit.selectTime(14, 30);
+        cubit.toggleAllDay(true);
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddEventEditing;
+        expect(state.startsAt, DateTime(2026, 4, 1));
+        expect(state.allDay, isTrue);
+      },
+    );
+
+    blocTest<AddEventCubit, AddEventState>(
+      'toggleAllDay(false) leaves startsAt untouched',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.selectDate(DateTime(2026, 4, 1));
+        cubit.selectTime(14, 30);
+        cubit.toggleAllDay(true);
+        cubit.toggleAllDay(false);
+      },
+      verify: (cubit) {
+        final state = cubit.state as AddEventEditing;
+        expect(state.startsAt, DateTime(2026, 4, 1));
+        expect(state.allDay, isFalse);
+      },
+    );
+
+    blocTest<AddEventCubit, AddEventState>(
       'submit does nothing when the title is blank',
       build: buildCubit,
       act: (cubit) => cubit.submit(),
@@ -126,6 +157,44 @@ void main() {
         expect(cubit.state, AddEventState.saved(_existingEvent()));
       },
     );
+
+    blocTest<AddEventCubit, AddEventState>(
+      'submit normalises an all-day event to local midnight',
+      setUp: () {
+        when(
+          () => addEvent(
+            title: 'Beach day',
+            startsAt: DateTime(2026, 4, 1),
+            allDay: true,
+            location: null,
+            category: null,
+            reminderMinutes: null,
+            isPinned: false,
+          ),
+        ).thenAnswer((_) async => _existingEvent());
+      },
+      build: buildCubit,
+      act: (cubit) {
+        cubit.titleChanged('Beach day');
+        cubit.selectDate(DateTime(2026, 4, 1));
+        cubit.selectTime(14, 30);
+        cubit.toggleAllDay(true);
+        return cubit.submit();
+      },
+      verify: (_) {
+        verify(
+          () => addEvent(
+            title: 'Beach day',
+            startsAt: DateTime(2026, 4, 1),
+            allDay: true,
+            location: null,
+            category: null,
+            reminderMinutes: null,
+            isPinned: false,
+          ),
+        ).called(1);
+      },
+    );
   });
 
   group('editing', () {
@@ -155,6 +224,7 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            clearEndsAt: false,
           ),
         ).thenAnswer((_) async {});
       },
@@ -175,8 +245,54 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            clearEndsAt: false,
           ),
         ).called(1);
+      },
+    );
+
+    blocTest<AddEventCubit, AddEventState>(
+      'submit on an all-day toggle normalises startsAt and clears endsAt',
+      setUp: () {
+        when(
+          () => updateEvent(
+            'e1',
+            title: 'Dinner',
+            startsAt: DateTime(2026, 3, 20),
+            allDay: true,
+            location: 'Ambar',
+            clearLocation: false,
+            reminderMinutes: 60,
+            clearReminderMinutes: false,
+            isPinned: true,
+            clearEndsAt: true,
+          ),
+        ).thenAnswer((_) async {});
+      },
+      build: () => buildCubit(editing: _existingEvent()),
+      act: (cubit) {
+        cubit.toggleAllDay(true);
+        return cubit.submit();
+      },
+      verify: (cubit) {
+        verify(
+          () => updateEvent(
+            'e1',
+            title: 'Dinner',
+            startsAt: DateTime(2026, 3, 20),
+            allDay: true,
+            location: 'Ambar',
+            clearLocation: false,
+            reminderMinutes: 60,
+            clearReminderMinutes: false,
+            isPinned: true,
+            clearEndsAt: true,
+          ),
+        ).called(1);
+        final saved = cubit.state as AddEventSaved;
+        expect(saved.event.startsAt, DateTime(2026, 3, 20));
+        expect(saved.event.allDay, isTrue);
+        expect(saved.event.endsAt, isNull);
       },
     );
   });

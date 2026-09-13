@@ -91,6 +91,8 @@ class ItemDetailSheet extends StatelessWidget {
             AssigneePickerRow(
               assignedTo: state.item.assignedTo,
               onChanged: cubit.setAssignee,
+              myName: state.myName,
+              partnerName: state.partnerName,
             ),
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.s8),

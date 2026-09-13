@@ -21,7 +21,8 @@ String _caption(AppLocalizations l10n, Event event) {
 }
 
 /// "Upcoming" card: up to three events (already limited by `HomeCubit`),
-/// matching `Main.dc.html`. Tapping a row opens its detail.
+/// matching `Main.dc.html`. Tapping a row opens its detail via
+/// `_UpcomingEventRow`.
 class HomeUpcomingCard extends StatelessWidget {
   const HomeUpcomingCard({super.key, required this.events});
 
@@ -31,6 +32,7 @@ class HomeUpcomingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (events.isEmpty) return const SizedBox.shrink();
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final int count = events.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -41,43 +43,51 @@ class HomeUpcomingCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (int i = 0; i < events.length; i++) ...[
+              for (int i = 0; i < count; i++) ...[
                 if (i > 0) const Divider(height: 1, color: AppColors.border),
-                InkWell(
-                  onTap: () => context.router.push(
-                    EventDetailRoute(eventId: events[i].id),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSizes.s16,
-                      vertical: AppSizes.s12 + 2,
-                    ),
-                    child: Row(
-                      spacing: AppSizes.s12 + 2,
-                      children: [
-                        AppEventDateBlock(date: events[i].startsAt.toLocal()),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(events[i].title, style: AppTextStyles.label),
-                              Text(
-                                _caption(l10n, events[i]),
-                                style: AppTextStyles.caption,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                _UpcomingEventRow(event: events[i]),
               ],
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One tappable row: date block, title and time/location caption.
+class _UpcomingEventRow extends StatelessWidget {
+  const _UpcomingEventRow({required this.event});
+
+  final Event event;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return InkWell(
+      onTap: () => context.router.push(EventDetailRoute(eventId: event.id)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.s16,
+          vertical: AppSizes.s12 + 2,
+        ),
+        child: Row(
+          spacing: AppSizes.s12 + 2,
+          children: [
+            AppEventDateBlock(date: event.startsAt.toLocal()),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(event.title, style: AppTextStyles.label),
+                  Text(_caption(l10n, event), style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

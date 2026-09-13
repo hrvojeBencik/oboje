@@ -109,13 +109,7 @@ class RecurringFormFields extends StatelessWidget {
             partnerPayer: partnerPayer,
             onChanged: onPayerChanged,
           ),
-        Row(
-          children: [
-            Text(l10n.firstRun, style: AppTextStyles.label),
-            const SizedBox(width: AppSizes.s12),
-            DateChip(date: firstRun, onChanged: onFirstRunChanged),
-          ],
-        ),
+        _FirstRunRow(date: firstRun, onChanged: onFirstRunChanged),
         NoteField(initialValue: note, onChanged: onNoteChanged),
         AppAmountNumpad(onKey: onAmountKey),
         AppButton(
@@ -165,6 +159,27 @@ class _TypeAndFrequency extends StatelessWidget {
           selectedIndex: frequency.index,
           onChanged: (int i) => onFrequencyChanged(Frequency.values[i]),
         ),
+      ],
+    );
+  }
+}
+
+/// "First run" label plus its date chip, split out of
+/// [RecurringFormFields.build] to keep it short.
+class _FirstRunRow extends StatelessWidget {
+  const _FirstRunRow({required this.date, required this.onChanged});
+
+  final DateTime date;
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        Text(l10n.firstRun, style: AppTextStyles.label),
+        const SizedBox(width: AppSizes.s12),
+        DateChip(date: date, onChanged: onChanged),
       ],
     );
   }

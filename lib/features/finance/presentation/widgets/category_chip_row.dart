@@ -48,7 +48,7 @@ class CategoryChipRow extends StatelessWidget {
         : CategoryKind.expense;
     final List<Category> visible = [
       for (final Category c in categories)
-        if (c.kind == kind) c,
+        if (c.kind == kind && !c.isSystem) c,
     ];
     return _row(visible.length, (int i) {
       final Category category = visible[i];

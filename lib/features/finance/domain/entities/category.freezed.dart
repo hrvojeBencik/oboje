@@ -215,8 +215,8 @@ return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
 /// @nodoc
 
 
-class _Category implements Category {
-  const _Category({required this.id, required this.name, required this.icon, required this.color, required this.kind});
+class _Category extends Category {
+  const _Category({required this.id, required this.name, required this.icon, required this.color, required this.kind}): super._();
   
 
 @override final  String id;

@@ -45,11 +45,11 @@ class _CategoriesList extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final List<Category> expense = [
       for (final Category c in categories)
-        if (c.kind == CategoryKind.expense) c,
+        if (c.kind == CategoryKind.expense && !c.isSystem) c,
     ];
     final List<Category> income = [
       for (final Category c in categories)
-        if (c.kind == CategoryKind.income) c,
+        if (c.kind == CategoryKind.income && !c.isSystem) c,
     ];
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSizes.s24),

@@ -26,9 +26,17 @@ class _PairingChooseViewState extends State<PairingChooseView> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final PairingCubit cubit = context.read<PairingCubit>();
+    // `context.watch` (rather than `context.read`) so this rebuilds once
+    // `PairingCubit`'s one-shot archived-partnership check resolves,
+    // regardless of whether the parent `BlocBuilder` happens to hand this
+    // widget a new instance.
+    final PairingCubit cubit = context.watch<PairingCubit>();
     return ListView(
       children: [
+        if (cubit.hasArchived) ...[
+          Text(l10n.archivedPartnershipNote, style: AppTextStyles.caption),
+          const SizedBox(height: AppSizes.s16),
+        ],
         CurrencyPickerRow(
           currency: _currency,
           enabled: true,

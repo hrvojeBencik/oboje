@@ -129,10 +129,10 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  choose,TResult Function()?  generating,TResult Function( Partnership pending)?  waiting,TResult Function( String code,  String? errorCode,  bool submitting)?  entering,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool hasArchived)?  choose,TResult Function()?  generating,TResult Function( Partnership pending)?  waiting,TResult Function( String code,  String? errorCode,  bool submitting)?  entering,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
-return choose();case PairingGenerating() when generating != null:
+return choose(_that.hasArchived);case PairingGenerating() when generating != null:
 return generating();case PairingWaiting() when waiting != null:
 return waiting(_that.pending);case PairingEntering() when entering != null:
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState() when failure != null:
@@ -154,10 +154,10 @@ return failure(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  choose,required TResult Function()  generating,required TResult Function( Partnership pending)  waiting,required TResult Function( String code,  String? errorCode,  bool submitting)  entering,required TResult Function( String code)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool hasArchived)  choose,required TResult Function()  generating,required TResult Function( Partnership pending)  waiting,required TResult Function( String code,  String? errorCode,  bool submitting)  entering,required TResult Function( String code)  failure,}) {final _that = this;
 switch (_that) {
 case PairingChoose():
-return choose();case PairingGenerating():
+return choose(_that.hasArchived);case PairingGenerating():
 return generating();case PairingWaiting():
 return waiting(_that.pending);case PairingEntering():
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState():
@@ -175,10 +175,10 @@ return failure(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  choose,TResult? Function()?  generating,TResult? Function( Partnership pending)?  waiting,TResult? Function( String code,  String? errorCode,  bool submitting)?  entering,TResult? Function( String code)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool hasArchived)?  choose,TResult? Function()?  generating,TResult? Function( Partnership pending)?  waiting,TResult? Function( String code,  String? errorCode,  bool submitting)?  entering,TResult? Function( String code)?  failure,}) {final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
-return choose();case PairingGenerating() when generating != null:
+return choose(_that.hasArchived);case PairingGenerating() when generating != null:
 return generating();case PairingWaiting() when waiting != null:
 return waiting(_that.pending);case PairingEntering() when entering != null:
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState() when failure != null:
@@ -194,33 +194,69 @@ return failure(_that.code);case _:
 
 
 class PairingChoose implements PairingState {
-  const PairingChoose();
+  const PairingChoose({this.hasArchived = false});
   
 
+@JsonKey() final  bool hasArchived;
 
-
+/// Create a copy of PairingState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PairingChooseCopyWith<PairingChoose> get copyWith => _$PairingChooseCopyWithImpl<PairingChoose>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PairingChoose);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PairingChoose&&(identical(other.hasArchived, hasArchived) || other.hasArchived == hasArchived));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,hasArchived);
+}
 
 @override
 String toString() {
-    return 'PairingState.choose()';
+    return 'PairingState.choose(hasArchived: $hasArchived)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $PairingChooseCopyWith<$Res> implements $PairingStateCopyWith<$Res> {
+  factory $PairingChooseCopyWith(PairingChoose value, $Res Function(PairingChoose) _then) = _$PairingChooseCopyWithImpl;
+@useResult
+$Res call({
+ bool hasArchived
+});
 
 
+
+
+}
+/// @nodoc
+class _$PairingChooseCopyWithImpl<$Res>
+    implements $PairingChooseCopyWith<$Res> {
+  _$PairingChooseCopyWithImpl(this._self, this._then);
+
+  final PairingChoose _self;
+  final $Res Function(PairingChoose) _then;
+
+/// Create a copy of PairingState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? hasArchived = null,}) {
+  return _then(PairingChoose(
+hasArchived: null == hasArchived ? _self.hasArchived : hasArchived // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

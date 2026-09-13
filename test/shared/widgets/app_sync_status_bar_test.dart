@@ -10,6 +10,7 @@ void main() {
     WidgetTester tester, {
     required double width,
     required SyncStatus status,
+    bool offline = false,
   }) async {
     tester.view.physicalSize = Size(width, 600);
     tester.view.devicePixelRatio = 1;
@@ -21,7 +22,9 @@ void main() {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: AppSyncStatusBar(status: status)),
+        home: Scaffold(
+          body: AppSyncStatusBar(status: status, offline: offline),
+        ),
       ),
     );
     await tester.pump();
@@ -54,6 +57,34 @@ void main() {
       // A `RenderFlex overflowed` (or any other) exception during layout
       // would be recorded here instead of thrown synchronously.
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('idle and online renders nothing', (tester) async {
+    await pumpAt(tester, width: 320, status: SyncStatus.idle, offline: false);
+
+    expect(find.byType(Container), findsNothing);
+  });
+
+  testWidgets('idle but offline shows the muted offline label', (tester) async {
+    await pumpAt(tester, width: 320, status: SyncStatus.idle, offline: true);
+
+    expect(find.text('Offline · changes will sync later'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a pending status wins over offline (the more specific outcome shows)',
+    (tester) async {
+      await pumpAt(
+        tester,
+        width: 320,
+        status: SyncStatus.pending,
+        offline: true,
+      );
+
+      expect(find.text('Waiting to sync'), findsOneWidget);
+      expect(find.text('Offline · changes will sync later'), findsNothing);
     },
   );
 }

@@ -129,6 +129,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sharedWithPartner => 'shared with your partner';
+
+  @override
   String get renameList => 'Rename list';
 
   @override
@@ -186,6 +189,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncError =>
       'Some changes could not be saved. We will keep trying.';
+
+  @override
+  String get offlineBar => 'Offline · changes will sync later';
 
   @override
   String get welcomeTagline => 'Lists, money and dates for the two of you.';
@@ -323,6 +329,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingUnknownError => 'Something went wrong. Try again.';
 
   @override
+  String get archivedPartnershipNote =>
+      'Your previous partnership is archived. Its data stays readable after you pair again.';
+
+  @override
   String get settingsTitle => 'Settings';
 
   @override
@@ -379,6 +389,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkHint => 'Paste a link';
+
+  @override
+  String get copied => 'Copied';
 
   @override
   String get dueDate => 'Due date';
