@@ -133,7 +133,7 @@ void main() {
   });
 
   tearDown(() async {
-    ListDetailCubit.undoDelay = const Duration(seconds: 6);
+    ListDetailCubit.undoDelay = const Duration(seconds: 8);
     await listController.close();
     await itemsController.close();
     await db.close();

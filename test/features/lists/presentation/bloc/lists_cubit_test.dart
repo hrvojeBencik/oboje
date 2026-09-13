@@ -65,7 +65,7 @@ void main() {
   });
 
   tearDown(() async {
-    ListsCubit.undoDelay = const Duration(seconds: 6);
+    ListsCubit.undoDelay = const Duration(seconds: 8);
     await controller.close();
   });
 

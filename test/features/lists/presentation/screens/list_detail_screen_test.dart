@@ -27,7 +27,7 @@ class _TestRouter extends RootStackRouter {
 }
 
 void main() {
-  // `ListDetailCubit.undoDelay` is left at its real 6s default here (unlike
+  // `ListDetailCubit.undoDelay` is left at its real 8s default here (unlike
   // the cubit unit tests): the swipe-delete test below cancels it via the
   // UI well within that window, and shrinking it risks the real `Timer`
   // firing for real mid-interaction (drag + pumpAndSettle can easily take

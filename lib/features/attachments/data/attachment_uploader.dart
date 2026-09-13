@@ -71,8 +71,14 @@ class AttachmentUploader {
   }
 
   /// Cancels the subscription and any scheduled retry.
+  ///
+  /// Deliberately does not `await` `_pendingSub?.cancel()`: it wraps a
+  /// drift "watch" query (`AttachmentsDao.watchPending`), and awaiting a
+  /// drift watch-query subscription's cancellation can hang forever in a
+  /// widget test — see the matching comment on `SyncEngine.stop`. Nothing
+  /// here depends on the cancellation having actually finished.
   Future<void> stop() async {
-    await _pendingSub?.cancel();
+    unawaited(_pendingSub?.cancel());
     _pendingSub = null;
     _retryTimer?.cancel();
     _retryTimer = null;

@@ -91,5 +91,18 @@ void main() {
     // (before `tearDown` runs), so it must be stopped here rather than in
     // `tearDown`.
     await stopBackgroundServices();
+
+    // `SyncEngine.stop()` / `AttachmentUploader.stop()` cancel their
+    // `AttachmentsDao.watchPending` / `OutboxDao.watchPendingCount` drift
+    // "watch" query subscriptions without awaiting the cancellation (see
+    // the comment on `SyncEngine.stop`: awaiting it deadlocks here, since
+    // completing it needs `StreamQueryStore.markAsClosed`'s own
+    // zero-duration cleanup `Timer` to fire, and nothing advances fake
+    // time while a plain `await` is blocked on it). That leaves the same
+    // kind of leftover cleanup `Timer` the `ListsScreen` disposal above
+    // already accounts for — one more real-duration pump fires it while
+    // we're still in control, so there's nothing left for flutter_test's
+    // own pending-timer check to trip on.
+    await tester.pump(const Duration(milliseconds: 1));
   });
 }

@@ -144,10 +144,26 @@ class SyncEngine {
 
   /// Cancels live subscriptions and any pending retry/debounce/poll timer.
   /// Does not change [status]: the last known state stays valid.
+  ///
+  /// Deliberately does not `await` either subscription's `cancel()`:
+  /// [_pendingCountSub] wraps a drift "watch" query
+  /// (`OutboxDao.watchPendingCount`), and cancelling the last listener on
+  /// one of those makes drift's `StreamQueryStore` schedule its own
+  /// zero-duration cleanup `Timer` (`markAsClosed`) and only complete the
+  /// `cancel()` future once that timer fires. Inside a widget test that
+  /// timer is `FakeAsync`-tracked, but nothing advances fake time while
+  /// execution is blocked on a plain `await` of that same `cancel()` —
+  /// flushing microtasks doesn't fire timers — so awaiting it here
+  /// deadlocked `stopBackgroundServices()`
+  /// (`core/testing/test_services.dart`) forever in exactly this spot.
+  /// Nothing downstream of [stop] needs the subscriptions to have
+  /// actually finished tearing down, so dropping the reference and
+  /// letting cancellation resolve on its own — the next `pump()` in a
+  /// test, or simply the next event-loop turn in production — is enough.
   Future<void> stop() async {
-    await _changesSub?.cancel();
+    unawaited(_changesSub?.cancel());
     _changesSub = null;
-    await _pendingCountSub?.cancel();
+    unawaited(_pendingCountSub?.cancel());
     _pendingCountSub = null;
     _debounceTimer?.cancel();
     _debounceTimer = null;
