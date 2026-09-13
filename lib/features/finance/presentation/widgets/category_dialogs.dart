@@ -4,21 +4,35 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/db/converters.dart' show CategoryKind;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_sizes.dart';
+import '../../../../shared/widgets/app_bottom_sheet.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/categories_cubit.dart';
 import 'finance_icon_picker.dart';
 
-/// Opens the "+" add-category dialog (name, kind segment, icon picker),
+/// Opens the "+" add-category sheet (name, kind segment, icon picker),
 /// calling `CategoriesCubit.addCategory` when confirmed.
+///
+/// This used to be a `showDialog`-based `AlertDialog` around the same
+/// content. `AlertDialog` sizes itself by asking its content for
+/// intrinsic dimensions, and `AppSegmentedControl`
+/// (../../../../shared/widgets/app_segmented_control.dart) is built on a
+/// `LayoutBuilder`, which cannot answer that ("LayoutBuilder does not
+/// support returning intrinsic dimensions") — the dialog's layout threw
+/// before painting anything, leaving just the scrim visible. Every other
+/// form in this app (`FundFormSheet`, `RecurringFormSheet`) already uses
+/// `AppBottomSheet`, which gives its content the viewport's bounded
+/// width directly instead of measuring it, so switching this one to
+/// match both fixes the crash and the inconsistency.
 Future<void> showAddCategoryDialog(BuildContext context) async {
   final CategoriesCubit cubit = context.read<CategoriesCubit>();
+  final AppLocalizations l10n = AppLocalizations.of(context);
   final ({String name, String icon, CategoryKind kind})? result =
-      await showDialog<({String name, String icon, CategoryKind kind})>(
-        context: context,
-        builder: (_) => const _AddCategoryDialog(),
-      );
+      await AppBottomSheet.show<
+        ({String name, String icon, CategoryKind kind})
+      >(context, title: l10n.newCategory, child: const _AddCategoryForm());
   if (result != null) {
     await cubit.addCategory(
       name: result.name,
@@ -68,14 +82,14 @@ Future<void> showRenameCategoryDialog(
   }
 }
 
-class _AddCategoryDialog extends StatefulWidget {
-  const _AddCategoryDialog();
+class _AddCategoryForm extends StatefulWidget {
+  const _AddCategoryForm();
 
   @override
-  State<_AddCategoryDialog> createState() => _AddCategoryDialogState();
+  State<_AddCategoryForm> createState() => _AddCategoryFormState();
 }
 
-class _AddCategoryDialogState extends State<_AddCategoryDialog> {
+class _AddCategoryFormState extends State<_AddCategoryForm> {
   final TextEditingController _controller = TextEditingController();
   CategoryKind _kind = CategoryKind.expense;
   String _icon = financeIconKeys.first;
@@ -96,44 +110,32 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.newCategory),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSizes.s12,
-          children: [
-            AppTextField(
-              controller: _controller,
-              hint: l10n.categoryName,
-              autofocus: true,
-            ),
-            AppSegmentedControl(
-              segments: [l10n.kindExpense, l10n.kindIncome],
-              selectedIndex: _kind.index,
-              onChanged: (int i) =>
-                  setState(() => _kind = CategoryKind.values[i]),
-            ),
-            FinanceIconPicker(
-              selected: _icon,
-              onChanged: (String key) => setState(() => _icon = key),
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSizes.s16,
+      children: [
+        AppTextField(
+          controller: _controller,
+          hint: l10n.categoryName,
+          autofocus: true,
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
+        AppSegmentedControl(
+          segments: [l10n.kindExpense, l10n.kindIncome],
+          selectedIndex: _kind.index,
+          onChanged: (int i) => setState(() => _kind = CategoryKind.values[i]),
         ),
-        TextButton(
+        FinanceIconPicker(
+          selected: _icon,
+          onChanged: (String key) => setState(() => _icon = key),
+        ),
+        AppButton(
+          label: l10n.save,
           onPressed: _name.trim().isEmpty
               ? null
               : () =>
                     Navigator.of(context)
                         .pop((name: _name.trim(), icon: _icon, kind: _kind)),
-          child: Text(l10n.add),
         ),
       ],
     );

@@ -177,4 +177,85 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets('the Save button stays reachable once the keyboard opens for the '
+      'note field', (tester) async {
+    await tester.runAsync(() async {
+      await getIt<FinanceRepository>().addCategory(
+        name: 'Groceries',
+        icon: '🛒',
+        color: '#FF8A65',
+        kind: CategoryKind.expense,
+      );
+    });
+
+    // A realistic phone-sized surface (393x600 logical px, matching
+    // the simulator device used for manual verification) — unlike
+    // `useTallSurface`, deliberately NOT tall enough to fit the whole
+    // sheet without scrolling once the keyboard also claims space.
+    tester.view.physicalSize = const Size(393 * 3, 600 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (BuildContext context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => showAddTransactionSheet(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // Reveal the note field (it's `autofocus`, so this also focuses
+    // it), then simulate the keyboard opening (300 logical px = 900
+    // physical px at devicePixelRatio 3) the way the real on-screen
+    // keyboard would once the field is focused.
+    await tester.tap(find.text('Note'));
+    await tester.pump();
+    expect(find.byType(TextField), findsOneWidget);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'the sheet must not overflow once the keyboard opens',
+    );
+
+    final Finder scrollView = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(scrollView, findsOneWidget);
+    expect(
+      tester.widget<SingleChildScrollView>(scrollView).keyboardDismissBehavior,
+      ScrollViewKeyboardDismissBehavior.onDrag,
+    );
+
+    expect(
+      find.text('Save'),
+      findsOneWidget,
+      reason: 'Save must still be reachable, not scrolled/clipped away',
+    );
+    expect(
+      tester.getRect(find.text('Save')).bottom,
+      lessThanOrEqualTo(600),
+      reason:
+          'Save must be within the (keyboard-shrunk) viewport, not '
+          'pushed below it',
+    );
+
+    await disposeTree(tester);
+  });
 }

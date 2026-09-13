@@ -5,6 +5,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/categories_cubit.dart';
 import 'category_dialogs.dart';
@@ -13,8 +14,10 @@ import 'category_monogram.dart';
 /// One row in `CategoriesScreen`'s Expense/Income group: a monogram,
 /// the name, tap-to-rename, and swipe-to-delete. A delete refused with
 /// `FinanceFailure('category_in_use')` springs the row back and shows
-/// [AppLocalizations.categoryInUse] instead of removing it (see
-/// `confirmDismiss`).
+/// [AppLocalizations.categoryInUse] instead of removing it; an
+/// unreferenced category is deleted with a 6s "Undo" SnackBar, same
+/// pattern as `RecurringCubit`'s delete-with-undo (see `confirmDismiss`
+/// / `CategoriesCubit.deleteCategory`).
 class CategoryRow extends StatelessWidget {
   const CategoryRow({
     super.key,
@@ -28,14 +31,27 @@ class CategoryRow extends StatelessWidget {
   Future<bool> _delete(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final CategoriesCubit cubit = context.read<CategoriesCubit>();
-    final bool deleted = await cubit.deleteCategory(category.id);
+    final bool deleted = await cubit.deleteCategory(category);
     if (!context.mounted) return deleted;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (!deleted) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.categoryInUse), persist: false),
+      );
+      return false;
+    }
+    messenger.showSnackBar(
       SnackBar(
-        content: Text(deleted ? l10n.categoryDeleted : l10n.categoryInUse),
+        content: Text(l10n.categoryDeleted),
+        duration: undoSnackBarDuration(CategoriesCubit.undoDelay),
+        // See `PurchaseToExpenseBridge`'s identical `persist: false` for
+        // why a SnackBar with an action needs this to still auto-dismiss
+        // on `duration`.
+        persist: false,
+        action: SnackBarAction(label: l10n.undo, onPressed: cubit.undoDelete),
       ),
     );
-    return deleted;
+    return true;
   }
 
   @override

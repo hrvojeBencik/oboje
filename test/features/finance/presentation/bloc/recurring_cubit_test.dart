@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
 import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/recurring_rule.dart';
@@ -27,6 +28,9 @@ class _MockSetRuleActive extends Mock implements SetRuleActiveUseCase {}
 
 class _MockDeleteRule extends Mock implements DeleteRuleUseCase {}
 
+class _MockRecurringMaterializer extends Mock
+    implements RecurringMaterializer {}
+
 RecurringRule _rule(String id, {bool isActive = true}) => RecurringRule(
   id: id,
   amount: 1200,
@@ -44,6 +48,7 @@ void main() {
   late _MockWatchFunds watchFunds;
   late _MockSetRuleActive setRuleActive;
   late _MockDeleteRule deleteRule;
+  late _MockRecurringMaterializer materializer;
   late AppDatabase db;
   late CurrentPartnership current;
   late StreamController<List<RecurringRule>> rulesController;
@@ -58,6 +63,7 @@ void main() {
     deleteRule,
     current,
     db,
+    materializer,
   );
 
   setUp(() {
@@ -66,6 +72,7 @@ void main() {
     watchFunds = _MockWatchFunds();
     setRuleActive = _MockSetRuleActive();
     deleteRule = _MockDeleteRule();
+    materializer = _MockRecurringMaterializer();
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
       ..set(
@@ -85,6 +92,7 @@ void main() {
     when(() => watchFunds()).thenAnswer((_) => fundsController.stream);
     when(() => setRuleActive(any(), any())).thenAnswer((_) async {});
     when(() => deleteRule(any())).thenAnswer((_) async {});
+    when(() => materializer.run()).thenAnswer((_) async => 0);
     RecurringCubit.undoDelay = const Duration(milliseconds: 20);
   });
 
@@ -125,6 +133,21 @@ void main() {
     build: buildCubit,
     act: (cubit) => cubit.setRuleActive('r1', false),
     verify: (_) => verify(() => setRuleActive('r1', false)).called(1),
+  );
+
+  blocTest<RecurringCubit, RecurringState>(
+    'setRuleActive(true) runs the materializer so a rule due today '
+    'creates its transaction immediately instead of waiting for relaunch',
+    build: buildCubit,
+    act: (cubit) => cubit.setRuleActive('r1', true),
+    verify: (_) => verify(() => materializer.run()).called(1),
+  );
+
+  blocTest<RecurringCubit, RecurringState>(
+    'setRuleActive(false) does not run the materializer',
+    build: buildCubit,
+    act: (cubit) => cubit.setRuleActive('r1', false),
+    verify: (_) => verifyNever(() => materializer.run()),
   );
 
   group('delete with undo', () {

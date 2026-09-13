@@ -455,17 +455,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i149.JoinPartnershipUseCase>(
       () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
     );
-    gh.factory<_i864.RecurringCubit>(
-      () => _i864.RecurringCubit(
-        gh<_i595.WatchRulesUseCase>(),
-        gh<_i796.WatchCategoriesUseCase>(),
-        gh<_i1069.WatchFundsUseCase>(),
-        gh<_i732.SetRuleActiveUseCase>(),
-        gh<_i390.DeleteRuleUseCase>(),
-        gh<_i715.CurrentPartnership>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
     gh.factoryParam<_i547.FundDetailCubit, String, dynamic>(
       (fundId, _) => _i547.FundDetailCubit(
         fundId,
@@ -573,6 +562,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i734.CreatePartnershipUseCase>(),
         gh<_i149.JoinPartnershipUseCase>(),
         gh<_i129.PartnershipRepository>(),
+      ),
+    );
+    gh.factory<_i864.RecurringCubit>(
+      () => _i864.RecurringCubit(
+        gh<_i595.WatchRulesUseCase>(),
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i1069.WatchFundsUseCase>(),
+        gh<_i732.SetRuleActiveUseCase>(),
+        gh<_i390.DeleteRuleUseCase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i600.RecurringMaterializer>(),
       ),
     );
     gh.lazySingleton<_i212.SessionCubit>(

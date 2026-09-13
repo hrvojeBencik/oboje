@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../data/combine_latest.dart';
+import '../../data/recurring_materializer.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/recurring_rule.dart';
@@ -40,6 +41,7 @@ class RecurringCubit extends Cubit<RecurringState> {
     this._deleteRule,
     this._current,
     this._db,
+    this._materializer,
   ) : super(const RecurringState.loading());
 
   final WatchRulesUseCase _watchRules;
@@ -49,6 +51,7 @@ class RecurringCubit extends Cubit<RecurringState> {
   final DeleteRuleUseCase _deleteRule;
   final CurrentPartnership _current;
   final AppDatabase _db;
+  final RecurringMaterializer _materializer;
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
@@ -86,8 +89,16 @@ class RecurringCubit extends Cubit<RecurringState> {
     unawaited(_loadPartnerName());
   }
 
-  Future<void> setRuleActive(String ruleId, bool isActive) =>
-      _setRuleActive(ruleId, isActive);
+  /// Activates/deactivates the rule. Activating one whose first run is
+  /// today (or earlier) must materialise its transaction immediately
+  /// rather than waiting for the next app launch/resume — see
+  /// `RecurringMaterializer` for the pull side of that contract.
+  Future<void> setRuleActive(String ruleId, bool isActive) async {
+    await _setRuleActive(ruleId, isActive);
+    if (isActive) {
+      await _materializer.run();
+    }
+  }
 
   /// Removes the rule with [id] from view immediately and schedules its
   /// repository deletion after [undoDelay] unless [undoDelete] cancels

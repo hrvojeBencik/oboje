@@ -29,7 +29,16 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   final RenameCategoryUseCase _renameCategory;
   final DeleteCategoryUseCase _deleteCategory;
 
+  /// Delay before "Undo" stops working after a successful delete, same
+  /// role as `RecurringCubit.undoDelay`/`ListsCubit.undoDelay`. Unlike
+  /// those cubits, the deletion itself already happened by the time this
+  /// fires (see [deleteCategory]'s doc comment) — this timer only bounds
+  /// how long [undoDelete] can still reverse it.
+  static Duration undoDelay = const Duration(seconds: 6);
+
   StreamSubscription<List<Category>>? _subscription;
+  Timer? _undoTimer;
+  Category? _pendingUndo;
 
   /// Subscribes to the live categories stream. Safe to call again; the
   /// previous subscription is cancelled first.
@@ -51,21 +60,52 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   Future<void> renameCategory(String categoryId, String name) =>
       _renameCategory(categoryId, name);
 
-  /// Returns `true` once the category is gone; `false` when it's still
-  /// referenced by a transaction (`FinanceFailure('category_in_use')`),
-  /// so the swiped row's `Dismissible` can spring back and the caller can
-  /// show the `categoryInUse` SnackBar.
-  Future<bool> deleteCategory(String categoryId) async {
+  /// Deletes [category] (its row's `Dismissible` has already reported
+  /// the swipe). Unlike `RecurringCubit.deleteRule`, whether this
+  /// succeeds can't be known ahead of the repository round-trip (a
+  /// category still referenced by a transaction or recurring rule
+  /// throws `FinanceFailure('category_in_use')`), so — unlike the
+  /// optimistic-hide-then-commit pattern there — the delete runs
+  /// immediately and [undoDelete] reverses it by re-creating an
+  /// equivalent category (there's no restore endpoint on the
+  /// repository) if called within [undoDelay].
+  ///
+  /// Returns `true` once deleted, so the row's `Dismissible` keeps it
+  /// dismissed and the caller shows an "Undo" SnackBar; `false` when
+  /// refused, so the row springs back and the caller shows the
+  /// `categoryInUse` SnackBar instead.
+  Future<bool> deleteCategory(Category category) async {
     try {
-      await _deleteCategory(categoryId);
-      return true;
+      await _deleteCategory(category.id);
     } on FinanceFailure {
       return false;
     }
+    _undoTimer?.cancel();
+    _pendingUndo = category;
+    _undoTimer = Timer(undoDelay, () => _pendingUndo = null);
+    return true;
+  }
+
+  /// Re-creates the category deleted by the most recent [deleteCategory]
+  /// call, provided [undoDelay] hasn't elapsed since. A no-op otherwise
+  /// (mirrors `RecurringCubit.undoDelete`'s guard).
+  Future<void> undoDelete() async {
+    final Category? pending = _pendingUndo;
+    if (pending == null) return;
+    _undoTimer?.cancel();
+    _undoTimer = null;
+    _pendingUndo = null;
+    await _addCategory(
+      name: pending.name,
+      icon: pending.icon,
+      color: pending.color,
+      kind: pending.kind,
+    );
   }
 
   @override
   Future<void> close() async {
+    _undoTimer?.cancel();
     await _subscription?.cancel();
     return super.close();
   }

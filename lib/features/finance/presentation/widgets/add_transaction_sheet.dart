@@ -6,10 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
-import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
@@ -28,6 +29,20 @@ import 'payer_segment.dart';
 /// succeeded (used by `PurchaseToExpenseBridge`
 /// (../../data/purchase_to_expense_bridge.dart) to link it back onto the
 /// source list item), or `null` otherwise.
+///
+/// Unlike the other finance sheets (`FundFormSheet`, `RecurringFormSheet`,
+/// the add-category sheet), this one doesn't go through the shared
+/// `AppBottomSheet` (../../../../shared/widgets/app_bottom_sheet.dart):
+/// that helper never accounts for the keyboard at all, which is mostly
+/// invisible elsewhere (those sheets have at most one text field, so the
+/// keyboard rarely needs to coexist with the rest of the content) but
+/// broke badly here once the Note field is focused — the numpad-sized
+/// sheet plus a keyboard both wanting most of the screen clipped the
+/// header under the status bar and pushed Save out of reach. This
+/// builds its own modal instead, with `useSafeArea: true` (so the sheet
+/// starts below the status bar instead of the route's default
+/// `MediaQuery.removePadding(removeTop: true)`) and explicit
+/// `viewInsets.bottom` padding around the scrollable content.
 Future<Transaction?> showAddTransactionSheet(
   BuildContext context, {
   AddTransactionPrefill? prefill,
@@ -35,48 +50,99 @@ Future<Transaction?> showAddTransactionSheet(
   final AppLocalizations l10n = AppLocalizations.of(context);
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
-  return AppBottomSheet.show<Transaction>(
-    context,
-    title: cubit.isEditing
-        ? l10n.editTransactionTitle
-        : l10n.addTransactionTitle,
-    child: BlocProvider<AddTransactionCubit>.value(
-      value: cubit,
-      child: const AddTransactionSheet(),
+  return showModalBottomSheet<Transaction>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    isScrollControlled: true,
+    useSafeArea: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppSizes.radiusXl),
+      ),
     ),
+    builder: (BuildContext sheetContext) =>
+        BlocProvider<AddTransactionCubit>.value(
+          value: cubit,
+          child: AddTransactionSheet(
+            title: cubit.isEditing
+                ? l10n.editTransactionTitle
+                : l10n.addTransactionTitle,
+          ),
+        ),
   ).whenComplete(() => unawaited(cubit.close()));
 }
 
-/// Sheet body: type segment, amount, category/fund chips, payer, date/
-/// receipt/note chips and the numpad. Pops itself with the saved
-/// transaction once `AddTransactionCubit` emits `saved`.
+/// Sheet chrome (grabber + title) plus body: type segment, amount,
+/// category/fund chips, payer, date/receipt/note chips and the numpad.
+/// Pops itself with the saved transaction once `AddTransactionCubit`
+/// emits `saved`.
 class AddTransactionSheet extends StatelessWidget {
-  const AddTransactionSheet({super.key});
+  const AddTransactionSheet({super.key, required this.title});
+
+  final String title;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return BlocConsumer<AddTransactionCubit, AddTransactionState>(
-      listener: (BuildContext context, AddTransactionState state) {
-        switch (state) {
-          case AddTransactionSaved(:final transaction):
-            Navigator.of(context).pop(transaction);
-          case AddTransactionFailure():
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(l10n.genericError)));
-          case AddTransactionEditing():
-            break;
-        }
-      },
-      builder: (BuildContext context, AddTransactionState state) {
-        if (state is! AddTransactionEditing) {
-          return const SizedBox(
-            height: 120,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-        return _AddTransactionForm(state: state);
-      },
+    // Caps the sheet's own height (independent of `useSafeArea`, which
+    // only keeps its top edge below the status bar) so it can never
+    // grow to fill the entire screen even before the keyboard opens.
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.92;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          // Pushes content above the keyboard: `showModalBottomSheet`
+          // does not do this on its own (see the class doc comment).
+          MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSizes.s16),
+            Text(title, style: AppTextStyles.heading),
+            const SizedBox(height: AppSizes.s12),
+            BlocConsumer<AddTransactionCubit, AddTransactionState>(
+              listener: (BuildContext context, AddTransactionState state) {
+                switch (state) {
+                  case AddTransactionSaved(:final transaction):
+                    Navigator.of(context).pop(transaction);
+                  case AddTransactionFailure():
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(l10n.genericError)));
+                  case AddTransactionEditing():
+                    break;
+                }
+              },
+              builder: (BuildContext context, AddTransactionState state) {
+                if (state is! AddTransactionEditing) {
+                  return const SizedBox(
+                    height: 120,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return _AddTransactionForm(state: state);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -90,8 +156,44 @@ class _AddTransactionForm extends StatefulWidget {
   State<_AddTransactionForm> createState() => _AddTransactionFormState();
 }
 
-class _AddTransactionFormState extends State<_AddTransactionForm> {
+class _AddTransactionFormState extends State<_AddTransactionForm>
+    with WidgetsBindingObserver {
   bool _noteExpanded = false;
+  final GlobalKey _saveKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // The on-screen keyboard opening (focusing the Note field, which is
+  // `autofocus`) or closing resizes the viewport; keep Save in view
+  // instead of leaving it scrolled out of reach. A post-frame callback
+  // is needed because the new viewport size isn't laid out yet when
+  // this fires.
+  @override
+  void didChangeMetrics() => _ensureSaveVisible();
+
+  void _ensureSaveVisible() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? saveContext = _saveKey.currentContext;
+      if (mounted && saveContext != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            saveContext,
+            duration: const Duration(milliseconds: 200),
+          ),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,7 +226,10 @@ class _AddTransactionFormState extends State<_AddTransactionForm> {
             AppChip(
               label: l10n.note,
               selected: showNote,
-              onTap: () => setState(() => _noteExpanded = true),
+              onTap: () {
+                setState(() => _noteExpanded = true);
+                _ensureSaveVisible();
+              },
             ),
           ],
         ),
@@ -132,6 +237,7 @@ class _AddTransactionFormState extends State<_AddTransactionForm> {
           NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
         AppAmountNumpad(onKey: cubit.keyPressed),
         AppButton(
+          key: _saveKey,
           label: l10n.save,
           variant: AppButtonVariant.finance,
           onPressed: canSave ? cubit.submit : null,

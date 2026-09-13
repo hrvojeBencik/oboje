@@ -10,6 +10,8 @@ import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:twogether_app/features/finance/presentation/screens/categories_screen.dart';
+import 'package:twogether_app/features/finance/presentation/widgets/finance_icon_picker.dart';
+import 'package:twogether_app/shared/widgets/app_segmented_control.dart';
 
 void main() {
   setUp(() async {
@@ -69,6 +71,24 @@ void main() {
     expect(find.text('Income'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
     expect(find.text('Salary'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('tapping "+" opens the add-category form with a name field, kind '
+      'segment, icon picker and Save action (not a blank scrim)', (
+    tester,
+  ) async {
+    await pumpCategories(tester);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(AppSegmentedControl), findsOneWidget);
+    expect(find.byType(FinanceIconPicker), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
 
     await disposeTree(tester);
   });
@@ -143,4 +163,55 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets(
+    'swipe-deleting an unused category removes it with an Undo SnackBar, '
+    'and Undo restores it',
+    (tester) async {
+      final FinanceRepository repository = getIt<FinanceRepository>();
+      await tester.runAsync(() async {
+        await repository.addCategory(
+          name: 'Transport',
+          icon: 'car',
+          color: '#4A6B5D',
+          kind: CategoryKind.expense,
+        );
+      });
+
+      await pumpCategories(tester);
+      expect(find.text('Transport'), findsOneWidget);
+
+      await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Transport'), findsNothing);
+      expect(find.text('Category deleted'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+
+      List<Category> categories = const <Category>[];
+      await tester.runAsync(() async {
+        categories = await repository.watchCategories().first;
+      });
+      expect(
+        categories,
+        isEmpty,
+        reason:
+            'unlike RecurringCubit, the delete already committed by the '
+            'time the row disappears — there is no separate pending-'
+            'delete step to flush',
+      );
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Transport'), findsOneWidget);
+      await tester.runAsync(() async {
+        categories = await repository.watchCategories().first;
+      });
+      expect(categories, hasLength(1));
+      expect(categories.single.name, 'Transport');
+
+      await disposeTree(tester);
+    },
+  );
 }

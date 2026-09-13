@@ -1,6 +1,7 @@
 import '../../../../core/db/converters.dart'
     show Frequency, Payer, TransactionType;
 import '../../../../core/di/injection.dart';
+import '../../data/recurring_materializer.dart';
 import '../../domain/entities/recurring_rule.dart';
 import '../../domain/usecases/add_rule_use_case.dart';
 import '../../domain/usecases/update_rule_use_case.dart';
@@ -11,6 +12,10 @@ import '../../domain/usecases/update_rule_use_case.dart';
 /// `AddTransactionCubit.submit`'s editing path for the clear-flag
 /// convention: [isFund] decides which of [categoryId]/[fundId] is
 /// cleared on an update.
+///
+/// Runs [RecurringMaterializer] right after saving so a rule whose first
+/// run is today (or earlier) creates its transaction immediately instead
+/// of waiting for the next app launch/resume.
 Future<void> saveRule({
   required RecurringRule? existing,
   required int amount,
@@ -34,20 +39,21 @@ Future<void> saveRule({
       frequency: frequency,
       nextRunOn: nextRunOn,
     );
-    return;
+  } else {
+    await getIt<UpdateRuleUseCase>()(
+      existing.id,
+      amount: amount,
+      type: type,
+      categoryId: categoryId,
+      clearCategory: isFund,
+      fundId: fundId,
+      clearFund: !isFund,
+      paidBy: paidBy,
+      note: note,
+      clearNote: note == null,
+      frequency: frequency,
+      nextRunOn: nextRunOn,
+    );
   }
-  await getIt<UpdateRuleUseCase>()(
-    existing.id,
-    amount: amount,
-    type: type,
-    categoryId: categoryId,
-    clearCategory: isFund,
-    fundId: fundId,
-    clearFund: !isFund,
-    paidBy: paidBy,
-    note: note,
-    clearNote: note == null,
-    frequency: frequency,
-    nextRunOn: nextRunOn,
-  );
+  await getIt<RecurringMaterializer>().run();
 }

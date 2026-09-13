@@ -114,7 +114,7 @@ void main() {
       when(() => deleteCategory('c1')).thenAnswer((_) async {});
       final cubit = buildCubit();
 
-      expect(await cubit.deleteCategory('c1'), isTrue);
+      expect(await cubit.deleteCategory(_groceries), isTrue);
 
       await cubit.close();
     });
@@ -126,9 +126,93 @@ void main() {
       ).thenAnswer((_) async => throw const FinanceFailure('category_in_use'));
       final cubit = buildCubit();
 
-      expect(await cubit.deleteCategory('c1'), isFalse);
+      expect(await cubit.deleteCategory(_groceries), isFalse);
 
       await cubit.close();
     });
+  });
+
+  group('undo', () {
+    setUp(() {
+      CategoriesCubit.undoDelay = const Duration(milliseconds: 20);
+    });
+
+    tearDown(() {
+      CategoriesCubit.undoDelay = const Duration(seconds: 6);
+    });
+
+    test(
+      'undoDelete re-creates the just-deleted category via addCategory',
+      () async {
+        when(() => deleteCategory('c1')).thenAnswer((_) async {});
+        when(
+          () => addCategory(
+            name: 'Groceries',
+            icon: 'piggy-bank',
+            color: '#7A6F68',
+            kind: CategoryKind.expense,
+          ),
+        ).thenAnswer((_) async => _groceries);
+        final cubit = buildCubit();
+
+        expect(await cubit.deleteCategory(_groceries), isTrue);
+        await cubit.undoDelete();
+
+        verify(
+          () => addCategory(
+            name: 'Groceries',
+            icon: 'piggy-bank',
+            color: '#7A6F68',
+            kind: CategoryKind.expense,
+          ),
+        ).called(1);
+
+        await cubit.close();
+      },
+    );
+
+    test('undoDelete is a no-op once undoDelay has elapsed', () async {
+      when(() => deleteCategory('c1')).thenAnswer((_) async {});
+      final cubit = buildCubit();
+
+      expect(await cubit.deleteCategory(_groceries), isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      await cubit.undoDelete();
+
+      verifyNever(
+        () => addCategory(
+          name: any(named: 'name'),
+          icon: any(named: 'icon'),
+          color: any(named: 'color'),
+          kind: any(named: 'kind'),
+        ),
+      );
+
+      await cubit.close();
+    });
+
+    test(
+      'undoDelete does nothing after a refused (category_in_use) delete',
+      () async {
+        when(() => deleteCategory('c1')).thenAnswer(
+          (_) async => throw const FinanceFailure('category_in_use'),
+        );
+        final cubit = buildCubit();
+
+        expect(await cubit.deleteCategory(_groceries), isFalse);
+        await cubit.undoDelete();
+
+        verifyNever(
+          () => addCategory(
+            name: any(named: 'name'),
+            icon: any(named: 'icon'),
+            color: any(named: 'color'),
+            kind: any(named: 'kind'),
+          ),
+        );
+
+        await cubit.close();
+      },
+    );
   });
 }
