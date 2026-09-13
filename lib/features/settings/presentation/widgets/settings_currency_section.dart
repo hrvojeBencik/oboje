@@ -1,12 +1,15 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'settings_group.dart';
 
-/// The PARTNERSHIP group in `Settings.dc.html`, M1 subset: currency,
-/// read-only (there is no RPC to change it after creation).
+/// The PARTNERSHIP group in `Settings.dc.html`, M1 subset: currency
+/// (read-only — there is no RPC to change it after creation) and a
+/// "Categories" row pushing `CategoriesRoute` (Task 4).
 class SettingsCurrencySection extends StatelessWidget {
   const SettingsCurrencySection({super.key, required this.currency});
 
@@ -29,6 +32,11 @@ class SettingsCurrencySection extends StatelessWidget {
               ),
             ],
           ),
+        ),
+        SettingsRow(
+          showChevron: true,
+          onTap: () => context.router.push(const CategoriesRoute()),
+          child: Text(l10n.categoriesTitle, style: AppTextStyles.label),
         ),
       ],
     );

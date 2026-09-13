@@ -1,0 +1,134 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/converters.dart' show CategoryKind;
+import 'package:twogether_app/features/finance/domain/entities/category.dart';
+import 'package:twogether_app/features/finance/domain/finance_failure.dart';
+import 'package:twogether_app/features/finance/domain/usecases/add_category_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/delete_category_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/rename_category_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/categories_cubit.dart';
+import 'package:twogether_app/features/finance/presentation/bloc/categories_state.dart';
+
+class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
+
+class _MockAddCategory extends Mock implements AddCategoryUseCase {}
+
+class _MockRenameCategory extends Mock implements RenameCategoryUseCase {}
+
+class _MockDeleteCategory extends Mock implements DeleteCategoryUseCase {}
+
+const Category _groceries = Category(
+  id: 'c1',
+  name: 'Groceries',
+  icon: 'piggy-bank',
+  color: '#7A6F68',
+  kind: CategoryKind.expense,
+);
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(CategoryKind.expense);
+  });
+
+  late _MockWatchCategories watchCategories;
+  late _MockAddCategory addCategory;
+  late _MockRenameCategory renameCategory;
+  late _MockDeleteCategory deleteCategory;
+  late StreamController<List<Category>> categoriesController;
+
+  CategoriesCubit buildCubit() => CategoriesCubit(
+    watchCategories,
+    addCategory,
+    renameCategory,
+    deleteCategory,
+  );
+
+  setUp(() {
+    watchCategories = _MockWatchCategories();
+    addCategory = _MockAddCategory();
+    renameCategory = _MockRenameCategory();
+    deleteCategory = _MockDeleteCategory();
+    categoriesController = StreamController<List<Category>>.broadcast();
+    when(() => watchCategories())
+        .thenAnswer((_) => categoriesController.stream);
+  });
+
+  tearDown(() async {
+    await categoriesController.close();
+  });
+
+  blocTest<CategoriesCubit, CategoriesState>(
+    'start emits loaded once the stream delivers',
+    build: buildCubit,
+    act: (cubit) {
+      cubit.start();
+      categoriesController.add([_groceries]);
+    },
+    expect: () => [
+      const CategoriesState.loaded([_groceries]),
+    ],
+  );
+
+  blocTest<CategoriesCubit, CategoriesState>(
+    'renameCategory delegates to the use case',
+    build: buildCubit,
+    setUp: () =>
+        when(() => renameCategory('c1', 'Food')).thenAnswer((_) async {}),
+    act: (cubit) => cubit.renameCategory('c1', 'Food'),
+    verify: (_) => verify(() => renameCategory('c1', 'Food')).called(1),
+  );
+
+  blocTest<CategoriesCubit, CategoriesState>(
+    'addCategory delegates to the use case',
+    build: buildCubit,
+    setUp: () => when(
+      () => addCategory(
+        name: 'Rent',
+        icon: 'home',
+        color: '#000000',
+        kind: CategoryKind.expense,
+      ),
+    ).thenAnswer((_) async => _groceries),
+    act: (cubit) => cubit.addCategory(
+      name: 'Rent',
+      icon: 'home',
+      color: '#000000',
+      kind: CategoryKind.expense,
+    ),
+    verify: (_) => verify(
+      () => addCategory(
+        name: 'Rent',
+        icon: 'home',
+        color: '#000000',
+        kind: CategoryKind.expense,
+      ),
+    ).called(1),
+  );
+
+  group('deleteCategory', () {
+    test('returns true when the use case succeeds', () async {
+      when(() => deleteCategory('c1')).thenAnswer((_) async {});
+      final cubit = buildCubit();
+
+      expect(await cubit.deleteCategory('c1'), isTrue);
+
+      await cubit.close();
+    });
+
+    test('returns false on FinanceFailure(category_in_use) instead of '
+        'letting it propagate', () async {
+      when(
+        () => deleteCategory('c1'),
+      ).thenAnswer((_) async => throw const FinanceFailure('category_in_use'));
+      final cubit = buildCubit();
+
+      expect(await cubit.deleteCategory('c1'), isFalse);
+
+      await cubit.close();
+    });
+  });
+}

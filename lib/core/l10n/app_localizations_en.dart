@@ -586,4 +586,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyFundsBody =>
       'Create one to start saving toward something together.';
+
+  @override
+  String get menuRecurring => 'Recurring';
+
+  @override
+  String get recurringTitle => 'Recurring';
+
+  @override
+  String get newRecurring => 'New recurring';
+
+  @override
+  String get editRecurring => 'Edit recurring';
+
+  @override
+  String get frequencyWeekly => 'Weekly';
+
+  @override
+  String get frequencyMonthly => 'Monthly';
+
+  @override
+  String get frequencyYearly => 'Yearly';
+
+  @override
+  String nextRun(String date) {
+    return 'next $date';
+  }
+
+  @override
+  String get firstRun => 'First run';
+
+  @override
+  String get ruleDeleted => 'Rule deleted';
+
+  @override
+  String get emptyRecurringTitle => 'No recurring rules yet';
+
+  @override
+  String get emptyRecurringBody =>
+      'Set one up for the bills and transfers that repeat every week, month or year.';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get categoryName => 'Category name';
+
+  @override
+  String get newCategory => 'New category';
+
+  @override
+  String get renameCategory => 'Rename category';
+
+  @override
+  String get categoryInUse =>
+      'This category is used by a transaction and can\'t be deleted.';
+
+  @override
+  String get categoryDeleted => 'Category deleted';
+
+  @override
+  String get kindExpense => 'Expense';
+
+  @override
+  String get kindIncome => 'Income';
+
+  @override
+  String get cancel => 'Cancel';
 }

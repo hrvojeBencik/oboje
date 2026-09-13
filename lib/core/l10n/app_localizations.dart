@@ -1143,6 +1143,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create one to start saving toward something together.'**
   String get emptyFundsBody;
+
+  /// No description provided for @menuRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get menuRecurring;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get recurringTitle;
+
+  /// No description provided for @newRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'New recurring'**
+  String get newRecurring;
+
+  /// No description provided for @editRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring'**
+  String get editRecurring;
+
+  /// No description provided for @frequencyWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get frequencyWeekly;
+
+  /// No description provided for @frequencyMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get frequencyMonthly;
+
+  /// No description provided for @frequencyYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get frequencyYearly;
+
+  /// No description provided for @nextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'next {date}'**
+  String nextRun(String date);
+
+  /// No description provided for @firstRun.
+  ///
+  /// In en, this message translates to:
+  /// **'First run'**
+  String get firstRun;
+
+  /// No description provided for @ruleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted'**
+  String get ruleDeleted;
+
+  /// No description provided for @emptyRecurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recurring rules yet'**
+  String get emptyRecurringTitle;
+
+  /// No description provided for @emptyRecurringBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set one up for the bills and transfers that repeat every week, month or year.'**
+  String get emptyRecurringBody;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryName;
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New category'**
+  String get newCategory;
+
+  /// No description provided for @renameCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename category'**
+  String get renameCategory;
+
+  /// No description provided for @categoryInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is used by a transaction and can\'t be deleted.'**
+  String get categoryInUse;
+
+  /// No description provided for @categoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Category deleted'**
+  String get categoryDeleted;
+
+  /// No description provided for @kindExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get kindExpense;
+
+  /// No description provided for @kindIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get kindIncome;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

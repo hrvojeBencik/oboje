@@ -268,5 +268,31 @@
   "withdraw": "Withdraw",
   "history": "History",
   "emptyFundsTitle": "No funds yet",
-  "emptyFundsBody": "Create one to start saving toward something together."
+  "emptyFundsBody": "Create one to start saving toward something together.",
+  "menuRecurring": "Recurring",
+  "recurringTitle": "Recurring",
+  "newRecurring": "New recurring",
+  "editRecurring": "Edit recurring",
+  "frequencyWeekly": "Weekly",
+  "frequencyMonthly": "Monthly",
+  "frequencyYearly": "Yearly",
+  "nextRun": "next {date}",
+  "@nextRun": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "firstRun": "First run",
+  "ruleDeleted": "Rule deleted",
+  "emptyRecurringTitle": "No recurring rules yet",
+  "emptyRecurringBody": "Set one up for the bills and transfers that repeat every week, month or year.",
+  "categoriesTitle": "Categories",
+  "categoryName": "Category name",
+  "newCategory": "New category",
+  "renameCategory": "Rename category",
+  "categoryInUse": "This category is used by a transaction and can't be deleted.",
+  "categoryDeleted": "Category deleted",
+  "kindExpense": "Expense",
+  "kindIncome": "Income",
+  "cancel": "Cancel"
 }
