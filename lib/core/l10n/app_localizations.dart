@@ -1078,6 +1078,12 @@ abstract class AppLocalizations {
   /// **'Withdraw the balance to zero before deleting this fund.'**
   String get fundNotEmpty;
 
+  /// No description provided for @fundInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This fund is used by a recurring rule'**
+  String get fundInUse;
+
   /// No description provided for @fundName.
   ///
   /// In en, this message translates to:

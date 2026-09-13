@@ -247,6 +247,7 @@
   "editFund": "Edit fund",
   "deleteFund": "Delete fund",
   "fundNotEmpty": "Withdraw the balance to zero before deleting this fund.",
+  "fundInUse": "This fund is used by a recurring rule",
   "fundName": "Fund name",
   "fundTarget": "Target amount",
   "fundDeadlineLabel": "Deadline",

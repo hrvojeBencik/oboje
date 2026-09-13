@@ -28,7 +28,7 @@ abstract class FinanceRepository {
   Future<void> renameCategory(String categoryId, String name);
 
   /// Soft-deletes the category. Throws `FinanceFailure('category_in_use')`
-  /// when any transaction still references it.
+  /// when any transaction or recurring rule still references it.
   Future<void> deleteCategory(String categoryId);
 
   /// Funds for the active partnership, live, with [Fund.balance] derived
@@ -57,7 +57,8 @@ abstract class FinanceRepository {
   });
 
   /// Soft-deletes the fund. Throws `FinanceFailure('fund_not_empty')`
-  /// when its balance isn't zero.
+  /// when its balance isn't zero, or `FinanceFailure('fund_in_use')` when
+  /// a recurring rule still references it.
   Future<void> deleteFund(String fundId);
 
   /// Transactions for the active partnership, live, newest first,

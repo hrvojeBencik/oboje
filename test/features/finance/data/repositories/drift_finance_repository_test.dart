@@ -92,6 +92,40 @@ void main() {
 
       expect(await repository.watchCategories().first, isEmpty);
     });
+
+    test('deleteCategory throws category_in_use when only a recurring rule '
+        'references it, and succeeds once the rule is gone', () async {
+      final category = await repository.addCategory(
+        name: 'Groceries',
+        icon: '🛒',
+        color: '#FF8A65',
+        kind: CategoryKind.expense,
+      );
+      final rule = await repository.addRule(
+        amount: 1000,
+        type: TransactionType.expense,
+        categoryId: category.id,
+        paidBy: Payer.shared,
+        frequency: Frequency.monthly,
+        nextRunOn: now,
+      );
+
+      await expectLater(
+        repository.deleteCategory(category.id),
+        throwsA(
+          isA<FinanceFailure>().having(
+            (e) => e.code,
+            'code',
+            'category_in_use',
+          ),
+        ),
+      );
+
+      await repository.deleteRule(rule.id);
+      await repository.deleteCategory(category.id);
+
+      expect(await repository.watchCategories().first, isEmpty);
+    });
   });
 
   group('funds', () {
@@ -183,6 +217,31 @@ void main() {
         paidBy: Payer.shared,
         occurredOn: now,
       );
+      await repository.deleteFund(fund.id);
+
+      expect(await repository.watchFund(fund.id).first, isNull);
+    });
+
+    test('deleteFund throws fund_in_use when a recurring rule references '
+        'it, and succeeds once the rule is gone', () async {
+      final fund = await repository.createFund(name: 'Honeymoon', icon: '✈️');
+      final rule = await repository.addRule(
+        amount: 1000,
+        type: TransactionType.fundDeposit,
+        fundId: fund.id,
+        paidBy: Payer.shared,
+        frequency: Frequency.monthly,
+        nextRunOn: now,
+      );
+
+      await expectLater(
+        repository.deleteFund(fund.id),
+        throwsA(
+          isA<FinanceFailure>().having((e) => e.code, 'code', 'fund_in_use'),
+        ),
+      );
+
+      await repository.deleteRule(rule.id);
       await repository.deleteFund(fund.id);
 
       expect(await repository.watchFund(fund.id).first, isNull);

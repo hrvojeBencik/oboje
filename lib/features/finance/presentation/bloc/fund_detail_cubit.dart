@@ -67,7 +67,9 @@ class FundDetailCubit extends Cubit<FundDetailState> {
 
   /// Throws `FinanceFailure('fund_not_empty')`
   /// (../../domain/finance_failure.dart) when the fund's balance isn't
-  /// zero; the caller (`FundDetailMenu`) shows that as a SnackBar.
+  /// zero, or `FinanceFailure('fund_in_use')` when a recurring rule still
+  /// references the fund; the caller (`FundDetailMenu`) shows either as a
+  /// SnackBar.
   Future<void> deleteFund() => _deleteFund(fundId);
 
   Future<void> _loadNames() async {

@@ -13,7 +13,9 @@ import 'fund_form_sheet.dart';
 
 /// `FundDetailHeader`'s overflow menu: Edit (`FundFormSheet`) / Delete,
 /// the latter refused with a SnackBar when the balance isn't zero
-/// (`FinanceFailure('fund_not_empty')`). Mirrors `ListDetailMenu`
+/// (`FinanceFailure('fund_not_empty')`) or a recurring rule still
+/// references the fund (`FinanceFailure('fund_in_use')`). Mirrors
+/// `ListDetailMenu`
 /// (../../../lists/presentation/widgets/list_detail_menu.dart).
 class FundDetailMenu extends StatelessWidget {
   const FundDetailMenu({super.key, required this.fund});
@@ -28,9 +30,11 @@ class FundDetailMenu extends StatelessWidget {
       if (context.mounted) unawaited(context.router.maybePop());
     } on FinanceFailure catch (e) {
       if (!context.mounted) return;
-      final String message = e.code == 'fund_not_empty'
-          ? l10n.fundNotEmpty
-          : l10n.genericError;
+      final String message = switch (e.code) {
+        'fund_not_empty' => l10n.fundNotEmpty,
+        'fund_in_use' => l10n.fundInUse,
+        _ => l10n.genericError,
+      };
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(message)));
     }

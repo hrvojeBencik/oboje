@@ -52,6 +52,35 @@ class RecurringRulesDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
+  /// Count of non-soft-deleted rules (active or inactive) referencing
+  /// category [categoryId], used to refuse deleting a category still in
+  /// use.
+  Future<int> countRulesForCategory(String categoryId) async {
+    final count = countAll();
+    final query = selectOnly(recurringRules)
+      ..addColumns([count])
+      ..where(
+        recurringRules.categoryId.equals(categoryId) &
+            recurringRules.deletedAt.isNull(),
+      );
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  /// Count of non-soft-deleted rules (active or inactive) referencing
+  /// fund [fundId], used to refuse deleting a fund still in use.
+  Future<int> countRulesForFund(String fundId) async {
+    final count = countAll();
+    final query = selectOnly(recurringRules)
+      ..addColumns([count])
+      ..where(
+        recurringRules.fundId.equals(fundId) &
+            recurringRules.deletedAt.isNull(),
+      );
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
+  }
+
   /// Active, non-deleted rules for [partnershipId] whose `nextRunOn` is on
   /// or before [today] — due for materialization.
   Future<List<RecurringRuleRow>> due(String partnershipId, DateTime today) {

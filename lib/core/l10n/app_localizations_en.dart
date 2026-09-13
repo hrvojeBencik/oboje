@@ -550,6 +550,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Withdraw the balance to zero before deleting this fund.';
 
   @override
+  String get fundInUse => 'This fund is used by a recurring rule';
+
+  @override
   String get fundName => 'Fund name';
 
   @override

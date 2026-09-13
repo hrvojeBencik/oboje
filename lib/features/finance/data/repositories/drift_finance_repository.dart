@@ -87,7 +87,10 @@ class DriftFinanceRepository
   @override
   Future<void> deleteCategory(String categoryId) async {
     final inUse = await _db.financeDao.countTransactionsForCategory(categoryId);
-    if (inUse > 0) throw const FinanceFailure('category_in_use');
+    final inRule = await _db.recurringRulesDao.countRulesForCategory(
+      categoryId,
+    );
+    if (inUse > 0 || inRule > 0) throw const FinanceFailure('category_in_use');
     await _db.financeDao.softDeleteCategory(categoryId, _clock.now());
   }
 
@@ -168,6 +171,8 @@ class DriftFinanceRepository
   Future<void> deleteFund(String fundId) async {
     final balance = await _db.financeDao.fundBalance(fundId);
     if (balance != 0) throw const FinanceFailure('fund_not_empty');
+    final inRule = await _db.recurringRulesDao.countRulesForFund(fundId);
+    if (inRule > 0) throw const FinanceFailure('fund_in_use');
     await _db.financeDao.softDeleteFund(fundId, _clock.now());
   }
 
