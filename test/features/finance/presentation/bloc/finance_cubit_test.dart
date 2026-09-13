@@ -7,6 +7,7 @@ import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/finance/data/repositories/drift_finance_repository.dart';
 import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/month_summary.dart';
@@ -53,11 +54,15 @@ Transaction _txn(
   updatedAt: occurredOn ?? DateTime.utc(2026, 3, 15),
 );
 
-MonthSummary _summary({int settleUp = 0}) => MonthSummary(
+MonthSummary _summary({int settleUp = 0, int? rawDifference}) => MonthSummary(
   month: DateTime.utc(2026, 3),
   spend: 0,
   income: 0,
   settleUp: settleUp,
+  // Real summaries always have rawDifference == 2 * settleUp (see
+  // DriftFinanceRepository._summarize); default to that so tests that
+  // don't care about the distinction stay consistent.
+  rawDifference: rawDifference ?? settleUp * 2,
 );
 
 void main() {
@@ -370,7 +375,9 @@ void main() {
         );
         verify(
           () => addTransaction(
-            amount: 8520,
+            // rawDifference (17040), not settleUp (8520): the debtor's
+            // payment must close the full gap, not half of it.
+            amount: 17040,
             type: TransactionType.expense,
             categoryId: 'settle-cat',
             fundId: null,
@@ -434,7 +441,8 @@ void main() {
         ).called(1);
         verify(
           () => addTransaction(
-            amount: 3000,
+            // rawDifference (6000), not settleUp (3000): see above.
+            amount: 6000,
             type: TransactionType.expense,
             categoryId: 'new-cat',
             fundId: null,
@@ -446,5 +454,80 @@ void main() {
         ).called(1);
       },
     );
+  });
+
+  group('settleUp end-to-end (real DriftFinanceRepository)', () {
+    // Regression test for the settle-up algebra: inserting an expense of
+    // X paid by the debtor shifts the difference by 2 * X, so closing a
+    // gap of `rawDifference` requires X == rawDifference.abs(), not
+    // settleUp.abs() (which only closes half the gap). Exercised against
+    // the real repository/DB so the fix is verified end to end, not just
+    // against the mocked use cases above. Run for both `isUser1` cases
+    // since the sign flip is perspective-dependent.
+    Future<void> runScenario({required bool isUser1}) async {
+      final AppDatabase realDb = AppDatabase.forTesting();
+      addTearDown(() => realDb.close());
+      final CurrentPartnership realCurrent = CurrentPartnership()
+        ..set(
+          partnershipId: 'p1',
+          userId: isUser1 ? 'u1' : 'u2',
+          partnerId: isUser1 ? 'u2' : 'u1',
+          currency: 'EUR',
+          user1Id: 'u1',
+        );
+      final clock = FixedClock(now);
+      final repository = DriftFinanceRepository(realDb, realCurrent, clock);
+      final cubit = FinanceCubit(
+        WatchMonthSummaryUseCase(repository),
+        WatchTransactionsUseCase(repository),
+        WatchCategoriesUseCase(repository),
+        WatchFundsUseCase(repository),
+        DeleteTransactionUseCase(repository),
+        AddCategoryUseCase(repository),
+        AddTransactionUseCase(repository),
+        clock,
+        realCurrent,
+        realDb,
+      );
+      addTearDown(cubit.close);
+
+      // user1 pays 100,00; user2 pays 20,00.
+      await repository.addTransaction(
+        amount: 10000,
+        type: TransactionType.expense,
+        paidBy: Payer.user1,
+        occurredOn: now,
+      );
+      await repository.addTransaction(
+        amount: 2000,
+        type: TransactionType.expense,
+        paidBy: Payer.user2,
+        occurredOn: now,
+      );
+
+      cubit.start();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      // diff = 100,00 - 20,00 = 80,00 -> settleUp = +40,00 for user1
+      // (partner owes me 40,00), -40,00 for user2 (isUser1 flips sign).
+      final FinanceLoaded before = cubit.state as FinanceLoaded;
+      expect(before.summary.settleUp, isUser1 ? 4000 : -4000);
+      expect(before.summary.rawDifference, isUser1 ? 8000 : -8000);
+
+      await cubit.settleUp();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final FinanceLoaded after = cubit.state as FinanceLoaded;
+      expect(after.summary.settleUp, 0);
+      expect(after.summary.rawDifference, 0);
+    }
+
+    test('isUser1 true: settling closes the full gap', () async {
+      await runScenario(isUser1: true);
+    });
+
+    test('isUser1 false: settling closes the full gap', () async {
+      await runScenario(isUser1: false);
+    });
   });
 }

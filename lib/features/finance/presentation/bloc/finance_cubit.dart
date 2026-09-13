@@ -40,9 +40,9 @@ typedef _AllData = ({
 /// funds streams, segment + category/payer filters, month navigation,
 /// delete-with-undo (pattern from `ListsCubit`,
 /// ../../../lists/presentation/bloc/lists_cubit.dart) and settle-up
-/// (spec §5.2: an `expense` transaction for `|summary.settleUp|`, paid by
-/// whichever side the balance says owes the other, under a system
-/// "Settle up" category found by name or created on demand).
+/// (spec §5.2: an `expense` transaction for `|summary.rawDifference|`,
+/// paid by whichever side the balance says owes the other, under a
+/// system "Settle up" category found by name or created on demand).
 @injectable
 class FinanceCubit extends Cubit<FinanceState> {
   FinanceCubit(
@@ -146,8 +146,12 @@ class FinanceCubit extends Cubit<FinanceState> {
 
   /// Inserts the balancing `expense` transaction described above and
   /// zeroing `summary.settleUp`. A no-op while the balance is already
-  /// zero.
-  Future<void> settleUp() async {
+  /// zero. The inserted amount is `summary.rawDifference.abs()` (not
+  /// `summary.settleUp.abs()`, which only closes half the gap — see
+  /// `MonthSummary.rawDifference`). [note] is the transaction note to
+  /// record (callers pass the localized `settleUpNote` string, since a
+  /// `Cubit` has no `BuildContext`/`AppLocalizations` of its own).
+  Future<void> settleUp({String? note}) async {
     final _AllData? data = _lastData;
     if (data == null || data.summary.settleUp == 0) return;
     Category? category;
@@ -164,11 +168,12 @@ class FinanceCubit extends Cubit<FinanceState> {
     final Payer me = _current.isUser1 ? Payer.user1 : Payer.user2;
     final Payer partner = _current.isUser1 ? Payer.user2 : Payer.user1;
     await _addTransaction(
-      amount: data.summary.settleUp.abs(),
+      amount: data.summary.rawDifference.abs(),
       type: TransactionType.expense,
       categoryId: category.id,
       paidBy: partnerOwesMe ? partner : me,
       occurredOn: _clock.now(),
+      note: note,
     );
   }
 
@@ -238,6 +243,7 @@ class FinanceCubit extends Cubit<FinanceState> {
         pendingDelete: pending,
         myName: _myName,
         partnerName: _partnerName,
+        today: _clock.now(),
       ),
     );
   }

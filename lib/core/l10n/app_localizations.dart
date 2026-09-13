@@ -1042,6 +1042,18 @@ abstract class AppLocalizations {
   /// **'You owe {name} {amount}'**
   String settleUpYouOwe(String name, String amount);
 
+  /// No description provided for @settleUpExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'This records a transfer of {amount} between you so the balance resets to zero.'**
+  String settleUpExplain(String amount);
+
+  /// No description provided for @settleUpNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get settleUpNote;
+
   /// No description provided for @newFund.
   ///
   /// In en, this message translates to:

@@ -24,6 +24,7 @@ class TransactionGroup extends StatelessWidget {
     required this.currency,
     required this.myName,
     required this.partnerName,
+    required this.today,
     required this.onTap,
     required this.onDelete,
   });
@@ -34,17 +35,21 @@ class TransactionGroup extends StatelessWidget {
   final String currency;
   final String? myName;
   final String? partnerName;
+
+  /// `FinanceLoaded.today` (`Clock.now()` at the last rebuild), used
+  /// instead of `DateTime.now()` so "today"/"yesterday" labelling is
+  /// testable and consistent with the rest of the cubit's clock.
+  final DateTime today;
   final ValueChanged<Transaction> onTap;
   final ValueChanged<String> onDelete;
 
   String _label(AppLocalizations l10n) {
-    final DateTime now = DateTime.now();
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime yesterday = today.subtract(const Duration(days: 1));
+    final DateTime todayDate = DateTime(today.year, today.month, today.day);
+    final DateTime yesterday = todayDate.subtract(const Duration(days: 1));
     final String formatted = DateFormat('EEE d MMM')
         .format(group.day)
         .toUpperCase();
-    if (group.day == today) return '${l10n.todayLabel} · $formatted';
+    if (group.day == todayDate) return '${l10n.todayLabel} · $formatted';
     if (group.day == yesterday) return '${l10n.yesterdayLabel} · $formatted';
     return formatted;
   }

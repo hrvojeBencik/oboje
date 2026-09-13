@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/finance_cubit.dart';
@@ -52,13 +53,24 @@ class _SettleUpSheetBody extends StatelessWidget {
           settleUpLabel(l10n, settleUp, currency, loaded?.partnerName),
           style: AppTextStyles.body,
         ),
+        if (settleUp != 0)
+          Text(
+            l10n.settleUpExplain(
+              formatMoney(settleUp.abs(), currency: currency),
+            ),
+            style: AppTextStyles.caption,
+          ),
         AppButton(
           label: l10n.markSettled,
           variant: AppButtonVariant.finance,
           onPressed: settleUp == 0
               ? null
               : () {
-                  unawaited(context.read<FinanceCubit>().settleUp());
+                  unawaited(
+                    context.read<FinanceCubit>().settleUp(
+                      note: l10n.settleUpNote,
+                    ),
+                  );
                   Navigator.of(context).pop();
                 },
         ),

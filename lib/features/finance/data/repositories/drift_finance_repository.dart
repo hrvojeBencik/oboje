@@ -212,12 +212,14 @@ class DriftFinanceRepository
       }
     }
     final diff = user1 - user2;
-    final settleUp = isUser1 ? diff ~/ 2 : -(diff ~/ 2);
+    final rawDifference = isUser1 ? diff : -diff;
+    final settleUp = rawDifference ~/ 2;
     return MonthSummary(
       month: month,
       spend: spend,
       income: income,
       settleUp: settleUp,
+      rawDifference: rawDifference,
     );
   }
 }

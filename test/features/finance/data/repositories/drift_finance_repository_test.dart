@@ -354,6 +354,7 @@ void main() {
       expect(summary.income, 50000);
       // diff = 6000 - 2000 = 4000; current user is user1 -> +2000.
       expect(summary.settleUp, 2000);
+      expect(summary.rawDifference, 4000);
 
       current.set(
         partnershipId: 'p1',
@@ -366,6 +367,7 @@ void main() {
           .watchMonthSummary(DateTime.utc(2026, 3))
           .first;
       expect(fromUser2.settleUp, -2000);
+      expect(fromUser2.rawDifference, -4000);
     });
   });
 

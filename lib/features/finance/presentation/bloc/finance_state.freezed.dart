@@ -123,11 +123,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName,  DateTime today)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FinanceLoading() when loading != null:
 return loading();case FinanceLoaded() when loaded != null:
-return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName);case FinanceError() when error != null:
+return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName,_that.today);case FinanceError() when error != null:
 return error();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName)  loaded,required TResult Function()  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName,  DateTime today)  loaded,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case FinanceLoading():
 return loading();case FinanceLoaded():
-return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName);case FinanceError():
+return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName,_that.today);case FinanceError():
 return error();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return error();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName)?  loaded,TResult? Function()?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( DateTime month,  MonthSummary summary,  FinanceSegment segment,  List<TransactionDayGroup> groups,  List<Category> categories,  String? categoryFilter,  Payer? payerFilter,  List<Fund> funds,  Transaction? pendingDelete,  String? myName,  String? partnerName,  DateTime today)?  loaded,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case FinanceLoading() when loading != null:
 return loading();case FinanceLoaded() when loaded != null:
-return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName);case FinanceError() when error != null:
+return loaded(_that.month,_that.summary,_that.segment,_that.groups,_that.categories,_that.categoryFilter,_that.payerFilter,_that.funds,_that.pendingDelete,_that.myName,_that.partnerName,_that.today);case FinanceError() when error != null:
 return error();case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class FinanceLoaded implements FinanceState {
-  const FinanceLoaded({required this.month, required this.summary, required this.segment, required  List<TransactionDayGroup> groups, required  List<Category> categories, this.categoryFilter, this.payerFilter, required  List<Fund> funds, this.pendingDelete, this.myName, this.partnerName}): _groups = groups,_categories = categories,_funds = funds;
+  const FinanceLoaded({required this.month, required this.summary, required this.segment, required  List<TransactionDayGroup> groups, required  List<Category> categories, this.categoryFilter, this.payerFilter, required  List<Fund> funds, this.pendingDelete, this.myName, this.partnerName, required this.today}): _groups = groups,_categories = categories,_funds = funds;
   
 
  final  DateTime month;
@@ -246,6 +246,7 @@ class FinanceLoaded implements FinanceState {
  final  Transaction? pendingDelete;
  final  String? myName;
  final  String? partnerName;
+ final  DateTime today;
 
 /// Create a copy of FinanceState
 /// with the given fields replaced by the non-null parameter values.
@@ -257,18 +258,18 @@ $FinanceLoadedCopyWith<FinanceLoaded> get copyWith => _$FinanceLoadedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FinanceLoaded&&(identical(other.month, month) || other.month == month)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.segment, segment) || other.segment == segment)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter)&&(identical(other.payerFilter, payerFilter) || other.payerFilter == payerFilter)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete)&&(identical(other.myName, myName) || other.myName == myName)&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FinanceLoaded&&(identical(other.month, month) || other.month == month)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.segment, segment) || other.segment == segment)&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.categoryFilter, categoryFilter) || other.categoryFilter == categoryFilter)&&(identical(other.payerFilter, payerFilter) || other.payerFilter == payerFilter)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete)&&(identical(other.myName, myName) || other.myName == myName)&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName)&&(identical(other.today, today) || other.today == today));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,month,summary,segment,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_categories),categoryFilter,payerFilter,const DeepCollectionEquality().hash(_funds),pendingDelete,myName,partnerName);
+    return Object.hash(runtimeType,month,summary,segment,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_categories),categoryFilter,payerFilter,const DeepCollectionEquality().hash(_funds),pendingDelete,myName,partnerName,today);
 }
 
 @override
 String toString() {
-    return 'FinanceState.loaded(month: $month, summary: $summary, segment: $segment, groups: $groups, categories: $categories, categoryFilter: $categoryFilter, payerFilter: $payerFilter, funds: $funds, pendingDelete: $pendingDelete, myName: $myName, partnerName: $partnerName)';
+    return 'FinanceState.loaded(month: $month, summary: $summary, segment: $segment, groups: $groups, categories: $categories, categoryFilter: $categoryFilter, payerFilter: $payerFilter, funds: $funds, pendingDelete: $pendingDelete, myName: $myName, partnerName: $partnerName, today: $today)';
 }
 
 
@@ -279,7 +280,7 @@ abstract mixin class $FinanceLoadedCopyWith<$Res> implements $FinanceStateCopyWi
   factory $FinanceLoadedCopyWith(FinanceLoaded value, $Res Function(FinanceLoaded) _then) = _$FinanceLoadedCopyWithImpl;
 @useResult
 $Res call({
- DateTime month, MonthSummary summary, FinanceSegment segment, List<TransactionDayGroup> groups, List<Category> categories, String? categoryFilter, Payer? payerFilter, List<Fund> funds, Transaction? pendingDelete, String? myName, String? partnerName
+ DateTime month, MonthSummary summary, FinanceSegment segment, List<TransactionDayGroup> groups, List<Category> categories, String? categoryFilter, Payer? payerFilter, List<Fund> funds, Transaction? pendingDelete, String? myName, String? partnerName, DateTime today
 });
 
 
@@ -296,7 +297,7 @@ class _$FinanceLoadedCopyWithImpl<$Res>
 
 /// Create a copy of FinanceState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? month = null,Object? summary = null,Object? segment = null,Object? groups = null,Object? categories = null,Object? categoryFilter = freezed,Object? payerFilter = freezed,Object? funds = null,Object? pendingDelete = freezed,Object? myName = freezed,Object? partnerName = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? month = null,Object? summary = null,Object? segment = null,Object? groups = null,Object? categories = null,Object? categoryFilter = freezed,Object? payerFilter = freezed,Object? funds = null,Object? pendingDelete = freezed,Object? myName = freezed,Object? partnerName = freezed,Object? today = null,}) {
   return _then(FinanceLoaded(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as DateTime,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
@@ -309,7 +310,8 @@ as Payer?,funds: null == funds ? _self._funds : funds // ignore: cast_nullable_t
 as List<Fund>,pendingDelete: freezed == pendingDelete ? _self.pendingDelete : pendingDelete // ignore: cast_nullable_to_non_nullable
 as Transaction?,myName: freezed == myName ? _self.myName : myName // ignore: cast_nullable_to_non_nullable
 as String?,partnerName: freezed == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
+as DateTime,
   ));
 }
 

@@ -236,6 +236,13 @@
       "amount": { "type": "String" }
     }
   },
+  "settleUpExplain": "This records a transfer of {amount} between you so the balance resets to zero.",
+  "@settleUpExplain": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "settleUpNote": "Settle up",
   "newFund": "New fund",
   "editFund": "Edit fund",
   "deleteFund": "Delete fund",

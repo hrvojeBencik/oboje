@@ -22,7 +22,9 @@ sealed class FinanceState with _$FinanceState {
   /// are [transactions] (already filtered by [categoryFilter]/
   /// [payerFilter], excluding [pendingDelete]) bucketed by day. [funds]
   /// backs the Funds segment. [partnerName] is `null` until the one-shot
-  /// profile lookup resolves.
+  /// profile lookup resolves. [today] is `Clock.now()` at the last
+  /// rebuild, so day-group labels (`TransactionGroup._label`) can tell
+  /// "today"/"yesterday" without calling `DateTime.now()` themselves.
   const factory FinanceState.loaded({
     required DateTime month,
     required MonthSummary summary,
@@ -35,6 +37,7 @@ sealed class FinanceState with _$FinanceState {
     Transaction? pendingDelete,
     String? myName,
     String? partnerName,
+    required DateTime today,
   }) = FinanceLoaded;
 
   const factory FinanceState.error() = FinanceError;

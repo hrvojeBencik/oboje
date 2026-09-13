@@ -113,6 +113,58 @@ class _AddTransactionFormState extends State<_AddTransactionForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSizes.s16,
       children: [
+        _FormTop(state: state, cubit: cubit, currency: currency),
+        Wrap(
+          spacing: AppSizes.s8,
+          runSpacing: AppSizes.s8,
+          children: [
+            DateChip(date: state.date, onChanged: cubit.selectDate),
+            // Attachments for transactions are M5: shown, but inert.
+            Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
+            AppChip(
+              label: l10n.note,
+              selected: showNote,
+              onTap: () => setState(() => _noteExpanded = true),
+            ),
+          ],
+        ),
+        if (showNote)
+          NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
+        AppAmountNumpad(onKey: cubit.keyPressed),
+        AppButton(
+          label: l10n.save,
+          variant: AppButtonVariant.finance,
+          onPressed: canSave ? cubit.submit : null,
+        ),
+      ],
+    );
+  }
+}
+
+/// Type segment + amount display + category/fund chips + payer segment,
+/// split out of `_AddTransactionFormState.build` to keep it short. Purely
+/// presentational: all state lives in [state]/[cubit].
+class _FormTop extends StatelessWidget {
+  const _FormTop({
+    required this.state,
+    required this.cubit,
+    required this.currency,
+  });
+
+  final AddTransactionEditing state;
+  final AddTransactionCubit cubit;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool isFund = state.type == AddTransactionType.fund;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSizes.s16,
+      children: [
         IgnorePointer(
           ignoring: cubit.typeLocked,
           child: Opacity(
@@ -143,28 +195,6 @@ class _AddTransactionFormState extends State<_AddTransactionForm> {
             partnerPayer: cubit.partnerPayer,
             onChanged: cubit.selectPayer,
           ),
-        Wrap(
-          spacing: AppSizes.s8,
-          runSpacing: AppSizes.s8,
-          children: [
-            DateChip(date: state.date, onChanged: cubit.selectDate),
-            // Attachments for transactions are M5: shown, but inert.
-            Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
-            AppChip(
-              label: l10n.note,
-              selected: showNote,
-              onTap: () => setState(() => _noteExpanded = true),
-            ),
-          ],
-        ),
-        if (showNote)
-          NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
-        AppAmountNumpad(onKey: cubit.keyPressed),
-        AppButton(
-          label: l10n.save,
-          variant: AppButtonVariant.finance,
-          onPressed: canSave ? cubit.submit : null,
-        ),
       ],
     );
   }
