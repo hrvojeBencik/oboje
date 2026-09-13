@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
+import '../config/app_logger.dart';
 import '../db/app_database.dart';
 import '../db/converters.dart';
 import '../db/remote_json.dart';
@@ -265,6 +266,12 @@ class SyncEngine {
     debugPrint(
       'SyncEngine: dropped outbox row table=${row.targetTable} '
       'rowId=${row.rowId} seq=${row.seq}: $reason',
+    );
+    // Table + row id only — never the row payload, which may hold list/
+    // finance/calendar content.
+    AppLogger.breadcrumb(
+      'sync: dropped outbox row',
+      data: {'table': row.targetTable, 'rowId': row.rowId},
     );
   }
 

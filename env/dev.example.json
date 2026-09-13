@@ -2,5 +2,7 @@
   "SUPABASE_URL": "https://<project-ref>.supabase.co",
   "SUPABASE_ANON_KEY": "<anon key from Supabase dashboard>",
   "GOOGLE_WEB_CLIENT_ID": "<web client id from Google Cloud Console>",
-  "GOOGLE_IOS_CLIENT_ID": "<ios client id from Google Cloud Console>"
+  "GOOGLE_IOS_CLIENT_ID": "<ios client id from Google Cloud Console>",
+  "SENTRY_DSN": "",
+  "APP_ENV": "dev"
 }

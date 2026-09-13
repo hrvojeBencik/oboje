@@ -12,5 +12,14 @@ void main() {
     test('oauthRedirect equals the constant', () {
       expect(AppConfig.oauthRedirect, 'twogether://login-callback/');
     });
+
+    test('sentryEnabled is false when SENTRY_DSN is absent', () {
+      expect(AppConfig.sentryDsn, isEmpty);
+      expect(AppConfig.sentryEnabled, isFalse);
+    });
+
+    test('environment defaults to dev when APP_ENV is absent', () {
+      expect(AppConfig.environment, 'dev');
+    });
   });
 }

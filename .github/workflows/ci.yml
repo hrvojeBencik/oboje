@@ -16,3 +16,27 @@ jobs:
       - run: flutter analyze
       - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
       - run: flutter test --exclude-tags integration
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.2, cache: true }
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
+      - run: flutter build ios --no-codesign --dart-define-from-file=env/dev.json
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.47.2, cache: true }
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
+      - run: flutter build apk --debug --dart-define-from-file=env/dev.json

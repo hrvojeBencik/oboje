@@ -1,0 +1,8 @@
+{
+  "SUPABASE_URL": "https://<project-ref>.supabase.co",
+  "SUPABASE_ANON_KEY": "<anon key from Supabase dashboard, production project>",
+  "GOOGLE_WEB_CLIENT_ID": "<web client id from Google Cloud Console, production OAuth consent screen>",
+  "GOOGLE_IOS_CLIENT_ID": "<ios client id from Google Cloud Console, production OAuth consent screen>",
+  "SENTRY_DSN": "<DSN from the Sentry project's Client Keys settings>",
+  "APP_ENV": "prod"
+}

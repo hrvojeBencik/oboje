@@ -49,6 +49,11 @@ app.*.map.json
 
 # local environment config (never commit)
 env/dev.json
+env/prod.json
+
+# Android release signing (never commit)
+android/key.properties
+*.jks
 
 # Supabase CLI local cache (never commit)
 supabase/.temp/

@@ -22,9 +22,26 @@ abstract class AppConfig {
     'GOOGLE_IOS_CLIENT_ID',
   );
 
+  /// Sentry DSN for crash/error reporting. Empty unless passed via
+  /// `env/dev.json` or `env/prod.json`; when empty, Sentry is never
+  /// initialised (see `main.dart`).
+  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+  /// Deployment environment tag reported to Sentry (`environment` field).
+  /// Defaults to `dev` so a build run without `APP_ENV` set still tags
+  /// events sensibly instead of leaving Sentry's own default.
+  static const environment = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: 'dev',
+  );
+
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   static bool get isGoogleConfigured =>
       googleWebClientId.isNotEmpty && googleIosClientId.isNotEmpty;
+
+  /// Whether Sentry should be initialised. False by default (no DSN
+  /// configured), so dev builds and tests never talk to Sentry.
+  static bool get sentryEnabled => sentryDsn.isNotEmpty;
 }
