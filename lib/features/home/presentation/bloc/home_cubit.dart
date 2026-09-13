@@ -1,0 +1,147 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import '../../../../core/db/app_database.dart';
+import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/clock.dart';
+import '../../../../core/util/combine_latest.dart';
+import '../../../calendar/domain/entities/event.dart';
+import '../../../calendar/domain/usecases/watch_pinned_events_use_case.dart';
+import '../../../calendar/domain/usecases/watch_upcoming_events_use_case.dart';
+import '../../../finance/domain/entities/month_summary.dart';
+import '../../../finance/domain/usecases/watch_month_summary_use_case.dart';
+import '../../../lists/domain/entities/shopping_list.dart';
+import '../../../lists/domain/usecases/watch_lists_use_case.dart';
+import '../../domain/home_data.dart';
+import 'home_state.dart';
+
+typedef _HomeStreams = ({
+  List<ShoppingList> lists,
+  MonthSummary month,
+  List<Event> upcoming,
+  List<Event> pinned,
+});
+
+/// Drives `HomeScreen`: composes the live lists / month-summary / events
+/// streams (`ListsRepository`, `FinanceRepository`, `EventsRepository`)
+/// via `combineLatest4` with a one-shot partner/my-profile lookup
+/// (`PartnershipDao.getProfile`, same pattern as `FinanceCubit`) into a
+/// single [HomeData] snapshot.
+@injectable
+class HomeCubit extends Cubit<HomeState> {
+  HomeCubit(
+    this._watchLists,
+    this._watchMonthSummary,
+    this._watchUpcoming,
+    this._watchPinned,
+    this._clock,
+    this._current,
+    this._db,
+  ) : super(const HomeState.loading());
+
+  final WatchListsUseCase _watchLists;
+  final WatchMonthSummaryUseCase _watchMonthSummary;
+  final WatchUpcomingEventsUseCase _watchUpcoming;
+  final WatchPinnedEventsUseCase _watchPinned;
+  final Clock _clock;
+  final CurrentPartnership _current;
+  final AppDatabase _db;
+
+  StreamSubscription<_HomeStreams>? _subscription;
+  _HomeStreams? _lastStreams;
+  String? _myName;
+  String? _partnerName;
+  DateTime? _partnerLastActive;
+
+  /// Subscribes to the live streams for the current month/"now" and
+  /// kicks off the one-shot profile lookup. Safe to call again; the
+  /// previous subscription is cancelled first.
+  void start() {
+    unawaited(_subscription?.cancel());
+    final DateTime now = _clock.now();
+    final DateTime monthStart = DateTime(now.year, now.month);
+    _subscription =
+        combineLatest4(
+          _watchLists(),
+          _watchMonthSummary(monthStart),
+          _watchUpcoming(now),
+          _watchPinned(),
+          (
+            List<ShoppingList> lists,
+            MonthSummary month,
+            List<Event> upcoming,
+            List<Event> pinned,
+          ) => (lists: lists, month: month, upcoming: upcoming, pinned: pinned),
+        ).listen((_HomeStreams streams) {
+          _lastStreams = streams;
+          _emitBuilt();
+        });
+    unawaited(_loadProfiles());
+  }
+
+  Future<void> _loadProfiles() async {
+    final String? myId = _current.userId;
+    final String? partnerId = _current.partnerId;
+    final ProfileRow? mine = myId == null
+        ? null
+        : await _db.partnershipDao.getProfile(myId);
+    final ProfileRow? partner = partnerId == null
+        ? null
+        : await _db.partnershipDao.getProfile(partnerId);
+    _myName = mine?.displayName;
+    _partnerName = partner?.displayName;
+    _partnerLastActive = partner?.updatedAt;
+    _emitBuilt();
+  }
+
+  void _emitBuilt() {
+    final _HomeStreams? streams = _lastStreams;
+    if (streams == null) return;
+
+    final List<ShoppingList> sortedLists = [...streams.lists]
+      ..sort((ShoppingList a, ShoppingList b) {
+        final int byOpen = b.openCount.compareTo(a.openCount);
+        if (byOpen != 0) return byOpen;
+        return b.updatedAt.compareTo(a.updatedAt);
+      });
+
+    final DateTime now = _clock.now();
+    Event? countdown;
+    for (final Event event in streams.pinned) {
+      if (!event.startsAt.isBefore(now)) {
+        countdown = event;
+        break;
+      }
+    }
+
+    final String myName = _myName ?? '';
+    final String partnerName = _partnerName ?? '';
+
+    emit(
+      HomeState.loaded(
+        HomeData(
+          partnerName: partnerName,
+          partnerInitial: partnerName.isEmpty
+              ? '?'
+              : partnerName[0].toUpperCase(),
+          myName: myName,
+          myInitial: myName.isEmpty ? '?' : myName[0].toUpperCase(),
+          partnerLastActive: _partnerLastActive,
+          countdown: countdown,
+          activeLists: sortedLists.take(3).toList(),
+          month: streams.month,
+          upcoming: streams.upcoming.take(3).toList(),
+          currency: _current.currency ?? 'EUR',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _subscription?.cancel();
+    return super.close();
+  }
+}

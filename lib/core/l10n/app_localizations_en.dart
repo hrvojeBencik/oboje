@@ -558,6 +558,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fundInUse => 'This fund is used by a recurring rule';
 
   @override
+  String get insufficientFunds => 'Not enough in this fund.';
+
+  @override
+  String availableBalance(String amount) {
+    return 'Available: $amount';
+  }
+
+  @override
   String get fundName => 'Fund name';
 
   @override
@@ -761,4 +769,58 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'PINNED · $_temp0';
   }
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get homeActiveLists => 'Active lists';
+
+  @override
+  String get homeUpcoming => 'Upcoming';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String partnerActive(String name, String ago) {
+    return '$name active $ago';
+  }
+
+  @override
+  String get pinHintTitle => 'Pin an event';
+
+  @override
+  String get pinHintBody =>
+      'Pin a date on Calendar and it shows up here as a countdown.';
+
+  @override
+  String get openCalendar => 'Open Calendar';
+
+  @override
+  String get relativeJustNow => 'just now';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String get relativeYesterday => 'yesterday';
+
+  @override
+  String relativeDaysAgo(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String get splashOffline => 'Can\'t reach the server. Retrying…';
+
+  @override
+  String get splashRetry => 'Retry';
 }

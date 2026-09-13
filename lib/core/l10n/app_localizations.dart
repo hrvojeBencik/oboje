@@ -1090,6 +1090,18 @@ abstract class AppLocalizations {
   /// **'This fund is used by a recurring rule'**
   String get fundInUse;
 
+  /// No description provided for @insufficientFunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough in this fund.'**
+  String get insufficientFunds;
+
+  /// No description provided for @availableBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {amount}'**
+  String availableBalance(String amount);
+
   /// No description provided for @fundName.
   ///
   /// In en, this message translates to:
@@ -1449,6 +1461,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PINNED · {days, plural, one{{days} day} other{{days} days}}'**
   String pinnedDays(int days);
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @homeActiveLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Active lists'**
+  String get homeActiveLists;
+
+  /// No description provided for @homeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get homeUpcoming;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
+  /// No description provided for @partnerActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} active {ago}'**
+  String partnerActive(String name, String ago);
+
+  /// No description provided for @pinHintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin an event'**
+  String get pinHintTitle;
+
+  /// No description provided for @pinHintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin a date on Calendar and it shows up here as a countdown.'**
+  String get pinHintBody;
+
+  /// No description provided for @openCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Calendar'**
+  String get openCalendar;
+
+  /// No description provided for @relativeJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get relativeJustNow;
+
+  /// No description provided for @relativeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min ago'**
+  String relativeMinutesAgo(int count);
+
+  /// No description provided for @relativeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h ago'**
+  String relativeHoursAgo(int count);
+
+  /// No description provided for @relativeYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'yesterday'**
+  String get relativeYesterday;
+
+  /// No description provided for @relativeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days ago'**
+  String relativeDaysAgo(int count);
+
+  /// No description provided for @splashOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach the server. Retrying…'**
+  String get splashOffline;
+
+  /// No description provided for @splashRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get splashRetry;
 }
 
 class _AppLocalizationsDelegate

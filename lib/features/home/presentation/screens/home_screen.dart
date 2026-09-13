@@ -1,17 +1,34 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_sizes.dart';
-import '../../../../shared/widgets/app_empty_state.dart';
 import '../../../../shared/widgets/app_section_header.dart';
+import '../bloc/home_cubit.dart';
+import '../widgets/home_body.dart';
 
-/// Home tab. Becomes a dashboard in a later milestone; for M0/M1 it shows
-/// the shared header row (with a settings shortcut) and an empty state.
+/// Home tab: a dashboard summarising the partnership per `Main.dc.html`
+/// (partner strip, countdown, active lists, this month, upcoming) — see
+/// `HomeBody` (../widgets/home_body.dart) for the sections themselves and
+/// the shared empty state.
 @RoutePage()
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<HomeCubit>(
+      create: (_) => getIt<HomeCubit>()..start(),
+      child: const _HomeScaffold(),
+    );
+  }
+}
+
+class _HomeScaffold extends StatelessWidget {
+  const _HomeScaffold();
 
   @override
   Widget build(BuildContext context) {
@@ -38,13 +55,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              Expanded(
-                child: AppEmptyState(
-                  icon: const Icon(Icons.home_outlined),
-                  title: l10n.emptyHomeTitle,
-                  body: l10n.emptyHomeBody,
-                ),
-              ),
+              const SizedBox(height: AppSizes.s16),
+              const Expanded(child: HomeBody()),
             ],
           ),
         ),

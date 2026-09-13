@@ -257,6 +257,13 @@
   "deleteFund": "Delete fund",
   "fundNotEmpty": "Withdraw the balance to zero before deleting this fund.",
   "fundInUse": "This fund is used by a recurring rule",
+  "insufficientFunds": "Not enough in this fund.",
+  "availableBalance": "Available: {amount}",
+  "@availableBalance": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
   "fundName": "Fund name",
   "fundTarget": "Target amount",
   "fundDeadlineLabel": "Deadline",
@@ -358,5 +365,41 @@
     "placeholders": {
       "days": { "type": "int" }
     }
-  }
+  },
+  "seeAll": "See all",
+  "homeActiveLists": "Active lists",
+  "homeUpcoming": "Upcoming",
+  "thisMonth": "This month",
+  "partnerActive": "{name} active {ago}",
+  "@partnerActive": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "ago": { "type": "String" }
+    }
+  },
+  "pinHintTitle": "Pin an event",
+  "pinHintBody": "Pin a date on Calendar and it shows up here as a countdown.",
+  "openCalendar": "Open Calendar",
+  "relativeJustNow": "just now",
+  "relativeMinutesAgo": "{count} min ago",
+  "@relativeMinutesAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "relativeHoursAgo": "{count} h ago",
+  "@relativeHoursAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "relativeYesterday": "yesterday",
+  "relativeDaysAgo": "{count} days ago",
+  "@relativeDaysAgo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "splashOffline": "Can't reach the server. Retrying…",
+  "splashRetry": "Retry"
 }

@@ -1,0 +1,241 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart' show ListType;
+import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/calendar/domain/entities/event.dart';
+import 'package:twogether_app/features/calendar/domain/usecases/watch_pinned_events_use_case.dart';
+import 'package:twogether_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart';
+import 'package:twogether_app/features/finance/domain/entities/month_summary.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_month_summary_use_case.dart';
+import 'package:twogether_app/features/home/presentation/bloc/home_cubit.dart';
+import 'package:twogether_app/features/home/presentation/bloc/home_state.dart';
+import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart';
+
+class _MockWatchLists extends Mock implements WatchListsUseCase {}
+
+class _MockWatchMonthSummary extends Mock implements WatchMonthSummaryUseCase {}
+
+class _MockWatchUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
+
+class _MockWatchPinned extends Mock implements WatchPinnedEventsUseCase {}
+
+ShoppingList _list(
+  String id, {
+  int openCount = 0,
+  int totalCount = 0,
+  DateTime? updatedAt,
+}) => ShoppingList(
+  id: id,
+  name: id,
+  type: ListType.simple,
+  position: 0,
+  createdBy: 'u1',
+  updatedAt: updatedAt ?? DateTime.utc(2026, 3, 1),
+  openCount: openCount,
+  totalCount: totalCount,
+);
+
+Event _event(String id, {required DateTime startsAt, bool isPinned = false}) =>
+    Event(
+      id: id,
+      title: id,
+      startsAt: startsAt,
+      isPinned: isPinned,
+      createdBy: 'u1',
+      updatedAt: startsAt,
+    );
+
+MonthSummary _summary() => MonthSummary(
+  month: DateTime.utc(2026, 3),
+  spend: 5000,
+  income: 0,
+  settleUp: 100,
+  rawDifference: 200,
+);
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(DateTime.utc(2026));
+  });
+
+  late _MockWatchLists watchLists;
+  late _MockWatchMonthSummary watchMonthSummary;
+  late _MockWatchUpcoming watchUpcoming;
+  late _MockWatchPinned watchPinned;
+  late AppDatabase db;
+  late CurrentPartnership current;
+  late StreamController<List<ShoppingList>> listsController;
+  late StreamController<MonthSummary> summaryController;
+  late StreamController<List<Event>> upcomingController;
+  late StreamController<List<Event>> pinnedController;
+  final DateTime now = DateTime.utc(2026, 3, 15);
+
+  HomeCubit buildCubit() => HomeCubit(
+    watchLists,
+    watchMonthSummary,
+    watchUpcoming,
+    watchPinned,
+    FixedClock(now),
+    current,
+    db,
+  );
+
+  setUp(() {
+    watchLists = _MockWatchLists();
+    watchMonthSummary = _MockWatchMonthSummary();
+    watchUpcoming = _MockWatchUpcoming();
+    watchPinned = _MockWatchPinned();
+    db = AppDatabase.forTesting();
+    current = CurrentPartnership()
+      ..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+    listsController = StreamController<List<ShoppingList>>.broadcast();
+    summaryController = StreamController<MonthSummary>.broadcast();
+    upcomingController = StreamController<List<Event>>.broadcast();
+    pinnedController = StreamController<List<Event>>.broadcast();
+
+    when(() => watchLists()).thenAnswer((_) => listsController.stream);
+    when(() => watchMonthSummary(any()))
+        .thenAnswer((_) => summaryController.stream);
+    when(() => watchUpcoming(any()))
+        .thenAnswer((_) => upcomingController.stream);
+    when(() => watchPinned()).thenAnswer((_) => pinnedController.stream);
+  });
+
+  tearDown(() async {
+    await listsController.close();
+    await summaryController.close();
+    await upcomingController.close();
+    await pinnedController.close();
+    await db.close();
+  });
+
+  void emitAll({
+    List<ShoppingList> lists = const [],
+    MonthSummary? month,
+    List<Event> upcoming = const [],
+    List<Event> pinned = const [],
+  }) {
+    listsController.add(lists);
+    summaryController.add(month ?? _summary());
+    upcomingController.add(upcoming);
+    pinnedController.add(pinned);
+  }
+
+  blocTest<HomeCubit, HomeState>(
+    'ranks active lists by open count desc, then updatedAt desc, keeping '
+    'only the top 3',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll(
+        lists: [
+          _list('a', openCount: 1, updatedAt: DateTime.utc(2026, 3, 10)),
+          _list('b', openCount: 5, updatedAt: DateTime.utc(2026, 3, 1)),
+          _list('c', openCount: 5, updatedAt: DateTime.utc(2026, 3, 5)),
+          _list('d', openCount: 0, updatedAt: DateTime.utc(2026, 3, 20)),
+        ],
+      );
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.activeLists.map((ShoppingList l) => l.id).toList(), [
+        'c',
+        'b',
+        'a',
+      ]);
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'keeps only the next 3 upcoming events',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll(
+        upcoming: [
+          _event('e1', startsAt: now.add(const Duration(days: 1))),
+          _event('e2', startsAt: now.add(const Duration(days: 2))),
+          _event('e3', startsAt: now.add(const Duration(days: 3))),
+          _event('e4', startsAt: now.add(const Duration(days: 4))),
+        ],
+      );
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.upcoming.map((Event e) => e.id).toList(), [
+        'e1',
+        'e2',
+        'e3',
+      ]);
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'countdown is the earliest upcoming pinned event, ignoring a past one',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll(
+        pinned: [
+          _event(
+            'past',
+            startsAt: now.subtract(const Duration(days: 1)),
+            isPinned: true,
+          ),
+          _event(
+            'soon',
+            startsAt: now.add(const Duration(days: 2)),
+            isPinned: true,
+          ),
+          _event(
+            'later',
+            startsAt: now.add(const Duration(days: 10)),
+            isPinned: true,
+          ),
+        ],
+      );
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.countdown?.id, 'soon');
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'no pinned events means no countdown',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll();
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.countdown, isNull);
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'passes the month summary through unchanged',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll(month: _summary());
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.month, _summary());
+    },
+  );
+}

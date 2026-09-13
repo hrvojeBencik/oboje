@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/converters.dart';
+import 'package:twogether_app/core/di/injection.dart';
+import 'package:twogether_app/core/l10n/app_localizations.dart';
+import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart';
+import 'package:twogether_app/features/finance/domain/entities/category.dart';
+import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:twogether_app/features/home/presentation/screens/home_screen.dart';
+import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+
+void main() {
+  setUp(() async {
+    await configureDependencies(env: Environment.test);
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+  });
+
+  tearDown(() async {
+    await getIt.reset();
+  });
+
+  // See `lists_screen_test.dart` for why the tree is disposed explicitly
+  // (drift's own cleanup `Timer` on stream cancellation).
+  Future<void> disposeTree(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+
+  Future<void> pumpHome(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('shows the empty state when there is nothing at all', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    expect(find.text("You're all set"), findsOneWidget);
+    expect(find.text('Active lists'), findsNothing);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('renders every section once lists, spend and events exist', (
+    tester,
+  ) async {
+    final ListsRepository lists = getIt<ListsRepository>();
+    final FinanceRepository finance = getIt<FinanceRepository>();
+    final EventsRepository events = getIt<EventsRepository>();
+
+    await tester.runAsync(() async {
+      await lists.createList(name: 'Groceries', type: ListType.simple);
+
+      final Category category = await finance.addCategory(
+        name: 'Rent',
+        icon: '🏠',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+      );
+      await finance.addTransaction(
+        amount: 6430,
+        type: TransactionType.expense,
+        categoryId: category.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+
+      await events.addEvent(
+        title: 'Anniversary dinner',
+        startsAt: DateTime.now().add(const Duration(days: 12)),
+        isPinned: true,
+      );
+      await events.addEvent(
+        title: "Dinner at Ana's",
+        startsAt: DateTime.now().add(const Duration(days: 1)),
+      );
+    });
+
+    await pumpHome(tester);
+
+    expect(find.text('Active lists'), findsOneWidget);
+    expect(find.text('Groceries'), findsOneWidget);
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.textContaining('€ 64,30'), findsOneWidget);
+    expect(find.text('Anniversary dinner'), findsOneWidget);
+
+    // "Upcoming" sits below the fold: scroll the body's `ListView` to
+    // bring it (and the second event) into the built tree before
+    // looking for them.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Anniversary dinner'), findsWidgets);
+    expect(find.text("Dinner at Ana's"), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+}
