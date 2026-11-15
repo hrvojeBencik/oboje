@@ -1,4 +1,4 @@
-package com.twogether.twogether_app
+package dev.hrvojebencik.tosom
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Twogether</string>
+	<string>Tosom</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>twogether_app</string>
+	<string>Tosom</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -30,17 +30,17 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.twogether.twogetherApp.auth</string>
+			<string>dev.hrvojebencik.tosom.auth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>twogether</string>
+				<string>tosom</string>
 			</array>
 		</dict>
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.twogether.twogetherApp.google</string>
+			<string>dev.hrvojebencik.tosom.google</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.googleusercontent.apps.550259544746-39fkdvp8bpqtb8torsom56lf99q4l7eo</string>
@@ -50,9 +50,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Twogether uses the camera to add photos to list items.</string>
+	<string>Tosom uses the camera to add photos to list items.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Twogether uses your photos to attach them to list items.</string>
+	<string>Tosom uses your photos to attach them to list items.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
