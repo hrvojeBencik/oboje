@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Twogether",
+  "appName": "Tosom",
   "tabHome": "Home",
   "tabLists": "Lists",
   "tabFinance": "Finance",
@@ -156,7 +156,7 @@
   },
   "settingsCurrencyLabel": "Currency",
   "settingsSignOut": "Sign out",
-  "settingsVersion": "Twogether {version}",
+  "settingsVersion": "Tosom {version}",
   "@settingsVersion": {
     "placeholders": {
       "version": { "type": "String" }

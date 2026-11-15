@@ -36,7 +36,7 @@ class SplashScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Twogether',
+              l10n.appName,
               style: AppTextStyles.display.copyWith(color: AppColors.accent),
             ),
             BlocBuilder<SessionCubit, SessionState>(
