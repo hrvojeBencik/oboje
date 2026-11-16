@@ -9,6 +9,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
+import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
@@ -48,16 +49,9 @@ Future<Transaction?> showAddTransactionSheet(
   final AppLocalizations l10n = AppLocalizations.of(context);
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
-  return showModalBottomSheet<Transaction>(
-    context: context,
-    backgroundColor: context.colors.surface,
-    isScrollControlled: true,
+  return showAppModalSheet<Transaction>(
+    context,
     useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.radiusXl),
-      ),
-    ),
     builder: (BuildContext sheetContext) =>
         BlocProvider<AddTransactionCubit>.value(
           value: cubit,
@@ -91,9 +85,9 @@ class AddTransactionSheet extends StatelessWidget {
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
+          AppSpacing.space6,
+          AppSpacing.space3,
+          AppSpacing.space6,
           // Pushes content above the keyboard: `showModalBottomSheet`
           // does not do this on its own (see the class doc comment).
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
@@ -102,18 +96,9 @@ class AddTransactionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.line,
-                  borderRadius: BorderRadius.circular(AppRadius.radiusPill),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space4),
-            Text(title, style: context.textStyles.heading),
+            const AppSheetGrabber(),
+            const SizedBox(height: AppSpacing.space3),
+            Text(title, style: context.textStyles.title),
             const SizedBox(height: AppSpacing.space3),
             BlocConsumer<AddTransactionCubit, AddTransactionState>(
               listener: (BuildContext context, AddTransactionState state) {
