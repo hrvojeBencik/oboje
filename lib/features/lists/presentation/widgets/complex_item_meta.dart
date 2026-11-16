@@ -4,8 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../domain/entities/list_item.dart';
@@ -67,17 +66,17 @@ class ComplexItemMeta extends StatelessWidget {
     if (caption == null && assignee == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(top: AppSizes.s4),
+      padding: const EdgeInsets.only(top: AppSpacing.space1),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (caption != null) Text(caption, style: AppTextStyles.caption),
+          if (caption != null) Text(caption, style: context.textStyles.caption),
           if (assignee != null) ...[
-            const SizedBox(width: AppSizes.s8),
+            const SizedBox(width: AppSpacing.space2),
             AppAvatar(
               initials: assignee.initials,
               tone: assignee.tone,
-              size: AppSizes.avatarSm,
+              size: AppSizing.avatarSmall,
             ),
           ],
         ],

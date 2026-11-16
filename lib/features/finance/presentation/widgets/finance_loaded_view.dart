@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
@@ -29,13 +29,13 @@ class FinanceLoadedView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         FinanceHeader(state: state, currency: currency),
-        const SizedBox(height: AppSizes.s24),
+        const SizedBox(height: AppSpacing.space6),
         AppSegmentedControl(
           segments: [l10n.segmentTransactions, l10n.segmentFunds],
           selectedIndex: state.segment.index,
           onChanged: (int i) => cubit.setSegment(FinanceSegment.values[i]),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         Expanded(
           child: state.segment == FinanceSegment.transactions
               ? FinanceTransactionsView(state: state, currency: currency)

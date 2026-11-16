@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_section_header.dart';
 import '../../domain/entities/category.dart';
@@ -52,14 +52,14 @@ class _CategoriesList extends StatelessWidget {
         if (c.kind == CategoryKind.income && !c.isSystem) c,
     ];
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSizes.s24),
+      padding: const EdgeInsets.only(bottom: AppSpacing.space6),
       children: [
         AppSectionHeader(title: l10n.kindExpense),
-        const SizedBox(height: AppSizes.s8),
+        const SizedBox(height: AppSpacing.space2),
         _CategoryGroupCard(categories: expense),
-        const SizedBox(height: AppSizes.s24),
+        const SizedBox(height: AppSpacing.space6),
         AppSectionHeader(title: l10n.kindIncome),
-        const SizedBox(height: AppSizes.s8),
+        const SizedBox(height: AppSpacing.space2),
         _CategoryGroupCard(categories: income),
       ],
     );

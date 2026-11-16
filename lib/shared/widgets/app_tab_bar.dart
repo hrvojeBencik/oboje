@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 part 'app_tab_bar_parts.dart';
 
@@ -40,24 +38,24 @@ class AppTabBar extends StatelessWidget {
     // by layout bounds, so a plain overflow would render correctly but be
     // untappable. A Stack taller than the bar keeps the FAB tappable.
     return SizedBox(
-      height: AppSizes.tabBarHeight + _fabProtrusion,
+      height: AppSizing.tabBar + _fabProtrusion,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.bottomCenter,
         children: [
           Container(
-            height: AppSizes.tabBarHeight,
-            padding: const EdgeInsets.only(top: AppSizes.s8),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(top: BorderSide(color: AppColors.border)),
+            height: AppSizing.tabBar,
+            padding: const EdgeInsets.only(top: AppSpacing.space2),
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              border: Border(top: BorderSide(color: context.colors.line)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (int i = 0; i < items.length; i++) ...[
-                  if (i == fabIndex) const SizedBox(width: AppSizes.fabSize),
+                  if (i == fabIndex) const SizedBox(width: AppSizing.fab),
                   _TabButton(
                     item: items[i],
                     selected: i == currentIndex,

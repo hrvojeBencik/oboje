@@ -1,9 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// Back chevron plus centered heading, matching the header row in
 /// `Settings.dc.html`.
@@ -15,21 +13,21 @@ class SettingsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppSizes.tapTarget,
+      height: AppSizing.tapTarget,
       child: Row(
         children: [
           IconButton(
             onPressed: () => context.router.maybePop(),
-            icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+            icon: Icon(Icons.chevron_left, color: context.colors.text),
           ),
           Expanded(
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTextStyles.heading,
+              style: context.textStyles.heading,
             ),
           ),
-          const SizedBox(width: AppSizes.tapTarget),
+          const SizedBox(width: AppSizing.tapTarget),
         ],
       ),
     );

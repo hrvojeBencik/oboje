@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
@@ -35,7 +33,7 @@ class _WelcomeBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) => state.whenOrNull(
           failure: (AuthErrorCode code, String? message) =>
@@ -45,24 +43,24 @@ class _WelcomeBody extends StatelessWidget {
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.s24),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space6),
             child: Column(
               children: [
                 const Spacer(flex: 3),
                 const TwogetherLogoMark(),
-                const SizedBox(height: AppSizes.s16),
-                Text(l10n.appName, style: AppTextStyles.display),
-                const SizedBox(height: AppSizes.s8),
+                const SizedBox(height: AppSpacing.space4),
+                Text(l10n.appName, style: context.textStyles.display),
+                const SizedBox(height: AppSpacing.space2),
                 Text(
                   l10n.welcomeTagline,
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textMuted,
+                  style: context.textStyles.body.copyWith(
+                    color: context.colors.textMuted,
                   ),
                 ),
                 const Spacer(flex: 4),
                 const SocialSignInButtons(),
-                const SizedBox(height: AppSizes.s48),
+                const SizedBox(height: AppSpacing.space12),
               ],
             ),
           ),

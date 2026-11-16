@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// Pill-shaped filter/tag control matching `.chip` / `.chip-on`.
 class AppChip extends StatelessWidget {
@@ -22,29 +20,32 @@ class AppChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color background = selected
-        ? AppColors.textPrimary
-        : AppColors.surfaceAlt;
+        ? context.colors.accent
+        : context.colors.surfaceAlt;
     final Color foreground = selected
-        ? AppColors.onAccent
-        : AppColors.textPrimary;
+        ? context.colors.onAccent
+        : context.colors.text;
 
     return Material(
       color: background,
-      borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+      borderRadius: BorderRadius.circular(AppRadius.radiusPill),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+        borderRadius: BorderRadius.circular(AppRadius.radiusPill),
         onTap: onTap,
         child: Container(
-          height: AppSizes.chipHeight,
+          height: AppSizing.buttonSmall,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           alignment: Alignment.center,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[icon!, const SizedBox(width: AppSizes.s8)],
+              if (icon != null) ...[
+                icon!,
+                const SizedBox(width: AppSpacing.space2),
+              ],
               Text(
                 label,
-                style: AppTextStyles.label.copyWith(color: foreground),
+                style: context.textStyles.label.copyWith(color: foreground),
               ),
             ],
           ),

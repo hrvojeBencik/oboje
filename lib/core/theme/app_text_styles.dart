@@ -1,75 +1,62 @@
+// The deprecated AppColors values are the light defaults these styles
+// carried before; that is the point of this compatibility layer.
+// ignore_for_file: deprecated_member_use_from_same_package
+
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_typography.dart';
 
-/// Font family tokens for the app's bundled typefaces.
-abstract class AppFonts {
-  static const String heading = 'Sora';
-  static const String body = 'PlusJakartaSans';
+/// The old font family names. Both now point at the one family.
+@Deprecated('Use AppTypography.fontFamily')
+abstract final class AppFonts {
+  @Deprecated('Use AppTypography.fontFamily')
+  static const String heading = AppTypography.fontFamily;
+  @Deprecated('Use AppTypography.fontFamily')
+  static const String body = AppTypography.fontFamily;
 }
 
-/// Typography tokens. Headings use Sora, body copy uses Plus Jakarta Sans.
-abstract class AppTextStyles {
-  static TextStyle get display => const TextStyle(
-    fontFamily: AppFonts.heading,
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
-    height: 1.15,
-    letterSpacing: -0.32,
-    color: AppColors.textPrimary,
-  );
+/// The old text style names, kept so code written against them still
+/// compiles. Each maps to the nearest token style in [AppTypography],
+/// coloured with the **light** theme's text colours because a static
+/// style cannot follow the theme.
+///
+/// Do not use these in widgets: read `context.textStyles.<token>` (see
+/// `theme_context.dart`) so the colour follows dark and light.
+@Deprecated(
+  'Use context.textStyles (or AppTypography) so text follows the theme',
+)
+abstract final class AppTextStyles {
+  @Deprecated('Use context.textStyles.display')
+  static TextStyle get display =>
+      AppTypography.display.copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get title => const TextStyle(
-    fontFamily: AppFonts.heading,
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-    height: 1.2,
-    letterSpacing: -0.24,
-    color: AppColors.textPrimary,
-  );
+  @Deprecated('Use context.textStyles.title')
+  static TextStyle get title =>
+      AppTypography.title.copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get heading => const TextStyle(
-    fontFamily: AppFonts.heading,
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    height: 1.3,
-    color: AppColors.textPrimary,
-  );
+  @Deprecated('Use context.textStyles.heading')
+  static TextStyle get heading =>
+      AppTypography.heading.copyWith(color: AppColors.textPrimary);
 
-  static TextStyle amount(double size) => TextStyle(
-    fontFamily: AppFonts.heading,
-    fontSize: size,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
+  @Deprecated('Use context.textStyles.amount(size)')
+  static TextStyle amount(double size) =>
+      AppTypography.amount(size).copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get body => const TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    height: 1.4,
-    color: AppColors.textPrimary,
-  );
+  @Deprecated('Use context.textStyles.body')
+  static TextStyle get body =>
+      AppTypography.body.copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get label => const TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
-  );
+  @Deprecated('Use context.textStyles.label')
+  static TextStyle get label =>
+      AppTypography.label.copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get caption => const TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textMuted,
-  );
+  @Deprecated('Use context.textStyles.caption')
+  static TextStyle get caption =>
+      AppTypography.caption.copyWith(color: AppColors.textMuted);
 
-  static TextStyle get button => const TextStyle(
-    fontFamily: AppFonts.body,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
-  );
+  /// Buttons use `label` in the new system.
+  @Deprecated('Use context.textStyles.label')
+  static TextStyle get button =>
+      AppTypography.label.copyWith(color: AppColors.textPrimary);
 }

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/list_item.dart';
 import 'list_item_row.dart';
 
@@ -79,9 +78,9 @@ class _DeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSizes.s24),
-      color: AppColors.dangerSoft,
-      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+      padding: const EdgeInsets.only(right: AppSpacing.space6),
+      color: context.colors.negativeSoft,
+      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

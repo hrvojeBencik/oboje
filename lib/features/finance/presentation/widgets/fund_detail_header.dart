@@ -1,8 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/fund.dart';
 import 'fund_detail_menu.dart';
 
@@ -19,13 +18,13 @@ class FundDetailHeader extends StatelessWidget {
       children: [
         IconButton(
           onPressed: () => context.router.maybePop(),
-          icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+          icon: Icon(Icons.chevron_left, color: context.colors.text),
         ),
         Expanded(
           child: Text(
             fund.name,
             textAlign: TextAlign.center,
-            style: AppTextStyles.heading,
+            style: context.textStyles.heading,
           ),
         ),
         FundDetailMenu(fund: fund),

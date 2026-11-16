@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/shopping_list.dart';
 import 'list_detail_menu.dart';
@@ -51,24 +49,21 @@ class ListDetailHeader extends StatelessWidget {
           children: [
             IconButton(
               onPressed: () => context.router.maybePop(),
-              icon: const Icon(
-                Icons.chevron_left,
-                color: AppColors.textPrimary,
-              ),
+              icon: Icon(Icons.chevron_left, color: context.colors.text),
             ),
             Expanded(
               child: Text(
                 list.name,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.heading,
+                style: context.textStyles.heading,
               ),
             ),
             ListDetailMenu(list: list),
           ],
         ),
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSizes.s16),
-          child: Text(_caption(l10n), style: AppTextStyles.caption),
+          padding: const EdgeInsets.only(bottom: AppSpacing.space4),
+          child: Text(_caption(l10n), style: context.textStyles.caption),
         ),
       ],
     );

@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/pairing_cubit.dart';
 import '../bloc/pairing_error_message.dart';
@@ -25,9 +24,9 @@ class PairingFailureView extends StatelessWidget {
           Text(
             pairingErrorMessage(l10n, code),
             textAlign: TextAlign.center,
-            style: AppTextStyles.body,
+            style: context.textStyles.body,
           ),
-          const SizedBox(height: AppSizes.s16),
+          const SizedBox(height: AppSpacing.space4),
           AppButton(
             label: l10n.pairingGenerateInstead,
             expand: false,

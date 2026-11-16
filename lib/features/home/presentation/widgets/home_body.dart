@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/home_data.dart';
 import '../bloc/home_cubit.dart';
@@ -25,7 +25,7 @@ bool _isEmpty(HomeData data) =>
 /// The scrollable body of `HomeScreen`: a loading spinner, the empty
 /// state when there is nothing at all, or every section in order
 /// (partner strip, countdown, active lists, this month, upcoming), each
-/// separated by `AppSizes.s16`, matching `Main.dc.html`.
+/// separated by `AppSpacing.space4`, matching `Main.dc.html`.
 class HomeBody extends StatelessWidget {
   const HomeBody({super.key});
 
@@ -44,17 +44,17 @@ class HomeBody extends StatelessWidget {
             padding: EdgeInsets.zero,
             children: [
               HomePartnerStrip(data: data),
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               HomeCountdownSection(countdown: data.countdown),
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               HomeListsStrip(lists: data.activeLists),
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               HomeMonthCard(
                 month: data.month,
                 currency: data.currency,
                 partnerName: data.partnerName,
               ),
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               HomeUpcomingCard(events: data.upcoming),
             ],
           ),

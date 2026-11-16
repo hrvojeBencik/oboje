@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 
 /// A caption label over an [AppCard] of divided rows, matching the
@@ -18,13 +16,13 @@ class SettingsGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(caption, style: AppTextStyles.caption),
-        const SizedBox(height: AppSizes.s8),
+        Text(caption, style: context.textStyles.caption),
+        const SizedBox(height: AppSpacing.space2),
         AppCard(
           child: Column(
             children: [
               for (int i = 0; i < rows.length; i++) ...[
-                if (i > 0) const Divider(height: 1, color: AppColors.border),
+                if (i > 0) Divider(height: 1, color: context.colors.line),
                 rows[i],
               ],
             ],
@@ -56,17 +54,17 @@ class SettingsRow extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.s16,
-          vertical: AppSizes.s12 + AppSizes.s4,
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space3 + AppSpacing.space1,
         ),
         child: Row(
           children: [
             Expanded(child: child),
             if (showChevron)
-              const Icon(
+              Icon(
                 Icons.chevron_right,
-                size: AppSizes.iconSm,
-                color: AppColors.textMuted,
+                size: AppSizing.iconSmall,
+                color: context.colors.textMuted,
               ),
           ],
         ),

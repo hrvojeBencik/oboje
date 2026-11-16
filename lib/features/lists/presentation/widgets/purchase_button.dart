@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 /// Purchase action matching `ItemDetail.dc.html`'s `.btn-finance`: a
@@ -34,19 +32,21 @@ class PurchaseButton extends StatelessWidget {
       children: [
         Expanded(
           child: Container(
-            height: AppSizes.controlHeight,
+            height: AppSizing.buttonLarge,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.finance,
-              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              color: context.colors.accent,
+              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
             ),
             child: Text(
               l10n.purchased,
-              style: AppTextStyles.button.copyWith(color: AppColors.onAccent),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.onAccent,
+              ),
             ),
           ),
         ),
-        const SizedBox(width: AppSizes.s12),
+        const SizedBox(width: AppSpacing.space3),
         AppButton(
           label: l10n.undoPurchase,
           variant: AppButtonVariant.ghost,

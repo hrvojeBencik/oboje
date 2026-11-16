@@ -139,6 +139,10 @@
   "settingsPartnerSection": "PARTNER",
   "settingsPartnershipSection": "PARTNERSHIP",
   "settingsAccountSection": "ACCOUNT",
+  "settingsAppearanceSection": "APPEARANCE",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
   "settingsDisconnect": "Disconnect",
   "settingsDisconnectConfirmTitle": "Disconnect from {name}?",
   "@settingsDisconnectConfirmTitle": {

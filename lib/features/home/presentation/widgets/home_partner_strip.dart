@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/relative_time.dart';
 import '../../../../shared/widgets/app_avatar_pair.dart';
 import '../../domain/home_data.dart';
@@ -23,7 +22,7 @@ class HomePartnerStrip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         AppAvatarPair(first: data.myInitial, second: data.partnerInitial),
-        const SizedBox(width: AppSizes.s12),
+        const SizedBox(width: AppSpacing.space3),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,7 +30,7 @@ class HomePartnerStrip extends StatelessWidget {
             children: [
               Text(
                 '${data.myName} & ${data.partnerName}',
-                style: AppTextStyles.heading,
+                style: context.textStyles.heading,
               ),
               if (lastActive != null)
                 Text(
@@ -39,7 +38,7 @@ class HomePartnerStrip extends StatelessWidget {
                     data.partnerName,
                     relativeTime(l10n, lastActive, DateTime.now()),
                   ),
-                  style: AppTextStyles.caption,
+                  style: context.textStyles.caption,
                 ),
             ],
           ),

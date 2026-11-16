@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../bloc/list_detail_cubit.dart';
 
@@ -61,7 +61,7 @@ class ListDetailMenu extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               l10n.deleteList,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: context.colors.negative),
             ),
           ),
         ],
@@ -76,7 +76,7 @@ class ListDetailMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_horiz, color: AppColors.textPrimary),
+      icon: Icon(Icons.more_horiz, color: context.colors.text),
       onSelected: (String value) {
         if (value == 'rename') unawaited(_rename(context));
         if (value == 'delete') unawaited(_delete(context));

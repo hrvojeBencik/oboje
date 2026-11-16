@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// Two/three-way segmented toggle matching `.seg`: surfaceAlt container,
 /// radius 12, padding 4, animated 200ms thumb with soft shadow.
@@ -21,10 +19,10 @@ class AppSegmentedControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSizes.s4),
+      padding: const EdgeInsets.all(AppSpacing.space1),
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        color: context.colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
@@ -40,15 +38,8 @@ class AppSegmentedControl extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(9),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: AppColors.shadow,
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
-                      ),
-                    ],
                   ),
                 ),
               ),
@@ -64,10 +55,10 @@ class AppSegmentedControl extends StatelessWidget {
                           child: Center(
                             child: Text(
                               segments[i],
-                              style: AppTextStyles.label.copyWith(
+                              style: context.textStyles.label.copyWith(
                                 color: i == selectedIndex
-                                    ? AppColors.textPrimary
-                                    : AppColors.textMuted,
+                                    ? context.colors.text
+                                    : context.colors.textMuted,
                               ),
                             ),
                           ),

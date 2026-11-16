@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -42,7 +41,7 @@ class CurrencyPickerRow extends StatelessWidget {
         children: [
           for (final String c in pairingCurrencies)
             ListTile(
-              title: Text(c, style: AppTextStyles.body),
+              title: Text(c, style: context.textStyles.body),
               trailing: c == currency ? const Icon(Icons.check) : null,
               onTap: () => Navigator.of(context).pop(c),
             ),
@@ -57,15 +56,18 @@ class CurrencyPickerRow extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AppCard(
       onTap: enabled ? () => _pick(context) : null,
-      padding: const EdgeInsets.all(AppSizes.s16),
+      padding: const EdgeInsets.all(AppSpacing.space4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.pairingCurrencyLabel, style: AppTextStyles.label),
-              Text(l10n.pairingCurrencyCaption, style: AppTextStyles.caption),
+              Text(l10n.pairingCurrencyLabel, style: context.textStyles.label),
+              Text(
+                l10n.pairingCurrencyCaption,
+                style: context.textStyles.caption,
+              ),
             ],
           ),
           AppChip(label: currency),

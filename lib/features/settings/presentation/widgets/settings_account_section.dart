@@ -3,8 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/sign_out_cubit.dart';
 import '../bloc/sign_out_state.dart';
 import 'settings_group.dart';
@@ -33,7 +32,7 @@ class SettingsAccountSection extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               l10n.settingsSignOutAnyway,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: context.colors.negative),
             ),
           ),
         ],
@@ -71,7 +70,10 @@ class SettingsAccountSection extends StatelessWidget {
               onTap: state is SignOutWorking
                   ? null
                   : context.read<SignOutCubit>().requestSignOut,
-              child: Text(l10n.settingsSignOut, style: AppTextStyles.label),
+              child: Text(
+                l10n.settingsSignOut,
+                style: context.textStyles.label,
+              ),
             ),
           ],
         ),

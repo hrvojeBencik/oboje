@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/recurring_cubit.dart';
 import '../widgets/recurring_add_button.dart';
 import '../widgets/recurring_body.dart';
@@ -35,7 +33,7 @@ class _RecurringScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.s16),
+          padding: const EdgeInsets.all(AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -43,22 +41,19 @@ class _RecurringScaffold extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: () => context.router.maybePop(),
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textPrimary,
-                    ),
+                    icon: Icon(Icons.chevron_left, color: context.colors.text),
                   ),
                   Expanded(
                     child: Text(
                       l10n.recurringTitle,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.heading,
+                      style: context.textStyles.heading,
                     ),
                   ),
                   const RecurringAddButton(),
                 ],
               ),
-              const SizedBox(height: AppSizes.s8),
+              const SizedBox(height: AppSpacing.space2),
               const Expanded(child: RecurringBody()),
             ],
           ),

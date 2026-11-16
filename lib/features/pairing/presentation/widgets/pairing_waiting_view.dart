@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/entities/partnership.dart';
 import '../bloc/pairing_cubit.dart';
@@ -36,45 +34,47 @@ class PairingWaitingView extends StatelessWidget {
       children: [
         Text(
           l10n.pairingGenerateSubtitle,
-          style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+          style: context.textStyles.body.copyWith(
+            color: context.colors.textMuted,
+          ),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         GenerateCodeCard(partnership: pending),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppButton(
           label: l10n.pairingShareCode,
-          icon: const Icon(
-            Icons.ios_share,
-            color: AppColors.onAccent,
-            size: 20,
-          ),
+          icon: Icon(Icons.ios_share, color: context.colors.onAccent, size: 20),
           onPressed: () => _copyCode(context),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         CurrencyPickerRow(
           currency: pending.currency,
           enabled: false,
           onChanged: (_) {},
         ),
-        const SizedBox(height: AppSizes.s32),
+        const SizedBox(height: AppSpacing.space8),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.access_time, size: 20, color: AppColors.textMuted),
-            const SizedBox(width: AppSizes.s8),
+            Icon(Icons.access_time, size: 20, color: context.colors.textMuted),
+            const SizedBox(width: AppSpacing.space2),
             Text(
               l10n.pairingWaitingLabel,
-              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
           ],
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         GestureDetector(
           onTap: cubit.startEnter,
           child: Text(
             l10n.pairingHaveCodeInstead,
             textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(color: AppColors.finance),
+            style: context.textStyles.label.copyWith(
+              color: context.colors.accentText,
+            ),
           ),
         ),
       ],

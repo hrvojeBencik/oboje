@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// Text input matching `.input` in the design canvas: height 52 when
 /// single-line, surface fill, 1px border, radius 12, muted hint.
@@ -45,19 +43,19 @@ class AppTextField extends StatelessWidget {
     final bool singleLine = maxLines == 1;
     return Container(
       constraints: BoxConstraints(
-        minHeight: singleLine ? AppSizes.controlHeight : 0,
+        minHeight: singleLine ? AppSizing.buttonLarge : 0,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        color: context.colors.surface,
+        border: Border.all(color: context.colors.line),
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       ),
       child: Row(
         children: [
           if (leading != null) ...[
             leading!,
-            const SizedBox(width: AppSizes.s12),
+            const SizedBox(width: AppSpacing.space3),
           ],
           Expanded(
             child: TextField(
@@ -73,11 +71,11 @@ class AppTextField extends StatelessWidget {
               autocorrect: autocorrect,
               enableSuggestions: enableSuggestions,
               textInputAction: textInputAction,
-              style: AppTextStyles.body,
+              style: context.textStyles.body,
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: AppTextStyles.body.copyWith(
-                  color: AppColors.textMuted,
+                hintStyle: context.textStyles.body.copyWith(
+                  color: context.colors.textMuted,
                 ),
                 border: InputBorder.none,
                 isDense: true,

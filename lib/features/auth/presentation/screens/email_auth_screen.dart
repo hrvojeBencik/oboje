@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
@@ -34,7 +33,7 @@ class _EmailAuthBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       resizeToAvoidBottomInset: true,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) => state.whenOrNull(
@@ -48,17 +47,18 @@ class _EmailAuthBody extends StatelessWidget {
         ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+                bottom:
+                    MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   EmailAuthHeader(title: l10n.emailAuthTitle),
-                  const SizedBox(height: AppSizes.s8),
+                  const SizedBox(height: AppSpacing.space2),
                   const EmailAuthForm(),
                 ],
               ),

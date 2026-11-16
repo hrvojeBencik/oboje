@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// Due date row matching `ItemDetail.dc.html`: a muted label, the date
 /// (or "No due date"), and a clear "x" affordance once one is set. The
@@ -42,13 +40,15 @@ class DueDatePickerRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _pick(context),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+        constraints: const BoxConstraints(minHeight: AppSizing.tapTarget),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               l10n.dueDate,
-              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -57,19 +57,19 @@ class DueDatePickerRow extends StatelessWidget {
                   date == null
                       ? l10n.noDueDate
                       : DateFormat('d MMM yyyy').format(date.toLocal()),
-                  style: AppTextStyles.label,
+                  style: context.textStyles.label,
                 ),
                 if (date != null) ...[
-                  const SizedBox(width: AppSizes.s4),
+                  const SizedBox(width: AppSpacing.space1),
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => onChanged(null),
-                    child: const Padding(
-                      padding: EdgeInsets.all(AppSizes.s8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.space2),
                       child: Icon(
                         Icons.close,
-                        size: AppSizes.iconSm,
-                        color: AppColors.textMuted,
+                        size: AppSizing.iconSmall,
+                        color: context.colors.textMuted,
                       ),
                     ),
                   ),

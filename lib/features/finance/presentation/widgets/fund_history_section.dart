@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/transaction.dart';
 import '../bloc/add_transaction_prefill.dart';
@@ -32,9 +31,9 @@ class FundHistorySection extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s12,
+      spacing: AppSpacing.space3,
       children: [
-        Text(l10n.history, style: AppTextStyles.heading),
+        Text(l10n.history, style: context.textStyles.heading),
         AppCard(
           child: Column(
             children: [

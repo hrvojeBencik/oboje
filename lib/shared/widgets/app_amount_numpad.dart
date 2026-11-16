@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 const List<String> _keys = <String>[
   '1',
@@ -20,7 +18,7 @@ const List<String> _keys = <String>[
 ];
 
 /// Numeric keypad for money entry: 3-column grid, 56px-tall keys, surface
-/// fill, radius 12, Sora 22/w600 digits. Emits '0'-'9', ',' and 'backspace'.
+/// fill, radius 12, 22/w600 digits. Emits '0'-'9', ',' and 'backspace'.
 class AppAmountNumpad extends StatelessWidget {
   const AppAmountNumpad({super.key, required this.onKey});
 
@@ -35,8 +33,8 @@ class AppAmountNumpad extends StatelessWidget {
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         mainAxisExtent: 56,
-        mainAxisSpacing: AppSizes.s8,
-        crossAxisSpacing: AppSizes.s8,
+        mainAxisSpacing: AppSpacing.space2,
+        crossAxisSpacing: AppSpacing.space2,
       ),
       itemBuilder: (BuildContext context, int index) {
         final String key = _keys[index];
@@ -55,24 +53,21 @@ class _NumpadKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      color: context.colors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         onTap: onTap,
         child: Center(
           child: value == 'backspace'
-              ? const Icon(
-                  Icons.backspace_outlined,
-                  color: AppColors.textPrimary,
-                )
+              ? Icon(Icons.backspace_outlined, color: context.colors.text)
               : Text(
                   value,
-                  style: const TextStyle(
-                    fontFamily: AppFonts.heading,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontFamily,
                     fontSize: 22,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
+                    color: context.colors.text,
                   ),
                 ),
         ),

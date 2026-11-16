@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/pairing_cubit.dart';
 import '../bloc/pairing_state.dart';
 import '../widgets/pairing_entering_view.dart';
@@ -37,7 +36,7 @@ class _PairingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       body: SafeArea(
         child: BlocBuilder<PairingCubit, PairingState>(
           builder: (BuildContext context, PairingState state) {
@@ -59,10 +58,10 @@ class _PairingBody extends StatelessWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
-                      AppSizes.s16,
-                      AppSizes.s8,
-                      AppSizes.s16,
-                      AppSizes.s16,
+                      AppSpacing.space4,
+                      AppSpacing.space2,
+                      AppSpacing.space4,
+                      AppSpacing.space4,
                     ),
                     child: switch (state) {
                       PairingChoose() => const PairingChooseView(),

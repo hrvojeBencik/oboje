@@ -3,9 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/db/converters.dart' show Frequency;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -55,13 +53,13 @@ class RecurringRuleRow extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.s16,
+              horizontal: AppSpacing.space4,
               vertical: 14,
             ),
             child: Row(
               children: [
                 CategoryMonogram(name: rule.monogramName(category, fund)),
-                const SizedBox(width: AppSizes.s12),
+                const SizedBox(width: AppSpacing.space3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,24 +67,24 @@ class RecurringRuleRow extends StatelessWidget {
                     children: [
                       Text(
                         rule.title(category, fund),
-                        style: AppTextStyles.label,
+                        style: context.textStyles.label,
                       ),
-                      Text(caption, style: AppTextStyles.caption),
+                      Text(caption, style: context.textStyles.caption),
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSizes.s12),
+                const SizedBox(width: AppSpacing.space3),
                 Text(
                   formatMoney(
                     rule.signedAmount,
                     currency: currency,
                     showSign: rule.showSign,
                   ),
-                  style: AppTextStyles.label,
+                  style: context.textStyles.label,
                 ),
                 Switch(
                   value: rule.isActive,
-                  activeTrackColor: AppColors.finance,
+                  activeTrackColor: context.colors.accent,
                   onChanged: onActiveChanged,
                 ),
               ],
@@ -94,7 +92,7 @@ class RecurringRuleRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
     );
   }

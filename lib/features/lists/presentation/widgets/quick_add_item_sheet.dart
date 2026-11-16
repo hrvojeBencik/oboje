@@ -3,8 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -123,11 +122,12 @@ class _QuickAddForm extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          height: AppSizes.chipHeight,
+          height: AppSizing.buttonSmall,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: state.lists.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSizes.s8),
+            separatorBuilder: (_, _) =>
+                const SizedBox(width: AppSpacing.space2),
             itemBuilder: (BuildContext context, int index) {
               final list = state.lists[index];
               return AppChip(
@@ -138,7 +138,7 @@ class _QuickAddForm extends StatelessWidget {
             },
           ),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppTextField(
           controller: controller,
           hint: l10n.addItem,
@@ -146,7 +146,7 @@ class _QuickAddForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => onAdd(),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppButton(label: l10n.add, onPressed: canAdd ? onAdd : null),
       ],
     );
@@ -166,8 +166,8 @@ class _NoListsYet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.createListFirst, style: AppTextStyles.body),
-        const SizedBox(height: AppSizes.s16),
+        Text(l10n.createListFirst, style: context.textStyles.body),
+        const SizedBox(height: AppSpacing.space4),
         AppButton(label: l10n.newList, onPressed: onCreate),
       ],
     );

@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
 import '../../../session/presentation/bloc/session_state.dart';
@@ -30,32 +28,34 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               l10n.appName,
-              style: AppTextStyles.display.copyWith(color: AppColors.accent),
+              style: context.textStyles.display.copyWith(
+                color: context.colors.accentText,
+              ),
             ),
             BlocBuilder<SessionCubit, SessionState>(
               bloc: getIt<SessionCubit>(),
               builder: (context, state) {
                 if (state is! SessionOffline) return const SizedBox.shrink();
                 return Padding(
-                  padding: const EdgeInsets.only(top: AppSizes.s32),
+                  padding: const EdgeInsets.only(top: AppSpacing.space8),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         l10n.splashOffline,
                         textAlign: TextAlign.center,
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.textMuted,
+                        style: context.textStyles.body.copyWith(
+                          color: context.colors.textMuted,
                         ),
                       ),
-                      const SizedBox(height: AppSizes.s16),
+                      const SizedBox(height: AppSpacing.space4),
                       SizedBox(
                         width: 160,
                         child: AppButton(

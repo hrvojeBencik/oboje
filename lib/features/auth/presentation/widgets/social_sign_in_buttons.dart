@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_state.dart';
@@ -29,13 +28,13 @@ class SocialSignInButtons extends StatelessWidget {
               variant: AppButtonVariant.dark,
               onPressed: submitting ? null : cubit.signInWithApple,
             ),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space3),
             AppButton(
               label: l10n.continueWithGoogle,
               variant: AppButtonVariant.secondary,
               onPressed: submitting ? null : cubit.signInWithGoogle,
             ),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space3),
             AppButton(
               label: l10n.continueWithEmail,
               variant: AppButtonVariant.ghost,
@@ -43,11 +42,11 @@ class SocialSignInButtons extends StatelessWidget {
                   ? null
                   : () => context.router.push(const EmailAuthRoute()),
             ),
-            const SizedBox(height: AppSizes.s16),
+            const SizedBox(height: AppSpacing.space4),
             Text(
               l10n.termsCaption,
               textAlign: TextAlign.center,
-              style: AppTextStyles.caption,
+              style: context.textStyles.caption,
             ),
           ],
         );

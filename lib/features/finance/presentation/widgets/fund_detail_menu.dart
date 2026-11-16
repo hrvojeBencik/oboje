@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/finance_failure.dart';
 import '../bloc/fund_detail_cubit.dart';
@@ -44,7 +44,7 @@ class FundDetailMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_horiz, color: AppColors.textPrimary),
+      icon: Icon(Icons.more_horiz, color: context.colors.text),
       onSelected: (String value) {
         if (value == 'edit') unawaited(showFundFormSheet(context, fund: fund));
         if (value == 'delete') unawaited(_delete(context));
@@ -55,7 +55,7 @@ class FundDetailMenu extends StatelessWidget {
           value: 'delete',
           child: Text(
             l10n.deleteFund,
-            style: const TextStyle(color: AppColors.danger),
+            style: TextStyle(color: context.colors.negative),
           ),
         ),
       ],

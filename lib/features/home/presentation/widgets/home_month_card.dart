@@ -2,9 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../finance/domain/entities/month_summary.dart';
@@ -31,20 +29,22 @@ class HomeMonthCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AppCard(
       onTap: () => AutoTabsRouter.of(context).setActiveIndex(2),
-      padding: const EdgeInsets.all(AppSizes.s16),
+      padding: const EdgeInsets.all(AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSizes.s4,
+        spacing: AppSpacing.space1,
         children: [
-          Text(l10n.thisMonth, style: AppTextStyles.caption),
+          Text(l10n.thisMonth, style: context.textStyles.caption),
           Text(
             formatMoney(month.spend, currency: currency),
-            style: AppTextStyles.amount(28),
+            style: context.textStyles.amount(28),
           ),
           Text(
             settleUpLabel(l10n, month.settleUp, currency, partnerName),
-            style: AppTextStyles.caption.copyWith(color: AppColors.finance),
+            style: context.textStyles.caption.copyWith(
+              color: context.colors.accentText,
+            ),
           ),
         ],
       ),

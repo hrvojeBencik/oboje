@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -61,8 +59,8 @@ class TransactionGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_label(l10n), style: AppTextStyles.caption),
-        const SizedBox(height: AppSizes.s12),
+        Text(_label(l10n), style: context.textStyles.caption),
+        const SizedBox(height: AppSpacing.space3),
         AppCard(
           child: Column(
             children: [
@@ -98,9 +96,9 @@ class _DeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSizes.s24),
-      color: AppColors.dangerSoft,
-      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+      padding: const EdgeInsets.only(right: AppSpacing.space6),
+      color: context.colors.negativeSoft,
+      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

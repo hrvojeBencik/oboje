@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
@@ -40,18 +39,18 @@ class FundHeroCard extends StatelessWidget {
     }
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSizes.s24),
+      padding: const EdgeInsets.all(AppSpacing.space6),
       child: Column(
-        spacing: AppSizes.s12,
+        spacing: AppSpacing.space3,
         children: [
-          Text(l10n.fundBalanceLabel, style: AppTextStyles.caption),
+          Text(l10n.fundBalanceLabel, style: context.textStyles.caption),
           Text(
             formatMoney(fund.balance, currency: currency),
-            style: AppTextStyles.amount(40),
+            style: context.textStyles.amount(40),
           ),
           if (target != null) ...[
             AppProgressBar(value: fund.balance / target),
-            Text(progressCaption!, style: AppTextStyles.caption),
+            Text(progressCaption!, style: context.textStyles.caption),
           ],
         ],
       ),

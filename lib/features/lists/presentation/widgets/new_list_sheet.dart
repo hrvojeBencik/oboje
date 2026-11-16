@@ -3,9 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -78,9 +76,9 @@ class _NewListSheetState extends State<NewListSheet> {
           hint: l10n.listName,
           autofocus: true,
         ),
-        const SizedBox(height: AppSizes.s16),
-        Text(l10n.listTypeLabel, style: AppTextStyles.label),
-        const SizedBox(height: AppSizes.s12),
+        const SizedBox(height: AppSpacing.space4),
+        Text(l10n.listTypeLabel, style: context.textStyles.label),
+        const SizedBox(height: AppSpacing.space3),
         Row(
           children: [
             Expanded(
@@ -91,7 +89,7 @@ class _NewListSheetState extends State<NewListSheet> {
                 onTap: () => setState(() => _type = ListType.simple),
               ),
             ),
-            const SizedBox(width: AppSizes.s12),
+            const SizedBox(width: AppSpacing.space3),
             Expanded(
               child: _TypeCard(
                 label: l10n.listTypeComplex,
@@ -102,7 +100,7 @@ class _NewListSheetState extends State<NewListSheet> {
             ),
           ],
         ),
-        const SizedBox(height: AppSizes.s24),
+        const SizedBox(height: AppSpacing.space6),
         AppButton(
           label: l10n.create,
           onPressed: _name.trim().isEmpty ? null : _create,
@@ -130,12 +128,12 @@ class _TypeCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(AppSizes.s16),
+        padding: const EdgeInsets.all(AppSpacing.space4),
         decoration: BoxDecoration(
-          color: selected ? AppColors.surfaceAlt : AppColors.transparent,
-          borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+          color: selected ? context.colors.surfaceAlt : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.radiusMd),
           border: Border.all(
-            color: selected ? AppColors.textPrimary : AppColors.border,
+            color: selected ? context.colors.text : context.colors.line,
             width: 1.5,
           ),
         ),
@@ -143,9 +141,9 @@ class _TypeCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: AppTextStyles.label),
-            const SizedBox(height: AppSizes.s4 + 2),
-            Text(hint, style: AppTextStyles.caption),
+            Text(label, style: context.textStyles.label),
+            const SizedBox(height: AppSpacing.space1 + 2),
+            Text(hint, style: context.textStyles.caption),
           ],
         ),
       ),

@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
@@ -36,19 +35,22 @@ class _FinanceScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.s16),
+          padding: const EdgeInsets.all(AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.financeTitle, style: AppTextStyles.title),
+                    child: Text(
+                      l10n.financeTitle,
+                      style: context.textStyles.title,
+                    ),
                   ),
                   const FinanceAddButton(),
                 ],
               ),
-              const SizedBox(height: AppSizes.s8),
+              const SizedBox(height: AppSpacing.space2),
               const Expanded(child: FinanceBody()),
             ],
           ),

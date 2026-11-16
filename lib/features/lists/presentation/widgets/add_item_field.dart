@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../bloc/list_detail_cubit.dart';
 
@@ -45,19 +44,19 @@ class _AddItemFieldState extends State<AddItemField> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSizes.s16,
+        AppSpacing.space4,
         0,
-        AppSizes.s16,
-        AppSizes.s24,
+        AppSpacing.space4,
+        AppSpacing.space6,
       ),
       child: AppTextField(
         controller: _controller,
         focusNode: _focusNode,
         hint: l10n.addItem,
-        leading: const Icon(
+        leading: Icon(
           Icons.add,
-          color: AppColors.accent,
-          size: AppSizes.iconSm,
+          color: context.colors.accentText,
+          size: AppSizing.iconSmall,
         ),
         textInputAction: TextInputAction.done,
         onSubmitted: _submit,

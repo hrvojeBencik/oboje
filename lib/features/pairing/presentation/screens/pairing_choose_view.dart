@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../bloc/pairing_cubit.dart';
 import '../widgets/currency_picker_row.dart';
@@ -34,22 +32,22 @@ class _PairingChooseViewState extends State<PairingChooseView> {
     return ListView(
       children: [
         if (cubit.hasArchived) ...[
-          Text(l10n.archivedPartnershipNote, style: AppTextStyles.caption),
-          const SizedBox(height: AppSizes.s16),
+          Text(l10n.archivedPartnershipNote, style: context.textStyles.caption),
+          const SizedBox(height: AppSpacing.space4),
         ],
         CurrencyPickerRow(
           currency: _currency,
           enabled: true,
           onChanged: (String c) => setState(() => _currency = c),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         _ChooseCard(
           icon: Icons.qr_code_2_outlined,
           title: l10n.pairingChooseGenerateTitle,
           body: l10n.pairingChooseGenerateBody,
           onTap: () => cubit.startGenerate(_currency),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         _ChooseCard(
           icon: Icons.keyboard_outlined,
           title: l10n.pairingChooseEnterTitle,
@@ -78,18 +76,18 @@ class _ChooseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSizes.s16),
+      padding: const EdgeInsets.all(AppSpacing.space4),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.finance),
-          const SizedBox(width: AppSizes.s16),
+          Icon(icon, color: context.colors.accentText),
+          const SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.heading),
-                const SizedBox(height: AppSizes.s4),
-                Text(body, style: AppTextStyles.caption),
+                Text(title, style: context.textStyles.heading),
+                const SizedBox(height: AppSpacing.space1),
+                Text(body, style: context.textStyles.caption),
               ],
             ),
           ),

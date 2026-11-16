@@ -2,9 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// Header row shared by `PairingGenerate.dc.html` / `PairingEnter.dc.html`:
 /// a centered heading with a state-dependent trailing/leading slot.
@@ -25,41 +23,38 @@ class PairingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppSizes.tapTarget,
+      height: AppSizing.tapTarget,
       child: Row(
         children: [
           SizedBox(
-            width: AppSizes.tapTarget,
-            height: AppSizes.tapTarget,
+            width: AppSizing.tapTarget,
+            height: AppSizing.tapTarget,
             child: onBack == null
                 ? null
                 : IconButton(
                     padding: EdgeInsets.zero,
                     onPressed: onBack,
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textPrimary,
-                    ),
+                    icon: Icon(Icons.chevron_left, color: context.colors.text),
                   ),
           ),
           Expanded(
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: AppTextStyles.heading,
+              style: context.textStyles.heading,
             ),
           ),
           SizedBox(
-            width: AppSizes.tapTarget,
-            height: AppSizes.tapTarget,
+            width: AppSizing.tapTarget,
+            height: AppSizing.tapTarget,
             child: onBack != null
                 ? null
                 : IconButton(
                     padding: EdgeInsets.zero,
                     onPressed: () => context.router.push(const SettingsRoute()),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.settings_outlined,
-                      color: AppColors.textPrimary,
+                      color: context.colors.text,
                     ),
                   ),
           ),

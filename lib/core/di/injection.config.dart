@@ -44,6 +44,9 @@ import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
 import 'package:twogether_app/core/testing/fake_photo_picker.dart' as _i1021;
 import 'package:twogether_app/core/testing/fake_profile_repository.dart'
     as _i706;
+import 'package:twogether_app/core/testing/fake_theme_mode_store.dart' as _i739;
+import 'package:twogether_app/core/theme/theme_mode_cubit.dart' as _i237;
+import 'package:twogether_app/core/theme/theme_mode_store.dart' as _i810;
 import 'package:twogether_app/core/util/clock.dart' as _i841;
 import 'package:twogether_app/features/attachments/data/attachment_files.dart'
     as _i470;
@@ -250,6 +253,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1021.FakePhotoPicker(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i810.ThemeModeStore>(
+      () => _i739.FakeThemeModeStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -354,6 +361,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i715.CurrentPartnership>(),
         gh<_i841.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i810.ThemeModeStore>(
+      () => _i810.FileThemeModeStore(),
+      registerFor: {_prod},
     );
     gh.factory<_i532.AddCategoryUseCase>(
       () => _i532.AddCategoryUseCase(gh<_i627.FinanceRepository>()),
@@ -568,6 +579,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i60.RemoteStore>(),
         gh<_i841.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i237.ThemeModeCubit>(
+      () => _i237.ThemeModeCubit(gh<_i810.ThemeModeStore>()),
     );
     gh.lazySingleton<_i600.RecurringMaterializer>(
       () => _i600.RecurringMaterializer(

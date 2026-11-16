@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/fund_detail_state.dart';
 import 'fund_action_buttons.dart';
 import 'fund_detail_header.dart';
@@ -25,21 +25,21 @@ class FundDetailContent extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
           child: Column(
             children: [
               FundDetailHeader(fund: state.fund),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.only(
-                    top: AppSizes.s16,
-                    bottom: AppSizes.s24,
+                    top: AppSpacing.space4,
+                    bottom: AppSpacing.space6,
                   ),
                   children: [
                     FundHeroCard(fund: state.fund, currency: currency),
-                    const SizedBox(height: AppSizes.s16),
+                    const SizedBox(height: AppSpacing.space4),
                     FundActionButtons(fund: state.fund),
-                    const SizedBox(height: AppSizes.s24),
+                    const SizedBox(height: AppSpacing.space6),
                     FundHistorySection(
                       history: state.history,
                       currency: currency,

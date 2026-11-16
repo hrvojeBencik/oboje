@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import 'quick_add_row.dart';
 
@@ -31,24 +31,24 @@ Future<QuickAddAction?> showQuickAddSheet(BuildContext context) {
       children: [
         QuickAddRow(
           icon: Icons.account_balance_wallet_outlined,
-          iconBackground: AppColors.financeSoft,
-          iconColor: AppColors.finance,
+          iconBackground: context.colors.accentSoft,
+          iconColor: context.colors.accentText,
           label: l10n.quickAddExpense,
           hint: l10n.quickAddExpenseHint,
           onTap: () => Navigator.of(context).pop(QuickAddAction.expense),
         ),
         QuickAddRow(
           icon: Icons.checklist_rounded,
-          iconBackground: AppColors.surfaceAlt,
-          iconColor: AppColors.textPrimary,
+          iconBackground: context.colors.surfaceAlt,
+          iconColor: context.colors.text,
           label: l10n.quickAddListItem,
           hint: l10n.quickAddListItemHint,
           onTap: () => Navigator.of(context).pop(QuickAddAction.listItem),
         ),
         QuickAddRow(
           icon: Icons.calendar_today_outlined,
-          iconBackground: AppColors.accentSoft,
-          iconColor: AppColors.accentText,
+          iconBackground: context.colors.accentSoft,
+          iconColor: context.colors.accentText,
           label: l10n.quickAddEvent,
           hint: l10n.quickAddEventHint,
           onTap: () => Navigator.of(context).pop(QuickAddAction.event),

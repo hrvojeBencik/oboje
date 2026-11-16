@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/event.dart';
 import 'add_event_sheet.dart';
 
@@ -19,7 +19,7 @@ class EventDetailMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_horiz, color: AppColors.textPrimary),
+      icon: Icon(Icons.more_horiz, color: context.colors.text),
       onSelected: (String value) {
         if (value == 'edit') {
           unawaited(showAddEventSheet(context, editing: event));

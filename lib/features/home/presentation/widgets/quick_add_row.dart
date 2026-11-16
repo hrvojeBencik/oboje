@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// One tappable row of the quick-add sheet: a 44px rounded icon tile, a
 /// label and a hint. Tapping calls [onTap] (defaulting to just popping
@@ -35,29 +34,29 @@ class QuickAddRow extends StatelessWidget {
         onTap: enabled ? (onTap ?? () => Navigator.of(context).pop()) : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            vertical: AppSizes.s12,
-            horizontal: AppSizes.s4,
+            vertical: AppSpacing.space3,
+            horizontal: AppSpacing.space1,
           ),
           child: Row(
             children: [
               Container(
-                width: AppSizes.tapTarget,
-                height: AppSizes.tapTarget,
+                width: AppSizing.tapTarget,
+                height: AppSizing.tapTarget,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: iconBackground,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                  borderRadius: BorderRadius.circular(AppRadius.radiusSm),
                 ),
-                child: Icon(icon, color: iconColor, size: AppSizes.iconMd),
+                child: Icon(icon, color: iconColor, size: AppSizing.icon),
               ),
-              const SizedBox(width: AppSizes.s16),
+              const SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(label, style: AppTextStyles.label),
-                    Text(hint, style: AppTextStyles.caption),
+                    Text(label, style: context.textStyles.label),
+                    Text(hint, style: context.textStyles.caption),
                   ],
                 ),
               ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind;
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -63,11 +63,11 @@ class CategoryChipRow extends StatelessWidget {
   Widget _row(int count, Widget Function(int) builder) {
     if (count == 0) return const SizedBox.shrink();
     return SizedBox(
-      height: AppSizes.chipHeight,
+      height: AppSizing.buttonSmall,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: count,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSizes.s8),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.space2),
         itemBuilder: (BuildContext context, int i) => builder(i),
       ),
     );

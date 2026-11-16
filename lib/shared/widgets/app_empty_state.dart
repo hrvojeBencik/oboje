@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 import 'app_button.dart';
 
 /// Centered "nothing here" placeholder: 48px muted icon, heading, caption
@@ -29,28 +27,28 @@ class AppEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s32),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconTheme(
-              data: const IconThemeData(size: 48, color: AppColors.textMuted),
+              data: IconThemeData(size: 48, color: context.colors.textMuted),
               child: icon,
             ),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space3),
             Text(
               title,
-              style: AppTextStyles.heading,
+              style: context.textStyles.heading,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: AppSizes.s8),
+            const SizedBox(height: AppSpacing.space2),
             Text(
               body,
-              style: AppTextStyles.caption,
+              style: context.textStyles.caption,
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null) ...[
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               SizedBox(
                 width: 200,
                 child: AppButton(

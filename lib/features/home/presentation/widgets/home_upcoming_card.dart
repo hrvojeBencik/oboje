@@ -4,9 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_event_date_block.dart';
 import '../../../../shared/widgets/app_section_header.dart';
@@ -38,13 +36,13 @@ class HomeUpcomingCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         AppSectionHeader(title: l10n.homeUpcoming),
-        const SizedBox(height: AppSizes.s12),
+        const SizedBox(height: AppSpacing.space3),
         AppCard(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (int i = 0; i < count; i++) ...[
-                if (i > 0) const Divider(height: 1, color: AppColors.border),
+                if (i > 0) Divider(height: 1, color: context.colors.line),
                 _UpcomingEventRow(event: events[i]),
               ],
             ],
@@ -68,11 +66,11 @@ class _UpcomingEventRow extends StatelessWidget {
       onTap: () => context.router.push(EventDetailRoute(eventId: event.id)),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.s16,
-          vertical: AppSizes.s12 + 2,
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space3 + 2,
         ),
         child: Row(
-          spacing: AppSizes.s12 + 2,
+          spacing: AppSpacing.space3 + 2,
           children: [
             AppEventDateBlock(date: event.startsAt.toLocal()),
             Expanded(
@@ -80,8 +78,11 @@ class _UpcomingEventRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(event.title, style: AppTextStyles.label),
-                  Text(_caption(l10n, event), style: AppTextStyles.caption),
+                  Text(event.title, style: context.textStyles.label),
+                  Text(
+                    _caption(l10n, event),
+                    style: context.textStyles.caption,
+                  ),
                 ],
               ),
             ),

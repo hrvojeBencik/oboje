@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_prefill.dart';
@@ -24,7 +24,7 @@ class FundActionButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Row(
-      spacing: AppSizes.s12,
+      spacing: AppSpacing.space3,
       children: [
         Expanded(
           child: AppButton(

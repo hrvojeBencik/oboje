@@ -4,22 +4,22 @@ import 'package:flutter/material.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../widgets/settings_account_section.dart';
+import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_header.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_profile_section.dart';
 
 /// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
-/// partnership currency (read-only) and account sign-out.
+/// partnership currency (read-only), appearance (System / Light / Dark)
+/// and account sign-out.
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -63,7 +63,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,28 +112,30 @@ class _SettingsList extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.s16,
-        vertical: AppSizes.s8,
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
       ),
       children: [
         SettingsProfileSection(profile: data.mine, email: email),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         if (data.partnership != null && data.partner != null) ...[
           SettingsPartnerSection(
             partner: data.partner!,
             partnership: data.partnership!,
             onDisconnected: onDisconnected,
           ),
-          const SizedBox(height: AppSizes.s16),
+          const SizedBox(height: AppSpacing.space4),
           SettingsCurrencySection(currency: data.partnership!.currency),
-          const SizedBox(height: AppSizes.s16),
+          const SizedBox(height: AppSpacing.space4),
         ],
+        const SettingsAppearanceSection(),
+        const SizedBox(height: AppSpacing.space4),
         const SettingsAccountSection(),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         Text(
           l10n.settingsVersion(AppConfig.appVersion),
           textAlign: TextAlign.center,
-          style: AppTextStyles.caption,
+          style: context.textStyles.caption,
         ),
       ],
     );

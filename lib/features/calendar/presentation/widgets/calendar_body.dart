@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
@@ -93,7 +91,7 @@ class _CalendarLoadedView extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       children: [
         for (final group in state.groups) ...[
           AgendaGroupView(
@@ -103,7 +101,7 @@ class _CalendarLoadedView extends StatelessWidget {
                 context.router.push(EventDetailRoute(eventId: event.id)),
             onDelete: cubit.deleteEvent,
           ),
-          const SizedBox(height: AppSizes.s16 + 4),
+          const SizedBox(height: AppSpacing.space4 + 4),
         ],
         _EarlierSection(state: state),
       ],
@@ -146,13 +144,15 @@ class _EarlierToggle extends StatelessWidget {
           children: [
             Text(
               l10n.earlier,
-              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
-            const SizedBox(width: AppSizes.s4 + 2),
-            const Icon(
+            const SizedBox(width: AppSpacing.space1 + 2),
+            Icon(
               Icons.keyboard_arrow_down,
-              size: AppSizes.iconSm,
-              color: AppColors.textMuted,
+              size: AppSizing.iconSmall,
+              color: context.colors.textMuted,
             ),
           ],
         ),
@@ -176,9 +176,11 @@ class _EarlierList extends StatelessWidget {
       children: [
         Text(
           l10n.earlier,
-          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
+          style: context.textStyles.caption.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        const SizedBox(height: AppSizes.s8),
+        const SizedBox(height: AppSpacing.space2),
         AppCard(
           child: Column(
             children: [

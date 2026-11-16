@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../profile/domain/entities/profile.dart';
 import 'settings_group.dart';
@@ -26,12 +25,13 @@ class SettingsProfileSection extends StatelessWidget {
           child: Row(
             children: [
               AppAvatar(initials: initials),
-              const SizedBox(width: AppSizes.s16),
+              const SizedBox(width: AppSpacing.space4),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: AppTextStyles.label),
-                  if (email != null) Text(email!, style: AppTextStyles.caption),
+                  Text(name, style: context.textStyles.label),
+                  if (email != null)
+                    Text(email!, style: context.textStyles.caption),
                 ],
               ),
             ],
