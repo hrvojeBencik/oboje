@@ -11,7 +11,7 @@ import '../../../../shared/widgets/app_chip.dart';
 /// (`CurrentPartnership.userId` / `.partnerId`) or `null`. The first two
 /// chips show [myName] / [partnerName] when known (a one-shot
 /// `PartnershipDao.getProfile` read on the caller, e.g.
-/// `ItemDetailCubit`), falling back to the generic "Me" / "Partner"
+/// `ItemDetailCubit`), falling back to the generic "You" / "Partner"
 /// labels otherwise.
 class AssigneePickerRow extends StatelessWidget {
   const AssigneePickerRow({

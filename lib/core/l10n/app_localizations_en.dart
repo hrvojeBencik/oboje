@@ -497,7 +497,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignedTo => 'Assigned to';
 
   @override
-  String get assigneeMe => 'Me';
+  String get assigneeMe => 'You';
 
   @override
   String get assigneePartner => 'Partner';
@@ -553,7 +553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeFund => 'Fund';
 
   @override
-  String get payerMe => 'Me';
+  String get payerMe => 'You';
 
   @override
   String get payerShared => 'Shared';
