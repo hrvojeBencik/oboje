@@ -1,3 +1,4 @@
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../entities/event.dart';
 
 /// Contract for reading and writing shared calendar events, scoped to the
@@ -8,6 +9,10 @@ abstract class EventsRepository {
   /// Events starting at or after [from], live, soonest first, excluding
   /// soft-deleted.
   Stream<List<Event>> watchUpcoming(DateTime from);
+
+  /// Every live event, soonest start first (the calendar expands repeating
+  /// and multi-day events itself).
+  Stream<List<Event>> watchAll();
 
   /// Events starting before [before], live, most recent first, excluding
   /// soft-deleted, capped at [limit].
@@ -28,6 +33,8 @@ abstract class EventsRepository {
     String? location,
     String? category,
     int? reminderMinutes,
+    RepeatRule repeatRule = RepeatRule.never,
+    DateTime? repeatUntil,
     bool isPinned = false,
   });
 
@@ -44,6 +51,9 @@ abstract class EventsRepository {
     bool clearCategory = false,
     int? reminderMinutes,
     bool clearReminderMinutes = false,
+    RepeatRule? repeatRule,
+    DateTime? repeatUntil,
+    bool clearRepeatUntil = false,
     bool? isPinned,
   });
 

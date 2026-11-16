@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Event {
 
- String get id; String get title; DateTime get startsAt; DateTime? get endsAt; bool get allDay; String? get location; String? get category; int? get reminderMinutes; bool get isPinned; String get createdBy; DateTime get updatedAt;
+ String get id; String get title; DateTime get startsAt; DateTime? get endsAt; bool get allDay; String? get location; String? get category; int? get reminderMinutes; RepeatRule get repeatRule; DateTime? get repeatUntil; bool get isPinned; String get createdBy; DateTime get updatedAt;
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $EventCopyWith<Event> get copyWith => _$EventCopyWithImpl<Event>(this as Event, 
 @override
 bool operator ==(Object other) {
   final _this = this as Event;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.startsAt, _this.startsAt) || other.startsAt == _this.startsAt)&&(identical(other.endsAt, _this.endsAt) || other.endsAt == _this.endsAt)&&(identical(other.allDay, _this.allDay) || other.allDay == _this.allDay)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.reminderMinutes, _this.reminderMinutes) || other.reminderMinutes == _this.reminderMinutes)&&(identical(other.isPinned, _this.isPinned) || other.isPinned == _this.isPinned)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Event&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.startsAt, _this.startsAt) || other.startsAt == _this.startsAt)&&(identical(other.endsAt, _this.endsAt) || other.endsAt == _this.endsAt)&&(identical(other.allDay, _this.allDay) || other.allDay == _this.allDay)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.reminderMinutes, _this.reminderMinutes) || other.reminderMinutes == _this.reminderMinutes)&&(identical(other.repeatRule, _this.repeatRule) || other.repeatRule == _this.repeatRule)&&(identical(other.repeatUntil, _this.repeatUntil) || other.repeatUntil == _this.repeatUntil)&&(identical(other.isPinned, _this.isPinned) || other.isPinned == _this.isPinned)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Event;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.startsAt,_this.endsAt,_this.allDay,_this.location,_this.category,_this.reminderMinutes,_this.isPinned,_this.createdBy,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.startsAt,_this.endsAt,_this.allDay,_this.location,_this.category,_this.reminderMinutes,_this.repeatRule,_this.repeatUntil,_this.isPinned,_this.createdBy,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Event;
-  return 'Event(id: ${_this.id}, title: ${_this.title}, startsAt: ${_this.startsAt}, endsAt: ${_this.endsAt}, allDay: ${_this.allDay}, location: ${_this.location}, category: ${_this.category}, reminderMinutes: ${_this.reminderMinutes}, isPinned: ${_this.isPinned}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt})';
+  return 'Event(id: ${_this.id}, title: ${_this.title}, startsAt: ${_this.startsAt}, endsAt: ${_this.endsAt}, allDay: ${_this.allDay}, location: ${_this.location}, category: ${_this.category}, reminderMinutes: ${_this.reminderMinutes}, repeatRule: ${_this.repeatRule}, repeatUntil: ${_this.repeatUntil}, isPinned: ${_this.isPinned}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $EventCopyWith<$Res>  {
   factory $EventCopyWith(Event value, $Res Function(Event) _then) = _$EventCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, DateTime startsAt, DateTime? endsAt, bool allDay, String? location, String? category, int? reminderMinutes, bool isPinned, String createdBy, DateTime updatedAt
+ String id, String title, DateTime startsAt, DateTime? endsAt, bool allDay, String? location, String? category, int? reminderMinutes, RepeatRule repeatRule, DateTime? repeatUntil, bool isPinned, String createdBy, DateTime updatedAt
 });
 
 
@@ -68,7 +68,7 @@ class _$EventCopyWithImpl<$Res>
 
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? category = freezed,Object? reminderMinutes = freezed,Object? isPinned = null,Object? createdBy = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? category = freezed,Object? reminderMinutes = freezed,Object? repeatRule = null,Object? repeatUntil = freezed,Object? isPinned = null,Object? createdBy = null,Object? updatedAt = null,}) {
   return _then(Event(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -78,7 +78,9 @@ as DateTime?,allDay: null == allDay ? _self.allDay : allDay // ignore: cast_null
 as bool,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,reminderMinutes: freezed == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
-as int?,isPinned: null == isPinned ? _self.isPinned : isPinned // ignore: cast_nullable_to_non_nullable
+as int?,repeatRule: null == repeatRule ? _self.repeatRule : repeatRule // ignore: cast_nullable_to_non_nullable
+as RepeatRule,repeatUntil: freezed == repeatUntil ? _self.repeatUntil : repeatUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,isPinned: null == isPinned ? _self.isPinned : isPinned // ignore: cast_nullable_to_non_nullable
 as bool,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  bool isPinned,  String createdBy,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool isPinned,  String createdBy,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Event() when $default != null:
-return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.repeatRule,_that.repeatUntil,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  bool isPinned,  String createdBy,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool isPinned,  String createdBy,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Event():
-return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.repeatRule,_that.repeatUntil,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  bool isPinned,  String createdBy,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  DateTime startsAt,  DateTime? endsAt,  bool allDay,  String? location,  String? category,  int? reminderMinutes,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool isPinned,  String createdBy,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Event() when $default != null:
-return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_that.location,_that.category,_that.reminderMinutes,_that.repeatRule,_that.repeatUntil,_that.isPinned,_that.createdBy,_that.updatedAt);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.id,_that.title,_that.startsAt,_that.endsAt,_that.allDay,_t
 
 
 class _Event implements Event {
-  const _Event({required this.id, required this.title, required this.startsAt, this.endsAt, this.allDay = false, this.location, this.category, this.reminderMinutes, this.isPinned = false, required this.createdBy, required this.updatedAt});
+  const _Event({required this.id, required this.title, required this.startsAt, this.endsAt, this.allDay = false, this.location, this.category, this.reminderMinutes, this.repeatRule = RepeatRule.never, this.repeatUntil, this.isPinned = false, required this.createdBy, required this.updatedAt});
   
 
 @override final  String id;
@@ -233,6 +235,8 @@ class _Event implements Event {
 @override final  String? location;
 @override final  String? category;
 @override final  int? reminderMinutes;
+@override@JsonKey() final  RepeatRule repeatRule;
+@override final  DateTime? repeatUntil;
 @override@JsonKey() final  bool isPinned;
 @override final  String createdBy;
 @override final  DateTime updatedAt;
@@ -247,18 +251,18 @@ _$EventCopyWith<_Event> get copyWith => __$EventCopyWithImpl<_Event>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.category, category) || other.category == category)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes)&&(identical(other.isPinned, isPinned) || other.isPinned == isPinned)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Event&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.category, category) || other.category == category)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes)&&(identical(other.repeatRule, repeatRule) || other.repeatRule == repeatRule)&&(identical(other.repeatUntil, repeatUntil) || other.repeatUntil == repeatUntil)&&(identical(other.isPinned, isPinned) || other.isPinned == isPinned)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,startsAt,endsAt,allDay,location,category,reminderMinutes,isPinned,createdBy,updatedAt);
+    return Object.hash(runtimeType,id,title,startsAt,endsAt,allDay,location,category,reminderMinutes,repeatRule,repeatUntil,isPinned,createdBy,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Event(id: $id, title: $title, startsAt: $startsAt, endsAt: $endsAt, allDay: $allDay, location: $location, category: $category, reminderMinutes: $reminderMinutes, isPinned: $isPinned, createdBy: $createdBy, updatedAt: $updatedAt)';
+    return 'Event(id: $id, title: $title, startsAt: $startsAt, endsAt: $endsAt, allDay: $allDay, location: $location, category: $category, reminderMinutes: $reminderMinutes, repeatRule: $repeatRule, repeatUntil: $repeatUntil, isPinned: $isPinned, createdBy: $createdBy, updatedAt: $updatedAt)';
 }
 
 
@@ -269,7 +273,7 @@ abstract mixin class _$EventCopyWith<$Res> implements $EventCopyWith<$Res> {
   factory _$EventCopyWith(_Event value, $Res Function(_Event) _then) = __$EventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, DateTime startsAt, DateTime? endsAt, bool allDay, String? location, String? category, int? reminderMinutes, bool isPinned, String createdBy, DateTime updatedAt
+ String id, String title, DateTime startsAt, DateTime? endsAt, bool allDay, String? location, String? category, int? reminderMinutes, RepeatRule repeatRule, DateTime? repeatUntil, bool isPinned, String createdBy, DateTime updatedAt
 });
 
 
@@ -286,7 +290,7 @@ class __$EventCopyWithImpl<$Res>
 
 /// Create a copy of Event
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? category = freezed,Object? reminderMinutes = freezed,Object? isPinned = null,Object? createdBy = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? allDay = null,Object? location = freezed,Object? category = freezed,Object? reminderMinutes = freezed,Object? repeatRule = null,Object? repeatUntil = freezed,Object? isPinned = null,Object? createdBy = null,Object? updatedAt = null,}) {
   return _then(_Event(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -296,7 +300,9 @@ as DateTime?,allDay: null == allDay ? _self.allDay : allDay // ignore: cast_null
 as bool,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,reminderMinutes: freezed == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
-as int?,isPinned: null == isPinned ? _self.isPinned : isPinned // ignore: cast_nullable_to_non_nullable
+as int?,repeatRule: null == repeatRule ? _self.repeatRule : repeatRule // ignore: cast_nullable_to_non_nullable
+as RepeatRule,repeatUntil: freezed == repeatUntil ? _self.repeatUntil : repeatUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,isPinned: null == isPinned ? _self.isPinned : isPinned // ignore: cast_nullable_to_non_nullable
 as bool,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,

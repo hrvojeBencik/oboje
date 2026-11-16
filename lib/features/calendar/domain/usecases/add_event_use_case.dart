@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../entities/event.dart';
 import '../repositories/events_repository.dart';
 
@@ -17,6 +18,8 @@ class AddEventUseCase {
     String? location,
     String? category,
     int? reminderMinutes,
+    RepeatRule repeatRule = RepeatRule.never,
+    DateTime? repeatUntil,
     bool isPinned = false,
   }) => _repository.addEvent(
     title: title,
@@ -26,6 +29,8 @@ class AddEventUseCase {
     location: location,
     category: category,
     reminderMinutes: reminderMinutes,
+    repeatRule: repeatRule,
+    repeatUntil: repeatUntil,
     isPinned: isPinned,
   );
 }

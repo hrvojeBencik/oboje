@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -26,6 +27,14 @@ class DriftEventsRepository implements EventsRepository {
     final partnershipId = _current.requirePartnershipId();
     return _db.eventsDao
         .watchUpcoming(partnershipId, from)
+        .map((rows) => [for (final row in rows) row.toEntity()]);
+  }
+
+  @override
+  Stream<List<Event>> watchAll() {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.eventsDao
+        .watchAll(partnershipId)
         .map((rows) => [for (final row in rows) row.toEntity()]);
   }
 
@@ -58,6 +67,8 @@ class DriftEventsRepository implements EventsRepository {
     String? location,
     String? category,
     int? reminderMinutes,
+    RepeatRule repeatRule = RepeatRule.never,
+    DateTime? repeatUntil,
     bool isPinned = false,
   }) async {
     final partnershipId = _current.requirePartnershipId();
@@ -77,6 +88,8 @@ class DriftEventsRepository implements EventsRepository {
         location: Value(location),
         category: Value(category),
         reminderMinutes: Value(reminderMinutes),
+        repeatRule: Value(repeatRule),
+        repeatUntil: Value(repeatUntil),
         isPinned: Value(isPinned),
       ),
     );
@@ -97,6 +110,9 @@ class DriftEventsRepository implements EventsRepository {
     bool clearCategory = false,
     int? reminderMinutes,
     bool clearReminderMinutes = false,
+    RepeatRule? repeatRule,
+    DateTime? repeatUntil,
+    bool clearRepeatUntil = false,
     bool? isPinned,
   }) async {
     final row = await _db.eventsDao.requireEvent(eventId);
@@ -110,6 +126,10 @@ class DriftEventsRepository implements EventsRepository {
       reminderMinutes: clearReminderMinutes
           ? const Value(null)
           : optionalValue(reminderMinutes),
+      repeatRule: repeatRule ?? row.repeatRule,
+      repeatUntil: clearRepeatUntil
+          ? const Value(null)
+          : optionalValue(repeatUntil),
       isPinned: isPinned ?? row.isPinned,
       updatedAt: _clock.now(),
     );
