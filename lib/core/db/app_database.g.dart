@@ -4882,6 +4882,19 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _user1ShareBpsMeta = const VerificationMeta(
+    'user1ShareBps',
+  );
+  @override
+  late final GeneratedColumn<int> user1ShareBps = GeneratedColumn<int>(
+    'user1_share_bps',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(user1ShareBps).isBetweenValues(0, 10000),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(5000),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4899,6 +4912,7 @@ class $TransactionsTable extends Transactions
     note,
     recurringRuleId,
     sourceItemId,
+    user1ShareBps,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5010,6 +5024,15 @@ class $TransactionsTable extends Transactions
         ),
       );
     }
+    if (data.containsKey('user1_share_bps')) {
+      context.handle(
+        _user1ShareBpsMeta,
+        user1ShareBps.isAcceptableOrUnknown(
+          data['user1_share_bps']!,
+          _user1ShareBpsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5083,6 +5106,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}source_item_id'],
       ),
+      user1ShareBps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user1_share_bps'],
+      )!,
     );
   }
 
@@ -5121,6 +5148,11 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
 
   /// The list item that created this transaction, if any.
   final String? sourceItemId;
+
+  /// user1's share of an expense in basis points (5000 = split in half,
+  /// 10000 = user1 bears all of it, 0 = user2 does). Existing rows and
+  /// remote rows without the field read as 5000.
+  final int user1ShareBps;
   const TransactionRow({
     required this.id,
     required this.partnershipId,
@@ -5137,6 +5169,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.note,
     this.recurringRuleId,
     this.sourceItemId,
+    required this.user1ShareBps,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5176,6 +5209,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || sourceItemId != null) {
       map['source_item_id'] = Variable<String>(sourceItemId);
     }
+    map['user1_share_bps'] = Variable<int>(user1ShareBps);
     return map;
   }
 
@@ -5206,6 +5240,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       sourceItemId: sourceItemId == null && nullToAbsent
           ? const Value.absent()
           : Value(sourceItemId),
+      user1ShareBps: Value(user1ShareBps),
     );
   }
 
@@ -5234,6 +5269,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       note: serializer.fromJson<String?>(json['note']),
       recurringRuleId: serializer.fromJson<String?>(json['recurringRuleId']),
       sourceItemId: serializer.fromJson<String?>(json['sourceItemId']),
+      user1ShareBps: serializer.fromJson<int>(json['user1ShareBps']),
     );
   }
   @override
@@ -5259,6 +5295,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'note': serializer.toJson<String?>(note),
       'recurringRuleId': serializer.toJson<String?>(recurringRuleId),
       'sourceItemId': serializer.toJson<String?>(sourceItemId),
+      'user1ShareBps': serializer.toJson<int>(user1ShareBps),
     };
   }
 
@@ -5278,6 +5315,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<String?> note = const Value.absent(),
     Value<String?> recurringRuleId = const Value.absent(),
     Value<String?> sourceItemId = const Value.absent(),
+    int? user1ShareBps,
   }) => TransactionRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -5296,6 +5334,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
         ? recurringRuleId.value
         : this.recurringRuleId,
     sourceItemId: sourceItemId.present ? sourceItemId.value : this.sourceItemId,
+    user1ShareBps: user1ShareBps ?? this.user1ShareBps,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -5324,6 +5363,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       sourceItemId: data.sourceItemId.present
           ? data.sourceItemId.value
           : this.sourceItemId,
+      user1ShareBps: data.user1ShareBps.present
+          ? data.user1ShareBps.value
+          : this.user1ShareBps,
     );
   }
 
@@ -5344,7 +5386,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('occurredOn: $occurredOn, ')
           ..write('note: $note, ')
           ..write('recurringRuleId: $recurringRuleId, ')
-          ..write('sourceItemId: $sourceItemId')
+          ..write('sourceItemId: $sourceItemId, ')
+          ..write('user1ShareBps: $user1ShareBps')
           ..write(')'))
         .toString();
   }
@@ -5366,6 +5409,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     note,
     recurringRuleId,
     sourceItemId,
+    user1ShareBps,
   );
   @override
   bool operator ==(Object other) =>
@@ -5385,7 +5429,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.occurredOn == this.occurredOn &&
           other.note == this.note &&
           other.recurringRuleId == this.recurringRuleId &&
-          other.sourceItemId == this.sourceItemId);
+          other.sourceItemId == this.sourceItemId &&
+          other.user1ShareBps == this.user1ShareBps);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -5404,6 +5449,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String?> note;
   final Value<String?> recurringRuleId;
   final Value<String?> sourceItemId;
+  final Value<int> user1ShareBps;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -5421,6 +5467,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.note = const Value.absent(),
     this.recurringRuleId = const Value.absent(),
     this.sourceItemId = const Value.absent(),
+    this.user1ShareBps = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -5439,6 +5486,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.note = const Value.absent(),
     this.recurringRuleId = const Value.absent(),
     this.sourceItemId = const Value.absent(),
+    this.user1ShareBps = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -5465,6 +5513,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? note,
     Expression<String>? recurringRuleId,
     Expression<String>? sourceItemId,
+    Expression<int>? user1ShareBps,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5483,6 +5532,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (note != null) 'note': note,
       if (recurringRuleId != null) 'recurring_rule_id': recurringRuleId,
       if (sourceItemId != null) 'source_item_id': sourceItemId,
+      if (user1ShareBps != null) 'user1_share_bps': user1ShareBps,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5503,6 +5553,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String?>? note,
     Value<String?>? recurringRuleId,
     Value<String?>? sourceItemId,
+    Value<int>? user1ShareBps,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -5521,6 +5572,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       note: note ?? this.note,
       recurringRuleId: recurringRuleId ?? this.recurringRuleId,
       sourceItemId: sourceItemId ?? this.sourceItemId,
+      user1ShareBps: user1ShareBps ?? this.user1ShareBps,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5577,6 +5629,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (sourceItemId.present) {
       map['source_item_id'] = Variable<String>(sourceItemId.value);
     }
+    if (user1ShareBps.present) {
+      map['user1_share_bps'] = Variable<int>(user1ShareBps.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5601,6 +5656,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('note: $note, ')
           ..write('recurringRuleId: $recurringRuleId, ')
           ..write('sourceItemId: $sourceItemId, ')
+          ..write('user1ShareBps: $user1ShareBps, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10378,6 +10434,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> note,
       Value<String?> recurringRuleId,
       Value<String?> sourceItemId,
+      Value<int> user1ShareBps,
       Value<int> rowid,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -10397,6 +10454,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> note,
       Value<String?> recurringRuleId,
       Value<String?> sourceItemId,
+      Value<int> user1ShareBps,
       Value<int> rowid,
     });
 
@@ -10485,6 +10543,11 @@ class $$TransactionsTableFilterComposer
     column: $table.sourceItemId,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get user1ShareBps => $composableBuilder(
+    column: $table.user1ShareBps,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TransactionsTableOrderingComposer
@@ -10570,6 +10633,11 @@ class $$TransactionsTableOrderingComposer
     column: $table.sourceItemId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get user1ShareBps => $composableBuilder(
+    column: $table.user1ShareBps,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -10635,6 +10703,11 @@ class $$TransactionsTableAnnotationComposer
     column: $table.sourceItemId,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get user1ShareBps => $composableBuilder(
+    column: $table.user1ShareBps,
+    builder: (column) => column,
+  );
 }
 
 class $$TransactionsTableTableManager
@@ -10683,6 +10756,7 @@ class $$TransactionsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<String?> recurringRuleId = const Value.absent(),
                 Value<String?> sourceItemId = const Value.absent(),
+                Value<int> user1ShareBps = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -10700,6 +10774,7 @@ class $$TransactionsTableTableManager
                 note: note,
                 recurringRuleId: recurringRuleId,
                 sourceItemId: sourceItemId,
+                user1ShareBps: user1ShareBps,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10719,6 +10794,7 @@ class $$TransactionsTableTableManager
                 Value<String?> note = const Value.absent(),
                 Value<String?> recurringRuleId = const Value.absent(),
                 Value<String?> sourceItemId = const Value.absent(),
+                Value<int> user1ShareBps = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -10736,6 +10812,7 @@ class $$TransactionsTableTableManager
                 note: note,
                 recurringRuleId: recurringRuleId,
                 sourceItemId: sourceItemId,
+                user1ShareBps: user1ShareBps,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

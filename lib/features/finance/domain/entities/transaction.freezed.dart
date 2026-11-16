@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Transaction {
 
- String get id; int get amount; TransactionType get type; String? get categoryId; String? get fundId; Payer get paidBy; DateTime get occurredOn; String? get note; String? get recurringRuleId; String? get sourceItemId; String get createdBy; DateTime get updatedAt;
+ String get id; int get amount; TransactionType get type; String? get categoryId; String? get fundId; Payer get paidBy; DateTime get occurredOn; int get user1ShareBps; String? get note; String? get recurringRuleId; String? get sourceItemId; String get createdBy; DateTime get updatedAt;
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $TransactionCopyWith<Transaction> get copyWith => _$TransactionCopyWithImpl<Tran
 @override
 bool operator ==(Object other) {
   final _this = this as Transaction;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.fundId, _this.fundId) || other.fundId == _this.fundId)&&(identical(other.paidBy, _this.paidBy) || other.paidBy == _this.paidBy)&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.recurringRuleId, _this.recurringRuleId) || other.recurringRuleId == _this.recurringRuleId)&&(identical(other.sourceItemId, _this.sourceItemId) || other.sourceItemId == _this.sourceItemId)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Transaction&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId)&&(identical(other.fundId, _this.fundId) || other.fundId == _this.fundId)&&(identical(other.paidBy, _this.paidBy) || other.paidBy == _this.paidBy)&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.user1ShareBps, _this.user1ShareBps) || other.user1ShareBps == _this.user1ShareBps)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.recurringRuleId, _this.recurringRuleId) || other.recurringRuleId == _this.recurringRuleId)&&(identical(other.sourceItemId, _this.sourceItemId) || other.sourceItemId == _this.sourceItemId)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Transaction;
-  return Object.hash(runtimeType,_this.id,_this.amount,_this.type,_this.categoryId,_this.fundId,_this.paidBy,_this.occurredOn,_this.note,_this.recurringRuleId,_this.sourceItemId,_this.createdBy,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.amount,_this.type,_this.categoryId,_this.fundId,_this.paidBy,_this.occurredOn,_this.user1ShareBps,_this.note,_this.recurringRuleId,_this.sourceItemId,_this.createdBy,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Transaction;
-  return 'Transaction(id: ${_this.id}, amount: ${_this.amount}, type: ${_this.type}, categoryId: ${_this.categoryId}, fundId: ${_this.fundId}, paidBy: ${_this.paidBy}, occurredOn: ${_this.occurredOn}, note: ${_this.note}, recurringRuleId: ${_this.recurringRuleId}, sourceItemId: ${_this.sourceItemId}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt})';
+  return 'Transaction(id: ${_this.id}, amount: ${_this.amount}, type: ${_this.type}, categoryId: ${_this.categoryId}, fundId: ${_this.fundId}, paidBy: ${_this.paidBy}, occurredOn: ${_this.occurredOn}, user1ShareBps: ${_this.user1ShareBps}, note: ${_this.note}, recurringRuleId: ${_this.recurringRuleId}, sourceItemId: ${_this.sourceItemId}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $TransactionCopyWith<$Res>  {
   factory $TransactionCopyWith(Transaction value, $Res Function(Transaction) _then) = _$TransactionCopyWithImpl;
 @useResult
 $Res call({
- String id, int amount, TransactionType type, String? categoryId, String? fundId, Payer paidBy, DateTime occurredOn, String? note, String? recurringRuleId, String? sourceItemId, String createdBy, DateTime updatedAt
+ String id, int amount, TransactionType type, String? categoryId, String? fundId, Payer paidBy, DateTime occurredOn, int user1ShareBps, String? note, String? recurringRuleId, String? sourceItemId, String createdBy, DateTime updatedAt
 });
 
 
@@ -68,7 +68,7 @@ class _$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amount = null,Object? type = null,Object? categoryId = freezed,Object? fundId = freezed,Object? paidBy = null,Object? occurredOn = null,Object? note = freezed,Object? recurringRuleId = freezed,Object? sourceItemId = freezed,Object? createdBy = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? amount = null,Object? type = null,Object? categoryId = freezed,Object? fundId = freezed,Object? paidBy = null,Object? occurredOn = null,Object? user1ShareBps = null,Object? note = freezed,Object? recurringRuleId = freezed,Object? sourceItemId = freezed,Object? createdBy = null,Object? updatedAt = null,}) {
   return _then(Transaction(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -77,7 +77,8 @@ as TransactionType,categoryId: freezed == categoryId ? _self.categoryId : catego
 as String?,fundId: freezed == fundId ? _self.fundId : fundId // ignore: cast_nullable_to_non_nullable
 as String?,paidBy: null == paidBy ? _self.paidBy : paidBy // ignore: cast_nullable_to_non_nullable
 as Payer,occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
-as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as DateTime,user1ShareBps: null == user1ShareBps ? _self.user1ShareBps : user1ShareBps // ignore: cast_nullable_to_non_nullable
+as int,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,recurringRuleId: freezed == recurringRuleId ? _self.recurringRuleId : recurringRuleId // ignore: cast_nullable_to_non_nullable
 as String?,sourceItemId: freezed == sourceItemId ? _self.sourceItemId : sourceItemId // ignore: cast_nullable_to_non_nullable
 as String?,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
@@ -167,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  int user1ShareBps,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.user1ShareBps,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -188,10 +189,10 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  int user1ShareBps,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Transaction():
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.user1ShareBps,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +209,10 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  int amount,  TransactionType type,  String? categoryId,  String? fundId,  Payer paidBy,  DateTime occurredOn,  int user1ShareBps,  String? note,  String? recurringRuleId,  String? sourceItemId,  String createdBy,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Transaction() when $default != null:
-return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
+return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_that.paidBy,_that.occurredOn,_that.user1ShareBps,_that.note,_that.recurringRuleId,_that.sourceItemId,_that.createdBy,_that.updatedAt);case _:
   return null;
 
 }
@@ -223,7 +224,7 @@ return $default(_that.id,_that.amount,_that.type,_that.categoryId,_that.fundId,_
 
 
 class _Transaction implements Transaction {
-  const _Transaction({required this.id, required this.amount, required this.type, this.categoryId, this.fundId, required this.paidBy, required this.occurredOn, this.note, this.recurringRuleId, this.sourceItemId, required this.createdBy, required this.updatedAt});
+  const _Transaction({required this.id, required this.amount, required this.type, this.categoryId, this.fundId, required this.paidBy, required this.occurredOn, this.user1ShareBps = 5000, this.note, this.recurringRuleId, this.sourceItemId, required this.createdBy, required this.updatedAt});
   
 
 @override final  String id;
@@ -233,6 +234,7 @@ class _Transaction implements Transaction {
 @override final  String? fundId;
 @override final  Payer paidBy;
 @override final  DateTime occurredOn;
+@override@JsonKey() final  int user1ShareBps;
 @override final  String? note;
 @override final  String? recurringRuleId;
 @override final  String? sourceItemId;
@@ -249,18 +251,18 @@ _$TransactionCopyWith<_Transaction> get copyWith => __$TransactionCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.fundId, fundId) || other.fundId == fundId)&&(identical(other.paidBy, paidBy) || other.paidBy == paidBy)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.note, note) || other.note == note)&&(identical(other.recurringRuleId, recurringRuleId) || other.recurringRuleId == recurringRuleId)&&(identical(other.sourceItemId, sourceItemId) || other.sourceItemId == sourceItemId)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Transaction&&(identical(other.id, id) || other.id == id)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.type, type) || other.type == type)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.fundId, fundId) || other.fundId == fundId)&&(identical(other.paidBy, paidBy) || other.paidBy == paidBy)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.user1ShareBps, user1ShareBps) || other.user1ShareBps == user1ShareBps)&&(identical(other.note, note) || other.note == note)&&(identical(other.recurringRuleId, recurringRuleId) || other.recurringRuleId == recurringRuleId)&&(identical(other.sourceItemId, sourceItemId) || other.sourceItemId == sourceItemId)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,amount,type,categoryId,fundId,paidBy,occurredOn,note,recurringRuleId,sourceItemId,createdBy,updatedAt);
+    return Object.hash(runtimeType,id,amount,type,categoryId,fundId,paidBy,occurredOn,user1ShareBps,note,recurringRuleId,sourceItemId,createdBy,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Transaction(id: $id, amount: $amount, type: $type, categoryId: $categoryId, fundId: $fundId, paidBy: $paidBy, occurredOn: $occurredOn, note: $note, recurringRuleId: $recurringRuleId, sourceItemId: $sourceItemId, createdBy: $createdBy, updatedAt: $updatedAt)';
+    return 'Transaction(id: $id, amount: $amount, type: $type, categoryId: $categoryId, fundId: $fundId, paidBy: $paidBy, occurredOn: $occurredOn, user1ShareBps: $user1ShareBps, note: $note, recurringRuleId: $recurringRuleId, sourceItemId: $sourceItemId, createdBy: $createdBy, updatedAt: $updatedAt)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$TransactionCopyWith<$Res> implements $TransactionCopyWith
   factory _$TransactionCopyWith(_Transaction value, $Res Function(_Transaction) _then) = __$TransactionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, int amount, TransactionType type, String? categoryId, String? fundId, Payer paidBy, DateTime occurredOn, String? note, String? recurringRuleId, String? sourceItemId, String createdBy, DateTime updatedAt
+ String id, int amount, TransactionType type, String? categoryId, String? fundId, Payer paidBy, DateTime occurredOn, int user1ShareBps, String? note, String? recurringRuleId, String? sourceItemId, String createdBy, DateTime updatedAt
 });
 
 
@@ -288,7 +290,7 @@ class __$TransactionCopyWithImpl<$Res>
 
 /// Create a copy of Transaction
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amount = null,Object? type = null,Object? categoryId = freezed,Object? fundId = freezed,Object? paidBy = null,Object? occurredOn = null,Object? note = freezed,Object? recurringRuleId = freezed,Object? sourceItemId = freezed,Object? createdBy = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? amount = null,Object? type = null,Object? categoryId = freezed,Object? fundId = freezed,Object? paidBy = null,Object? occurredOn = null,Object? user1ShareBps = null,Object? note = freezed,Object? recurringRuleId = freezed,Object? sourceItemId = freezed,Object? createdBy = null,Object? updatedAt = null,}) {
   return _then(_Transaction(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
@@ -297,7 +299,8 @@ as TransactionType,categoryId: freezed == categoryId ? _self.categoryId : catego
 as String?,fundId: freezed == fundId ? _self.fundId : fundId // ignore: cast_nullable_to_non_nullable
 as String?,paidBy: null == paidBy ? _self.paidBy : paidBy // ignore: cast_nullable_to_non_nullable
 as Payer,occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
-as DateTime,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as DateTime,user1ShareBps: null == user1ShareBps ? _self.user1ShareBps : user1ShareBps // ignore: cast_nullable_to_non_nullable
+as int,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
 as String?,recurringRuleId: freezed == recurringRuleId ? _self.recurringRuleId : recurringRuleId // ignore: cast_nullable_to_non_nullable
 as String?,sourceItemId: freezed == sourceItemId ? _self.sourceItemId : sourceItemId // ignore: cast_nullable_to_non_nullable
 as String?,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable

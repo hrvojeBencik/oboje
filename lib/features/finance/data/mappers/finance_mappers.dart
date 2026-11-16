@@ -39,6 +39,7 @@ extension TransactionRowMapper on TransactionRow {
     fundId: fundId,
     paidBy: paidBy,
     occurredOn: occurredOn,
+    user1ShareBps: user1ShareBps,
     note: note,
     recurringRuleId: recurringRuleId,
     sourceItemId: sourceItemId,

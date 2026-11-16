@@ -19,6 +19,7 @@ class AddTransactionUseCase {
     String? fundId,
     required Payer paidBy,
     required DateTime occurredOn,
+    int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
   }) => _repository.addTransaction(
@@ -28,6 +29,7 @@ class AddTransactionUseCase {
     fundId: fundId,
     paidBy: paidBy,
     occurredOn: occurredOn,
+    user1ShareBps: user1ShareBps,
     note: note,
     sourceItemId: sourceItemId,
   );
