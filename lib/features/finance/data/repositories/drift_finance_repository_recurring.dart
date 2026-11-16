@@ -43,7 +43,7 @@ mixin _RecurringMixin {
         paidBy: paidBy,
         note: Value(note),
         frequency: frequency,
-        nextRunOn: nextRunOn,
+        nextRunOn: dateOnly(nextRunOn),
       ),
     );
     return (await _db.recurringRulesDao.getRule(id))!.toEntity();
@@ -72,7 +72,7 @@ mixin _RecurringMixin {
       paidBy: paidBy ?? row.paidBy,
       note: clearNote ? const Value(null) : optionalValue(note),
       frequency: frequency ?? row.frequency,
-      nextRunOn: nextRunOn ?? row.nextRunOn,
+      nextRunOn: nextRunOn == null ? row.nextRunOn : dateOnly(nextRunOn),
       updatedAt: _clock.now(),
     );
     await _db.recurringRulesDao.upsertRule(updated.toCompanion(false));
@@ -119,10 +119,7 @@ mixin _RecurringMixin {
           final now = _clock.now();
           final ok = await _db.financeDao.tryInsertMaterialized(
             TransactionsCompanion.insert(
-              id: deterministicId(
-                run.rule.id,
-                occurredOn.toUtc().toIso8601String().substring(0, 10),
-              ),
+              id: deterministicId(run.rule.id, dateOnlyToJson(occurredOn)),
               partnershipId: partnershipId,
               createdBy: row.createdBy,
               createdAt: now,

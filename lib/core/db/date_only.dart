@@ -37,3 +37,9 @@ DateTime dateOnlyFromJson(String text) {
   final parts = parseDateOnly(text);
   return DateTime(parts.year, parts.month, parts.day);
 }
+
+/// Normalises any [DateTime] (local or UTC, with or without a time of day)
+/// to a date-only value: local midnight of its own year/month/day. Every
+/// date-only value in the app must have this shape.
+DateTime dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);

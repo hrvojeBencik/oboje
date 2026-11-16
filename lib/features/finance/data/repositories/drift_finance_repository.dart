@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
     show CategoryKind, Frequency, Payer, TransactionType;
+import '../../../../core/db/date_only.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -138,7 +139,7 @@ class DriftFinanceRepository
         name: name,
         icon: icon,
         targetAmount: Value(targetAmount),
-        deadline: Value(deadline),
+        deadline: Value(deadline == null ? null : dateOnly(deadline)),
       ),
     );
     return (await _db.financeDao.getFund(id))!.toEntity();
@@ -161,7 +162,9 @@ class DriftFinanceRepository
       targetAmount: clearTargetAmount
           ? const Value(null)
           : optionalValue(targetAmount),
-      deadline: clearDeadline ? const Value(null) : optionalValue(deadline),
+      deadline: clearDeadline
+          ? const Value(null)
+          : optionalValue(deadline == null ? null : dateOnly(deadline)),
       updatedAt: _clock.now(),
     );
     await _db.financeDao.upsertFund(updated.toCompanion(false));

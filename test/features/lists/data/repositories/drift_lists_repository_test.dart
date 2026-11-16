@@ -166,7 +166,7 @@ void main() {
           type: ListType.complex,
         );
         final item = await repository.addItem(list.id, 'Paint');
-        final due = DateTime.utc(2026, 2, 1);
+        final due = DateTime(2026, 2, 1);
 
         await repository.updateItem(
           item.id,
@@ -177,8 +177,7 @@ void main() {
         );
         var updated = (await repository.watchItems(list.id).first).single;
         expect(updated.description, 'Two coats');
-        // Drift returns DateTime columns in local time; compare by instant.
-        expect(updated.dueDate?.toUtc(), due);
+        expect(updated.dueDate, due);
         expect(updated.estimatedCost, 5000);
         expect(updated.assignedTo, 'u2');
 

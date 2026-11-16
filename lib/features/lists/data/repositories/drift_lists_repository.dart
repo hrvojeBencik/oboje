@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show ListType;
+import '../../../../core/db/date_only.dart';
 import '../../../../core/db/daos/lists_dao.dart';
 import '../../../../core/events/app_event_bus.dart';
 import '../../../../core/session/current_partnership.dart';
@@ -158,7 +159,9 @@ class DriftListsRepository implements ListsRepository {
       itemText: text,
       description: optionalValue(description),
       url: optionalValue(url),
-      dueDate: clearDueDate ? const Value(null) : optionalValue(dueDate),
+      dueDate: clearDueDate
+          ? const Value(null)
+          : optionalValue(dueDate == null ? null : dateOnly(dueDate)),
       estimatedCost: clearEstimatedCost
           ? const Value(null)
           : optionalValue(estimatedCost),
