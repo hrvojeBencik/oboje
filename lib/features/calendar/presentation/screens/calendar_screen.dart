@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/calendar_cubit.dart';
 import '../widgets/add_event_sheet.dart';
 import '../widgets/calendar_body.dart';
@@ -32,30 +33,22 @@ class _CalendarScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.calendarTitle,
-                      style: context.textStyles.title,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => showAddEventSheet(context),
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.space2),
-              const Expanded(child: CalendarBody()),
-            ],
+      body: AppLargeTitleScrollView(
+        title: l10n.calendarTitle,
+        actions: [
+          IconButton(
+            onPressed: () => showAddEventSheet(context),
+            icon: const Icon(Icons.add),
           ),
+        ],
+        body: const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space4,
+            AppSpacing.space2,
+            AppSpacing.space4,
+            AppSpacing.space4,
+          ),
+          child: CalendarBody(),
         ),
       ),
     );

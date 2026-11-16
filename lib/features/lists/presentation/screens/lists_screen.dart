@@ -9,6 +9,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../bloc/lists_cubit.dart';
 import '../bloc/lists_state.dart';
@@ -43,35 +44,27 @@ class _ListsScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.listsTitle,
-                      style: context.textStyles.title,
-                    ),
-                  ),
-                  SizedBox(
-                    width: AppSizing.tapTarget,
-                    height: AppSizing.tapTarget,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.add),
-                      onPressed: () => showNewListSheet(context),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.space2),
-              const Expanded(child: _ListsBody()),
-            ],
+      body: AppLargeTitleScrollView(
+        title: l10n.listsTitle,
+        actions: [
+          SizedBox(
+            width: AppSizing.tapTarget,
+            height: AppSizing.tapTarget,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.add),
+              onPressed: () => showNewListSheet(context),
+            ),
           ),
+        ],
+        body: const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space4,
+            AppSpacing.space2,
+            AppSpacing.space4,
+            AppSpacing.space4,
+          ),
+          child: _ListsBody(),
         ),
       ),
     );

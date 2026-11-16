@@ -85,6 +85,10 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey<ThemeMode>(ThemeMode.dark)),
         100,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
       );
 
       expect(find.text('APPEARANCE'), findsOneWidget);

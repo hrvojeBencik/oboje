@@ -32,6 +32,7 @@ import '../widgets/app_confirm_dialog.dart';
 import '../widgets/app_countdown_card.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/app_large_title_header.dart';
+import '../widgets/app_large_title_scroll_view.dart';
 import '../widgets/app_section_header.dart';
 import '../widgets/app_segmented_control.dart';
 import '../widgets/app_skeleton.dart';
@@ -206,6 +207,27 @@ class _GalleryState extends State<_Gallery> {
             ),
           ],
         ),
+        section('Large title, collapsing', [
+          SizedBox(
+            height: 360,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+              child: AppLargeTitleScrollView(
+                title: 'Finance',
+                actions: [
+                  IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
+                ],
+                body: ListView.builder(
+                  itemCount: 30,
+                  itemBuilder: (BuildContext context, int i) => Padding(
+                    padding: const EdgeInsets.all(AppSpacing.space3),
+                    child: Text('Row ${i + 1}'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ]),
         section('Buttons', [
           AppButton(label: 'Save expense', onPressed: () {}),
           gap,

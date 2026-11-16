@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/home_cubit.dart';
 import '../widgets/home_body.dart';
 
@@ -33,36 +34,27 @@ class _HomeScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.tabHome,
-                      style: context.textStyles.display,
-                    ),
-                  ),
-                  SizedBox(
-                    width: AppSizing.tapTarget,
-                    height: AppSizing.tapTarget,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(Icons.settings_outlined),
-                      onPressed: () =>
-                          context.router.push(const SettingsRoute()),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.space4),
-              const Expanded(child: HomeBody()),
-            ],
+      body: AppLargeTitleScrollView(
+        title: l10n.tabHome,
+        actions: [
+          SizedBox(
+            width: AppSizing.tapTarget,
+            height: AppSizing.tapTarget,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: () => context.router.push(const SettingsRoute()),
+            ),
           ),
+        ],
+        body: const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space4,
+            AppSpacing.space2,
+            AppSpacing.space4,
+            AppSpacing.space4,
+          ),
+          child: HomeBody(),
         ),
       ),
     );
