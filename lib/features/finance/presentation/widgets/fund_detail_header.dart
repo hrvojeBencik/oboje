@@ -1,12 +1,13 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/theme.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../domain/entities/fund.dart';
 import 'fund_detail_menu.dart';
 
-/// Back chevron, centered fund name, and [FundDetailMenu], matching
-/// `FundDetail.dc.html`.
+/// The fund's large-title header (LargeTitleHeader README): a back link
+/// to Money, [FundDetailMenu] on the right, then the fund name in
+/// `display`.
 class FundDetailHeader extends StatelessWidget {
   const FundDetailHeader({super.key, required this.fund});
 
@@ -14,21 +15,11 @@ class FundDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          onPressed: () => context.router.maybePop(),
-          icon: Icon(Icons.chevron_left, color: context.colors.text),
-        ),
-        Expanded(
-          child: Text(
-            fund.name,
-            textAlign: TextAlign.center,
-            style: context.textStyles.heading,
-          ),
-        ),
-        FundDetailMenu(fund: fund),
-      ],
+    return AppLargeTitleHeader(
+      title: fund.name,
+      backLabel: AppLocalizations.of(context).tabFinance,
+      actions: [FundDetailMenu(fund: fund)],
+      titleInset: 0,
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../bloc/recurring_cubit.dart';
 import '../widgets/recurring_add_button.dart';
 import '../widgets/recurring_body.dart';
@@ -37,21 +38,11 @@ class _RecurringScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => context.router.maybePop(),
-                    icon: Icon(Icons.chevron_left, color: context.colors.text),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.recurringTitle,
-                      textAlign: TextAlign.center,
-                      style: context.textStyles.heading,
-                    ),
-                  ),
-                  const RecurringAddButton(),
-                ],
+              AppLargeTitleHeader(
+                title: l10n.recurringTitle,
+                backLabel: l10n.tabFinance,
+                titleInset: 0,
+                actions: [const RecurringAddButton()],
               ),
               const SizedBox(height: AppSpacing.space2),
               const Expanded(child: RecurringBody()),

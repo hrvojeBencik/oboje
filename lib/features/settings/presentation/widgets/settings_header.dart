@@ -1,35 +1,14 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 
-/// Back chevron plus centered heading, matching the header row in
-/// `Settings.dc.html`.
+/// The Settings screen's large-title header (LargeTitleHeader README):
+/// back link, then the title in `display`.
 class SettingsHeader extends StatelessWidget {
   const SettingsHeader({super.key, required this.title});
 
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppSizing.tapTarget,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => context.router.maybePop(),
-            icon: Icon(Icons.chevron_left, color: context.colors.text),
-          ),
-          Expanded(
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: context.textStyles.heading,
-            ),
-          ),
-          const SizedBox(width: AppSizing.tapTarget),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppLargeTitleHeader(title: title);
 }

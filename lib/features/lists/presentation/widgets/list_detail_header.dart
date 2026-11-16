@@ -1,16 +1,17 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../domain/entities/shopping_list.dart';
 import 'list_detail_menu.dart';
 
-/// Back chevron, centered list name, and an overflow menu (Rename /
-/// Delete list, in `list_detail_menu.dart`) over a caption row, matching
-/// the header in `ListDetailSimple.dc.html` / `ListDetailComplex.dc.html`.
+/// The list's large-title header (LargeTitleHeader README): a back link
+/// to Lists and the overflow menu (Rename / Delete list, in
+/// `list_detail_menu.dart`), then the list name in `display` over a
+/// caption with the counts.
 class ListDetailHeader extends StatelessWidget {
   const ListDetailHeader({
     super.key,
@@ -43,29 +44,14 @@ class ListDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Row(
-          children: [
-            IconButton(
-              onPressed: () => context.router.maybePop(),
-              icon: Icon(Icons.chevron_left, color: context.colors.text),
-            ),
-            Expanded(
-              child: Text(
-                list.name,
-                textAlign: TextAlign.center,
-                style: context.textStyles.heading,
-              ),
-            ),
-            ListDetailMenu(list: list),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.space4),
-          child: Text(_caption(l10n), style: context.textStyles.caption),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppLargeTitleHeader(
+        title: list.name,
+        subtitle: _caption(l10n),
+        backLabel: l10n.tabLists,
+        actions: [ListDetailMenu(list: list)],
+      ),
     );
   }
 }

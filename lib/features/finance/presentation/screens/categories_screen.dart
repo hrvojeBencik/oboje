@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../bloc/categories_cubit.dart';
 import '../widgets/categories_body.dart';
 import '../widgets/category_dialogs.dart';
@@ -38,19 +39,11 @@ class _CategoriesScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => context.router.maybePop(),
-                    icon: Icon(Icons.chevron_left, color: context.colors.text),
-                  ),
-                  Expanded(
-                    child: Text(
-                      l10n.categoriesTitle,
-                      textAlign: TextAlign.center,
-                      style: context.textStyles.heading,
-                    ),
-                  ),
+              AppLargeTitleHeader(
+                title: l10n.categoriesTitle,
+                backLabel: l10n.tabFinance,
+                titleInset: 0,
+                actions: [
                   SizedBox(
                     width: AppSizing.tapTarget,
                     height: AppSizing.tapTarget,

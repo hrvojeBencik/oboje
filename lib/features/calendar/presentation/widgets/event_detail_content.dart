@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_badge.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/event.dart';
@@ -143,15 +144,9 @@ class _DetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          onPressed: () => context.router.maybePop(),
-          icon: Icon(Icons.chevron_left, color: context.colors.text),
-        ),
-        const Spacer(),
-        EventDetailMenu(event: event),
-      ],
+    return AppLargeTitleHeader(
+      backLabel: AppLocalizations.of(context).tabCalendar,
+      actions: [EventDetailMenu(event: event)],
     );
   }
 }
