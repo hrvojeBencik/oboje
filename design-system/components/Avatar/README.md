@@ -1,4 +1,4 @@
-A person. In Tosom there are only ever two.
+A person. In Oboje there are only ever two.
 
 - The signed-in user is `me` (cobalt); the partner is `partner` (orange). The colours never swap, on either phone: each person sees themselves as cobalt.
 - Shows a photo when there is one, otherwise the first letter of the display name in `on-me` or `on-partner`.

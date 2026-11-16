@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Tosom';
+  String get appName => 'Oboje';
 
   @override
   String get tabHome => 'Home';
@@ -405,7 +405,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsVersion(String version) {
-    return 'Tosom $version';
+    return 'Oboje $version';
   }
 
   @override

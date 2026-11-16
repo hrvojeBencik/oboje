@@ -1,6 +1,6 @@
 # Screens
 
-Static mockups of every main screen in Tosom, composed from the approved components in `../components/`. Open `index.html` in a browser. The switch at the top shows every frame in **Dark**, **Light** or **Side by side**. You can also link straight to a mode with `#dark`, `#light` or `#both`.
+Static mockups of every main screen in Oboje, composed from the approved components in `../components/`. Open `index.html` in a browser. The switch at the top shows every frame in **Dark**, **Light** or **Side by side**. You can also link straight to a mode with `#dark`, `#light` or `#both`.
 
 - Every frame is 390 × 844 (iPhone 15/16) and carries the status bar, Dynamic Island and home indicator.
 - Colours, spacing, radii, durations and easings are CSS custom properties generated from `../tokens.json`. Component CSS is copied unchanged from each component's `preview.html`. Screen-only additions use the same tokens.
@@ -32,7 +32,7 @@ Motion tokens referenced below: `duration-fast` 120ms, `duration-base` 240ms, `d
 **Motion:** when the partner joins, the placeholder fills in orange with their initial (`ease-spring`), a success haptic plays, and the screen cross-fades to Home after a short pause (`duration-slow`).
 
 ### 4. Pairing: share sheet
-**For:** Share invite opens the **system** share sheet with "Join me on Tosom", the code and a join link.
+**For:** Share invite opens the **system** share sheet with "Join me on Oboje", the code and a join link.
 **Components:** a drawing of the system sheet, plus the `scrim` token.
 **States:** sheet open.
 **Motion:** system-owned.

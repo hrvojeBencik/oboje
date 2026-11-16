@@ -10,7 +10,7 @@ void main() {
     });
 
     test('oauthRedirect equals the constant', () {
-      expect(AppConfig.oauthRedirect, 'tosom://login-callback/');
+      expect(AppConfig.oauthRedirect, 'oboje://login-callback/');
     });
 
     test('sentryEnabled is false when SENTRY_DSN is absent', () {

@@ -97,7 +97,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Tosom'**
+  /// **'Oboje'**
   String get appName;
 
   /// No description provided for @tabHome.
@@ -799,7 +799,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In en, this message translates to:
-  /// **'Tosom {version}'**
+  /// **'Oboje {version}'**
   String settingsVersion(String version);
 
   /// No description provided for @description.

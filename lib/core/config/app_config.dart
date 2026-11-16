@@ -4,7 +4,7 @@
 abstract class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const oauthRedirect = 'tosom://login-callback/';
+  static const oauthRedirect = 'oboje://login-callback/';
 
   /// Shown as the literal version caption on the Settings screen;
   /// `package_info_plus` is not added in M1 (YAGNI).
