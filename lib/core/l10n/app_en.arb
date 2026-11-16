@@ -426,5 +426,6 @@
     }
   },
   "countdownTomorrow": "Tomorrow",
-  "pinnedLabel": "Pinned"
+  "pinnedLabel": "Pinned",
+  "syncDone": "Synced"
 }

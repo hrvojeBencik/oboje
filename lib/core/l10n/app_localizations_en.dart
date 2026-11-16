@@ -877,4 +877,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinnedLabel => 'Pinned';
+
+  @override
+  String get syncDone => 'Synced';
 }
