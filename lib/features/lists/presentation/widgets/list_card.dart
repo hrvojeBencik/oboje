@@ -5,12 +5,14 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../domain/entities/shopping_list.dart';
-import 'list_type_badge.dart';
 
-/// Row for one [ShoppingList], matching `Lists.dc.html`: an optional
-/// leading [dragHandle], a two-letter monogram, name + subtitle, and a
-/// trailing [ListTypeBadge].
+/// One list on the Lists screen (ListCard README): an optional leading
+/// [dragHandle], a 40px `accent-soft` tile with the list's monogram, the
+/// name in `heading` and one `caption` line with the counts. There is no
+/// simple/complex badge any more; a planning list will be told apart by
+/// its budget bar.
 class ListCard extends StatelessWidget {
   const ListCard({
     super.key,
@@ -61,31 +63,29 @@ class ListCard extends StatelessWidget {
         children: [
           if (dragHandle != null) ...[
             dragHandle!,
-            const SizedBox(width: AppSpacing.space3 + 2),
+            const SizedBox(width: AppSpacing.space3),
           ],
-          Container(
-            width: AppSizing.avatar,
-            height: AppSizing.avatar,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: context.colors.surfaceAlt,
-              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-            ),
-            child: Text(_monogram, style: context.textStyles.amount(14)),
+          AppListTileIcon(
+            monogram: _monogram,
+            background: context.colors.accentSoft,
+            foreground: context.colors.accentText,
           ),
-          const SizedBox(width: AppSpacing.space3 + 2),
+          const SizedBox(width: AppSpacing.space3),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(list.name, style: context.textStyles.label),
+                Text(
+                  list.name,
+                  style: context.textStyles.heading,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(_subtitle(l10n), style: context.textStyles.caption),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.space3),
-          ListTypeBadge(type: list.type),
         ],
       ),
     );

@@ -66,7 +66,8 @@ void main() {
     await pumpLists(tester);
 
     expect(find.text('Groceries'), findsOneWidget);
-    expect(find.text('Simple'), findsOneWidget);
+    // The simple/complex badge is gone (ListCard README).
+    expect(find.text('Simple'), findsNothing);
 
     await disposeTree(tester);
   });
