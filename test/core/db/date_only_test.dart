@@ -66,6 +66,7 @@ void main() {
         type: TransactionType.expense,
         paidBy: Payer.shared,
         occurredOn: DateTime(2026, 3, 5),
+        user1ShareBps: 5000,
       );
       final json = row.toRemoteJson();
       expect(json['occurred_on'], '2026-03-05');

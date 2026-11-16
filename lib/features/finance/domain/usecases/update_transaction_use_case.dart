@@ -19,6 +19,7 @@ class UpdateTransactionUseCase {
     bool clearFund = false,
     Payer? paidBy,
     DateTime? occurredOn,
+    int? user1ShareBps,
     String? note,
     bool clearNote = false,
   }) => _repository.updateTransaction(
@@ -31,6 +32,7 @@ class UpdateTransactionUseCase {
     clearFund: clearFund,
     paidBy: paidBy,
     occurredOn: occurredOn,
+    user1ShareBps: user1ShareBps,
     note: note,
     clearNote: clearNote,
   );

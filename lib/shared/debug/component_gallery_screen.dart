@@ -18,6 +18,7 @@ import '../../features/lists/presentation/widgets/list_card.dart';
 import '../../features/pairing/presentation/widgets/enter_code_cells.dart';
 import '../widgets/app_amount_numpad.dart';
 import '../widgets/app_amount_text.dart';
+import '../widgets/app_balance_hero.dart';
 import '../widgets/app_avatar.dart';
 import '../widgets/app_avatar_pair.dart';
 import '../widgets/app_badge.dart';
@@ -34,6 +35,7 @@ import '../widgets/app_section_header.dart';
 import '../widgets/app_segmented_control.dart';
 import '../widgets/app_skeleton.dart';
 import '../widgets/app_snack_bar.dart';
+import '../widgets/app_split_selector.dart';
 import '../widgets/app_sync_status_bar.dart';
 import '../widgets/app_tab_bar.dart';
 import '../widgets/app_text_field.dart';
@@ -101,6 +103,8 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
   }
 }
 
+void _ignoreSplit(int _) {}
+
 class _Gallery extends StatefulWidget {
   const _Gallery({required this.brightness, required this.onToggle});
 
@@ -118,6 +122,7 @@ class _GalleryState extends State<_Gallery> {
   String _amount = '42,80';
   String _code = 'K7M';
   int _syncIndex = 0;
+  int _splitBps = 6000;
 
   static final DateTime _now = DateTime(2026, 11, 16, 12);
 
@@ -244,6 +249,51 @@ class _GalleryState extends State<_Gallery> {
                 expand: false,
               ),
             ],
+          ),
+        ]),
+        section('Balance hero', [
+          AppBalanceHero(
+            balance: 8450,
+            partnerName: 'Luka',
+            currency: 'EUR',
+            since: DateTime(2026, 10, 1),
+            onSettle: () {},
+          ),
+          gap,
+          AppBalanceHero(
+            balance: -3100,
+            partnerName: 'Luka',
+            currency: 'EUR',
+            since: DateTime(2026, 10, 1),
+            onSettle: () {},
+          ),
+          gap,
+          AppBalanceHero(
+            balance: 0,
+            partnerName: 'Luka',
+            currency: 'EUR',
+            since: DateTime(2026, 11, 12),
+          ),
+        ]),
+        section('Split selector', [
+          AppSplitSelector(
+            myName: 'Mia',
+            partnerName: 'Luka',
+            amount: 12000,
+            currency: 'EUR',
+            paidBy: SplitPayer.me,
+            myShareBps: _splitBps,
+            onChanged: (int v) => setState(() => _splitBps = v),
+          ),
+          gap,
+          const AppSplitSelector(
+            myName: 'Mia',
+            partnerName: 'Luka',
+            amount: 12000,
+            currency: 'EUR',
+            paidBy: SplitPayer.joint,
+            myShareBps: 5000,
+            onChanged: _ignoreSplit,
           ),
         ]),
         section('Chips and segmented control', [

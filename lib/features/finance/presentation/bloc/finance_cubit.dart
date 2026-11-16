@@ -4,22 +4,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
-import '../../../../core/db/converters.dart'
-    show CategoryKind, Payer, TransactionType;
+import '../../../../core/db/converters.dart' show Payer;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../data/combine_latest.dart';
+import '../../domain/balance.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/month_summary.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/transaction_day_group.dart';
-import '../../domain/usecases/add_category_use_case.dart';
-import '../../domain/usecases/add_transaction_use_case.dart';
 import '../../domain/usecases/delete_transaction_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_funds_use_case.dart';
+import '../../domain/usecases/settle_up_use_case.dart';
 import '../../domain/usecases/watch_month_summary_use_case.dart';
+import '../../domain/usecases/watch_running_balance_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
 import 'finance_state.dart';
 
@@ -34,20 +34,17 @@ typedef _AllData = ({
   List<Transaction> txns,
   List<Category> categories,
   List<Fund> funds,
+  RunningBalance balance,
 });
 
 /// Drives `FinanceScreen`: the live month summary/transactions/categories/
-/// funds streams, segment + category/payer filters, month navigation,
-/// delete-with-undo (pattern from `ListsCubit`,
-/// ../../../lists/presentation/bloc/lists_cubit.dart) and settle-up
-/// (spec §5.2: a `settlement` transaction for `|summary.settleUp|` — the
-/// amount actually owed, not `rawDifference`, which is twice that —
-/// paid by whichever side the balance says owes the other, under a
-/// system "Settle up" category found by name or created on demand). A
-/// `settlement` is a transfer, not spend: it's excluded from
-/// `MonthSummary.spend` (see `DriftFinanceRepository._summarize`),
-/// unlike the old approach of recording it as an `expense`, which
-/// double-counted the settled amount as spend for the month.
+/// funds streams, the running balance (all months, see `balance.dart`),
+/// segment + category/payer filters, month navigation, delete-with-undo
+/// (pattern from `ListsCubit`,
+/// ../../../lists/presentation/bloc/lists_cubit.dart) and settle-up, which
+/// `SettleUpUseCase` records as one `settlement` for the whole running
+/// balance. A `settlement` is a transfer, not spend: it is excluded from
+/// `MonthSummary.spend`.
 @injectable
 class FinanceCubit extends Cubit<FinanceState> {
   FinanceCubit(
@@ -55,9 +52,9 @@ class FinanceCubit extends Cubit<FinanceState> {
     this._watchTransactions,
     this._watchCategories,
     this._watchFunds,
+    this._watchBalance,
     this._deleteTransaction,
-    this._addCategory,
-    this._addTransaction,
+    this._settleUp,
     this._clock,
     this._current,
     this._db,
@@ -67,9 +64,9 @@ class FinanceCubit extends Cubit<FinanceState> {
   final WatchTransactionsUseCase _watchTransactions;
   final WatchCategoriesUseCase _watchCategories;
   final WatchFundsUseCase _watchFunds;
+  final WatchRunningBalanceUseCase _watchBalance;
   final DeleteTransactionUseCase _deleteTransaction;
-  final AddCategoryUseCase _addCategory;
-  final AddTransactionUseCase _addTransaction;
+  final SettleUpUseCase _settleUp;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
@@ -149,40 +146,12 @@ class FinanceCubit extends Cubit<FinanceState> {
     _emitBuilt();
   }
 
-  /// Inserts the balancing `settlement` transaction described above,
-  /// zeroing `summary.settleUp`. A no-op while the balance is already
-  /// zero. The inserted amount is `summary.settleUp.abs()` — the amount
-  /// actually owed — not `summary.rawDifference.abs()`, which is twice
-  /// that (see `MonthSummary.rawDifference`): a `settlement` moves the
-  /// balance by twice its amount, unlike an `expense`, so recording the
-  /// real owed amount is what's needed to close the gap. [note] is the
-  /// transaction note to record (callers pass the localized
-  /// `settleUpNote` string, since a `Cubit` has no
-  /// `BuildContext`/`AppLocalizations` of its own).
+  /// Records one settlement for the whole running balance, dated today
+  /// (see `SettleUpUseCase`). A no-op while the balance is zero. [note] is
+  /// the transaction note (callers pass the localized `settleUpNote`,
+  /// since a `Cubit` has no `AppLocalizations` of its own).
   Future<void> settleUp({String? note}) async {
-    final _AllData? data = _lastData;
-    if (data == null || data.summary.settleUp == 0) return;
-    Category? category;
-    for (final Category c in data.categories) {
-      if (c.name == 'Settle up') category = c;
-    }
-    category ??= await _addCategory(
-      name: 'Settle up',
-      icon: 'wallet',
-      color: '#7A6F68',
-      kind: CategoryKind.expense,
-    );
-    final bool partnerOwesMe = data.summary.settleUp > 0;
-    final Payer me = _current.isUser1 ? Payer.user1 : Payer.user2;
-    final Payer partner = _current.isUser1 ? Payer.user2 : Payer.user1;
-    await _addTransaction(
-      amount: data.summary.settleUp.abs(),
-      type: TransactionType.settlement,
-      categoryId: category.id,
-      paidBy: partnerOwesMe ? partner : me,
-      occurredOn: _clock.now(),
-      note: note,
-    );
+    await _settleUp(note: note);
   }
 
   void _resubscribe() {
@@ -212,12 +181,21 @@ class FinanceCubit extends Cubit<FinanceState> {
     _subscription =
         combineLatest(
           withCategories,
-          _watchFunds(),
-          (_WithCategories wc, List<Fund> funds) => (
+          combineLatest(
+            _watchFunds(),
+            _watchBalance(),
+            (List<Fund> funds, RunningBalance balance) =>
+                (funds: funds, balance: balance),
+          ),
+          (
+            _WithCategories wc,
+            ({List<Fund> funds, RunningBalance balance}) fb,
+          ) => (
             summary: wc.summary,
             txns: wc.txns,
             categories: wc.categories,
-            funds: funds,
+            funds: fb.funds,
+            balance: fb.balance,
           ),
         ).listen(
           (_AllData data) {
@@ -242,6 +220,7 @@ class FinanceCubit extends Cubit<FinanceState> {
       FinanceState.loaded(
         month: _month,
         summary: data.summary,
+        balance: data.balance,
         segment: _segment,
         groups: groupTransactionsByDay(visible),
         categories: data.categories,

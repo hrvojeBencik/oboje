@@ -8,15 +8,17 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
+import '../../../../shared/widgets/app_balance_hero.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
-import 'settle_up_line.dart';
 import 'settle_up_sheet.dart';
 
 /// Month caption ("SEPTEMBER SPEND", with chevrons either side to move
-/// months), the 36px spend total, [SettleUpLine] and an overflow menu
+/// months), the 36px spend total and an overflow menu
 /// (currently just "Recurring", pushing `RecurringRoute`), matching
-/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`.
+/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`, under the
+/// running-balance hero (`AppBalanceHero`), which does not depend on the
+/// month.
 class FinanceHeader extends StatelessWidget {
   const FinanceHeader({super.key, required this.state, required this.currency});
 
@@ -35,6 +37,21 @@ class FinanceHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.space2,
       children: [
+        AppBalanceHero(
+          balance: state.balance.amount,
+          partnerName: state.partnerName ?? '',
+          currency: currency,
+          since: state.balance.since,
+          onSettle: () => showSettleUpSheet(
+            context,
+            balance: state.balance,
+            myName: state.myName ?? l10n.payerMe,
+            partnerName: state.partnerName ?? '',
+            currency: currency,
+            onConfirm: () => cubit.settleUp(note: l10n.settleUpNote),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.space2),
         Row(
           children: [
             _MonthArrow(
@@ -58,12 +75,6 @@ class FinanceHeader extends StatelessWidget {
           child: AppAmountText(
             formatMoney(state.summary.spend, currency: currency),
           ),
-        ),
-        SettleUpLine(
-          settleUp: state.summary.settleUp,
-          currency: currency,
-          partnerName: state.partnerName,
-          onSettle: () => showSettleUpSheet(context),
         ),
       ],
     );

@@ -60,7 +60,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (Migrator m) => m.createAll(),
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        // Per-expense split, stored as user1's share in basis points.
+        await m.addColumn(transactions, transactions.user1ShareBps);
+      }
+    },
+  );
 
   /// Deletes every row of every table, in one transaction. Called by
   /// `SessionCubit` right before it emits `signedOut`, so no data from the

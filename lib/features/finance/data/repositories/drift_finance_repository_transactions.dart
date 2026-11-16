@@ -40,6 +40,7 @@ mixin _TransactionsMixin {
     String? fundId,
     required Payer paidBy,
     required DateTime occurredOn,
+    int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
   }) async {
@@ -64,6 +65,7 @@ mixin _TransactionsMixin {
         fundId: Value(fundId),
         paidBy: paidBy,
         occurredOn: dateOnly(occurredOn),
+        user1ShareBps: Value(user1ShareBps),
         note: Value(note),
         sourceItemId: Value(sourceItemId),
       ),
@@ -81,6 +83,7 @@ mixin _TransactionsMixin {
     bool clearFund = false,
     Payer? paidBy,
     DateTime? occurredOn,
+    int? user1ShareBps,
     String? note,
     bool clearNote = false,
   }) async {
@@ -92,6 +95,7 @@ mixin _TransactionsMixin {
       fundId: clearFund ? const Value(null) : optionalValue(fundId),
       paidBy: paidBy ?? row.paidBy,
       occurredOn: occurredOn == null ? row.occurredOn : dateOnly(occurredOn),
+      user1ShareBps: user1ShareBps ?? row.user1ShareBps,
       note: clearNote ? const Value(null) : optionalValue(note),
       updatedAt: _clock.now(),
     );

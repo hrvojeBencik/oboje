@@ -1084,18 +1084,6 @@ abstract class AppLocalizations {
   /// **'Settle up'**
   String get settleUpAction;
 
-  /// No description provided for @markSettled.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as settled'**
-  String get markSettled;
-
-  /// No description provided for @settledUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Settled up'**
-  String get settledUp;
-
   /// No description provided for @settleUpOwesYou.
   ///
   /// In en, this message translates to:
@@ -1125,6 +1113,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{payer} paid {other}'**
   String settlementCaption(String payer, String other);
+
+  /// No description provided for @balanceOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you'**
+  String balanceOwesYou(String name);
+
+  /// No description provided for @balanceYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name}'**
+  String balanceYouOwe(String name);
+
+  /// No description provided for @balanceAllSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'All square'**
+  String get balanceAllSquare;
+
+  /// No description provided for @balanceSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Running balance since {date}'**
+  String balanceSince(String date);
+
+  /// No description provided for @splitSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get splitSectionLabel;
+
+  /// No description provided for @splitEven.
+  ///
+  /// In en, this message translates to:
+  /// **'50 / 50'**
+  String get splitEven;
+
+  /// No description provided for @splitCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get splitCustom;
+
+  /// No description provided for @splitJustMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get splitJustMe;
+
+  /// No description provided for @splitForPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String splitForPartner(String name);
+
+  /// No description provided for @splitNobodyOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'No one owes anything'**
+  String get splitNobodyOwes;
+
+  /// No description provided for @splitResultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get splitResultLabel;
+
+  /// No description provided for @splitShareLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {percent}% · {amount}'**
+  String splitShareLine(String name, int percent, String amount);
+
+  /// No description provided for @splitSliderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share of the expense'**
+  String get splitSliderLabel;
+
+  /// No description provided for @splitCaptionCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Split {mine} / {theirs}'**
+  String splitCaptionCustom(int mine, int theirs);
+
+  /// No description provided for @splitCaptionOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get splitCaptionOnlyMe;
+
+  /// No description provided for @splitCaptionOnlyPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String splitCaptionOnlyPartner(String name);
+
+  /// No description provided for @settleBreakdownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance by month'**
+  String get settleBreakdownTitle;
+
+  /// No description provided for @settleBreakdownEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get settleBreakdownEarlier;
+
+  /// No description provided for @settleBreakdownTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Running balance'**
+  String get settleBreakdownTotal;
+
+  /// No description provided for @settleRecordFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {amount} from {name}'**
+  String settleRecordFrom(String amount, String name);
+
+  /// No description provided for @settleRecordTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {amount} to {name}'**
+  String settleRecordTo(String amount, String name);
 
   /// No description provided for @newFund.
   ///
@@ -1545,12 +1659,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upcoming'**
   String get homeUpcoming;
-
-  /// No description provided for @thisMonth.
-  ///
-  /// In en, this message translates to:
-  /// **'This month'**
-  String get thisMonth;
 
   /// No description provided for @partnerActive.
   ///

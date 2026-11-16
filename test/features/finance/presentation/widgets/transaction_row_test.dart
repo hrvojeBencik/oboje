@@ -133,4 +133,39 @@ void main() {
     expect(_tile(tester).color, c.positiveSoft);
     expect(tabularRootStyle(tester, '+ € 42,80').color, c.positive);
   });
+
+  testBothThemes('the caption names the split only when it is not 50/50', (
+    WidgetTester tester,
+    Brightness brightness,
+  ) async {
+    Future<void> show(Transaction t) =>
+        pumpThemed(tester, _row(t), brightness: brightness);
+
+    await show(_tx(TransactionType.expense, Payer.user1));
+    expect(find.text('Groceries · paid by Mia'), findsOneWidget);
+
+    await show(
+      _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 6000),
+    );
+    expect(
+      find.text('Groceries · paid by Mia · Split 60 / 40'),
+      findsOneWidget,
+    );
+
+    await show(
+      _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 10000),
+    );
+    expect(find.text('Groceries · paid by Mia · Only me'), findsOneWidget);
+
+    await show(
+      _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 0),
+    );
+    expect(find.text('Groceries · paid by Mia · Only Luka'), findsOneWidget);
+
+    // Joint payments are never split.
+    await show(
+      _tx(TransactionType.expense, Payer.shared).copyWith(user1ShareBps: 0),
+    );
+    expect(find.text('Groceries · Shared'), findsOneWidget);
+  });
 }

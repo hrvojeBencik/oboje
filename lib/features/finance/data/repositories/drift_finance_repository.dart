@@ -8,6 +8,7 @@ import '../../../../core/db/date_only.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
+import '../../domain/balance.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/month_summary.dart';
@@ -191,68 +192,42 @@ class DriftFinanceRepository
     final end = DateTime(month.year, month.month + 1);
     return _db.financeDao
         .watchTransactions(partnershipId, from: start, toExclusive: end)
-        .map((rows) => _summarize(rows, start, _current.isUser1));
+        .map((rows) => _summarize(rows, start));
   }
 
   /// [rows] already come from `watchTransactions`, scoped to the month.
-  /// `settlement` rows are excluded from [MonthSummary.spend]/`income`
-  /// (they're a transfer, not spend) but still move the balance: a
-  /// settlement paid by the debtor closes the gap it was created for, so
-  /// it must shift `diff` by twice its amount, same as the old (buggy)
-  /// approach of recording it as an `expense` did — except now that
-  /// shift comes from its own term instead of inflating `spend`. A
-  /// settlement paid by user1 pushes `diff` up (towards user1 being owed
-  /// more / owing less); paid by user2 it pushes `diff` down — the
-  /// opposite of an `expense`, because paying a settlement discharges
-  /// debt rather than creating it.
-  static MonthSummary _summarize(
-    List<TransactionRow> rows,
-    DateTime month,
-    bool isUser1,
-  ) {
+  /// `settlement` rows are a transfer, not spend, so they are excluded
+  /// from [MonthSummary.spend]/`income`. Who owes whom is not a monthly
+  /// figure: see [watchRunningBalance].
+  static MonthSummary _summarize(List<TransactionRow> rows, DateTime month) {
     var spend = 0;
     var income = 0;
-    var user1 = 0;
-    var user2 = 0;
-    var settlementUser1 = 0;
-    var settlementUser2 = 0;
     for (final row in rows) {
       switch (row.type) {
         case TransactionType.expense:
           spend += row.amount;
-          switch (row.paidBy) {
-            case Payer.user1:
-              user1 += row.amount;
-            case Payer.user2:
-              user2 += row.amount;
-            case Payer.shared:
-              break;
-          }
         case TransactionType.income:
           income += row.amount;
         case TransactionType.settlement:
-          switch (row.paidBy) {
-            case Payer.user1:
-              settlementUser1 += row.amount;
-            case Payer.user2:
-              settlementUser2 += row.amount;
-            case Payer.shared:
-              break;
-          }
         case TransactionType.fundDeposit:
         case TransactionType.fundWithdrawal:
           break;
       }
     }
-    final diff = user1 - user2 + 2 * settlementUser1 - 2 * settlementUser2;
-    final rawDifference = isUser1 ? diff : -diff;
-    final settleUp = rawDifference ~/ 2;
-    return MonthSummary(
-      month: month,
-      spend: spend,
-      income: income,
-      settleUp: settleUp,
-      rawDifference: rawDifference,
-    );
+    return MonthSummary(month: month, spend: spend, income: income);
+  }
+
+  // -- Running balance -----------------------------------------------------
+
+  @override
+  Stream<RunningBalance> watchRunningBalance() {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchTransactions(partnershipId)
+        .map(
+          (rows) => computeRunningBalance([
+            for (final row in rows) row.toEntity(),
+          ], isUser1: _current.isUser1),
+        );
   }
 }

@@ -13,12 +13,13 @@ import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/month_summary.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/transaction_day_group.dart';
-import 'package:twogether_app/features/finance/domain/usecases/add_category_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
+import 'package:twogether_app/features/finance/domain/balance.dart';
 import 'package:twogether_app/features/finance/domain/usecases/delete_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/settle_up_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_month_summary_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/watch_running_balance_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
 import 'package:twogether_app/features/finance/presentation/bloc/finance_cubit.dart';
 import 'package:twogether_app/features/finance/presentation/bloc/finance_state.dart';
@@ -33,9 +34,9 @@ class _MockWatchFunds extends Mock implements WatchFundsUseCase {}
 
 class _MockDeleteTransaction extends Mock implements DeleteTransactionUseCase {}
 
-class _MockAddCategory extends Mock implements AddCategoryUseCase {}
+class _MockWatchBalance extends Mock implements WatchRunningBalanceUseCase {}
 
-class _MockAddTransaction extends Mock implements AddTransactionUseCase {}
+class _MockSettleUp extends Mock implements SettleUpUseCase {}
 
 Transaction _txn(
   String id, {
@@ -55,16 +56,8 @@ Transaction _txn(
   updatedAt: occurredOn ?? DateTime.utc(2026, 3, 15),
 );
 
-MonthSummary _summary({int settleUp = 0, int? rawDifference}) => MonthSummary(
-  month: DateTime.utc(2026, 3),
-  spend: 0,
-  income: 0,
-  settleUp: settleUp,
-  // Real summaries always have rawDifference == 2 * settleUp (see
-  // DriftFinanceRepository._summarize); default to that so tests that
-  // don't care about the distinction stay consistent.
-  rawDifference: rawDifference ?? settleUp * 2,
-);
+MonthSummary _summary() =>
+    MonthSummary(month: DateTime.utc(2026, 3), spend: 0, income: 0);
 
 void main() {
   setUpAll(() {
@@ -79,11 +72,12 @@ void main() {
   late _MockWatchCategories watchCategories;
   late _MockWatchFunds watchFunds;
   late _MockDeleteTransaction deleteTransaction;
-  late _MockAddCategory addCategory;
-  late _MockAddTransaction addTransaction;
+  late _MockWatchBalance watchBalance;
+  late _MockSettleUp settleUp;
   late AppDatabase db;
   late CurrentPartnership current;
   late StreamController<MonthSummary> summaryController;
+  late StreamController<RunningBalance> balanceController;
   late StreamController<List<Transaction>> transactionsController;
   late StreamController<List<Category>> categoriesController;
   late StreamController<List<Fund>> fundsController;
@@ -94,9 +88,9 @@ void main() {
     watchTransactions,
     watchCategories,
     watchFunds,
+    watchBalance,
     deleteTransaction,
-    addCategory,
-    addTransaction,
+    settleUp,
     FixedClock(now),
     current,
     db,
@@ -108,8 +102,8 @@ void main() {
     watchCategories = _MockWatchCategories();
     watchFunds = _MockWatchFunds();
     deleteTransaction = _MockDeleteTransaction();
-    addCategory = _MockAddCategory();
-    addTransaction = _MockAddTransaction();
+    watchBalance = _MockWatchBalance();
+    settleUp = _MockSettleUp();
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
       ..set(
@@ -120,6 +114,7 @@ void main() {
         user1Id: 'u1',
       );
     summaryController = StreamController<MonthSummary>.broadcast();
+    balanceController = StreamController<RunningBalance>.broadcast();
     transactionsController = StreamController<List<Transaction>>.broadcast();
     categoriesController = StreamController<List<Category>>.broadcast();
     fundsController = StreamController<List<Fund>>.broadcast();
@@ -138,6 +133,9 @@ void main() {
     when(() => watchCategories())
         .thenAnswer((_) => categoriesController.stream);
     when(() => watchFunds()).thenAnswer((_) => fundsController.stream);
+    when(() => watchBalance()).thenAnswer((_) => balanceController.stream);
+    when(() => settleUp(note: any(named: 'note')))
+        .thenAnswer((_) async => null);
     when(() => deleteTransaction(any())).thenAnswer((_) async {});
     FinanceCubit.undoDelay = const Duration(milliseconds: 20);
   });
@@ -145,6 +143,7 @@ void main() {
   tearDown(() async {
     FinanceCubit.undoDelay = const Duration(seconds: 8);
     await summaryController.close();
+    await balanceController.close();
     await transactionsController.close();
     await categoriesController.close();
     await fundsController.close();
@@ -156,8 +155,10 @@ void main() {
     List<Transaction> txns = const [],
     List<Category> categories = const [],
     List<Fund> funds = const [],
+    RunningBalance balance = RunningBalance.zero,
   }) {
     summaryController.add(summary ?? _summary());
+    balanceController.add(balance);
     transactionsController.add(txns);
     categoriesController.add(categories);
     fundsController.add(funds);
@@ -306,167 +307,23 @@ void main() {
 
   group('settleUp', () {
     blocTest<FinanceCubit, FinanceState>(
-      'does nothing while the balance is already zero',
+      'delegates to the settle-up use case with the note',
       build: buildCubit,
       act: (cubit) async {
         cubit.start();
-        emitAll(summary: _summary());
+        emitAll(balance: const RunningBalance(amount: 8520));
         await Future<void>.delayed(Duration.zero);
-        await cubit.settleUp();
+        await cubit.settleUp(note: 'Settle up');
       },
       verify: (_) {
-        verifyNever(
-          () => addTransaction(
-            amount: any(named: 'amount'),
-            type: any(named: 'type'),
-            categoryId: any(named: 'categoryId'),
-            fundId: any(named: 'fundId'),
-            paidBy: any(named: 'paidBy'),
-            occurredOn: any(named: 'occurredOn'),
-            note: any(named: 'note'),
-            sourceItemId: any(named: 'sourceItemId'),
-          ),
-        );
-      },
-    );
-
-    blocTest<FinanceCubit, FinanceState>(
-      'partner owes me: records an expense paid by the partner, reusing '
-      'an existing "Settle up" category',
-      build: buildCubit,
-      setUp: () {
-        when(
-          () => addTransaction(
-            amount: any(named: 'amount'),
-            type: any(named: 'type'),
-            categoryId: any(named: 'categoryId'),
-            fundId: any(named: 'fundId'),
-            paidBy: any(named: 'paidBy'),
-            occurredOn: any(named: 'occurredOn'),
-            note: any(named: 'note'),
-            sourceItemId: any(named: 'sourceItemId'),
-          ),
-        ).thenAnswer((_) async => _txn('settle'));
-      },
-      act: (cubit) async {
-        cubit.start();
-        emitAll(
-          summary: _summary(settleUp: 8520),
-          categories: [
-            const Category(
-              id: 'settle-cat',
-              name: 'Settle up',
-              icon: 'wallet',
-              color: '#7A6F68',
-              kind: CategoryKind.expense,
-            ),
-          ],
-        );
-        await Future<void>.delayed(Duration.zero);
-        await cubit.settleUp();
-      },
-      verify: (_) {
-        verifyNever(
-          () => addCategory(
-            name: any(named: 'name'),
-            icon: any(named: 'icon'),
-            color: any(named: 'color'),
-            kind: any(named: 'kind'),
-          ),
-        );
-        verify(
-          () => addTransaction(
-            // settleUp (8520), the amount actually owed, not
-            // rawDifference (17040): a `settlement` moves the balance by
-            // twice its amount, so the owed amount alone closes the gap.
-            amount: 8520,
-            type: TransactionType.settlement,
-            categoryId: 'settle-cat',
-            fundId: null,
-            paidBy: Payer.user2,
-            occurredOn: now,
-            note: null,
-            sourceItemId: null,
-          ),
-        ).called(1);
-      },
-    );
-
-    blocTest<FinanceCubit, FinanceState>(
-      'I owe the partner: paid by me, and a missing "Settle up" category '
-      'is created on demand',
-      build: buildCubit,
-      setUp: () {
-        when(
-          () => addCategory(
-            name: any(named: 'name'),
-            icon: any(named: 'icon'),
-            color: any(named: 'color'),
-            kind: any(named: 'kind'),
-          ),
-        ).thenAnswer(
-          (_) async => const Category(
-            id: 'new-cat',
-            name: 'Settle up',
-            icon: 'wallet',
-            color: '#7A6F68',
-            kind: CategoryKind.expense,
-          ),
-        );
-        when(
-          () => addTransaction(
-            amount: any(named: 'amount'),
-            type: any(named: 'type'),
-            categoryId: any(named: 'categoryId'),
-            fundId: any(named: 'fundId'),
-            paidBy: any(named: 'paidBy'),
-            occurredOn: any(named: 'occurredOn'),
-            note: any(named: 'note'),
-            sourceItemId: any(named: 'sourceItemId'),
-          ),
-        ).thenAnswer((_) async => _txn('settle'));
-      },
-      act: (cubit) async {
-        cubit.start();
-        emitAll(summary: _summary(settleUp: -3000));
-        await Future<void>.delayed(Duration.zero);
-        await cubit.settleUp();
-      },
-      verify: (_) {
-        verify(
-          () => addCategory(
-            name: 'Settle up',
-            icon: 'wallet',
-            color: '#7A6F68',
-            kind: CategoryKind.expense,
-          ),
-        ).called(1);
-        verify(
-          () => addTransaction(
-            // settleUp (3000), not rawDifference (6000): see above.
-            amount: 3000,
-            type: TransactionType.settlement,
-            categoryId: 'new-cat',
-            fundId: null,
-            paidBy: Payer.user1,
-            occurredOn: now,
-            note: null,
-            sourceItemId: null,
-          ),
-        ).called(1);
+        verify(() => settleUp(note: 'Settle up')).called(1);
       },
     );
   });
 
-  group('settleUp end-to-end (real DriftFinanceRepository)', () {
-    // Regression test for the settle-up fix: a settlement is a transfer,
-    // not spend, so it must not double-count the settled amount as
-    // spend. Recording it as a `settlement` of X (== settleUp.abs())
-    // paid by the debtor shifts `rawDifference` by 2 * X, closing the
-    // gap, while `spend` stays at the sum of the original expenses only.
-    // Exercised against the real repository/DB so the fix is verified
-    // end to end, not just against the mocked use cases above. Run for
-    // both `isUser1` cases since the sign flip is perspective-dependent.
+  group('running balance end-to-end (real DriftFinanceRepository)', () {
+    // Exercised against the real repository/DB for both viewers, since the
+    // sign flip is perspective-dependent.
     Future<void> runScenario({required bool isUser1}) async {
       final AppDatabase realDb = AppDatabase.forTesting();
       addTearDown(() => realDb.close());
@@ -485,48 +342,64 @@ void main() {
         WatchTransactionsUseCase(repository),
         WatchCategoriesUseCase(repository),
         WatchFundsUseCase(repository),
+        WatchRunningBalanceUseCase(repository),
         DeleteTransactionUseCase(repository),
-        AddCategoryUseCase(repository),
-        AddTransactionUseCase(repository),
+        SettleUpUseCase(repository, realCurrent, clock),
         clock,
         realCurrent,
         realDb,
       );
       addTearDown(cubit.close);
 
-      // user1 pays 100,00; user2 pays 20,00.
+      // January: user1 pays 100,00. February: user2 pays 20,00 for just
+      // user1. March (the selected month): user1 pays 60,00 split 60/40.
       await repository.addTransaction(
         amount: 10000,
         type: TransactionType.expense,
         paidBy: Payer.user1,
-        occurredOn: now,
+        occurredOn: DateTime.utc(2026, 1, 10),
       );
       await repository.addTransaction(
         amount: 2000,
         type: TransactionType.expense,
         paidBy: Payer.user2,
-        occurredOn: now,
+        occurredOn: DateTime.utc(2026, 2, 10),
+        user1ShareBps: 10000,
+      );
+      await repository.addTransaction(
+        amount: 6000,
+        type: TransactionType.expense,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.utc(2026, 3, 2),
+        user1ShareBps: 6000,
       );
 
       cubit.start();
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      // diff = 100,00 - 20,00 = 80,00 -> settleUp = +40,00 for user1
-      // (partner owes me 40,00), -40,00 for user2 (isUser1 flips sign).
+      // user2 owes user1: 50,00 - 20,00 + 24,00 = 54,00.
       final FinanceLoaded before = cubit.state as FinanceLoaded;
-      expect(before.summary.settleUp, isUser1 ? 4000 : -4000);
-      expect(before.summary.rawDifference, isUser1 ? 8000 : -8000);
-      expect(before.summary.spend, 12000);
+      expect(before.balance.amount, isUser1 ? 5400 : -5400);
+      // The month summary is only March.
+      expect(before.summary.spend, 6000);
+
+      // Moving to another month does not change the balance.
+      cubit.previousMonth();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final FinanceLoaded feb = cubit.state as FinanceLoaded;
+      expect(feb.summary.spend, 2000);
+      expect(feb.balance.amount, isUser1 ? 5400 : -5400);
+      cubit.nextMonth();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
       await cubit.settleUp();
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
       final FinanceLoaded after = cubit.state as FinanceLoaded;
-      expect(after.summary.settleUp, 0);
-      expect(after.summary.rawDifference, 0);
-      // Spend stays at 120,00 (not 160,00): the settlement is a
-      // transfer, not spend.
-      expect(after.summary.spend, 12000);
+      expect(after.balance.amount, 0);
+      expect(after.balance.since, DateTime(2026, 3, 15));
+      // Spend stays 60,00: the settlement is a transfer, not spend.
+      expect(after.summary.spend, 6000);
 
       final List<Transaction> settlements = [
         for (final TransactionDayGroup group in after.groups)
@@ -534,15 +407,16 @@ void main() {
             if (t.type == TransactionType.settlement) t,
       ];
       expect(settlements, hasLength(1));
-      expect(settlements.single.amount, 4000);
+      expect(settlements.single.amount, 5400);
       expect(settlements.single.paidBy, Payer.user2);
+      expect(settlements.single.occurredOn, DateTime(2026, 3, 15));
     }
 
-    test('isUser1 true: settling closes the full gap', () async {
+    test('isUser1 true: one settlement brings the balance to zero', () async {
       await runScenario(isUser1: true);
     });
 
-    test('isUser1 false: settling closes the full gap', () async {
+    test('isUser1 false: one settlement brings the balance to zero', () async {
       await runScenario(isUser1: false);
     });
   });

@@ -176,6 +176,7 @@ extension TransactionRowRemoteJson on TransactionRow {
     'note': note,
     'recurring_rule_id': recurringRuleId,
     'source_item_id': sourceItemId,
+    'user1_share_bps': user1ShareBps,
   };
 }
 
@@ -340,6 +341,7 @@ class RemoteJson {
         note: json['note'] as String?,
         recurringRuleId: json['recurring_rule_id'] as String?,
         sourceItemId: json['source_item_id'] as String?,
+        user1ShareBps: (json['user1_share_bps'] as int?) ?? 5000,
       );
 
   static RecurringRuleRow toRecurringRuleRow(Map<String, Object?> json) =>

@@ -176,6 +176,105 @@ void main() {
     );
   });
 
+  group('split', () {
+    setUp(() {
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenAnswer((_) async => _transaction());
+    });
+
+    Future<void> submitWith(
+      AddTransactionCubit cubit, {
+      int? myShare,
+      Payer? payer,
+    }) async {
+      cubit.keyPressed('9');
+      cubit.selectCategory('c1');
+      if (myShare != null) cubit.selectSplit(myShare);
+      if (payer != null) cubit.selectPayer(payer);
+      await cubit.submit();
+    }
+
+    int sentBps() =>
+        verify(
+              () => addTransaction(
+                amount: any(named: 'amount'),
+                type: any(named: 'type'),
+                categoryId: any(named: 'categoryId'),
+                fundId: any(named: 'fundId'),
+                paidBy: any(named: 'paidBy'),
+                occurredOn: any(named: 'occurredOn'),
+                user1ShareBps: captureAny(named: 'user1ShareBps'),
+                note: any(named: 'note'),
+                sourceItemId: any(named: 'sourceItemId'),
+              ),
+            ).captured.single
+            as int;
+
+    test('defaults to 50/50', () async {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      expect((cubit.state as AddTransactionEditing).myShareBps, 5000);
+      await submitWith(cubit);
+      expect(sentBps(), 5000);
+    });
+
+    test('is stored as user1\'s share when the user is user1', () async {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await submitWith(cubit, myShare: 6000);
+      expect(sentBps(), 6000);
+    });
+
+    test('is flipped when the user is user2', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u2',
+        partnerId: 'u1',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await submitWith(cubit, myShare: 6000);
+      expect(sentBps(), 4000);
+    });
+
+    test('a joint payment is always stored as 50/50', () async {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await submitWith(cubit, myShare: 10000, payer: Payer.shared);
+      expect(sentBps(), 5000);
+    });
+
+    test('editing seeds the split relative to the user', () {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u2',
+        partnerId: 'u1',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+      final cubit = buildCubit(
+        prefill: AddTransactionPrefill.existing(
+          _transaction().copyWith(user1ShareBps: 7000),
+        ),
+      );
+      addTearDown(cubit.close);
+      expect((cubit.state as AddTransactionEditing).myShareBps, 3000);
+    });
+  });
+
   group('submit', () {
     setUp(() {
       when(
@@ -186,6 +285,7 @@ void main() {
           fundId: any(named: 'fundId'),
           paidBy: any(named: 'paidBy'),
           occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
           note: any(named: 'note'),
           sourceItemId: any(named: 'sourceItemId'),
         ),
@@ -212,6 +312,7 @@ void main() {
             fundId: null,
             paidBy: Payer.user1,
             occurredOn: now,
+            user1ShareBps: 5000,
             note: null,
             sourceItemId: null,
           ),
@@ -238,6 +339,7 @@ void main() {
             fundId: null,
             paidBy: Payer.user1,
             occurredOn: now,
+            user1ShareBps: 5000,
             note: null,
             sourceItemId: null,
           ),
@@ -263,6 +365,7 @@ void main() {
             fundId: 'f1',
             paidBy: Payer.shared,
             occurredOn: now,
+            user1ShareBps: 5000,
             note: null,
             sourceItemId: null,
           ),
@@ -287,6 +390,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),
@@ -313,6 +417,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),
@@ -377,6 +482,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),
@@ -411,6 +517,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),
@@ -437,6 +544,7 @@ void main() {
           fundId: any(named: 'fundId'),
           paidBy: any(named: 'paidBy'),
           occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
           note: any(named: 'note'),
           sourceItemId: any(named: 'sourceItemId'),
         ),
@@ -469,6 +577,7 @@ void main() {
           fundId: any(named: 'fundId'),
           paidBy: any(named: 'paidBy'),
           occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
           note: any(named: 'note'),
           sourceItemId: any(named: 'sourceItemId'),
         ),
@@ -549,6 +658,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),
@@ -567,6 +677,7 @@ void main() {
             fundId: 'f1',
             paidBy: Payer.shared,
             occurredOn: now,
+            user1ShareBps: 5000,
             note: null,
             sourceItemId: null,
           ),
@@ -631,6 +742,7 @@ void main() {
             clearFund: any(named: 'clearFund'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             clearNote: any(named: 'clearNote'),
           ),
@@ -655,6 +767,7 @@ void main() {
             clearFund: true,
             paidBy: Payer.user1,
             occurredOn: existing.occurredOn,
+            user1ShareBps: 5000,
             note: null,
             clearNote: true,
           ),
@@ -667,6 +780,7 @@ void main() {
             fundId: any(named: 'fundId'),
             paidBy: any(named: 'paidBy'),
             occurredOn: any(named: 'occurredOn'),
+            user1ShareBps: any(named: 'user1ShareBps'),
             note: any(named: 'note'),
             sourceItemId: any(named: 'sourceItemId'),
           ),

@@ -4,7 +4,9 @@ import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/finance/data/repositories/drift_finance_repository.dart';
+import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
+import 'package:twogether_app/features/finance/domain/usecases/settle_up_use_case.dart';
 
 void main() {
   late AppDatabase db;
@@ -362,8 +364,8 @@ void main() {
   });
 
   group('watchMonthSummary', () {
-    test('sums spend/income over the month, ignores fund movements, and '
-        'signs settleUp from the current user\'s perspective', () async {
+    test('sums spend/income over the month and ignores fund movements, '
+        'settlements and other months', () async {
       await repository.addTransaction(
         amount: 6000,
         type: TransactionType.expense,
@@ -377,16 +379,16 @@ void main() {
         occurredOn: DateTime.utc(2026, 3, 10),
       );
       await repository.addTransaction(
-        amount: 1000,
-        type: TransactionType.expense,
-        paidBy: Payer.shared,
-        occurredOn: DateTime.utc(2026, 3, 12),
-      );
-      await repository.addTransaction(
         amount: 50000,
         type: TransactionType.income,
         paidBy: Payer.shared,
         occurredOn: DateTime.utc(2026, 3, 1),
+      );
+      await repository.addTransaction(
+        amount: 1500,
+        type: TransactionType.settlement,
+        paidBy: Payer.user2,
+        occurredOn: DateTime.utc(2026, 3, 11),
       );
       final fund = await repository.createFund(name: 'Honeymoon', icon: '✈️');
       await repository.addTransaction(
@@ -396,7 +398,6 @@ void main() {
         paidBy: Payer.shared,
         occurredOn: DateTime.utc(2026, 3, 15),
       );
-      // Outside the month: must not count.
       await repository.addTransaction(
         amount: 99999,
         type: TransactionType.expense,
@@ -408,11 +409,33 @@ void main() {
           .watchMonthSummary(DateTime.utc(2026, 3))
           .first;
 
-      expect(summary.spend, 9000);
+      expect(summary.spend, 8000);
       expect(summary.income, 50000);
-      // diff = 6000 - 2000 = 4000; current user is user1 -> +2000.
-      expect(summary.settleUp, 2000);
-      expect(summary.rawDifference, 4000);
+    });
+  });
+
+  group('running balance', () {
+    Future<int> balance() async =>
+        (await repository.watchRunningBalance().first).amount;
+
+    Future<Transaction> expense(
+      int amount,
+      Payer paidBy,
+      DateTime on, {
+      int bps = 5000,
+    }) => repository.addTransaction(
+      amount: amount,
+      type: TransactionType.expense,
+      paidBy: paidBy,
+      occurredOn: on,
+      user1ShareBps: bps,
+    );
+
+    test('carries over months, independent of the month', () async {
+      await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
+      await expense(4000, Payer.user2, DateTime.utc(2026, 2, 5));
+      await expense(6000, Payer.user1, DateTime.utc(2026, 3, 5));
+      expect(await balance(), 5000 - 2000 + 3000);
 
       current.set(
         partnershipId: 'p1',
@@ -421,62 +444,97 @@ void main() {
         currency: 'EUR',
         user1Id: 'u1',
       );
-      final fromUser2 = await repository
-          .watchMonthSummary(DateTime.utc(2026, 3))
-          .first;
-      expect(fromUser2.settleUp, -2000);
-      expect(fromUser2.rawDifference, -4000);
+      expect(await balance(), -6000);
     });
 
-    test('a settlement excludes from spend and closes the gap it was '
-        'created for, and a smaller manual settlement only closes part '
-        'of it', () async {
+    test('uses each expense\'s own split', () async {
+      await expense(12000, Payer.user1, now, bps: 6000);
+      await expense(5000, Payer.user1, now, bps: 10000);
+      await expense(3000, Payer.user1, now, bps: 0);
+      expect(await balance(), 4800 + 0 + 3000);
+    });
+
+    test('editing or deleting an old expense changes it', () async {
+      final old = await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
+      await expense(2000, Payer.user1, now);
+      expect(await balance(), 6000);
+
+      await repository.updateTransaction(
+        old.id,
+        amount: 20000,
+        user1ShareBps: 7000,
+      );
+      expect(await balance(), 6000 + 1000);
+
+      await repository.deleteTransaction(old.id);
+      expect(await balance(), 1000);
+    });
+
+    test('a joint expense and income do not move it', () async {
+      await expense(9000, Payer.shared, now);
       await repository.addTransaction(
-        amount: 10000,
+        amount: 50000,
+        type: TransactionType.income,
+        paidBy: Payer.user1,
+        occurredOn: now,
+      );
+      expect(await balance(), 0);
+    });
+
+    test(
+      'settle-up records one settlement dated today and zeroes it',
+      () async {
+        await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
+        await expense(4283, Payer.user2, DateTime.utc(2026, 2, 5), bps: 6000);
+        final before = await balance();
+        expect(before, 5000 - 2569);
+
+        final settle = SettleUpUseCase(repository, current, FixedClock(now));
+        final recorded = await settle();
+
+        expect(recorded!.type, TransactionType.settlement);
+        expect(recorded.amount, before);
+        expect(recorded.paidBy, Payer.user2);
+        expect(recorded.occurredOn, DateTime(2026, 3, 15));
+        expect(await balance(), 0);
+        expect(await settle(), isNull);
+
+        await expense(3000, Payer.user2, DateTime.utc(2026, 3, 16));
+        expect(await balance(), -1500);
+        final after = await repository.watchRunningBalance().first;
+        expect(after.since, DateTime(2026, 3, 15));
+      },
+    );
+
+    test('the settling partner is the debtor, for either viewer', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u2',
+        partnerId: 'u1',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+      await expense(10000, Payer.user1, now);
+      expect(await balance(), -5000);
+      final recorded = await SettleUpUseCase(
+        repository,
+        current,
+        FixedClock(now),
+      )();
+      expect(recorded!.paidBy, Payer.user2);
+      expect(await balance(), 0);
+    });
+
+    test('the split survives a round trip and defaults to half', () async {
+      final t = await expense(1000, Payer.user1, now, bps: 3500);
+      expect(t.user1ShareBps, 3500);
+      final plain = await repository.addTransaction(
+        amount: 1000,
         type: TransactionType.expense,
         paidBy: Payer.user1,
         occurredOn: now,
       );
-      await repository.addTransaction(
-        amount: 2000,
-        type: TransactionType.expense,
-        paidBy: Payer.user2,
-        occurredOn: now,
-      );
-
-      // diff = 100,00 - 20,00 = 80,00 -> settleUp = +40,00 for user1.
-      var summary = await repository.watchMonthSummary(now).first;
-      expect(summary.settleUp, 4000);
-      expect(summary.rawDifference, 8000);
-      expect(summary.spend, 12000);
-
-      // A partial manual settlement of 10,00 paid by the debtor (user2)
-      // only closes a quarter of the 80,00 raw gap: 80,00 - 2*10,00 =
-      // 60,00, so settleUp drops from 40,00 to 30,00, not to zero.
-      await repository.addTransaction(
-        amount: 1000,
-        type: TransactionType.settlement,
-        paidBy: Payer.user2,
-        occurredOn: now,
-      );
-      summary = await repository.watchMonthSummary(now).first;
-      expect(summary.settleUp, 3000);
-      expect(summary.rawDifference, 6000);
-      // Still 120,00: the settlement is a transfer, not spend.
-      expect(summary.spend, 12000);
-
-      // Settling the rest (30,00, the amount actually owed now) zeroes
-      // the balance.
-      await repository.addTransaction(
-        amount: 3000,
-        type: TransactionType.settlement,
-        paidBy: Payer.user2,
-        occurredOn: now,
-      );
-      summary = await repository.watchMonthSummary(now).first;
-      expect(summary.settleUp, 0);
-      expect(summary.rawDifference, 0);
-      expect(summary.spend, 12000);
+      expect(plain.user1ShareBps, 5000);
     });
   });
 

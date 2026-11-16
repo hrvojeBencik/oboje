@@ -9,6 +9,8 @@ part 'transaction.freezed.dart';
 /// for `fundDeposit`/`fundWithdrawal`. [recurringRuleId] is set when this
 /// row was materialized from a `RecurringRule` (recurring_rule.dart);
 /// [sourceItemId] when it was created from a purchased list item.
+/// [user1ShareBps] is user1's share of an expense in basis points
+/// (0..10000, 5000 = split in half); see `balance.dart`.
 @freezed
 abstract class Transaction with _$Transaction {
   const factory Transaction({
@@ -19,6 +21,7 @@ abstract class Transaction with _$Transaction {
     String? fundId,
     required Payer paidBy,
     required DateTime occurredOn,
+    @Default(5000) int user1ShareBps,
     String? note,
     String? recurringRuleId,
     String? sourceItemId,

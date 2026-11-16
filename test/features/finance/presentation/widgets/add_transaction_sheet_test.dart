@@ -263,6 +263,8 @@ void main() {
     // it), then simulate the keyboard opening (300 logical px = 900
     // physical px at devicePixelRatio 3) the way the real on-screen
     // keyboard would once the field is focused.
+    await tester.ensureVisible(find.text('Note'));
+    await tester.pump();
     await tester.tap(find.text('Note'));
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
@@ -410,6 +412,7 @@ class _AlwaysInsufficientFunds implements AddTransactionUseCase {
     String? fundId,
     required Payer paidBy,
     required DateTime occurredOn,
+    int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
   }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));

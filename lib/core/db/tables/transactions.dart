@@ -33,4 +33,12 @@ class Transactions extends Table with SyncedColumns {
 
   /// The list item that created this transaction, if any.
   TextColumn get sourceItemId => text().nullable()();
+
+  /// user1's share of an expense in basis points (5000 = split in half,
+  /// 10000 = user1 bears all of it, 0 = user2 does). Existing rows and
+  /// remote rows without the field read as 5000.
+  IntColumn get user1ShareBps => integer()
+      .withDefault(const Constant(5000))
+      // ignore: recursive_getters
+      .check(user1ShareBps.isBetweenValues(0, 10000))();
 }

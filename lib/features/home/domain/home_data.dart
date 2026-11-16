@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../calendar/domain/entities/event.dart';
-import '../../finance/domain/entities/month_summary.dart';
+import '../../finance/domain/balance.dart';
 import '../../lists/domain/entities/shopping_list.dart';
 
 part 'home_data.freezed.dart';
@@ -25,7 +25,7 @@ abstract class HomeData with _$HomeData {
     DateTime? partnerLastActive,
     Event? countdown,
     required List<ShoppingList> activeLists,
-    required MonthSummary month,
+    required RunningBalance balance,
     required List<Event> upcoming,
     required String currency,
   }) = _HomeData;
