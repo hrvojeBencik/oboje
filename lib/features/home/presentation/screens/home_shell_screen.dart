@@ -15,6 +15,7 @@ import '../../../../features/session/presentation/bloc/session_cubit.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// Opens the quick-add sheet, then chains into `AddTransactionSheet` or
 /// `QuickAddItemSheet` depending on which shortcut was tapped.
@@ -32,7 +33,10 @@ Future<void> _openQuickAdd(
       if (transaction != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).transactionSaved),
+            content: AppSnackBarContent(
+              message: AppLocalizations.of(context).transactionSaved,
+              confirm: true,
+            ),
           ),
         );
       }

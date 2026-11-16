@@ -8,6 +8,7 @@ import '../../domain/entities/category.dart';
 import '../bloc/categories_cubit.dart';
 import 'category_dialogs.dart';
 import 'category_monogram.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// One row in `CategoriesScreen`'s Expense/Income group: a monogram,
 /// the name, tap-to-rename, and swipe-to-delete. A delete refused with
@@ -40,7 +41,10 @@ class CategoryRow extends StatelessWidget {
     }
     messenger.showSnackBar(
       SnackBar(
-        content: Text(l10n.categoryDeleted),
+        content: AppSnackBarContent(
+          message: l10n.categoryDeleted,
+          drain: undoSnackBarDuration(CategoriesCubit.undoDelay),
+        ),
         duration: undoSnackBarDuration(CategoriesCubit.undoDelay),
         // See `PurchaseToExpenseBridge`'s identical `persist: false` for
         // why a SnackBar with an action needs this to still auto-dismiss

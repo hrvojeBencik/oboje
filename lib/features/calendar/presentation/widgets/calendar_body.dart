@@ -14,6 +14,7 @@ import '../bloc/calendar_state.dart';
 import 'add_event_sheet.dart';
 import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// Loading/error/loaded switch plus the "Event deleted" undo SnackBar,
 /// matching the pattern in `FinanceBody`
@@ -47,7 +48,10 @@ class CalendarBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.eventDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.eventDeleted,
+                  drain: undoSnackBarDuration(CalendarCubit.undoDelay),
+                ),
                 duration: undoSnackBarDuration(CalendarCubit.undoDelay),
                 action: SnackBarAction(
                   label: l10n.undo,
