@@ -1,5 +1,6 @@
 import '../../../../core/db/converters.dart'
     show CategoryKind, Frequency, Payer, TransactionType;
+import '../balance.dart';
 import '../entities/category.dart';
 import '../entities/fund.dart';
 import '../entities/month_summary.dart';
@@ -86,6 +87,7 @@ abstract class FinanceRepository {
     String? fundId,
     required Payer paidBy,
     required DateTime occurredOn,
+    int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
   });
@@ -100,15 +102,20 @@ abstract class FinanceRepository {
     bool clearFund = false,
     Payer? paidBy,
     DateTime? occurredOn,
+    int? user1ShareBps,
     String? note,
     bool clearNote = false,
   });
 
   Future<void> deleteTransaction(String transactionId);
 
-  /// Spend, income and settle-up for [month]'s calendar month (spec
-  /// §4.2), live.
+  /// Spend and income for [month]'s calendar month (spec §4.2), live.
   Stream<MonthSummary> watchMonthSummary(DateTime month);
+
+  /// Who owes whom over all live transactions of the partnership,
+  /// independent of any month, live. Signed from the signed-in user's
+  /// view; see `balance.dart`.
+  Stream<RunningBalance> watchRunningBalance();
 
   /// Recurring rules for the active partnership, live, ordered by next
   /// run date, including inactive ones.

@@ -10,8 +10,9 @@ import '../../../../core/util/combine_latest.dart';
 import '../../../calendar/domain/entities/event.dart';
 import '../../../calendar/domain/usecases/watch_pinned_events_use_case.dart';
 import '../../../calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import '../../../finance/domain/entities/month_summary.dart';
-import '../../../finance/domain/usecases/watch_month_summary_use_case.dart';
+import '../../../finance/domain/balance.dart';
+import '../../../finance/domain/usecases/settle_up_use_case.dart';
+import '../../../finance/domain/usecases/watch_running_balance_use_case.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
 import '../../../lists/domain/usecases/watch_lists_use_case.dart';
 import '../../domain/home_data.dart';
@@ -19,7 +20,7 @@ import 'home_state.dart';
 
 typedef _HomeStreams = ({
   List<ShoppingList> lists,
-  MonthSummary month,
+  RunningBalance balance,
   List<Event> upcoming,
   List<Event> pinned,
 });
@@ -33,18 +34,20 @@ typedef _HomeStreams = ({
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit(
     this._watchLists,
-    this._watchMonthSummary,
+    this._watchBalance,
     this._watchUpcoming,
     this._watchPinned,
+    this._settleUp,
     this._clock,
     this._current,
     this._db,
   ) : super(const HomeState.loading());
 
   final WatchListsUseCase _watchLists;
-  final WatchMonthSummaryUseCase _watchMonthSummary;
+  final WatchRunningBalanceUseCase _watchBalance;
   final WatchUpcomingEventsUseCase _watchUpcoming;
   final WatchPinnedEventsUseCase _watchPinned;
+  final SettleUpUseCase _settleUp;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
@@ -61,19 +64,23 @@ class HomeCubit extends Cubit<HomeState> {
   void start() {
     unawaited(_subscription?.cancel());
     final DateTime now = _clock.now();
-    final DateTime monthStart = DateTime(now.year, now.month);
     _subscription =
         combineLatest4(
           _watchLists(),
-          _watchMonthSummary(monthStart),
+          _watchBalance(),
           _watchUpcoming(now),
           _watchPinned(),
           (
             List<ShoppingList> lists,
-            MonthSummary month,
+            RunningBalance balance,
             List<Event> upcoming,
             List<Event> pinned,
-          ) => (lists: lists, month: month, upcoming: upcoming, pinned: pinned),
+          ) => (
+            lists: lists,
+            balance: balance,
+            upcoming: upcoming,
+            pinned: pinned,
+          ),
         ).listen((_HomeStreams streams) {
           _lastStreams = streams;
           _emitBuilt();
@@ -131,12 +138,18 @@ class HomeCubit extends Cubit<HomeState> {
           partnerLastActive: _partnerLastActive,
           countdown: countdown,
           activeLists: sortedLists.take(3).toList(),
-          month: streams.month,
+          balance: streams.balance,
           upcoming: streams.upcoming.take(3).toList(),
           currency: _current.currency ?? 'EUR',
         ),
       ),
     );
+  }
+
+  /// Records one settlement for the whole running balance (see
+  /// `SettleUpUseCase`). [note] is the localized `settleUpNote`.
+  Future<void> settleUp({String? note}) async {
+    await _settleUp(note: note);
   }
 
   @override
