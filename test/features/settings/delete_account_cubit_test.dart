@@ -65,31 +65,28 @@ void main() {
 
   blocTest<DeleteAccountCubit, DeleteAccountState>(
     'failure: reports failed, keeps the session and local data',
-    setUp: () => when(
-      () => deleteAccount.call(),
-    ).thenThrow(const AccountDeletionFailure()),
+    setUp: () =>
+        when(() => deleteAccount.call())
+            .thenThrow(const AccountDeletionFailure()),
     build: build,
     act: (cubit) => cubit.delete(),
     expect: () => [
       const DeleteAccountState.working(),
       const DeleteAccountState.failed(),
     ],
-    verify: (_) =>
-        verify(() => session.cancelUserInitiatedSignOut()).called(1),
+    verify: (_) => verify(() => session.cancelUserInitiatedSignOut()).called(1),
   );
 
   blocTest<DeleteAccountCubit, DeleteAccountState>(
     'unexpected error is a failure too',
-    setUp: () =>
-        when(() => deleteAccount.call()).thenThrow(StateError('boom')),
+    setUp: () => when(() => deleteAccount.call()).thenThrow(StateError('boom')),
     build: build,
     act: (cubit) => cubit.delete(),
     expect: () => [
       const DeleteAccountState.working(),
       const DeleteAccountState.failed(),
     ],
-    verify: (_) =>
-        verify(() => session.cancelUserInitiatedSignOut()).called(1),
+    verify: (_) => verify(() => session.cancelUserInitiatedSignOut()).called(1),
   );
 
   blocTest<DeleteAccountCubit, DeleteAccountState>(
@@ -106,17 +103,16 @@ void main() {
 
   blocTest<DeleteAccountCubit, DeleteAccountState>(
     'offline (request could not reach the server): emits offline, no wipe',
-    setUp: () => when(
-      () => deleteAccount.call(),
-    ).thenThrow(const AccountDeletionFailure(offline: true)),
+    setUp: () =>
+        when(() => deleteAccount.call())
+            .thenThrow(const AccountDeletionFailure(offline: true)),
     build: build,
     act: (cubit) => cubit.delete(),
     expect: () => [
       const DeleteAccountState.working(),
       const DeleteAccountState.offline(),
     ],
-    verify: (_) =>
-        verify(() => session.cancelUserInitiatedSignOut()).called(1),
+    verify: (_) => verify(() => session.cancelUserInitiatedSignOut()).called(1),
   );
 
   blocTest<DeleteAccountCubit, DeleteAccountState>(

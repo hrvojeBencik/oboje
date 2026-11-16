@@ -796,6 +796,54 @@ abstract class AppLocalizations {
   /// **'Sign out anyway'**
   String get settingsSignOutAnyway;
 
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get settingsDeleteAccountTitle;
+
+  /// No description provided for @settingsDeleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.'**
+  String settingsDeleteAccountBody(String appName);
+
+  /// No description provided for @settingsDeleteAccountTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {phrase} to confirm'**
+  String settingsDeleteAccountTypeHint(String phrase);
+
+  /// No description provided for @settingsDeleteAccountPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get settingsDeleteAccountPhrase;
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsDeleteAccountOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to delete your account. Nothing was deleted.'**
+  String get settingsDeleteAccountOffline;
+
+  /// No description provided for @settingsDeleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not delete your account. Nothing was deleted. Please try again.'**
+  String get settingsDeleteAccountFailed;
+
   /// No description provided for @settingsVersion.
   ///
   /// In en, this message translates to:

@@ -404,6 +404,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSignOutAnyway => 'Sign out anyway';
 
   @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete your account?';
+
+  @override
+  String settingsDeleteAccountBody(String appName) {
+    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.';
+  }
+
+  @override
+  String settingsDeleteAccountTypeHint(String phrase) {
+    return 'Type $phrase to confirm';
+  }
+
+  @override
+  String get settingsDeleteAccountPhrase => 'DELETE';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Delete my account';
+
+  @override
+  String get settingsDeleteAccountOffline =>
+      'You are offline. Connect to the internet to delete your account. Nothing was deleted.';
+
+  @override
+  String get settingsDeleteAccountFailed =>
+      'We could not delete your account. Nothing was deleted. Please try again.';
+
+  @override
   String settingsVersion(String version) {
     return 'Oboje $version';
   }

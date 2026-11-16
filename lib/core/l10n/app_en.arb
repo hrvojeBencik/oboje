@@ -168,6 +168,24 @@
     }
   },
   "settingsSignOutAnyway": "Sign out anyway",
+  "settingsDeleteAccount": "Delete account",
+  "settingsDeleteAccountTitle": "Delete your account?",
+  "settingsDeleteAccountBody": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.",
+  "@settingsDeleteAccountBody": {
+    "placeholders": {
+      "appName": { "type": "String" }
+    }
+  },
+  "settingsDeleteAccountTypeHint": "Type {phrase} to confirm",
+  "@settingsDeleteAccountTypeHint": {
+    "placeholders": {
+      "phrase": { "type": "String" }
+    }
+  },
+  "settingsDeleteAccountPhrase": "DELETE",
+  "settingsDeleteAccountConfirm": "Delete my account",
+  "settingsDeleteAccountOffline": "You are offline. Connect to the internet to delete your account. Nothing was deleted.",
+  "settingsDeleteAccountFailed": "We could not delete your account. Nothing was deleted. Please try again.",
   "settingsVersion": "Oboje {version}",
   "@settingsVersion": {
     "placeholders": {
