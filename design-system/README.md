@@ -1,6 +1,6 @@
 # Oboje
 
-Oboje is an app for exactly two people to run the practical side of a shared life: lists, money and dates. The name comes from the Norwegian and Danish word for "twosomeness" (*obojehet*, *obojehed*).
+Oboje is an app for exactly two people to run the practical side of a shared life: lists, money and dates. The name is the Croatian word for "both".
 
 The system holds the tokens, type, scales and motion, and 28 components designed for the app's four areas: lists, money, calendar and home.
 
@@ -32,7 +32,7 @@ No warm cream or beige neutrals. Neutrals lean slightly blue toward the accent.
 
 ## Type
 
-One family, Schibsted Grotesk, for everything. It was made in Norway, which is where the name comes from. It is loaded from Google Fonts on the web and bundled as a font asset in the app.
+One family, Schibsted Grotesk, for everything. It is loaded from Google Fonts on the web and bundled as a font asset in the app.
 
 - Amounts use `amount-xl`, `display` or `title` at weight 700–800 with tabular digits, so figures do not jump when a value changes. Only the digits are tabular; commas and points keep their natural width.
 - Text uses `body-lg` for the main line of a row and `body` for everything else.
