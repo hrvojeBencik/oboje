@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -12,6 +14,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/event.dart';
+import '../repeat_rule_label.dart';
 import '../../domain/reminder_option.dart';
 import '../bloc/add_event_cubit.dart';
 import '../bloc/add_event_state.dart';
@@ -141,7 +144,11 @@ class _AddEventFormState extends State<_AddEventForm> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AddEventCubit cubit = context.read<AddEventCubit>();
     final AddEventEditing state = widget.state;
-    final bool canSave = state.title.trim().isNotEmpty && !state.submitting;
+    final bool canSave =
+        state.title.trim().isNotEmpty &&
+        !state.submitting &&
+        !state.endInvalid &&
+        !state.untilInvalid;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -161,6 +168,8 @@ class _AddEventFormState extends State<_AddEventForm> {
           value: state.allDay,
           onChanged: cubit.toggleAllDay,
         ),
+        _EndSection(state: state, cubit: cubit),
+        _RepeatSection(state: state, cubit: cubit),
         AppTextField(
           controller: _locationController,
           hint: l10n.locationHint,
@@ -195,15 +204,140 @@ class _DateTimeRow extends StatelessWidget {
       spacing: AppSpacing.space3,
       children: [
         Expanded(
-          child: _DateField(date: state.startsAt, onChanged: cubit.selectDate),
+          child: _DateField(
+            key: const Key('start-date'),
+            date: state.startsAt,
+            onChanged: cubit.selectDate,
+          ),
         ),
         if (!state.allDay)
           Expanded(
             child: _TimeField(
+              key: const Key('start-time'),
               date: state.startsAt,
               onChanged: cubit.selectTime,
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// The "Ends" switch and, when on, the end date (and time, unless
+/// all-day).
+class _EndSection extends StatelessWidget {
+  const _EndSection({required this.state, required this.cubit});
+
+  final AddEventEditing state;
+  final AddEventCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime? end = state.endsAt;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.space2,
+      children: [
+        _ToggleRow(
+          switchKey: const Key('end-toggle'),
+          label: l10n.eventEnds,
+          value: end != null,
+          onChanged: cubit.toggleEnd,
+        ),
+        if (end != null)
+          Row(
+            spacing: AppSpacing.space3,
+            children: [
+              Expanded(
+                child: _DateField(
+                  key: const Key('end-date'),
+                  date: end,
+                  onChanged: cubit.selectEndDate,
+                ),
+              ),
+              if (!state.allDay)
+                Expanded(
+                  child: _TimeField(
+                    key: const Key('end-time'),
+                    date: end,
+                    onChanged: cubit.selectEndTime,
+                  ),
+                ),
+            ],
+          ),
+        if (state.endInvalid)
+          Text(
+            l10n.eventEndError,
+            key: const Key('end-error'),
+            style: context.textStyles.caption.copyWith(
+              color: context.colors.negative,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The repeat chips, plus the "Until" switch and date for a repeating
+/// event.
+class _RepeatSection extends StatelessWidget {
+  const _RepeatSection({required this.state, required this.cubit});
+
+  final AddEventEditing state;
+  final AddEventCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final DateTime? until = state.repeatUntil;
+    final bool repeats = state.repeatRule != RepeatRule.never;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.space2,
+      children: [
+        Text(
+          l10n.repeat,
+          style: context.textStyles.label.copyWith(
+            color: context.colors.textMuted,
+          ),
+        ),
+        Wrap(
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
+          children: [
+            for (final RepeatRule rule in RepeatRule.values)
+              AppChip(
+                label: repeatRuleLabel(l10n, rule),
+                selected: state.repeatRule == rule,
+                onTap: () => cubit.selectRepeat(rule),
+              ),
+          ],
+        ),
+        if (repeats) ...[
+          _ToggleRow(
+            switchKey: const Key('until-toggle'),
+            label: l10n.repeatUntil,
+            value: until != null,
+            onChanged: cubit.toggleRepeatUntil,
+          ),
+          if (until != null)
+            _DateField(
+              key: const Key('until-date'),
+              date: until,
+              onChanged: cubit.selectRepeatUntil,
+            ),
+          if (state.untilInvalid)
+            Text(
+              l10n.repeatUntilError,
+              key: const Key('until-error'),
+              style: context.textStyles.caption.copyWith(
+                color: context.colors.negative,
+              ),
+            ),
+          if (cubit.isEditing)
+            Text(l10n.repeatSeriesNote, style: context.textStyles.caption),
+        ],
       ],
     );
   }
@@ -296,7 +430,7 @@ class _ToggleRow extends StatelessWidget {
 /// Filled date input matching `.input.filled`; tapping opens a themed
 /// `showDatePicker`.
 class _DateField extends StatelessWidget {
-  const _DateField({required this.date, required this.onChanged});
+  const _DateField({super.key, required this.date, required this.onChanged});
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
@@ -306,8 +440,8 @@ class _DateField extends StatelessWidget {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: date,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
+      firstDate: DateTime(math.min(now.year - 1, date.year)),
+      lastDate: DateTime(math.max(now.year + 5, date.year + 1)),
     );
     if (picked != null) onChanged(picked);
   }
@@ -338,7 +472,7 @@ class _DateField extends StatelessWidget {
 /// Filled time input matching `.input.filled`; tapping opens a themed
 /// `showTimePicker`.
 class _TimeField extends StatelessWidget {
-  const _TimeField({required this.date, required this.onChanged});
+  const _TimeField({super.key, required this.date, required this.onChanged});
 
   final DateTime date;
   final void Function(int hour, int minute) onChanged;

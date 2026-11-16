@@ -16,9 +16,8 @@ class Events extends Table with SyncedColumns {
 
   /// How the event repeats; `never` for a one-off. The rule applies to the
   /// whole series (no per-occurrence exceptions).
-  TextColumn get repeatRule => text()
-      .map(repeatRuleConverter)
-      .withDefault(const Constant('never'))();
+  TextColumn get repeatRule =>
+      text().map(repeatRuleConverter).withDefault(const Constant('never'))();
 
   /// Last day (inclusive, date-only: local midnight) a repeating event may
   /// occur on; `null` repeats forever.

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/calendar/domain/entities/event.dart';
 import 'package:twogether_app/features/calendar/domain/reminder_option.dart';
@@ -29,6 +30,7 @@ Event _existingEvent() => Event(
 void main() {
   setUpAll(() {
     registerFallbackValue(_now);
+    registerFallbackValue(RepeatRule.never);
   });
 
   late _MockAddEvent addEvent;
@@ -224,7 +226,9 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
-            clearEndsAt: false,
+            clearEndsAt: true,
+            repeatRule: RepeatRule.never,
+            clearRepeatUntil: true,
           ),
         ).thenAnswer((_) async {});
       },
@@ -245,7 +249,9 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
-            clearEndsAt: false,
+            clearEndsAt: true,
+            repeatRule: RepeatRule.never,
+            clearRepeatUntil: true,
           ),
         ).called(1);
       },
@@ -266,6 +272,8 @@ void main() {
             clearReminderMinutes: false,
             isPinned: true,
             clearEndsAt: true,
+            repeatRule: RepeatRule.never,
+            clearRepeatUntil: true,
           ),
         ).thenAnswer((_) async {});
       },
@@ -287,6 +295,8 @@ void main() {
             clearReminderMinutes: false,
             isPinned: true,
             clearEndsAt: true,
+            repeatRule: RepeatRule.never,
+            clearRepeatUntil: true,
           ),
         ).called(1);
         final saved = cubit.state as AddEventSaved;
@@ -295,5 +305,99 @@ void main() {
         expect(saved.event.endsAt, isNull);
       },
     );
+  });
+
+  group('end and repeat', () {
+    test(
+      'toggleEnd defaults to start + 1h; moving the start keeps the length',
+      () {
+        final AddEventCubit cubit = buildCubit();
+        addTearDown(cubit.close);
+        final DateTime start = (cubit.state as AddEventEditing).startsAt;
+        cubit.toggleEnd(true);
+        expect(
+          (cubit.state as AddEventEditing).endsAt,
+          start.add(const Duration(hours: 1)),
+        );
+        cubit.selectTime(start.hour == 23 ? 0 : start.hour + 1, 15);
+        final AddEventEditing s = cubit.state as AddEventEditing;
+        expect(s.endsAt!.difference(s.startsAt), const Duration(hours: 1));
+        cubit.toggleEnd(false);
+        expect((cubit.state as AddEventEditing).endsAt, isNull);
+      },
+    );
+
+    test('an end not after the start is invalid and blocks submit', () async {
+      final AddEventCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      cubit.titleChanged('X');
+      cubit.toggleEnd(true);
+      final DateTime start = (cubit.state as AddEventEditing).startsAt;
+      cubit.selectEndTime(start.hour, start.minute);
+      expect((cubit.state as AddEventEditing).endInvalid, isTrue);
+      await cubit.submit();
+      expect(cubit.state, isA<AddEventEditing>());
+      verifyNever(
+        () => addEvent(
+          title: any(named: 'title'),
+          startsAt: any(named: 'startsAt'),
+        ),
+      );
+    });
+
+    test(
+      'all-day end is date-only; same-day end is dropped on submit',
+      () async {
+        when(
+          () => addEvent(
+            title: any(named: 'title'),
+            startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
+            allDay: any(named: 'allDay'),
+            location: any(named: 'location'),
+            repeatRule: any(named: 'repeatRule'),
+            repeatUntil: any(named: 'repeatUntil'),
+            reminderMinutes: any(named: 'reminderMinutes'),
+            isPinned: any(named: 'isPinned'),
+          ),
+        ).thenAnswer((i) async => _existingEvent());
+        final AddEventCubit cubit = buildCubit();
+        addTearDown(cubit.close);
+        cubit.titleChanged('Trip');
+        cubit.toggleAllDay(true);
+        cubit.toggleEnd(true);
+        final AddEventEditing s = cubit.state as AddEventEditing;
+        expect(s.endsAt, s.startsAt);
+        cubit.selectEndDate(s.startsAt.add(const Duration(days: 2)));
+        final DateTime end = (cubit.state as AddEventEditing).endsAt!;
+        expect([end.hour, end.minute], [0, 0]);
+        await cubit.submit();
+        verify(
+          () => addEvent(
+            title: 'Trip',
+            startsAt: s.startsAt,
+            endsAt: DateTime(end.year, end.month, end.day),
+            allDay: true,
+            location: null,
+            repeatRule: RepeatRule.never,
+            repeatUntil: null,
+            reminderMinutes: null,
+            isPinned: false,
+          ),
+        ).called(1);
+      },
+    );
+
+    test('selecting never clears until; until before start is invalid', () {
+      final AddEventCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      cubit.selectRepeat(RepeatRule.monthly);
+      cubit.toggleRepeatUntil(true);
+      expect((cubit.state as AddEventEditing).repeatUntil, isNotNull);
+      cubit.selectRepeatUntil(DateTime(2000));
+      expect((cubit.state as AddEventEditing).untilInvalid, isTrue);
+      cubit.selectRepeat(RepeatRule.never);
+      expect((cubit.state as AddEventEditing).repeatUntil, isNull);
+    });
   });
 }

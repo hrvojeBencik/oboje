@@ -1750,6 +1750,144 @@ abstract class AppLocalizations {
   /// **'Event deleted'**
   String get eventDeleted;
 
+  /// No description provided for @deleteRepeatingEventConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\" and all of its repeats? There are no single-occurrence exceptions yet, so the whole series goes. This can\'t be undone.'**
+  String deleteRepeatingEventConfirm(String title);
+
+  /// No description provided for @eventEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get eventEnds;
+
+  /// No description provided for @eventEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get eventEndDate;
+
+  /// No description provided for @eventEndTime.
+  ///
+  /// In en, this message translates to:
+  /// **'End time'**
+  String get eventEndTime;
+
+  /// No description provided for @eventEndError.
+  ///
+  /// In en, this message translates to:
+  /// **'The end must be after the start.'**
+  String get eventEndError;
+
+  /// No description provided for @repeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat;
+
+  /// No description provided for @repeatNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get repeatNever;
+
+  /// No description provided for @repeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get repeatDaily;
+
+  /// No description provided for @repeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get repeatWeekly;
+
+  /// No description provided for @repeatEveryTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get repeatEveryTwoWeeks;
+
+  /// No description provided for @repeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get repeatMonthly;
+
+  /// No description provided for @repeatYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get repeatYearly;
+
+  /// No description provided for @repeatUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get repeatUntil;
+
+  /// No description provided for @repeatUntilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Until date'**
+  String get repeatUntilDate;
+
+  /// No description provided for @repeatUntilError.
+  ///
+  /// In en, this message translates to:
+  /// **'The until date is before the first occurrence.'**
+  String get repeatUntilError;
+
+  /// No description provided for @repeatSeriesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply to the whole series.'**
+  String get repeatSeriesNote;
+
+  /// No description provided for @repeatsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule} until {date}'**
+  String repeatsUntil(String rule, String date);
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get calendarToday;
+
+  /// No description provided for @calendarNothingThisDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned this day'**
+  String get calendarNothingThisDay;
+
+  /// No description provided for @calendarDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {count, plural, =0{no events} =1{1 event} other{{count} events}}'**
+  String calendarDayLabel(String date, int count);
+
+  /// No description provided for @calendarDayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {count}'**
+  String calendarDayHeader(String date, int count);
+
   /// No description provided for @pinnedDays.
   ///
   /// In en, this message translates to:

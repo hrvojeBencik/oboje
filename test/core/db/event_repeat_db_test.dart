@@ -108,8 +108,8 @@ void main() {
             )
           ''');
           raw.execute(
-            "INSERT INTO events (id, partnership_id, created_by, created_at, "
-            "updated_at, title, starts_at, ends_at) VALUES "
+            'INSERT INTO events (id, partnership_id, created_by, created_at, '
+            'updated_at, title, starts_at, ends_at) VALUES '
             "('old','p','u',1,1,'Old',1000,2000)",
           );
           raw.execute('PRAGMA user_version = 3');
