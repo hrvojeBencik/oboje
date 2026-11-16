@@ -79,6 +79,46 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     return query.watch();
   }
 
+  /// Expenses entered by [userId] in [partnershipId] since [since], newest
+  /// first, capped at [limit] in SQL, each with its category's name (null
+  /// if the category is gone). Excludes soft-deleted rows, rows
+  /// materialized from a recurring rule (nobody "logged" those), and every
+  /// other transaction type. Feeds Home's "Recent activity".
+  Stream<List<({TransactionRow transaction, String? categoryName})>>
+  watchExpensesCreatedBy(
+    String partnershipId,
+    String userId,
+    DateTime since, {
+    required int limit,
+  }) {
+    final query =
+        select(transactions).join([
+            leftOuterJoin(
+              categories,
+              categories.id.equalsExp(transactions.categoryId),
+            ),
+          ])
+          ..where(
+            transactions.partnershipId.equals(partnershipId) &
+                transactions.createdBy.equals(userId) &
+                transactions.createdAt.isBiggerOrEqualValue(since) &
+                transactions.type.equalsValue(TransactionType.expense) &
+                transactions.recurringRuleId.isNull() &
+                transactions.deletedAt.isNull(),
+          )
+          ..orderBy([OrderingTerm.desc(transactions.createdAt)])
+          ..limit(limit);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (
+            transaction: row.readTable(transactions),
+            categoryName: row.read(categories.name),
+          ),
+      ],
+    );
+  }
+
   /// The transaction with [id], or `null` if it doesn't exist or is
   /// soft-deleted. Prefer this over `watchTransaction(id).first` for a
   /// single read (see `ListsDao.getList` for why).

@@ -59,3 +59,48 @@ Stream<R> combineLatest4<A, B, C, D, R>(
   };
   return controller.stream;
 }
+
+/// Three-stream sibling of [combineLatest4]: [build] runs once every one
+/// of [a], [b] and [c] has produced a value, then on every later one.
+Stream<R> combineLatest3<A, B, C, R>(
+  Stream<A> a,
+  Stream<B> b,
+  Stream<C> c,
+  R Function(A a, B b, C c) build,
+) {
+  final controller = StreamController<R>.broadcast();
+  A? va;
+  B? vb;
+  C? vc;
+  var sawA = false;
+  var sawB = false;
+  var sawC = false;
+
+  void emit() {
+    if (!sawA || !sawB || !sawC) return;
+    controller.add(build(va as A, vb as B, vc as C));
+  }
+
+  final subA = a.listen((v) {
+    va = v;
+    sawA = true;
+    emit();
+  }, onError: controller.addError);
+  final subB = b.listen((v) {
+    vb = v;
+    sawB = true;
+    emit();
+  }, onError: controller.addError);
+  final subC = c.listen((v) {
+    vc = v;
+    sawC = true;
+    emit();
+  }, onError: controller.addError);
+
+  controller.onCancel = () async {
+    await subA.cancel();
+    await subB.cancel();
+    await subC.cancel();
+  };
+  return controller.stream;
+}

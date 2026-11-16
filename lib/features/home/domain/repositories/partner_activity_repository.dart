@@ -1,0 +1,28 @@
+import '../partner_activity.dart';
+
+/// Read-only source of the partner's recent actions for the active
+/// partnership, derived from already-synced local data (no network).
+/// Every stream is bounded in the query itself: rows created at or after
+/// `since`, newest first, at most `limit`; soft-deleted rows and rows not
+/// created by the current partner (own rows, former partners) are never
+/// returned. Implemented by
+/// [DriftPartnerActivityRepository](../../data/drift_partner_activity_repository.dart).
+abstract class PartnerActivityRepository {
+  /// One [PartnerActivity] (count 1) per item the partner added.
+  Stream<List<PartnerActivity>> watchItemsAdded(
+    DateTime since, {
+    required int limit,
+  });
+
+  /// One per expense the partner logged by hand.
+  Stream<List<PartnerActivity>> watchExpensesLogged(
+    DateTime since, {
+    required int limit,
+  });
+
+  /// One per event the partner added.
+  Stream<List<PartnerActivity>> watchEventsAdded(
+    DateTime since, {
+    required int limit,
+  });
+}

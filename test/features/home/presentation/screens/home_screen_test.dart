@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
@@ -119,6 +120,69 @@ void main() {
     expect(find.text('Upcoming'), findsOneWidget);
     expect(find.text('Anniversary dinner'), findsWidgets);
     expect(find.text("Dinner at Ana's"), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  Future<void> addItems(AppDatabase db, {required String by}) async {
+    final DateTime at = DateTime.now().subtract(const Duration(minutes: 150));
+    await db.listsDao.upsertList(
+      ListsCompanion.insert(
+        id: 'l1',
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: at,
+        updatedAt: at,
+        name: 'Groceries',
+        type: ListType.simple,
+        position: 0,
+      ),
+    );
+    for (var n = 0; n < 3; n++) {
+      await db.listsDao.upsertItem(
+        ListItemsCompanion.insert(
+          id: 'i$n',
+          partnershipId: 'p1',
+          createdBy: by,
+          createdAt: at.add(Duration(seconds: n)),
+          updatedAt: at,
+          listId: 'l1',
+          itemText: 'Milk $n',
+          position: n,
+        ),
+      );
+    }
+  }
+
+  testWidgets("shows the partner's recent activity, bursts grouped", (
+    tester,
+  ) async {
+    await tester.runAsync(() => addItems(getIt<AppDatabase>(), by: 'u2'));
+
+    await pumpHome(tester);
+
+    expect(find.byKey(const Key('homeActivitySection')), findsOneWidget);
+    expect(find.text('Recent activity'), findsOneWidget);
+    // The partner has no profile row in this test, hence the fallback name.
+    expect(
+      find.text('Former partner added 3 items to Groceries'),
+      findsOneWidget,
+    );
+    expect(find.text('2 h ago'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('hides the activity section when only I have been active', (
+    tester,
+  ) async {
+    await tester.runAsync(() => addItems(getIt<AppDatabase>(), by: 'u1'));
+
+    await pumpHome(tester);
+
+    expect(find.text('Groceries'), findsWidgets);
+    expect(find.byKey(const Key('homeActivitySection')), findsNothing);
+    expect(find.text('Recent activity'), findsNothing);
 
     await disposeTree(tester);
   });

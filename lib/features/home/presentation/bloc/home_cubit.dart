@@ -17,6 +17,8 @@ import '../../../finance/domain/usecases/watch_running_balance_use_case.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
 import '../../../lists/domain/usecases/watch_lists_use_case.dart';
 import '../../domain/home_data.dart';
+import '../../domain/partner_activity.dart';
+import '../../domain/usecases/watch_partner_activity_use_case.dart';
 import 'home_state.dart';
 
 typedef _HomeStreams = ({
@@ -39,6 +41,7 @@ class HomeCubit extends Cubit<HomeState> {
     this._watchUpcoming,
     this._watchPinned,
     this._settleUp,
+    this._watchActivity,
     this._clock,
     this._current,
     this._db,
@@ -49,11 +52,14 @@ class HomeCubit extends Cubit<HomeState> {
   final WatchUpcomingEventsUseCase _watchUpcoming;
   final WatchPinnedEventsUseCase _watchPinned;
   final SettleUpUseCase _settleUp;
+  final WatchPartnerActivityUseCase _watchActivity;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
 
   StreamSubscription<_HomeStreams>? _subscription;
+  StreamSubscription<List<PartnerActivity>>? _activitySubscription;
+  List<PartnerActivity> _activity = const <PartnerActivity>[];
   _HomeStreams? _lastStreams;
   String? _myName;
   String? _partnerName;
@@ -64,6 +70,7 @@ class HomeCubit extends Cubit<HomeState> {
   /// previous subscription is cancelled first.
   void start() {
     unawaited(_subscription?.cancel());
+    unawaited(_activitySubscription?.cancel());
     final DateTime now = _clock.now();
     _subscription =
         combineLatest4(
@@ -86,6 +93,12 @@ class HomeCubit extends Cubit<HomeState> {
           _lastStreams = streams;
           _emitBuilt();
         });
+    _activitySubscription = _watchActivity().listen((
+      List<PartnerActivity> activity,
+    ) {
+      _activity = activity;
+      _emitBuilt();
+    });
     unawaited(_loadProfiles());
   }
 
@@ -140,6 +153,7 @@ class HomeCubit extends Cubit<HomeState> {
           balance: streams.balance,
           upcoming: upcomingNext.take(3).toList(),
           currency: _current.currency ?? 'EUR',
+          activity: _activity,
         ),
       ),
     );
@@ -166,6 +180,7 @@ class HomeCubit extends Cubit<HomeState> {
   @override
   Future<void> close() async {
     await _subscription?.cancel();
+    await _activitySubscription?.cancel();
     return super.close();
   }
 }

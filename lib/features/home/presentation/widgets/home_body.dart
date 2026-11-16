@@ -7,6 +7,7 @@ import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/home_data.dart';
 import '../bloc/home_cubit.dart';
 import '../bloc/home_state.dart';
+import 'home_activity_section.dart';
 import 'home_countdown_section.dart';
 import 'home_lists_strip.dart';
 import 'home_balance_hero.dart';
@@ -20,6 +21,7 @@ bool _isEmpty(HomeData data) =>
     data.countdown == null &&
     data.activeLists.isEmpty &&
     data.upcoming.isEmpty &&
+    data.activity.isEmpty &&
     data.balance.since == null;
 
 /// The scrollable body of `HomeScreen`: a loading spinner, the empty
@@ -50,6 +52,9 @@ class HomeBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.space4),
               HomeCountdownSection(countdown: data.countdown),
               const SizedBox(height: AppSpacing.space4),
+              HomeActivitySection(data: data),
+              if (data.activity.isNotEmpty)
+                const SizedBox(height: AppSpacing.space4),
               HomeListsStrip(lists: data.activeLists),
               const SizedBox(height: AppSpacing.space4),
               HomeUpcomingCard(events: data.upcoming),
