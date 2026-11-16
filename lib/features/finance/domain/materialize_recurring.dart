@@ -1,4 +1,5 @@
 import '../../../core/db/converters.dart' show Frequency;
+import '../../../core/db/date_only.dart' show dateOnly;
 import 'entities/recurring_rule.dart';
 
 /// One rule's missed occurrences as of `materializeRecurring`'s `today`,
@@ -9,6 +10,8 @@ typedef MaterializedRun = ({
   DateTime nextRunOn,
 });
 
+/// All dates in and out are date-only values: local midnight.
+///
 /// Pure: for each active rule in [rules] whose `nextRunOn` is on or
 /// before [today] (compared by calendar date; time-of-day is ignored),
 /// returns every missed occurrence date up to and including [today] and
@@ -17,7 +20,7 @@ typedef MaterializedRun = ({
 /// result entirely.
 ///
 /// `weekly` advances 7 days at a time; `yearly` advances 1 year at a
-/// time; `monthly` occurrences fall on the rule's original day of month,
+/// time, clamped like monthly (29 Feb -> 28 Feb -> ... -> 29 Feb); `monthly` occurrences fall on the rule's original day of month,
 /// clamped to the length of each intervening month without drifting off
 /// that anchor day (e.g. 31 Jan → 28 Feb → 31 Mar, not 31 Jan → 28 Feb →
 /// 28 Mar).
@@ -40,14 +43,16 @@ List<MaterializedRun> materializeRecurring(
     while (!current.isAfter(todayDate)) {
       occurrences.add(current);
       monthsElapsed++;
+      // Every step is calendar arithmetic from the anchor on local-midnight
+      // dates (never `Duration`, which drifts an hour across DST changes).
       current = switch (rule.frequency) {
-        Frequency.weekly => current.add(const Duration(days: 7)),
-        Frequency.monthly => _addMonthsClamped(anchor, monthsElapsed),
-        Frequency.yearly => DateTime.utc(
-          current.year + 1,
-          current.month,
-          current.day,
+        Frequency.weekly => DateTime(
+          anchor.year,
+          anchor.month,
+          anchor.day + 7 * monthsElapsed,
         ),
+        Frequency.monthly => _addMonthsClamped(anchor, monthsElapsed),
+        Frequency.yearly => _addMonthsClamped(anchor, 12 * monthsElapsed),
       };
     }
     runs.add((rule: rule, occurrences: occurrences, nextRunOn: current));
@@ -56,8 +61,7 @@ List<MaterializedRun> materializeRecurring(
   return runs;
 }
 
-DateTime _dateOnly(DateTime value) =>
-    DateTime.utc(value.year, value.month, value.day);
+DateTime _dateOnly(DateTime value) => dateOnly(value);
 
 /// [anchor] advanced by [months] whole months, clamped to the target
 /// month's length so the day-of-month never drifts past a short month.
@@ -65,7 +69,7 @@ DateTime _addMonthsClamped(DateTime anchor, int months) {
   final totalMonths = (anchor.month - 1) + months;
   final year = anchor.year + totalMonths ~/ 12;
   final month = totalMonths % 12 + 1;
-  final daysInMonth = DateTime.utc(year, month + 1, 0).day;
+  final daysInMonth = DateTime(year, month + 1, 0).day;
   final day = anchor.day > daysInMonth ? daysInMonth : anchor.day;
-  return DateTime.utc(year, month, day);
+  return DateTime(year, month, day);
 }

@@ -223,6 +223,8 @@ import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_c
     as _i598;
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
+import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart'
+    as _i852;
 
 const String _test = 'test';
 const String _prod = 'prod';
@@ -721,6 +723,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i600.RecurringMaterializer>(),
         gh<_i563.PurchaseToExpenseBridge>(),
         gh<_i990.ReminderScheduler>(),
+      ),
+    );
+    gh.factory<_i852.SignOutCubit>(
+      () => _i852.SignOutCubit(
+        gh<_i996.SyncEngine>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i127.SignOutUseCase>(),
+        gh<_i212.SessionCubit>(),
       ),
     );
     return this;

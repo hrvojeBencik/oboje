@@ -63,7 +63,7 @@ mixin _TransactionsMixin {
         categoryId: Value(categoryId),
         fundId: Value(fundId),
         paidBy: paidBy,
-        occurredOn: occurredOn,
+        occurredOn: dateOnly(occurredOn),
         note: Value(note),
         sourceItemId: Value(sourceItemId),
       ),
@@ -91,7 +91,7 @@ mixin _TransactionsMixin {
       categoryId: clearCategory ? const Value(null) : optionalValue(categoryId),
       fundId: clearFund ? const Value(null) : optionalValue(fundId),
       paidBy: paidBy ?? row.paidBy,
-      occurredOn: occurredOn ?? row.occurredOn,
+      occurredOn: occurredOn == null ? row.occurredOn : dateOnly(occurredOn),
       note: clearNote ? const Value(null) : optionalValue(note),
       updatedAt: _clock.now(),
     );

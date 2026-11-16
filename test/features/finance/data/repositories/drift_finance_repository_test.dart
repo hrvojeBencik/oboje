@@ -182,8 +182,7 @@ void main() {
       var updated = await repository.watchFund(fund.id).first;
       expect(updated?.name, 'Trip');
       expect(updated?.targetAmount, 50000);
-      // Drift returns DateTime columns in local time; compare by instant.
-      expect(updated?.deadline?.toUtc(), DateTime.utc(2026, 12, 1));
+      expect(updated?.deadline, DateTime(2026, 12, 1));
 
       await repository.updateFund(fund.id, clearDeadline: true);
       updated = await repository.watchFund(fund.id).first;
@@ -481,6 +480,100 @@ void main() {
     });
   });
 
+  group('watchMonthSummary month boundaries', () {
+    Future<void> expenseOn(int amount, DateTime on) => repository
+        .addTransaction(
+          amount: amount,
+          type: TransactionType.expense,
+          paidBy: Payer.shared,
+          occurredOn: on,
+        )
+        .then((_) {});
+
+    Future<int> spend(int year, int month) async =>
+        (await repository.watchMonthSummary(DateTime(year, month)).first).spend;
+
+    test('first and last day belong to their own month only', () async {
+      await expenseOn(1, DateTime(2026, 3, 1));
+      await expenseOn(10, DateTime(2026, 3, 31));
+      await expenseOn(100, DateTime(2026, 3, 31, 23, 30));
+      await expenseOn(1000, DateTime(2026, 2, 28));
+      await expenseOn(10000, DateTime(2026, 4, 1));
+
+      expect(await spend(2026, 3), 111);
+      expect(await spend(2026, 2), 1000);
+      expect(await spend(2026, 4), 10000);
+    });
+
+    test('December to January', () async {
+      await expenseOn(1, DateTime(2025, 12, 31));
+      await expenseOn(10, DateTime(2026, 1, 1));
+      await expenseOn(100, DateTime(2026, 1, 31));
+      await expenseOn(1000, DateTime(2026, 2, 1));
+
+      expect(await spend(2025, 12), 1);
+      expect(await spend(2026, 1), 110);
+      expect(await spend(2026, 2), 1000);
+    });
+  });
+
+  group('date-only values are local midnight', () {
+    test(
+      'transactions, rules and funds normalise time-of-day and UTC',
+      () async {
+        final t = await repository.addTransaction(
+          amount: 1,
+          type: TransactionType.expense,
+          paidBy: Payer.shared,
+          occurredOn: DateTime(2026, 3, 5, 18, 45),
+        );
+        expect(t.occurredOn, DateTime(2026, 3, 5));
+        expect(t.occurredOn.isUtc, isFalse);
+
+        await repository.updateTransaction(
+          t.id,
+          occurredOn: DateTime.utc(2026, 3, 7),
+        );
+        final updated = await repository.watchTransaction(t.id).first;
+        expect(updated!.occurredOn, DateTime(2026, 3, 7));
+
+        final rule = await repository.addRule(
+          amount: 1,
+          type: TransactionType.expense,
+          paidBy: Payer.shared,
+          frequency: Frequency.monthly,
+          nextRunOn: DateTime(2026, 4, 1, 9),
+        );
+        expect(rule.nextRunOn, DateTime(2026, 4, 1));
+
+        final fund = await repository.createFund(
+          name: 'f',
+          icon: 'i',
+          deadline: DateTime(2026, 12, 31, 23, 59),
+        );
+        expect(fund.deadline, DateTime(2026, 12, 31));
+      },
+    );
+
+    test('materialized rows are local midnight with date-based ids', () async {
+      await repository.addRule(
+        amount: 1,
+        type: TransactionType.expense,
+        paidBy: Payer.shared,
+        frequency: Frequency.monthly,
+        nextRunOn: DateTime(2026, 1, 31),
+      );
+      await repository.materializeDueRules(DateTime(2026, 3, 31));
+
+      final rows = await repository.watchTransactions().first;
+      expect(rows.map((r) => r.occurredOn).toSet(), {
+        DateTime(2026, 1, 31),
+        DateTime(2026, 2, 28),
+        DateTime(2026, 3, 31),
+      });
+    });
+  });
+
   group('recurring rules', () {
     test('materializeDueRules inserts one transaction per missed occurrence '
         'and advances nextRunOn; a second call inserts nothing more', () async {
@@ -489,38 +582,37 @@ void main() {
         type: TransactionType.expense,
         paidBy: Payer.shared,
         frequency: Frequency.monthly,
-        nextRunOn: DateTime.utc(2026, 1, 15),
+        nextRunOn: DateTime(2026, 1, 15),
       );
 
-      final today = DateTime.utc(2026, 3, 15);
+      final today = DateTime(2026, 3, 15);
       final inserted = await repository.materializeDueRules(today);
       expect(inserted, 3);
 
       final transactions = await repository
           .watchTransactions(
-            from: DateTime.utc(2026, 1, 1),
-            to: DateTime.utc(2026, 3, 31),
+            from: DateTime(2026, 1, 1),
+            to: DateTime(2026, 3, 31),
           )
           .first;
       expect(transactions, hasLength(3));
       expect(transactions.every((t) => t.recurringRuleId == rule.id), isTrue);
-      // Drift returns DateTime columns in local time; compare by instant.
-      expect(transactions.map((t) => t.occurredOn.toUtc()).toSet(), {
-        DateTime.utc(2026, 1, 15),
-        DateTime.utc(2026, 2, 15),
-        DateTime.utc(2026, 3, 15),
+      expect(transactions.map((t) => t.occurredOn).toSet(), {
+        DateTime(2026, 1, 15),
+        DateTime(2026, 2, 15),
+        DateTime(2026, 3, 15),
       });
 
       final rules = await repository.watchRules().first;
-      expect(rules.single.nextRunOn.toUtc(), DateTime.utc(2026, 4, 15));
+      expect(rules.single.nextRunOn, DateTime(2026, 4, 15));
 
       final again = await repository.materializeDueRules(today);
       expect(again, 0);
       expect(
         await repository
             .watchTransactions(
-              from: DateTime.utc(2026, 1, 1),
-              to: DateTime.utc(2026, 3, 31),
+              from: DateTime(2026, 1, 1),
+              to: DateTime(2026, 3, 31),
             )
             .first,
         hasLength(3),

@@ -374,6 +374,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSignOut => 'Sign out';
 
   @override
+  String get settingsSignOutUnsyncedTitle => 'Sign out with unsynced changes?';
+
+  @override
+  String settingsSignOutUnsyncedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count changes have not been synced and will be lost if you sign out.',
+      one: '1 change has not been synced and will be lost if you sign out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSignOutAnyway => 'Sign out anyway';
+
+  @override
   String settingsVersion(String version) {
     return 'Tosom $version';
   }

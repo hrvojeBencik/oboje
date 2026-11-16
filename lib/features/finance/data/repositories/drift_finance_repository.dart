@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
     show CategoryKind, Frequency, Payer, TransactionType;
+import '../../../../core/db/date_only.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -138,7 +139,7 @@ class DriftFinanceRepository
         name: name,
         icon: icon,
         targetAmount: Value(targetAmount),
-        deadline: Value(deadline),
+        deadline: Value(deadline == null ? null : dateOnly(deadline)),
       ),
     );
     return (await _db.financeDao.getFund(id))!.toEntity();
@@ -161,7 +162,9 @@ class DriftFinanceRepository
       targetAmount: clearTargetAmount
           ? const Value(null)
           : optionalValue(targetAmount),
-      deadline: clearDeadline ? const Value(null) : optionalValue(deadline),
+      deadline: clearDeadline
+          ? const Value(null)
+          : optionalValue(deadline == null ? null : dateOnly(deadline)),
       updatedAt: _clock.now(),
     );
     await _db.financeDao.upsertFund(updated.toCompanion(false));
@@ -181,10 +184,13 @@ class DriftFinanceRepository
   @override
   Stream<MonthSummary> watchMonthSummary(DateTime month) {
     final partnershipId = _current.requirePartnershipId();
-    final start = DateTime.utc(month.year, month.month);
-    final end = DateTime.utc(month.year, month.month + 1, 0);
+    // Half-open [first of month, first of next month) in local time, the
+    // same convention date-only values are stored with (see date_only.dart).
+    // Ending at 00:00 on the last day dropped that whole day.
+    final start = DateTime(month.year, month.month);
+    final end = DateTime(month.year, month.month + 1);
     return _db.financeDao
-        .watchTransactions(partnershipId, from: start, to: end)
+        .watchTransactions(partnershipId, from: start, toExclusive: end)
         .map((rows) => _summarize(rows, start, _current.isUser1));
   }
 

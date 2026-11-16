@@ -1,16 +1,27 @@
 /// Extension methods that serialize each generated Drift row class to the
 /// JSON shape the M1 sync engine sends to the remote store: snake_case
-/// keys, matching the Postgres schema, and ISO-8601 UTC timestamps.
+/// keys, matching the Postgres schema, and ISO-8601 UTC timestamps (`timestamptz`) and `yyyy-MM-dd` calendar dates
+/// (`date`: due_date, deadline, occurred_on, next_run_on).
 ///
 /// Task 6 (the sync engine) relies on this file and on these method names.
 library;
 
 import 'app_database.dart';
 import 'converters.dart';
+import 'date_only.dart';
 
 String _iso(DateTime value) => value.toUtc().toIso8601String();
 
 String? _isoOrNull(DateTime? value) => value == null ? null : _iso(value);
+
+/// Postgres `date` columns: calendar date, never converted through UTC.
+String? _dateOrNull(DateTime? value) =>
+    value == null ? null : dateOnlyToJson(value);
+
+DateTime? _parseDateOnlyOrNull(Map<String, Object?> json, String key) {
+  final value = json[key];
+  return value == null ? null : dateOnlyFromJson(value as String);
+}
 
 DateTime _parseDate(Map<String, Object?> json, String key) =>
     DateTime.parse(json[key]! as String).toUtc();
@@ -88,7 +99,7 @@ extension ListItemRowRemoteJson on ListItemRow {
     'position': position,
     'description': description,
     'url': url,
-    'due_date': _isoOrNull(dueDate),
+    'due_date': _dateOrNull(dueDate),
     'estimated_cost': estimatedCost,
     'assigned_to': assignedTo,
     'is_purchased': isPurchased,
@@ -143,7 +154,7 @@ extension FundRowRemoteJson on FundRow {
     'name': name,
     'icon': icon,
     'target_amount': targetAmount,
-    'deadline': _isoOrNull(deadline),
+    'deadline': _dateOrNull(deadline),
   };
 }
 
@@ -161,7 +172,7 @@ extension TransactionRowRemoteJson on TransactionRow {
     'category_id': categoryId,
     'fund_id': fundId,
     'paid_by': enumNameToSnakeCase(paidBy.name),
-    'occurred_on': _iso(occurredOn),
+    'occurred_on': dateOnlyToJson(occurredOn),
     'note': note,
     'recurring_rule_id': recurringRuleId,
     'source_item_id': sourceItemId,
@@ -184,7 +195,7 @@ extension RecurringRuleRowRemoteJson on RecurringRuleRow {
     'paid_by': enumNameToSnakeCase(paidBy.name),
     'note': note,
     'frequency': enumNameToSnakeCase(frequency.name),
-    'next_run_on': _iso(nextRunOn),
+    'next_run_on': dateOnlyToJson(nextRunOn),
     'is_active': isActive,
   };
 }
@@ -258,7 +269,7 @@ class RemoteJson {
     position: json['position']! as int,
     description: json['description'] as String?,
     url: json['url'] as String?,
-    dueDate: _parseDateOrNull(json, 'due_date'),
+    dueDate: _parseDateOnlyOrNull(json, 'due_date'),
     estimatedCost: json['estimated_cost'] as int?,
     assignedTo: json['assigned_to'] as String?,
     isPurchased: json['is_purchased']! as bool,
@@ -309,7 +320,7 @@ class RemoteJson {
     name: json['name']! as String,
     icon: json['icon']! as String,
     targetAmount: json['target_amount'] as int?,
-    deadline: _parseDateOrNull(json, 'deadline'),
+    deadline: _parseDateOnlyOrNull(json, 'deadline'),
   );
 
   static TransactionRow toTransactionRow(Map<String, Object?> json) =>
@@ -325,7 +336,7 @@ class RemoteJson {
         categoryId: json['category_id'] as String?,
         fundId: json['fund_id'] as String?,
         paidBy: _parseEnum(Payer.values, json, 'paid_by'),
-        occurredOn: _parseDate(json, 'occurred_on'),
+        occurredOn: dateOnlyFromJson(json['occurred_on']! as String),
         note: json['note'] as String?,
         recurringRuleId: json['recurring_rule_id'] as String?,
         sourceItemId: json['source_item_id'] as String?,
@@ -346,7 +357,7 @@ class RemoteJson {
         paidBy: _parseEnum(Payer.values, json, 'paid_by'),
         note: json['note'] as String?,
         frequency: _parseEnum(Frequency.values, json, 'frequency'),
-        nextRunOn: _parseDate(json, 'next_run_on'),
+        nextRunOn: dateOnlyFromJson(json['next_run_on']! as String),
         isActive: json['is_active']! as bool,
       );
 

@@ -29,7 +29,8 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   FinanceDao(super.db);
 
   /// Transactions for [partnershipId], newest first, excluding
-  /// soft-deleted, optionally restricted to `[from, to]` (inclusive) and/or
+  /// soft-deleted, optionally restricted to `[from, to]` (inclusive), before
+  /// [toExclusive] (half-open, for calendar periods) and/or
   /// by [categoryId], [fundId] or [paidBy]. A `settlement` transaction is
   /// only ever returned when [categoryId] is `null` ("All"): it carries
   /// the "Settle up" system category so the balance transfer has
@@ -40,6 +41,7 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     String partnershipId, {
     DateTime? from,
     DateTime? to,
+    DateTime? toExclusive,
     String? categoryId,
     String? fundId,
     Payer? paidBy,
@@ -54,6 +56,9 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     if (to != null) {
       query.where((t) => t.occurredOn.isSmallerOrEqualValue(to));
     }
+    if (toExclusive != null) {
+      query.where((t) => t.occurredOn.isSmallerThanValue(toExclusive));
+    }
     if (categoryId != null) {
       query.where(
         (t) =>
@@ -67,7 +72,10 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     if (paidBy != null) {
       query.where((t) => t.paidBy.equalsValue(paidBy));
     }
-    query.orderBy([(t) => OrderingTerm.desc(t.occurredOn)]);
+    query.orderBy([
+      (t) => OrderingTerm.desc(t.occurredOn),
+      (t) => OrderingTerm.desc(t.createdAt),
+    ]);
     return query.watch();
   }
 
@@ -212,7 +220,8 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   }
 
   /// `Σ expense paid by user1 − Σ expense paid by user2` for
-  /// [partnershipId] within `[from, to]` (inclusive); `shared` is ignored.
+  /// [partnershipId] within the half-open range `[from, to)`, so pass the first day after the
+  /// period as [to]; `shared` is ignored.
   Future<int> settleUp(String partnershipId, DateTime from, DateTime to) async {
     final user1 = await _sumTransactions(
       (t) =>
@@ -221,7 +230,7 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           t.paidBy.equalsValue(Payer.user1) &
           t.deletedAt.isNull() &
           t.occurredOn.isBiggerOrEqualValue(from) &
-          t.occurredOn.isSmallerOrEqualValue(to),
+          t.occurredOn.isSmallerThanValue(to),
     );
     final user2 = await _sumTransactions(
       (t) =>
@@ -230,7 +239,7 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           t.paidBy.equalsValue(Payer.user2) &
           t.deletedAt.isNull() &
           t.occurredOn.isBiggerOrEqualValue(from) &
-          t.occurredOn.isSmallerOrEqualValue(to),
+          t.occurredOn.isSmallerThanValue(to),
     );
     return user1 - user2;
   }

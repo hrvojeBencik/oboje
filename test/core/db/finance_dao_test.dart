@@ -158,6 +158,30 @@ void main() {
       expect(settled, -19570);
     });
 
+    test('settleUp range is half-open: last day in, next period out', () async {
+      await addTransaction(
+        't1',
+        type: TransactionType.expense,
+        amount: 1000,
+        paidBy: Payer.user1,
+        occurredOn: DateTime(2026, 3, 31),
+      );
+      await addTransaction(
+        't2',
+        type: TransactionType.expense,
+        amount: 100,
+        paidBy: Payer.user1,
+        occurredOn: DateTime(2026, 4, 1),
+      );
+
+      final march = await db.financeDao.settleUp(
+        'p1',
+        DateTime(2026, 3),
+        DateTime(2026, 4),
+      );
+      expect(march, 1000);
+    });
+
     test('two transactions sharing (recurringRuleId, occurredOn) violate '
         'the partial unique index', () async {
       await addTransaction(
