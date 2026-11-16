@@ -4,21 +4,21 @@ import 'package:twogether_app/core/util/money.dart';
 void main() {
   group('formatMoney', () {
     test('formats positive amount with thousands grouping', () {
-      expect(formatMoney(124050, currency: 'EUR'), '€ 1.240,50');
+      expect(formatMoney(124050, currency: 'EUR'), '€1.240,50');
     });
 
     test('formats zero', () {
-      expect(formatMoney(0, currency: 'EUR'), '€ 0,00');
+      expect(formatMoney(0, currency: 'EUR'), '€0,00');
     });
 
     test('formats negative amount with minus sign', () {
-      expect(formatMoney(-1800, currency: 'EUR'), '− € 18,00');
+      expect(formatMoney(-1800, currency: 'EUR'), '−€18,00');
     });
 
     test('formats positive amount with explicit sign', () {
       expect(
         formatMoney(190000, currency: 'EUR', showSign: true),
-        '+ € 1.900,00',
+        '+€1.900,00',
       );
     });
 
@@ -99,11 +99,11 @@ void main() {
     });
 
     test('leading unicode minus sign with currency symbol', () {
-      expect(parseMoney('− € 18,00'), -1800);
+      expect(parseMoney('−€18,00'), -1800);
     });
 
     test('leading currency symbol with dot thousands and comma decimal', () {
-      expect(parseMoney('€ 1.240,50'), 124050);
+      expect(parseMoney('€1.240,50'), 124050);
     });
 
     test('leading currency code', () {

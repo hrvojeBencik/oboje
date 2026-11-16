@@ -44,17 +44,16 @@ class ComplexItemMeta extends StatelessWidget {
   ({String initials, AppAvatarTone tone})? _assignee() {
     final String? assignedTo = item.assignedTo;
     if (assignedTo == null) return null;
-    final CurrentPartnership current = getIt<CurrentPartnership>();
-    final String? name = assignedTo == current.userId
-        ? myName
-        : assignedTo == current.partnerId
-        ? partnerName
-        : null;
+    final AuthorKind kind = getIt<CurrentPartnership>().authorKind(assignedTo);
+    if (kind == AuthorKind.former) {
+      // Assigned to someone who is no longer in the partnership.
+      return (initials: '?', tone: AppAvatarTone.neutral);
+    }
+    final String? name = kind == AuthorKind.me ? myName : partnerName;
     if (name == null || name.isEmpty) return null;
-    final bool isMe = assignedTo == current.userId;
     return (
       initials: name[0].toUpperCase(),
-      tone: isMe ? AppAvatarTone.me : AppAvatarTone.partner,
+      tone: kind == AuthorKind.me ? AppAvatarTone.me : AppAvatarTone.partner,
     );
   }
 

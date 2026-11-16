@@ -132,7 +132,7 @@ void main() {
       // Prefilled amount and note, from the purchased item.
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is AppAmountText && w.text == '€ 32,00',
+          (Widget w) => w is AppAmountText && w.text == '€32,00',
         ),
         findsOneWidget,
       );
@@ -275,7 +275,7 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (Widget w) => w is AppAmountText && w.text == '€ 15,00',
+        (Widget w) => w is AppAmountText && w.text == '€15,00',
       ),
       findsOneWidget,
     );

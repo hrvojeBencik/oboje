@@ -126,9 +126,9 @@ void main() {
       expect(find.text('Due date'), findsOneWidget);
       expect(find.text('20 Sep 2026'), findsOneWidget);
       expect(find.text('Estimated cost'), findsOneWidget);
-      expect(find.text('€ 320,00'), findsOneWidget);
+      expect(find.text('€320,00'), findsOneWidget);
       expect(find.text('Assigned to'), findsOneWidget);
-      expect(find.text('Me'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
       expect(find.text('Partner'), findsOneWidget);
       expect(find.text('Nobody'), findsOneWidget);
       expect(find.text('Mark as purchased'), findsOneWidget);
@@ -181,7 +181,7 @@ void main() {
 
       expect(find.text('Mia'), findsOneWidget);
       expect(find.text('Ana'), findsOneWidget);
-      expect(find.text('Me'), findsNothing);
+      expect(find.text('You'), findsNothing);
       expect(find.text('Partner'), findsNothing);
 
       await disposeTree(tester);

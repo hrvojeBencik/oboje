@@ -967,7 +967,7 @@ abstract class AppLocalizations {
   /// No description provided for @assigneeMe.
   ///
   /// In en, this message translates to:
-  /// **'Me'**
+  /// **'You'**
   String get assigneeMe;
 
   /// No description provided for @assigneePartner.
@@ -975,6 +975,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Partner'**
   String get assigneePartner;
+
+  /// No description provided for @formerPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Former partner'**
+  String get formerPartner;
 
   /// No description provided for @assigneeNobody.
   ///
@@ -1075,7 +1081,7 @@ abstract class AppLocalizations {
   /// No description provided for @payerMe.
   ///
   /// In en, this message translates to:
-  /// **'Me'**
+  /// **'You'**
   String get payerMe;
 
   /// No description provided for @payerShared.

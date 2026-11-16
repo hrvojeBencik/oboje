@@ -43,9 +43,13 @@ class FundHistoryRow extends StatelessWidget {
     return switch (transaction.paidBy) {
       Payer.shared => l10n.payerShared,
       Payer.user1 =>
-        current.isUser1 ? (myName ?? l10n.payerMe) : (partnerName ?? ''),
+        current.isUser1
+            ? (myName ?? l10n.payerMe)
+            : (partnerName ?? l10n.formerPartner),
       Payer.user2 =>
-        current.isUser1 ? (partnerName ?? '') : (myName ?? l10n.payerMe),
+        current.isUser1
+            ? (partnerName ?? l10n.formerPartner)
+            : (myName ?? l10n.payerMe),
     };
   }
 

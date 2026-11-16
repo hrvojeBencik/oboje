@@ -50,8 +50,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(_selected(tester, '50 / 50'), isTrue);
     expect(_selected(tester, 'Custom'), isFalse);
-    expect(find.text('Luka owes you € 60,00'), findsOneWidget);
-    expect(_resultColor(tester, 'Luka owes you € 60,00'), c.positive);
+    expect(find.text('Luka owes you €60,00'), findsOneWidget);
+    expect(_resultColor(tester, 'Luka owes you €60,00'), c.positive);
     expect(find.byType(Slider), findsNothing);
   });
 
@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(last, 0);
     expect(_selected(tester, 'For Luka'), isTrue);
-    expect(find.text('Luka owes you € 120,00'), findsOneWidget);
+    expect(find.text('Luka owes you €120,00'), findsOneWidget);
   });
 
   testBothThemes('partner paid: the user owes their share', (
@@ -88,8 +88,8 @@ void main() {
       brightness: brightness,
     );
     await tester.pumpAndSettle();
-    expect(find.text('You owe Luka € 60,00'), findsOneWidget);
-    expect(_resultColor(tester, 'You owe Luka € 60,00'), c.negative);
+    expect(find.text('You owe Luka €60,00'), findsOneWidget);
+    expect(_resultColor(tester, 'You owe Luka €60,00'), c.negative);
   });
 
   testBothThemes('Custom shows a two-colour slider with both shares', (
@@ -106,9 +106,9 @@ void main() {
     expect(_selected(tester, 'Custom'), isTrue);
     expect(_selected(tester, '50 / 50'), isFalse);
     // 60 / 40 of 120,00: Luka owes the 40% share, 48,00.
-    expect(find.text('Luka owes you € 48,00'), findsOneWidget);
-    expect(find.text('Mia 60% · € 72,00'), findsOneWidget);
-    expect(find.text('Luka 40% · € 48,00'), findsOneWidget);
+    expect(find.text('Luka owes you €48,00'), findsOneWidget);
+    expect(find.text('Mia 60% · €72,00'), findsOneWidget);
+    expect(find.text('Luka 40% · €48,00'), findsOneWidget);
 
     final Slider slider = tester.widget(find.byType(Slider));
     expect(slider.divisions, 20);
@@ -163,6 +163,6 @@ void main() {
       brightness: brightness,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Luka owes you € 50,00'), findsOneWidget);
+    expect(find.text('Luka owes you €50,00'), findsOneWidget);
   });
 }

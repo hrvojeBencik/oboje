@@ -47,9 +47,14 @@ class AgendaEventRow extends StatelessWidget {
     ].join(' · ');
   }
 
-  /// The person the event belongs to: whoever created it.
+  /// The person the event belongs to: whoever created it. A creator who is
+  /// neither of us (a deleted partner) gets a neutral colour.
   Color _ownerColor(AppColorTokens c) =>
-      event.createdBy == getIt<CurrentPartnership>().userId ? c.me : c.partner;
+      switch (getIt<CurrentPartnership>().authorKind(event.createdBy)) {
+        AuthorKind.me => c.me,
+        AuthorKind.partner => c.partner,
+        AuthorKind.former => c.textMuted,
+      };
 
   @override
   Widget build(BuildContext context) {

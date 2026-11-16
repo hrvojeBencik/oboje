@@ -1,6 +1,6 @@
 /// Money formatting and parsing for amounts stored as integer minor units
 /// (e.g. cents). Output uses dot thousands separators and comma decimals,
-/// matching the design canvas (e.g. "€ 1.240,50").
+/// matching the design canvas (e.g. "€1.240,50").
 library;
 
 const Map<String, String> _currencySymbols = <String, String>{
@@ -26,12 +26,13 @@ String _groupThousands(int value) {
   return buffer.toString();
 }
 
-/// Formats integer minor units as e.g. "€ 1.240,50" (space after the
-/// currency symbol, dot thousands separator, comma decimal separator).
+/// Formats integer minor units as e.g. "€1.240,50" (symbol directly before
+/// the number, dot thousands separator, comma decimal separator). A currency
+/// without a symbol falls back to its code and keeps a space ("RSD 5,00").
 ///
 /// Negative [minorUnits] always render with a leading U+2212 minus sign
-/// ("− "). When [showSign] is true, non-negative amounts are prefixed with
-/// "+ ".
+/// ("−€18,00"). When [showSign] is true, non-negative amounts are prefixed
+/// with "+".
 String formatMoney(
   int minorUnits, {
   required String currency,
@@ -45,9 +46,10 @@ String formatMoney(
   final String decimals = minor.toString().padLeft(2, '0');
   final String symbol = currencySymbol(currency);
 
-  final String prefix = isNegative ? '− ' : (showSign ? '+ ' : '');
+  final String prefix = isNegative ? '−' : (showSign ? '+' : '');
+  final String gap = _currencySymbols.containsKey(currency) ? '' : ' ';
 
-  return '$prefix$symbol $grouped,$decimals';
+  return '$prefix$symbol$gap$grouped,$decimals';
 }
 
 final RegExp _leadingSymbol = RegExp(r'^(€|\$|RSD)\s*');

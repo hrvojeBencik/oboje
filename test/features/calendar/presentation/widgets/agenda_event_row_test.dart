@@ -125,4 +125,29 @@ void main() {
       c.onHero,
     );
   });
+
+  testBothThemes('an unknown creator gets a neutral bar, not the partner one', (
+    WidgetTester tester,
+    Brightness brightness,
+  ) async {
+    final AppColorTokens c = await pumpThemed(
+      tester,
+      SizedBox(
+        width: 360,
+        child: AgendaEventRow(event: _event('deleted-user'), isPinned: false),
+      ),
+      brightness: brightness,
+    );
+    final Color bar =
+        (tester
+                    .widget<Container>(
+                      find.byKey(const Key('agendaEventOwnerBar')),
+                    )
+                    .decoration!
+                as BoxDecoration)
+            .color!;
+    expect(bar, c.textMuted);
+    expect(bar, isNot(c.partner));
+    expect(bar, isNot(c.me));
+  });
 }

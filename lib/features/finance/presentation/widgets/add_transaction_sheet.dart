@@ -355,7 +355,7 @@ class _FormTop extends StatelessWidget {
         ),
         if (!isFund)
           PayerSegment(
-            partnerName: state.partnerName ?? '',
+            partnerName: state.partnerName ?? l10n.formerPartner,
             payer: state.payer,
             mePayer: cubit.mePayer,
             partnerPayer: cubit.partnerPayer,
@@ -364,7 +364,7 @@ class _FormTop extends StatelessWidget {
         if (state.type == AddTransactionType.expense)
           AppSplitSelector(
             myName: l10n.payerMe,
-            partnerName: state.partnerName ?? '',
+            partnerName: state.partnerName ?? l10n.formerPartner,
             amount: parseMoney(state.amountInput) ?? 0,
             currency: currency,
             paidBy: state.payer == Payer.shared

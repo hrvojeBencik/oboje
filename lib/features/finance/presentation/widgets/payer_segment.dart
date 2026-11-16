@@ -4,7 +4,7 @@ import '../../../../core/db/converters.dart' show Payer;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 
-/// Me / {partner} / Shared segmented control matching `AddExpense.dc.html`.
+/// You / {partner} / Shared segmented control matching `AddExpense.dc.html`.
 /// [mePayer] and [partnerPayer] are the concrete `Payer` values for the
 /// signed-in user and their partner (`user1`/`user2`, whichever is
 /// which); hidden entirely for the `fund` transaction type, which is

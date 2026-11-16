@@ -10,7 +10,8 @@ enum _BarKind { hidden, waiting, offline, problem, synced }
 
 /// Where your changes are (SyncStatusBar README): a slim `surface-alt`
 /// bar (`negative-soft` for a problem), `radius-sm`, at least 40 high,
-/// 13px weight-600 text. Hidden when everything is synced; never blocks
+/// 13px weight-600 text, with the top safe-area inset added inside the
+/// bar so it never sits under the notch. Hidden when everything is synced; never blocks
 /// input.
 ///
 /// Waiting is in `warning`, offline in `text`, a problem in `negative`.
@@ -25,10 +26,17 @@ class AppSyncStatusBar extends StatefulWidget {
     super.key,
     required this.status,
     this.offline = false,
+    this.body,
   });
 
   final SyncStatus status;
   final bool offline;
+
+  /// Content shown below the bar. When set, the bar becomes a column of
+  /// bar + body, and the body's `MediaQuery` loses its top padding exactly
+  /// while the bar is showing (the bar has already consumed that inset).
+  /// The bar's visibility and that decision come from the same state.
+  final Widget? body;
 
   /// How long "Synced" stays after the queue empties.
   static const Duration syncedHold = Duration(seconds: 1);
@@ -76,7 +84,7 @@ class _AppSyncStatusBarState extends State<AppSyncStatusBar> {
   Widget build(BuildContext context) {
     final bool reduce = AppMotion.reduceMotion(context);
     final _BarKind kind = _kind;
-    return AnimatedSwitcher(
+    final Widget bar = AnimatedSwitcher(
       duration: reduce ? AppMotion.durationFast : AppMotion.durationBase,
       switchInCurve: AppMotion.easeStandard,
       switchOutCurve: AppMotion.easeExit,
@@ -92,6 +100,20 @@ class _AppSyncStatusBarState extends State<AppSyncStatusBar> {
       child: kind == _BarKind.hidden
           ? const SizedBox(key: ValueKey<_BarKind>(_BarKind.hidden), width: 0)
           : _Bar(key: ValueKey<_BarKind>(kind), kind: kind),
+    );
+    final Widget? body = widget.body;
+    if (body == null) return bar;
+    return Column(
+      children: [
+        bar,
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: kind != _BarKind.hidden,
+            child: body,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -120,9 +142,13 @@ class _Bar extends StatelessWidget {
       child: Container(
         key: const Key('appSyncStatusBar'),
         constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space3,
-          vertical: AppSpacing.space2,
+        // Clears the notch / Dynamic Island: the bar sits at the top of the
+        // shell, so the top safe-area inset goes inside its background.
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space3,
+          AppSpacing.space2 + MediaQuery.paddingOf(context).top,
+          AppSpacing.space3,
+          AppSpacing.space2,
         ),
         decoration: BoxDecoration(
           color: kind == _BarKind.problem ? c.negativeSoft : c.surfaceAlt,

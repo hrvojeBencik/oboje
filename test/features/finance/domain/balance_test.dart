@@ -199,4 +199,32 @@ void main() {
       expect(b.amount, 5000 - 2569 + 999);
     });
   });
+
+  group('former partner (unknown created_by)', () {
+    Transaction byFormer(int amount, Payer paidBy) =>
+        tx(amount, paidBy: paidBy).copyWith(createdBy: 'deleted-user');
+
+    test('the balance follows paidBy, never createdBy, and does not throw', () {
+      // user1 is the signed-in user; the former partner was user2.
+      final List<Transaction> rows = [
+        byFormer(1000, Payer.user2), // former partner paid: I owe 500
+        byFormer(600, Payer.user1), // paid by me, entered by former: +300
+      ];
+      expect(owedToUser1(rows[0]), -500);
+      expect(owedToUser1(rows[1]), 300);
+      expect(computeRunningBalance(rows, isUser1: true).amount, -200);
+      expect(computeRunningBalance(rows, isUser1: false).amount, 200);
+    });
+
+    test(
+      'shared and income rows entered by a former partner change nothing',
+      () {
+        final List<Transaction> rows = [
+          byFormer(1000, Payer.shared),
+          byFormer(800, Payer.user2).copyWith(type: TransactionType.income),
+        ];
+        expect(computeRunningBalance(rows, isUser1: true).amount, 0);
+      },
+    );
+  });
 }

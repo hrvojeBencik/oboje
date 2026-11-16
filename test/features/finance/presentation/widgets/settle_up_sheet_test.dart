@@ -41,17 +41,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('This records a payment of € 84,50 from Luka to Mia.'),
+      find.text('This records a payment of €84,50 from Luka to Mia.'),
       findsOneWidget,
     );
     expect(find.text('October 2026'), findsOneWidget);
-    expect(find.text('€ 52,30'), findsOneWidget);
+    expect(find.text('€52,30'), findsOneWidget);
     expect(find.text('November 2026'), findsOneWidget);
-    expect(find.text('€ 32,20'), findsOneWidget);
+    expect(find.text('€32,20'), findsOneWidget);
     expect(find.text('Running balance'), findsOneWidget);
-    expect(find.text('Record € 84,50 from Luka'), findsOneWidget);
+    expect(find.text('Record €84,50 from Luka'), findsOneWidget);
 
-    await tester.tap(find.text('Record € 84,50 from Luka'));
+    await tester.tap(find.text('Record €84,50 from Luka'));
     expect(recorded, 1);
   });
 
@@ -72,10 +72,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('This records a payment of € 31,00 from Mia to Luka.'),
+      find.text('This records a payment of €31,00 from Mia to Luka.'),
       findsOneWidget,
     );
-    expect(find.text('Record € 31,00 to Luka'), findsOneWidget);
+    expect(find.text('Record €31,00 to Luka'), findsOneWidget);
   });
 
   testBothThemes('All square disables the button', (

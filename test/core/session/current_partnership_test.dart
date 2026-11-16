@@ -100,4 +100,23 @@ void main() {
       ),
     );
   });
+
+  test('authorKind resolves me, partner and an unknown former partner', () {
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+    );
+
+    expect(current.authorKind('u1'), AuthorKind.me);
+    expect(current.authorKind('u2'), AuthorKind.partner);
+    expect(current.authorKind('deleted-user'), AuthorKind.former);
+    expect(current.authorKind(null), AuthorKind.former);
+  });
+
+  test('authorKind never matches anything when no partnership is active', () {
+    expect(current.authorKind('u1'), AuthorKind.former);
+    expect(current.authorKind(null), AuthorKind.former);
+  });
 }
