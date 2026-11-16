@@ -18,6 +18,9 @@ class HomePartnerStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final DateTime? lastActive = data.partnerLastActive;
+    final String partnerName = data.partnerName.isEmpty
+        ? l10n.formerPartner
+        : data.partnerName;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -33,13 +36,13 @@ class HomePartnerStrip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${data.myName} & ${data.partnerName}',
+                '${data.myName} & $partnerName',
                 style: context.textStyles.heading,
               ),
               if (lastActive != null)
                 Text(
                   l10n.partnerActive(
-                    data.partnerName,
+                    partnerName,
                     relativeTime(l10n, lastActive, DateTime.now()),
                   ),
                   style: context.textStyles.caption,

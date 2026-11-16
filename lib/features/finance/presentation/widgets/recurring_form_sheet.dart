@@ -151,7 +151,8 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       payer: _payer,
       mePayer: _mePayer,
       partnerPayer: _partnerPayer,
-      partnerName: widget.partnerName ?? '',
+      partnerName:
+          widget.partnerName ?? AppLocalizations.of(context).formerPartner,
       onPayerChanged: (Payer p) => setState(() => _payer = p),
       frequency: _frequency,
       onFrequencyChanged: (Frequency f) => setState(() => _frequency = f),

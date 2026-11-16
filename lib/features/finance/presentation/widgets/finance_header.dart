@@ -39,14 +39,14 @@ class FinanceHeader extends StatelessWidget {
       children: [
         AppBalanceHero(
           balance: state.balance.amount,
-          partnerName: state.partnerName ?? '',
+          partnerName: state.partnerName ?? l10n.formerPartner,
           currency: currency,
           since: state.balance.since,
           onSettle: () => showSettleUpSheet(
             context,
             balance: state.balance,
             myName: state.myName ?? l10n.payerMe,
-            partnerName: state.partnerName ?? '',
+            partnerName: state.partnerName ?? l10n.formerPartner,
             currency: currency,
             onConfirm: () => cubit.settleUp(note: l10n.settleUpNote),
           ),

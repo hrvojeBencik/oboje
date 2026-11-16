@@ -503,6 +503,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assigneePartner => 'Partner';
 
   @override
+  String get formerPartner => 'Former partner';
+
+  @override
   String get assigneeNobody => 'Nobody';
 
   @override

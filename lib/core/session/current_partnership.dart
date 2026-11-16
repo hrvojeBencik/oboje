@@ -1,5 +1,10 @@
 import 'package:injectable/injectable.dart';
 
+/// Who a stored user id (`created_by`, `assigned_to`, ...) points at.
+/// [former] is any id that is neither the signed-in user nor the current
+/// partner, e.g. a partner whose account was deleted.
+enum AuthorKind { me, partner, former }
+
 /// The active partnership/user ids for the currently signed-in user, kept
 /// up to date by `SessionCubit` (`set` when it emits `ready`, `clear` on
 /// `signedOut` / `needsPartner`). Repositories that need to scope a write
@@ -24,6 +29,15 @@ class CurrentPartnership {
 
   /// The partnership's currency code, or `null` if there isn't one.
   String? get currency => _currency;
+
+  /// Resolves [userId] to the signed-in user, the current partner, or
+  /// [AuthorKind.former] for anything else (including `null`).
+  AuthorKind authorKind(String? userId) {
+    if (userId == null) return AuthorKind.former;
+    if (userId == _userId) return AuthorKind.me;
+    if (userId == _partnerId) return AuthorKind.partner;
+    return AuthorKind.former;
+  }
 
   /// Whether a partnership is currently active.
   bool get isActive => _partnershipId != null;

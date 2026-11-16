@@ -36,9 +36,13 @@ extension TransactionRowStyle on Transaction {
     return switch (payer) {
       Payer.shared => l10n.payerShared,
       Payer.user1 =>
-        current.isUser1 ? (myName ?? l10n.payerMe) : (partnerName ?? ''),
+        current.isUser1
+            ? (myName ?? l10n.payerMe)
+            : (partnerName ?? l10n.formerPartner),
       Payer.user2 =>
-        current.isUser1 ? (partnerName ?? '') : (myName ?? l10n.payerMe),
+        current.isUser1
+            ? (partnerName ?? l10n.formerPartner)
+            : (myName ?? l10n.payerMe),
     };
   }
 
@@ -104,7 +108,9 @@ extension TransactionRowStyle on Transaction {
         ? user1ShareBps
         : 10000 - user1ShareBps;
     if (mine >= 10000) return l10n.splitCaptionOnlyMe;
-    if (mine <= 0) return l10n.splitCaptionOnlyPartner(partnerName ?? '');
+    if (mine <= 0) {
+      return l10n.splitCaptionOnlyPartner(partnerName ?? l10n.formerPartner);
+    }
     final int pct = (mine / 100).round();
     return l10n.splitCaptionCustom(pct, 100 - pct);
   }

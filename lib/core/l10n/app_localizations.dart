@@ -976,6 +976,12 @@ abstract class AppLocalizations {
   /// **'Partner'**
   String get assigneePartner;
 
+  /// No description provided for @formerPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Former partner'**
+  String get formerPartner;
+
   /// No description provided for @assigneeNobody.
   ///
   /// In en, this message translates to:

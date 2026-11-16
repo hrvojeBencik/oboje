@@ -18,17 +18,20 @@ class HomeBalanceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final HomeCubit cubit = context.read<HomeCubit>();
+    final String partnerName = data.partnerName.isEmpty
+        ? l10n.formerPartner
+        : data.partnerName;
     return AppBalanceHero(
       key: const Key('homeBalanceHero'),
       balance: data.balance.amount,
-      partnerName: data.partnerName,
+      partnerName: partnerName,
       currency: data.currency,
       since: data.balance.since,
       onSettle: () => showSettleUpSheet(
         context,
         balance: data.balance,
         myName: data.myName.isEmpty ? l10n.payerMe : data.myName,
-        partnerName: data.partnerName,
+        partnerName: partnerName,
         currency: data.currency,
         onConfirm: () => cubit.settleUp(note: l10n.settleUpNote),
       ),
