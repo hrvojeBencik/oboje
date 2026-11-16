@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/testing/fake_notification_gateway.dart';
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart';
@@ -17,20 +18,20 @@ Event _event(
   required DateTime startsAt,
   int? reminderMinutes,
   String title = 'Event',
+  RepeatRule repeatRule = RepeatRule.never,
+  DateTime? repeatUntil,
 }) => Event(
   id: id,
   title: title,
   startsAt: startsAt,
   reminderMinutes: reminderMinutes,
+  repeatRule: repeatRule,
+  repeatUntil: repeatUntil,
   createdBy: 'u1',
   updatedAt: _now,
 );
 
 void main() {
-  setUpAll(() {
-    registerFallbackValue(_now);
-  });
-
   late _MockEventsRepository events;
   late FakeNotificationGateway gateway;
   late StreamController<List<Event>> upcomingController;
@@ -47,8 +48,7 @@ void main() {
     events = _MockEventsRepository();
     gateway = FakeNotificationGateway();
     upcomingController = StreamController<List<Event>>.broadcast();
-    when(() => events.watchUpcoming(any()))
-        .thenAnswer((_) => upcomingController.stream);
+    when(() => events.watchAll()).thenAnswer((_) => upcomingController.stream);
     scheduler = buildScheduler();
   });
 
@@ -222,5 +222,79 @@ void main() {
     await scheduler.reschedule();
     expect(gateway.scheduled, isEmpty);
     expect(gateway.requestPermissionCallCount, 0);
+  });
+
+  group('repeating events', () {
+    Event weekly({DateTime? until}) => _event(
+      'weekly',
+      startsAt: _now.add(const Duration(days: -21, hours: 2)),
+      reminderMinutes: 60,
+      repeatRule: RepeatRule.weekly,
+      repeatUntil: until,
+    );
+
+    test('schedules each occurrence in the 30-day window with distinct ids', () async {
+      scheduler.start();
+      upcomingController.add([weekly()]);
+      await settle();
+
+      // First start was 3 weeks ago; occurrences at +0d, +7d, +14d, +21d, +28d
+      // (+2h), reminders 1h before.
+      expect(gateway.scheduled, hasLength(5));
+      // Weekly steps keep local wall-clock time (tolerate a DST hour).
+      for (int i = 0; i < 5; i++) {
+        final Duration off = gateway.scheduled[i].at.difference(
+          _now.add(Duration(days: 7 * i, hours: 1)),
+        );
+        expect(off.inMinutes.abs(), lessThanOrEqualTo(60));
+      }
+      expect(gateway.scheduled.every((s) => s.payload == 'weekly'), isTrue);
+      expect({for (final s in gateway.scheduled) s.id}, hasLength(5));
+    });
+
+    test('caps the total number of pending reminders', () async {
+      scheduler.start();
+      upcomingController.add([
+        _event(
+          'daily',
+          startsAt: _now.add(const Duration(hours: 2)),
+          reminderMinutes: 15,
+          repeatRule: RepeatRule.daily,
+        ),
+        _event(
+          'daily2',
+          startsAt: _now.add(const Duration(hours: 3)),
+          reminderMinutes: 15,
+          repeatRule: RepeatRule.daily,
+        ),
+      ]);
+      await settle();
+
+      expect(gateway.scheduled, hasLength(40));
+    });
+
+    test('re-plan on edit drops reminders of the old rule', () async {
+      scheduler.start();
+      upcomingController.add([weekly()]);
+      await settle();
+      expect(gateway.scheduled, hasLength(5));
+
+      upcomingController.add([
+        weekly(until: _now.add(const Duration(days: 8))),
+      ]);
+      await settle();
+      expect(gateway.scheduled, hasLength(2));
+    });
+
+    test('deleting the series cancels all its reminders', () async {
+      scheduler.start();
+      upcomingController.add([weekly()]);
+      await settle();
+      expect(gateway.scheduled, isNotEmpty);
+
+      upcomingController.add(<Event>[]);
+      await settle();
+      expect(gateway.scheduled, isEmpty);
+    });
   });
 }

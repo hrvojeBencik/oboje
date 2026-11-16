@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/calendar/data/repositories/drift_events_repository.dart';
@@ -155,4 +156,22 @@ void main() {
     expect(await repository.watchEvent(event.id).first, isNull);
     expect(await repository.watchUpcoming(now).first, isEmpty);
   });
+
+  test(
+    'watchUpcoming keeps a repeating event whose first start has passed',
+    () async {
+      final series = await repository.addEvent(
+        title: 'Standup',
+        startsAt: now.subtract(const Duration(days: 30)),
+        repeatRule: RepeatRule.weekly,
+      );
+      await repository.addEvent(
+        title: 'Old one-off',
+        startsAt: now.subtract(const Duration(days: 30)),
+      );
+
+      final upcoming = await repository.watchUpcoming(now).first;
+      expect(upcoming.map((e) => e.id), [series.id]);
+    },
+  );
 }

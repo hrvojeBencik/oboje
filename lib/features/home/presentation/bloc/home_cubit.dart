@@ -8,6 +8,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/combine_latest.dart';
 import '../../../calendar/domain/entities/event.dart';
+import '../../../calendar/domain/event_occurrences.dart';
 import '../../../calendar/domain/usecases/watch_pinned_events_use_case.dart';
 import '../../../calendar/domain/usecases/watch_upcoming_events_use_case.dart';
 import '../../../finance/domain/balance.dart';
@@ -115,13 +116,11 @@ class HomeCubit extends Cubit<HomeState> {
       });
 
     final DateTime now = _clock.now();
-    Event? countdown;
-    for (final Event event in streams.pinned) {
-      if (!event.startsAt.isBefore(now)) {
-        countdown = event;
-        break;
-      }
-    }
+    // A repeating event counts as its next occurrence at or after now,
+    // re-timed so the UI shows that date; one-offs are unchanged.
+    final List<Event> pinnedNext = _nextEvents(streams.pinned, now);
+    final Event? countdown = pinnedNext.isEmpty ? null : pinnedNext.first;
+    final List<Event> upcomingNext = _nextEvents(streams.upcoming, now);
 
     final String myName = _myName ?? '';
     final String partnerName = _partnerName ?? '';
@@ -139,11 +138,23 @@ class HomeCubit extends Cubit<HomeState> {
           countdown: countdown,
           activeLists: sortedLists.take(3).toList(),
           balance: streams.balance,
-          upcoming: streams.upcoming.take(3).toList(),
+          upcoming: upcomingNext.take(3).toList(),
           currency: _current.currency ?? 'EUR',
         ),
       ),
     );
+  }
+
+  /// Each event's next occurrence at or after [now], soonest first; events
+  /// with none left are dropped.
+  List<Event> _nextEvents(List<Event> events, DateTime now) {
+    final List<Event> next = <Event>[
+      for (final Event event in events)
+        if (nextOccurrence(event, now) case final EventOccurrence o)
+          o.toEvent(),
+    ];
+    next.sort((Event a, Event b) => a.startsAt.compareTo(b.startsAt));
+    return next;
   }
 
   /// Records one settlement for the whole running balance (see

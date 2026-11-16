@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../domain/agenda_group.dart';
 import '../../domain/entities/event.dart';
 import 'agenda_event_row.dart';
@@ -34,6 +36,20 @@ class AgendaGroupView extends StatelessWidget {
     AgendaSection.later => l10n.laterGroup,
   };
 
+  /// A repeating row deletes the whole series, so swiping it asks first
+  /// (same wording as the event detail screen); one-offs keep the plain
+  /// swipe (with undo, see `CalendarCubit.deleteEvent`).
+  Future<bool> _confirmDeleteSeries(BuildContext context, Event event) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return showAppConfirmDialog(
+      context,
+      title: l10n.deleteEvent,
+      body: l10n.deleteRepeatingEventConfirm(event.title),
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.deleteEvent,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -59,6 +75,9 @@ class AgendaGroupView extends StatelessWidget {
                     '${group.events[i].startsAt.millisecondsSinceEpoch}',
                   ),
                   direction: DismissDirection.endToStart,
+                  confirmDismiss: group.events[i].repeatRule == RepeatRule.never
+                      ? null
+                      : (_) => _confirmDeleteSeries(context, group.events[i]),
                   onDismissed: (_) => onDelete(group.events[i].id),
                   background: const _DeleteBackground(),
                   child: AgendaEventRow(

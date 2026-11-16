@@ -286,4 +286,44 @@ void main() {
       );
     });
   });
+
+  group('nextOccurrence', () {
+    final Event weekly = _event(
+      DateTime(2026, 3, 1, 12),
+      rule: RepeatRule.weekly,
+    );
+
+    test('picks the next occurrence at or after now', () {
+      expect(
+        nextOccurrence(weekly, DateTime(2026, 3, 10))!.start,
+        DateTime(2026, 3, 15, 12),
+      );
+      expect(
+        nextOccurrence(weekly, DateTime(2026, 3, 15, 12))!.start,
+        DateTime(2026, 3, 15, 12),
+      );
+    });
+
+    test('moves on to the following occurrence after one passes', () {
+      expect(
+        nextOccurrence(weekly, DateTime(2026, 3, 15, 12, 1))!.start,
+        DateTime(2026, 3, 22, 12),
+      );
+    });
+
+    test('null once the series has ended; one-offs behave as before', () {
+      final Event ended = _event(
+        DateTime(2026, 3, 1, 12),
+        rule: RepeatRule.weekly,
+        until: DateTime(2026, 3, 10),
+      );
+      expect(nextOccurrence(ended, DateTime(2026, 3, 12)), isNull);
+      final Event once = _event(DateTime(2026, 3, 20, 9));
+      expect(
+        nextOccurrence(once, DateTime(2026, 3, 12))!.start,
+        DateTime(2026, 3, 20, 9),
+      );
+      expect(nextOccurrence(once, DateTime(2026, 3, 21)), isNull);
+    });
+  });
 }

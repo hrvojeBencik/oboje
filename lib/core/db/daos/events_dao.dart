@@ -22,7 +22,8 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
             (t) =>
                 t.partnershipId.equals(partnershipId) &
                 t.deletedAt.isNull() &
-                t.startsAt.isBiggerOrEqualValue(from),
+                (t.startsAt.isBiggerOrEqualValue(from) |
+                    t.repeatRule.equalsValue(RepeatRule.never).not()),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))
         .watch();
