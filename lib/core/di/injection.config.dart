@@ -62,6 +62,8 @@ import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repo
     as _i894;
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
     as _i99;
+import 'package:twogether_app/features/auth/domain/usecases/delete_account_use_case.dart'
+    as _i187;
 import 'package:twogether_app/features/auth/domain/usecases/send_password_reset_use_case.dart'
     as _i48;
 import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart'
@@ -230,6 +232,8 @@ import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_c
     as _i598;
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
+import 'package:twogether_app/features/settings/presentation/bloc/delete_account_cubit.dart'
+    as _i1070;
 import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart'
     as _i852;
 
@@ -292,6 +296,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
+    );
+    gh.factory<_i187.DeleteAccountUseCase>(
+      () => _i187.DeleteAccountUseCase(gh<_i99.AuthRepository>()),
     );
     gh.factory<_i48.SendPasswordResetUseCase>(
       () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
@@ -759,6 +766,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.SyncEngine>(),
         gh<_i590.AppDatabase>(),
         gh<_i127.SignOutUseCase>(),
+        gh<_i212.SessionCubit>(),
+      ),
+    );
+    gh.factory<_i1070.DeleteAccountCubit>(
+      () => _i1070.DeleteAccountCubit(
+        gh<_i996.SyncEngine>(),
+        gh<_i187.DeleteAccountUseCase>(),
         gh<_i212.SessionCubit>(),
       ),
     );
