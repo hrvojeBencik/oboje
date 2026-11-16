@@ -3,7 +3,7 @@
   "appName": "Tosom",
   "tabHome": "Home",
   "tabLists": "Lists",
-  "tabFinance": "Finance",
+  "tabFinance": "Money",
   "tabCalendar": "Calendar",
   "emptyHomeTitle": "You're all set",
   "emptyHomeBody": "Add a list, an expense or a date with the + button.",
@@ -217,7 +217,7 @@
   "transactionSaved": "Transaction saved",
   "editTransactionTitle": "Edit transaction",
   "transactionDeleted": "Transaction deleted",
-  "financeTitle": "Finance",
+  "financeTitle": "Money",
   "monthSpend": "{month} SPEND",
   "@monthSpend": {
     "placeholders": {

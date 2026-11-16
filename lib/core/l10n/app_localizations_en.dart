@@ -19,7 +19,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLists => 'Lists';
 
   @override
-  String get tabFinance => 'Finance';
+  String get tabFinance => 'Money';
 
   @override
   String get tabCalendar => 'Calendar';
@@ -525,7 +525,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transactionDeleted => 'Transaction deleted';
 
   @override
-  String get financeTitle => 'Finance';
+  String get financeTitle => 'Money';
 
   @override
   String monthSpend(String month) {

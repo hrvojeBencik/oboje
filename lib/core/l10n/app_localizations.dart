@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabFinance.
   ///
   /// In en, this message translates to:
-  /// **'Finance'**
+  /// **'Money'**
   String get tabFinance;
 
   /// No description provided for @tabCalendar.
@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Finance'**
+  /// **'Money'**
   String get financeTitle;
 
   /// No description provided for @monthSpend.
