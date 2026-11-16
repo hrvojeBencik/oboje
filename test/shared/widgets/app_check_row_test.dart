@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/core/theme/theme.dart';
 import 'package:twogether_app/shared/widgets/app_check_row.dart';
+import 'package:twogether_app/shared/widgets/app_check_row_text.dart';
+
+import 'theme_harness.dart';
 
 void main() {
   testWidgets('tapping the row toggles via onChanged(true)', (
@@ -59,27 +63,67 @@ void main() {
     },
   );
 
-  testWidgets('checked text has a strikethrough decoration', (
+  testBothThemes('box, tick, strike and text colour follow the check-off', (
     WidgetTester tester,
+    Brightness brightness,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: AppCheckRow(text: 'Tomatoes', checked: true, onChanged: (_) {}),
-        ),
+    final ValueNotifier<bool> checked = ValueNotifier<bool>(false);
+    final AppColorTokens c = await pumpThemed(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: checked,
+        builder: (_, bool v, _) =>
+            AppCheckRow(text: 'Tomatoes', checked: v, onChanged: (_) {}),
       ),
+      brightness: brightness,
     );
 
-    final AnimatedDefaultTextStyle styled = tester.widget(
-      find
-          .ancestor(
-            of: find.text('Tomatoes'),
-            matching: find.byType(AnimatedDefaultTextStyle),
-          )
-          .first,
-    );
+    BoxDecoration box() =>
+        tester
+                .widget<AnimatedContainer>(find.byKey(const Key('appCheckBox')))
+                .decoration!
+            as BoxDecoration;
+    double strike() =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.byKey(const Key('appCheckRowStrike')),
+                    )
+                    .foregroundPainter!
+                as AppStrikePainter)
+            .progress;
 
-    expect(styled.style.decoration, TextDecoration.lineThrough);
+    expect(
+      tester.getSize(find.byKey(const Key('appCheckBox'))),
+      const Size(24, 24),
+    );
+    expect(box().border, Border.all(color: c.textMuted, width: 2));
+    expect(box().borderRadius, BorderRadius.circular(8));
+    expect(strike(), 0);
+    expect(
+      tester.getSize(find.byType(AppCheckRow)).height,
+      greaterThanOrEqualTo(56),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('appCheckRowCheckbox'))).width,
+      44,
+    );
+    final Text text = tester.widget(find.text('Tomatoes'));
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('Tomatoes'))).style.fontSize,
+      17,
+    );
+    expect(text.data, 'Tomatoes');
+
+    checked.value = true;
+    await tester.pump();
+    await tester.pump(AppMotion.durationBase ~/ 2);
+    expect(strike(), inExclusiveRange(0, 1));
+    await tester.pumpAndSettle();
+    expect(strike(), 1);
+    expect(box().color, c.accent);
+    expect(
+      DefaultTextStyle.of(tester.element(find.text('Tomatoes'))).style.color,
+      c.textMuted,
+    );
   });
 }
