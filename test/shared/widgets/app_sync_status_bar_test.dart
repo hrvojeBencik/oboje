@@ -167,4 +167,47 @@ void main() {
     expect(notched, greaterThan(flat));
     expect(tester.getTopLeft(find.byKey(const Key('appSyncStatusBar'))).dy, 0);
   });
+
+  testWidgets('body loses the top inset only while the bar is showing', (
+    tester,
+  ) async {
+    double? bodyTop;
+    Future<void> pump(SyncStatus status) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: const EdgeInsets.only(top: 59)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: AppSyncStatusBar(
+              status: status,
+              body: Builder(
+                builder: (context) {
+                  bodyTop = MediaQuery.paddingOf(context).top;
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(SyncStatus.pending);
+    expect(find.byKey(const Key('appSyncStatusBar')), findsOneWidget);
+    expect(bodyTop, 0);
+
+    await pump(SyncStatus.idle); // "Synced" is held for a second first.
+    expect(bodyTop, 0);
+    await tester.pump(AppSyncStatusBar.syncedHold);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('appSyncStatusBar')), findsNothing);
+    expect(bodyTop, 59);
+  });
 }

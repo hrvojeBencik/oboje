@@ -26,10 +26,17 @@ class AppSyncStatusBar extends StatefulWidget {
     super.key,
     required this.status,
     this.offline = false,
+    this.body,
   });
 
   final SyncStatus status;
   final bool offline;
+
+  /// Content shown below the bar. When set, the bar becomes a column of
+  /// bar + body, and the body's `MediaQuery` loses its top padding exactly
+  /// while the bar is showing (the bar has already consumed that inset).
+  /// The bar's visibility and that decision come from the same state.
+  final Widget? body;
 
   /// How long "Synced" stays after the queue empties.
   static const Duration syncedHold = Duration(seconds: 1);
@@ -77,7 +84,7 @@ class _AppSyncStatusBarState extends State<AppSyncStatusBar> {
   Widget build(BuildContext context) {
     final bool reduce = AppMotion.reduceMotion(context);
     final _BarKind kind = _kind;
-    return AnimatedSwitcher(
+    final Widget bar = AnimatedSwitcher(
       duration: reduce ? AppMotion.durationFast : AppMotion.durationBase,
       switchInCurve: AppMotion.easeStandard,
       switchOutCurve: AppMotion.easeExit,
@@ -93,6 +100,20 @@ class _AppSyncStatusBarState extends State<AppSyncStatusBar> {
       child: kind == _BarKind.hidden
           ? const SizedBox(key: ValueKey<_BarKind>(_BarKind.hidden), width: 0)
           : _Bar(key: ValueKey<_BarKind>(kind), kind: kind),
+    );
+    final Widget? body = widget.body;
+    if (body == null) return bar;
+    return Column(
+      children: [
+        bar,
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: kind != _BarKind.hidden,
+            child: body,
+          ),
+        ),
+      ],
     );
   }
 }

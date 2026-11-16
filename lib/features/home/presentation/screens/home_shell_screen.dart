@@ -84,12 +84,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
       builder: (BuildContext context, Widget child) {
         final TabsRouter tabsRouter = AutoTabsRouter.of(context);
         return Scaffold(
-          body: Column(
-            children: [
-              const _ShellSyncStatusBar(),
-              Expanded(child: child),
-            ],
-          ),
+          body: _ShellSyncStatusBar(child: child),
           bottomNavigationBar: ValueListenableBuilder<bool>(
             valueListenable: _quickAddOpen,
             builder: (BuildContext context, bool open, _) => AppTabBar(
@@ -125,7 +120,9 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
 /// no "wait for both to have emitted once" concern a real combine-latest
 /// would otherwise need to handle.
 class _ShellSyncStatusBar extends StatelessWidget {
-  const _ShellSyncStatusBar();
+  const _ShellSyncStatusBar({required this.child});
+
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +139,7 @@ class _ShellSyncStatusBar extends StatelessWidget {
             return AppSyncStatusBar(
               status: statusSnapshot.data ?? SyncStatus.idle,
               offline: offlineSnapshot.data ?? false,
+              body: child,
             );
           },
         );
