@@ -348,6 +348,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAccountSection => 'ACCOUNT';
 
   @override
+  String get settingsAppearanceSection => 'APPEARANCE';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
   String get settingsDisconnect => 'Disconnect';
 
   @override

@@ -11,13 +11,15 @@ import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../widgets/settings_account_section.dart';
+import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_header.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_profile_section.dart';
 
 /// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
-/// partnership currency (read-only) and account sign-out.
+/// partnership currency (read-only), appearance (System / Light / Dark)
+/// and account sign-out.
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -126,6 +128,8 @@ class _SettingsList extends StatelessWidget {
           SettingsCurrencySection(currency: data.partnership!.currency),
           const SizedBox(height: AppSpacing.space4),
         ],
+        const SettingsAppearanceSection(),
+        const SizedBox(height: AppSpacing.space4),
         const SettingsAccountSection(),
         const SizedBox(height: AppSpacing.space4),
         Text(

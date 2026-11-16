@@ -25,9 +25,8 @@ void main() {
       ..addFont(
         Future<ByteData>.value(
           ByteData.sublistView(
-            File(
-              'assets/fonts/SchibstedGrotesk-Variable.ttf',
-            ).readAsBytesSync(),
+            File('assets/fonts/SchibstedGrotesk-Variable.ttf')
+                .readAsBytesSync(),
           ),
         ),
       );
