@@ -181,10 +181,13 @@ class DriftFinanceRepository
   @override
   Stream<MonthSummary> watchMonthSummary(DateTime month) {
     final partnershipId = _current.requirePartnershipId();
-    final start = DateTime.utc(month.year, month.month);
-    final end = DateTime.utc(month.year, month.month + 1, 0);
+    // Half-open [first of month, first of next month) in local time, the
+    // same convention date-only values are stored with (see date_only.dart).
+    // Ending at 00:00 on the last day dropped that whole day.
+    final start = DateTime(month.year, month.month);
+    final end = DateTime(month.year, month.month + 1);
     return _db.financeDao
-        .watchTransactions(partnershipId, from: start, to: end)
+        .watchTransactions(partnershipId, from: start, toExclusive: end)
         .map((rows) => _summarize(rows, start, _current.isUser1));
   }
 

@@ -481,6 +481,43 @@ void main() {
     });
   });
 
+  group('watchMonthSummary month boundaries', () {
+    Future<void> expenseOn(int amount, DateTime on) => repository
+        .addTransaction(
+          amount: amount,
+          type: TransactionType.expense,
+          paidBy: Payer.shared,
+          occurredOn: on,
+        )
+        .then((_) {});
+
+    Future<int> spend(int year, int month) async =>
+        (await repository.watchMonthSummary(DateTime(year, month)).first).spend;
+
+    test('first and last day belong to their own month only', () async {
+      await expenseOn(1, DateTime(2026, 3, 1));
+      await expenseOn(10, DateTime(2026, 3, 31));
+      await expenseOn(100, DateTime(2026, 3, 31, 23, 30));
+      await expenseOn(1000, DateTime(2026, 2, 28));
+      await expenseOn(10000, DateTime(2026, 4, 1));
+
+      expect(await spend(2026, 3), 111);
+      expect(await spend(2026, 2), 1000);
+      expect(await spend(2026, 4), 10000);
+    });
+
+    test('December to January', () async {
+      await expenseOn(1, DateTime(2025, 12, 31));
+      await expenseOn(10, DateTime(2026, 1, 1));
+      await expenseOn(100, DateTime(2026, 1, 31));
+      await expenseOn(1000, DateTime(2026, 2, 1));
+
+      expect(await spend(2025, 12), 1);
+      expect(await spend(2026, 1), 110);
+      expect(await spend(2026, 2), 1000);
+    });
+  });
+
   group('recurring rules', () {
     test('materializeDueRules inserts one transaction per missed occurrence '
         'and advances nextRunOn; a second call inserts nothing more', () async {

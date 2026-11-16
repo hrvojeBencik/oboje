@@ -29,7 +29,8 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   FinanceDao(super.db);
 
   /// Transactions for [partnershipId], newest first, excluding
-  /// soft-deleted, optionally restricted to `[from, to]` (inclusive) and/or
+  /// soft-deleted, optionally restricted to `[from, to]` (inclusive), before
+  /// [toExclusive] (half-open, for calendar periods) and/or
   /// by [categoryId], [fundId] or [paidBy]. A `settlement` transaction is
   /// only ever returned when [categoryId] is `null` ("All"): it carries
   /// the "Settle up" system category so the balance transfer has
@@ -40,6 +41,7 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     String partnershipId, {
     DateTime? from,
     DateTime? to,
+    DateTime? toExclusive,
     String? categoryId,
     String? fundId,
     Payer? paidBy,
@@ -53,6 +55,9 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     }
     if (to != null) {
       query.where((t) => t.occurredOn.isSmallerOrEqualValue(to));
+    }
+    if (toExclusive != null) {
+      query.where((t) => t.occurredOn.isSmallerThanValue(toExclusive));
     }
     if (categoryId != null) {
       query.where(
