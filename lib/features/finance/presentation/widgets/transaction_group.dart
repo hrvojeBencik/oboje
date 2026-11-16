@@ -59,8 +59,8 @@ class TransactionGroup extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_label(l10n), style: context.textStyles.caption),
-        const SizedBox(height: AppSpacing.space3),
+        Text(_label(l10n), style: context.textStyles.overline),
+        const SizedBox(height: AppSpacing.space2),
         AppCard(
           child: Column(
             children: [

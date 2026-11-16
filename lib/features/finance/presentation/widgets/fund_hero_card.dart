@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../domain/entities/fund.dart';
@@ -44,9 +45,9 @@ class FundHeroCard extends StatelessWidget {
         spacing: AppSpacing.space3,
         children: [
           Text(l10n.fundBalanceLabel, style: context.textStyles.caption),
-          Text(
+          AppTabularText(
             formatMoney(fund.balance, currency: currency),
-            style: context.textStyles.amount(40),
+            style: context.textStyles.amountXl,
           ),
           if (target != null) ...[
             AppProgressBar(value: fund.balance / target),

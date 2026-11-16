@@ -11,6 +11,7 @@ import '../../../pairing/domain/usecases/disconnect_partnership_use_case.dart';
 import '../../../pairing/presentation/bloc/pairing_error_message.dart';
 import '../../../profile/domain/entities/profile.dart';
 import 'settings_group.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// The PARTNER group in `Settings.dc.html`: avatar, name, "Connected
 /// since", and a danger-colored Disconnect row that confirms then calls
@@ -29,27 +30,14 @@ class SettingsPartnerSection extends StatelessWidget {
 
   Future<void> _confirmDisconnect(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(l10n.settingsDisconnectConfirmTitle(partner.displayName)),
-        content: Text(l10n.settingsDisconnectConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              l10n.settingsDisconnect,
-              style: TextStyle(color: context.colors.negative),
-            ),
-          ),
-        ],
-      ),
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.settingsDisconnectConfirmTitle(partner.displayName),
+      body: l10n.settingsDisconnectConfirmBody,
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.settingsDisconnect,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     try {
       await getIt<DisconnectPartnershipUseCase>()();
       onDisconnected();
@@ -83,7 +71,7 @@ class SettingsPartnerSection extends StatelessWidget {
                 initials: partner.displayName.isEmpty
                     ? '?'
                     : partner.displayName[0].toUpperCase(),
-                tone: AppAvatarTone.finance,
+                tone: AppAvatarTone.partner,
               ),
               const SizedBox(width: AppSpacing.space4),
               Column(

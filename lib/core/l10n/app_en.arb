@@ -3,7 +3,7 @@
   "appName": "Oboje",
   "tabHome": "Home",
   "tabLists": "Lists",
-  "tabFinance": "Finance",
+  "tabFinance": "Money",
   "tabCalendar": "Calendar",
   "emptyHomeTitle": "You're all set",
   "emptyHomeBody": "Add a list, an expense or a date with the + button.",
@@ -217,7 +217,7 @@
   "transactionSaved": "Transaction saved",
   "editTransactionTitle": "Edit transaction",
   "transactionDeleted": "Transaction deleted",
-  "financeTitle": "Finance",
+  "financeTitle": "Money",
   "monthSpend": "{month} SPEND",
   "@monthSpend": {
     "placeholders": {
@@ -417,5 +417,15 @@
     }
   },
   "splashOffline": "Can't reach the server. Retrying…",
-  "splashRetry": "Retry"
+  "splashRetry": "Retry",
+  "countdownDaysShort": "{days} d",
+  "@countdownDaysShort": {
+    "description": "Days left on a countdown card, e.g. '12 d'.",
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "countdownTomorrow": "Tomorrow",
+  "pinnedLabel": "Pinned",
+  "syncDone": "Synced"
 }

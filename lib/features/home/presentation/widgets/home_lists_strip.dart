@@ -26,6 +26,7 @@ class HomeListsStrip extends StatelessWidget {
       children: [
         AppSectionHeader(
           title: l10n.homeActiveLists,
+          style: AppSectionHeaderStyle.heading,
           actionLabel: l10n.seeAll,
           onAction: () => AutoTabsRouter.of(context).setActiveIndex(1),
         ),

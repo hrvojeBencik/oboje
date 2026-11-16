@@ -4,16 +4,16 @@ import 'package:intl/intl.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../domain/entities/fund.dart';
-import 'category_monogram.dart';
 
-/// A fund's card in the Funds segment, matching `FinanceFunds.dc.html`:
-/// monogram + name, deadline caption, progress bar, and either
-/// "€ x of € y" + percent or a "Goal reached" badge once the balance
-/// meets or exceeds the target.
+/// A savings goal (FundCard README): name in `heading` with a `caption`
+/// line (deadline and percent saved), a "Goal reached" badge once the
+/// balance meets the target, then saved in `title` against the target in
+/// muted `heading`, and the progress track.
 class FundCard extends StatelessWidget {
   const FundCard({
     super.key,
@@ -35,55 +35,68 @@ class FundCard extends StatelessWidget {
         : fund.balance / target;
     final bool goalReached = target != null && fund.balance >= target;
 
+    final List<String> caption = <String>[
+      if (fund.deadline != null)
+        l10n.fundDeadline(DateFormat('d MMM yyyy').format(fund.deadline!)),
+      if (target != null && !goalReached)
+        '${(progress.clamp(0.0, 1.0) * 100).round()}%',
+    ];
+
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.space3,
+        spacing: AppSpacing.space2,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                spacing: AppSpacing.space2 + 2,
-                children: [
-                  CategoryMonogram(name: fund.name),
-                  Text(fund.name, style: context.textStyles.label),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      fund.name,
+                      style: context.textStyles.heading,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (caption.isNotEmpty)
+                      Text(
+                        caption.join(' · '),
+                        style: context.textStyles.caption,
+                      ),
+                  ],
+                ),
               ),
-              if (fund.deadline != null)
-                Text(
-                  l10n.fundDeadline(
-                    DateFormat('d MMM yyyy').format(fund.deadline!),
+              if (goalReached) ...[
+                const SizedBox(width: AppSpacing.space2),
+                AppBadge(label: l10n.goalReached, tone: AppBadgeTone.linked),
+              ],
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              AppTabularText(
+                formatMoney(fund.balance, currency: currency),
+                style: context.textStyles.title,
+              ),
+              if (target != null)
+                AppTabularText(
+                  formatMoney(target, currency: currency),
+                  style: context.textStyles.heading.copyWith(
+                    color: context.colors.textMuted,
                   ),
-                  style: context.textStyles.caption,
                 ),
             ],
           ),
-          AppProgressBar(value: progress),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                target == null
-                    ? formatMoney(fund.balance, currency: currency)
-                    : l10n.fundOf(
-                        formatMoney(fund.balance, currency: currency),
-                        formatMoney(target, currency: currency),
-                      ),
-                style: context.textStyles.caption,
-              ),
-              if (target != null)
-                goalReached
-                    ? AppBadge(label: l10n.goalReached)
-                    : Text(
-                        '${(progress.clamp(0.0, 1.0) * 100).round()}%',
-                        style: context.textStyles.caption,
-                      ),
-            ],
-          ),
+          if (target != null) AppProgressBar(value: progress),
         ],
       ),
     );

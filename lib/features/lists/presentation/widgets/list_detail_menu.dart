@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../bloc/list_detail_cubit.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// [ListDetailHeader]'s overflow menu: Rename / Delete list, plus the two
 /// confirmation dialogs behind them. Split out of `list_detail_header.dart`
@@ -47,27 +48,14 @@ class ListDetailMenu extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ListDetailCubit cubit = context.read<ListDetailCubit>();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(l10n.deleteList),
-        content: Text(l10n.deleteListConfirm(list.name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              l10n.deleteList,
-              style: TextStyle(color: context.colors.negative),
-            ),
-          ),
-        ],
-      ),
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteList,
+      body: l10n.deleteListConfirm(list.name),
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.deleteList,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await cubit.deleteList();
     if (context.mounted) unawaited(context.router.maybePop());
   }

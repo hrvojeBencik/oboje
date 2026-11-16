@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart'
     show CategoryKind, ListType;
@@ -129,7 +130,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Prefilled amount and note, from the purchased item.
-      expect(find.text('€ 32,00'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is AppAmountText && w.text == '€ 32,00',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Tiles for shower wall'), findsOneWidget);
 
       await tester.tap(find.text('Home'));
@@ -267,7 +273,12 @@ void main() {
     await tester.tap(find.text('Add expense'));
     await tester.pumpAndSettle();
 
-    expect(find.text('€ 15,00'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is AppAmountText && w.text == '€ 15,00',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Lamp'), findsOneWidget);
 
     await disposeTree(tester);

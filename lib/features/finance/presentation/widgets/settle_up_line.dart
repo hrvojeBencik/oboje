@@ -46,7 +46,9 @@ class SettleUpLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String text = settleUpLabel(l10n, settleUp, currency, partnerName);
-    if (settleUp == 0) return AppBadge(label: text);
+    if (settleUp == 0) {
+      return AppBadge(label: text, tone: AppBadgeTone.success);
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.space2,

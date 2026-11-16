@@ -14,6 +14,8 @@ import '../bloc/calendar_state.dart';
 import 'add_event_sheet.dart';
 import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Loading/error/loaded switch plus the "Event deleted" undo SnackBar,
 /// matching the pattern in `FinanceBody`
@@ -47,7 +49,10 @@ class CalendarBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.eventDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.eventDeleted,
+                  drain: undoSnackBarDuration(CalendarCubit.undoDelay),
+                ),
                 duration: undoSnackBarDuration(CalendarCubit.undoDelay),
                 action: SnackBarAction(
                   label: l10n.undo,
@@ -58,9 +63,7 @@ class CalendarBody extends StatelessWidget {
         },
         builder: (BuildContext context, CalendarState state) {
           return switch (state) {
-            CalendarLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            CalendarLoading() => const AppSkeletonList(),
             CalendarError() => Center(child: Text(l10n.genericError)),
             CalendarLoaded() => _CalendarLoadedView(state: state),
           };
@@ -82,7 +85,6 @@ class _CalendarLoadedView extends StatelessWidget {
 
     if (state.groups.isEmpty) {
       return AppEmptyState(
-        icon: const Icon(Icons.calendar_today_outlined),
         title: l10n.emptyCalendarTitle,
         body: l10n.emptyCalendarBody,
         actionLabel: l10n.emptyCalendarAction,

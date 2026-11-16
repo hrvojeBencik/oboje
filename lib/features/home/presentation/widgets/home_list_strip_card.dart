@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
 
 /// Two-letter monogram from [name], mirroring `ListCard`'s private
@@ -52,22 +53,14 @@ class HomeListStripCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.space2,
           children: [
-            Container(
-              width: AppSpacing.space12 - 8,
-              height: AppSpacing.space12 - 8,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: context.colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-              ),
-              child: Text(
-                _monogram(list.name),
-                style: context.textStyles.amount(14),
-              ),
+            AppListTileIcon(
+              monogram: _monogram(list.name),
+              background: context.colors.accentSoft,
+              foreground: context.colors.accentText,
             ),
             Text(
               list.name,
-              style: context.textStyles.label,
+              style: context.textStyles.heading,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

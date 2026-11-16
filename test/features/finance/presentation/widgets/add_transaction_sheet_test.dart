@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart'
     show CategoryKind, Payer, TransactionType;
@@ -104,7 +105,12 @@ void main() {
         await tester.pump();
       }
 
-      expect(find.text('€ 64,30'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is AppAmountText && w.text == '€ 64,30',
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Groceries'));
       await tester.pump();
@@ -373,7 +379,12 @@ void main() {
     expect(find.text(l10n.insufficientFunds), findsOneWidget);
     // The amount is still there and Save is tappable again — the sheet
     // recovered instead of getting stuck.
-    expect(find.text('€ 40,00'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is AppAmountText && w.text == '€ 40,00',
+      ),
+      findsOneWidget,
+    );
     expect(
       tester
           .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))

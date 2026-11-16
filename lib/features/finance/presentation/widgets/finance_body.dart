@@ -6,6 +6,8 @@ import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
 import 'finance_loaded_view.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Loading/error/loaded switch plus the "Transaction deleted" undo
 /// SnackBar, matching the pattern in `ListsScreen`'s `_ListsBody`
@@ -42,7 +44,10 @@ class FinanceBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.transactionDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.transactionDeleted,
+                  drain: undoSnackBarDuration(FinanceCubit.undoDelay),
+                ),
                 duration: undoSnackBarDuration(FinanceCubit.undoDelay),
                 action: SnackBarAction(
                   label: l10n.undo,
@@ -53,9 +58,7 @@ class FinanceBody extends StatelessWidget {
         },
         builder: (BuildContext context, FinanceState state) {
           return switch (state) {
-            FinanceLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            FinanceLoading() => const AppSkeletonList(),
             FinanceError() => Center(child: Text(l10n.genericError)),
             FinanceLoaded() => FinanceLoadedView(state: state),
           };

@@ -34,7 +34,11 @@ class PairingEnteringView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.space6),
-            EnterCodeCells(code: entering.code, onChanged: cubit.codeChanged),
+            EnterCodeCells(
+              code: entering.code,
+              onChanged: cubit.codeChanged,
+              hasError: entering.errorCode != null,
+            ),
             if (entering.errorCode != null) ...[
               const SizedBox(height: AppSpacing.space4),
               Text(

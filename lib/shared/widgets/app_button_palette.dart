@@ -1,19 +1,63 @@
 part of 'app_button.dart';
 
 class _Palette {
-  const _Palette(this.background, this.foreground);
+  const _Palette(this.background, this.pressed, this.foreground);
   final Color background;
+  final Color pressed;
   final Color foreground;
 }
 
+/// Button README / preview: each variant's fill, pressed fill and label
+/// colour. Disabled buttons of every variant are `surface-alt` with
+/// `text-muted` (see [AppButton]).
 _Palette _paletteFor(AppButtonVariant variant, AppColorTokens colors) {
   return switch (variant) {
-    AppButtonVariant.primary => _Palette(colors.accent, colors.onAccent),
-    AppButtonVariant.finance => _Palette(colors.accent, colors.onAccent),
-    AppButtonVariant.secondary => _Palette(colors.surfaceAlt, colors.text),
-    AppButtonVariant.ghost => _Palette(Colors.transparent, colors.text),
-    AppButtonVariant.danger => _Palette(colors.negativeSoft, colors.negative),
-    // Inverted: `text` fill with `bg` label, readable in both themes.
-    AppButtonVariant.dark => _Palette(colors.text, colors.bg),
+    AppButtonVariant.primary || AppButtonVariant.finance => _Palette(
+      colors.accent,
+      colors.accentPressed,
+      colors.onAccent,
+    ),
+    AppButtonVariant.secondary => _Palette(
+      colors.surfaceAlt,
+      colors.line,
+      colors.text,
+    ),
+    AppButtonVariant.ghost => _Palette(
+      Colors.transparent,
+      colors.accentSoft,
+      colors.accentText,
+    ),
+    AppButtonVariant.danger => _Palette(
+      colors.negativeSoft,
+      colors.negativeSoft,
+      colors.negative,
+    ),
+    // Not in the spec: the inverted sign-in button (`text` fill, `bg`
+    // label), readable in both themes; pressed dims to `text-muted`.
+    AppButtonVariant.dark => _Palette(colors.text, colors.textMuted, colors.bg),
+  };
+}
+
+/// Button README: large 52 (label 16), default 44 (label 14), small 36
+/// (label 13); side padding `space-5`, or `space-4` when small.
+({double height, double fontSize, double padding}) _metricsFor(
+  AppButtonSize size,
+) {
+  return switch (size) {
+    AppButtonSize.large => (
+      height: AppSizing.buttonLarge,
+      fontSize: 16,
+      padding: AppSpacing.space5,
+    ),
+    AppButtonSize.medium => (
+      height: AppSizing.tapTarget,
+      fontSize: 14,
+      padding: AppSpacing.space5,
+    ),
+    AppButtonSize.small => (
+      height: AppSizing.buttonSmall,
+      fontSize: 13,
+      padding: AppSpacing.space4,
+    ),
   };
 }

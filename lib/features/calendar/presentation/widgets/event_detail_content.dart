@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_badge.dart';
+import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/event.dart';
@@ -15,6 +16,7 @@ import '../../domain/reminder_option.dart';
 import '../bloc/event_detail_cubit.dart';
 import '../bloc/event_detail_state.dart';
 import 'event_detail_menu.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// The `EventDetailLoaded` body: header (back + [EventDetailMenu]),
 /// pinned badge, title, a card of date/location/reminder rows, the "Show
@@ -48,7 +50,7 @@ class EventDetailContent extends StatelessWidget {
                         label: l10n.pinnedDays(
                           _countdownDays(event, state.now),
                         ),
-                        tone: AppBadgeTone.accent,
+                        tone: AppBadgeTone.neutral,
                       ),
                       const SizedBox(height: AppSpacing.space3),
                     ],
@@ -109,27 +111,14 @@ class EventDetailContent extends StatelessWidget {
   Future<void> _delete(BuildContext context, Event event) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EventDetailCubit cubit = context.read<EventDetailCubit>();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(l10n.deleteEvent),
-        content: Text(l10n.deleteEventConfirm(event.title)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              l10n.deleteEvent,
-              style: TextStyle(color: context.colors.negative),
-            ),
-          ),
-        ],
-      ),
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteEvent,
+      body: l10n.deleteEventConfirm(event.title),
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.deleteEvent,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await cubit.deleteEvent();
     if (context.mounted) unawaited(context.router.maybePop());
   }
@@ -143,15 +132,9 @@ class _DetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          onPressed: () => context.router.maybePop(),
-          icon: Icon(Icons.chevron_left, color: context.colors.text),
-        ),
-        const Spacer(),
-        EventDetailMenu(event: event),
-      ],
+    return AppLargeTitleHeader(
+      backLabel: AppLocalizations.of(context).tabCalendar,
+      actions: [EventDetailMenu(event: event)],
     );
   }
 }

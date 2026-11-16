@@ -27,7 +27,8 @@ class FinanceFundsView extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (state.funds.isEmpty) {
       return AppEmptyState(
-        icon: const Icon(Icons.savings_outlined),
+        myInitial: _initial(state.myName),
+        partnerInitial: _initial(state.partnerName),
         title: l10n.emptyFundsTitle,
         body: l10n.emptyFundsBody,
         actionLabel: l10n.newFund,
@@ -50,3 +51,6 @@ class FinanceFundsView extends StatelessWidget {
     );
   }
 }
+
+String? _initial(String? name) =>
+    name == null || name.isEmpty ? null : name.characters.first.toUpperCase();

@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/theme.dart';
 
-/// Two/three-way segmented toggle matching `.seg`: surfaceAlt container,
-/// radius 12, padding 4, animated 200ms thumb with soft shadow.
+/// Switches between two or three views of the same thing
+/// (SegmentedControl README): a 44px `surface-alt` pill track with 4px
+/// padding and a `surface` pill thumb that slides to the selected segment
+/// in `duration-base` with `ease-standard`. Labels use `label`; the
+/// unselected ones are `text-muted`.
+///
+/// Tap a segment, or drag along the track, to select; each change gives a
+/// selection haptic.
 class AppSegmentedControl extends StatelessWidget {
   const AppSegmentedControl({
     super.key,
@@ -16,58 +23,86 @@ class AppSegmentedControl extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
+  static const double _padding = AppSpacing.space1;
+
+  void _tap(int index) {
+    if (index != selectedIndex) HapticFeedback.selectionClick();
+    onChanged(index);
+  }
+
+  void _drag(int index) {
+    if (index != selectedIndex) _tap(index);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final AppColorTokens c = context.colors;
+    final Duration fast = context.motion(AppMotion.durationFast);
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.space1),
+      height: AppSizing.tapTarget,
+      padding: const EdgeInsets.all(_padding),
       decoration: BoxDecoration(
-        color: context.colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+        color: c.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.radiusPill),
       ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double segmentWidth = constraints.maxWidth / segments.length;
-          return Stack(
-            children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOut,
-                left: segmentWidth * selectedIndex,
-                width: segmentWidth,
-                top: 0,
-                bottom: 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(9),
+          int indexAt(double dx) =>
+              (dx / segmentWidth).floor().clamp(0, segments.length - 1);
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragUpdate: (DragUpdateDetails d) =>
+                _drag(indexAt(d.localPosition.dx)),
+            child: Stack(
+              children: [
+                AnimatedPositioned(
+                  key: const Key('appSegmentedThumb'),
+                  duration: context.motion(AppMotion.durationBase),
+                  curve: AppMotion.easeStandard,
+                  left: segmentWidth * selectedIndex,
+                  width: segmentWidth,
+                  top: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                    ),
                   ),
                 ),
-              ),
-              Row(
-                children: [
-                  for (int i = 0; i < segments.length; i++)
-                    Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onChanged(i),
-                        child: SizedBox(
-                          height: 36,
-                          child: Center(
-                            child: Text(
-                              segments[i],
-                              style: context.textStyles.label.copyWith(
-                                color: i == selectedIndex
-                                    ? context.colors.text
-                                    : context.colors.textMuted,
+                Row(
+                  children: [
+                    for (int i = 0; i < segments.length; i++)
+                      Expanded(
+                        child: Semantics(
+                          button: true,
+                          selected: i == selectedIndex,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _tap(i),
+                            child: Center(
+                              child: AnimatedDefaultTextStyle(
+                                duration: fast,
+                                style: context.textStyles.label.copyWith(
+                                  color: i == selectedIndex
+                                      ? c.text
+                                      : c.textMuted,
+                                ),
+                                child: Text(
+                                  segments[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           );
         },
       ),

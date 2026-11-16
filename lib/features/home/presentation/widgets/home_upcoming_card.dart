@@ -35,7 +35,10 @@ class HomeUpcomingCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppSectionHeader(title: l10n.homeUpcoming),
+        AppSectionHeader(
+          title: l10n.homeUpcoming,
+          style: AppSectionHeaderStyle.heading,
+        ),
         const SizedBox(height: AppSpacing.space3),
         AppCard(
           child: Column(

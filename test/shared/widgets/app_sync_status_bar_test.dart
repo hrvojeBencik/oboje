@@ -3,7 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/sync/sync_status.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/core/theme/theme.dart';
 import 'package:twogether_app/shared/widgets/app_sync_status_bar.dart';
+
+import 'theme_harness.dart';
 
 void main() {
   Future<void> pumpAt(
@@ -87,4 +90,51 @@ void main() {
       expect(find.text('Offline · changes will sync later'), findsNothing);
     },
   );
+
+  testBothThemes('token colours per state; Synced shows for a second', (
+    WidgetTester tester,
+    Brightness brightness,
+  ) async {
+    final ValueNotifier<SyncStatus> status = ValueNotifier<SyncStatus>(
+      SyncStatus.pending,
+    );
+    final AppColorTokens c = await pumpThemed(
+      tester,
+      ValueListenableBuilder<SyncStatus>(
+        valueListenable: status,
+        builder: (_, SyncStatus s, _) => AppSyncStatusBar(status: s),
+      ),
+      brightness: brightness,
+    );
+    await tester.pumpAndSettle();
+
+    BoxDecoration box() =>
+        tester
+                .widget<Container>(find.byKey(const Key('appSyncStatusBar')))
+                .decoration!
+            as BoxDecoration;
+    expect(box().color, c.surfaceAlt);
+    expect(box().borderRadius, BorderRadius.circular(AppRadius.radiusSm));
+    expect(
+      tester.getSize(find.byKey(const Key('appSyncStatusBar'))).height,
+      greaterThanOrEqualTo(40),
+    );
+    expect(
+      tester.widget<Text>(find.text('Waiting to sync')).style!.color,
+      c.warning,
+    );
+
+    status.value = SyncStatus.error;
+    await tester.pumpAndSettle();
+    expect(box().color, c.negativeSoft);
+
+    status.value = SyncStatus.idle;
+    await tester.pumpAndSettle();
+    expect(find.text('Synced'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('Synced')).style!.color, c.positive);
+    await tester.pump(AppSyncStatusBar.syncedHold);
+    await tester.pumpAndSettle();
+    expect(find.text('Synced'), findsNothing);
+    expect(find.byKey(const Key('appSyncStatusBar')), findsNothing);
+  });
 }

@@ -6,6 +6,7 @@ import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/recurring_cubit.dart';
 import '../bloc/recurring_state.dart';
 import 'recurring_list_view.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// Loading/error/loaded switch plus the "Rule deleted" undo SnackBar,
 /// matching `FinanceBody`'s identical pattern
@@ -39,7 +40,10 @@ class RecurringBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.ruleDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.ruleDeleted,
+                  drain: undoSnackBarDuration(RecurringCubit.undoDelay),
+                ),
                 duration: undoSnackBarDuration(RecurringCubit.undoDelay),
                 action: SnackBarAction(
                   label: l10n.undo,

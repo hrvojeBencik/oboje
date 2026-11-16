@@ -9,6 +9,7 @@ import '../../domain/entities/partnership.dart';
 import '../bloc/pairing_cubit.dart';
 import 'currency_picker_row.dart';
 import 'generate_code_card.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// `PairingState.waiting`: the generated code, a copy-to-clipboard share
 /// action, the (now locked, read-only) currency and a waiting status row.
@@ -22,8 +23,14 @@ class PairingWaitingView extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     await Clipboard.setData(ClipboardData(text: pending.inviteCode));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.pairingCodeCopied)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: AppSnackBarContent(
+          message: l10n.pairingCodeCopied,
+          confirm: true,
+        ),
+      ),
+    );
   }
 
   @override

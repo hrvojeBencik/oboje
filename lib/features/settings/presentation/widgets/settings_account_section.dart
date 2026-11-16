@@ -7,6 +7,7 @@ import '../../../../core/theme/theme.dart';
 import '../bloc/sign_out_cubit.dart';
 import '../bloc/sign_out_state.dart';
 import 'settings_group.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// The ACCOUNT group in `Settings.dc.html`: sign out. Does not navigate;
 /// `SessionCubit` (Task 6) reacts to `AuthRepository.authState` once the
@@ -18,27 +19,14 @@ class SettingsAccountSection extends StatelessWidget {
   Future<void> _confirm(BuildContext context, int pendingCount) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final SignOutCubit cubit = context.read<SignOutCubit>();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(l10n.settingsSignOutUnsyncedTitle),
-        content: Text(l10n.settingsSignOutUnsyncedBody(pendingCount)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              l10n.settingsSignOutAnyway,
-              style: TextStyle(color: context.colors.negative),
-            ),
-          ),
-        ],
-      ),
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.settingsSignOutUnsyncedTitle,
+      body: l10n.settingsSignOutUnsyncedBody(pendingCount),
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.settingsSignOutAnyway,
     );
-    if (confirmed == true) {
+    if (confirmed) {
       await cubit.confirm();
     } else {
       cubit.cancel();

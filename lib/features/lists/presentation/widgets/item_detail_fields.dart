@@ -9,6 +9,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/list_item.dart';
 import '../bloc/item_detail_cubit.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// The editable heading, description and URL fields at the top of
 /// `ItemDetailSheet`, matching `ItemDetail.dc.html`. Each field owns its
@@ -75,8 +76,14 @@ class _ItemDetailFieldsState extends State<ItemDetailFields> {
           onLongPress: () {
             if (_url.text.isEmpty) return;
             unawaited(Clipboard.setData(ClipboardData(text: _url.text)));
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(l10n.copied)));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: AppSnackBarContent(
+                  message: l10n.copied,
+                  confirm: true,
+                ),
+              ),
+            );
           },
           child: AppTextField(
             controller: _url,

@@ -115,7 +115,7 @@ abstract class AppLocalizations {
   /// No description provided for @tabFinance.
   ///
   /// In en, this message translates to:
-  /// **'Finance'**
+  /// **'Money'**
   String get tabFinance;
 
   /// No description provided for @tabCalendar.
@@ -1033,7 +1033,7 @@ abstract class AppLocalizations {
   /// No description provided for @financeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Finance'**
+  /// **'Money'**
   String get financeTitle;
 
   /// No description provided for @monthSpend.
@@ -1617,6 +1617,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get splashRetry;
+
+  /// Days left on a countdown card, e.g. '12 d'.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String countdownDaysShort(int days);
+
+  /// No description provided for @countdownTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get countdownTomorrow;
+
+  /// No description provided for @pinnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get pinnedLabel;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncDone;
 }
 
 class _AppLocalizationsDelegate

@@ -62,7 +62,7 @@ void main() {
 
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Lists'), findsWidgets);
-    expect(find.text('Finance'), findsWidgets);
+    expect(find.text('Money'), findsWidgets);
     expect(find.text('Calendar'), findsWidgets);
 
     await tester.tap(find.text('Lists').first);

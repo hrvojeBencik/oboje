@@ -6,8 +6,9 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/partnership.dart';
 
-/// The generated invite code and its expiry, matching the code card in
-/// `PairingGenerate.dc.html`: 40px display type, 0.18em letter-spacing.
+/// The generated invite code and its expiry (CodeCells README, "Show"):
+/// the code in `title` with wide (0.12em) tracking, the expiry in
+/// `caption`.
 class GenerateCodeCard extends StatelessWidget {
   const GenerateCodeCard({super.key, required this.partnership});
 
@@ -16,7 +17,6 @@ class GenerateCodeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    const double codeFontSize = 40;
     return AppCard(
       padding: const EdgeInsets.symmetric(
         vertical: AppSpacing.space6,
@@ -26,9 +26,8 @@ class GenerateCodeCard extends StatelessWidget {
         children: [
           Text(
             partnership.inviteCode,
-            style: context.textStyles.display.copyWith(
-              fontSize: codeFontSize,
-              letterSpacing: codeFontSize * 0.18,
+            style: context.textStyles.title.copyWith(
+              letterSpacing: AppTypography.title.fontSize! * 0.12,
             ),
           ),
           const SizedBox(height: AppSpacing.space3),

@@ -52,7 +52,8 @@ class FinanceTransactionsView extends StatelessWidget {
         Expanded(
           child: state.groups.isEmpty
               ? AppEmptyState(
-                  icon: const Icon(Icons.account_balance_wallet_outlined),
+                  myInitial: _initial(state.myName),
+                  partnerInitial: _initial(state.partnerName),
                   title: l10n.emptyFinanceTitle,
                   body: l10n.emptyFinanceBody,
                   actionLabel: l10n.emptyFinanceAction,
@@ -87,3 +88,6 @@ class FinanceTransactionsView extends StatelessWidget {
     );
   }
 }
+
+String? _initial(String? name) =>
+    name == null || name.isEmpty ? null : name.characters.first.toUpperCase();

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -29,16 +30,9 @@ import '../bloc/add_event_state.dart';
 Future<Event?> showAddEventSheet(BuildContext context, {Event? editing}) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final AddEventCubit cubit = getIt<AddEventCubit>(param1: editing);
-  return showModalBottomSheet<Event>(
-    context: context,
-    backgroundColor: context.colors.surface,
-    isScrollControlled: true,
+  return showAppModalSheet<Event>(
+    context,
     useSafeArea: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppRadius.radiusXl),
-      ),
-    ),
     builder: (BuildContext sheetContext) => BlocProvider<AddEventCubit>.value(
       value: cubit,
       child: AddEventSheet(
@@ -64,40 +58,21 @@ class AddEventSheet extends StatelessWidget {
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(
-          20,
-          12,
-          20,
+          AppSpacing.space6,
+          AppSpacing.space3,
+          AppSpacing.space6,
           MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const _SheetGrabber(),
-            const SizedBox(height: AppSpacing.space4),
-            Text(title, style: context.textStyles.heading),
+            const AppSheetGrabber(),
+            const SizedBox(height: AppSpacing.space3),
+            Text(title, style: context.textStyles.title),
             const SizedBox(height: AppSpacing.space3),
             const _AddEventBody(),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The small draggable handle at the top of the sheet.
-class _SheetGrabber extends StatelessWidget {
-  const _SheetGrabber();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        decoration: BoxDecoration(
-          color: context.colors.line,
-          borderRadius: BorderRadius.circular(AppRadius.radiusPill),
         ),
       ),
     );

@@ -11,6 +11,7 @@ import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import '../widgets/list_detail_content.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// List detail screen matching `ListDetailSimple.dc.html` /
 /// `ListDetailComplex.dc.html`. The loaded body lives in
@@ -86,7 +87,10 @@ class _ListDetailBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.itemDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.itemDeleted,
+                  drain: undoSnackBarDuration(ListDetailCubit.undoDelay),
+                ),
                 // Must stay visibly shorter than `ListDetailCubit.undoDelay`
                 // (with margin) so the SnackBar can never still be showing
                 // "Undo" after the cubit's own timer has already flushed the

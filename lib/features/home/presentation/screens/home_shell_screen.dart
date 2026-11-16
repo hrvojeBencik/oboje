@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../features/calendar/presentation/widgets/add_event_sheet.dart';
 import '../../../../features/finance/domain/entities/transaction.dart';
 import '../../../../features/finance/presentation/widgets/add_transaction_sheet.dart';
@@ -14,11 +15,17 @@ import '../../../../features/session/presentation/bloc/session_cubit.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../widgets/quick_add_sheet.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
 
 /// Opens the quick-add sheet, then chains into `AddTransactionSheet` or
 /// `QuickAddItemSheet` depending on which shortcut was tapped.
-Future<void> _openQuickAdd(BuildContext context) async {
+Future<void> _openQuickAdd(
+  BuildContext context,
+  ValueNotifier<bool> sheetOpen,
+) async {
+  sheetOpen.value = true;
   final QuickAddAction? action = await showQuickAddSheet(context);
+  sheetOpen.value = false;
   if (!context.mounted) return;
   switch (action) {
     case QuickAddAction.expense:
@@ -26,7 +33,10 @@ Future<void> _openQuickAdd(BuildContext context) async {
       if (transaction != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).transactionSaved),
+            content: AppSnackBarContent(
+              message: AppLocalizations.of(context).transactionSaved,
+              confirm: true,
+            ),
           ),
         );
       }
@@ -39,16 +49,32 @@ Future<void> _openQuickAdd(BuildContext context) async {
   }
 }
 
-/// Tab shell hosting Home, Lists, Finance and Calendar behind [AppTabBar],
-/// whose centered FAB opens the quick-add sheet.
+/// Tab shell hosting Home, Lists, Money and Calendar behind [AppTabBar],
+/// whose plus button opens the quick-add sheet (and turns into a close
+/// mark while it is open). Tab content cross-fades in `duration-base`.
 @RoutePage()
-class HomeShellScreen extends StatelessWidget {
+class HomeShellScreen extends StatefulWidget {
   const HomeShellScreen({super.key});
+
+  @override
+  State<HomeShellScreen> createState() => _HomeShellScreenState();
+}
+
+class _HomeShellScreenState extends State<HomeShellScreen> {
+  final ValueNotifier<bool> _quickAddOpen = ValueNotifier<bool>(false);
+
+  @override
+  void dispose() {
+    _quickAddOpen.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AutoTabsRouter(
+      duration: context.motion(AppMotion.durationBase),
+      curve: AppMotion.easeStandard,
       routes: const [
         HomeRoute(),
         ListsRoute(),
@@ -64,22 +90,27 @@ class HomeShellScreen extends StatelessWidget {
               Expanded(child: child),
             ],
           ),
-          bottomNavigationBar: AppTabBar(
-            currentIndex: tabsRouter.activeIndex,
-            onTap: tabsRouter.setActiveIndex,
-            onFabPressed: () => _openQuickAdd(context),
-            items: [
-              AppTabItem(icon: Icons.home_outlined, label: l10n.tabHome),
-              AppTabItem(icon: Icons.checklist_rounded, label: l10n.tabLists),
-              AppTabItem(
-                icon: Icons.account_balance_wallet_outlined,
-                label: l10n.tabFinance,
-              ),
-              AppTabItem(
-                icon: Icons.calendar_today_outlined,
-                label: l10n.tabCalendar,
-              ),
-            ],
+          bottomNavigationBar: ValueListenableBuilder<bool>(
+            valueListenable: _quickAddOpen,
+            builder: (BuildContext context, bool open, _) => AppTabBar(
+              currentIndex: tabsRouter.activeIndex,
+              onTap: tabsRouter.setActiveIndex,
+              onFabPressed: () => _openQuickAdd(context, _quickAddOpen),
+              fabOpen: open,
+              fabSemanticLabel: l10n.add,
+              items: [
+                AppTabItem(icon: Icons.home_outlined, label: l10n.tabHome),
+                AppTabItem(icon: Icons.checklist_rounded, label: l10n.tabLists),
+                AppTabItem(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: l10n.tabFinance,
+                ),
+                AppTabItem(
+                  icon: Icons.calendar_today_outlined,
+                  label: l10n.tabCalendar,
+                ),
+              ],
+            ),
           ),
         );
       },

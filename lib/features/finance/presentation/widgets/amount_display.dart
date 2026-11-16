@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 
-/// Large (44px Schibsted Grotesk) live-formatted amount matching `AddExpense.dc.html`,
-/// with a static caret bar suggesting active text entry. Shows an em-dash
+/// The amount being typed on the numpad, in `amount-xl` with tabular
+/// digits that roll when they change (AmountNumpad README), with a static
+/// caret bar suggesting active text entry. Shows an em-dash
 /// while [amountInput] doesn't parse to a valid amount yet (e.g. empty).
 class AmountDisplay extends StatelessWidget {
   const AmountDisplay({
@@ -30,9 +32,8 @@ class AmountDisplay extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            AppAmountText(
               minor == null ? '—' : formatMoney(minor, currency: currency),
-              style: context.textStyles.amount(44),
             ),
             const SizedBox(width: 4),
             Container(width: 2, height: 36, color: context.colors.accent),

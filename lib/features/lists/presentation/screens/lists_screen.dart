@@ -14,6 +14,8 @@ import '../bloc/lists_cubit.dart';
 import '../bloc/lists_state.dart';
 import '../widgets/list_card.dart';
 import '../widgets/new_list_sheet.dart';
+import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Lists tab: a header with a "New list" action, the shared lists as
 /// reorderable, swipe-to-delete cards, or an empty state. Matches
@@ -115,7 +117,10 @@ class _ListsBody extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text(l10n.listDeleted),
+                content: AppSnackBarContent(
+                  message: l10n.listDeleted,
+                  drain: undoSnackBarDuration(ListsCubit.undoDelay),
+                ),
                 // See `undoSnackBarDuration`: must stay visibly shorter than
                 // `ListsCubit.undoDelay` (with margin) so the SnackBar can
                 // never still be showing "Undo" after the cubit's own timer
@@ -130,10 +135,9 @@ class _ListsBody extends StatelessWidget {
         },
         builder: (BuildContext context, ListsState state) {
           return switch (state) {
-            ListsLoading() => const Center(child: CircularProgressIndicator()),
+            ListsLoading() => const AppSkeletonList(),
             ListsError() => Center(child: Text(l10n.genericError)),
             ListsLoaded(:final lists) when lists.isEmpty => AppEmptyState(
-              icon: const Icon(Icons.checklist_rounded),
               title: l10n.emptyListsTitle,
               body: l10n.emptyListsBody,
               actionLabel: l10n.emptyListsAction,

@@ -66,7 +66,8 @@ void main() {
     await pumpLists(tester);
 
     expect(find.text('Groceries'), findsOneWidget);
-    expect(find.text('Simple'), findsOneWidget);
+    // The simple/complex badge is gone (ListCard README).
+    expect(find.text('Simple'), findsNothing);
 
     await disposeTree(tester);
   });
@@ -91,7 +92,8 @@ void main() {
   ) async {
     await pumpLists(tester);
 
-    await tester.tap(find.byIcon(Icons.add));
+    // The header plus (the empty state's button carries one too).
+    await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Weekend chores');

@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
+import 'app_pressable.dart';
 
-/// Pill-shaped filter/tag control matching `.chip` / `.chip-on`.
+/// A compact choice or filter (Chip README): a 36px pill, `surface-alt`
+/// with `text` when unselected, `accent` with `on-accent` when selected,
+/// label 13/16 weight 600, 12px side padding and a 6px gap to a leading
+/// [icon] (an 18px avatar for a person chip keeps its own colours).
+///
+/// The colour changes in `duration-fast` and a press scales to 0.96. The
+/// pill is 36 high but sits in a 44px touch area.
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -19,35 +26,57 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color background = selected
-        ? context.colors.accent
-        : context.colors.surfaceAlt;
-    final Color foreground = selected
-        ? context.colors.onAccent
-        : context.colors.text;
+    final AppColorTokens c = context.colors;
+    final Color background = selected ? c.accent : c.surfaceAlt;
+    final Color foreground = selected ? c.onAccent : c.text;
+    final Duration fast = context.motion(AppMotion.durationFast);
 
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(AppRadius.radiusPill),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.radiusPill),
-        onTap: onTap,
-        child: Container(
-          height: AppSizing.buttonSmall,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                icon!,
-                const SizedBox(width: AppSpacing.space2),
-              ],
-              Text(
-                label,
-                style: context.textStyles.label.copyWith(color: foreground),
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      child: SizedBox(
+        height: AppSizing.tapTarget,
+        child: AppPressable(
+          onTap: onTap,
+          pressedScale: 0.96,
+          builder: (BuildContext context, AppPressState state) => Center(
+            child: AnimatedContainer(
+              duration: fast,
+              curve: AppMotion.easeStandard,
+              height: AppSizing.buttonSmall,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space3,
               ),
-            ],
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                border: state.focused
+                    ? Border.all(color: c.accentText, width: 2)
+                    : null,
+              ),
+              child: IconTheme.merge(
+                data: IconThemeData(
+                  color: foreground,
+                  size: AppSizing.iconSmall,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (icon != null) ...[icon!, const SizedBox(width: 6)],
+                    AnimatedDefaultTextStyle(
+                      duration: fast,
+                      style: context.textStyles.label.copyWith(
+                        color: foreground,
+                        fontSize: 13,
+                        height: 16 / 13,
+                      ),
+                      child: Text(label),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
