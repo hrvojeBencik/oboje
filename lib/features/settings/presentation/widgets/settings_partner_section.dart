@@ -83,7 +83,7 @@ class SettingsPartnerSection extends StatelessWidget {
                 initials: partner.displayName.isEmpty
                     ? '?'
                     : partner.displayName[0].toUpperCase(),
-                tone: AppAvatarTone.finance,
+                tone: AppAvatarTone.partner,
               ),
               const SizedBox(width: AppSpacing.space4),
               Column(

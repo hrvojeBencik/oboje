@@ -2,35 +2,48 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
 
-/// Fill color for [AppAvatar]; see `.avatar-a` / `.avatar-b` in the canvas.
-/// [accent] is the signed-in user (`me`, cobalt), [finance] the partner
-/// (`partner`, orange).
-enum AppAvatarTone { accent, finance, neutral }
+/// Whose avatar an [AppAvatar] is (Avatar README): [me] is the signed-in
+/// user, always `me` (cobalt) on their own phone; [partner] is the other
+/// person, always `partner` (orange). [neutral] is for "nobody" or an
+/// unknown person and is not a person colour.
+enum AppAvatarTone { me, partner, neutral }
 
-/// Circular initials avatar matching `.avatar`.
+/// A person (Avatar README): a circle in the person's colour with the
+/// first letter of their name in `on-me` / `on-partner`, weight 700.
+///
+/// Sizes: [AppSizing.avatarLarge] (56, Home header), [AppSizing.avatar]
+/// (36, default), [AppSizing.avatarSmall] (24, rows) and [sizeXs] (18,
+/// inside chips). The initial scales with the size (20 / 14 / 10 / 8).
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,
     required this.initials,
-    this.tone = AppAvatarTone.accent,
+    this.tone = AppAvatarTone.me,
     this.size = AppSizing.avatar,
   });
+
+  /// Not a token: the avatar inside a person chip.
+  static const double sizeXs = 18;
 
   final String initials;
   final AppAvatarTone tone;
   final double size;
 
+  /// Avatar preview: 56 → 20, 36 → 14, 24 → 10, 18 → 8.
+  static double fontSizeFor(double size) {
+    if (size >= AppSizing.avatarLarge) return 20;
+    if (size >= AppSizing.avatar) return 14;
+    if (size >= AppSizing.avatarSmall) return 10;
+    return 8;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Color background = switch (tone) {
-      AppAvatarTone.accent => context.colors.me,
-      AppAvatarTone.finance => context.colors.partner,
-      AppAvatarTone.neutral => context.colors.surfaceAlt,
-    };
-    final Color foreground = switch (tone) {
-      AppAvatarTone.accent => context.colors.onMe,
-      AppAvatarTone.finance => context.colors.onPartner,
-      AppAvatarTone.neutral => context.colors.text,
+    final AppColorTokens c = context.colors;
+    final (Color background, Color foreground) = switch (tone) {
+      AppAvatarTone.me => (c.me, c.onMe),
+      AppAvatarTone.partner => (c.partner, c.onPartner),
+      AppAvatarTone.neutral => (c.surfaceAlt, c.text),
     };
 
     return Container(
@@ -40,9 +53,13 @@ class AppAvatar extends StatelessWidget {
       decoration: BoxDecoration(color: background, shape: BoxShape.circle),
       child: Text(
         initials,
-        style: context.textStyles.label.copyWith(
+        maxLines: 1,
+        textScaler: TextScaler.noScaling,
+        style: AppTypography.label.copyWith(
           color: foreground,
           fontWeight: FontWeight.w700,
+          fontSize: fontSizeFor(size),
+          height: 1,
         ),
       ),
     );

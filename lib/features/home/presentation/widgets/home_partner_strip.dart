@@ -21,7 +21,11 @@ class HomePartnerStrip extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        AppAvatarPair(first: data.myInitial, second: data.partnerInitial),
+        AppAvatarPair(
+          first: data.myInitial,
+          second: data.partnerInitial,
+          size: AppSizing.avatarLarge,
+        ),
         const SizedBox(width: AppSpacing.space3),
         Expanded(
           child: Column(

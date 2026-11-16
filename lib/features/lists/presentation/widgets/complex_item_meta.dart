@@ -54,7 +54,7 @@ class ComplexItemMeta extends StatelessWidget {
     final bool isMe = assignedTo == current.userId;
     return (
       initials: name[0].toUpperCase(),
-      tone: isMe ? AppAvatarTone.accent : AppAvatarTone.finance,
+      tone: isMe ? AppAvatarTone.me : AppAvatarTone.partner,
     );
   }
 
