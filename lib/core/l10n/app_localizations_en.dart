@@ -574,6 +574,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receipt => 'Receipt';
 
   @override
+  String get addReceipt => 'Add receipt';
+
+  @override
+  String get hasReceipt => 'Has a receipt';
+
+  @override
   String get chooseCategory => 'Choose a category';
 
   @override

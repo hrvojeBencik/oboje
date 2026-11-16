@@ -23,6 +23,7 @@ class TransactionGroup extends StatelessWidget {
     required this.myName,
     required this.partnerName,
     required this.today,
+    this.receiptIds = const <String>{},
     required this.onTap,
     required this.onDelete,
   });
@@ -38,6 +39,9 @@ class TransactionGroup extends StatelessWidget {
   /// instead of `DateTime.now()` so "today"/"yesterday" labelling is
   /// testable and consistent with the rest of the cubit's clock.
   final DateTime today;
+
+  /// Ids of the transactions that have a receipt photo.
+  final Set<String> receiptIds;
   final ValueChanged<Transaction> onTap;
   final ValueChanged<String> onDelete;
 
@@ -78,6 +82,7 @@ class TransactionGroup extends StatelessWidget {
                     myName: myName,
                     partnerName: partnerName,
                     showDivider: i < count - 1,
+                    hasReceipt: receiptIds.contains(group.transactions[i].id),
                     onTap: () => onTap(group.transactions[i]),
                   ),
                 ),

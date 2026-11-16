@@ -75,6 +75,7 @@ class FinanceTransactionsView extends StatelessWidget {
                       myName: state.myName,
                       partnerName: state.partnerName,
                       today: state.today,
+                      receiptIds: state.receiptIds,
                       onTap: (t) => showAddTransactionSheet(
                         context,
                         prefill: AddTransactionPrefill.existing(t),

@@ -168,4 +168,40 @@ void main() {
     );
     expect(find.text('Groceries · Shared'), findsOneWidget);
   });
+
+  testBothThemes('a paperclip shows only when the transaction has a receipt', (
+    WidgetTester tester,
+    Brightness brightness,
+  ) async {
+    final Transaction t = _tx(TransactionType.expense, Payer.user1);
+    await pumpThemed(tester, _row(t), brightness: brightness);
+    expect(find.byKey(const Key('transactionReceiptIcon')), findsNothing);
+
+    await pumpThemed(
+      tester,
+      SizedBox(
+        width: 360,
+        child: TransactionRow(
+          transaction: t,
+          category: _groceries,
+          fund: null,
+          currency: 'EUR',
+          myName: 'Mia',
+          partnerName: 'Luka',
+          showDivider: false,
+          hasReceipt: true,
+        ),
+      ),
+      brightness: brightness,
+    );
+    expect(find.byKey(const Key('transactionReceiptIcon')), findsOneWidget);
+    expect(find.byIcon(Icons.attach_file), findsOneWidget);
+    expect(
+      tester
+          .widget<Icon>(find.byKey(const Key('transactionReceiptIcon')))
+          .semanticLabel,
+      'Has a receipt',
+    );
+    expect(find.text('Konzum'), findsOneWidget);
+  });
 }

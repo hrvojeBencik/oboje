@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import '../../../../core/db/converters.dart' show AttachmentParent;
 import '../entities/attachment.dart';
 
-/// Contract for reading and writing photo attachments on a list item,
+/// Contract for reading and writing photo attachments on a list item or
+/// a transaction (receipt),
 /// scoped to the caller's active partnership (`CurrentPartnership`).
 /// Implemented by
 /// [DriftAttachmentsRepository](../../data/repositories/drift_attachments_repository.dart);
@@ -12,11 +14,32 @@ abstract class AttachmentsRepository {
   /// soft-deleted.
   Stream<List<Attachment>> watchForItem(String itemId);
 
+  /// Attachments (receipts) for the transaction [transactionId], live,
+  /// ordered by position, excluding soft-deleted.
+  Stream<List<Attachment>> watchForTransaction(String transactionId);
+
   /// Opens the picker (camera or photo library), copies the chosen photo
   /// into the app's documents dir and inserts a local-only row for it
-  /// (`AttachmentUploader` uploads it later). Returns `null` if the user
-  /// cancelled the picker.
-  Future<Attachment?> addFromPicker(String itemId, {required bool fromCamera});
+  /// under [parentType]/[itemId] (`AttachmentUploader` uploads it later).
+  /// Returns `null` if the user cancelled the picker. [itemId] is the
+  /// parent's id, whatever its kind.
+  Future<Attachment?> addFromPicker(
+    String itemId, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  });
+
+  /// Moves the receipts attached to the provisional transaction id
+  /// [fromTransactionId] (a sheet that had not saved yet) to the saved
+  /// transaction [toTransactionId].
+  Future<void> reparentTransactionAttachments(
+    String fromTransactionId,
+    String toTransactionId,
+  );
+
+  /// Soft-deletes every receipt of [transactionId] (e.g. an unsaved
+  /// sheet was dismissed).
+  Future<void> removeAllForTransaction(String transactionId);
 
   /// Soft-deletes the attachment with [id].
   Future<void> remove(String id);

@@ -247,6 +247,8 @@
   "note": "Note",
   "noteHint": "Add a note",
   "receipt": "Receipt",
+  "addReceipt": "Add receipt",
+  "hasReceipt": "Has a receipt",
   "chooseCategory": "Choose a category",
   "chooseFund": "Choose a fund",
   "transactionSaved": "Transaction saved",

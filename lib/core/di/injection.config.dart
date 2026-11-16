@@ -613,6 +613,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factoryParam<
+      _i542.AddTransactionCubit,
+      _i887.AddTransactionPrefill?,
+      dynamic
+    >(
+      (prefill, _) => _i542.AddTransactionCubit(
+        prefill,
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i1069.WatchFundsUseCase>(),
+        gh<_i1009.WatchFundUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
+        gh<_i935.AddTransactionUseCase>(),
+        gh<_i378.UpdateTransactionUseCase>(),
+        gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i197.AttachmentsRepository>(),
+      ),
+    );
     gh.factory<_i628.ListsCubit>(
       () => _i628.ListsCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -693,24 +712,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i745.WatchRunningBalanceUseCase>(),
         gh<_i131.DeleteTransactionUseCase>(),
         gh<_i798.SettleUpUseCase>(),
-        gh<_i841.Clock>(),
-        gh<_i715.CurrentPartnership>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
-    gh.factoryParam<
-      _i542.AddTransactionCubit,
-      _i887.AddTransactionPrefill?,
-      dynamic
-    >(
-      (prefill, _) => _i542.AddTransactionCubit(
-        prefill,
-        gh<_i796.WatchCategoriesUseCase>(),
-        gh<_i1069.WatchFundsUseCase>(),
-        gh<_i1009.WatchFundUseCase>(),
-        gh<_i124.WatchTransactionsUseCase>(),
-        gh<_i935.AddTransactionUseCase>(),
-        gh<_i378.UpdateTransactionUseCase>(),
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),

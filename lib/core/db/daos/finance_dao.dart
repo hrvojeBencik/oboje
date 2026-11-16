@@ -339,9 +339,15 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
     return true;
   }
 
-  /// Soft-deletes the transaction with [id] and enqueues the deletion.
+  /// Soft-deletes the transaction with [id] and enqueues the deletion,
+  /// together with its receipt photos.
   Future<void> softDeleteTransaction(String id, DateTime now) async {
     await transaction(() async {
+      await db.attachmentsDao.softDeleteForParent(
+        AttachmentParent.transaction,
+        id,
+        now,
+      );
       await (update(transactions)..where((t) => t.id.equals(id))).write(
         TransactionsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
       );

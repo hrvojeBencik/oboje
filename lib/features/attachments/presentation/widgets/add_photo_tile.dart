@@ -17,54 +17,10 @@ class AddPhotoTile extends StatelessWidget {
 
   final Future<void> Function(bool fromCamera) onPick;
 
-  Future<void> _choose(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    // The action sheet's own options pop it with a `Builder`-scoped
-    // context (rather than this method's outer `context`), so the pop
-    // always targets this specific modal route regardless of what else
-    // is on the navigator stack.
-    final bool? fromCamera = await AppBottomSheet.show<bool>(
-      context,
-      title: l10n.addPhoto,
-      child: Builder(
-        builder: (sheetContext) => Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _SourceOption(
-              icon: Icons.camera_alt_outlined,
-              label: l10n.takePhoto,
-              onTap: () => Navigator.of(sheetContext).pop(true),
-            ),
-            const SizedBox(height: AppSpacing.space2),
-            _SourceOption(
-              icon: Icons.photo_library_outlined,
-              label: l10n.chooseFromLibrary,
-              onTap: () => Navigator.of(sheetContext).pop(false),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (fromCamera == null) return;
-    // `AppBottomSheet.show`'s Future only resolves once the sheet's
-    // closing animation has fully finished, so the source picker (native
-    // on a real device) is never presented mid-dismiss; guard against the
-    // (rarer) case where this widget itself went away in the meantime.
-    if (!context.mounted) return;
-    try {
-      await onPick(fromCamera);
-    } catch (_) {
-      if (!context.mounted) return;
-      final AppLocalizations errorL10n = AppLocalizations.of(context);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => _choose(context),
+      onTap: () => choosePhotoSource(context, onPick),
       child: CustomPaint(
         painter: _DashedBorderPainter(context.colors.line),
         child: SizedBox(
@@ -78,6 +34,57 @@ class AddPhotoTile extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Opens the Camera / Library action sheet and hands the choice to
+/// [onPick] (`true` = camera); shared by [AddPhotoTile] and the
+/// transaction sheet's "Add receipt" row. Errors from [onPick] become a
+/// generic-error SnackBar.
+Future<void> choosePhotoSource(
+  BuildContext context,
+  Future<void> Function(bool fromCamera) onPick,
+) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  // The action sheet's own options pop it with a `Builder`-scoped
+  // context (rather than this method's outer `context`), so the pop
+  // always targets this specific modal route regardless of what else
+  // is on the navigator stack.
+  final bool? fromCamera = await AppBottomSheet.show<bool>(
+    context,
+    title: l10n.addPhoto,
+    child: Builder(
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SourceOption(
+            icon: Icons.camera_alt_outlined,
+            label: l10n.takePhoto,
+            onTap: () => Navigator.of(sheetContext).pop(true),
+          ),
+          const SizedBox(height: AppSpacing.space2),
+          _SourceOption(
+            icon: Icons.photo_library_outlined,
+            label: l10n.chooseFromLibrary,
+            onTap: () => Navigator.of(sheetContext).pop(false),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (fromCamera == null) return;
+  // `AppBottomSheet.show`'s Future only resolves once the sheet's
+  // closing animation has fully finished, so the source picker (native
+  // on a real device) is never presented mid-dismiss; guard against the
+  // (rarer) case where this widget itself went away in the meantime.
+  if (!context.mounted) return;
+  try {
+    await onPick(fromCamera);
+  } catch (_) {
+    if (!context.mounted) return;
+    final AppLocalizations errorL10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
   }
 }
 

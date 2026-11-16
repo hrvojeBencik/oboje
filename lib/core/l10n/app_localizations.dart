@@ -1114,6 +1114,18 @@ abstract class AppLocalizations {
   /// **'Receipt'**
   String get receipt;
 
+  /// No description provided for @addReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipt'**
+  String get addReceipt;
+
+  /// No description provided for @hasReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a receipt'**
+  String get hasReceipt;
+
   /// No description provided for @chooseCategory.
   ///
   /// In en, this message translates to:

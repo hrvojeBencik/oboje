@@ -1,13 +1,18 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
-import '../../../../core/db/converters.dart' show Payer, TransactionType;
+import '../../../../core/db/converters.dart'
+    show AttachmentParent, Payer, TransactionType;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
+import '../../../../core/util/ids.dart';
 import '../../../../core/util/money.dart';
+import '../../../attachments/domain/entities/attachment.dart';
+import '../../../attachments/domain/repositories/attachments_repository.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -46,6 +51,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     this._clock,
     this._current,
     this._db,
+    this._attachments,
   ) : super(
         AddTransactionState.editing(
           type: prefill?.initialType ?? AddTransactionType.expense,
@@ -75,6 +81,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
+  final AttachmentsRepository _attachments;
 
   /// How long `submit` waits for the use case call before giving up and
   /// surfacing `errorCode: 'timeout'` — a watchdog against a call that
@@ -85,6 +92,13 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   static Duration submitTimeout = const Duration(seconds: 15);
 
   StreamSubscription<_SheetData>? _subscription;
+  StreamSubscription<List<Attachment>>? _receiptsSubscription;
+  bool _saved = false;
+
+  /// The id receipts attach to: the edited transaction's own id, or, on a
+  /// new transaction, a provisional id that `submit` moves onto the saved
+  /// transaction (and that `close` clears again if nothing was saved).
+  late final String receiptParentId = prefill?.editing?.id ?? newId();
 
   /// The `Payer` value representing the signed-in user.
   Payer get mePayer => _current.isUser1 ? Payer.user1 : Payer.user2;
@@ -127,9 +141,32 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             ),
           );
         });
+    unawaited(_receiptsSubscription?.cancel());
+    _receiptsSubscription = _attachments
+        .watchForTransaction(receiptParentId)
+        .listen((List<Attachment> receipts) {
+          final AddTransactionState current = state;
+          if (current is AddTransactionEditing) {
+            emit(current.copyWith(receipts: receipts));
+          }
+        });
     unawaited(_loadPartnerName());
     unawaited(_loadFundBalance());
   }
+
+  /// Picks a receipt photo (camera or library) and attaches it.
+  Future<void> addReceipt({required bool fromCamera}) async {
+    await _attachments.addFromPicker(
+      receiptParentId,
+      fromCamera: fromCamera,
+      parentType: AttachmentParent.transaction,
+    );
+  }
+
+  Future<void> removeReceipt(String id) => _attachments.remove(id);
+
+  Future<File?> receiptFile(Attachment attachment) =>
+      _attachments.fileFor(attachment);
 
   void typeChanged(AddTransactionType type) {
     if (typeLocked) return;
@@ -277,6 +314,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             clearNote: note == null,
           ),
         ]).timeout(submitTimeout);
+        _saved = true;
         emit(
           AddTransactionState.saved(
             editing.copyWith(
@@ -306,6 +344,16 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           sourceItemId: prefill?.sourceItemId,
         ),
       ]).timeout(submitTimeout);
+      _saved = true;
+      try {
+        await _attachments.reparentTransactionAttachments(
+          receiptParentId,
+          transaction.id,
+        );
+      } catch (_) {
+        // The transaction is saved; a receipt that failed to move must not
+        // turn that into a failure.
+      }
       emit(AddTransactionState.saved(transaction));
     } on TimeoutException {
       emit(current.copyWith(submitting: false, errorCode: 'timeout'));
@@ -365,6 +413,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   @override
   Future<void> close() async {
     await _subscription?.cancel();
+    await _receiptsSubscription?.cancel();
+    if (!_saved && !isEditing) {
+      // Dismissed without saving: drop the provisional receipts.
+      await _attachments.removeAllForTransaction(receiptParentId);
+    }
     return super.close();
   }
 }

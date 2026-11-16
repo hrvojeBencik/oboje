@@ -15,6 +15,8 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_split_selector.dart';
+import '../../../attachments/presentation/widgets/add_photo_tile.dart';
+import '../../../attachments/presentation/widgets/attachment_gallery.dart';
 import '../../domain/entities/transaction.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_prefill.dart';
@@ -241,12 +243,24 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
         _ChipsRow(
           date: state.date,
           onDateChanged: cubit.selectDate,
+          onReceiptTap: () => choosePhotoSource(
+            context,
+            (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),
+          ),
           noteExpanded: showNote,
           onNoteTap: () {
             setState(() => _noteExpanded = true);
             _ensureSaveVisible();
           },
         ),
+        if (state.receipts.isNotEmpty)
+          AttachmentGallery(
+            attachments: state.receipts,
+            fileFor: cubit.receiptFile,
+            onAddPhoto: (fromCamera) =>
+                cubit.addReceipt(fromCamera: fromCamera),
+            onRemove: cubit.removeReceipt,
+          ),
         if (showNote)
           NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
         AppAmountNumpad(onKey: cubit.keyPressed),
@@ -263,18 +277,20 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
 }
 
 /// Date / receipt / note chips row, split out of `_AddTransactionFormState
-/// .build` to keep it short. The receipt chip is shown but inert
-/// (attachments for transactions are M5).
+/// .build` to keep it short. The "Add receipt" chip opens the camera /
+/// library chooser; attached receipts show as a gallery under the row.
 class _ChipsRow extends StatelessWidget {
   const _ChipsRow({
     required this.date,
     required this.onDateChanged,
+    required this.onReceiptTap,
     required this.noteExpanded,
     required this.onNoteTap,
   });
 
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
+  final VoidCallback onReceiptTap;
   final bool noteExpanded;
   final VoidCallback onNoteTap;
 
@@ -286,7 +302,12 @@ class _ChipsRow extends StatelessWidget {
       runSpacing: AppSpacing.space2,
       children: [
         DateChip(date: date, onChanged: onDateChanged),
-        Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
+        AppChip(
+          key: const Key('addReceiptChip'),
+          label: l10n.addReceipt,
+          icon: const Icon(Icons.attach_file, size: AppSizing.iconSmall),
+          onTap: onReceiptTap,
+        ),
         AppChip(label: l10n.note, selected: noteExpanded, onTap: onNoteTap),
       ],
     );
