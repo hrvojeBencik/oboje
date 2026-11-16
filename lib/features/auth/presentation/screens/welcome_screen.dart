@@ -1,10 +1,12 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/debug/component_gallery_screen.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
@@ -47,7 +49,14 @@ class _WelcomeBody extends StatelessWidget {
             child: Column(
               children: [
                 const Spacer(flex: 3),
-                const TwogetherLogoMark(),
+                // Debug builds only: long-press the logo for the component
+                // gallery.
+                GestureDetector(
+                  onLongPress: kDebugMode
+                      ? () => openComponentGallery(context)
+                      : null,
+                  child: const TwogetherLogoMark(),
+                ),
                 const SizedBox(height: AppSpacing.space4),
                 Text(l10n.appName, style: context.textStyles.display),
                 const SizedBox(height: AppSpacing.space2),
