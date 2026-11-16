@@ -91,13 +91,11 @@ void main() {
       tester.getSize(find.byType(TransactionRow)).height,
       greaterThanOrEqualTo(64),
     );
-    final Text amount = tester.widget(find.text('€ 42,80'));
-    expect(amount.style!.fontWeight, FontWeight.w700);
-    expect(amount.style!.color, c.text);
-    expect(
-      amount.style!.fontFeatures,
-      contains(const FontFeature.tabularFigures()),
-    );
+    final TextStyle amount = tabularRootStyle(tester, '€ 42,80');
+    expect(amount.fontWeight, FontWeight.w700);
+    expect(amount.color, c.text);
+    // Only the digits are tabular; the comma keeps its natural width.
+    expect(onlyDigitsTabular(tester, '€ 42,80'), isTrue);
     final AppAvatar avatar = tester.widget(find.byType(AppAvatar));
     expect(avatar.tone, AppAvatarTone.me);
     expect(avatar.initials, 'M');
@@ -133,9 +131,6 @@ void main() {
       brightness: brightness,
     );
     expect(_tile(tester).color, c.positiveSoft);
-    expect(
-      tester.widget<Text>(find.text('+ € 42,80')).style!.color,
-      c.positive,
-    );
+    expect(tabularRootStyle(tester, '+ € 42,80').color, c.positive);
   });
 }

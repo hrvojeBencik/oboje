@@ -67,3 +67,26 @@ Color? decorationColorOf(WidgetTester tester, Finder finder) {
   }
   return null;
 }
+
+/// The root style of the `AppTabularText` (a `Text.rich`) showing [text].
+TextStyle tabularRootStyle(WidgetTester tester, String text) {
+  final Text widget = tester.widget(find.text(text));
+  return widget.textSpan!.style!;
+}
+
+/// Whether only the digit runs of the `AppTabularText` showing [text]
+/// carry tabular figures.
+bool onlyDigitsTabular(WidgetTester tester, String text) {
+  final Text widget = tester.widget(find.text(text));
+  final List<InlineSpan> runs = (widget.textSpan! as TextSpan).children!;
+  return runs.every((InlineSpan s) {
+    final TextSpan span = s as TextSpan;
+    final bool digits = RegExp(r'^[0-9]+$').hasMatch(span.text!);
+    final bool tnum =
+        span.style?.fontFeatures?.contains(
+          const FontFeature.tabularFigures(),
+        ) ??
+        false;
+    return digits == tnum;
+  });
+}

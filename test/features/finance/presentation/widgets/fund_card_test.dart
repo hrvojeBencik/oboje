@@ -37,10 +37,9 @@ void main() {
       tester.widget<Text>(find.text('Summer in Lisbon')).style!.fontSize,
       18,
     );
-    final Text saved = tester.widget(find.text('€ 1.150,00'));
-    expect(saved.style!.fontSize, 24);
-    final Text target = tester.widget(find.text('€ 2.400,00'));
-    expect(target.style!.color, c.textMuted);
+    expect(tabularRootStyle(tester, '€ 1.150,00').fontSize, 24);
+    expect(onlyDigitsTabular(tester, '€ 1.150,00'), isTrue);
+    expect(tabularRootStyle(tester, '€ 2.400,00').color, c.textMuted);
     expect(find.byType(AppBadge), findsNothing);
 
     final DecoratedBox fill = tester.widget(

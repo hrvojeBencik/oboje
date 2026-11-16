@@ -91,6 +91,7 @@ class AppButton extends StatelessWidget {
             return Center(
               widthFactor: expand ? null : 1,
               child: AnimatedContainer(
+                width: expand ? double.infinity : null,
                 height: metrics.height,
                 duration: fast,
                 curve: AppMotion.easeStandard,

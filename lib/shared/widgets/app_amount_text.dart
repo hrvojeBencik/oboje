@@ -56,7 +56,7 @@ class AppAmountText extends StatelessWidget {
                 ),
               )
             else
-              _Glyph(chars[i], style: base),
+              _Glyph(chars[i], style: base.copyWith(fontFeatures: const [])),
         ],
       ),
     );
@@ -87,4 +87,37 @@ class _Glyph extends StatelessWidget {
     textScaler: MediaQuery.textScalerOf(context),
     text: TextSpan(text: char, style: style),
   );
+}
+
+/// Static text with tabular digits only: the brand book asks that only the
+/// digits are tabular while commas, points and the currency symbol keep
+/// their natural width, but the font's `tnum` feature also widens
+/// punctuation. This splits [text] into runs and turns `tnum` on for the
+/// digit runs alone. [style] should not carry `fontFeatures` itself.
+class AppTabularText extends StatelessWidget {
+  const AppTabularText(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  static final RegExp _runs = RegExp(r'[0-9]+|[^0-9]+');
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        style: style.copyWith(fontFeatures: const []),
+        children: <InlineSpan>[
+          for (final Match m in _runs.allMatches(text))
+            TextSpan(
+              text: m[0],
+              style: AppAmountText._isDigit(m[0]!)
+                  ? const TextStyle(fontFeatures: AppTypography.tabularFigures)
+                  : null,
+            ),
+        ],
+      ),
+      maxLines: 1,
+    );
+  }
 }

@@ -46,6 +46,18 @@ void main() {
     expect(d.color, c.accent);
     expect(d.borderRadius, BorderRadius.circular(AppRadius.radiusPill));
     expect(tester.getSize(find.byType(AppButton)).height, 52);
+    // Full width: the pill fills the row, not just its label.
+    expect(
+      tester
+          .getSize(
+            find.descendant(
+              of: find.byType(AppButton),
+              matching: find.byType(AnimatedContainer),
+            ),
+          )
+          .width,
+      tester.getSize(find.byType(AppButton)).width,
+    );
     final Text text = tester.widget(find.text('Save expense'));
     expect(text.style!.color, c.onAccent);
   });

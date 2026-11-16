@@ -4,6 +4,7 @@ import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../../../shared/widgets/app_pressable.dart';
@@ -110,7 +111,7 @@ class TransactionRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    AppTabularText(
                       formatMoney(
                         transaction.signedAmount,
                         currency: currency,
@@ -118,7 +119,6 @@ class TransactionRow extends StatelessWidget {
                       ),
                       style: context.textStyles.body.copyWith(
                         fontWeight: FontWeight.w700,
-                        fontFeatures: AppTypography.tabularFigures,
                         color: transaction.amountColor(c),
                       ),
                     ),

@@ -105,7 +105,20 @@ void main() {
     expect(style.fontSize, 44);
     expect(style.fontWeight, FontWeight.w800);
     expect(style.color, c.text);
-    expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
+    // The currency symbol keeps its natural width; digits are tabular.
+    expect(style.fontFeatures, isEmpty);
+    final RichText digit = tester.widget(
+      find
+          .descendant(
+            of: find.byType(AppAmountText),
+            matching: find.byType(RichText),
+          )
+          .at(1),
+    );
+    expect(
+      digit.text.style!.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
 
     value.value = '€42,85';
     await tester.pump();
