@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Luka owes you'), findsOneWidget);
-    expect(_amount('€ 84,50'), findsOneWidget);
+    expect(_amount('€84,50'), findsOneWidget);
     expect(find.text('Running balance since Oct 1'), findsOneWidget);
     expect(_heroFill(tester), c.hero);
     final Text sentence = tester.widget(find.text('Luka owes you'));
@@ -68,7 +68,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('You owe Luka'), findsOneWidget);
-    expect(_amount('€ 31,00'), findsOneWidget);
+    expect(_amount('€31,00'), findsOneWidget);
     expect(find.text('Settle up'), findsOneWidget);
   });
 
@@ -89,7 +89,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('All square'), findsOneWidget);
-    expect(_amount('€ 0,00'), findsOneWidget);
+    expect(_amount('€0,00'), findsOneWidget);
     expect(find.text('Settle up'), findsNothing);
     expect(find.byKey(const Key('balanceSquareDisc')), findsOneWidget);
     expect(find.text('Running balance since Nov 12'), findsOneWidget);
@@ -104,9 +104,9 @@ void main() {
       const AppBalanceHero(balance: 5000, partnerName: 'Luka', currency: 'EUR'),
       brightness: brightness,
     );
-    expect(_amount('€ 0,00'), findsOneWidget);
+    expect(_amount('€0,00'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(_amount('€ 50,00'), findsOneWidget);
+    expect(_amount('€50,00'), findsOneWidget);
     // No date yet: no caption.
     expect(find.textContaining('Running balance since'), findsNothing);
   });

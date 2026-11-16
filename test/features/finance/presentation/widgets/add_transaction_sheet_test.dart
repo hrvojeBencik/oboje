@@ -107,7 +107,7 @@ void main() {
 
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is AppAmountText && w.text == '€ 64,30',
+          (Widget w) => w is AppAmountText && w.text == '€64,30',
         ),
         findsOneWidget,
       );
@@ -352,9 +352,9 @@ void main() {
     final AppLocalizations l10n = AppLocalizations.of(
       tester.element(find.text('open')),
     );
-    expect(find.text(l10n.availableBalance('€ 50,00')), findsOneWidget);
+    expect(find.text(l10n.availableBalance('€50,00')), findsOneWidget);
 
-    // 40,00 — comfortably within the known (€ 50,00) balance, so the
+    // 40,00 — comfortably within the known (€50,00) balance, so the
     // guard doesn't block Save; the fake use case rejects it anyway.
     for (final String key in ['4', '0', ',', '0', '0']) {
       await tester.tap(find.text(key));
@@ -383,7 +383,7 @@ void main() {
     // recovered instead of getting stuck.
     expect(
       find.byWidgetPredicate(
-        (Widget w) => w is AppAmountText && w.text == '€ 40,00',
+        (Widget w) => w is AppAmountText && w.text == '€40,00',
       ),
       findsOneWidget,
     );

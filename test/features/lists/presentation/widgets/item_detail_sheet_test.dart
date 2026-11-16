@@ -126,7 +126,7 @@ void main() {
       expect(find.text('Due date'), findsOneWidget);
       expect(find.text('20 Sep 2026'), findsOneWidget);
       expect(find.text('Estimated cost'), findsOneWidget);
-      expect(find.text('€ 320,00'), findsOneWidget);
+      expect(find.text('€320,00'), findsOneWidget);
       expect(find.text('Assigned to'), findsOneWidget);
       expect(find.text('Me'), findsOneWidget);
       expect(find.text('Partner'), findsOneWidget);

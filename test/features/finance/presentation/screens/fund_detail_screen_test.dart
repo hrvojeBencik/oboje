@@ -105,7 +105,7 @@ void main() {
     await pumpDetail(tester, targetAmount: 200000);
 
     expect(find.text('Italy trip'), findsOneWidget);
-    expect(find.text('€ 0,00'), findsOneWidget);
+    expect(find.text('€0,00'), findsOneWidget);
     expect(find.text('History'), findsNothing);
 
     await disposeTree(tester);
@@ -122,7 +122,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(find.text('€ 3,00'), findsOneWidget);
+    expect(find.text('€3,00'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
     expect(find.text('Deposit'), findsWidgets);
 
@@ -133,7 +133,7 @@ void main() {
       'available balance, instead of letting the user hit an unrecoverable '
       'spinner', (tester) async {
     await pumpDetail(tester, seedDeposit: 10000);
-    expect(find.text('€ 100,00'), findsOneWidget);
+    expect(find.text('€100,00'), findsOneWidget);
 
     final AppLocalizations l10n = AppLocalizations.of(
       tester.element(find.text('Italy trip')),
@@ -143,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The sheet's one-shot fund-balance load has landed.
-    expect(find.text(l10n.availableBalance('€ 100,00')), findsOneWidget);
+    expect(find.text(l10n.availableBalance('€100,00')), findsOneWidget);
 
     await typeAmount(tester, ['1', '5', '0', ',', '0', '0']);
 
@@ -163,7 +163,7 @@ void main() {
     );
     // The sheet stayed open with the typed amount still there; the
     // balance underneath is unaffected either way.
-    expect(find.text('€ 100,00'), findsOneWidget);
+    expect(find.text('€100,00'), findsOneWidget);
 
     await disposeTree(tester);
   });

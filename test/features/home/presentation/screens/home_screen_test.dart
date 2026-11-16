@@ -104,7 +104,7 @@ void main() {
     expect(find.text('Settle up'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (Widget w) => w is AppAmountText && w.text == '€ 32,15',
+        (Widget w) => w is AppAmountText && w.text == '€32,15',
       ),
       findsOneWidget,
     );

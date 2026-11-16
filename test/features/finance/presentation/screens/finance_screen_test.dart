@@ -82,12 +82,12 @@ void main() {
       // (TransactionRow: expenses carry no sign).
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is AppAmountText && w.text == '€ 64,30',
+          (Widget w) => w is AppAmountText && w.text == '€64,30',
         ),
         findsOneWidget,
       );
-      expect(find.text('€ 64,30'), findsOneWidget);
-      expect(find.textContaining('− € 64,30'), findsNothing);
+      expect(find.text('€64,30'), findsOneWidget);
+      expect(find.textContaining('−€64,30'), findsNothing);
       expect(find.textContaining('TODAY'), findsOneWidget);
 
       await disposeTree(tester);
@@ -161,7 +161,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(TransactionRow),
-        matching: find.text('€ 64,30'),
+        matching: find.text('€64,30'),
       ),
       findsOneWidget,
     );
@@ -181,7 +181,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(TransactionRow),
-        matching: find.text('€ 64,30'),
+        matching: find.text('€64,30'),
       ),
       findsOneWidget,
     );
