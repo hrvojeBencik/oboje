@@ -58,6 +58,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
               prefill?.payer ?? (_current.isUser1 ? Payer.user1 : Payer.user2),
           date: prefill?.occurredOn ?? _clock.now(),
           note: prefill?.note ?? '',
+          myShareBps: _myShareFromStored(
+            prefill?.editing?.user1ShareBps ?? 5000,
+            _current.isUser1,
+          ),
         ),
       );
 
@@ -163,6 +167,17 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     emit(current.copyWith(payer: payer));
   }
 
+  /// Sets the split: the signed-in user's share of the expense in basis
+  /// points (the sheet stores it as user1's share on submit).
+  void selectSplit(int myShareBps) {
+    final AddTransactionState current = state;
+    if (current is! AddTransactionEditing) return;
+    emit(current.copyWith(myShareBps: myShareBps.clamp(0, 10000)));
+  }
+
+  static int _myShareFromStored(int user1ShareBps, bool isUser1) =>
+      isUser1 ? user1ShareBps : 10000 - user1ShareBps;
+
   void selectDate(DateTime date) {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
@@ -233,6 +248,13 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final String? categoryId = isFund ? null : current.categoryId;
     final String? fundId = isFund ? current.fundId : null;
     final Payer paidBy = isFund ? Payer.shared : current.payer;
+    // Only an expense paid by a partner is split; anything else keeps the
+    // default so the stored value never carries a stale choice.
+    final bool split =
+        type == TransactionType.expense && paidBy != Payer.shared;
+    final int user1ShareBps = !split
+        ? 5000
+        : _myShareFromStored(current.myShareBps, _current.isUser1);
     final String? note = current.note.trim().isEmpty
         ? null
         : current.note.trim();
@@ -250,6 +272,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             clearFund: !isFund,
             paidBy: paidBy,
             occurredOn: current.date,
+            user1ShareBps: user1ShareBps,
             note: note,
             clearNote: note == null,
           ),
@@ -263,6 +286,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
               fundId: fundId,
               paidBy: paidBy,
               occurredOn: current.date,
+              user1ShareBps: user1ShareBps,
               note: note,
             ),
           ),
@@ -277,6 +301,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           fundId: fundId,
           paidBy: paidBy,
           occurredOn: current.date,
+          user1ShareBps: user1ShareBps,
           note: note,
           sourceItemId: prefill?.sourceItemId,
         ),

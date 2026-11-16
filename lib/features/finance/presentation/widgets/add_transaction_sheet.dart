@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/db/converters.dart' show Payer;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
@@ -13,6 +14,7 @@ import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
+import '../../../../shared/widgets/app_split_selector.dart';
 import '../../domain/entities/transaction.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_prefill.dart';
@@ -358,6 +360,20 @@ class _FormTop extends StatelessWidget {
             mePayer: cubit.mePayer,
             partnerPayer: cubit.partnerPayer,
             onChanged: cubit.selectPayer,
+          ),
+        if (state.type == AddTransactionType.expense)
+          AppSplitSelector(
+            myName: l10n.payerMe,
+            partnerName: state.partnerName ?? '',
+            amount: parseMoney(state.amountInput) ?? 0,
+            currency: currency,
+            paidBy: state.payer == Payer.shared
+                ? SplitPayer.joint
+                : state.payer == cubit.mePayer
+                ? SplitPayer.me
+                : SplitPayer.partner,
+            myShareBps: state.myShareBps,
+            onChanged: cubit.selectSplit,
           ),
       ],
     );

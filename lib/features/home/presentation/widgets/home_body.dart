@@ -9,23 +9,22 @@ import '../bloc/home_cubit.dart';
 import '../bloc/home_state.dart';
 import 'home_countdown_section.dart';
 import 'home_lists_strip.dart';
-import 'home_month_card.dart';
+import 'home_balance_hero.dart';
 import 'home_partner_strip.dart';
 import 'home_upcoming_card.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Nothing at all to show: no active lists, no countdown/upcoming events,
-/// and no spend/income recorded this month.
+/// and no transaction recorded yet.
 bool _isEmpty(HomeData data) =>
     data.countdown == null &&
     data.activeLists.isEmpty &&
     data.upcoming.isEmpty &&
-    data.month.spend == 0 &&
-    data.month.income == 0;
+    data.balance.since == null;
 
 /// The scrollable body of `HomeScreen`: a loading spinner, the empty
 /// state when there is nothing at all, or every section in order
-/// (partner strip, countdown, active lists, this month, upcoming), each
+/// (partner strip, balance hero, countdown, active lists, upcoming), each
 /// separated by `AppSpacing.space4`, matching `Main.dc.html`.
 class HomeBody extends StatelessWidget {
   const HomeBody({super.key});
@@ -47,15 +46,11 @@ class HomeBody extends StatelessWidget {
             children: [
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
+              HomeBalanceHero(data: data),
+              const SizedBox(height: AppSpacing.space4),
               HomeCountdownSection(countdown: data.countdown),
               const SizedBox(height: AppSpacing.space4),
               HomeListsStrip(lists: data.activeLists),
-              const SizedBox(height: AppSpacing.space4),
-              HomeMonthCard(
-                month: data.month,
-                currency: data.currency,
-                partnerName: data.partnerName,
-              ),
               const SizedBox(height: AppSpacing.space4),
               HomeUpcomingCard(events: data.upcoming),
             ],
