@@ -89,6 +89,7 @@ class AppButton extends StatelessWidget {
                 ? colors.textMuted
                 : palette.foreground;
             return Center(
+              widthFactor: expand ? null : 1,
               child: AnimatedContainer(
                 height: metrics.height,
                 duration: fast,

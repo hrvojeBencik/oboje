@@ -16,6 +16,7 @@ import '../../domain/reminder_option.dart';
 import '../bloc/event_detail_cubit.dart';
 import '../bloc/event_detail_state.dart';
 import 'event_detail_menu.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// The `EventDetailLoaded` body: header (back + [EventDetailMenu]),
 /// pinned badge, title, a card of date/location/reminder rows, the "Show
@@ -110,27 +111,14 @@ class EventDetailContent extends StatelessWidget {
   Future<void> _delete(BuildContext context, Event event) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EventDetailCubit cubit = context.read<EventDetailCubit>();
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext context) => AlertDialog(
-        title: Text(l10n.deleteEvent),
-        content: Text(l10n.deleteEventConfirm(event.title)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.settingsCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(
-              l10n.deleteEvent,
-              style: TextStyle(color: context.colors.negative),
-            ),
-          ),
-        ],
-      ),
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteEvent,
+      body: l10n.deleteEventConfirm(event.title),
+      cancelLabel: l10n.settingsCancel,
+      confirmLabel: l10n.deleteEvent,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await cubit.deleteEvent();
     if (context.mounted) unawaited(context.router.maybePop());
   }
