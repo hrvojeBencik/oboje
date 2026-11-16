@@ -32,7 +32,15 @@ enum Payer { user1, user2, shared }
 enum Frequency { weekly, monthly, yearly }
 
 /// The operation a queued outbox row represents.
-enum OutboxOp { upsert, delete }
+///
+/// - [upsert]: the payload is a whole row; sent as an upsert. Used for
+///   newly created rows, and by outbox rows written by older app versions
+///   (which held a full snapshot for every edit).
+/// - [update]: the payload holds only `id`, `updated_at` and the columns the
+///   edit changed; sent as an UPDATE by id so concurrent edits to other
+///   columns of the same row are not overwritten.
+/// - [delete]: soft delete.
+enum OutboxOp { upsert, update, delete }
 
 /// Converts `camelCase` enum member names to `snake_case` strings so the
 /// values stored locally match the Postgres schema used in M1 sync.

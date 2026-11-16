@@ -97,6 +97,9 @@ class RecurringRulesDao extends DatabaseAccessor<AppDatabase>
   /// Advances the rule's `nextRunOn` to [nextRunOn] (past every occurrence
   /// materialized for it) and enqueues the upsert.
   Future<void> markRun(String id, DateTime nextRunOn, DateTime now) async {
+    final before = await (select(
+      recurringRules,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
     await (update(recurringRules)..where((t) => t.id.equals(id))).write(
       RecurringRulesCompanion(
         nextRunOn: Value(nextRunOn),
@@ -106,26 +109,29 @@ class RecurringRulesDao extends DatabaseAccessor<AppDatabase>
     final row = await (select(
       recurringRules,
     )..where((t) => t.id.equals(id))).getSingle();
-    await db.outboxDao.enqueue(
+    await db.outboxDao.enqueueWrite(
       tableName: 'recurring_rules',
       rowId: row.id,
-      op: OutboxOp.upsert,
-      payload: row.toRemoteJson(),
+      before: before?.toRemoteJson(),
+      after: row.toRemoteJson(),
     );
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertRule(RecurringRulesCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        recurringRules,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(recurringRules).insertOnConflictUpdate(c);
       final row = await (select(
         recurringRules,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'recurring_rules',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -147,11 +153,16 @@ class RecurringRulesDao extends DatabaseAccessor<AppDatabase>
 
   /// Applies an incoming remote rule with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteRule(RecurringRuleRow row) async {
+  Future<void> applyRemoteRule(
+    RecurringRuleRow row, {
+    bool force = false,
+  }) async {
     final existing = await (select(
       recurringRules,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(recurringRules).insertOnConflictUpdate(row);

@@ -80,15 +80,18 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertEvent(EventsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        events,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(events).insertOnConflictUpdate(c);
       final row = await (select(
         events,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'events',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -110,11 +113,13 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
 
   /// Applies an incoming remote event with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteEvent(EventRow row) async {
+  Future<void> applyRemoteEvent(EventRow row, {bool force = false}) async {
     final existing = await (select(
       events,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(events).insertOnConflictUpdate(row);

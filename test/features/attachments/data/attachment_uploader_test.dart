@@ -71,7 +71,7 @@ void main() {
   }
 
   test('uploads a pending attachment to <partnership>/<parent>/<id>.jpg, marks '
-      'it uploaded and enqueues an outbox upsert', () async {
+      'it uploaded and enqueues an outbox update', () async {
     await insertPending('a1');
     await db.outboxDao.markDone((await db.outboxDao.pending()).single.seq);
 
@@ -86,7 +86,7 @@ void main() {
     expect(rows.single.storagePath, 'p1/item1/a1.jpg');
     final pending = await db.outboxDao.pending();
     expect(pending, hasLength(1));
-    expect(pending.single.op, OutboxOp.upsert);
+    expect(pending.single.op, OutboxOp.update);
   });
 
   test(

@@ -33,6 +33,51 @@ class OutboxDao extends DatabaseAccessor<AppDatabase> with _$OutboxDaoMixin {
     );
   }
 
+  /// Queues the write that turned [before] (the row's remote JSON before
+  /// the write, `null` if the row did not exist) into [after]. A new row is
+  /// queued as a full [OutboxOp.upsert]; an edit of an existing row is
+  /// queued as an [OutboxOp.update] carrying only `id`, `updated_at` and
+  /// the columns whose value changed, so a stale snapshot of the other
+  /// columns can never overwrite a partner's concurrent edit.
+  Future<int> enqueueWrite({
+    required String tableName,
+    required String rowId,
+    required Map<String, Object?>? before,
+    required Map<String, Object?> after,
+  }) {
+    if (before == null) {
+      return enqueue(
+        tableName: tableName,
+        rowId: rowId,
+        op: OutboxOp.upsert,
+        payload: after,
+      );
+    }
+    final patch = <String, Object?>{
+      for (final entry in after.entries)
+        if (entry.key == 'id' ||
+            entry.key == 'updated_at' ||
+            before[entry.key] != entry.value)
+          entry.key: entry.value,
+    };
+    return enqueue(
+      tableName: tableName,
+      rowId: rowId,
+      op: OutboxOp.update,
+      payload: patch,
+    );
+  }
+
+  /// Pending rows for one row of one table, oldest first.
+  Future<List<OutboxRow>> pendingForRow(String tableName, String rowId) {
+    return (select(outbox)
+          ..where(
+            (t) => t.targetTable.equals(tableName) & t.rowId.equals(rowId),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.seq)]))
+        .get();
+  }
+
   /// Rows waiting to be sent, oldest first.
   Future<List<OutboxRow>> pending({int limit = 50}) {
     return (select(outbox)

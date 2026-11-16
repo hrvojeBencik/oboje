@@ -197,15 +197,26 @@ class SyncEngine {
     _draining = true;
     var erroredThisRound = false;
     final failedSeqs = <int>{};
+    // Rows whose earlier outbox entry (same table + row id) failed this
+    // round: left untouched until the next round so a later edit can never
+    // reach the server before the create it depends on.
+    final failedRowKeys = <String>{};
+    final deferredSeqs = <int>{};
     var worstFailedAttempts = 0;
     try {
       while (true) {
         final rows = await _db.outboxDao.pending(limit: 50);
-        final batch = rows.where((row) => !failedSeqs.contains(row.seq));
+        final batch = rows.where(
+          (row) =>
+              !failedSeqs.contains(row.seq) && !deferredSeqs.contains(row.seq),
+        );
         if (batch.isEmpty) break;
         _setStatus(SyncStatus.pending);
         for (final row in batch) {
-          if (!syncedTables.contains(row.targetTable)) {
+          final rowKey = '${row.targetTable}/${row.rowId}';
+          if (failedRowKeys.contains(rowKey)) {
+            deferredSeqs.add(row.seq);
+          } else if (!syncedTables.contains(row.targetTable)) {
             await _dropRow(row, 'table no longer synced');
             erroredThisRound = true;
           } else if (row.attempts > 20) {
@@ -213,14 +224,24 @@ class SyncEngine {
             erroredThisRound = true;
           } else {
             try {
-              await _push(row);
-              await _db.outboxDao.markDone(row.seq);
+              final result = await _push(row);
+              if (result.applied) {
+                await _db.outboxDao.markDone(row.seq);
+                await _applyUpdateResponse(row, result.updatedRow);
+              } else {
+                // An update for a row the server doesn't have (its create
+                // was dropped or never happened): nothing to patch, and
+                // retrying would jam the queue forever.
+                await _dropRow(row, 'row does not exist remotely');
+                erroredThisRound = true;
+              }
             } on RemoteRejected catch (e) {
               await _dropRow(row, 'rejected: ${e.reason}');
               erroredThisRound = true;
             } catch (e) {
               await _db.outboxDao.markFailed(row.seq, e.toString());
               failedSeqs.add(row.seq);
+              failedRowKeys.add(rowKey);
               worstFailedAttempts = max(worstFailedAttempts, row.attempts + 1);
             }
           }
@@ -245,8 +266,41 @@ class SyncEngine {
     }
   }
 
-  Future<void> _push(OutboxRow row) async {
+  /// Makes the server's answer to our own UPDATE the source of truth
+  /// locally: applies the full updated row (merged with any patches for the
+  /// row still pending, forced past the `updated_at` check, since the
+  /// server's value equals the local one). Never enqueues; a failure here
+  /// is harmless, the next pull/echo converges the row.
+  Future<void> _applyUpdateResponse(
+    OutboxRow row,
+    Map<String, Object?>? updated,
+  ) async {
+    if (updated == null) return;
+    try {
+      await applyRemote(
+        RemoteChange(
+          tableName: row.targetTable,
+          rowId: row.rowId,
+          row: updated,
+          updatedAt: DateTime.parse(updated['updated_at']! as String).toUtc(),
+        ),
+        force: true,
+      );
+    } catch (e) {
+      debugPrint('SyncEngine: applying update response failed: $e');
+    }
+  }
+
+  /// Sends [row]. `applied` is false only when an update found no remote
+  /// row; [updatedRow] is the server's row after an update.
+  Future<({bool applied, Map<String, Object?>? updatedRow})> _push(
+    OutboxRow row,
+  ) async {
     final payload = jsonDecode(row.payload) as Map<String, Object?>;
+    if (row.op == OutboxOp.update) {
+      final updated = await _remote.update(row.targetTable, payload);
+      return (applied: updated != null, updatedRow: updated);
+    }
     if (row.op == OutboxOp.delete) {
       final deletedAtRaw = payload['deleted_at'] as String?;
       final deletedAt = deletedAtRaw != null
@@ -256,6 +310,7 @@ class SyncEngine {
     } else {
       await _remote.upsert(row.targetTable, payload);
     }
+    return (applied: true, updatedRow: null);
   }
 
   /// Permanently removes [row] from the outbox without sending it,
