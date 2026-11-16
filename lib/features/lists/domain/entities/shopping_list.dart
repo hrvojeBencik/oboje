@@ -22,5 +22,11 @@ abstract class ShoppingList with _$ShoppingList {
     @Default(0) int openCount,
     @Default(0) int totalCount,
     int? estimatedTotal,
+
+    /// Optional budget in minor units; [plannedTotal] and [spentTotal]
+    /// are the sums of item prices (all items / checked items).
+    int? budgetMinor,
+    @Default(0) int plannedTotal,
+    @Default(0) int spentTotal,
   }) = _ShoppingList;
 }

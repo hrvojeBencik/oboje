@@ -80,6 +80,7 @@ extension ListRowRemoteJson on ListRow {
     'icon': icon,
     'type': enumNameToSnakeCase(type.name),
     'position': position,
+    'budget_minor': budgetMinor,
   };
 }
 
@@ -254,6 +255,7 @@ class RemoteJson {
     icon: json['icon'] as String?,
     type: _parseEnum(ListType.values, json, 'type'),
     position: json['position']! as int,
+    budgetMinor: json['budget_minor'] as int?,
   );
 
   static ListItemRow toListItemRow(Map<String, Object?> json) => ListItemRow(

@@ -10,4 +10,7 @@ class Lists extends Table with SyncedColumns {
   TextColumn get icon => text().nullable()();
   TextColumn get type => text().map(listTypeConverter)();
   IntColumn get position => integer()();
+
+  /// Optional budget in minor units of the partnership currency.
+  IntColumn get budgetMinor => integer().nullable()();
 }

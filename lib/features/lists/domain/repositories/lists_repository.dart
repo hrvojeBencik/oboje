@@ -19,9 +19,14 @@ abstract class ListsRepository {
     required String name,
     String? icon,
     required ListType type,
+    int? budgetMinor,
   });
 
   Future<void> renameList(String listId, {required String name, String? icon});
+
+  /// Sets the list's budget in minor units, or clears it when [budgetMinor]
+  /// is `null`. Negative values are rejected with an [ArgumentError].
+  Future<void> setBudget(String listId, int? budgetMinor);
 
   Future<void> deleteList(String listId);
 

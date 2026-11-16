@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -69,6 +69,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         // Per-expense split, stored as user1's share in basis points.
         await m.addColumn(transactions, transactions.user1ShareBps);
+      }
+      if (from < 3) {
+        // Optional per-list budget.
+        await m.addColumn(lists, lists.budgetMinor);
       }
     },
   );
