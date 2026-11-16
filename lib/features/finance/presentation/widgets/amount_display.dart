@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 
-/// Large (44px Sora) live-formatted amount matching `AddExpense.dc.html`,
+/// Large (44px Schibsted Grotesk) live-formatted amount matching `AddExpense.dc.html`,
 /// with a static caret bar suggesting active text entry. Shows an em-dash
 /// while [amountInput] doesn't parse to a valid amount yet (e.g. empty).
 class AmountDisplay extends StatelessWidget {
@@ -21,7 +21,7 @@ class AmountDisplay extends StatelessWidget {
     final int? minor = parseMoney(amountInput);
     return Center(
       // `FittedBox` (not a bare `Row`): a large seeded/typed amount (e.g.
-      // withdrawing several hundred at 44px Sora) can be wider than the
+      // withdrawing several hundred at 44px) can be wider than the
       // sheet, and unlike ellipsis-truncating a label, silently clipping
       // digits off a money amount would misrepresent it — shrinking the
       // whole row to fit keeps every digit visible instead.

@@ -18,7 +18,7 @@ const List<String> _keys = <String>[
 ];
 
 /// Numeric keypad for money entry: 3-column grid, 56px-tall keys, surface
-/// fill, radius 12, Sora 22/w600 digits. Emits '0'-'9', ',' and 'backspace'.
+/// fill, radius 12, 22/w600 digits. Emits '0'-'9', ',' and 'backspace'.
 class AppAmountNumpad extends StatelessWidget {
   const AppAmountNumpad({super.key, required this.onKey});
 
