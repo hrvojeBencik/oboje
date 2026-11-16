@@ -14,6 +14,7 @@ import '../widgets/settings_account_section.dart';
 import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_header.dart';
+import '../widgets/settings_legal_section.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_profile_section.dart';
 
@@ -129,6 +130,8 @@ class _SettingsList extends StatelessWidget {
           const SizedBox(height: AppSpacing.space4),
         ],
         const SettingsAppearanceSection(),
+        const SizedBox(height: AppSpacing.space4),
+        const SettingsLegalSection(),
         const SizedBox(height: AppSpacing.space4),
         const SettingsAccountSection(),
         const SizedBox(height: AppSpacing.space4),

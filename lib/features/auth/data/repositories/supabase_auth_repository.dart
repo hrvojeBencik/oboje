@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -192,6 +193,35 @@ class SupabaseAuthRepository implements AuthRepository {
       throw AuthFailure(e.message);
     } catch (_) {
       throw const AuthFailure(null);
+    }
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _client.rpc<void>('delete_account');
+    } on PostgrestException catch (e) {
+      // The server answered and refused.
+      debugPrint('SupabaseAuthRepository: delete_account failed: ${e.code}');
+      throw const AccountDeletionFailure();
+    } on AuthException {
+      throw const AccountDeletionFailure();
+    } catch (_) {
+      // Anything else (socket, DNS, timeout, client exception) means the
+      // request never got an answer.
+      throw const AccountDeletionFailure(offline: true);
+    }
+    // The server has deleted the user, so a global sign-out would be
+    // rejected: end the session on this device only.
+    try {
+      await _client.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // The account is gone either way; the stale token cannot refresh.
+    }
+    if (_googleInitialized) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
     }
   }
 

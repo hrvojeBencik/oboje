@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../bloc/sign_out_cubit.dart';
 import '../bloc/sign_out_state.dart';
+import 'settings_delete_account_row.dart';
 import 'settings_group.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 
@@ -63,6 +64,7 @@ class SettingsAccountSection extends StatelessWidget {
                 style: context.textStyles.label,
               ),
             ),
+            const SettingsDeleteAccountRow(),
           ],
         ),
       ),

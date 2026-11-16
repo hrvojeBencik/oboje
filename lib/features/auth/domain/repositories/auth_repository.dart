@@ -23,6 +23,18 @@ class AuthFailure implements Exception {
   String toString() => 'AuthFailure($message, cancelled: $cancelled)';
 }
 
+/// Thrown by [AuthRepository.deleteAccount] when the account was not
+/// deleted. [offline] is true when the server could not be reached, so the
+/// caller can ask the user to reconnect instead of showing a generic error.
+class AccountDeletionFailure implements Exception {
+  const AccountDeletionFailure({this.offline = false});
+
+  final bool offline;
+
+  @override
+  String toString() => 'AccountDeletionFailure(offline: $offline)';
+}
+
 /// Contract for authentication against the backend. Implemented by
 /// [SupabaseAuthRepository](../../data/repositories/supabase_auth_repository.dart)
 /// in M2; tests may provide a fake.
@@ -49,4 +61,9 @@ abstract class AuthRepository {
   Future<void> sendPasswordReset(String email);
 
   Future<void> signOut();
+
+  /// Permanently deletes the signed-in user's account on the server, then
+  /// drops the local session. Throws [AccountDeletionFailure] (and leaves
+  /// the session untouched) if the server did not confirm the deletion.
+  Future<void> deleteAccount();
 }

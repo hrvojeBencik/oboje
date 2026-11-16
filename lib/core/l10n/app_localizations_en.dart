@@ -206,8 +206,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithEmail => 'Continue with email';
 
   @override
-  String get termsCaption =>
-      'By continuing you agree to the Terms and Privacy Policy.';
+  String get termsCaptionLead => 'By continuing you agree to the ';
+
+  @override
+  String get termsCaptionTerms => 'Terms';
+
+  @override
+  String get termsCaptionJoin => ' and ';
+
+  @override
+  String get termsCaptionPrivacy => 'Privacy Policy';
+
+  @override
+  String get termsCaptionEnd => '.';
+
+  @override
+  String get legalLinkFailed => 'Could not open the page. Please try again.';
 
   @override
   String get emailAuthTitle => 'Email';
@@ -283,7 +297,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pairingShareCode => 'Share code';
+  String get pairingShareInvite => 'Share invite';
+
+  @override
+  String get pairingCopyCode => 'Copy code';
+
+  @override
+  String pairingInviteMessage(String appName, String code) {
+    return 'Join me on $appName! Install the app, choose \"I have a code\" and enter $code.';
+  }
 
   @override
   String get pairingCodeCopied => 'Code copied';
@@ -351,6 +373,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppearanceSection => 'APPEARANCE';
 
   @override
+  String get settingsLegalSection => 'LEGAL';
+
+  @override
+  String get settingsTerms => 'Terms of use';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
   String get settingsThemeSystem => 'System';
 
   @override
@@ -402,6 +433,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSignOutAnyway => 'Sign out anyway';
+
+  @override
+  String get settingsDeleteAccount => 'Delete account';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete your account?';
+
+  @override
+  String settingsDeleteAccountBody(String appName) {
+    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.';
+  }
+
+  @override
+  String settingsDeleteAccountTypeHint(String phrase) {
+    return 'Type $phrase to confirm';
+  }
+
+  @override
+  String get settingsDeleteAccountPhrase => 'DELETE';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Delete my account';
+
+  @override
+  String get settingsDeleteAccountOffline =>
+      'You are offline. Connect to the internet to delete your account. Nothing was deleted.';
+
+  @override
+  String get settingsDeleteAccountFailed =>
+      'We could not delete your account. Nothing was deleted. Please try again.';
 
   @override
   String settingsVersion(String version) {

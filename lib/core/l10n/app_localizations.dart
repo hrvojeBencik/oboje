@@ -442,11 +442,41 @@ abstract class AppLocalizations {
   /// **'Continue with email'**
   String get continueWithEmail;
 
-  /// No description provided for @termsCaption.
+  /// No description provided for @termsCaptionLead.
   ///
   /// In en, this message translates to:
-  /// **'By continuing you agree to the Terms and Privacy Policy.'**
-  String get termsCaption;
+  /// **'By continuing you agree to the '**
+  String get termsCaptionLead;
+
+  /// No description provided for @termsCaptionTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get termsCaptionTerms;
+
+  /// No description provided for @termsCaptionJoin.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get termsCaptionJoin;
+
+  /// No description provided for @termsCaptionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get termsCaptionPrivacy;
+
+  /// No description provided for @termsCaptionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get termsCaptionEnd;
+
+  /// No description provided for @legalLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the page. Please try again.'**
+  String get legalLinkFailed;
 
   /// No description provided for @emailAuthTitle.
   ///
@@ -586,11 +616,23 @@ abstract class AppLocalizations {
   /// **'Expires {date}'**
   String pairingExpiresCaption(String date);
 
-  /// No description provided for @pairingShareCode.
+  /// No description provided for @pairingShareInvite.
   ///
   /// In en, this message translates to:
-  /// **'Share code'**
-  String get pairingShareCode;
+  /// **'Share invite'**
+  String get pairingShareInvite;
+
+  /// No description provided for @pairingCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get pairingCopyCode;
+
+  /// No description provided for @pairingInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.'**
+  String pairingInviteMessage(String appName, String code);
 
   /// No description provided for @pairingCodeCopied.
   ///
@@ -718,6 +760,24 @@ abstract class AppLocalizations {
   /// **'APPEARANCE'**
   String get settingsAppearanceSection;
 
+  /// No description provided for @settingsLegalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LEGAL'**
+  String get settingsLegalSection;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
   /// No description provided for @settingsThemeSystem.
   ///
   /// In en, this message translates to:
@@ -795,6 +855,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out anyway'**
   String get settingsSignOutAnyway;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get settingsDeleteAccountTitle;
+
+  /// No description provided for @settingsDeleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.'**
+  String settingsDeleteAccountBody(String appName);
+
+  /// No description provided for @settingsDeleteAccountTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {phrase} to confirm'**
+  String settingsDeleteAccountTypeHint(String phrase);
+
+  /// No description provided for @settingsDeleteAccountPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get settingsDeleteAccountPhrase;
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsDeleteAccountOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to delete your account. Nothing was deleted.'**
+  String get settingsDeleteAccountOffline;
+
+  /// No description provided for @settingsDeleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not delete your account. Nothing was deleted. Please try again.'**
+  String get settingsDeleteAccountFailed;
 
   /// No description provided for @settingsVersion.
   ///

@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
+import 'package:twogether_app/core/links/link_opener.dart' as _i74;
 import 'package:twogether_app/core/notifications/local_notification_gateway.dart'
     as _i825;
 import 'package:twogether_app/core/notifications/notification_gateway.dart'
@@ -26,6 +27,7 @@ import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
 import 'package:twogether_app/core/session/last_used_list.dart' as _i846;
+import 'package:twogether_app/core/share/invite_sharer.dart' as _i943;
 import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/lifecycle_sync.dart' as _i142;
@@ -62,6 +64,8 @@ import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repo
     as _i894;
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
     as _i99;
+import 'package:twogether_app/features/auth/domain/usecases/delete_account_use_case.dart'
+    as _i187;
 import 'package:twogether_app/features/auth/domain/usecases/send_password_reset_use_case.dart'
     as _i48;
 import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart'
@@ -230,6 +234,8 @@ import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_c
     as _i598;
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
+import 'package:twogether_app/features/settings/presentation/bloc/delete_account_cubit.dart'
+    as _i1070;
 import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart'
     as _i852;
 
@@ -253,6 +259,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i846.LastUsedList>(() => _i846.LastUsedList());
     gh.lazySingleton<_i470.AttachmentFiles>(() => _i470.AttachmentFiles());
+    gh.lazySingleton<_i74.LinkOpener>(() => _i74.UrlLauncherLinkOpener());
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i1021.FakePhotoPicker(),
       registerFor: {_test},
@@ -281,6 +288,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i497.FakeAttachmentStorage(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i943.InviteSharer>(() => _i943.SharePlusInviteSharer());
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i494.FakeAuthRepository(),
       registerFor: {_test},
@@ -292,6 +300,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
+    );
+    gh.factory<_i187.DeleteAccountUseCase>(
+      () => _i187.DeleteAccountUseCase(gh<_i99.AuthRepository>()),
     );
     gh.factory<_i48.SendPasswordResetUseCase>(
       () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
@@ -759,6 +770,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.SyncEngine>(),
         gh<_i590.AppDatabase>(),
         gh<_i127.SignOutUseCase>(),
+        gh<_i212.SessionCubit>(),
+      ),
+    );
+    gh.factory<_i1070.DeleteAccountCubit>(
+      () => _i1070.DeleteAccountCubit(
+        gh<_i996.SyncEngine>(),
+        gh<_i187.DeleteAccountUseCase>(),
         gh<_i212.SessionCubit>(),
       ),
     );
