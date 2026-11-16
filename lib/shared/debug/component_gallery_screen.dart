@@ -16,6 +16,8 @@ import '../../features/finance/presentation/widgets/transaction_row.dart';
 import '../../features/lists/domain/entities/shopping_list.dart';
 import '../../features/lists/presentation/widgets/list_card.dart';
 import '../../features/pairing/presentation/widgets/enter_code_cells.dart';
+import '../../features/finance/domain/balance.dart';
+import '../../features/finance/presentation/widgets/settle_up_sheet.dart';
 import '../widgets/app_amount_numpad.dart';
 import '../widgets/app_amount_text.dart';
 import '../widgets/app_balance_hero.dart';
@@ -126,6 +128,7 @@ class _GalleryState extends State<_Gallery> {
   String _code = 'K7M';
   int _syncIndex = 0;
   int _splitBps = 6000;
+  int _settleDemoBalance = 8450;
   DateTime _stripDay = DateTime(2026, 11, 16);
   bool _stripMonth = false;
 
@@ -299,6 +302,37 @@ class _GalleryState extends State<_Gallery> {
             partnerName: 'Luka',
             currency: 'EUR',
             since: DateTime(2026, 11, 12),
+          ),
+        ]),
+        section('Settle up (tap to play)', [
+          AppBalanceHero(
+            balance: _settleDemoBalance,
+            partnerName: 'Luka',
+            currency: 'EUR',
+            since: DateTime(2026, 10, 1),
+            onSettle: () => showSettleUpSheet(
+              context,
+              balance: RunningBalance(
+                amount: _settleDemoBalance,
+                since: DateTime(2026, 10, 1),
+                months: [
+                  (month: DateTime(2026, 11), amount: _settleDemoBalance),
+                ],
+              ),
+              myName: 'Mia',
+              partnerName: 'Luka',
+              currency: 'EUR',
+              onConfirm: () async {
+                setState(() => _settleDemoBalance = 0);
+              },
+            ),
+          ),
+          gap,
+          AppButton(
+            label: 'Reset balance',
+            variant: AppButtonVariant.secondary,
+            expand: false,
+            onPressed: () => setState(() => _settleDemoBalance = 8450),
           ),
         ]),
         section('Split selector', [

@@ -110,4 +110,79 @@ void main() {
     // No date yet: no caption.
     expect(find.textContaining('Running balance since'), findsNothing);
   });
+
+  group('settling the balance', () {
+    Widget hero(int balance) => AppBalanceHero(
+      balance: balance,
+      partnerName: 'Luka',
+      currency: 'EUR',
+      since: DateTime(2026, 10, 1),
+      onSettle: () {},
+    );
+
+    testWidgets('animates from the old balance to all square', (
+      WidgetTester tester,
+    ) async {
+      await pumpThemed(tester, hero(8450), brightness: Brightness.light);
+      await tester.pumpAndSettle();
+      expect(_amount('€84,50'), findsOneWidget);
+      expect(find.text('Settle up'), findsOneWidget);
+      expect(find.byKey(const Key('balanceSquareDisc')), findsNothing);
+
+      await pumpThemed(tester, hero(0), brightness: Brightness.light);
+      await tester.pump(const Duration(milliseconds: 60));
+      // Mid-transition: not snapped. The old sentence and button are
+      // still fading out while the all-square one fades in.
+      expect(find.text('Luka owes you'), findsOneWidget);
+      expect(find.text('All square'), findsOneWidget);
+      expect(find.text('Settle up'), findsOneWidget);
+      expect(_amount('€0,00'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Luka owes you'), findsNothing);
+      expect(find.text('Settle up'), findsNothing);
+      expect(find.text('All square'), findsOneWidget);
+      expect(find.byKey(const Key('balanceSquareDisc')), findsOneWidget);
+      expect(_amount('€0,00'), findsOneWidget);
+    });
+
+    testWidgets('the digits roll rather than swap', (
+      WidgetTester tester,
+    ) async {
+      await pumpThemed(tester, hero(8450), brightness: Brightness.light);
+      await tester.pumpAndSettle();
+      await pumpThemed(tester, hero(0), brightness: Brightness.light);
+      await tester.pump(const Duration(milliseconds: 100));
+      // Digits of the old amount are still on screen part way through.
+      expect(find.byType(SlideTransition), findsWidgets);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('reduced motion: a quick cross-fade, digits swap at once', (
+      WidgetTester tester,
+    ) async {
+      await pumpThemed(
+        tester,
+        hero(8450),
+        brightness: Brightness.light,
+        disableAnimations: true,
+      );
+      await tester.pumpAndSettle();
+      await pumpThemed(
+        tester,
+        hero(0),
+        brightness: Brightness.light,
+        disableAnimations: true,
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(find.text('Luka owes you'), findsOneWidget);
+      expect(find.text('All square'), findsOneWidget);
+      expect(_amount('€0,00'), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.text('Luka owes you'), findsNothing);
+      expect(find.text('All square'), findsOneWidget);
+      expect(find.text('Settle up'), findsNothing);
+    });
+  });
 }
