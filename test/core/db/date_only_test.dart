@@ -14,10 +14,11 @@ void main() {
 
     test('parses yyyy-MM-dd into parts, ignoring any time suffix', () {
       expect(parseDateOnly('2026-03-05'), (year: 2026, month: 3, day: 5));
-      expect(
-        parseDateOnly('2026-03-05T00:00:00+00:00'),
-        (year: 2026, month: 3, day: 5),
-      );
+      expect(parseDateOnly('2026-03-05T00:00:00+00:00'), (
+        year: 2026,
+        month: 3,
+        day: 5,
+      ));
     });
 
     // The process time zone cannot be changed from a Dart test, so the

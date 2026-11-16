@@ -156,6 +156,14 @@
   },
   "settingsCurrencyLabel": "Currency",
   "settingsSignOut": "Sign out",
+  "settingsSignOutUnsyncedTitle": "Sign out with unsynced changes?",
+  "settingsSignOutUnsyncedBody": "{count, plural, =1{1 change has not been synced and will be lost if you sign out.} other{{count} changes have not been synced and will be lost if you sign out.}}",
+  "@settingsSignOutUnsyncedBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "settingsSignOutAnyway": "Sign out anyway",
   "settingsVersion": "Twogether {version}",
   "@settingsVersion": {
     "placeholders": {

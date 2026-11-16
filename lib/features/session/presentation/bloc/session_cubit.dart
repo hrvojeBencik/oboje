@@ -19,6 +19,7 @@ import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
+import '../../domain/local_data_policy.dart';
 import 'session_state.dart';
 
 /// Decides which screen the app is showing and drives [SyncEngine]'s,
@@ -85,6 +86,7 @@ class SessionCubit extends Cubit<SessionState> {
   AuthUser? _currentUser;
   bool _remoteAnswered = false;
   bool _isOffline = false;
+  bool _userInitiatedSignOut = false;
 
   /// The partnership id [SyncEngine.start] was last called with, or `null`
   /// if it is not currently running. Guards against calling `start` again
@@ -130,6 +132,15 @@ class SessionCubit extends Cubit<SessionState> {
     _authSub = _authRepository.authState.listen(_onAuthChanged);
   }
 
+  /// Declares that the next end of session is the user's own, confirmed
+  /// sign-out (see `SignOutCubit`), so the local database, including any
+  /// unsynced changes, may be wiped. Without this, a session that ends
+  /// never discards pending changes. Consumed by the next sign-out.
+  void markUserInitiatedSignOut() => _userInitiatedSignOut = true;
+
+  /// Withdraws [markUserInitiatedSignOut], e.g. when sign-out failed.
+  void cancelUserInitiatedSignOut() => _userInitiatedSignOut = false;
+
   /// Re-reads the profile via [ProfileRepository.getMine] and re-runs the
   /// same derivation [ProfileRepository.watchMine]'s subscription uses.
   /// Called by `ProfileSetupScreen` right after a successful save, so the
@@ -168,16 +179,52 @@ class SessionCubit extends Cubit<SessionState> {
       await _syncEngine.stop();
       await _attachmentUploader.stop();
       await _reminderScheduler.stop();
-      await _db.clearAll();
+      final bool userInitiated = _userInitiatedSignOut;
+      _userInitiatedSignOut = false;
+      final int pending = userInitiated
+          ? 0
+          : await _db.outboxDao.pendingCount();
+      if (shouldWipeOnSessionEnd(
+        userInitiated: userInitiated,
+        pendingChanges: pending,
+      )) {
+        await _db.clearAll();
+      } else {
+        // Session expired with changes not yet synced: keep the local
+        // data (and the owner record) so signing in again as the same user
+        // continues and syncs it. A different user signing in wipes it
+        // first (see below).
+        debugPrint(
+          'SessionCubit: session ended with $pending unsynced change(s); '
+          'keeping local data.',
+        );
+      }
       _setOffline(false);
       _safeEmit(const SessionState.signedOut());
       return;
     }
 
+    _userInitiatedSignOut = false;
+    await _claimLocalData(user);
+    if (_currentUser?.id != user.id) return;
+
     _remoteAnswered = false;
     await _emitLocalState(user);
     _startRemoteTimeoutTimer(user);
     _subscribeProfile(user);
+  }
+
+  /// Makes sure the local database holds only [user]'s data before anything
+  /// reads from it or syncs it: data retained from another account (kept
+  /// after an expired session) is wiped, and [user] is recorded as owner.
+  Future<void> _claimLocalData(AuthUser user) async {
+    final String? owner = await _db.syncStateDao.ownerUserId();
+    if (shouldWipeForSignIn(ownerUserId: owner, signedInUserId: user.id)) {
+      await _stopSync();
+      _currentPartnership.clear();
+      await _db.clearAll();
+    }
+    if (owner != user.id) await _db.syncStateDao.setOwnerUserId(user.id);
   }
 
   void _subscribeProfile(AuthUser user) {

@@ -58,6 +58,14 @@ class OutboxDao extends DatabaseAccessor<AppDatabase> with _$OutboxDaoMixin {
     );
   }
 
+  /// Number of rows still waiting to be sent, once.
+  Future<int> pendingCount() async {
+    final countExp = outbox.seq.count();
+    final query = selectOnly(outbox)..addColumns([countExp]);
+    final row = await query.getSingle();
+    return row.read(countExp) ?? 0;
+  }
+
   /// Number of rows still waiting to be sent.
   Stream<int> watchPendingCount() {
     final countExp = outbox.seq.count();

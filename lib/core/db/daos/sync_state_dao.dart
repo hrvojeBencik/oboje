@@ -31,4 +31,35 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
       ),
     );
   }
+
+  /// Marker row name for the owner record; the user id follows the prefix.
+  /// The owner lives in this table (rather than a new one) so it is stored
+  /// in the same database it describes, needs no schema migration, and is
+  /// removed by `AppDatabase.clearAll` together with the data it guards.
+  /// Nothing else reads rows with this prefix: pulls look rows up by their
+  /// exact synced table name.
+  static const String _ownerPrefix = '_owner:';
+
+  /// The id of the user the local data was recorded for, or null if none
+  /// has been recorded (empty database, or data from before owner
+  /// tracking).
+  Future<String?> ownerUserId() async {
+    final rows = await (select(
+      syncState,
+    )..where((t) => t.targetTable.like('$_ownerPrefix%'))).get();
+    if (rows.isEmpty) return null;
+    return rows.first.targetTable.substring(_ownerPrefix.length);
+  }
+
+  /// Records [userId] as the sole owner of the local data.
+  Future<void> setOwnerUserId(String userId) {
+    return transaction(() async {
+      await (delete(
+        syncState,
+      )..where((t) => t.targetTable.like('$_ownerPrefix%'))).go();
+      await into(
+        syncState,
+      ).insert(SyncStateCompanion.insert(targetTable: '$_ownerPrefix$userId'));
+    });
+  }
 }

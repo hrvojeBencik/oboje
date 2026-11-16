@@ -15,7 +15,9 @@ sealed class SessionState with _$SessionState {
   /// event arrives. No navigation happens while in this state.
   const factory SessionState.loading() = SessionLoading;
 
-  /// No signed-in user. The local database has already been wiped.
+  /// No signed-in user. The local database has been wiped, unless the
+  /// session expired with unsynced changes, in which case it is kept for
+  /// the same user to sign back into (see `local_data_policy.dart`).
   const factory SessionState.signedOut() = SessionSignedOut;
 
   /// Signed in, but nothing is mirrored locally yet (first launch on this

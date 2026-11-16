@@ -754,6 +754,24 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get settingsSignOut;
 
+  /// No description provided for @settingsSignOutUnsyncedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out with unsynced changes?'**
+  String get settingsSignOutUnsyncedTitle;
+
+  /// No description provided for @settingsSignOutUnsyncedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change has not been synced and will be lost if you sign out.} other{{count} changes have not been synced and will be lost if you sign out.}}'**
+  String settingsSignOutUnsyncedBody(int count);
+
+  /// No description provided for @settingsSignOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get settingsSignOutAnyway;
+
   /// No description provided for @settingsVersion.
   ///
   /// In en, this message translates to:
