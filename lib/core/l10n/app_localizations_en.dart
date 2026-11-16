@@ -206,8 +206,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithEmail => 'Continue with email';
 
   @override
-  String get termsCaption =>
-      'By continuing you agree to the Terms and Privacy Policy.';
+  String get termsCaptionLead => 'By continuing you agree to the ';
+
+  @override
+  String get termsCaptionTerms => 'Terms';
+
+  @override
+  String get termsCaptionJoin => ' and ';
+
+  @override
+  String get termsCaptionPrivacy => 'Privacy Policy';
+
+  @override
+  String get termsCaptionEnd => '.';
+
+  @override
+  String get legalLinkFailed => 'Could not open the page. Please try again.';
 
   @override
   String get emailAuthTitle => 'Email';
@@ -349,6 +363,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAppearanceSection => 'APPEARANCE';
+
+  @override
+  String get settingsLegalSection => 'LEGAL';
+
+  @override
+  String get settingsTerms => 'Terms of use';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
 
   @override
   String get settingsThemeSystem => 'System';

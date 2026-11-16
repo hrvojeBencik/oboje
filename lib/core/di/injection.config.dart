@@ -16,6 +16,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
+import 'package:twogether_app/core/links/link_opener.dart' as _i74;
 import 'package:twogether_app/core/notifications/local_notification_gateway.dart'
     as _i825;
 import 'package:twogether_app/core/notifications/notification_gateway.dart'
@@ -257,6 +258,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i846.LastUsedList>(() => _i846.LastUsedList());
     gh.lazySingleton<_i470.AttachmentFiles>(() => _i470.AttachmentFiles());
+    gh.lazySingleton<_i74.LinkOpener>(() => _i74.UrlLauncherLinkOpener());
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i1021.FakePhotoPicker(),
       registerFor: {_test},

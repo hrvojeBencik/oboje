@@ -10,6 +10,11 @@ abstract class AppConfig {
   /// `package_info_plus` is not added in M1 (YAGNI).
   static const appVersion = '1.0.0';
 
+  /// Public legal pages, opened in the in-app browser from the Welcome
+  /// screen and Settings.
+  static const termsUrl = 'https://oboje.app/terms';
+  static const privacyUrl = 'https://oboje.app/privacy';
+
   /// Google OAuth Web client ID, used as `serverClientId` so Supabase can
   /// verify the ID token. Empty unless U2 has been completed and the value
   /// is passed via `env/dev.json`.

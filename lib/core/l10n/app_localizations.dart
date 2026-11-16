@@ -442,11 +442,41 @@ abstract class AppLocalizations {
   /// **'Continue with email'**
   String get continueWithEmail;
 
-  /// No description provided for @termsCaption.
+  /// No description provided for @termsCaptionLead.
   ///
   /// In en, this message translates to:
-  /// **'By continuing you agree to the Terms and Privacy Policy.'**
-  String get termsCaption;
+  /// **'By continuing you agree to the '**
+  String get termsCaptionLead;
+
+  /// No description provided for @termsCaptionTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get termsCaptionTerms;
+
+  /// No description provided for @termsCaptionJoin.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get termsCaptionJoin;
+
+  /// No description provided for @termsCaptionPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get termsCaptionPrivacy;
+
+  /// No description provided for @termsCaptionEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get termsCaptionEnd;
+
+  /// No description provided for @legalLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the page. Please try again.'**
+  String get legalLinkFailed;
 
   /// No description provided for @emailAuthTitle.
   ///
@@ -717,6 +747,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'APPEARANCE'**
   String get settingsAppearanceSection;
+
+  /// No description provided for @settingsLegalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LEGAL'**
+  String get settingsLegalSection;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
 
   /// No description provided for @settingsThemeSystem.
   ///

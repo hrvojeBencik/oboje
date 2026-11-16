@@ -8,6 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_state.dart';
+import 'terms_caption.dart';
 
 /// Apple / Google / email entry points shown on [WelcomeScreen], matching
 /// `Welcome.dc.html`.
@@ -43,11 +44,7 @@ class SocialSignInButtons extends StatelessWidget {
                   : () => context.router.push(const EmailAuthRoute()),
             ),
             const SizedBox(height: AppSpacing.space4),
-            Text(
-              l10n.termsCaption,
-              textAlign: TextAlign.center,
-              style: context.textStyles.caption,
-            ),
+            const TermsCaption(),
           ],
         );
       },
