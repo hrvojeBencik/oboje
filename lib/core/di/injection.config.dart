@@ -27,6 +27,7 @@ import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
 import 'package:twogether_app/core/session/current_partnership.dart' as _i715;
 import 'package:twogether_app/core/session/last_used_list.dart' as _i846;
+import 'package:twogether_app/core/share/invite_sharer.dart' as _i943;
 import 'package:twogether_app/core/sync/attachment_storage.dart' as _i1050;
 import 'package:twogether_app/core/sync/fake_remote_store.dart' as _i592;
 import 'package:twogether_app/core/sync/lifecycle_sync.dart' as _i142;
@@ -287,6 +288,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i497.FakeAttachmentStorage(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i943.InviteSharer>(() => _i943.SharePlusInviteSharer());
     gh.lazySingleton<_i99.AuthRepository>(
       () => _i494.FakeAuthRepository(),
       registerFor: {_test},

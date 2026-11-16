@@ -297,7 +297,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pairingShareCode => 'Share code';
+  String get pairingShareInvite => 'Share invite';
+
+  @override
+  String get pairingCopyCode => 'Copy code';
+
+  @override
+  String pairingInviteMessage(String appName, String code) {
+    return 'Join me on $appName! Install the app, choose \"I have a code\" and enter $code.';
+  }
 
   @override
   String get pairingCodeCopied => 'Code copied';

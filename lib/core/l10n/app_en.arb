@@ -123,7 +123,15 @@
       "date": { "type": "String" }
     }
   },
-  "pairingShareCode": "Share code",
+  "pairingShareInvite": "Share invite",
+  "pairingCopyCode": "Copy code",
+  "pairingInviteMessage": "Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.",
+  "@pairingInviteMessage": {
+    "placeholders": {
+      "appName": { "type": "String" },
+      "code": { "type": "String" }
+    }
+  },
   "pairingCodeCopied": "Code copied",
   "pairingCurrencyLabel": "Currency",
   "pairingCurrencyCaption": "Used for all amounts",

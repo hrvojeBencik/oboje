@@ -616,11 +616,23 @@ abstract class AppLocalizations {
   /// **'Expires {date}'**
   String pairingExpiresCaption(String date);
 
-  /// No description provided for @pairingShareCode.
+  /// No description provided for @pairingShareInvite.
   ///
   /// In en, this message translates to:
-  /// **'Share code'**
-  String get pairingShareCode;
+  /// **'Share invite'**
+  String get pairingShareInvite;
+
+  /// No description provided for @pairingCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get pairingCopyCode;
+
+  /// No description provided for @pairingInviteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.'**
+  String pairingInviteMessage(String appName, String code);
 
   /// No description provided for @pairingCodeCopied.
   ///

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/share/invite_sharer.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/entities/partnership.dart';
@@ -11,13 +13,30 @@ import 'currency_picker_row.dart';
 import 'generate_code_card.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
 
-/// `PairingState.waiting`: the generated code, a copy-to-clipboard share
-/// action, the (now locked, read-only) currency and a waiting status row.
+/// `PairingState.waiting`: the generated code, a primary share-invite
+/// action (system share sheet), a secondary copy-code action, the (now locked, read-only) currency and a waiting status row.
 /// Matches `PairingGenerate.dc.html`.
 class PairingWaitingView extends StatelessWidget {
-  const PairingWaitingView({super.key, required this.pending});
+  const PairingWaitingView({super.key, required this.pending, this.sharer});
 
   final Partnership pending;
+
+  /// Defaults to the registered [InviteSharer]; tests pass a fake.
+  final InviteSharer? sharer;
+
+  Future<void> _share(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    // The iPad share popover needs an anchor; use the button that was
+    // tapped.
+    final RenderObject? box = context.findRenderObject();
+    final Rect? origin = box is RenderBox && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    await (sharer ?? getIt<InviteSharer>()).share(
+      l10n.pairingInviteMessage(l10n.appName, pending.inviteCode),
+      origin: origin,
+    );
+  }
 
   Future<void> _copyCode(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -48,9 +67,21 @@ class PairingWaitingView extends StatelessWidget {
         const SizedBox(height: AppSpacing.space4),
         GenerateCodeCard(partnership: pending),
         const SizedBox(height: AppSpacing.space4),
+        Builder(
+          builder: (BuildContext buttonContext) => AppButton(
+            label: l10n.pairingShareInvite,
+            icon: Icon(
+              Icons.ios_share,
+              color: context.colors.onAccent,
+              size: 20,
+            ),
+            onPressed: () => _share(buttonContext),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.space2),
         AppButton(
-          label: l10n.pairingShareCode,
-          icon: Icon(Icons.ios_share, color: context.colors.onAccent, size: 20),
+          label: l10n.pairingCopyCode,
+          variant: AppButtonVariant.secondary,
           onPressed: () => _copyCode(context),
         ),
         const SizedBox(height: AppSpacing.space4),
