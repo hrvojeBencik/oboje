@@ -224,9 +224,10 @@ class SyncEngine {
             erroredThisRound = true;
           } else {
             try {
-              final applied = await _push(row);
-              if (applied) {
+              final result = await _push(row);
+              if (result.applied) {
                 await _db.outboxDao.markDone(row.seq);
+                await _applyUpdateResponse(row, result.updatedRow);
               } else {
                 // An update for a row the server doesn't have (its create
                 // was dropped or never happened): nothing to patch, and
@@ -265,11 +266,40 @@ class SyncEngine {
     }
   }
 
-  /// Sends [row]; `false` only when an update found no remote row.
-  Future<bool> _push(OutboxRow row) async {
+  /// Makes the server's answer to our own UPDATE the source of truth
+  /// locally: applies the full updated row (merged with any patches for the
+  /// row still pending, forced past the `updated_at` check, since the
+  /// server's value equals the local one). Never enqueues; a failure here
+  /// is harmless, the next pull/echo converges the row.
+  Future<void> _applyUpdateResponse(
+    OutboxRow row,
+    Map<String, Object?>? updated,
+  ) async {
+    if (updated == null) return;
+    try {
+      await applyRemote(
+        RemoteChange(
+          tableName: row.targetTable,
+          rowId: row.rowId,
+          row: updated,
+          updatedAt: DateTime.parse(updated['updated_at']! as String).toUtc(),
+        ),
+        force: true,
+      );
+    } catch (e) {
+      debugPrint('SyncEngine: applying update response failed: $e');
+    }
+  }
+
+  /// Sends [row]. `applied` is false only when an update found no remote
+  /// row; [updatedRow] is the server's row after an update.
+  Future<({bool applied, Map<String, Object?>? updatedRow})> _push(
+    OutboxRow row,
+  ) async {
     final payload = jsonDecode(row.payload) as Map<String, Object?>;
     if (row.op == OutboxOp.update) {
-      return _remote.update(row.targetTable, payload);
+      final updated = await _remote.update(row.targetTable, payload);
+      return (applied: updated != null, updatedRow: updated);
     }
     if (row.op == OutboxOp.delete) {
       final deletedAtRaw = payload['deleted_at'] as String?;
@@ -280,7 +310,7 @@ class SyncEngine {
     } else {
       await _remote.upsert(row.targetTable, payload);
     }
-    return true;
+    return (applied: true, updatedRow: null);
   }
 
   /// Permanently removes [row] from the outbox without sending it,

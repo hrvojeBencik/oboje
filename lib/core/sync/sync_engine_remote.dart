@@ -37,19 +37,21 @@ extension SyncEngineRemote on SyncEngine {
   /// values, and the result is applied even if the remote `updated_at` is
   /// older than the local edit. So the remote's changes to other columns
   /// are taken, and the local edits that haven't reached the server yet are
-  /// not wiped from Drift in the meantime.
-  Future<void> applyRemote(RemoteChange change) async {
+  /// not wiped from Drift in the meantime. [force] applies the row even when
+  /// its `updated_at` isn't newer (used for the server's response to our own
+  /// update).
+  Future<void> applyRemote(RemoteChange change, {bool force = false}) async {
     final pending = await _db.outboxDao.pendingForRow(
       change.tableName,
       change.rowId,
     );
     var json = change.row;
-    var force = false;
+    var forced = force;
     DateTime? latestLocal;
     for (final entry in pending) {
       if (entry.op == OutboxOp.upsert) continue;
       final payload = jsonDecode(entry.payload) as Map<String, Object?>;
-      force = true;
+      forced = true;
       if (entry.op == OutboxOp.delete) {
         json = {...json, 'deleted_at': payload['deleted_at']};
       } else {
@@ -68,7 +70,7 @@ extension SyncEngineRemote on SyncEngine {
         )) {
       json = {...json, 'updated_at': latestLocal.toUtc().toIso8601String()};
     }
-    await _applyRow(change.tableName, json, force);
+    await _applyRow(change.tableName, json, forced);
   }
 
   Future<void> _applyRow(

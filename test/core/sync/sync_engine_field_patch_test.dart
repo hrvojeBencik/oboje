@@ -129,6 +129,65 @@ void main() {
     expect(after['description'], 'oat');
   });
 
+  Future<void> serverHasBChecked(DateTime at) async {
+    remote.pushChange(
+      RemoteChange(
+        tableName: 'list_items',
+        rowId: 'i1',
+        row: {
+          ...await remoteItem('i1'),
+          'is_checked': true,
+          'updated_at': at.toIso8601String(),
+        },
+        updatedAt: at,
+      ),
+    );
+  }
+
+  test('drain before any pull: the server response converges the local '
+      'row', () async {
+    await db.listsDao.upsertItem(item('i1', at: t0));
+    await engine.drain();
+    await db.listsDao.upsertItem(
+      item('i1', at: t0.add(const Duration(minutes: 2)), description: 'oat'),
+    );
+    await serverHasBChecked(t0.add(const Duration(minutes: 1)));
+
+    await engine.drain();
+
+    final local = (await db.listsDao.getItem('i1'))!;
+    expect(local.isChecked, isTrue);
+    expect(local.description, 'oat');
+    expect(await db.outboxDao.pendingCount(), 0);
+  });
+
+  test('a second pending edit survives the first response being '
+      'applied', () async {
+    await db.listsDao.upsertItem(item('i1', at: t0));
+    await engine.drain();
+    await db.listsDao.upsertItem(
+      item('i1', at: t0.add(const Duration(minutes: 2)), description: 'oat'),
+    );
+    await db.listsDao.upsertItem(
+      item('i1', at: t0.add(const Duration(minutes: 3)), description: 'soy'),
+    );
+    await serverHasBChecked(t0.add(const Duration(minutes: 1)));
+    // First patch pushed, second still pending when its response is applied.
+    remote.failNextWith(Exception('offline'), afterSuccesses: 1);
+
+    await engine.drain();
+
+    final local = (await db.listsDao.getItem('i1'))!;
+    expect(local.isChecked, isTrue);
+    expect(local.description, 'soy');
+    expect(await db.outboxDao.pendingCount(), 1);
+
+    await engine.drain();
+    expect((await remoteItem('i1'))['description'], 'soy');
+    expect((await db.listsDao.getItem('i1'))!.description, 'soy');
+    await engine.stop();
+  });
+
   test(
     'without pending edits an older remote change is still ignored',
     () async {

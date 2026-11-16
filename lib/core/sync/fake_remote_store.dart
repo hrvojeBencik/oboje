@@ -68,13 +68,15 @@ class FakeRemoteStore implements RemoteStore {
   }
 
   @override
-  Future<bool> update(String tableName, Map<String, Object?> patch) async {
+  Future<Map<String, Object?>?> update(
+    String tableName,
+    Map<String, Object?> patch,
+  ) async {
     final rowId = patch['id']! as String;
     _maybeThrow(tableName, rowId, 'update');
     final existing = _tables[tableName]?[rowId];
-    if (existing == null) return false;
-    _tables[tableName]![rowId] = {...existing, ...patch};
-    return true;
+    if (existing == null) return null;
+    return _tables[tableName]![rowId] = {...existing, ...patch};
   }
 
   @override
