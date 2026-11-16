@@ -13,6 +13,7 @@ class AppListTileIcon extends StatelessWidget {
     this.monogram,
     this.background,
     this.foreground,
+    this.dimension = size,
   }) : assert(icon != null || monogram != null);
 
   /// Not a token: the tile size from the previews.
@@ -22,14 +23,15 @@ class AppListTileIcon extends StatelessWidget {
   final String? monogram;
   final Color? background;
   final Color? foreground;
+  final double dimension;
 
   @override
   Widget build(BuildContext context) {
     final AppColorTokens c = context.colors;
     final Color fg = foreground ?? c.text;
     return Container(
-      width: size,
-      height: size,
+      width: dimension,
+      height: dimension,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background ?? c.surfaceAlt,

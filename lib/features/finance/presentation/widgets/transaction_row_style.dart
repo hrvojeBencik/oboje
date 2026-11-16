@@ -5,6 +5,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_avatar.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -93,11 +94,35 @@ extension TransactionRowStyle on Transaction {
       type == TransactionType.fundWithdrawal ||
       type == TransactionType.settlement;
 
+  /// TransactionRow README: expenses carry no sign and no colour; a
+  /// withdrawal (money leaving a fund) keeps its minus.
   int get signedAmount =>
-      (type == TransactionType.expense ||
-          type == TransactionType.fundWithdrawal)
-      ? -amount
-      : amount;
+      type == TransactionType.fundWithdrawal ? -amount : amount;
+
+  /// Who paid, as an avatar tone: `null` for a joint (shared) payment and
+  /// for income and transfers, which show no avatar.
+  AppAvatarTone? get payerTone {
+    if (type != TransactionType.expense || paidBy == Payer.shared) {
+      return null;
+    }
+    final bool user1 = getIt<CurrentPartnership>().isUser1;
+    final bool mine = (paidBy == Payer.user1) == user1;
+    return mine ? AppAvatarTone.me : AppAvatarTone.partner;
+  }
+
+  /// The leading tile's colours (TransactionRow preview): tinted by who
+  /// paid, `positive` for income, neutral for joint payments and
+  /// transfers.
+  (Color, Color) tileColors(AppColorTokens colors) {
+    if (type == TransactionType.income) {
+      return (colors.positiveSoft, colors.positive);
+    }
+    return switch (payerTone) {
+      AppAvatarTone.me => (colors.accentSoft, colors.accentText),
+      AppAvatarTone.partner => (colors.partnerSoft, colors.partner),
+      _ => (colors.surfaceAlt, isTransfer ? colors.textMuted : colors.text),
+    };
+  }
 
   bool get showSign =>
       type == TransactionType.income || type == TransactionType.fundDeposit;

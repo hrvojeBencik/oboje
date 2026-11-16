@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/features/finance/presentation/widgets/transaction_row.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
@@ -76,8 +77,10 @@ void main() {
 
       await pumpFinance(tester);
 
-      expect(find.text('€ 64,30'), findsOneWidget);
-      expect(find.textContaining('− € 64,30'), findsOneWidget);
+      // The header total and the row (TransactionRow: expenses carry no
+      // sign).
+      expect(find.text('€ 64,30'), findsNWidgets(2));
+      expect(find.textContaining('− € 64,30'), findsNothing);
       expect(find.textContaining('TODAY'), findsOneWidget);
 
       await disposeTree(tester);
@@ -148,7 +151,13 @@ void main() {
     });
 
     await pumpFinance(tester);
-    expect(find.textContaining('− € 64,30'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TransactionRow),
+        matching: find.text('€ 64,30'),
+      ),
+      findsOneWidget,
+    );
 
     // Not `find.text('Groceries')`: that label also appears on the
     // filter chip above the list, so it matches two widgets — the
@@ -162,7 +171,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.textContaining('− € 64,30'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TransactionRow),
+        matching: find.text('€ 64,30'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Transaction deleted'), findsNothing);
 
     await disposeTree(tester);

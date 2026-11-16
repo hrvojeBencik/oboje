@@ -4,17 +4,21 @@ import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_avatar.dart';
+import '../../../../shared/widgets/app_list_tile_icon.dart';
+import '../../../../shared/widgets/app_pressable.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import 'category_monogram.dart';
 import 'transaction_row_style.dart';
 
-/// One row in a day's transaction card, matching
-/// `FinanceTransactions.dc.html`: a category/fund monogram, a title (the
-/// note, falling back to the category/fund name) and caption ("category
-/// · paid by X", "category · shared" or "Income"), and a signed,
-/// coloured amount. A fund deposit/withdrawal shows an arrow to the fund
+/// One money movement in a day group (TransactionRow README): a 40px
+/// tile tinted by who paid, a `body-lg` title (the note, falling back to
+/// the category/fund name), a `caption` line ("category · paid by X",
+/// "category · shared" or "Income"), and the amount right-aligned in bold
+/// tabular figures with the payer's 18px avatar under it (none for joint
+/// payments). Income is `positive` with a plus; expenses have no sign. A fund deposit/withdrawal shows an arrow to the fund
 /// instead, muted throughout — it's a transfer, not spend. A
 /// `settlement` (also a transfer, recorded by "Mark as settled") shows a
 /// swap glyph instead of a monogram, with no sign on its amount. Display
@@ -42,37 +46,39 @@ class TransactionRow extends StatelessWidget {
   final bool showDivider;
   final VoidCallback? onTap;
 
+  String _initial(String? name) =>
+      name == null || name.isEmpty ? '?' : name.characters.first.toUpperCase();
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final AppColorTokens c = context.colors;
+    final (Color tileBg, Color tileFg) = transaction.tileColors(c);
+    final AppAvatarTone? payer = transaction.payerTone;
     return Column(
       children: [
-        InkWell(
+        AppPressable(
           onTap: onTap,
-          child: Padding(
+          pressedScale: 0.98,
+          builder: (BuildContext context, AppPressState state) => Container(
+            constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.space4,
-              vertical: 14,
+              vertical: AppSpacing.space2,
             ),
             child: Row(
               children: [
                 if (transaction.type == TransactionType.settlement)
-                  Container(
-                    width: AppSizing.avatar,
-                    height: AppSizing.avatar,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: context.colors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-                    ),
-                    child: Icon(
-                      Icons.swap_horiz,
-                      color: context.colors.textMuted,
-                    ),
+                  AppListTileIcon(
+                    icon: Icons.swap_horiz,
+                    background: tileBg,
+                    foreground: c.textMuted,
                   )
                 else
                   CategoryMonogram(
                     name: transaction.monogramName(category, fund),
+                    background: tileBg,
+                    foreground: tileFg,
                   ),
                 const SizedBox(width: AppSpacing.space3),
                 Expanded(
@@ -82,7 +88,9 @@ class TransactionRow extends StatelessWidget {
                     children: [
                       Text(
                         transaction.title(l10n, category, fund),
-                        style: context.textStyles.label,
+                        style: context.textStyles.bodyLg,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         transaction.caption(
@@ -98,22 +106,46 @@ class TransactionRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.space3),
-                Text(
-                  formatMoney(
-                    transaction.signedAmount,
-                    currency: currency,
-                    showSign: transaction.showSign,
-                  ),
-                  style: context.textStyles
-                      .amount(16)
-                      .copyWith(color: transaction.amountColor(context.colors)),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      formatMoney(
+                        transaction.signedAmount,
+                        currency: currency,
+                        showSign: transaction.showSign,
+                      ),
+                      style: context.textStyles.body.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTypography.tabularFigures,
+                        color: transaction.amountColor(c),
+                      ),
+                    ),
+                    if (payer != null) ...[
+                      const SizedBox(height: 2),
+                      AppAvatar(
+                        initials: _initial(
+                          payer == AppAvatarTone.me ? myName : partnerName,
+                        ),
+                        tone: payer,
+                        size: AppAvatar.sizeXs,
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
           ),
         ),
         if (showDivider)
-          Divider(height: 1, thickness: 1, color: context.colors.line),
+          Divider(
+            height: 1,
+            thickness: 1,
+            indent: AppSpacing.space4,
+            endIndent: AppSpacing.space4,
+            color: c.line,
+          ),
       ],
     );
   }

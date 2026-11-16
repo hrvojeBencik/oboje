@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_list_tile_icon.dart';
 
-/// 40x40 (by default) initials box for a category or fund, matching the
-/// monogram tiles in `FinanceTransactions.dc.html` / `FundDetail.dc.html`
-/// (e.g. "GR" for Groceries, "IT" for Italy trip). Mirrors
+/// 40x40 (by default) `radius-sm` initials tile for a category or fund
+/// (`.tile` in the TransactionRow preview), e.g. "GR" for Groceries.
+/// [background] / [foreground] default to `surface-alt` / `text`. Mirrors
 /// `ListCard._monogram` (../../../lists/presentation/widgets/list_card.dart)
 /// so the same name always yields the same initials across the app.
 class CategoryMonogram extends StatelessWidget {
   const CategoryMonogram({
     super.key,
     required this.name,
-    this.size = AppSizing.avatar,
+    this.size = AppListTileIcon.size,
+    this.background,
+    this.foreground,
   });
 
   final String name;
   final double size;
+  final Color? background;
+  final Color? foreground;
 
   String get _monogram {
     final List<String> words = name
@@ -33,15 +37,11 @@ class CategoryMonogram extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: context.colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-      ),
-      child: Text(_monogram, style: context.textStyles.amount(14)),
+    return AppListTileIcon(
+      monogram: _monogram,
+      background: background,
+      foreground: foreground,
+      dimension: size,
     );
   }
 }
