@@ -1863,6 +1863,77 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synced'**
   String get syncDone;
+
+  /// No description provided for @budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get budget;
+
+  /// No description provided for @budgetOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget (optional)'**
+  String get budgetOptional;
+
+  /// No description provided for @budgetNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No budget'**
+  String get budgetNone;
+
+  /// No description provided for @budgetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set budget'**
+  String get budgetSet;
+
+  /// No description provided for @budgetEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit budget'**
+  String get budgetEdit;
+
+  /// No description provided for @budgetRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove budget'**
+  String get budgetRemove;
+
+  /// No description provided for @budgetSpentSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent so far'**
+  String get budgetSpentSoFar;
+
+  /// No description provided for @budgetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {budget}'**
+  String budgetOf(String spent, String budget);
+
+  /// No description provided for @budgetRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetRemaining(String amount);
+
+  /// No description provided for @budgetOverBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over budget'**
+  String budgetOverBy(String amount);
+
+  /// No description provided for @budgetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {budget}. {spent} spent, {planned} planned. {status}'**
+  String budgetSemantics(
+    String budget,
+    String spent,
+    String planned,
+    String status,
+  );
 }
 
 class _AppLocalizationsDelegate

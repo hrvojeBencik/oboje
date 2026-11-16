@@ -510,5 +510,40 @@
   },
   "countdownTomorrow": "Tomorrow",
   "pinnedLabel": "Pinned",
-  "syncDone": "Synced"
+  "syncDone": "Synced",
+  "budget": "Budget",
+  "budgetOptional": "Budget (optional)",
+  "budgetNone": "No budget",
+  "budgetSet": "Set budget",
+  "budgetEdit": "Edit budget",
+  "budgetRemove": "Remove budget",
+  "budgetSpentSoFar": "Spent so far",
+  "budgetOf": "{spent} of {budget}",
+  "@budgetOf": {
+    "placeholders": {
+      "spent": { "type": "String" },
+      "budget": { "type": "String" }
+    }
+  },
+  "budgetRemaining": "{amount} left",
+  "@budgetRemaining": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "budgetOverBy": "{amount} over budget",
+  "@budgetOverBy": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "budgetSemantics": "Budget {budget}. {spent} spent, {planned} planned. {status}",
+  "@budgetSemantics": {
+    "placeholders": {
+      "budget": { "type": "String" },
+      "spent": { "type": "String" },
+      "planned": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  }
 }

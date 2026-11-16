@@ -4,6 +4,7 @@ import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -83,6 +84,17 @@ class ListCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(_subtitle(l10n), style: context.textStyles.caption),
+                if (list.budgetMinor != null) ...[
+                  const SizedBox(height: AppSpacing.space2),
+                  AppBudgetBar(
+                    key: const Key('listCardBudgetBar'),
+                    budget: list.budgetMinor!,
+                    planned: list.plannedTotal,
+                    spent: list.spentTotal,
+                    currency: currency,
+                    compact: true,
+                  ),
+                ],
               ],
             ),
           ),

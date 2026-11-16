@@ -5,7 +5,6 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../domain/entities/list_item.dart';
 
@@ -33,8 +32,6 @@ class ComplexItemMeta extends StatelessWidget {
 
   String? _caption(AppLocalizations l10n) {
     final List<String> parts = [
-      if (item.estimatedCost != null)
-        formatMoney(item.estimatedCost!, currency: currency),
       if (item.dueDate != null)
         l10n.dueLabel(DateFormat('d MMM').format(item.dueDate!.toLocal())),
     ];

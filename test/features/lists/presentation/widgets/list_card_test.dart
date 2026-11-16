@@ -77,4 +77,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, 1);
   });
+
+  testWidgets('shows the compact budget bar only when a budget is set', (
+    WidgetTester tester,
+  ) async {
+    await pumpThemed(
+      tester,
+      ListCard(list: _list(ListType.complex), currency: 'EUR'),
+      brightness: Brightness.light,
+    );
+    expect(find.byKey(const Key('listCardBudgetBar')), findsNothing);
+
+    await pumpThemed(
+      tester,
+      ListCard(
+        list: _list(ListType.complex).copyWith(
+          budgetMinor: 300000,
+          plannedTotal: 210000,
+          spentTotal: 124000,
+        ),
+        currency: 'EUR',
+      ),
+      brightness: Brightness.light,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('listCardBudgetBar')), findsOneWidget);
+    expect(find.text('€1.240,00 of €3.000,00'), findsOneWidget);
+  });
 }

@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../bloc/lists_cubit.dart';
+import 'cost_editor_sheet.dart';
 
 /// Opens [NewListSheet], carrying a [ListsCubit] across the modal route
 /// boundary (bottom sheets are not descendants of the calling widget
@@ -41,6 +44,7 @@ class NewListSheet extends StatefulWidget {
 class _NewListSheetState extends State<NewListSheet> {
   final TextEditingController _nameController = TextEditingController();
   ListType _type = ListType.simple;
+  int? _budget;
   String _name = '';
 
   @override
@@ -60,7 +64,12 @@ class _NewListSheetState extends State<NewListSheet> {
   void _create() {
     final String trimmed = _name.trim();
     if (trimmed.isEmpty) return;
-    context.read<ListsCubit>().createList(trimmed, null, _type);
+    context.read<ListsCubit>().createList(
+      trimmed,
+      null,
+      _type,
+      budgetMinor: _type == ListType.complex ? _budget : null,
+    );
     Navigator.of(context).pop();
   }
 
@@ -100,6 +109,18 @@ class _NewListSheetState extends State<NewListSheet> {
             ),
           ],
         ),
+        if (_type == ListType.complex) ...[
+          const SizedBox(height: AppSpacing.space3),
+          EstimatedCostRow(
+            key: const Key('newListBudgetRow'),
+            label: l10n.budgetOptional,
+            clearLabel: l10n.budgetRemove,
+            estimatedCost: _budget,
+            currency: getIt<CurrentPartnership>().currency ?? 'EUR',
+            onChanged: (int v) => setState(() => _budget = v),
+            onCleared: () => setState(() => _budget = null),
+          ),
+        ],
         const SizedBox(height: AppSpacing.space6),
         AppButton(
           label: l10n.create,

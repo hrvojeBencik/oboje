@@ -23,6 +23,7 @@ import '../widgets/app_avatar.dart';
 import '../widgets/app_avatar_pair.dart';
 import '../widgets/app_badge.dart';
 import '../widgets/app_bottom_sheet.dart';
+import '../widgets/app_budget_bar.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_card.dart';
 import '../widgets/app_check_row.dart';
@@ -387,6 +388,29 @@ class _GalleryState extends State<_Gallery> {
             ),
             currency: 'EUR',
             onTap: () {},
+          ),
+        ]),
+        section('Budget bar', [
+          const AppBudgetBar(
+            budget: 300000,
+            planned: 210000,
+            spent: 124000,
+            currency: 'EUR',
+          ),
+          gap,
+          const AppBudgetBar(
+            budget: 300000,
+            planned: 318000,
+            spent: 318000,
+            currency: 'EUR',
+          ),
+          gap,
+          const AppBudgetBar(
+            budget: 300000,
+            planned: 210000,
+            spent: 124000,
+            currency: 'EUR',
+            compact: true,
           ),
         ]),
         section('Avatars', [

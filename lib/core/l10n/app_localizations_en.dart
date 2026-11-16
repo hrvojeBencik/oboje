@@ -1016,4 +1016,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncDone => 'Synced';
+
+  @override
+  String get budget => 'Budget';
+
+  @override
+  String get budgetOptional => 'Budget (optional)';
+
+  @override
+  String get budgetNone => 'No budget';
+
+  @override
+  String get budgetSet => 'Set budget';
+
+  @override
+  String get budgetEdit => 'Edit budget';
+
+  @override
+  String get budgetRemove => 'Remove budget';
+
+  @override
+  String get budgetSpentSoFar => 'Spent so far';
+
+  @override
+  String budgetOf(String spent, String budget) {
+    return '$spent of $budget';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return '$amount over budget';
+  }
+
+  @override
+  String budgetSemantics(
+    String budget,
+    String spent,
+    String planned,
+    String status,
+  ) {
+    return 'Budget $budget. $spent spent, $planned planned. $status';
+  }
 }
