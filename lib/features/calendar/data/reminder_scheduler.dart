@@ -4,23 +4,32 @@ import 'package:flutter/widgets.dart' show Locale;
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
 
+import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/util/clock.dart';
 import '../domain/entities/event.dart';
+import '../domain/event_occurrences.dart';
 import '../domain/reminder_option.dart';
 import '../domain/repositories/events_repository.dart';
 
 /// How far into the future a reminder may still be scheduled. Notifications
 /// further out than this are simply skipped this round — [start]'s
-/// subscription re-applies every time `EventsRepository.watchUpcoming`
+/// subscription re-applies every time `EventsRepository.watchAll`
 /// emits, so an event drifting inside the horizon (or its `reminderMinutes`
 /// changing) gets scheduled on the next emission, and [LifecycleSync]'s
 /// resume hook ([reschedule]) re-applies the same rolling window whenever
 /// the app comes back to the foreground.
 const Duration _horizon = Duration(days: 30);
 
-/// Debounce between an `EventsRepository.watchUpcoming` emission and
+/// Hard cap on reminders scheduled at once, across every event. iOS keeps
+/// only the 64 soonest pending local notifications per app, so this stays
+/// well under it. When more are due inside [_horizon] (e.g. a daily
+/// repeating event), the soonest [_maxScheduled] win; the window keeps
+/// rolling because every pass re-plans from "now".
+const int _maxScheduled = 40;
+
+/// Debounce between an `EventsRepository.watchAll` emission and
 /// actually re-scheduling — same shape as `SyncEngine`'s outbox debounce
 /// (`core/sync/sync_engine.dart`), so a burst of edits (e.g. typing a new
 /// title) settles into one cancel-and-reschedule pass instead of one per
@@ -29,7 +38,7 @@ const Duration _debounce = Duration(milliseconds: 300);
 
 /// Keeps local reminder notifications in sync with events that have a
 /// `reminderMinutes` set (spec §4.1 `events`): subscribes to
-/// `EventsRepository.watchUpcoming(now)`, and on every emission (debounced)
+/// `EventsRepository.watchAll()`, and on every emission (debounced)
 /// cancels every pending notification and reschedules one per event whose
 /// reminder time is still in the future and within [_horizon] — an
 /// idempotent cancel-all-and-reschedule pass, so it never has to reconcile
@@ -65,7 +74,7 @@ class ReminderScheduler {
   Timer? _debounceTimer;
   bool _started = false;
 
-  /// The most recent list `watchUpcoming` emitted, re-applied by
+  /// The most recent list `watchAll` emitted, re-applied by
   /// [reschedule] without waiting for a new emission.
   List<Event>? _latestEvents;
 
@@ -82,7 +91,7 @@ class ReminderScheduler {
   void start() {
     if (_started) return;
     _started = true;
-    _sub = _events.watchUpcoming(_clock.now()).listen((events) {
+    _sub = _events.watchAll().listen((events) {
       _latestEvents = events;
       _debounceTimer?.cancel();
       _debounceTimer = Timer(
@@ -123,13 +132,29 @@ class ReminderScheduler {
   Future<void> _apply(List<Event> events) async {
     final DateTime now = _clock.now();
     final DateTime horizonEnd = now.add(_horizon);
-    final List<_DueReminder> due = [
-      for (final event in events)
-        if (event.reminderMinutes != null)
-          if (_fireAt(event) case final DateTime fireAt
-              when fireAt.isAfter(now) && !fireAt.isAfter(horizonEnd))
-            _DueReminder(event, fireAt),
-    ];
+    // Repeating events contribute one reminder per occurrence inside the
+    // window, so this reads every event (a series' first start may be long
+    // past) rather than only upcoming ones.
+    final List<_DueReminder> all = <_DueReminder>[];
+    for (final Event event in events) {
+      final int? minutes = event.reminderMinutes;
+      if (minutes == null) continue;
+      final Duration lead = Duration(minutes: minutes);
+      final bool repeats = event.repeatRule != RepeatRule.never;
+      for (final EventOccurrence o in occurrencesInRange(
+        event,
+        now,
+        horizonEnd.add(lead).add(const Duration(minutes: 1)),
+        maxOccurrences: _maxScheduled,
+      )) {
+        final DateTime fireAt = o.start.subtract(lead);
+        if (fireAt.isAfter(now) && !fireAt.isAfter(horizonEnd)) {
+          all.add(_DueReminder(event, o.start, fireAt, repeats));
+        }
+      }
+    }
+    all.sort((a, b) => a.fireAt.compareTo(b.fireAt));
+    final List<_DueReminder> due = all.take(_maxScheduled).toList();
 
     if (due.isEmpty) {
       await _gateway.cancelAll();
@@ -148,31 +173,34 @@ class ReminderScheduler {
     for (final reminder in due) {
       final Event event = reminder.event;
       await _gateway.schedule(
-        id: _idFor(event),
+        id: _idFor(reminder),
         title: event.title,
-        body: _body(event),
+        body: _body(event, reminder.start),
         at: reminder.fireAt,
         payload: event.id,
       );
     }
   }
 
-  DateTime _fireAt(Event event) =>
-      event.startsAt.subtract(Duration(minutes: event.reminderMinutes!));
+  /// Stable per-notification id: a 31-bit hash of the event id (plus the
+  /// occurrence start for repeating events, so each occurrence is
+  /// distinct), so re-scheduling replaces rather than duplicates, and the
+  /// sign bit is never set (the plugin's `id` is a signed 32-bit int on
+  /// Android).
+  int _idFor(_DueReminder r) =>
+      (r.repeats
+              ? '${r.event.id}@${r.start.millisecondsSinceEpoch}'
+              : r.event.id)
+          .hashCode &
+      0x7fffffff;
 
-  /// Stable per-event notification id: a 31-bit hash of the event id, so
-  /// re-scheduling the same event always replaces rather than duplicates
-  /// it, and never collides with `Object.hashCode`'s sign bit turning
-  /// negative (the plugin's `id` is a signed 32-bit int on Android).
-  int _idFor(Event event) => event.id.hashCode & 0x7fffffff;
-
-  String _body(Event event) {
+  String _body(Event event, DateTime start) {
     final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
     final String label = _reminderLabel(
       l10n,
       ReminderOptionMinutes.fromMinutes(event.reminderMinutes),
     );
-    final String time = DateFormat('HH:mm').format(event.startsAt.toLocal());
+    final String time = DateFormat('HH:mm').format(start.toLocal());
     return l10n.reminderBody(label, time);
   }
 
@@ -192,8 +220,10 @@ class ReminderScheduler {
 }
 
 class _DueReminder {
-  const _DueReminder(this.event, this.fireAt);
+  const _DueReminder(this.event, this.start, this.fireAt, this.repeats);
 
   final Event event;
+  final DateTime start;
+  final bool repeats;
   final DateTime fireAt;
 }
