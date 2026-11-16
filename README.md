@@ -46,7 +46,7 @@ Architecture and product decisions live in
    - **Authentication → Providers**: enable Google and Apple, and turn
      **Confirm email** on for the email/password provider.
    - **Authentication → URL Configuration**: add the redirect URL
-     `tosom://login-callback/` (also declared in `AppConfig.oauthRedirect`).
+     `oboje://login-callback/` (also declared in `AppConfig.oauthRedirect`).
    - Configure the Google and Apple provider credentials from their
      respective developer consoles (Google Cloud Console OAuth client,
      Sign in with Apple) — this is a manual, per-project step.
@@ -186,6 +186,6 @@ otherwise — fine for internal testing, not for a store submission.
   is present in the `supabase_realtime` publication (see
   `supabase/migrations/20260911000400_profiles_realtime.sql` for an example
   fix) and that RLS allows the read.
-- **Sign-in redirect fails**: confirm `tosom://login-callback/` is
+- **Sign-in redirect fails**: confirm `oboje://login-callback/` is
   registered both in the Supabase dashboard and in the iOS/Android URL
   scheme configuration.

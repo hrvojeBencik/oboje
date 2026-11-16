@@ -1,4 +1,4 @@
-package dev.hrvojebencik.tosom
+package dev.hrvojebencik.oboje
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Tosom",
+  "appName": "Oboje",
   "tabHome": "Home",
   "tabLists": "Lists",
   "tabFinance": "Finance",
@@ -168,7 +168,7 @@
     }
   },
   "settingsSignOutAnyway": "Sign out anyway",
-  "settingsVersion": "Tosom {version}",
+  "settingsVersion": "Oboje {version}",
   "@settingsVersion": {
     "placeholders": {
       "version": { "type": "String" }
