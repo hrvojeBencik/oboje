@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
@@ -98,7 +99,12 @@ void main() {
     expect(find.text('Active lists'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
     expect(find.text('This month'), findsOneWidget);
-    expect(find.textContaining('€ 64,30'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is AppAmountText && w.text == '€ 64,30',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Anniversary dinner'), findsOneWidget);
 
     // "Upcoming" sits below the fold: scroll the body's `ListView` to

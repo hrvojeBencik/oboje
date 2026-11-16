@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
 
-/// Linear progress track matching `.progress`: 8px, surfaceAlt track,
-/// finance fill, full radius, value clamped to 0..1.
+/// Progress track (`.track` in the previews): 8px, `surface-alt` track,
+/// `accent` fill, pill ends, value clamped to 0..1. The fill grows to a
+/// new value in `duration-slow` with `ease-standard`.
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value});
 
@@ -11,17 +12,32 @@ class AppProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double clamped = value.clamp(0.0, 1.0);
+    final double clamped = value.isNaN ? 0 : value.clamp(0.0, 1.0);
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+      // Full width even in a start-aligned column, so the track never
+      // shrinks to the fill.
       child: SizedBox(
+        width: double.infinity,
         height: AppSpacing.space2,
         child: ColoredBox(
           color: context.colors.surfaceAlt,
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: clamped,
-            child: ColoredBox(color: context.colors.accent),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: clamped),
+            duration: context.motion(AppMotion.durationSlow),
+            curve: AppMotion.easeStandard,
+            builder: (BuildContext context, double v, _) =>
+                FractionallySizedBox(
+                  key: const Key('appProgressFill'),
+                  alignment: Alignment.centerLeft,
+                  widthFactor: v,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: context.colors.accent,
+                      borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+                    ),
+                  ),
+                ),
           ),
         ),
       ),

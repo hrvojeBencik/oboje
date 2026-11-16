@@ -7,6 +7,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
 import 'settle_up_line.dart';
@@ -51,9 +52,12 @@ class FinanceHeader extends StatelessWidget {
             const _FinanceOverflowMenu(),
           ],
         ),
-        Text(
-          formatMoney(state.summary.spend, currency: currency),
-          style: context.textStyles.amount(36),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: AppAmountText(
+            formatMoney(state.summary.spend, currency: currency),
+          ),
         ),
         SettleUpLine(
           settleUp: state.summary.settleUp,

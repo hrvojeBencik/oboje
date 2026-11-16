@@ -46,7 +46,7 @@ class FundHeroCard extends StatelessWidget {
           Text(l10n.fundBalanceLabel, style: context.textStyles.caption),
           Text(
             formatMoney(fund.balance, currency: currency),
-            style: context.textStyles.amount(40),
+            style: context.textStyles.amountXl,
           ),
           if (target != null) ...[
             AppProgressBar(value: fund.balance / target),

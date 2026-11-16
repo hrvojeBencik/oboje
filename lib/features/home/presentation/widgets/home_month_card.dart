@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
-import '../../../../shared/widgets/app_card.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
+import '../../../../shared/widgets/app_pressable.dart';
 import '../../../finance/domain/entities/month_summary.dart';
 import '../../../finance/presentation/widgets/settle_up_line.dart';
 
@@ -27,26 +28,48 @@ class HomeMonthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return AppCard(
-      onTap: () => AutoTabsRouter.of(context).setActiveIndex(2),
-      padding: const EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.space1,
-        children: [
-          Text(l10n.thisMonth, style: context.textStyles.caption),
-          Text(
-            formatMoney(month.spend, currency: currency),
-            style: context.textStyles.amount(28),
+    final AppColorTokens c = context.colors;
+    final TextStyle caption = context.textStyles.caption.copyWith(
+      color: c.onHero.withValues(alpha: 0.74),
+    );
+    // The one hero on Home (BalanceHero README): `hero` surface,
+    // `radius-lg`, `space-5` padding, the amount in `amount-xl` rolling
+    // when it changes. It still shows this month's spend, not yet the
+    // running balance.
+    return Semantics(
+      button: true,
+      child: AppPressable(
+        onTap: () => AutoTabsRouter.of(context).setActiveIndex(2),
+        pressedScale: 0.98,
+        builder: (BuildContext context, AppPressState state) => Container(
+          key: const Key('homeMonthHero'),
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.space5),
+          decoration: BoxDecoration(
+            color: c.hero,
+            borderRadius: BorderRadius.circular(AppRadius.radiusLg),
           ),
-          Text(
-            settleUpLabel(l10n, month.settleUp, currency, partnerName),
-            style: context.textStyles.caption.copyWith(
-              color: context.colors.accentText,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.space2,
+            children: [
+              Text(l10n.thisMonth, style: caption),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: AppAmountText(
+                  formatMoney(month.spend, currency: currency),
+                  style: context.textStyles.amountXl.copyWith(color: c.onHero),
+                ),
+              ),
+              Text(
+                settleUpLabel(l10n, month.settleUp, currency, partnerName),
+                style: caption,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

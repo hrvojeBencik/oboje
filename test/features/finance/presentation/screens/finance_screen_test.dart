@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:twogether_app/features/finance/presentation/widgets/transaction_row.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart';
@@ -77,9 +78,15 @@ void main() {
 
       await pumpFinance(tester);
 
-      // The header total and the row (TransactionRow: expenses carry no
-      // sign).
-      expect(find.text('€ 64,30'), findsNWidgets(2));
+      // The header total (a rolling AppAmountText) and the row
+      // (TransactionRow: expenses carry no sign).
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is AppAmountText && w.text == '€ 64,30',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('€ 64,30'), findsOneWidget);
       expect(find.textContaining('− € 64,30'), findsNothing);
       expect(find.textContaining('TODAY'), findsOneWidget);
 
