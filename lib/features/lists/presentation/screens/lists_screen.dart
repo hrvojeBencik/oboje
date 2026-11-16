@@ -15,6 +15,7 @@ import '../bloc/lists_state.dart';
 import '../widgets/list_card.dart';
 import '../widgets/new_list_sheet.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Lists tab: a header with a "New list" action, the shared lists as
 /// reorderable, swipe-to-delete cards, or an empty state. Matches
@@ -134,7 +135,7 @@ class _ListsBody extends StatelessWidget {
         },
         builder: (BuildContext context, ListsState state) {
           return switch (state) {
-            ListsLoading() => const Center(child: CircularProgressIndicator()),
+            ListsLoading() => const AppSkeletonList(),
             ListsError() => Center(child: Text(l10n.genericError)),
             ListsLoaded(:final lists) when lists.isEmpty => AppEmptyState(
               icon: const Icon(Icons.checklist_rounded),

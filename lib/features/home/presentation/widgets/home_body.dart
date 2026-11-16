@@ -12,6 +12,7 @@ import 'home_lists_strip.dart';
 import 'home_month_card.dart';
 import 'home_partner_strip.dart';
 import 'home_upcoming_card.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Nothing at all to show: no active lists, no countdown/upcoming events,
 /// and no spend/income recorded this month.
@@ -34,7 +35,7 @@ class HomeBody extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (BuildContext context, HomeState state) {
         return switch (state) {
-          HomeLoading() => const Center(child: CircularProgressIndicator()),
+          HomeLoading() => const AppSkeletonList(),
           HomeLoaded(:final data) when _isEmpty(data) => AppEmptyState(
             icon: const Icon(Icons.home_outlined),
             title: AppLocalizations.of(context).emptyHomeTitle,

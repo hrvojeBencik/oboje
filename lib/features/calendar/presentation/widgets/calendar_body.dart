@@ -15,6 +15,7 @@ import 'add_event_sheet.dart';
 import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Loading/error/loaded switch plus the "Event deleted" undo SnackBar,
 /// matching the pattern in `FinanceBody`
@@ -62,9 +63,7 @@ class CalendarBody extends StatelessWidget {
         },
         builder: (BuildContext context, CalendarState state) {
           return switch (state) {
-            CalendarLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
+            CalendarLoading() => const AppSkeletonList(),
             CalendarError() => Center(child: Text(l10n.genericError)),
             CalendarLoaded() => _CalendarLoadedView(state: state),
           };
