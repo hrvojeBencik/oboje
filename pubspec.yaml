@@ -54,6 +54,13 @@ flutter:
   assets:
     - assets/icon/
   fonts:
+    # Schibsted Grotesk (SIL OFL 1.1, assets/fonts/OFL-SchibstedGrotesk.txt),
+    # variable wght 400-900: FontWeight selects the weight.
+    - family: SchibstedGrotesk
+      fonts:
+        - asset: assets/fonts/SchibstedGrotesk-Variable.ttf
+        - asset: assets/fonts/SchibstedGrotesk-Italic-Variable.ttf
+          style: italic
     - family: Sora
       fonts:
         - asset: assets/fonts/Sora.ttf
