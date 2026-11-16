@@ -17,12 +17,16 @@ class AgendaGroupView extends StatelessWidget {
     required this.pinnedIds,
     required this.onTap,
     required this.onDelete,
+    this.title,
   });
 
   final AgendaGroup group;
   final Set<String> pinnedIds;
   final ValueChanged<Event> onTap;
   final ValueChanged<String> onDelete;
+
+  /// Replaces the section caption (used for a single selected day).
+  final String? title;
 
   String _label(AppLocalizations l10n) => switch (group.section) {
     AgendaSection.today => l10n.todayGroup,
@@ -39,7 +43,7 @@ class AgendaGroupView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _label(l10n),
+          title ?? _label(l10n),
           style: context.textStyles.caption.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -50,7 +54,10 @@ class AgendaGroupView extends StatelessWidget {
             children: [
               for (int i = 0; i < count; i++)
                 Dismissible(
-                  key: ValueKey(group.events[i].id),
+                  key: ValueKey<String>(
+                    '${group.events[i].id}-'
+                    '${group.events[i].startsAt.millisecondsSinceEpoch}',
+                  ),
                   direction: DismissDirection.endToStart,
                   onDismissed: (_) => onDelete(group.events[i].id),
                   background: const _DeleteBackground(),

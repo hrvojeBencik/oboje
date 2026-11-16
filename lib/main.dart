@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -32,6 +33,9 @@ Future<void> main() async {
 /// before.
 Future<void> _runApp() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Date symbols for every locale, so the calendar can read the device's
+  // first weekday (`firstWeekdayOfDevice`).
+  await initializeDateFormatting();
   assert(
     AppConfig.isConfigured,
     'Run with --dart-define-from-file=env/dev.json',

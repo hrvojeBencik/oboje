@@ -588,15 +588,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
-    gh.factory<_i351.CalendarCubit>(
-      () => _i351.CalendarCubit(
-        gh<_i202.WatchUpcomingEventsUseCase>(),
-        gh<_i208.WatchPastEventsUseCase>(),
-        gh<_i379.DeleteEventUseCase>(),
-        gh<_i125.SetPinnedUseCase>(),
-        gh<_i841.Clock>(),
-      ),
-    );
     gh.factoryParam<_i547.FundDetailCubit, String, dynamic>(
       (fundId, _) => _i547.FundDetailCubit(
         fundId,
@@ -745,6 +736,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.factory<_i351.CalendarCubit>(
+      () => _i351.CalendarCubit(
+        gh<_i1008.WatchAllEventsUseCase>(),
+        gh<_i208.WatchPastEventsUseCase>(),
+        gh<_i379.DeleteEventUseCase>(),
+        gh<_i125.SetPinnedUseCase>(),
+        gh<_i841.Clock>(),
+      ),
     );
     gh.lazySingleton<_i142.LifecycleSync>(
       () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
@@ -84,4 +85,29 @@ void main() {
       await disposeTree(tester);
     },
   );
+
+  testWidgets('a repeating event shows its rule and the delete confirm says '
+      'the whole series goes', (tester) async {
+    late Event event;
+    await tester.runAsync(() async {
+      event = await getIt<EventsRepository>().addEvent(
+        title: 'Gym',
+        startsAt: DateTime(2026, 3, 2, 18),
+        endsAt: DateTime(2026, 3, 2, 19, 30),
+        repeatRule: RepeatRule.weekly,
+        repeatUntil: DateTime(2026, 12, 31),
+      );
+    });
+    await pumpDetail(tester, event.id);
+    expect(find.text('Weekly until 31 Dec 2026'), findsOneWidget);
+    expect(find.text('18:00 – 19:30'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Delete event'));
+    await tester.tap(find.text('Delete event'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('all of its repeats'), findsOneWidget);
+    expect(find.textContaining('whole series'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 }
