@@ -1,6 +1,6 @@
-# Tosom
+# Oboje
 
-Tosom is an app for exactly two people to run the practical side of a shared life: lists, money and dates. The name comes from the Norwegian and Danish word for "twosomeness" (*tosomhet*, *tosomhed*).
+Oboje is an app for exactly two people to run the practical side of a shared life: lists, money and dates. The name comes from the Norwegian and Danish word for "twosomeness" (*obojehet*, *obojehed*).
 
 The system holds the tokens, type, scales and motion, and 28 components designed for the app's four areas: lists, money, calendar and home.
 

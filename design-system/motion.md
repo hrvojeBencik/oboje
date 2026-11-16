@@ -1,6 +1,6 @@
 # Motion
 
-Motion in Tosom confirms that something happened and shows where it went. It is quick and never blocks input.
+Motion in Oboje confirms that something happened and shows where it went. It is quick and never blocks input.
 
 ## Tokens
 
