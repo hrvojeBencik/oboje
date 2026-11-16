@@ -460,6 +460,52 @@
     }
   },
   "eventDeleted": "Event deleted",
+  "deleteRepeatingEventConfirm": "Delete \"{title}\" and all of its repeats? There are no single-occurrence exceptions yet, so the whole series goes. This can't be undone.",
+  "@deleteRepeatingEventConfirm": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "eventEnds": "Ends",
+  "eventEndDate": "End date",
+  "eventEndTime": "End time",
+  "eventEndError": "The end must be after the start.",
+  "repeat": "Repeat",
+  "repeatNever": "Never",
+  "repeatDaily": "Daily",
+  "repeatWeekly": "Weekly",
+  "repeatEveryTwoWeeks": "Every 2 weeks",
+  "repeatMonthly": "Monthly",
+  "repeatYearly": "Yearly",
+  "repeatUntil": "Until",
+  "repeatUntilDate": "Until date",
+  "repeatUntilError": "The until date is before the first occurrence.",
+  "repeatSeriesNote": "Changes apply to the whole series.",
+  "repeatsUntil": "{rule} until {date}",
+  "@repeatsUntil": {
+    "placeholders": {
+      "rule": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "calendarWeek": "Week",
+  "calendarMonth": "Month",
+  "calendarToday": "Today",
+  "calendarNothingThisDay": "Nothing planned this day",
+  "calendarDayLabel": "{date}, {count, plural, =0{no events} =1{1 event} other{{count} events}}",
+  "@calendarDayLabel": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "calendarDayHeader": "{date} · {count}",
+  "@calendarDayHeader": {
+    "placeholders": {
+      "date": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
   "pinnedDays": "PINNED · {days, plural, one{{days} day} other{{days} days}}",
   "@pinnedDays": {
     "placeholders": {

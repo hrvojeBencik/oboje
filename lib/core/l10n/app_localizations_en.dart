@@ -942,6 +942,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventDeleted => 'Event deleted';
 
   @override
+  String deleteRepeatingEventConfirm(String title) {
+    return 'Delete \"$title\" and all of its repeats? There are no single-occurrence exceptions yet, so the whole series goes. This can\'t be undone.';
+  }
+
+  @override
+  String get eventEnds => 'Ends';
+
+  @override
+  String get eventEndDate => 'End date';
+
+  @override
+  String get eventEndTime => 'End time';
+
+  @override
+  String get eventEndError => 'The end must be after the start.';
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get repeatNever => 'Never';
+
+  @override
+  String get repeatDaily => 'Daily';
+
+  @override
+  String get repeatWeekly => 'Weekly';
+
+  @override
+  String get repeatEveryTwoWeeks => 'Every 2 weeks';
+
+  @override
+  String get repeatMonthly => 'Monthly';
+
+  @override
+  String get repeatYearly => 'Yearly';
+
+  @override
+  String get repeatUntil => 'Until';
+
+  @override
+  String get repeatUntilDate => 'Until date';
+
+  @override
+  String get repeatUntilError =>
+      'The until date is before the first occurrence.';
+
+  @override
+  String get repeatSeriesNote => 'Changes apply to the whole series.';
+
+  @override
+  String repeatsUntil(String rule, String date) {
+    return '$rule until $date';
+  }
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarNothingThisDay => 'Nothing planned this day';
+
+  @override
+  String calendarDayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+      zero: 'no events',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String calendarDayHeader(String date, int count) {
+    return '$date · $count';
+  }
+
+  @override
   String pinnedDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

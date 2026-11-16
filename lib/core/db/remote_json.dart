@@ -218,6 +218,8 @@ extension EventRowRemoteJson on EventRow {
     'location': location,
     'category': category,
     'reminder_minutes': reminderMinutes,
+    'repeat_rule': enumNameToSnakeCase(repeatRule.name),
+    'repeat_until': repeatUntil == null ? null : dateOnlyToJson(repeatUntil!),
     'is_pinned': isPinned,
   };
 }
@@ -379,6 +381,12 @@ class RemoteJson {
     location: json['location'] as String?,
     category: json['category'] as String?,
     reminderMinutes: json['reminder_minutes'] as int?,
+    repeatRule: json['repeat_rule'] == null
+        ? RepeatRule.never
+        : _parseEnum(RepeatRule.values, json, 'repeat_rule'),
+    repeatUntil: json['repeat_until'] == null
+        ? null
+        : dateOnlyFromJson(json['repeat_until']! as String),
     isPinned: json['is_pinned']! as bool,
   );
 }

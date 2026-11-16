@@ -1,5 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
+import '../../../../core/db/date_only.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/reminder_option.dart';
 
@@ -12,6 +14,14 @@ sealed class AddEventState with _$AddEventState {
   const factory AddEventState.editing({
     required String title,
     required DateTime startsAt,
+
+    /// `null` when the event has no end. For an all-day event this is the
+    /// last covered day (date-only, inclusive).
+    DateTime? endsAt,
+    @Default(RepeatRule.never) RepeatRule repeatRule,
+
+    /// Date-only; `null` repeats forever. Only set when [repeatRule] repeats.
+    DateTime? repeatUntil,
     @Default(false) bool allDay,
     @Default('') String location,
     @Default(ReminderOption.none) ReminderOption reminder,
@@ -25,4 +35,22 @@ sealed class AddEventState with _$AddEventState {
   /// failures of its own (unlike `FinanceFailure`), but `submit()` still
   /// guards against anything unexpected `addEvent`/`updateEvent` throws.
   const factory AddEventState.failure(String code) = AddEventFailure;
+}
+
+/// Validation of the optional end and repeat-until fields.
+extension AddEventEditingValidation on AddEventEditing {
+  /// The end is not after the start (all-day: before the start day).
+  bool get endInvalid {
+    final DateTime? end = endsAt;
+    if (end == null) return false;
+    return allDay
+        ? dateOnly(end).isBefore(dateOnly(startsAt))
+        : !end.isAfter(startsAt);
+  }
+
+  /// The repeat-until day is before the first occurrence.
+  bool get untilInvalid {
+    final DateTime? until = repeatUntil;
+    return until != null && dateOnly(until).isBefore(dateOnly(startsAt));
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
@@ -39,7 +40,7 @@ void main() {
   void useTallSurface(WidgetTester tester) {
     final Size originalSize = tester.view.physicalSize;
     final double originalRatio = tester.view.devicePixelRatio;
-    tester.view.physicalSize = const Size(393 * 3, 1400 * 3);
+    tester.view.physicalSize = const Size(393 * 3, 2200 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(() {
       tester.view.physicalSize = originalSize;
@@ -99,6 +100,66 @@ void main() {
     expect(pinned, hasLength(1));
     expect(pinned.single.title, 'Board games');
     expect(pinned.single.isPinned, isTrue);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('end defaults to start + 1h and Save persists end and repeat', (
+    tester,
+  ) async {
+    await pumpSheetOpener(tester);
+    await tester.enterText(find.byType(TextField).first, 'Gym');
+    await tester.pump();
+
+    expect(find.byKey(const Key('end-date')), findsNothing);
+    await tester.tap(find.byKey(const Key('end-toggle')));
+    await tester.pump();
+    expect(find.byKey(const Key('end-date')), findsOneWidget);
+    expect(find.byKey(const Key('end-time')), findsOneWidget);
+    expect(find.byKey(const Key('until-toggle')), findsNothing);
+
+    await tester.tap(find.text('Weekly'));
+    await tester.pump();
+    expect(find.byKey(const Key('until-toggle')), findsOneWidget);
+    expect(find.byKey(const Key('until-date')), findsNothing);
+    await tester.tap(find.byKey(const Key('until-toggle')));
+    await tester.pump();
+    expect(find.byKey(const Key('until-date')), findsOneWidget);
+
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    List<Event> events = const <Event>[];
+    await tester.runAsync(() async {
+      events = await getIt<EventsRepository>().watchAll().first;
+    });
+    expect(events, hasLength(1));
+    final Event e = events.single;
+    expect(e.endsAt!.difference(e.startsAt), const Duration(hours: 1));
+    expect(e.repeatRule, RepeatRule.weekly);
+    expect(e.repeatUntil, isNotNull);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('all-day hides the end time field; turning repeat off hides '
+      'until', (tester) async {
+    await pumpSheetOpener(tester);
+    await tester.tap(find.byKey(const Key('end-toggle')));
+    await tester.pump();
+    expect(find.byKey(const Key('end-time')), findsOneWidget);
+
+    await tester.tap(find.text('All day'));
+    await tester.pump();
+    expect(find.byKey(const Key('end-date')), findsOneWidget);
+    expect(find.byKey(const Key('end-time')), findsNothing);
+
+    await tester.tap(find.text('Daily'));
+    await tester.pump();
+    expect(find.byKey(const Key('until-toggle')), findsOneWidget);
+    await tester.tap(find.text('Never'));
+    await tester.pump();
+    expect(find.byKey(const Key('until-toggle')), findsNothing);
 
     await disposeTree(tester);
   });

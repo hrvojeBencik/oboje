@@ -114,4 +114,70 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  Key dayKey(DateTime d) => Key('weekStripDay-${d.year}-${d.month}-${d.day}');
+
+  testWidgets('month toggle expands the strip; tapping a day filters the '
+      'agenda to it; Today resets', (tester) async {
+    useTallSurface(tester);
+    final EventsRepository repository = getIt<EventsRepository>();
+    final DateTime now = DateTime.now();
+    final DateTime tomorrow = DateTime(now.year, now.month, now.day + 1, 10);
+    await tester.runAsync(() async {
+      await repository.addEvent(
+        title: 'Dentist',
+        startsAt: tomorrow,
+        endsAt: tomorrow.add(const Duration(minutes: 90)),
+      );
+      await repository.addEvent(title: 'Soon', startsAt: now);
+    });
+    await pumpCalendar(tester);
+
+    expect(find.byKey(const Key('weekStripBody')), findsOneWidget);
+    final double week = tester
+        .getSize(find.byKey(const Key('weekStripBody')))
+        .height;
+    await tester.tap(find.text('Month'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byKey(const Key('weekStripBody'))).height,
+      week * 6,
+    );
+
+    await tester.tap(find.byKey(dayKey(tomorrow)));
+    await tester.pumpAndSettle();
+    expect(find.text('Dentist'), findsOneWidget);
+    expect(find.text('Soon'), findsNothing);
+    expect(find.textContaining('10:00 – 11:30'), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^[A-Z]+ \d+ [A-Z]+ · 1$')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('calendarTodayButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Soon'), findsOneWidget);
+    expect(find.text('TODAY'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a day with no events says so', (tester) async {
+    useTallSurface(tester);
+    final EventsRepository repository = getIt<EventsRepository>();
+    await tester.runAsync(() async {
+      await repository.addEvent(title: 'Soon', startsAt: DateTime.now());
+    });
+    await pumpCalendar(tester);
+    await tester.tap(find.text('Month'));
+    await tester.pumpAndSettle();
+    final DateTime now = DateTime.now();
+    await tester.tap(
+      find.byKey(dayKey(DateTime(now.year, now.month, now.day + 2))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing planned this day'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 }

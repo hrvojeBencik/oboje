@@ -15,6 +15,12 @@ sealed class CalendarState with _$CalendarState {
   /// every visible pinned event's id, for the row pin-icon accent.
   /// [showEarlier] and [earlierEvents] back the "Earlier" expander: past
   /// events only load once it's tapped ([CalendarCubit.loadEarlier]).
+  ///
+  /// [events] is every visible event (before expansion into occurrences),
+  /// for the week strip's dots. [selectedDay] is date-only; while
+  /// [dayFiltered] the agenda shows only [dayEvents], the occurrences that
+  /// cover it, instead of [groups]. [monthView] is the strip's expanded
+  /// state.
   const factory CalendarState.loaded({
     required List<AgendaGroup> groups,
     required Set<String> pinnedIds,
@@ -22,6 +28,11 @@ sealed class CalendarState with _$CalendarState {
     @Default(false) bool showEarlier,
     @Default(<Event>[]) List<Event> earlierEvents,
     required DateTime today,
+    @Default(<Event>[]) List<Event> events,
+    required DateTime selectedDay,
+    @Default(false) bool dayFiltered,
+    @Default(false) bool monthView,
+    @Default(<Event>[]) List<Event> dayEvents,
   }) = CalendarLoaded;
 
   const factory CalendarState.error() = CalendarError;

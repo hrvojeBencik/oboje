@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../shared/widgets/app_pressable.dart';
 import '../../domain/entities/event.dart';
+import '../repeat_rule_label.dart';
 
 /// One event in the agenda (EventRow README): a 4px bar in the colour of
 /// the person it belongs to (its creator: `me` or `partner`), the title in
@@ -32,18 +34,45 @@ class AgendaEventRow extends StatelessWidget {
   final bool showDivider;
   final VoidCallback? onTap;
 
-  String _caption(AppLocalizations l10n) {
-    final DateTime local = event.startsAt.toLocal();
-    final String day = DateFormat(showDateInCaption ? 'EEE d MMM' : 'EEE d')
-        .format(local);
-    final String time = event.allDay
-        ? l10n.allDay
-        : DateFormat('HH:mm').format(local);
+  /// "Fri 2 Oct · 10:00 – 11:30 · Weekly", or for an event spanning days
+  /// "Fri 10 – Sun 12" (all day) / "Fri 10 22:00 – Sat 11 02:00".
+  String _caption(BuildContext context, AppLocalizations l10n) {
+    final String locale = Localizations.localeOf(context).toString();
+    final DateFormat dayFormat = DateFormat(
+      showDateInCaption ? 'EEE d MMM' : 'EEE d',
+      locale,
+    );
+    final DateFormat timeFormat = DateFormat('HH:mm', locale);
+    final DateTime start = event.startsAt.toLocal();
+    final DateTime? end = event.endsAt?.toLocal();
+    final bool multiDay =
+        end != null &&
+        DateTime(
+          end.year,
+          end.month,
+          end.day,
+        ).isAfter(DateTime(start.year, start.month, start.day));
+
+    final String when;
+    if (multiDay) {
+      when = event.allDay
+          ? '${dayFormat.format(start)} – ${dayFormat.format(end)}'
+          : '${dayFormat.format(start)} ${timeFormat.format(start)} – '
+                '${dayFormat.format(end)} ${timeFormat.format(end)}';
+    } else {
+      final String time = event.allDay
+          ? l10n.allDay
+          : end == null
+          ? timeFormat.format(start)
+          : '${timeFormat.format(start)} – ${timeFormat.format(end)}';
+      when = '${dayFormat.format(start)} · $time';
+    }
     final String? location = event.location;
     return <String>[
-      day,
-      time,
+      when,
       if (location != null && location.isNotEmpty) location,
+      if (event.repeatRule != RepeatRule.never)
+        repeatRuleLabel(l10n, event.repeatRule),
     ].join(' · ');
   }
 
@@ -91,7 +120,10 @@ class AgendaEventRow extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        Text(_caption(l10n), style: context.textStyles.caption),
+                        Text(
+                          _caption(context, l10n),
+                          style: context.textStyles.caption,
+                        ),
                       ],
                     ),
                   ),

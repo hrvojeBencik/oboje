@@ -3,30 +3,34 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
+import '../../../../core/db/date_only.dart';
 import '../../../../core/util/clock.dart';
 import '../../domain/agenda_group.dart';
 import '../../domain/entities/event.dart';
+import '../../domain/event_occurrences.dart';
 import '../../domain/usecases/delete_event_use_case.dart';
 import '../../domain/usecases/set_pinned_use_case.dart';
 import '../../domain/usecases/watch_past_events_use_case.dart';
-import '../../domain/usecases/watch_upcoming_events_use_case.dart';
+import '../../domain/usecases/watch_all_events_use_case.dart';
 import 'calendar_state.dart';
 
-/// Drives `CalendarScreen`: the live upcoming-events stream, agenda
-/// grouping (`groupEventsForAgenda`), delete-with-undo (pattern from
+/// Drives `CalendarScreen`: the live events stream, expanded into
+/// occurrences (`occurrencesInRange`) and bucketed by `groupEventsForAgenda`,
+/// the week strip's selected day and week/month toggle, delete-with-undo (pattern from
 /// `ListsCubit`, ../../../lists/presentation/bloc/lists_cubit.dart), pin
 /// toggling and the lazily-loaded "Earlier" expander.
 @injectable
 class CalendarCubit extends Cubit<CalendarState> {
   CalendarCubit(
-    this._watchUpcoming,
+    this._watchAll,
     this._watchPast,
     this._deleteEvent,
     this._setPinned,
     this._clock,
   ) : super(const CalendarState.loading());
 
-  final WatchUpcomingEventsUseCase _watchUpcoming;
+  final WatchAllEventsUseCase _watchAll;
   final WatchPastEventsUseCase _watchPast;
   final DeleteEventUseCase _deleteEvent;
   final SetPinnedUseCase _setPinned;
@@ -36,10 +40,17 @@ class CalendarCubit extends Cubit<CalendarState> {
   /// See `ListsCubit.undoDelay` for why this is mutable.
   static Duration undoDelay = const Duration(seconds: 8);
 
+  /// Repeating events are expanded this far ahead in the upcoming agenda
+  /// (one-off events always show, however far away).
+  static const Duration repeatHorizon = Duration(days: 90);
+
   /// Most-recent past events to load per `loadEarlier` call.
   static const int earlierLimit = 20;
 
   StreamSubscription<List<Event>>? _upcomingSubscription;
+  DateTime? _selectedDay;
+  bool _dayFiltered = false;
+  bool _monthView = false;
   StreamSubscription<List<Event>>? _earlierSubscription;
   Timer? _undoTimer;
   List<Event> _lastUpcoming = const <Event>[];
@@ -51,9 +62,7 @@ class CalendarCubit extends Cubit<CalendarState> {
   /// the previous subscription is cancelled first.
   void start() {
     unawaited(_upcomingSubscription?.cancel());
-    _upcomingSubscription = _watchUpcoming(_clock.now()).listen((
-      List<Event> events,
-    ) {
+    _upcomingSubscription = _watchAll().listen((List<Event> events) {
       _lastUpcoming = events;
       emit(_buildState());
     }, onError: (Object _, StackTrace _) => emit(const CalendarState.error()));
@@ -96,6 +105,26 @@ class CalendarCubit extends Cubit<CalendarState> {
     emit(_buildState());
   }
 
+  /// Filters the agenda to [day] (any time of day) and marks it selected.
+  void selectDay(DateTime day) {
+    _selectedDay = dateOnly(day);
+    _dayFiltered = true;
+    if (state is CalendarLoaded) emit(_buildState());
+  }
+
+  /// Back to today with the full upcoming agenda.
+  void goToToday() {
+    _selectedDay = null;
+    _dayFiltered = false;
+    if (state is CalendarLoaded) emit(_buildState());
+  }
+
+  /// Expands the strip into the month grid, or collapses it to a week.
+  void setMonthView(bool monthView) {
+    _monthView = monthView;
+    if (state is CalendarLoaded) emit(_buildState());
+  }
+
   Future<void> setPinned(String id, bool isPinned) => _setPinned(id, isPinned);
 
   Event? _find(String id) {
@@ -114,16 +143,56 @@ class CalendarCubit extends Cubit<CalendarState> {
               if (event.id != pending.id) event,
           ];
     final DateTime now = _clock.now();
+    final DateTime today = dateOnly(now);
+    final DateTime selected = _selectedDay ?? today;
+
+    // Events still running, or starting this minute, are upcoming.
+    final DateTime from = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      now.hour,
+      now.minute,
+    );
+    final DateTime horizon = from.add(repeatHorizon);
+    final DateTime farFuture = DateTime(now.year + 100);
+    final List<Event> upcoming = <Event>[
+      for (final Event event in visible)
+        for (final EventOccurrence o in occurrencesInRange(
+          event,
+          from,
+          event.repeatRule == RepeatRule.never ? farFuture : horizon,
+        ))
+          o.toEvent(),
+    ]..sort((Event a, Event b) => a.startsAt.compareTo(b.startsAt));
+    final Set<String> upcomingIds = {for (final Event e in upcoming) e.id};
+
+    final List<Event> dayEvents = !_dayFiltered
+        ? const <Event>[]
+        : <Event>[
+            for (final EventOccurrence o
+                in occurrencesByDay(visible, selected, selected)[selected] ??
+                    const <EventOccurrence>[])
+              o.toEvent(),
+          ];
     return CalendarState.loaded(
-      groups: groupEventsForAgenda(visible, now),
+      groups: groupEventsForAgenda(upcoming, now),
       pinnedIds: {
         for (final Event event in visible)
           if (event.isPinned) event.id,
       },
       pendingDelete: pending,
       showEarlier: _showEarlier,
-      earlierEvents: _earlierEvents,
+      earlierEvents: [
+        for (final Event event in _earlierEvents)
+          if (!upcomingIds.contains(event.id)) event,
+      ],
       today: now,
+      events: visible,
+      selectedDay: selected,
+      dayFiltered: _dayFiltered,
+      monthView: _monthView,
+      dayEvents: dayEvents,
     );
   }
 

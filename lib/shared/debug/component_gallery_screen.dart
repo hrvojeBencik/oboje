@@ -40,6 +40,7 @@ import '../widgets/app_split_selector.dart';
 import '../widgets/app_sync_status_bar.dart';
 import '../widgets/app_tab_bar.dart';
 import '../widgets/app_text_field.dart';
+import '../widgets/app_week_strip.dart';
 
 /// Opens the gallery. Does nothing outside debug builds.
 void openComponentGallery(BuildContext context) {
@@ -124,6 +125,8 @@ class _GalleryState extends State<_Gallery> {
   String _code = 'K7M';
   int _syncIndex = 0;
   int _splitBps = 6000;
+  DateTime _stripDay = DateTime(2026, 11, 16);
+  bool _stripMonth = false;
 
   static final DateTime _now = DateTime(2026, 11, 16, 12);
 
@@ -495,6 +498,34 @@ class _GalleryState extends State<_Gallery> {
           ),
         ]),
         section('Calendar', [
+          AppSegmentedControl(
+            segments: const <String>['Week', 'Month'],
+            selectedIndex: _stripMonth ? 1 : 0,
+            onChanged: (int i) => setState(() => _stripMonth = i == 1),
+          ),
+          gap,
+          AppWeekStrip(
+            selectedDay: _stripDay,
+            today: DateTime(_now.year, _now.month, _now.day),
+            monthView: _stripMonth,
+            dayInfo: (DateTime first, DateTime last) =>
+                <DateTime, AppWeekStripDay>{
+                  DateTime(2026, 11, 10): AppWeekStripDay(
+                    dots: <Color>[c.me],
+                    eventCount: 1,
+                  ),
+                  DateTime(2026, 11, 16): AppWeekStripDay(
+                    dots: <Color>[c.me, c.partner],
+                    eventCount: 2,
+                  ),
+                  DateTime(2026, 11, 21): AppWeekStripDay(
+                    dots: <Color>[c.partner],
+                    eventCount: 1,
+                  ),
+                },
+            onDaySelected: (DateTime d) => setState(() => _stripDay = d),
+          ),
+          gap,
           AppCard(
             child: Column(
               children: [

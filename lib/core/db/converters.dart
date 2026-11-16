@@ -31,6 +31,9 @@ enum Payer { user1, user2, shared }
 /// How often a recurring rule repeats.
 enum Frequency { weekly, monthly, yearly }
 
+/// How an event repeats; occurrences are computed on the device.
+enum RepeatRule { never, daily, weekly, everyTwoWeeks, monthly, yearly }
+
 /// The operation a queued outbox row represents.
 ///
 /// - [upsert]: the payload is a whole row; sent as an upsert. Used for
@@ -104,3 +107,6 @@ const transactionTypeConverter = SnakeCaseEnumConverter<TransactionType>(
 const payerConverter = SnakeCaseEnumConverter<Payer>(Payer.values);
 const frequencyConverter = SnakeCaseEnumConverter<Frequency>(Frequency.values);
 const outboxOpConverter = SnakeCaseEnumConverter<OutboxOp>(OutboxOp.values);
+const repeatRuleConverter = SnakeCaseEnumConverter<RepeatRule>(
+  RepeatRule.values,
+);

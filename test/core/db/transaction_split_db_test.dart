@@ -82,6 +82,26 @@ void main() {
               'deleted_at INTEGER NULL, name TEXT NOT NULL, icon TEXT NULL, '
               'type TEXT NOT NULL, position INTEGER NOT NULL)',
             );
+            // `events` as it was before version 4 (the 3 -> 4 step adds
+            // the repeat columns to it).
+            raw.execute('''
+              CREATE TABLE events (
+                id TEXT NOT NULL PRIMARY KEY,
+                partnership_id TEXT NOT NULL,
+                created_by TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL,
+                deleted_at INTEGER NULL,
+                title TEXT NOT NULL,
+                starts_at INTEGER NOT NULL,
+                ends_at INTEGER NULL,
+                all_day INTEGER NOT NULL DEFAULT 0,
+                location TEXT NULL,
+                category TEXT NULL,
+                reminder_minutes INTEGER NULL,
+                is_pinned INTEGER NOT NULL DEFAULT 0
+              )
+            ''');
             raw.execute('PRAGMA user_version = 1');
           },
         ),

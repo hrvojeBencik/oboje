@@ -6729,6 +6729,27 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<RepeatRule, String> repeatRule =
+      GeneratedColumn<String>(
+        'repeat_rule',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('never'),
+      ).withConverter<RepeatRule>($EventsTable.$converterrepeatRule);
+  static const VerificationMeta _repeatUntilMeta = const VerificationMeta(
+    'repeatUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> repeatUntil = GeneratedColumn<DateTime>(
+    'repeat_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isPinnedMeta = const VerificationMeta(
     'isPinned',
   );
@@ -6759,6 +6780,8 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
     location,
     category,
     reminderMinutes,
+    repeatRule,
+    repeatUntil,
     isPinned,
   ];
   @override
@@ -6868,6 +6891,15 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
         ),
       );
     }
+    if (data.containsKey('repeat_until')) {
+      context.handle(
+        _repeatUntilMeta,
+        repeatUntil.isAcceptableOrUnknown(
+          data['repeat_until']!,
+          _repeatUntilMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_pinned')) {
       context.handle(
         _isPinnedMeta,
@@ -6935,6 +6967,16 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
         DriftSqlType.int,
         data['${effectivePrefix}reminder_minutes'],
       ),
+      repeatRule: $EventsTable.$converterrepeatRule.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}repeat_rule'],
+        )!,
+      ),
+      repeatUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}repeat_until'],
+      ),
       isPinned: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_pinned'],
@@ -6946,6 +6988,9 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
   $EventsTable createAlias(String alias) {
     return $EventsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<RepeatRule, String, String> $converterrepeatRule =
+      repeatRuleConverter;
 }
 
 class EventRow extends DataClass implements Insertable<EventRow> {
@@ -6962,6 +7007,14 @@ class EventRow extends DataClass implements Insertable<EventRow> {
   final String? location;
   final String? category;
   final int? reminderMinutes;
+
+  /// How the event repeats; `never` for a one-off. The rule applies to the
+  /// whole series (no per-occurrence exceptions).
+  final RepeatRule repeatRule;
+
+  /// Last day (inclusive, date-only: local midnight) a repeating event may
+  /// occur on; `null` repeats forever.
+  final DateTime? repeatUntil;
   final bool isPinned;
   const EventRow({
     required this.id,
@@ -6977,6 +7030,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     this.location,
     this.category,
     this.reminderMinutes,
+    required this.repeatRule,
+    this.repeatUntil,
     required this.isPinned,
   });
   @override
@@ -7004,6 +7059,14 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     }
     if (!nullToAbsent || reminderMinutes != null) {
       map['reminder_minutes'] = Variable<int>(reminderMinutes);
+    }
+    {
+      map['repeat_rule'] = Variable<String>(
+        $EventsTable.$converterrepeatRule.toSql(repeatRule),
+      );
+    }
+    if (!nullToAbsent || repeatUntil != null) {
+      map['repeat_until'] = Variable<DateTime>(repeatUntil);
     }
     map['is_pinned'] = Variable<bool>(isPinned);
     return map;
@@ -7034,6 +7097,10 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       reminderMinutes: reminderMinutes == null && nullToAbsent
           ? const Value.absent()
           : Value(reminderMinutes),
+      repeatRule: Value(repeatRule),
+      repeatUntil: repeatUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatUntil),
       isPinned: Value(isPinned),
     );
   }
@@ -7057,6 +7124,10 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       location: serializer.fromJson<String?>(json['location']),
       category: serializer.fromJson<String?>(json['category']),
       reminderMinutes: serializer.fromJson<int?>(json['reminderMinutes']),
+      repeatRule: $EventsTable.$converterrepeatRule.fromJson(
+        serializer.fromJson<String>(json['repeatRule']),
+      ),
+      repeatUntil: serializer.fromJson<DateTime?>(json['repeatUntil']),
       isPinned: serializer.fromJson<bool>(json['isPinned']),
     );
   }
@@ -7077,6 +7148,10 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       'location': serializer.toJson<String?>(location),
       'category': serializer.toJson<String?>(category),
       'reminderMinutes': serializer.toJson<int?>(reminderMinutes),
+      'repeatRule': serializer.toJson<String>(
+        $EventsTable.$converterrepeatRule.toJson(repeatRule),
+      ),
+      'repeatUntil': serializer.toJson<DateTime?>(repeatUntil),
       'isPinned': serializer.toJson<bool>(isPinned),
     };
   }
@@ -7095,6 +7170,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     Value<String?> location = const Value.absent(),
     Value<String?> category = const Value.absent(),
     Value<int?> reminderMinutes = const Value.absent(),
+    RepeatRule? repeatRule,
+    Value<DateTime?> repeatUntil = const Value.absent(),
     bool? isPinned,
   }) => EventRow(
     id: id ?? this.id,
@@ -7112,6 +7189,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     reminderMinutes: reminderMinutes.present
         ? reminderMinutes.value
         : this.reminderMinutes,
+    repeatRule: repeatRule ?? this.repeatRule,
+    repeatUntil: repeatUntil.present ? repeatUntil.value : this.repeatUntil,
     isPinned: isPinned ?? this.isPinned,
   );
   EventRow copyWithCompanion(EventsCompanion data) {
@@ -7133,6 +7212,12 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       reminderMinutes: data.reminderMinutes.present
           ? data.reminderMinutes.value
           : this.reminderMinutes,
+      repeatRule: data.repeatRule.present
+          ? data.repeatRule.value
+          : this.repeatRule,
+      repeatUntil: data.repeatUntil.present
+          ? data.repeatUntil.value
+          : this.repeatUntil,
       isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
     );
   }
@@ -7153,6 +7238,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           ..write('location: $location, ')
           ..write('category: $category, ')
           ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('repeatUntil: $repeatUntil, ')
           ..write('isPinned: $isPinned')
           ..write(')'))
         .toString();
@@ -7173,6 +7260,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     location,
     category,
     reminderMinutes,
+    repeatRule,
+    repeatUntil,
     isPinned,
   );
   @override
@@ -7192,6 +7281,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           other.location == this.location &&
           other.category == this.category &&
           other.reminderMinutes == this.reminderMinutes &&
+          other.repeatRule == this.repeatRule &&
+          other.repeatUntil == this.repeatUntil &&
           other.isPinned == this.isPinned);
 }
 
@@ -7209,6 +7300,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
   final Value<String?> location;
   final Value<String?> category;
   final Value<int?> reminderMinutes;
+  final Value<RepeatRule> repeatRule;
+  final Value<DateTime?> repeatUntil;
   final Value<bool> isPinned;
   final Value<int> rowid;
   const EventsCompanion({
@@ -7225,6 +7318,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     this.location = const Value.absent(),
     this.category = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
+    this.repeatRule = const Value.absent(),
+    this.repeatUntil = const Value.absent(),
     this.isPinned = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -7242,6 +7337,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     this.location = const Value.absent(),
     this.category = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
+    this.repeatRule = const Value.absent(),
+    this.repeatUntil = const Value.absent(),
     this.isPinned = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -7265,6 +7362,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     Expression<String>? location,
     Expression<String>? category,
     Expression<int>? reminderMinutes,
+    Expression<String>? repeatRule,
+    Expression<DateTime>? repeatUntil,
     Expression<bool>? isPinned,
     Expression<int>? rowid,
   }) {
@@ -7282,6 +7381,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
       if (location != null) 'location': location,
       if (category != null) 'category': category,
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
+      if (repeatRule != null) 'repeat_rule': repeatRule,
+      if (repeatUntil != null) 'repeat_until': repeatUntil,
       if (isPinned != null) 'is_pinned': isPinned,
       if (rowid != null) 'rowid': rowid,
     });
@@ -7301,6 +7402,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     Value<String?>? location,
     Value<String?>? category,
     Value<int?>? reminderMinutes,
+    Value<RepeatRule>? repeatRule,
+    Value<DateTime?>? repeatUntil,
     Value<bool>? isPinned,
     Value<int>? rowid,
   }) {
@@ -7318,6 +7421,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
       location: location ?? this.location,
       category: category ?? this.category,
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
+      repeatRule: repeatRule ?? this.repeatRule,
+      repeatUntil: repeatUntil ?? this.repeatUntil,
       isPinned: isPinned ?? this.isPinned,
       rowid: rowid ?? this.rowid,
     );
@@ -7365,6 +7470,14 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     if (reminderMinutes.present) {
       map['reminder_minutes'] = Variable<int>(reminderMinutes.value);
     }
+    if (repeatRule.present) {
+      map['repeat_rule'] = Variable<String>(
+        $EventsTable.$converterrepeatRule.toSql(repeatRule.value),
+      );
+    }
+    if (repeatUntil.present) {
+      map['repeat_until'] = Variable<DateTime>(repeatUntil.value);
+    }
     if (isPinned.present) {
       map['is_pinned'] = Variable<bool>(isPinned.value);
     }
@@ -7390,6 +7503,8 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
           ..write('location: $location, ')
           ..write('category: $category, ')
           ..write('reminderMinutes: $reminderMinutes, ')
+          ..write('repeatRule: $repeatRule, ')
+          ..write('repeatUntil: $repeatUntil, ')
           ..write('isPinned: $isPinned, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -11352,6 +11467,8 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<String?> location,
   Value<String?> category,
   Value<int?> reminderMinutes,
+  Value<RepeatRule> repeatRule,
+  Value<DateTime?> repeatUntil,
   Value<bool> isPinned,
   Value<int> rowid,
 });
@@ -11369,6 +11486,8 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<String?> location,
   Value<String?> category,
   Value<int?> reminderMinutes,
+  Value<RepeatRule> repeatRule,
+  Value<DateTime?> repeatUntil,
   Value<bool> isPinned,
   Value<int> rowid,
 });
@@ -11444,6 +11563,17 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<int> get reminderMinutes => $composableBuilder(
     column: $table.reminderMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<RepeatRule, RepeatRule, String>
+  get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<DateTime> get repeatUntil => $composableBuilder(
+    column: $table.repeatUntil,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11527,6 +11657,16 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get repeatRule => $composableBuilder(
+    column: $table.repeatRule,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get repeatUntil => $composableBuilder(
+    column: $table.repeatUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isPinned => $composableBuilder(
     column: $table.isPinned,
     builder: (column) => ColumnOrderings(column),
@@ -11585,6 +11725,17 @@ class $$EventsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<RepeatRule, String> get repeatRule =>
+      $composableBuilder(
+        column: $table.repeatRule,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<DateTime> get repeatUntil => $composableBuilder(
+    column: $table.repeatUntil,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isPinned =>
       $composableBuilder(column: $table.isPinned, builder: (column) => column);
 }
@@ -11630,6 +11781,8 @@ class $$EventsTableTableManager
                 Value<String?> location = const Value.absent(),
                 Value<String?> category = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<RepeatRule> repeatRule = const Value.absent(),
+                Value<DateTime?> repeatUntil = const Value.absent(),
                 Value<bool> isPinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion(
@@ -11646,6 +11799,8 @@ class $$EventsTableTableManager
                 location: location,
                 category: category,
                 reminderMinutes: reminderMinutes,
+                repeatRule: repeatRule,
+                repeatUntil: repeatUntil,
                 isPinned: isPinned,
                 rowid: rowid,
               ),
@@ -11664,6 +11819,8 @@ class $$EventsTableTableManager
                 Value<String?> location = const Value.absent(),
                 Value<String?> category = const Value.absent(),
                 Value<int?> reminderMinutes = const Value.absent(),
+                Value<RepeatRule> repeatRule = const Value.absent(),
+                Value<DateTime?> repeatUntil = const Value.absent(),
                 Value<bool> isPinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion.insert(
@@ -11680,6 +11837,8 @@ class $$EventsTableTableManager
                 location: location,
                 category: category,
                 reminderMinutes: reminderMinutes,
+                repeatRule: repeatRule,
+                repeatUntil: repeatUntil,
                 isPinned: isPinned,
                 rowid: rowid,
               ),

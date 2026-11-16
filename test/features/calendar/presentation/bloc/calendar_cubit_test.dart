@@ -3,17 +3,18 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/calendar/domain/agenda_group.dart';
 import 'package:twogether_app/features/calendar/domain/entities/event.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/watch_past_events_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart';
+import 'package:twogether_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
 import 'package:twogether_app/features/calendar/presentation/bloc/calendar_cubit.dart';
 import 'package:twogether_app/features/calendar/presentation/bloc/calendar_state.dart';
 
-class _MockWatchUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
+class _MockWatchAll extends Mock implements WatchAllEventsUseCase {}
 
 class _MockWatchPast extends Mock implements WatchPastEventsUseCase {}
 
@@ -42,7 +43,7 @@ void main() {
     registerFallbackValue(_now);
   });
 
-  late _MockWatchUpcoming watchUpcoming;
+  late _MockWatchAll watchAll;
   late _MockWatchPast watchPast;
   late _MockDeleteEvent deleteEvent;
   late _MockSetPinned setPinned;
@@ -50,7 +51,7 @@ void main() {
   late StreamController<List<Event>> pastController;
 
   CalendarCubit buildCubit() => CalendarCubit(
-    watchUpcoming,
+    watchAll,
     watchPast,
     deleteEvent,
     setPinned,
@@ -58,14 +59,13 @@ void main() {
   );
 
   setUp(() {
-    watchUpcoming = _MockWatchUpcoming();
+    watchAll = _MockWatchAll();
     watchPast = _MockWatchPast();
     deleteEvent = _MockDeleteEvent();
     setPinned = _MockSetPinned();
     upcomingController = StreamController<List<Event>>.broadcast();
     pastController = StreamController<List<Event>>.broadcast();
-    when(() => watchUpcoming(any()))
-        .thenAnswer((_) => upcomingController.stream);
+    when(() => watchAll()).thenAnswer((_) => upcomingController.stream);
     when(() => watchPast(any(), limit: any(named: 'limit')))
         .thenAnswer((_) => pastController.stream);
     when(() => deleteEvent(any())).thenAnswer((_) async {});
@@ -219,5 +219,80 @@ void main() {
         verify(() => setPinned('e1', true)).called(1);
       },
     );
+  });
+
+  group('repeating events and the day strip', () {
+    final DateTime local = DateTime(_now.year, _now.month, _now.day, 9);
+
+    Event weekly({String id = 'w'}) => Event(
+      id: id,
+      title: 'Gym',
+      startsAt: DateTime(2026, 1, 5, 18),
+      repeatRule: RepeatRule.weekly,
+      createdBy: 'u1',
+      updatedAt: _now,
+    );
+
+    blocTest<CalendarCubit, CalendarState>(
+      'a repeating event shows its upcoming occurrences, one per week, and '
+      'never past the horizon',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.start();
+        upcomingController.add([weekly()]);
+      },
+      verify: (cubit) {
+        final state = cubit.state as CalendarLoaded;
+        final List<Event> shown = state.groups.expand((g) => g.events).toList();
+        expect(shown.length, inInclusiveRange(12, 14));
+        for (final Event e in shown) {
+          expect(e.startsAt.weekday, DateTime.monday);
+          expect(e.startsAt.hour, 18);
+          expect(
+            e.startsAt.isAfter(local.add(CalendarCubit.repeatHorizon)),
+            isFalse,
+          );
+        }
+        expect(state.events.single.id, 'w');
+      },
+    );
+
+    test('selectDay filters the agenda to events covering that day, '
+        'goToToday resets, setMonthView toggles', () async {
+      final CalendarCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      cubit.start();
+      upcomingController.add([
+        weekly(),
+        Event(
+          id: 'trip',
+          title: 'Trip',
+          startsAt: DateTime(2026, 3, 18),
+          endsAt: DateTime(2026, 3, 20),
+          allDay: true,
+          createdBy: 'u2',
+          updatedAt: _now,
+        ),
+      ]);
+      await Future<void>.delayed(Duration.zero);
+      cubit.selectDay(DateTime(2026, 3, 19, 13));
+      cubit.setMonthView(true);
+
+      CalendarLoaded state = cubit.state as CalendarLoaded;
+      expect(state.dayFiltered, isTrue);
+      expect(state.selectedDay, DateTime(2026, 3, 19));
+      expect(state.monthView, isTrue);
+      expect(state.dayEvents.map((e) => e.id), ['trip']);
+
+      cubit.selectDay(DateTime(2026, 3, 16));
+      state = cubit.state as CalendarLoaded;
+      expect(state.dayEvents.map((e) => e.id), ['w']);
+
+      cubit.goToToday();
+      state = cubit.state as CalendarLoaded;
+      expect(state.dayFiltered, isFalse);
+      expect(state.dayEvents, isEmpty);
+      expect(state.selectedDay, DateTime(_now.year, _now.month, _now.day));
+    });
   });
 }

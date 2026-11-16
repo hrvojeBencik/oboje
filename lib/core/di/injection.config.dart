@@ -96,6 +96,8 @@ import 'package:twogether_app/features/calendar/domain/usecases/set_pinned_use_c
     as _i125;
 import 'package:twogether_app/features/calendar/domain/usecases/update_event_use_case.dart'
     as _i2;
+import 'package:twogether_app/features/calendar/domain/usecases/watch_all_events_use_case.dart'
+    as _i1008;
 import 'package:twogether_app/features/calendar/domain/usecases/watch_event_use_case.dart'
     as _i352;
 import 'package:twogether_app/features/calendar/domain/usecases/watch_past_events_use_case.dart'
@@ -547,6 +549,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i2.UpdateEventUseCase>(
       () => _i2.UpdateEventUseCase(gh<_i597.EventsRepository>()),
     );
+    gh.factory<_i1008.WatchAllEventsUseCase>(
+      () => _i1008.WatchAllEventsUseCase(gh<_i597.EventsRepository>()),
+    );
     gh.factory<_i352.WatchEventUseCase>(
       () => _i352.WatchEventUseCase(gh<_i597.EventsRepository>()),
     );
@@ -580,15 +585,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i798.SettleUpUseCase(
         gh<_i627.FinanceRepository>(),
         gh<_i715.CurrentPartnership>(),
-        gh<_i841.Clock>(),
-      ),
-    );
-    gh.factory<_i351.CalendarCubit>(
-      () => _i351.CalendarCubit(
-        gh<_i202.WatchUpcomingEventsUseCase>(),
-        gh<_i208.WatchPastEventsUseCase>(),
-        gh<_i379.DeleteEventUseCase>(),
-        gh<_i125.SetPinnedUseCase>(),
         gh<_i841.Clock>(),
       ),
     );
@@ -740,6 +736,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.factory<_i351.CalendarCubit>(
+      () => _i351.CalendarCubit(
+        gh<_i1008.WatchAllEventsUseCase>(),
+        gh<_i208.WatchPastEventsUseCase>(),
+        gh<_i379.DeleteEventUseCase>(),
+        gh<_i125.SetPinnedUseCase>(),
+        gh<_i841.Clock>(),
+      ),
     );
     gh.lazySingleton<_i142.LifecycleSync>(
       () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),

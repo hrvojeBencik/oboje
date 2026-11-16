@@ -16,6 +16,8 @@ extension EventRowMapper on EventRow {
     location: location,
     category: category,
     reminderMinutes: reminderMinutes,
+    repeatRule: repeatRule,
+    repeatUntil: repeatUntil,
     isPinned: isPinned,
     createdBy: createdBy,
     updatedAt: updatedAt,

@@ -28,6 +28,16 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         .watch();
   }
 
+  /// Every live event for [partnershipId], soonest start first.
+  Stream<List<EventRow>> watchAll(String partnershipId) {
+    return (select(events)
+          ..where(
+            (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))
+        .watch();
+  }
+
   /// Pinned events for [partnershipId], soonest first, excluding
   /// soft-deleted.
   Stream<List<EventRow>> watchPinned(String partnershipId) {

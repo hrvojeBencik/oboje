@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_badge.dart';
@@ -14,6 +15,7 @@ import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/reminder_option.dart';
 import '../bloc/event_detail_cubit.dart';
+import '../repeat_rule_label.dart';
 import '../bloc/event_detail_state.dart';
 import 'event_detail_menu.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
@@ -86,13 +88,46 @@ class EventDetailContent extends StatelessWidget {
     return eventDay.difference(today).inDays;
   }
 
-  static String _timeCaption(AppLocalizations l10n, Event event) {
-    if (event.allDay) return l10n.allDay;
+  static String _timeCaption(
+    AppLocalizations l10n,
+    Event event,
+    String locale,
+  ) {
+    final DateFormat timeFormat = DateFormat('HH:mm', locale);
     final DateTime start = event.startsAt.toLocal();
-    final String startText = DateFormat('HH:mm').format(start);
     final DateTime? ends = event.endsAt?.toLocal();
+    final bool multiDay =
+        ends != null &&
+        DateTime(
+          ends.year,
+          ends.month,
+          ends.day,
+        ).isAfter(DateTime(start.year, start.month, start.day));
+    final DateFormat dayFormat = DateFormat('EEE, d MMM', locale);
+    if (event.allDay) {
+      return l10n.allDay;
+    }
+    final String startText = timeFormat.format(start);
     if (ends == null) return startText;
-    return '$startText – ${DateFormat('HH:mm').format(ends)}';
+    return multiDay
+        ? '$startText – ${dayFormat.format(ends)} ${timeFormat.format(ends)}'
+        : '$startText – ${timeFormat.format(ends)}';
+  }
+
+  /// "Weekly" or "Weekly until 31 Dec 2026"; `null` for a one-off.
+  static String? _repeatLabel(
+    AppLocalizations l10n,
+    Event event,
+    String locale,
+  ) {
+    if (event.repeatRule == RepeatRule.never) return null;
+    final String rule = repeatRuleLabel(l10n, event.repeatRule);
+    final DateTime? until = event.repeatUntil;
+    if (until == null) return rule;
+    return l10n.repeatsUntil(
+      rule,
+      DateFormat('d MMM yyyy', locale).format(until),
+    );
   }
 
   static String _reminderLabel(AppLocalizations l10n, Event event) {
@@ -114,7 +149,9 @@ class EventDetailContent extends StatelessWidget {
     final bool confirmed = await showAppConfirmDialog(
       context,
       title: l10n.deleteEvent,
-      body: l10n.deleteEventConfirm(event.title),
+      body: event.repeatRule == RepeatRule.never
+          ? l10n.deleteEventConfirm(event.title)
+          : l10n.deleteRepeatingEventConfirm(event.title),
       cancelLabel: l10n.settingsCancel,
       confirmLabel: l10n.deleteEvent,
     );
@@ -148,15 +185,31 @@ class _DetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final String locale = Localizations.localeOf(context).toString();
     final DateTime startsLocal = event.startsAt.toLocal();
+    final DateTime? endsLocal = event.endsAt?.toLocal();
+    final DateFormat dayFormat = DateFormat('EEE, d MMM yyyy', locale);
+    final bool allDayRange =
+        event.allDay &&
+        endsLocal != null &&
+        DateTime(endsLocal.year, endsLocal.month, endsLocal.day).isAfter(
+          DateTime(startsLocal.year, startsLocal.month, startsLocal.day),
+        );
+    final String? repeat = EventDetailContent._repeatLabel(l10n, event, locale);
     return AppCard(
       child: Column(
         children: [
           _DetailRow(
             icon: Icons.calendar_today_outlined,
-            label: DateFormat('EEE, d MMM yyyy').format(startsLocal),
-            caption: EventDetailContent._timeCaption(l10n, event),
+            label: allDayRange
+                ? '${dayFormat.format(startsLocal)} – ${dayFormat.format(endsLocal)}'
+                : dayFormat.format(startsLocal),
+            caption: EventDetailContent._timeCaption(l10n, event, locale),
           ),
+          if (repeat != null) ...[
+            Divider(height: 1, thickness: 1, color: context.colors.line),
+            _DetailRow(icon: Icons.repeat, label: repeat),
+          ],
           if (event.location != null && event.location!.isNotEmpty) ...[
             Divider(height: 1, thickness: 1, color: context.colors.line),
             _DetailRow(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/theme.dart';
@@ -149,5 +150,45 @@ void main() {
     expect(bar, c.textMuted);
     expect(bar, isNot(c.partner));
     expect(bar, isNot(c.me));
+  });
+
+  testWidgets('captions show the end time, repeat rule and multi-day spans', (
+    WidgetTester tester,
+  ) async {
+    Future<void> show(Event event) => pumpThemed(
+      tester,
+      SizedBox(
+        width: 360,
+        child: AgendaEventRow(event: event, isPinned: false),
+      ),
+      brightness: Brightness.light,
+    );
+    final DateTime start = DateTime(2026, 11, 18, 10);
+
+    await show(
+      _event('u1').copyWith(
+        startsAt: start,
+        endsAt: DateTime(2026, 11, 18, 11, 30),
+        repeatRule: RepeatRule.everyTwoWeeks,
+      ),
+    );
+    expect(find.text('Wed 18 · 10:00 – 11:30 · Every 2 weeks'), findsOneWidget);
+
+    await show(
+      _event('u1').copyWith(
+        startsAt: DateTime(2026, 11, 18),
+        endsAt: DateTime(2026, 11, 20),
+        allDay: true,
+      ),
+    );
+    expect(find.text('Wed 18 – Fri 20'), findsOneWidget);
+
+    await show(
+      _event('u1').copyWith(
+        startsAt: DateTime(2026, 11, 18, 22),
+        endsAt: DateTime(2026, 11, 19, 2),
+      ),
+    );
+    expect(find.text('Wed 18 22:00 – Thu 19 02:00'), findsOneWidget);
   });
 }

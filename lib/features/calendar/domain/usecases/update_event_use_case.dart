@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/db/converters.dart' show RepeatRule;
 import '../repositories/events_repository.dart';
 
 @injectable
@@ -21,6 +22,9 @@ class UpdateEventUseCase {
     bool clearCategory = false,
     int? reminderMinutes,
     bool clearReminderMinutes = false,
+    RepeatRule? repeatRule,
+    DateTime? repeatUntil,
+    bool clearRepeatUntil = false,
     bool? isPinned,
   }) => _repository.updateEvent(
     eventId,
@@ -35,6 +39,9 @@ class UpdateEventUseCase {
     clearCategory: clearCategory,
     reminderMinutes: reminderMinutes,
     clearReminderMinutes: clearReminderMinutes,
+    repeatRule: repeatRule,
+    repeatUntil: repeatUntil,
+    clearRepeatUntil: clearRepeatUntil,
     isPinned: isPinned,
   );
 }

@@ -1,6 +1,7 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
@@ -8,10 +9,12 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../domain/agenda_group.dart';
 import '../../domain/entities/event.dart';
 import '../bloc/calendar_cubit.dart';
 import '../bloc/calendar_state.dart';
 import 'add_event_sheet.dart';
+import 'calendar_strip_section.dart';
 import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
@@ -83,29 +86,85 @@ class _CalendarLoadedView extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final CalendarCubit cubit = context.read<CalendarCubit>();
 
-    if (state.groups.isEmpty) {
-      return AppEmptyState(
+    final Widget agenda;
+    if (state.dayFiltered) {
+      agenda = _SelectedDayAgenda(state: state);
+    } else if (state.groups.isEmpty) {
+      agenda = AppEmptyState(
         title: l10n.emptyCalendarTitle,
         body: l10n.emptyCalendarBody,
         actionLabel: l10n.emptyCalendarAction,
         onAction: () => showAddEventSheet(context),
       );
+    } else {
+      agenda = ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.space4),
+        children: [
+          for (final group in state.groups) ...[
+            AgendaGroupView(
+              group: group,
+              pinnedIds: state.pinnedIds,
+              onTap: (Event event) =>
+                  context.router.push(EventDetailRoute(eventId: event.id)),
+              onDelete: cubit.deleteEvent,
+            ),
+            const SizedBox(height: AppSpacing.space4 + 4),
+          ],
+          _EarlierSection(state: state),
+        ],
+      );
     }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CalendarStripSection(state: state, cubit: cubit),
+        Expanded(child: agenda),
+      ],
+    );
+  }
+}
 
+/// The agenda while a day is selected on the strip: that day's header
+/// ("MONDAY 16 NOVEMBER · 2") and every event covering it.
+class _SelectedDayAgenda extends StatelessWidget {
+  const _SelectedDayAgenda({required this.state});
+
+  final CalendarLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final CalendarCubit cubit = context.read<CalendarCubit>();
+    final String locale = Localizations.localeOf(context).toString();
+    if (state.dayEvents.isEmpty) {
+      return Center(
+        child: Text(
+          l10n.calendarNothingThisDay,
+          style: context.textStyles.body.copyWith(
+            color: context.colors.textMuted,
+          ),
+        ),
+      );
+    }
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       children: [
-        for (final group in state.groups) ...[
-          AgendaGroupView(
-            group: group,
-            pinnedIds: state.pinnedIds,
-            onTap: (Event event) =>
-                context.router.push(EventDetailRoute(eventId: event.id)),
-            onDelete: cubit.deleteEvent,
+        AgendaGroupView(
+          group: AgendaGroup(
+            section: AgendaSection.today,
+            events: state.dayEvents,
           ),
-          const SizedBox(height: AppSpacing.space4 + 4),
-        ],
-        _EarlierSection(state: state),
+          title: l10n
+              .calendarDayHeader(
+                DateFormat('EEEE d MMMM', locale).format(state.selectedDay),
+                state.dayEvents.length,
+              )
+              .toUpperCase(),
+          pinnedIds: state.pinnedIds,
+          onTap: (Event event) =>
+              context.router.push(EventDetailRoute(eventId: event.id)),
+          onDelete: cubit.deleteEvent,
+        ),
       ],
     );
   }
