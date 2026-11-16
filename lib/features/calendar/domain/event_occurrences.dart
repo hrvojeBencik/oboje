@@ -187,6 +187,32 @@ List<EventOccurrence> occurrencesInRange(
   return result;
 }
 
+/// The first occurrence of [event] that starts at or after [now] (the
+/// event itself when it does not repeat), or `null` when there is none
+/// (a one-off in the past, or a series that has ended). Moves on to the
+/// following occurrence as soon as one has started.
+EventOccurrence? nextOccurrence(Event event, DateTime now) {
+  if (event.repeatRule == RepeatRule.never) {
+    return event.startsAt.isBefore(now)
+        ? null
+        : occurrencesInRange(
+            event,
+            now,
+            event.startsAt.add(const Duration(days: 1)),
+          ).firstOrNull;
+  }
+  final DateTime to = DateTime(now.year + 2, now.month, now.day);
+  for (final EventOccurrence o in occurrencesInRange(
+    event,
+    now,
+    to,
+    maxOccurrences: 20,
+  )) {
+    if (!o.start.isBefore(now)) return o;
+  }
+  return null;
+}
+
 /// Occurrences of [events] grouped by every calendar day in
 /// `[firstDay, lastDay]` (date-only, inclusive) that they cover. Days with
 /// no occurrence are absent. Each day's list is ordered all-day first, then

@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/db/converters.dart' show ListType;
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
@@ -44,15 +45,20 @@ ShoppingList _list(
   totalCount: totalCount,
 );
 
-Event _event(String id, {required DateTime startsAt, bool isPinned = false}) =>
-    Event(
-      id: id,
-      title: id,
-      startsAt: startsAt,
-      isPinned: isPinned,
-      createdBy: 'u1',
-      updatedAt: startsAt,
-    );
+Event _event(
+  String id, {
+  required DateTime startsAt,
+  bool isPinned = false,
+  RepeatRule repeatRule = RepeatRule.never,
+}) => Event(
+  id: id,
+  title: id,
+  startsAt: startsAt,
+  isPinned: isPinned,
+  repeatRule: repeatRule,
+  createdBy: 'u1',
+  updatedAt: startsAt,
+);
 
 RunningBalance _balance() =>
     RunningBalance(amount: 100, since: DateTime(2026, 3, 1));
@@ -212,6 +218,69 @@ void main() {
     verify: (HomeCubit cubit) {
       final HomeLoaded state = cubit.state as HomeLoaded;
       expect(state.data.countdown?.id, 'soon');
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'countdown and upcoming use the next occurrence of a repeating event',
+    build: buildCubit,
+    act: (HomeCubit cubit) {
+      cubit.start();
+      // Weekly series that started two weeks before `now`.
+      final Event weekly = _event(
+        'weekly',
+        startsAt: DateTime(2026, 3, 1, 12),
+        isPinned: true,
+        repeatRule: RepeatRule.weekly,
+      );
+      emitAll(
+        pinned: [weekly],
+        upcoming: [
+          weekly,
+          _event('one-off', startsAt: now.add(const Duration(days: 20))),
+        ],
+      );
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      final DateTime c = state.data.countdown!.startsAt;
+      expect(c, DateTime(2026, 3, 15, 12));
+      expect(state.data.upcoming.map((Event e) => e.id).toList(), [
+        'weekly',
+        'one-off',
+      ]);
+      expect(state.data.upcoming.first.startsAt, DateTime(2026, 3, 15, 12));
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'countdown moves to the following occurrence once one has passed',
+    build: () => HomeCubit(
+      watchLists,
+      watchBalance,
+      watchUpcoming,
+      watchPinned,
+      settleUp,
+      FixedClock(DateTime(2026, 3, 15, 13)),
+      current,
+      db,
+    ),
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll(
+        pinned: [
+          _event(
+            'weekly',
+            startsAt: DateTime(2026, 3, 1, 12),
+            isPinned: true,
+            repeatRule: RepeatRule.weekly,
+          ),
+        ],
+      );
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.countdown!.startsAt, DateTime(2026, 3, 22, 12));
     },
   );
 
