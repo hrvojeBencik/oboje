@@ -15,6 +15,7 @@ import '../../domain/usecases/delete_list_use_case.dart';
 import '../../domain/usecases/rename_list_use_case.dart';
 import '../../domain/usecases/reorder_items_use_case.dart';
 import '../../domain/usecases/set_checked_use_case.dart';
+import '../../domain/usecases/set_list_budget_use_case.dart';
 import '../../domain/usecases/watch_items_use_case.dart';
 import '../../domain/usecases/watch_list_use_case.dart';
 import 'list_detail_state.dart';
@@ -38,6 +39,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     this._db,
     this._current,
     this._lastUsedList,
+    this._setListBudget,
   ) : super(const ListDetailState.loading());
 
   final String listId;
@@ -52,6 +54,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   final AppDatabase _db;
   final CurrentPartnership _current;
   final LastUsedList _lastUsedList;
+  final SetListBudgetUseCase _setListBudget;
 
   /// Delay before a pending item delete is actually sent to the
   /// repository. Mutable (rather than constructor-injected) so tests can
@@ -145,6 +148,10 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     if (trimmed.isEmpty) return Future<void>.value();
     return _renameListUseCase(listId, name: trimmed, icon: _lastList?.icon);
   }
+
+  /// Sets the list's budget (minor units), or clears it with `null`.
+  Future<void> setBudget(int? budgetMinor) =>
+      _setListBudget(listId, budgetMinor);
 
   Future<void> deleteList() => _deleteListUseCase(listId);
 

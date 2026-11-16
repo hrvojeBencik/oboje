@@ -108,8 +108,12 @@ void main() {
       'createList delegates to CreateListUseCase',
       setUp: () {
         when(
-          () =>
-              createList(name: 'Groceries', icon: null, type: ListType.simple),
+          () => createList(
+            name: 'Groceries',
+            icon: null,
+            type: ListType.simple,
+            budgetMinor: null,
+          ),
         ).thenAnswer((_) async => _list('l1'));
       },
       build: buildCubit,
@@ -117,8 +121,12 @@ void main() {
       expect: () => const <ListsState>[],
       verify: (_) {
         verify(
-          () =>
-              createList(name: 'Groceries', icon: null, type: ListType.simple),
+          () => createList(
+            name: 'Groceries',
+            icon: null,
+            type: ListType.simple,
+            budgetMinor: null,
+          ),
         ).called(1);
       },
     );

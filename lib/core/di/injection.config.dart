@@ -196,6 +196,8 @@ import 'package:twogether_app/features/lists/domain/usecases/reorder_lists_use_c
     as _i923;
 import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_case.dart'
     as _i658;
+import 'package:twogether_app/features/lists/domain/usecases/set_list_budget_use_case.dart'
+    as _i1004;
 import 'package:twogether_app/features/lists/domain/usecases/update_item_use_case.dart'
     as _i1006;
 import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case.dart'
@@ -478,6 +480,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i658.SetCheckedUseCase>(
       () => _i658.SetCheckedUseCase(gh<_i895.ListsRepository>()),
     );
+    gh.factory<_i1004.SetListBudgetUseCase>(
+      () => _i1004.SetListBudgetUseCase(gh<_i895.ListsRepository>()),
+    );
     gh.factory<_i1006.UpdateItemUseCase>(
       () => _i1006.UpdateItemUseCase(gh<_i895.ListsRepository>()),
     );
@@ -492,6 +497,23 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i215.WatchListsUseCase>(
       () => _i215.WatchListsUseCase(gh<_i895.ListsRepository>()),
+    );
+    gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
+      (listId, _) => _i671.ListDetailCubit(
+        listId,
+        gh<_i797.WatchListUseCase>(),
+        gh<_i510.WatchItemsUseCase>(),
+        gh<_i285.AddItemUseCase>(),
+        gh<_i658.SetCheckedUseCase>(),
+        gh<_i182.DeleteItemUseCase>(),
+        gh<_i872.ReorderItemsUseCase>(),
+        gh<_i472.RenameListUseCase>(),
+        gh<_i430.DeleteListUseCase>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i846.LastUsedList>(),
+        gh<_i1004.SetListBudgetUseCase>(),
+      ),
     );
     gh.lazySingleton<_i118.ProfileRepository>(
       () => _i1062.SupabaseProfileRepository(
@@ -664,22 +686,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i532.AddCategoryUseCase>(),
         gh<_i469.RenameCategoryUseCase>(),
         gh<_i373.DeleteCategoryUseCase>(),
-      ),
-    );
-    gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
-      (listId, _) => _i671.ListDetailCubit(
-        listId,
-        gh<_i797.WatchListUseCase>(),
-        gh<_i510.WatchItemsUseCase>(),
-        gh<_i285.AddItemUseCase>(),
-        gh<_i658.SetCheckedUseCase>(),
-        gh<_i182.DeleteItemUseCase>(),
-        gh<_i872.ReorderItemsUseCase>(),
-        gh<_i472.RenameListUseCase>(),
-        gh<_i430.DeleteListUseCase>(),
-        gh<_i590.AppDatabase>(),
-        gh<_i715.CurrentPartnership>(),
-        gh<_i846.LastUsedList>(),
       ),
     );
     gh.factory<_i668.FinanceCubit>(
