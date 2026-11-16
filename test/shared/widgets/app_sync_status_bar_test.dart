@@ -137,4 +137,34 @@ void main() {
     expect(find.text('Synced'), findsNothing);
     expect(find.byKey(const Key('appSyncStatusBar')), findsNothing);
   });
+
+  testWidgets('the bar content sits below the top safe-area inset', (
+    tester,
+  ) async {
+    Future<double> textTop(double inset) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: EdgeInsets.only(top: inset)),
+            child: child!,
+          ),
+          home: const Scaffold(
+            body: AppSyncStatusBar(status: SyncStatus.pending),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getTopLeft(find.text('Waiting to sync')).dy;
+    }
+
+    final double flat = await textTop(0);
+    final double notched = await textTop(59);
+    expect(notched, greaterThanOrEqualTo(59));
+    expect(notched, greaterThan(flat));
+    expect(tester.getTopLeft(find.byKey(const Key('appSyncStatusBar'))).dy, 0);
+  });
 }

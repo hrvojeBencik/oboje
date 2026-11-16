@@ -10,7 +10,8 @@ enum _BarKind { hidden, waiting, offline, problem, synced }
 
 /// Where your changes are (SyncStatusBar README): a slim `surface-alt`
 /// bar (`negative-soft` for a problem), `radius-sm`, at least 40 high,
-/// 13px weight-600 text. Hidden when everything is synced; never blocks
+/// 13px weight-600 text, with the top safe-area inset added inside the
+/// bar so it never sits under the notch. Hidden when everything is synced; never blocks
 /// input.
 ///
 /// Waiting is in `warning`, offline in `text`, a problem in `negative`.
@@ -120,9 +121,13 @@ class _Bar extends StatelessWidget {
       child: Container(
         key: const Key('appSyncStatusBar'),
         constraints: const BoxConstraints(minHeight: 40),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space3,
-          vertical: AppSpacing.space2,
+        // Clears the notch / Dynamic Island: the bar sits at the top of the
+        // shell, so the top safe-area inset goes inside its background.
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space3,
+          AppSpacing.space2 + MediaQuery.paddingOf(context).top,
+          AppSpacing.space3,
+          AppSpacing.space2,
         ),
         decoration: BoxDecoration(
           color: kind == _BarKind.problem ? c.negativeSoft : c.surfaceAlt,
