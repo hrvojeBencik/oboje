@@ -25,6 +25,14 @@ abstract class RemoteStore {
   /// any other exception is retryable.
   Future<void> upsert(String tableName, Map<String, Object?> row);
 
+  /// Partial update by id: writes only the columns in [patch] (which also
+  /// carries `id`) to the existing row, leaving every other column as the
+  /// server has it. Returns `false` when no such row exists remotely (or it
+  /// is not visible to this user), `true` once the update was applied.
+  /// Throws [RemoteRejected] for non-retryable errors, any other exception
+  /// is retryable.
+  Future<bool> update(String tableName, Map<String, Object?> patch);
+
   /// Soft delete: sets deleted_at remotely.
   Future<void> delete(String tableName, String rowId, DateTime deletedAt);
 

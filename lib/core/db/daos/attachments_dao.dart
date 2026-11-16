@@ -34,15 +34,18 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> insertLocal(AttachmentsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        attachments,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(attachments).insertOnConflictUpdate(c);
       final row = await (select(
         attachments,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'attachments',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -50,6 +53,9 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
   /// Records that [id] finished uploading to [storagePath], enqueues an upsert.
   Future<void> markUploaded(String id, String storagePath, DateTime now) async {
     await transaction(() async {
+      final before = await (select(
+        attachments,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       await (update(attachments)..where((t) => t.id.equals(id))).write(
         AttachmentsCompanion(
           storagePath: Value(storagePath),
@@ -59,11 +65,11 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
       final row = await (select(
         attachments,
       )..where((t) => t.id.equals(id))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'attachments',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -136,11 +142,13 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
 
   /// Applies an incoming remote attachment (last-write-wins), preserving
   /// whatever [AttachmentRow.localPath] is stored locally. Never enqueues.
-  Future<void> applyRemote(AttachmentRow row) async {
+  Future<void> applyRemote(AttachmentRow row, {bool force = false}) async {
     final existing = await (select(
       attachments,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(attachments).insertOnConflictUpdate(

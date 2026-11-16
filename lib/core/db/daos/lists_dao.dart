@@ -127,15 +127,18 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertList(ListsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        lists,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(lists).insertOnConflictUpdate(c);
       final row = await (select(
         lists,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'lists',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -143,15 +146,18 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertItem(ListItemsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        listItems,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(listItems).insertOnConflictUpdate(c);
       final row = await (select(
         listItems,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'list_items',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -204,6 +210,9 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
               ))
               .get();
       final positionById = {for (final row in current) row.id: row.position};
+      final beforeById = {
+        for (final row in current) row.id: row.toRemoteJson(),
+      };
 
       for (var i = 0; i < orderedIds.length; i++) {
         final id = orderedIds[i];
@@ -216,11 +225,11 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         final row = await (select(
           lists,
         )..where((t) => t.id.equals(id))).getSingle();
-        await db.outboxDao.enqueue(
+        await db.outboxDao.enqueueWrite(
           tableName: 'lists',
           rowId: row.id,
-          op: OutboxOp.upsert,
-          payload: row.toRemoteJson(),
+          before: beforeById[id],
+          after: row.toRemoteJson(),
         );
       }
     });
@@ -239,6 +248,9 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         listItems,
       )..where((t) => t.id.isIn(orderedIds))).get();
       final positionById = {for (final row in current) row.id: row.position};
+      final beforeById = {
+        for (final row in current) row.id: row.toRemoteJson(),
+      };
 
       for (var i = 0; i < orderedIds.length; i++) {
         final id = orderedIds[i];
@@ -251,11 +263,11 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
         final row = await (select(
           listItems,
         )..where((t) => t.id.equals(id))).getSingle();
-        await db.outboxDao.enqueue(
+        await db.outboxDao.enqueueWrite(
           tableName: 'list_items',
           rowId: row.id,
-          op: OutboxOp.upsert,
-          payload: row.toRemoteJson(),
+          before: beforeById[id],
+          after: row.toRemoteJson(),
         );
       }
     });
@@ -269,6 +281,9 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     DateTime now,
   ) async {
     await transaction(() async {
+      final before = await (select(
+        listItems,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
       await (update(listItems)..where((t) => t.id.equals(id))).write(
         ListItemsCompanion(
           linkedTransactionId: Value(transactionId),
@@ -278,22 +293,24 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
       final row = await (select(
         listItems,
       )..where((t) => t.id.equals(id))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'list_items',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
 
   /// Applies an incoming remote list with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteList(ListRow row) async {
+  Future<void> applyRemoteList(ListRow row, {bool force = false}) async {
     final existing = await (select(
       lists,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(lists).insertOnConflictUpdate(row);
@@ -301,11 +318,13 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
 
   /// Applies an incoming remote item with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteItem(ListItemRow row) async {
+  Future<void> applyRemoteItem(ListItemRow row, {bool force = false}) async {
     final existing = await (select(
       listItems,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(listItems).insertOnConflictUpdate(row);

@@ -258,15 +258,18 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertTransaction(TransactionsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        transactions,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(transactions).insertOnConflictUpdate(c);
       final row = await (select(
         transactions,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'transactions',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -313,11 +316,16 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
 
   /// Applies an incoming remote transaction with last-write-wins
   /// semantics. Never enqueues.
-  Future<void> applyRemoteTransaction(TransactionRow row) async {
+  Future<void> applyRemoteTransaction(
+    TransactionRow row, {
+    bool force = false,
+  }) async {
     final existing = await (select(
       transactions,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(transactions).insertOnConflictUpdate(row);
@@ -326,15 +334,18 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertFund(FundsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        funds,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(funds).insertOnConflictUpdate(c);
       final row = await (select(
         funds,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'funds',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -356,11 +367,13 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
 
   /// Applies an incoming remote fund with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteFund(FundRow row) async {
+  Future<void> applyRemoteFund(FundRow row, {bool force = false}) async {
     final existing = await (select(
       funds,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(funds).insertOnConflictUpdate(row);
@@ -369,15 +382,18 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsertCategory(CategoriesCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        categories,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(categories).insertOnConflictUpdate(c);
       final row = await (select(
         categories,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'categories',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
@@ -399,11 +415,16 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
 
   /// Applies an incoming remote category with last-write-wins semantics.
   /// Never enqueues.
-  Future<void> applyRemoteCategory(CategoryRow row) async {
+  Future<void> applyRemoteCategory(
+    CategoryRow row, {
+    bool force = false,
+  }) async {
     final existing = await (select(
       categories,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(categories).insertOnConflictUpdate(row);

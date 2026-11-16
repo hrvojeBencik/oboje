@@ -15,7 +15,7 @@ class FakeRemoteStore implements RemoteStore {
   final StreamController<RemoteChange> _changesController =
       StreamController<RemoteChange>.broadcast();
 
-  /// One entry per [upsert] / [delete] call, in call order, e.g.
+  /// One entry per [upsert] / [update] / [delete] call, in call order, e.g.
   /// `'upsert:lists:l1'` / `'delete:lists:l1'`. Never cleared automatically.
   final List<String> calls = [];
 
@@ -65,6 +65,16 @@ class FakeRemoteStore implements RemoteStore {
     final rowId = row['id']! as String;
     _maybeThrow(tableName, rowId, 'upsert');
     (_tables[tableName] ??= {})[rowId] = row;
+  }
+
+  @override
+  Future<bool> update(String tableName, Map<String, Object?> patch) async {
+    final rowId = patch['id']! as String;
+    _maybeThrow(tableName, rowId, 'update');
+    final existing = _tables[tableName]?[rowId];
+    if (existing == null) return false;
+    _tables[tableName]![rowId] = {...existing, ...patch};
+    return true;
   }
 
   @override

@@ -77,6 +77,25 @@ class SupabaseRemoteStore implements RemoteStore {
   }
 
   @override
+  Future<bool> update(String tableName, Map<String, Object?> patch) async {
+    try {
+      final id = patch['id']! as String;
+      final body = {...patch}..remove('id');
+      // `select` makes PostgREST return the affected rows, so an empty
+      // result means the row doesn't exist (or isn't visible).
+      final rows = await _client
+          .from(tableName)
+          .update(body)
+          .eq('id', id)
+          .select('id');
+      return rows.isNotEmpty;
+    } on PostgrestException catch (e) {
+      if (isRejectedCode(e.code)) throw RemoteRejected(e.message);
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> delete(
     String tableName,
     String rowId,

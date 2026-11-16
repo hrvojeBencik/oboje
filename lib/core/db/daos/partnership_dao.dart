@@ -56,26 +56,31 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> upsert(PartnershipsCompanion c) async {
     await transaction(() async {
+      final before = await (select(
+        partnerships,
+      )..where((t) => t.id.equals(c.id.value))).getSingleOrNull();
       await into(partnerships).insertOnConflictUpdate(c);
       final row = await (select(
         partnerships,
       )..where((t) => t.id.equals(c.id.value))).getSingle();
-      await db.outboxDao.enqueue(
+      await db.outboxDao.enqueueWrite(
         tableName: 'partnerships',
         rowId: row.id,
-        op: OutboxOp.upsert,
-        payload: row.toRemoteJson(),
+        before: before?.toRemoteJson(),
+        after: row.toRemoteJson(),
       );
     });
   }
 
   /// Applies an incoming remote partnership with last-write-wins
   /// semantics. Never enqueues.
-  Future<void> applyRemote(PartnershipRow row) async {
+  Future<void> applyRemote(PartnershipRow row, {bool force = false}) async {
     final existing = await (select(
       partnerships,
     )..where((t) => t.id.equals(row.id))).getSingleOrNull();
-    if (existing != null && !row.updatedAt.isAfter(existing.updatedAt)) {
+    if (!force &&
+        existing != null &&
+        !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
     await into(partnerships).insertOnConflictUpdate(row);

@@ -94,7 +94,7 @@ void main() {
   });
 
   group('AttachmentsDao.markUploaded', () {
-    test('writes storagePath and enqueues one upsert', () async {
+    test('writes storagePath and enqueues one update patch', () async {
       await db.attachmentsDao.insertLocal(
         companion('a1', localPath: '/tmp/a1.jpg'),
       );
@@ -109,7 +109,7 @@ void main() {
 
       final pending = await db.outboxDao.pending();
       expect(pending, hasLength(1));
-      expect(pending.single.op, OutboxOp.upsert);
+      expect(pending.single.op, OutboxOp.update);
     });
   });
 
