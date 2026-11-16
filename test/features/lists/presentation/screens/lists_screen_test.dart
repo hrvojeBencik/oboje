@@ -92,7 +92,8 @@ void main() {
   ) async {
     await pumpLists(tester);
 
-    await tester.tap(find.byIcon(Icons.add));
+    // The header plus (the empty state's button carries one too).
+    await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'Weekend chores');

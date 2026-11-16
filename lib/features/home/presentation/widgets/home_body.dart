@@ -37,7 +37,8 @@ class HomeBody extends StatelessWidget {
         return switch (state) {
           HomeLoading() => const AppSkeletonList(),
           HomeLoaded(:final data) when _isEmpty(data) => AppEmptyState(
-            icon: const Icon(Icons.home_outlined),
+            myInitial: data.myInitial,
+            partnerInitial: data.partnerInitial,
             title: AppLocalizations.of(context).emptyHomeTitle,
             body: AppLocalizations.of(context).emptyHomeBody,
           ),

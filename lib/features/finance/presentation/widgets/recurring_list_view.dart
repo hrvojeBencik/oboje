@@ -27,7 +27,6 @@ class RecurringListView extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (state.rules.isEmpty) {
       return AppEmptyState(
-        icon: const Icon(Icons.repeat),
         title: l10n.emptyRecurringTitle,
         body: l10n.emptyRecurringBody,
         actionLabel: l10n.newRecurring,

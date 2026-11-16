@@ -102,7 +102,8 @@ void main() {
     useTallSurface(tester);
     await pumpCalendar(tester);
 
-    await tester.tap(find.byIcon(Icons.add));
+    // The header plus (the empty state's button carries one too).
+    await tester.tap(find.byIcon(Icons.add).first);
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Board games night');

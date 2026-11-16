@@ -85,7 +85,6 @@ class _CalendarLoadedView extends StatelessWidget {
 
     if (state.groups.isEmpty) {
       return AppEmptyState(
-        icon: const Icon(Icons.calendar_today_outlined),
         title: l10n.emptyCalendarTitle,
         body: l10n.emptyCalendarBody,
         actionLabel: l10n.emptyCalendarAction,

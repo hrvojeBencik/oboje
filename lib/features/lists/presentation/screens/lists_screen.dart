@@ -138,7 +138,6 @@ class _ListsBody extends StatelessWidget {
             ListsLoading() => const AppSkeletonList(),
             ListsError() => Center(child: Text(l10n.genericError)),
             ListsLoaded(:final lists) when lists.isEmpty => AppEmptyState(
-              icon: const Icon(Icons.checklist_rounded),
               title: l10n.emptyListsTitle,
               body: l10n.emptyListsBody,
               actionLabel: l10n.emptyListsAction,
