@@ -4,6 +4,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 
@@ -100,9 +101,13 @@ class _CostEditorState extends State<_CostEditor> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          parsed == null ? '—' : formatMoney(parsed, currency: widget.currency),
-          style: context.textStyles.amount(28),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: AppAmountText(
+            parsed == null
+                ? '—'
+                : formatMoney(parsed, currency: widget.currency),
+          ),
         ),
         const SizedBox(height: AppSpacing.space4),
         AppAmountNumpad(onKey: _onKey),

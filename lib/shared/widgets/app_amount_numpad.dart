@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/theme.dart';
+import 'app_pressable.dart';
 
 const List<String> _keys = <String>[
   '1',
@@ -17,28 +19,42 @@ const List<String> _keys = <String>[
   'backspace',
 ];
 
-/// Numeric keypad for money entry: 3-column grid, 56px-tall keys, surface
-/// fill, radius 12, 22/w600 digits. Emits '0'-'9', ',' and 'backspace'.
+/// The amount keypad (AmountNumpad README): a 3-column grid of 56px
+/// `surface` keys with `radius-sm` and `space-2` gaps, digits in the
+/// `numpad` style. Emits '0'-'9', ',' and 'backspace'.
+///
+/// Each key dips to 0.93 on the spring (`ease-spring`, `duration-fast`),
+/// darkens to `surface-alt` while held, and gives a light haptic.
 class AppAmountNumpad extends StatelessWidget {
   const AppAmountNumpad({super.key, required this.onKey});
 
   final ValueChanged<String> onKey;
 
+  /// Not a token: key height from the AmountNumpad README.
+  static const double keyHeight = 56;
+
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _keys.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisExtent: 56,
+        mainAxisExtent: keyHeight,
         mainAxisSpacing: AppSpacing.space2,
         crossAxisSpacing: AppSpacing.space2,
       ),
       itemBuilder: (BuildContext context, int index) {
         final String key = _keys[index];
-        return _NumpadKey(value: key, onTap: () => onKey(key));
+        return _NumpadKey(
+          value: key,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onKey(key);
+          },
+        );
       },
     );
   }
@@ -52,25 +68,34 @@ class _NumpadKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.colors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+    final AppColorTokens c = context.colors;
+    final bool isBackspace = value == 'backspace';
+    return Semantics(
+      button: true,
+      label: isBackspace
+          ? MaterialLocalizations.of(context).deleteButtonTooltip
+          : null,
+      child: AppPressable(
         onTap: onTap,
-        child: Center(
-          child: value == 'backspace'
-              ? Icon(Icons.backspace_outlined, color: context.colors.text)
-              : Text(
-                  value,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontFamily,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.text,
-                  ),
-                ),
-        ),
+        pressedScale: 0.93,
+        curve: AppMotion.easeSpring,
+        builder: (BuildContext context, AppPressState state) =>
+            AnimatedContainer(
+              duration: context.motion(AppMotion.durationFast),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: state.pressed ? c.surfaceAlt : c.surface,
+                borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+              ),
+              child: isBackspace
+                  ? Icon(Icons.backspace_outlined, color: c.text)
+                  : Text(
+                      value,
+                      style: context.textStyles.numpad.copyWith(
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
+                    ),
+            ),
       ),
     );
   }
