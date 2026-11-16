@@ -50,14 +50,19 @@ void main() {
   Future<ShoppingList> pumpDetail(
     WidgetTester tester, {
     ListType type = ListType.simple,
+    int? budgetMinor,
+    Future<void> Function(ShoppingList list)? seed,
   }) async {
     late ShoppingList list;
     // Real Drift/sqlite3 FFI round trip: needs `runAsync` under the
     // fake-async zone `testWidgets` runs in, same as `lists_screen_test`.
     await tester.runAsync(
       () => getIt<ListsRepository>()
-          .createList(name: 'Groceries', type: type)
-          .then((ShoppingList created) => list = created),
+          .createList(name: 'Groceries', type: type, budgetMinor: budgetMinor)
+          .then((ShoppingList created) async {
+            list = created;
+            await seed?.call(created);
+          }),
     );
 
     await tester.pumpWidget(
@@ -310,4 +315,53 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
     },
   );
+
+  testWidgets('shows no budget bar when the list has no budget', (
+    tester,
+  ) async {
+    await pumpDetail(tester, type: ListType.complex);
+    expect(find.byKey(const Key('listDetailBudgetBar')), findsNothing);
+    await disposeTree(tester);
+  });
+
+  testWidgets('shows the budget bar with spent and remaining when set', (
+    tester,
+  ) async {
+    await pumpDetail(
+      tester,
+      type: ListType.complex,
+      budgetMinor: 100000,
+      seed: (ShoppingList list) async {
+        final ListsRepository repo = getIt<ListsRepository>();
+        final ListItem a = await repo.addItem(list.id, 'Tiles');
+        await repo.updateItem(a.id, estimatedCost: 30000);
+        await repo.setChecked(a.id, true);
+        final ListItem b = await repo.addItem(list.id, 'Sink');
+        await repo.updateItem(b.id, estimatedCost: 20000);
+      },
+    );
+    expect(find.byKey(const Key('listDetailBudgetBar')), findsOneWidget);
+    expect(find.text('€300,00'), findsWidgets); // spent
+    expect(find.text('€500,00 left'), findsOneWidget); // 1000 - 500 planned
+    await disposeTree(tester);
+  });
+
+  testWidgets('the budget bar says how far over budget the plan is', (
+    tester,
+  ) async {
+    await pumpDetail(
+      tester,
+      type: ListType.complex,
+      budgetMinor: 10000,
+      seed: (ShoppingList list) async {
+        final ListItem a = await getIt<ListsRepository>().addItem(
+          list.id,
+          'Oven',
+        );
+        await getIt<ListsRepository>().updateItem(a.id, estimatedCost: 12000);
+      },
+    );
+    expect(find.text('€20,00 over budget'), findsOneWidget);
+    await disposeTree(tester);
+  });
 }

@@ -4,11 +4,15 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/db/converters.dart' show ListType;
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
+import 'cost_editor_sheet.dart';
 
 /// [ListDetailHeader]'s overflow menu: Rename / Delete list, plus the two
 /// confirmation dialogs behind them. Split out of `list_detail_header.dart`
@@ -45,6 +49,19 @@ class ListDetailMenu extends StatelessWidget {
     if (name != null) unawaited(cubit.rename(name));
   }
 
+  Future<void> _editBudget(BuildContext context) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final ListDetailCubit cubit = context.read<ListDetailCubit>();
+    final ({int? amount})? result = await showAmountEditorSheet(
+      context,
+      title: l10n.budget,
+      initial: list.budgetMinor,
+      currency: getIt<CurrentPartnership>().currency ?? 'EUR',
+      clearLabel: l10n.budgetRemove,
+    );
+    if (result != null) unawaited(cubit.setBudget(result.amount));
+  }
+
   Future<void> _delete(BuildContext context) async {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ListDetailCubit cubit = context.read<ListDetailCubit>();
@@ -67,10 +84,18 @@ class ListDetailMenu extends StatelessWidget {
       icon: Icon(Icons.more_horiz, color: context.colors.text),
       onSelected: (String value) {
         if (value == 'rename') unawaited(_rename(context));
+        if (value == 'budget') unawaited(_editBudget(context));
         if (value == 'delete') unawaited(_delete(context));
       },
       itemBuilder: (BuildContext _) => [
         PopupMenuItem(value: 'rename', child: Text(l10n.renameList)),
+        if (list.type == ListType.complex)
+          PopupMenuItem(
+            value: 'budget',
+            child: Text(
+              list.budgetMinor == null ? l10n.budgetSet : l10n.budgetEdit,
+            ),
+          ),
         PopupMenuItem(value: 'delete', child: Text(l10n.deleteList)),
       ],
     );

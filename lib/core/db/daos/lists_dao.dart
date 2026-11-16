@@ -92,11 +92,13 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Item counts and Σ `estimatedCost` per list within [partnershipId],
   /// live, excluding soft-deleted items: `open` is the unchecked-item
   /// count, `total` is every item, `estimated` sums `estimatedCost` across
-  /// unchecked items only. A list with no items has no entry in the
+  /// unchecked items only, `planned` sums it across every item and `spent`
+  /// across checked items. A list with no items has no entry in the
   /// returned map.
-  Stream<Map<String, ({int open, int total, int estimated})>> watchCounts(
-    String partnershipId,
-  ) {
+  Stream<
+    Map<String, ({int open, int total, int estimated, int planned, int spent})>
+  >
+  watchCounts(String partnershipId) {
     final total = countAll();
     final open = countAll(filter: listItems.isChecked.equals(false));
     final estimated = coalesce([
@@ -104,8 +106,17 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
       const Constant(0),
     ]);
 
+    final planned = coalesce([
+      listItems.estimatedCost.sum(),
+      const Constant(0),
+    ]);
+    final spent = coalesce([
+      listItems.estimatedCost.sum(filter: listItems.isChecked.equals(true)),
+      const Constant(0),
+    ]);
+
     final query = selectOnly(listItems)
-      ..addColumns([listItems.listId, total, open, estimated])
+      ..addColumns([listItems.listId, total, open, estimated, planned, spent])
       ..where(
         listItems.partnershipId.equals(partnershipId) &
             listItems.deletedAt.isNull(),
@@ -119,6 +130,8 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
             open: row.read(open) ?? 0,
             total: row.read(total) ?? 0,
             estimated: row.read(estimated) ?? 0,
+            planned: row.read(planned) ?? 0,
+            spent: row.read(spent) ?? 0,
           ),
       },
     );

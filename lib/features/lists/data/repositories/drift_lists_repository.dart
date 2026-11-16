@@ -55,7 +55,9 @@ class DriftListsRepository implements ListsRepository {
     required String name,
     String? icon,
     required ListType type,
+    int? budgetMinor,
   }) async {
+    _checkBudget(budgetMinor);
     final partnershipId = _current.requirePartnershipId();
     final now = _clock.now();
     final id = newId();
@@ -69,6 +71,7 @@ class DriftListsRepository implements ListsRepository {
         name: name,
         icon: Value(icon),
         type: type,
+        budgetMinor: Value(budgetMinor),
         position: await _dao.nextListPosition(partnershipId),
       ),
     );
@@ -88,6 +91,23 @@ class DriftListsRepository implements ListsRepository {
       updatedAt: _clock.now(),
     );
     await _dao.upsertList(updated.toCompanion(false));
+  }
+
+  @override
+  Future<void> setBudget(String listId, int? budgetMinor) async {
+    _checkBudget(budgetMinor);
+    final row = await _dao.requireList(listId);
+    final updated = row.copyWith(
+      budgetMinor: Value(budgetMinor),
+      updatedAt: _clock.now(),
+    );
+    await _dao.upsertList(updated.toCompanion(false));
+  }
+
+  static void _checkBudget(int? budgetMinor) {
+    if (budgetMinor != null && budgetMinor < 0) {
+      throw ArgumentError.value(budgetMinor, 'budgetMinor', 'must be >= 0');
+    }
   }
 
   @override

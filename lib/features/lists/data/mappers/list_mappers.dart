@@ -8,7 +8,13 @@ import '../../domain/entities/shopping_list.dart';
 
 /// The per-list counts [ListsDao.watchCounts](../../../../core/db/daos/lists_dao.dart)
 /// emits, keyed by list id.
-typedef ListCounts = ({int open, int total, int estimated});
+typedef ListCounts = ({
+  int open,
+  int total,
+  int estimated,
+  int planned,
+  int spent,
+});
 
 /// Extension on [ListRow].
 extension ListRowMapper on ListRow {
@@ -26,6 +32,9 @@ extension ListRowMapper on ListRow {
     openCount: counts?.open ?? 0,
     totalCount: counts?.total ?? 0,
     estimatedTotal: counts?.estimated ?? 0,
+    budgetMinor: budgetMinor,
+    plannedTotal: counts?.planned ?? 0,
+    spentTotal: counts?.spent ?? 0,
   );
 }
 

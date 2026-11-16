@@ -17,6 +17,7 @@ import 'package:twogether_app/features/lists/domain/usecases/rename_list_use_cas
 import 'package:twogether_app/features/lists/domain/usecases/reorder_items_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/watch_items_use_case.dart';
+import 'package:twogether_app/features/lists/domain/usecases/set_list_budget_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case.dart';
 import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart';
 import 'package:twogether_app/features/lists/presentation/bloc/list_detail_state.dart';
@@ -36,6 +37,8 @@ class _MockReorderItems extends Mock implements ReorderItemsUseCase {}
 class _MockRenameList extends Mock implements RenameListUseCase {}
 
 class _MockDeleteList extends Mock implements DeleteListUseCase {}
+
+class _MockSetBudget extends Mock implements SetListBudgetUseCase {}
 
 ShoppingList _list({String id = 'l1', String name = 'Groceries'}) {
   return ShoppingList(
@@ -74,6 +77,7 @@ void main() {
   late _MockReorderItems reorderItems;
   late _MockRenameList renameList;
   late _MockDeleteList deleteList;
+  late _MockSetBudget setBudget;
   late AppDatabase db;
   late CurrentPartnership current;
   late LastUsedList lastUsedList;
@@ -93,6 +97,7 @@ void main() {
     db,
     current,
     lastUsedList,
+    setBudget,
   );
 
   setUp(() {
@@ -104,6 +109,7 @@ void main() {
     reorderItems = _MockReorderItems();
     renameList = _MockRenameList();
     deleteList = _MockDeleteList();
+    setBudget = _MockSetBudget();
     db = AppDatabase(NativeDatabase.memory());
     current = CurrentPartnership()
       ..set(

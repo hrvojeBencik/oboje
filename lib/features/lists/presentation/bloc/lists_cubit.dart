@@ -59,8 +59,13 @@ class ListsCubit extends Cubit<ListsState> {
     }, onError: (Object _, StackTrace _) => emit(const ListsState.error()));
   }
 
-  Future<void> createList(String name, String? icon, ListType type) =>
-      _createList(name: name, icon: icon, type: type);
+  Future<void> createList(
+    String name,
+    String? icon,
+    ListType type, {
+    int? budgetMinor,
+  }) =>
+      _createList(name: name, icon: icon, type: type, budgetMinor: budgetMinor);
 
   /// Removes the list with [id] from view immediately and schedules its
   /// repository deletion after [undoDelay] unless [undoDelete] cancels it

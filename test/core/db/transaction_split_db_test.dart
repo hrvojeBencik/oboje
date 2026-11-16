@@ -73,6 +73,15 @@ void main() {
               "INSERT INTO transactions VALUES ('old','p','u',1,1,NULL,"
               "1000,'expense',NULL,NULL,'user1',1,NULL,NULL,NULL)",
             );
+            // `lists` exists in every real version-1 database; the later
+            // 2 -> 3 step alters it.
+            raw.execute(
+              'CREATE TABLE lists (id TEXT NOT NULL PRIMARY KEY, '
+              'partnership_id TEXT NOT NULL, created_by TEXT NOT NULL, '
+              'created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, '
+              'deleted_at INTEGER NULL, name TEXT NOT NULL, icon TEXT NULL, '
+              'type TEXT NOT NULL, position INTEGER NOT NULL)',
+            );
             raw.execute('PRAGMA user_version = 1');
           },
         ),

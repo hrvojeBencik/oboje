@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/money.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_check_row.dart';
 import '../../domain/entities/list_item.dart';
 import 'complex_item_meta.dart';
@@ -53,6 +55,12 @@ class ListItemRow extends StatelessWidget {
           text: item.text,
           checked: item.isChecked,
           onChanged: (_) => onToggle(item),
+          trailing: isComplex && item.estimatedCost != null
+              ? AppTabularText(
+                  formatMoney(item.estimatedCost!, currency: currency),
+                  style: context.textStyles.label,
+                )
+              : null,
           onTextTap: isComplex ? () => onOpenDetail(item) : null,
           meta: isComplex
               ? ComplexItemMeta(

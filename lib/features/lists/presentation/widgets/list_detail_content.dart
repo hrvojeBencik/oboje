@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../domain/budget/list_budget.dart';
 import '../../domain/entities/list_item.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import 'add_item_field.dart';
@@ -53,6 +56,14 @@ class ListDetailContent extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                     children: [
+                      if (state.list.budgetMinor != null) ...[
+                        _BudgetCard(
+                          budget: state.list.budgetMinor!,
+                          items: state.items,
+                          currency: currency,
+                        ),
+                        const SizedBox(height: AppSpacing.space3),
+                      ],
                       AppCard(
                         child: Column(
                           children: [
@@ -94,6 +105,33 @@ class ListDetailContent extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The list's [AppBudgetBar] in a card, computed live from [items].
+class _BudgetCard extends StatelessWidget {
+  const _BudgetCard({
+    required this.budget,
+    required this.items,
+    required this.currency,
+  });
+
+  final int budget;
+  final List<ListItem> items;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.space4),
+      child: AppBudgetBar(
+        key: const Key('listDetailBudgetBar'),
+        budget: budget,
+        planned: plannedTotal(items),
+        spent: spentTotal(items),
+        currency: currency,
       ),
     );
   }

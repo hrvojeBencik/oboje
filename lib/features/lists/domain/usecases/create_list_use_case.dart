@@ -14,5 +14,11 @@ class CreateListUseCase {
     required String name,
     String? icon,
     required ListType type,
-  }) => _repository.createList(name: name, icon: icon, type: type);
+    int? budgetMinor,
+  }) => _repository.createList(
+    name: name,
+    icon: icon,
+    type: type,
+    budgetMinor: budgetMinor,
+  );
 }

@@ -1179,6 +1179,17 @@ class $ListsTable extends Lists with TableInfo<$ListsTable, ListRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _budgetMinorMeta = const VerificationMeta(
+    'budgetMinor',
+  );
+  @override
+  late final GeneratedColumn<int> budgetMinor = GeneratedColumn<int>(
+    'budget_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1191,6 +1202,7 @@ class $ListsTable extends Lists with TableInfo<$ListsTable, ListRow> {
     icon,
     type,
     position,
+    budgetMinor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1272,6 +1284,15 @@ class $ListsTable extends Lists with TableInfo<$ListsTable, ListRow> {
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('budget_minor')) {
+      context.handle(
+        _budgetMinorMeta,
+        budgetMinor.isAcceptableOrUnknown(
+          data['budget_minor']!,
+          _budgetMinorMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1323,6 +1344,10 @@ class $ListsTable extends Lists with TableInfo<$ListsTable, ListRow> {
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      budgetMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}budget_minor'],
+      ),
     );
   }
 
@@ -1346,6 +1371,9 @@ class ListRow extends DataClass implements Insertable<ListRow> {
   final String? icon;
   final ListType type;
   final int position;
+
+  /// Optional budget in minor units of the partnership currency.
+  final int? budgetMinor;
   const ListRow({
     required this.id,
     required this.partnershipId,
@@ -1357,6 +1385,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
     this.icon,
     required this.type,
     required this.position,
+    this.budgetMinor,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1377,6 +1406,9 @@ class ListRow extends DataClass implements Insertable<ListRow> {
       map['type'] = Variable<String>($ListsTable.$convertertype.toSql(type));
     }
     map['position'] = Variable<int>(position);
+    if (!nullToAbsent || budgetMinor != null) {
+      map['budget_minor'] = Variable<int>(budgetMinor);
+    }
     return map;
   }
 
@@ -1394,6 +1426,9 @@ class ListRow extends DataClass implements Insertable<ListRow> {
       icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
       type: Value(type),
       position: Value(position),
+      budgetMinor: budgetMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(budgetMinor),
     );
   }
 
@@ -1415,6 +1450,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
         serializer.fromJson<String>(json['type']),
       ),
       position: serializer.fromJson<int>(json['position']),
+      budgetMinor: serializer.fromJson<int?>(json['budgetMinor']),
     );
   }
   @override
@@ -1433,6 +1469,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
         $ListsTable.$convertertype.toJson(type),
       ),
       'position': serializer.toJson<int>(position),
+      'budgetMinor': serializer.toJson<int?>(budgetMinor),
     };
   }
 
@@ -1447,6 +1484,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
     Value<String?> icon = const Value.absent(),
     ListType? type,
     int? position,
+    Value<int?> budgetMinor = const Value.absent(),
   }) => ListRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -1458,6 +1496,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
     icon: icon.present ? icon.value : this.icon,
     type: type ?? this.type,
     position: position ?? this.position,
+    budgetMinor: budgetMinor.present ? budgetMinor.value : this.budgetMinor,
   );
   ListRow copyWithCompanion(ListsCompanion data) {
     return ListRow(
@@ -1473,6 +1512,9 @@ class ListRow extends DataClass implements Insertable<ListRow> {
       icon: data.icon.present ? data.icon.value : this.icon,
       type: data.type.present ? data.type.value : this.type,
       position: data.position.present ? data.position.value : this.position,
+      budgetMinor: data.budgetMinor.present
+          ? data.budgetMinor.value
+          : this.budgetMinor,
     );
   }
 
@@ -1488,7 +1530,8 @@ class ListRow extends DataClass implements Insertable<ListRow> {
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('type: $type, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('budgetMinor: $budgetMinor')
           ..write(')'))
         .toString();
   }
@@ -1505,6 +1548,7 @@ class ListRow extends DataClass implements Insertable<ListRow> {
     icon,
     type,
     position,
+    budgetMinor,
   );
   @override
   bool operator ==(Object other) =>
@@ -1519,7 +1563,8 @@ class ListRow extends DataClass implements Insertable<ListRow> {
           other.name == this.name &&
           other.icon == this.icon &&
           other.type == this.type &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.budgetMinor == this.budgetMinor);
 }
 
 class ListsCompanion extends UpdateCompanion<ListRow> {
@@ -1533,6 +1578,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
   final Value<String?> icon;
   final Value<ListType> type;
   final Value<int> position;
+  final Value<int?> budgetMinor;
   final Value<int> rowid;
   const ListsCompanion({
     this.id = const Value.absent(),
@@ -1545,6 +1591,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
     this.icon = const Value.absent(),
     this.type = const Value.absent(),
     this.position = const Value.absent(),
+    this.budgetMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ListsCompanion.insert({
@@ -1558,6 +1605,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
     this.icon = const Value.absent(),
     required ListType type,
     required int position,
+    this.budgetMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -1578,6 +1626,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
     Expression<String>? icon,
     Expression<String>? type,
     Expression<int>? position,
+    Expression<int>? budgetMinor,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1591,6 +1640,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
       if (icon != null) 'icon': icon,
       if (type != null) 'type': type,
       if (position != null) 'position': position,
+      if (budgetMinor != null) 'budget_minor': budgetMinor,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1606,6 +1656,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
     Value<String?>? icon,
     Value<ListType>? type,
     Value<int>? position,
+    Value<int?>? budgetMinor,
     Value<int>? rowid,
   }) {
     return ListsCompanion(
@@ -1619,6 +1670,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
       icon: icon ?? this.icon,
       type: type ?? this.type,
       position: position ?? this.position,
+      budgetMinor: budgetMinor ?? this.budgetMinor,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1658,6 +1710,9 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (budgetMinor.present) {
+      map['budget_minor'] = Variable<int>(budgetMinor.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1677,6 +1732,7 @@ class ListsCompanion extends UpdateCompanion<ListRow> {
           ..write('icon: $icon, ')
           ..write('type: $type, ')
           ..write('position: $position, ')
+          ..write('budgetMinor: $budgetMinor, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8691,6 +8747,7 @@ typedef $$ListsTableCreateCompanionBuilder = ListsCompanion Function({
   Value<String?> icon,
   required ListType type,
   required int position,
+  Value<int?> budgetMinor,
   Value<int> rowid,
 });
 typedef $$ListsTableUpdateCompanionBuilder = ListsCompanion Function({
@@ -8704,6 +8761,7 @@ typedef $$ListsTableUpdateCompanionBuilder = ListsCompanion Function({
   Value<String?> icon,
   Value<ListType> type,
   Value<int> position,
+  Value<int?> budgetMinor,
   Value<int> rowid,
 });
 
@@ -8763,6 +8821,11 @@ class $$ListsTableFilterComposer extends Composer<_$AppDatabase, $ListsTable> {
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get budgetMinor => $composableBuilder(
+    column: $table.budgetMinor,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8825,6 +8888,11 @@ class $$ListsTableOrderingComposer
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get budgetMinor => $composableBuilder(
+    column: $table.budgetMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ListsTableAnnotationComposer
@@ -8867,6 +8935,11 @@ class $$ListsTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<int> get budgetMinor => $composableBuilder(
+    column: $table.budgetMinor,
+    builder: (column) => column,
+  );
 }
 
 class $$ListsTableTableManager
@@ -8907,6 +8980,7 @@ class $$ListsTableTableManager
                 Value<String?> icon = const Value.absent(),
                 Value<ListType> type = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<int?> budgetMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListsCompanion(
                 id: id,
@@ -8919,6 +8993,7 @@ class $$ListsTableTableManager
                 icon: icon,
                 type: type,
                 position: position,
+                budgetMinor: budgetMinor,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8933,6 +9008,7 @@ class $$ListsTableTableManager
                 Value<String?> icon = const Value.absent(),
                 required ListType type,
                 required int position,
+                Value<int?> budgetMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ListsCompanion.insert(
                 id: id,
@@ -8945,6 +9021,7 @@ class $$ListsTableTableManager
                 icon: icon,
                 type: type,
                 position: position,
+                budgetMinor: budgetMinor,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

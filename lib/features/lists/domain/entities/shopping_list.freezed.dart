@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ShoppingList {
 
- String get id; String get name; String? get icon; ListType get type; int get position; String get createdBy; DateTime get updatedAt; int get openCount; int get totalCount; int? get estimatedTotal;
+ String get id; String get name; String? get icon; ListType get type; int get position; String get createdBy; DateTime get updatedAt; int get openCount; int get totalCount; int? get estimatedTotal;/// Optional budget in minor units; [plannedTotal] and [spentTotal]
+/// are the sums of item prices (all items / checked items).
+ int? get budgetMinor; int get plannedTotal; int get spentTotal;
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +29,20 @@ $ShoppingListCopyWith<ShoppingList> get copyWith => _$ShoppingListCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as ShoppingList;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.openCount, _this.openCount) || other.openCount == _this.openCount)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.estimatedTotal, _this.estimatedTotal) || other.estimatedTotal == _this.estimatedTotal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ShoppingList&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.openCount, _this.openCount) || other.openCount == _this.openCount)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.estimatedTotal, _this.estimatedTotal) || other.estimatedTotal == _this.estimatedTotal)&&(identical(other.budgetMinor, _this.budgetMinor) || other.budgetMinor == _this.budgetMinor)&&(identical(other.plannedTotal, _this.plannedTotal) || other.plannedTotal == _this.plannedTotal)&&(identical(other.spentTotal, _this.spentTotal) || other.spentTotal == _this.spentTotal));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ShoppingList;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.type,_this.position,_this.createdBy,_this.updatedAt,_this.openCount,_this.totalCount,_this.estimatedTotal);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.type,_this.position,_this.createdBy,_this.updatedAt,_this.openCount,_this.totalCount,_this.estimatedTotal,_this.budgetMinor,_this.plannedTotal,_this.spentTotal);
 }
 
 @override
 String toString() {
   final _this = this as ShoppingList;
-  return 'ShoppingList(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, type: ${_this.type}, position: ${_this.position}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt}, openCount: ${_this.openCount}, totalCount: ${_this.totalCount}, estimatedTotal: ${_this.estimatedTotal})';
+  return 'ShoppingList(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, type: ${_this.type}, position: ${_this.position}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt}, openCount: ${_this.openCount}, totalCount: ${_this.totalCount}, estimatedTotal: ${_this.estimatedTotal}, budgetMinor: ${_this.budgetMinor}, plannedTotal: ${_this.plannedTotal}, spentTotal: ${_this.spentTotal})';
 }
 
 
@@ -51,7 +53,7 @@ abstract mixin class $ShoppingListCopyWith<$Res>  {
   factory $ShoppingListCopyWith(ShoppingList value, $Res Function(ShoppingList) _then) = _$ShoppingListCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String? icon, ListType type, int position, String createdBy, DateTime updatedAt, int openCount, int totalCount, int? estimatedTotal
+ String id, String name, String? icon, ListType type, int position, String createdBy, DateTime updatedAt, int openCount, int totalCount, int? estimatedTotal, int? budgetMinor, int plannedTotal, int spentTotal
 });
 
 
@@ -68,7 +70,7 @@ class _$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = freezed,Object? type = null,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? openCount = null,Object? totalCount = null,Object? estimatedTotal = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = freezed,Object? type = null,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? openCount = null,Object? totalCount = null,Object? estimatedTotal = freezed,Object? budgetMinor = freezed,Object? plannedTotal = null,Object? spentTotal = null,}) {
   return _then(ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -80,7 +82,10 @@ as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: 
 as DateTime,openCount: null == openCount ? _self.openCount : openCount // ignore: cast_nullable_to_non_nullable
 as int,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,estimatedTotal: freezed == estimatedTotal ? _self.estimatedTotal : estimatedTotal // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,budgetMinor: freezed == budgetMinor ? _self.budgetMinor : budgetMinor // ignore: cast_nullable_to_non_nullable
+as int?,plannedTotal: null == plannedTotal ? _self.plannedTotal : plannedTotal // ignore: cast_nullable_to_non_nullable
+as int,spentTotal: null == spentTotal ? _self.spentTotal : spentTotal // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -165,10 +170,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal,  int? budgetMinor,  int plannedTotal,  int spentTotal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal);case _:
+return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal,_that.budgetMinor,_that.plannedTotal,_that.spentTotal);case _:
   return orElse();
 
 }
@@ -186,10 +191,10 @@ return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal,  int? budgetMinor,  int plannedTotal,  int spentTotal)  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList():
-return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal);case _:
+return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal,_that.budgetMinor,_that.plannedTotal,_that.spentTotal);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +211,10 @@ return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String? icon,  ListType type,  int position,  String createdBy,  DateTime updatedAt,  int openCount,  int totalCount,  int? estimatedTotal,  int? budgetMinor,  int plannedTotal,  int spentTotal)?  $default,) {final _that = this;
 switch (_that) {
 case _ShoppingList() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal);case _:
+return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.createdBy,_that.updatedAt,_that.openCount,_that.totalCount,_that.estimatedTotal,_that.budgetMinor,_that.plannedTotal,_that.spentTotal);case _:
   return null;
 
 }
@@ -221,7 +226,7 @@ return $default(_that.id,_that.name,_that.icon,_that.type,_that.position,_that.c
 
 
 class _ShoppingList implements ShoppingList {
-  const _ShoppingList({required this.id, required this.name, this.icon, required this.type, required this.position, required this.createdBy, required this.updatedAt, this.openCount = 0, this.totalCount = 0, this.estimatedTotal});
+  const _ShoppingList({required this.id, required this.name, this.icon, required this.type, required this.position, required this.createdBy, required this.updatedAt, this.openCount = 0, this.totalCount = 0, this.estimatedTotal, this.budgetMinor, this.plannedTotal = 0, this.spentTotal = 0});
   
 
 @override final  String id;
@@ -234,6 +239,11 @@ class _ShoppingList implements ShoppingList {
 @override@JsonKey() final  int openCount;
 @override@JsonKey() final  int totalCount;
 @override final  int? estimatedTotal;
+/// Optional budget in minor units; [plannedTotal] and [spentTotal]
+/// are the sums of item prices (all items / checked items).
+@override final  int? budgetMinor;
+@override@JsonKey() final  int plannedTotal;
+@override@JsonKey() final  int spentTotal;
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +255,18 @@ _$ShoppingListCopyWith<_ShoppingList> get copyWith => __$ShoppingListCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.type, type) || other.type == type)&&(identical(other.position, position) || other.position == position)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.openCount, openCount) || other.openCount == openCount)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.estimatedTotal, estimatedTotal) || other.estimatedTotal == estimatedTotal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ShoppingList&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.type, type) || other.type == type)&&(identical(other.position, position) || other.position == position)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.openCount, openCount) || other.openCount == openCount)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.estimatedTotal, estimatedTotal) || other.estimatedTotal == estimatedTotal)&&(identical(other.budgetMinor, budgetMinor) || other.budgetMinor == budgetMinor)&&(identical(other.plannedTotal, plannedTotal) || other.plannedTotal == plannedTotal)&&(identical(other.spentTotal, spentTotal) || other.spentTotal == spentTotal));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,icon,type,position,createdBy,updatedAt,openCount,totalCount,estimatedTotal);
+    return Object.hash(runtimeType,id,name,icon,type,position,createdBy,updatedAt,openCount,totalCount,estimatedTotal,budgetMinor,plannedTotal,spentTotal);
 }
 
 @override
 String toString() {
-    return 'ShoppingList(id: $id, name: $name, icon: $icon, type: $type, position: $position, createdBy: $createdBy, updatedAt: $updatedAt, openCount: $openCount, totalCount: $totalCount, estimatedTotal: $estimatedTotal)';
+    return 'ShoppingList(id: $id, name: $name, icon: $icon, type: $type, position: $position, createdBy: $createdBy, updatedAt: $updatedAt, openCount: $openCount, totalCount: $totalCount, estimatedTotal: $estimatedTotal, budgetMinor: $budgetMinor, plannedTotal: $plannedTotal, spentTotal: $spentTotal)';
 }
 
 
@@ -267,7 +277,7 @@ abstract mixin class _$ShoppingListCopyWith<$Res> implements $ShoppingListCopyWi
   factory _$ShoppingListCopyWith(_ShoppingList value, $Res Function(_ShoppingList) _then) = __$ShoppingListCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String? icon, ListType type, int position, String createdBy, DateTime updatedAt, int openCount, int totalCount, int? estimatedTotal
+ String id, String name, String? icon, ListType type, int position, String createdBy, DateTime updatedAt, int openCount, int totalCount, int? estimatedTotal, int? budgetMinor, int plannedTotal, int spentTotal
 });
 
 
@@ -284,7 +294,7 @@ class __$ShoppingListCopyWithImpl<$Res>
 
 /// Create a copy of ShoppingList
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = freezed,Object? type = null,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? openCount = null,Object? totalCount = null,Object? estimatedTotal = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = freezed,Object? type = null,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? openCount = null,Object? totalCount = null,Object? estimatedTotal = freezed,Object? budgetMinor = freezed,Object? plannedTotal = null,Object? spentTotal = null,}) {
   return _then(_ShoppingList(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -296,7 +306,10 @@ as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: 
 as DateTime,openCount: null == openCount ? _self.openCount : openCount // ignore: cast_nullable_to_non_nullable
 as int,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,estimatedTotal: freezed == estimatedTotal ? _self.estimatedTotal : estimatedTotal // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,budgetMinor: freezed == budgetMinor ? _self.budgetMinor : budgetMinor // ignore: cast_nullable_to_non_nullable
+as int?,plannedTotal: null == plannedTotal ? _self.plannedTotal : plannedTotal // ignore: cast_nullable_to_non_nullable
+as int,spentTotal: null == spentTotal ? _self.spentTotal : spentTotal // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
