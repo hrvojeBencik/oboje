@@ -556,12 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settleUpAction => 'Settle up';
 
   @override
-  String get markSettled => 'Mark as settled';
-
-  @override
-  String get settledUp => 'Settled up';
-
-  @override
   String settleUpOwesYou(String name, String amount) {
     return '$name owes you $amount';
   }
@@ -582,6 +576,87 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settlementCaption(String payer, String other) {
     return '$payer paid $other';
+  }
+
+  @override
+  String balanceOwesYou(String name) {
+    return '$name owes you';
+  }
+
+  @override
+  String balanceYouOwe(String name) {
+    return 'You owe $name';
+  }
+
+  @override
+  String get balanceAllSquare => 'All square';
+
+  @override
+  String balanceSince(String date) {
+    return 'Running balance since $date';
+  }
+
+  @override
+  String get splitSectionLabel => 'Split';
+
+  @override
+  String get splitEven => '50 / 50';
+
+  @override
+  String get splitCustom => 'Custom';
+
+  @override
+  String get splitJustMe => 'Just me';
+
+  @override
+  String splitForPartner(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get splitNobodyOwes => 'No one owes anything';
+
+  @override
+  String get splitResultLabel => 'Result';
+
+  @override
+  String splitShareLine(String name, int percent, String amount) {
+    return '$name $percent% · $amount';
+  }
+
+  @override
+  String get splitSliderLabel => 'Your share of the expense';
+
+  @override
+  String splitCaptionCustom(int mine, int theirs) {
+    return 'Split $mine / $theirs';
+  }
+
+  @override
+  String get splitCaptionOnlyMe => 'Only me';
+
+  @override
+  String splitCaptionOnlyPartner(String name) {
+    return 'Only $name';
+  }
+
+  @override
+  String get settleBreakdownTitle => 'Balance by month';
+
+  @override
+  String get settleBreakdownEarlier => 'Earlier';
+
+  @override
+  String get settleBreakdownTotal => 'Running balance';
+
+  @override
+  String settleRecordFrom(String amount, String name) {
+    return 'Record $amount from $name';
+  }
+
+  @override
+  String settleRecordTo(String amount, String name) {
+    return 'Record $amount to $name';
   }
 
   @override
@@ -821,9 +896,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeUpcoming => 'Upcoming';
-
-  @override
-  String get thisMonth => 'This month';
 
   @override
   String partnerActive(String name, String ago) {

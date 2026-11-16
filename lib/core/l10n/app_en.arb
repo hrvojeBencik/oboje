@@ -236,8 +236,6 @@
     }
   },
   "settleUpAction": "Settle up",
-  "markSettled": "Mark as settled",
-  "settledUp": "Settled up",
   "settleUpOwesYou": "{name} owes you {amount}",
   "@settleUpOwesYou": {
     "placeholders": {
@@ -266,6 +264,57 @@
     "placeholders": {
       "payer": { "type": "String" },
       "other": { "type": "String" }
+    }
+  },
+  "balanceOwesYou": "{name} owes you",
+  "@balanceOwesYou": { "placeholders": { "name": { "type": "String" } } },
+  "balanceYouOwe": "You owe {name}",
+  "@balanceYouOwe": { "placeholders": { "name": { "type": "String" } } },
+  "balanceAllSquare": "All square",
+  "balanceSince": "Running balance since {date}",
+  "@balanceSince": { "placeholders": { "date": { "type": "String" } } },
+  "splitSectionLabel": "Split",
+  "splitEven": "50 / 50",
+  "splitCustom": "Custom",
+  "splitJustMe": "Just me",
+  "splitForPartner": "For {name}",
+  "@splitForPartner": { "placeholders": { "name": { "type": "String" } } },
+  "splitNobodyOwes": "No one owes anything",
+  "splitResultLabel": "Result",
+  "splitShareLine": "{name} {percent}% · {amount}",
+  "@splitShareLine": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "percent": { "type": "int" },
+      "amount": { "type": "String" }
+    }
+  },
+  "splitSliderLabel": "Your share of the expense",
+  "splitCaptionCustom": "Split {mine} / {theirs}",
+  "@splitCaptionCustom": {
+    "placeholders": {
+      "mine": { "type": "int" },
+      "theirs": { "type": "int" }
+    }
+  },
+  "splitCaptionOnlyMe": "Only me",
+  "splitCaptionOnlyPartner": "Only {name}",
+  "@splitCaptionOnlyPartner": { "placeholders": { "name": { "type": "String" } } },
+  "settleBreakdownTitle": "Balance by month",
+  "settleBreakdownEarlier": "Earlier",
+  "settleBreakdownTotal": "Running balance",
+  "settleRecordFrom": "Record {amount} from {name}",
+  "@settleRecordFrom": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "name": { "type": "String" }
+    }
+  },
+  "settleRecordTo": "Record {amount} to {name}",
+  "@settleRecordTo": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "name": { "type": "String" }
     }
   },
   "newFund": "New fund",
@@ -385,7 +434,6 @@
   "seeAll": "See all",
   "homeActiveLists": "Active lists",
   "homeUpcoming": "Upcoming",
-  "thisMonth": "This month",
   "partnerActive": "{name} active {ago}",
   "@partnerActive": {
     "placeholders": {

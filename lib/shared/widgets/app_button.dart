@@ -9,7 +9,15 @@ part 'app_button_palette.dart';
 /// Visual treatment for [AppButton] (Button README). [finance] is the old
 /// name for a primary money action and now looks exactly like [primary];
 /// [dark] is the inverted sign-in button.
-enum AppButtonVariant { primary, finance, secondary, ghost, danger, dark }
+enum AppButtonVariant {
+  primary,
+  finance,
+  secondary,
+  ghost,
+  danger,
+  dark,
+  inverted,
+}
 
 /// Button README sizes: [large] 52px full-width at the bottom of sheets,
 /// [medium] the 44px default, [small] 36px inside rows.

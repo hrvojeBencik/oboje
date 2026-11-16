@@ -35,6 +35,13 @@ _Palette _paletteFor(AppButtonVariant variant, AppColorTokens colors) {
     // Not in the spec: the inverted sign-in button (`text` fill, `bg`
     // label), readable in both themes; pressed dims to `text-muted`.
     AppButtonVariant.dark => _Palette(colors.text, colors.textMuted, colors.bg),
+    // BalanceHero README: the pill on the `hero` surface, `on-hero` fill
+    // with a `hero` label.
+    AppButtonVariant.inverted => _Palette(
+      colors.onHero,
+      colors.onHero.withValues(alpha: 0.85),
+      colors.hero,
+    ),
   };
 }
 
