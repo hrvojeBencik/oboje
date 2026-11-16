@@ -29,6 +29,28 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
         .watch();
   }
 
+  /// Events created by [userId] in [partnershipId] since [since], newest
+  /// first, capped at [limit] in SQL, excluding soft-deleted. Feeds Home's
+  /// "Recent activity".
+  Stream<List<EventRow>> watchCreatedBy(
+    String partnershipId,
+    String userId,
+    DateTime since, {
+    required int limit,
+  }) {
+    return (select(events)
+          ..where(
+            (t) =>
+                t.partnershipId.equals(partnershipId) &
+                t.createdBy.equals(userId) &
+                t.createdAt.isBiggerOrEqualValue(since) &
+                t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(limit))
+        .watch();
+  }
+
   /// Every live event for [partnershipId], soonest start first.
   Stream<List<EventRow>> watchAll(String partnershipId) {
     return (select(events)

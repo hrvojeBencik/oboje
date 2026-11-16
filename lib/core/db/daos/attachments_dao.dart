@@ -31,6 +31,25 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         .watch();
   }
 
+  /// Ids of every [type] parent in [partnershipId] that has at least one
+  /// live (not soft-deleted) attachment, live. Drives the paperclip
+  /// indicator on transaction rows.
+  Stream<Set<String>> watchParentIdsWithAttachments(
+    AttachmentParent type,
+    String partnershipId,
+  ) {
+    final query = selectOnly(attachments, distinct: true)
+      ..addColumns([attachments.parentId])
+      ..where(
+        attachments.parentType.equalsValue(type) &
+            attachments.partnershipId.equals(partnershipId) &
+            attachments.deletedAt.isNull(),
+      );
+    return query.watch().map(
+      (rows) => {for (final r in rows) r.read(attachments.parentId)!},
+    );
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> insertLocal(AttachmentsCompanion c) async {
     await transaction(() async {
@@ -93,6 +112,53 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
         op: OutboxOp.delete,
         payload: {'id': id, 'deleted_at': now.toUtc().toIso8601String()},
       );
+    });
+  }
+
+  /// Soft-deletes every live attachment of [parentId] of [type] and
+  /// enqueues each deletion: what deleting the parent (or discarding an
+  /// unsaved draft) does to its photos.
+  Future<void> softDeleteForParent(
+    AttachmentParent type,
+    String parentId,
+    DateTime now,
+  ) async {
+    await transaction(() async {
+      final rows = await getForParent(type, parentId);
+      for (final row in rows) {
+        await softDelete(row.id, now);
+      }
+    });
+  }
+
+  /// Moves every live attachment of [fromParentId] to [toParentId] (same
+  /// [type]) and enqueues an upsert for each. Used when photos were
+  /// attached to a not-yet-saved transaction under a provisional id.
+  Future<void> reparent(
+    AttachmentParent type,
+    String fromParentId,
+    String toParentId,
+    DateTime now,
+  ) async {
+    await transaction(() async {
+      final rows = await getForParent(type, fromParentId);
+      for (final before in rows) {
+        await (update(attachments)..where((t) => t.id.equals(before.id))).write(
+          AttachmentsCompanion(
+            parentId: Value(toParentId),
+            updatedAt: Value(now),
+          ),
+        );
+        final row = await (select(
+          attachments,
+        )..where((t) => t.id.equals(before.id))).getSingle();
+        await db.outboxDao.enqueueWrite(
+          tableName: 'attachments',
+          rowId: row.id,
+          before: before.toRemoteJson(),
+          after: row.toRemoteJson(),
+        );
+      }
     });
   }
 

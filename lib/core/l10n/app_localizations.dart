@@ -1114,6 +1114,18 @@ abstract class AppLocalizations {
   /// **'Receipt'**
   String get receipt;
 
+  /// No description provided for @addReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Add receipt'**
+  String get addReceipt;
+
+  /// No description provided for @hasReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Has a receipt'**
+  String get hasReceipt;
+
   /// No description provided for @chooseCategory.
   ///
   /// In en, this message translates to:
@@ -1911,6 +1923,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upcoming'**
   String get homeUpcoming;
+
+  /// No description provided for @homeRecentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get homeRecentActivity;
+
+  /// No description provided for @activityAddedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added {item} to {list}'**
+  String activityAddedItem(String name, String item, String list);
+
+  /// No description provided for @activityAddedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added {count} items to {list}'**
+  String activityAddedItems(String name, int count, String list);
+
+  /// No description provided for @activityLoggedExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} logged {amount}'**
+  String activityLoggedExpense(String name, String amount);
+
+  /// No description provided for @activityLoggedExpenseIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} logged {amount} · {category}'**
+  String activityLoggedExpenseIn(String name, String amount, String category);
+
+  /// No description provided for @activityAddedEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added {title} on {date}'**
+  String activityAddedEvent(String name, String title, String date);
 
   /// No description provided for @partnerActive.
   ///

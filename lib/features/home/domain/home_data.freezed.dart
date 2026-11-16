@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeData {
 
- String get partnerName; String get partnerInitial; String get myName; String get myInitial; DateTime? get partnerLastActive; Event? get countdown; List<ShoppingList> get activeLists; RunningBalance get balance; List<Event> get upcoming; String get currency;
+ String get partnerName; String get partnerInitial; String get myName; String get myInitial; DateTime? get partnerLastActive; Event? get countdown; List<ShoppingList> get activeLists; RunningBalance get balance; List<Event> get upcoming; String get currency; List<PartnerActivity> get activity;
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $HomeDataCopyWith<HomeData> get copyWith => _$HomeDataCopyWithImpl<HomeData>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as HomeData;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.partnerName, _this.partnerName) || other.partnerName == _this.partnerName)&&(identical(other.partnerInitial, _this.partnerInitial) || other.partnerInitial == _this.partnerInitial)&&(identical(other.myName, _this.myName) || other.myName == _this.myName)&&(identical(other.myInitial, _this.myInitial) || other.myInitial == _this.myInitial)&&(identical(other.partnerLastActive, _this.partnerLastActive) || other.partnerLastActive == _this.partnerLastActive)&&(identical(other.countdown, _this.countdown) || other.countdown == _this.countdown)&&const DeepCollectionEquality().equals(other.activeLists, _this.activeLists)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&const DeepCollectionEquality().equals(other.upcoming, _this.upcoming)&&(identical(other.currency, _this.currency) || other.currency == _this.currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeData&&(identical(other.partnerName, _this.partnerName) || other.partnerName == _this.partnerName)&&(identical(other.partnerInitial, _this.partnerInitial) || other.partnerInitial == _this.partnerInitial)&&(identical(other.myName, _this.myName) || other.myName == _this.myName)&&(identical(other.myInitial, _this.myInitial) || other.myInitial == _this.myInitial)&&(identical(other.partnerLastActive, _this.partnerLastActive) || other.partnerLastActive == _this.partnerLastActive)&&(identical(other.countdown, _this.countdown) || other.countdown == _this.countdown)&&const DeepCollectionEquality().equals(other.activeLists, _this.activeLists)&&(identical(other.balance, _this.balance) || other.balance == _this.balance)&&const DeepCollectionEquality().equals(other.upcoming, _this.upcoming)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&const DeepCollectionEquality().equals(other.activity, _this.activity));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HomeData;
-  return Object.hash(runtimeType,_this.partnerName,_this.partnerInitial,_this.myName,_this.myInitial,_this.partnerLastActive,_this.countdown,const DeepCollectionEquality().hash(_this.activeLists),_this.balance,const DeepCollectionEquality().hash(_this.upcoming),_this.currency);
+  return Object.hash(runtimeType,_this.partnerName,_this.partnerInitial,_this.myName,_this.myInitial,_this.partnerLastActive,_this.countdown,const DeepCollectionEquality().hash(_this.activeLists),_this.balance,const DeepCollectionEquality().hash(_this.upcoming),_this.currency,const DeepCollectionEquality().hash(_this.activity));
 }
 
 @override
 String toString() {
   final _this = this as HomeData;
-  return 'HomeData(partnerName: ${_this.partnerName}, partnerInitial: ${_this.partnerInitial}, myName: ${_this.myName}, myInitial: ${_this.myInitial}, partnerLastActive: ${_this.partnerLastActive}, countdown: ${_this.countdown}, activeLists: ${_this.activeLists}, balance: ${_this.balance}, upcoming: ${_this.upcoming}, currency: ${_this.currency})';
+  return 'HomeData(partnerName: ${_this.partnerName}, partnerInitial: ${_this.partnerInitial}, myName: ${_this.myName}, myInitial: ${_this.myInitial}, partnerLastActive: ${_this.partnerLastActive}, countdown: ${_this.countdown}, activeLists: ${_this.activeLists}, balance: ${_this.balance}, upcoming: ${_this.upcoming}, currency: ${_this.currency}, activity: ${_this.activity})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $HomeDataCopyWith<$Res>  {
   factory $HomeDataCopyWith(HomeData value, $Res Function(HomeData) _then) = _$HomeDataCopyWithImpl;
 @useResult
 $Res call({
- String partnerName, String partnerInitial, String myName, String myInitial, DateTime? partnerLastActive, Event? countdown, List<ShoppingList> activeLists, RunningBalance balance, List<Event> upcoming, String currency
+ String partnerName, String partnerInitial, String myName, String myInitial, DateTime? partnerLastActive, Event? countdown, List<ShoppingList> activeLists, RunningBalance balance, List<Event> upcoming, String currency, List<PartnerActivity> activity
 });
 
 
@@ -68,7 +68,7 @@ class _$HomeDataCopyWithImpl<$Res>
 
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? partnerName = null,Object? partnerInitial = null,Object? myName = null,Object? myInitial = null,Object? partnerLastActive = freezed,Object? countdown = freezed,Object? activeLists = null,Object? balance = null,Object? upcoming = null,Object? currency = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? partnerName = null,Object? partnerInitial = null,Object? myName = null,Object? myInitial = null,Object? partnerLastActive = freezed,Object? countdown = freezed,Object? activeLists = null,Object? balance = null,Object? upcoming = null,Object? currency = null,Object? activity = null,}) {
   return _then(HomeData(
 partnerName: null == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
 as String,partnerInitial: null == partnerInitial ? _self.partnerInitial : partnerInitial // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as Event?,activeLists: null == activeLists ? _self.activeLists : activeLists // 
 as List<ShoppingList>,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
 as RunningBalance,upcoming: null == upcoming ? _self.upcoming : upcoming // ignore: cast_nullable_to_non_nullable
 as List<Event>,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,
+as String,activity: null == activity ? _self.activity : activity // ignore: cast_nullable_to_non_nullable
+as List<PartnerActivity>,
   ));
 }
 /// Create a copy of HomeData
@@ -177,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency,  List<PartnerActivity> activity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeData() when $default != null:
-return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency);case _:
+return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency,_that.activity);case _:
   return orElse();
 
 }
@@ -198,10 +199,10 @@ return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInit
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency,  List<PartnerActivity> activity)  $default,) {final _that = this;
 switch (_that) {
 case _HomeData():
-return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency);case _:
+return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency,_that.activity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +219,10 @@ return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInit
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String partnerName,  String partnerInitial,  String myName,  String myInitial,  DateTime? partnerLastActive,  Event? countdown,  List<ShoppingList> activeLists,  RunningBalance balance,  List<Event> upcoming,  String currency,  List<PartnerActivity> activity)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeData() when $default != null:
-return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency);case _:
+return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInitial,_that.partnerLastActive,_that.countdown,_that.activeLists,_that.balance,_that.upcoming,_that.currency,_that.activity);case _:
   return null;
 
 }
@@ -233,7 +234,7 @@ return $default(_that.partnerName,_that.partnerInitial,_that.myName,_that.myInit
 
 
 class _HomeData implements HomeData {
-  const _HomeData({required this.partnerName, required this.partnerInitial, required this.myName, required this.myInitial, this.partnerLastActive, this.countdown, required  List<ShoppingList> activeLists, required this.balance, required  List<Event> upcoming, required this.currency}): _activeLists = activeLists,_upcoming = upcoming;
+  const _HomeData({required this.partnerName, required this.partnerInitial, required this.myName, required this.myInitial, this.partnerLastActive, this.countdown, required  List<ShoppingList> activeLists, required this.balance, required  List<Event> upcoming, required this.currency,  List<PartnerActivity> activity = const <PartnerActivity>[]}): _activeLists = activeLists,_upcoming = upcoming,_activity = activity;
   
 
 @override final  String partnerName;
@@ -258,6 +259,13 @@ class _HomeData implements HomeData {
 }
 
 @override final  String currency;
+ final  List<PartnerActivity> _activity;
+@override@JsonKey() List<PartnerActivity> get activity {
+  if (_activity is EqualUnmodifiableListView) return _activity;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_activity);
+}
+
 
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
@@ -269,18 +277,18 @@ _$HomeDataCopyWith<_HomeData> get copyWith => __$HomeDataCopyWithImpl<_HomeData>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName)&&(identical(other.partnerInitial, partnerInitial) || other.partnerInitial == partnerInitial)&&(identical(other.myName, myName) || other.myName == myName)&&(identical(other.myInitial, myInitial) || other.myInitial == myInitial)&&(identical(other.partnerLastActive, partnerLastActive) || other.partnerLastActive == partnerLastActive)&&(identical(other.countdown, countdown) || other.countdown == countdown)&&const DeepCollectionEquality().equals(other.activeLists, _activeLists)&&(identical(other.balance, balance) || other.balance == balance)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming)&&(identical(other.currency, currency) || other.currency == currency));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeData&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName)&&(identical(other.partnerInitial, partnerInitial) || other.partnerInitial == partnerInitial)&&(identical(other.myName, myName) || other.myName == myName)&&(identical(other.myInitial, myInitial) || other.myInitial == myInitial)&&(identical(other.partnerLastActive, partnerLastActive) || other.partnerLastActive == partnerLastActive)&&(identical(other.countdown, countdown) || other.countdown == countdown)&&const DeepCollectionEquality().equals(other.activeLists, _activeLists)&&(identical(other.balance, balance) || other.balance == balance)&&const DeepCollectionEquality().equals(other.upcoming, _upcoming)&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other.activity, _activity));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,partnerName,partnerInitial,myName,myInitial,partnerLastActive,countdown,const DeepCollectionEquality().hash(_activeLists),balance,const DeepCollectionEquality().hash(_upcoming),currency);
+    return Object.hash(runtimeType,partnerName,partnerInitial,myName,myInitial,partnerLastActive,countdown,const DeepCollectionEquality().hash(_activeLists),balance,const DeepCollectionEquality().hash(_upcoming),currency,const DeepCollectionEquality().hash(_activity));
 }
 
 @override
 String toString() {
-    return 'HomeData(partnerName: $partnerName, partnerInitial: $partnerInitial, myName: $myName, myInitial: $myInitial, partnerLastActive: $partnerLastActive, countdown: $countdown, activeLists: $activeLists, balance: $balance, upcoming: $upcoming, currency: $currency)';
+    return 'HomeData(partnerName: $partnerName, partnerInitial: $partnerInitial, myName: $myName, myInitial: $myInitial, partnerLastActive: $partnerLastActive, countdown: $countdown, activeLists: $activeLists, balance: $balance, upcoming: $upcoming, currency: $currency, activity: $activity)';
 }
 
 
@@ -291,7 +299,7 @@ abstract mixin class _$HomeDataCopyWith<$Res> implements $HomeDataCopyWith<$Res>
   factory _$HomeDataCopyWith(_HomeData value, $Res Function(_HomeData) _then) = __$HomeDataCopyWithImpl;
 @override @useResult
 $Res call({
- String partnerName, String partnerInitial, String myName, String myInitial, DateTime? partnerLastActive, Event? countdown, List<ShoppingList> activeLists, RunningBalance balance, List<Event> upcoming, String currency
+ String partnerName, String partnerInitial, String myName, String myInitial, DateTime? partnerLastActive, Event? countdown, List<ShoppingList> activeLists, RunningBalance balance, List<Event> upcoming, String currency, List<PartnerActivity> activity
 });
 
 
@@ -308,7 +316,7 @@ class __$HomeDataCopyWithImpl<$Res>
 
 /// Create a copy of HomeData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? partnerName = null,Object? partnerInitial = null,Object? myName = null,Object? myInitial = null,Object? partnerLastActive = freezed,Object? countdown = freezed,Object? activeLists = null,Object? balance = null,Object? upcoming = null,Object? currency = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? partnerName = null,Object? partnerInitial = null,Object? myName = null,Object? myInitial = null,Object? partnerLastActive = freezed,Object? countdown = freezed,Object? activeLists = null,Object? balance = null,Object? upcoming = null,Object? currency = null,Object? activity = null,}) {
   return _then(_HomeData(
 partnerName: null == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
 as String,partnerInitial: null == partnerInitial ? _self.partnerInitial : partnerInitial // ignore: cast_nullable_to_non_nullable
@@ -320,7 +328,8 @@ as Event?,activeLists: null == activeLists ? _self._activeLists : activeLists //
 as List<ShoppingList>,balance: null == balance ? _self.balance : balance // ignore: cast_nullable_to_non_nullable
 as RunningBalance,upcoming: null == upcoming ? _self._upcoming : upcoming // ignore: cast_nullable_to_non_nullable
 as List<Event>,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,
+as String,activity: null == activity ? _self._activity : activity // ignore: cast_nullable_to_non_nullable
+as List<PartnerActivity>,
   ));
 }
 

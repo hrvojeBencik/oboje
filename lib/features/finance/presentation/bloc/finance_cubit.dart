@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
-import '../../../../core/db/converters.dart' show Payer;
+import '../../../../core/db/converters.dart' show AttachmentParent, Payer;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../data/combine_latest.dart';
@@ -76,6 +76,8 @@ class FinanceCubit extends Cubit<FinanceState> {
   static Duration undoDelay = const Duration(seconds: 8);
 
   StreamSubscription<_AllData>? _subscription;
+  StreamSubscription<Set<String>>? _receiptsSubscription;
+  Set<String> _receiptIds = const <String>{};
   DateTime _month = DateTime(0);
   FinanceSegment _segment = FinanceSegment.transactions;
   String? _categoryFilter;
@@ -91,6 +93,19 @@ class FinanceCubit extends Cubit<FinanceState> {
   void start() {
     _month = _monthStart(_clock.now());
     _resubscribe();
+    unawaited(_receiptsSubscription?.cancel());
+    final String? partnershipId = _current.partnershipId;
+    if (partnershipId != null) {
+      _receiptsSubscription = _db.attachmentsDao
+          .watchParentIdsWithAttachments(
+            AttachmentParent.transaction,
+            partnershipId,
+          )
+          .listen((Set<String> ids) {
+            _receiptIds = ids;
+            _emitBuilt();
+          });
+    }
     unawaited(_loadPartnerName());
   }
 
@@ -231,6 +246,7 @@ class FinanceCubit extends Cubit<FinanceState> {
         myName: _myName,
         partnerName: _partnerName,
         today: _clock.now(),
+        receiptIds: _receiptIds,
       ),
     );
   }
@@ -264,6 +280,7 @@ class FinanceCubit extends Cubit<FinanceState> {
   Future<void> close() async {
     await _flushPendingDelete();
     await _subscription?.cancel();
+    await _receiptsSubscription?.cancel();
     return super.close();
   }
 }

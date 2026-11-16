@@ -14,6 +14,8 @@ import 'package:twogether_app/features/calendar/domain/usecases/watch_upcoming_e
 import 'package:twogether_app/features/finance/domain/balance.dart';
 import 'package:twogether_app/features/finance/domain/usecases/settle_up_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_running_balance_use_case.dart';
+import 'package:twogether_app/features/home/domain/partner_activity.dart';
+import 'package:twogether_app/features/home/domain/usecases/watch_partner_activity_use_case.dart';
 import 'package:twogether_app/features/home/presentation/bloc/home_cubit.dart';
 import 'package:twogether_app/features/home/presentation/bloc/home_state.dart';
 import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
@@ -28,6 +30,8 @@ class _MockSettleUp extends Mock implements SettleUpUseCase {}
 class _MockWatchUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
 
 class _MockWatchPinned extends Mock implements WatchPinnedEventsUseCase {}
+
+class _MockWatchActivity extends Mock implements WatchPartnerActivityUseCase {}
 
 ShoppingList _list(
   String id, {
@@ -73,6 +77,7 @@ void main() {
   late _MockSettleUp settleUp;
   late _MockWatchUpcoming watchUpcoming;
   late _MockWatchPinned watchPinned;
+  late _MockWatchActivity watchActivity;
   late AppDatabase db;
   late CurrentPartnership current;
   late StreamController<List<ShoppingList>> listsController;
@@ -87,6 +92,7 @@ void main() {
     watchUpcoming,
     watchPinned,
     settleUp,
+    watchActivity,
     FixedClock(now),
     current,
     db,
@@ -98,6 +104,10 @@ void main() {
     settleUp = _MockSettleUp();
     watchUpcoming = _MockWatchUpcoming();
     watchPinned = _MockWatchPinned();
+    watchActivity = _MockWatchActivity();
+    when(() => watchActivity()).thenAnswer(
+      (_) => Stream<List<PartnerActivity>>.value(const <PartnerActivity>[]),
+    );
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
       ..set(
@@ -163,6 +173,31 @@ void main() {
         'b',
         'a',
       ]);
+    },
+  );
+
+  blocTest<HomeCubit, HomeState>(
+    'puts the partner activity stream into the loaded data',
+    build: () {
+      when(() => watchActivity()).thenAnswer(
+        (_) => Stream.value([
+          PartnerActivity(
+            kind: PartnerActivityKind.eventAdded,
+            targetId: 'e1',
+            at: DateTime.utc(2026, 3, 14),
+            eventTitle: 'Dinner',
+          ),
+        ]),
+      );
+      return buildCubit();
+    },
+    act: (HomeCubit cubit) {
+      cubit.start();
+      emitAll();
+    },
+    verify: (HomeCubit cubit) {
+      final HomeLoaded state = cubit.state as HomeLoaded;
+      expect(state.data.activity.single.targetId, 'e1');
     },
   );
 
@@ -261,6 +296,7 @@ void main() {
       watchUpcoming,
       watchPinned,
       settleUp,
+      watchActivity,
       FixedClock(DateTime(2026, 3, 15, 13)),
       current,
       db,

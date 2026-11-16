@@ -247,6 +247,8 @@
   "note": "Note",
   "noteHint": "Add a note",
   "receipt": "Receipt",
+  "addReceipt": "Add receipt",
+  "hasReceipt": "Has a receipt",
   "chooseCategory": "Choose a category",
   "chooseFund": "Choose a fund",
   "transactionSaved": "Transaction saved",
@@ -515,6 +517,46 @@
   "seeAll": "See all",
   "homeActiveLists": "Active lists",
   "homeUpcoming": "Upcoming",
+  "homeRecentActivity": "Recent activity",
+  "activityAddedItem": "{name} added {item} to {list}",
+  "@activityAddedItem": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "item": { "type": "String" },
+      "list": { "type": "String" }
+    }
+  },
+  "activityAddedItems": "{name} added {count} items to {list}",
+  "@activityAddedItems": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" },
+      "list": { "type": "String" }
+    }
+  },
+  "activityLoggedExpense": "{name} logged {amount}",
+  "@activityLoggedExpense": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "activityLoggedExpenseIn": "{name} logged {amount} · {category}",
+  "@activityLoggedExpenseIn": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" },
+      "category": { "type": "String" }
+    }
+  },
+  "activityAddedEvent": "{name} added {title} on {date}",
+  "@activityAddedEvent": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "title": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
   "partnerActive": "{name} active {ago}",
   "@partnerActive": {
     "placeholders": {

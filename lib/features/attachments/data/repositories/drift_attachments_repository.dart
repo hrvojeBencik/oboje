@@ -50,9 +50,36 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
   }
 
   @override
+  Stream<List<Attachment>> watchForTransaction(String transactionId) {
+    return _db.attachmentsDao
+        .watchForParent(AttachmentParent.transaction, transactionId)
+        .map((rows) => [for (final row in rows) row.toEntity()]);
+  }
+
+  @override
+  Future<void> reparentTransactionAttachments(
+    String fromTransactionId,
+    String toTransactionId,
+  ) => _db.attachmentsDao.reparent(
+    AttachmentParent.transaction,
+    fromTransactionId,
+    toTransactionId,
+    _clock.now(),
+  );
+
+  @override
+  Future<void> removeAllForTransaction(String transactionId) =>
+      _db.attachmentsDao.softDeleteForParent(
+        AttachmentParent.transaction,
+        transactionId,
+        _clock.now(),
+      );
+
+  @override
   Future<Attachment?> addFromPicker(
     String itemId, {
     required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
   }) async {
     final XFile? picked = await _picker.pick(
       fromCamera ? ImageSource.camera : ImageSource.gallery,
@@ -64,7 +91,7 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
     final image = await decodeImageFromList(await file.readAsBytes());
     final DateTime now = _clock.now();
     final int position = await _db.attachmentsDao.nextPosition(
-      AttachmentParent.listItem,
+      parentType,
       itemId,
     );
 
@@ -75,7 +102,7 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
         createdBy: _current.userId!,
         createdAt: now,
         updatedAt: now,
-        parentType: AttachmentParent.listItem,
+        parentType: parentType,
         parentId: itemId,
         localPath: Value(file.path),
         width: image.width,
@@ -86,7 +113,7 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
 
     return Attachment(
       id: id,
-      parentType: AttachmentParent.listItem,
+      parentType: parentType,
       parentId: itemId,
       localPath: file.path,
       width: image.width,

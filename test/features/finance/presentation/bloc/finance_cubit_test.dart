@@ -420,4 +420,63 @@ void main() {
       await runScenario(isUser1: false);
     });
   });
+
+  test('receiptIds follow the transactions that have a live receipt', () async {
+    final AppDatabase realDb = AppDatabase.forTesting();
+    addTearDown(() => realDb.close());
+    final CurrentPartnership realCurrent = CurrentPartnership()
+      ..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+    final clock = FixedClock(now);
+    final repository = DriftFinanceRepository(realDb, realCurrent, clock);
+    final cubit = FinanceCubit(
+      WatchMonthSummaryUseCase(repository),
+      WatchTransactionsUseCase(repository),
+      WatchCategoriesUseCase(repository),
+      WatchFundsUseCase(repository),
+      WatchRunningBalanceUseCase(repository),
+      DeleteTransactionUseCase(repository),
+      SettleUpUseCase(repository, realCurrent, clock),
+      clock,
+      realCurrent,
+      realDb,
+    );
+    addTearDown(cubit.close);
+
+    final Transaction t = await repository.addTransaction(
+      amount: 1000,
+      type: TransactionType.expense,
+      paidBy: Payer.user1,
+      occurredOn: DateTime.utc(2026, 3, 2),
+    );
+    cubit.start();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect((cubit.state as FinanceLoaded).receiptIds, isEmpty);
+
+    await realDb.attachmentsDao.insertLocal(
+      AttachmentsCompanion.insert(
+        id: 'a1',
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: now,
+        updatedAt: now,
+        parentType: AttachmentParent.transaction,
+        parentId: t.id,
+        width: 1,
+        height: 1,
+        position: 0,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect((cubit.state as FinanceLoaded).receiptIds, {t.id});
+
+    await repository.deleteTransaction(t.id);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect((cubit.state as FinanceLoaded).receiptIds, isEmpty);
+  });
 }

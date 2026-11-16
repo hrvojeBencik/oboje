@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import '../../calendar/domain/entities/event.dart';
 import '../../finance/domain/balance.dart';
 import '../../lists/domain/entities/shopping_list.dart';
+import 'partner_activity.dart';
 
 part 'home_data.freezed.dart';
 
@@ -15,6 +16,8 @@ part 'home_data.freezed.dart';
 /// [activeLists] is the top 3 lists by open-item count (descending), then
 /// most recently updated; [upcoming] is the next 3 events, soonest
 /// first — [countdown]'s event, if any, is included in [upcoming] too.
+/// [activity] is the partner's recent actions (at most 5, newest first);
+/// empty hides the section.
 @freezed
 abstract class HomeData with _$HomeData {
   const factory HomeData({
@@ -28,5 +31,6 @@ abstract class HomeData with _$HomeData {
     required RunningBalance balance,
     required List<Event> upcoming,
     required String currency,
+    @Default(<PartnerActivity>[]) List<PartnerActivity> activity,
   }) = _HomeData;
 }

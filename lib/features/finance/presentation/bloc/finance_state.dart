@@ -27,6 +27,7 @@ sealed class FinanceState with _$FinanceState {
   /// profile lookup resolves. [today] is `Clock.now()` at the last
   /// rebuild, so day-group labels (`TransactionGroup._label`) can tell
   /// "today"/"yesterday" without calling `DateTime.now()` themselves.
+  /// [receiptIds] are the transactions that have a receipt photo.
   const factory FinanceState.loaded({
     required DateTime month,
     required MonthSummary summary,
@@ -41,6 +42,7 @@ sealed class FinanceState with _$FinanceState {
     String? myName,
     String? partnerName,
     required DateTime today,
+    @Default(<String>{}) Set<String> receiptIds,
   }) = FinanceLoaded;
 
   const factory FinanceState.error() = FinanceError;

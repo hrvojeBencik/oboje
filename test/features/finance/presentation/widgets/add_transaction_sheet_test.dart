@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
@@ -7,6 +10,9 @@ import 'package:twogether_app/core/db/converters.dart'
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/testing/fake_photo_picker.dart';
+import 'package:twogether_app/features/attachments/data/attachment_files.dart';
+import 'package:twogether_app/features/attachments/data/photo_picker.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
@@ -132,6 +138,45 @@ void main() {
       expect(transactions, hasLength(1));
       expect(transactions.single.amount, 6430);
       expect(transactions.single.categoryId, isNotNull);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    '"Add receipt" opens the source chooser and a picked photo shows as a '
+    'thumbnail',
+    (tester) async {
+      await tester.runAsync(() async {
+        final Directory tempDir = await Directory.systemTemp.createTemp(
+          'add_transaction_sheet_receipts_',
+        );
+        getIt.unregister<AttachmentFiles>();
+        getIt.registerLazySingleton<AttachmentFiles>(
+          () => AttachmentFiles(dirProvider: () async => tempDir),
+        );
+      });
+
+      await pumpSheetOpener(tester);
+      expect(find.byType(Image), findsNothing);
+
+      await tester.tap(find.byKey(const Key('addReceiptChip')));
+      await tester.pumpAndSettle();
+      expect(find.text('Take photo'), findsOneWidget);
+
+      await tester.tap(find.text('Choose from library'));
+      await tester.pump();
+      for (var i = 0; i < 20; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      final FakePhotoPicker picker = getIt<PhotoPicker>() as FakePhotoPicker;
+      expect(picker.lastSource, ImageSource.gallery);
+      expect(find.byType(Image), findsOneWidget);
 
       await disposeTree(tester);
     },

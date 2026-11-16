@@ -174,6 +174,12 @@ import 'package:twogether_app/features/finance/presentation/bloc/fund_detail_cub
     as _i547;
 import 'package:twogether_app/features/finance/presentation/bloc/recurring_cubit.dart'
     as _i864;
+import 'package:twogether_app/features/home/data/drift_partner_activity_repository.dart'
+    as _i672;
+import 'package:twogether_app/features/home/domain/repositories/partner_activity_repository.dart'
+    as _i365;
+import 'package:twogether_app/features/home/domain/usecases/watch_partner_activity_use_case.dart'
+    as _i851;
 import 'package:twogether_app/features/home/presentation/bloc/home_cubit.dart'
     as _i380;
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
@@ -607,16 +613,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
-    gh.factory<_i380.HomeCubit>(
-      () => _i380.HomeCubit(
-        gh<_i215.WatchListsUseCase>(),
-        gh<_i745.WatchRunningBalanceUseCase>(),
-        gh<_i202.WatchUpcomingEventsUseCase>(),
-        gh<_i345.WatchPinnedEventsUseCase>(),
-        gh<_i798.SettleUpUseCase>(),
+    gh.factoryParam<
+      _i542.AddTransactionCubit,
+      _i887.AddTransactionPrefill?,
+      dynamic
+    >(
+      (prefill, _) => _i542.AddTransactionCubit(
+        prefill,
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i1069.WatchFundsUseCase>(),
+        gh<_i1009.WatchFundUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
+        gh<_i935.AddTransactionUseCase>(),
+        gh<_i378.UpdateTransactionUseCase>(),
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
+        gh<_i197.AttachmentsRepository>(),
       ),
     );
     gh.factory<_i628.ListsCubit>(
@@ -633,6 +646,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i60.RemoteStore>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i365.PartnerActivityRepository>(
+      () => _i672.DriftPartnerActivityRepository(
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i237.ThemeModeCubit>(
@@ -698,24 +717,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
       ),
     );
-    gh.factoryParam<
-      _i542.AddTransactionCubit,
-      _i887.AddTransactionPrefill?,
-      dynamic
-    >(
-      (prefill, _) => _i542.AddTransactionCubit(
-        prefill,
-        gh<_i796.WatchCategoriesUseCase>(),
-        gh<_i1069.WatchFundsUseCase>(),
-        gh<_i1009.WatchFundUseCase>(),
-        gh<_i124.WatchTransactionsUseCase>(),
-        gh<_i935.AddTransactionUseCase>(),
-        gh<_i378.UpdateTransactionUseCase>(),
-        gh<_i841.Clock>(),
-        gh<_i715.CurrentPartnership>(),
-        gh<_i590.AppDatabase>(),
-      ),
-    );
     gh.lazySingleton<_i990.ReminderScheduler>(
       () => _i990.ReminderScheduler(
         gh<_i597.EventsRepository>(),
@@ -736,6 +737,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
+    );
+    gh.factory<_i851.WatchPartnerActivityUseCase>(
+      () => _i851.WatchPartnerActivityUseCase(
+        gh<_i365.PartnerActivityRepository>(),
+        gh<_i841.Clock>(),
+      ),
     );
     gh.factory<_i351.CalendarCubit>(
       () => _i351.CalendarCubit(
@@ -759,6 +766,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
         gh<_i600.RecurringMaterializer>(),
+      ),
+    );
+    gh.factory<_i380.HomeCubit>(
+      () => _i380.HomeCubit(
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i745.WatchRunningBalanceUseCase>(),
+        gh<_i202.WatchUpcomingEventsUseCase>(),
+        gh<_i345.WatchPinnedEventsUseCase>(),
+        gh<_i798.SettleUpUseCase>(),
+        gh<_i851.WatchPartnerActivityUseCase>(),
+        gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
       ),
     );
     gh.lazySingleton<_i212.SessionCubit>(

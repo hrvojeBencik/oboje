@@ -7,6 +7,8 @@ import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
+import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
@@ -32,6 +34,8 @@ class _MockAddTransaction extends Mock implements AddTransactionUseCase {}
 
 class _MockUpdateTransaction extends Mock implements UpdateTransactionUseCase {}
 
+class _MockAttachments extends Mock implements AttachmentsRepository {}
+
 Transaction _transaction({String id = 't1'}) => Transaction(
   id: id,
   amount: 6430,
@@ -46,6 +50,7 @@ Transaction _transaction({String id = 't1'}) => Transaction(
 void main() {
   setUpAll(() {
     registerFallbackValue(TransactionType.expense);
+    registerFallbackValue(AttachmentParent.transaction);
     registerFallbackValue(Payer.shared);
     registerFallbackValue(DateTime.utc(2026));
   });
@@ -56,6 +61,7 @@ void main() {
   late _MockWatchTransactions watchTransactions;
   late _MockAddTransaction addTransaction;
   late _MockUpdateTransaction updateTransaction;
+  late _MockAttachments attachments;
   late AppDatabase db;
   late CurrentPartnership current;
   final now = DateTime.utc(2026, 3, 15);
@@ -73,6 +79,7 @@ void main() {
         FixedClock(now),
         current,
         db,
+        attachments,
       );
 
   setUp(() {
@@ -82,6 +89,13 @@ void main() {
     watchTransactions = _MockWatchTransactions();
     addTransaction = _MockAddTransaction();
     updateTransaction = _MockUpdateTransaction();
+    attachments = _MockAttachments();
+    when(() => attachments.watchForTransaction(any()))
+        .thenAnswer((_) => const Stream<List<Attachment>>.empty());
+    when(() => attachments.removeAllForTransaction(any()))
+        .thenAnswer((_) async {});
+    when(() => attachments.reparentTransactionAttachments(any(), any()))
+        .thenAnswer((_) async {});
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
       ..set(
@@ -793,5 +807,94 @@ void main() {
         );
       },
     );
+  });
+
+  group('receipts', () {
+    Future<void> fillAndSubmit(AddTransactionCubit cubit) async {
+      cubit.keyPressed('6');
+      cubit.selectCategory('c1');
+      await cubit.submit();
+    }
+
+    void stubAdd() {
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenAnswer((_) async => _transaction(id: 'saved'));
+    }
+
+    test(
+      'saving a new transaction moves its provisional receipts onto it',
+      () async {
+        stubAdd();
+        final cubit = buildCubit();
+        final String draft = cubit.receiptParentId;
+
+        await fillAndSubmit(cubit);
+        await cubit.close();
+
+        verify(() => attachments.reparentTransactionAttachments(draft, 'saved'))
+            .called(1);
+        verifyNever(() => attachments.removeAllForTransaction(any()));
+      },
+    );
+
+    test(
+      'dismissing an unsaved new transaction discards its receipts',
+      () async {
+        final cubit = buildCubit();
+        final String draft = cubit.receiptParentId;
+
+        await cubit.close();
+
+        verify(() => attachments.removeAllForTransaction(draft)).called(1);
+      },
+    );
+
+    test(
+      'editing attaches to the transaction itself and never discards',
+      () async {
+        final existing = _transaction(id: 't9');
+        final cubit = buildCubit(
+          prefill: AddTransactionPrefill.existing(existing),
+        );
+        expect(cubit.receiptParentId, 't9');
+
+        await cubit.close();
+
+        verifyNever(() => attachments.removeAllForTransaction(any()));
+      },
+    );
+
+    test('addReceipt picks for the transaction parent', () async {
+      when(
+        () => attachments.addFromPicker(
+          any(),
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
+        ),
+      ).thenAnswer((_) async => null);
+      final cubit = buildCubit();
+
+      await cubit.addReceipt(fromCamera: true);
+
+      verify(
+        () => attachments.addFromPicker(
+          cubit.receiptParentId,
+          fromCamera: true,
+          parentType: AttachmentParent.transaction,
+        ),
+      ).called(1);
+      await cubit.close();
+    });
   });
 }

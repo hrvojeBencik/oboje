@@ -574,6 +574,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receipt => 'Receipt';
 
   @override
+  String get addReceipt => 'Add receipt';
+
+  @override
+  String get hasReceipt => 'Has a receipt';
+
+  @override
   String get chooseCategory => 'Choose a category';
 
   @override
@@ -1045,6 +1051,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeUpcoming => 'Upcoming';
+
+  @override
+  String get homeRecentActivity => 'Recent activity';
+
+  @override
+  String activityAddedItem(String name, String item, String list) {
+    return '$name added $item to $list';
+  }
+
+  @override
+  String activityAddedItems(String name, int count, String list) {
+    return '$name added $count items to $list';
+  }
+
+  @override
+  String activityLoggedExpense(String name, String amount) {
+    return '$name logged $amount';
+  }
+
+  @override
+  String activityLoggedExpenseIn(String name, String amount, String category) {
+    return '$name logged $amount · $category';
+  }
+
+  @override
+  String activityAddedEvent(String name, String title, String date) {
+    return '$name added $title on $date';
+  }
 
   @override
   String partnerActive(String name, String ago) {

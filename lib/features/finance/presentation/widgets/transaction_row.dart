@@ -24,7 +24,8 @@ import 'transaction_row_style.dart';
 /// `settlement` (also a transfer, recorded by "Mark as settled") shows a
 /// swap glyph instead of a monogram, with no sign on its amount. Display
 /// rules live in `TransactionRowStyle` (transaction_row_style.dart) to
-/// keep this file within its line budget.
+/// keep this file within its line budget. [hasReceipt] adds a paperclip
+/// after the title.
 class TransactionRow extends StatelessWidget {
   const TransactionRow({
     super.key,
@@ -35,6 +36,7 @@ class TransactionRow extends StatelessWidget {
     required this.myName,
     required this.partnerName,
     this.showDivider = true,
+    this.hasReceipt = false,
     this.onTap,
   });
 
@@ -45,6 +47,10 @@ class TransactionRow extends StatelessWidget {
   final String? myName;
   final String? partnerName;
   final bool showDivider;
+
+  /// Whether a receipt photo is attached: shows a small paperclip after
+  /// the title.
+  final bool hasReceipt;
   final VoidCallback? onTap;
 
   String _initial(String? name) =>
@@ -87,11 +93,27 @@ class TransactionRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        transaction.title(l10n, category, fund),
-                        style: context.textStyles.bodyLg,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              transaction.title(l10n, category, fund),
+                              style: context.textStyles.bodyLg,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (hasReceipt) ...[
+                            const SizedBox(width: AppSpacing.space1),
+                            Icon(
+                              Icons.attach_file,
+                              key: const Key('transactionReceiptIcon'),
+                              size: AppSizing.iconSmall,
+                              color: c.textMuted,
+                              semanticLabel: l10n.hasReceipt,
+                            ),
+                          ],
+                        ],
                       ),
                       Text(
                         transaction.caption(

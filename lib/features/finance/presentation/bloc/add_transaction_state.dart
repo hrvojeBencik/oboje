@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/db/converters.dart' show Payer;
+import '../../../attachments/domain/entities/attachment.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -37,6 +38,7 @@ sealed class AddTransactionState with _$AddTransactionState {
   /// `false`) instead of replacing this state with a separate failure
   /// state, so the user's input survives a failed save. Cleared via
   /// `AddTransactionCubit.clearError` once the sheet has shown it.
+  /// [receipts] are the photos attached to the transaction so far.
   const factory AddTransactionState.editing({
     required AddTransactionType type,
     required String amountInput,
@@ -52,6 +54,7 @@ sealed class AddTransactionState with _$AddTransactionState {
     String? partnerName,
     int? fundBalance,
     String? errorCode,
+    @Default(<Attachment>[]) List<Attachment> receipts,
   }) = AddTransactionEditing;
 
   const factory AddTransactionState.saved(Transaction transaction) =

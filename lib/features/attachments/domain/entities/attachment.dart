@@ -4,7 +4,7 @@ import '../../../../core/db/converters.dart' show AttachmentParent;
 
 part 'attachment.freezed.dart';
 
-/// A photo attached to a list item (or, later, a transaction). [storagePath]
+/// A photo attached to a list item or a transaction (a receipt). [storagePath]
 /// is null until `AttachmentUploader` finishes uploading the file;
 /// [localPath] is null until the file has been copied (just picked) or
 /// downloaded (synced from the partner) onto this device.
