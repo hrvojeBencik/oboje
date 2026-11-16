@@ -866,4 +866,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashRetry => 'Retry';
+
+  @override
+  String countdownDaysShort(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get countdownTomorrow => 'Tomorrow';
+
+  @override
+  String get pinnedLabel => 'Pinned';
 }

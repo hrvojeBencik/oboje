@@ -417,5 +417,14 @@
     }
   },
   "splashOffline": "Can't reach the server. Retrying…",
-  "splashRetry": "Retry"
+  "splashRetry": "Retry",
+  "countdownDaysShort": "{days} d",
+  "@countdownDaysShort": {
+    "description": "Days left on a countdown card, e.g. '12 d'.",
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "countdownTomorrow": "Tomorrow",
+  "pinnedLabel": "Pinned"
 }
