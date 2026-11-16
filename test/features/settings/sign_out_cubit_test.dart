@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
@@ -122,5 +124,25 @@ void main() {
 
     expect(cubit.state, isA<SignOutFailed>());
     verify(() => session.cancelUserInitiatedSignOut()).called(1);
+  });
+
+  // testWidgets runs in a fake-time zone: tester.pump(duration) advances
+  // the clock without really waiting.
+  testWidgets('a drain that never completes is abandoned after 8 seconds and '
+      'the pending count decides', (tester) async {
+    await tester.runAsync(() => queue(2));
+    onDrain = () => Completer<void>().future; // never completes
+    final cubit = build();
+
+    final request = cubit.requestSignOut();
+    await tester.pump(const Duration(seconds: 7));
+    expect(cubit.state, isA<SignOutWorking>());
+
+    await tester.pump(const Duration(seconds: 2));
+    // The count query runs on the real event loop once the timeout fired.
+    await tester.runAsync(() => request);
+
+    expect(cubit.state, const SignOutState.needsConfirmation(2));
+    verifyNever(() => signOut.call());
   });
 }

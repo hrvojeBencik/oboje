@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -22,15 +24,19 @@ class SignOutCubit extends Cubit<SignOutState> {
   final SignOutUseCase _signOut;
   final SessionCubit _session;
 
+  /// Upper bound for the pre-sign-out sync attempt, so signing out while
+  /// offline does not hang. `static` so tests can read it.
+  static const Duration drainTimeout = Duration(seconds: 8);
+
   /// Drains the outbox once, then signs out, or emits
   /// [SignOutState.needsConfirmation] if changes are still pending.
   Future<void> requestSignOut() async {
     if (state is SignOutWorking) return;
     emit(const SignOutState.working());
     try {
-      await _syncEngine.drain();
+      await _syncEngine.drain().timeout(drainTimeout);
     } catch (error) {
-      // A failed sync attempt just means changes stay pending; the count
+      // A failed or timed-out sync attempt just means changes stay pending; the count
       // below decides what happens next.
       debugPrint('SignOutCubit: drain before sign-out failed: $error');
     }
