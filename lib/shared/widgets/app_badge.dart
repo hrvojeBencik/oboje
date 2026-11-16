@@ -2,17 +2,33 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
 
-/// Fill/foreground pairing for [AppBadge]; see `.badge-finance` /
-/// `.badge-accent` in the design canvas.
-enum AppBadgeTone { finance, accent }
+/// Badge README tones. The words carry the meaning; the colour only
+/// supports it.
+enum AppBadgeTone {
+  /// `surface-alt` with `text`: Pinned, Repeats monthly.
+  neutral,
 
-/// Small pill label matching `.badge`: height 24, radius full, caption
-/// text weight 600.
+  /// `positive-soft` with `positive`: Synced, Settled.
+  success,
+
+  /// `negative-soft` with `negative`: Overdue.
+  problem,
+
+  /// `surface-alt` with `warning`: Waiting to sync, Behind.
+  waiting,
+
+  /// `accent-soft` with `accent-text`: linked money ("€89 logged"),
+  /// Reached.
+  linked,
+}
+
+/// A short status on a row or card (Badge README): a pill with 3/9px
+/// padding and `caption` text at weight 600.
 class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,
     required this.label,
-    this.tone = AppBadgeTone.finance,
+    this.tone = AppBadgeTone.neutral,
   });
 
   final String label;
@@ -20,23 +36,24 @@ class AppBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The finance tone marks a settled balance or a reached goal: success.
-    final Color background = tone == AppBadgeTone.finance
-        ? context.colors.positiveSoft
-        : context.colors.accentSoft;
-    final Color foreground = tone == AppBadgeTone.finance
-        ? context.colors.positive
-        : context.colors.accentText;
-    return Container(
-      height: AppSpacing.space6,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2 + 2),
-      alignment: Alignment.center,
+    final AppColorTokens c = context.colors;
+    final (Color background, Color foreground) = switch (tone) {
+      AppBadgeTone.neutral => (c.surfaceAlt, c.text),
+      AppBadgeTone.success => (c.positiveSoft, c.positive),
+      AppBadgeTone.problem => (c.negativeSoft, c.negative),
+      AppBadgeTone.waiting => (c.surfaceAlt, c.warning),
+      AppBadgeTone.linked => (c.accentSoft, c.accentText),
+    };
+    return AnimatedContainer(
+      duration: context.motion(AppMotion.durationFast),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppRadius.radiusPill),
       ),
       child: Text(
         label,
+        maxLines: 1,
         style: context.textStyles.caption.copyWith(
           color: foreground,
           fontWeight: FontWeight.w600,

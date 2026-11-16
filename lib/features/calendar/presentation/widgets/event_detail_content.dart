@@ -48,7 +48,7 @@ class EventDetailContent extends StatelessWidget {
                         label: l10n.pinnedDays(
                           _countdownDays(event, state.now),
                         ),
-                        tone: AppBadgeTone.accent,
+                        tone: AppBadgeTone.neutral,
                       ),
                       const SizedBox(height: AppSpacing.space3),
                     ],
