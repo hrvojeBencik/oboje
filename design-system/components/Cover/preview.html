@@ -1,0 +1,33 @@
+<!-- @dsCard height=300 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<style>
+  html,body{margin:0;height:100%}
+  .cover{position:relative;width:960px;height:300px;background:var(--bg);overflow:hidden;font-family:var(--font-sans)}
+  .cover svg{position:absolute;inset:0}
+  .a{fill:var(--accent)} .p{fill:var(--partner)} .i{fill:var(--text)} .s{fill:var(--accent-soft)} .w{fill:var(--on-accent)}
+  .tile{rx:var(--radius-lg)}
+  .words{position:absolute;left:32px;bottom:28px;max-width:440px}
+  .words h1{margin:0;font-size:120px;line-height:.92;font-weight:800;letter-spacing:-.04em;color:var(--text)}
+  .words p{margin:12px 0 0;font-size:14px;color:var(--text-muted)}
+</style>
+<div class="cover">
+  <svg viewBox="0 0 960 300" width="960" height="300" aria-hidden="true">
+    <!-- blocks: accent 192x348 slab, partner 176 disc, text 96x96 tile, accent-soft 96x104 tile
+         arrangement: one tall cobalt slab bleeding top and bottom, with satellites; the partner disc bleeds off the right edge
+         pattern: discs in pairs (soft, large radii row) because the product is two people shown as two overlapping avatars
+         scales: space-12 pitch (48), space-6 gaps (24), radius-lg tiles, discs at half their side -->
+    <rect class="s tile" x="496" y="48" width="96" height="104"/>
+    <rect class="i tile" x="496" y="176" width="96" height="96"/>
+    <rect class="a tile" x="616" y="-24" width="192" height="348"/>
+    <circle class="p" cx="920" cy="150" r="88"/>
+    <g>
+      <circle class="w" cx="700" cy="30" r="16"/><circle class="p" cx="724" cy="30" r="16"/>
+      <circle class="w" cx="700" cy="78" r="16"/><circle class="p" cx="724" cy="78" r="16"/>
+      <circle class="w" cx="700" cy="126" r="16"/><circle class="p" cx="724" cy="126" r="16"/>
+      <circle class="w" cx="700" cy="174" r="16"/><circle class="p" cx="724" cy="174" r="16"/>
+      <circle class="w" cx="700" cy="222" r="16"/><circle class="p" cx="724" cy="222" r="16"/>
+      <circle class="w" cx="700" cy="270" r="16"/><circle class="p" cx="724" cy="270" r="16"/>
+    </g>
+  </svg>
+  <div class="words"><h1>Tosom</h1><p>The household for two.</p></div>
+</div>
