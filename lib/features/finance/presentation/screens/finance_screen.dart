@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
@@ -33,27 +34,17 @@ class _FinanceScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.space4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.financeTitle,
-                      style: context.textStyles.title,
-                    ),
-                  ),
-                  const FinanceAddButton(),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.space2),
-              const Expanded(child: FinanceBody()),
-            ],
+      body: AppLargeTitleScrollView(
+        title: l10n.financeTitle,
+        actions: const [FinanceAddButton()],
+        body: const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space4,
+            AppSpacing.space2,
+            AppSpacing.space4,
+            AppSpacing.space4,
           ),
+          child: FinanceBody(),
         ),
       ),
     );

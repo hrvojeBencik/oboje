@@ -36,7 +36,6 @@ class AppLargeTitleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppColorTokens c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -46,45 +45,7 @@ class AppLargeTitleHeader extends StatelessWidget {
           child: Row(
             children: [
               if (showBack)
-                Semantics(
-                  button: true,
-                  label: backLabel == null
-                      ? MaterialLocalizations.of(context).backButtonTooltip
-                      : null,
-                  child: InkWell(
-                    key: const Key('appLargeTitleBack'),
-                    borderRadius: BorderRadius.circular(AppRadius.radiusPill),
-                    onTap: onBack ?? () => context.router.maybePop(),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: AppSizing.tapTarget,
-                        minHeight: AppSizing.tapTarget,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.chevron_left,
-                            color: c.accentText,
-                            size: AppSizing.icon + 4,
-                          ),
-                          if (backLabel != null)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                right: AppSpacing.space2,
-                              ),
-                              child: Text(
-                                backLabel!,
-                                style: context.textStyles.bodyLg.copyWith(
-                                  color: c.accentText,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                AppLargeTitleBackLink(label: backLabel, onBack: onBack),
               const Spacer(),
               ...actions,
             ],
@@ -111,6 +72,57 @@ class AppLargeTitleHeader extends StatelessWidget {
             child: Text(subtitle!, style: context.textStyles.caption),
           ),
       ],
+    );
+  }
+}
+
+/// The back link of the large-title bar: a chevron in `accent-text` plus an
+/// optional [label]. Calls [onBack], or pops the current route.
+class AppLargeTitleBackLink extends StatelessWidget {
+  const AppLargeTitleBackLink({super.key, this.label, this.onBack});
+
+  final String? label;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorTokens c = context.colors;
+    return Semantics(
+      button: true,
+      label: label == null
+          ? MaterialLocalizations.of(context).backButtonTooltip
+          : null,
+      child: InkWell(
+        key: const Key('appLargeTitleBack'),
+        borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+        onTap: onBack ?? () => context.router.maybePop(),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minWidth: AppSizing.tapTarget,
+            minHeight: AppSizing.tapTarget,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.chevron_left,
+                color: c.accentText,
+                size: AppSizing.icon + 4,
+              ),
+              if (label != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.space2),
+                  child: Text(
+                    label!,
+                    style: context.textStyles.bodyLg.copyWith(
+                      color: c.accentText,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

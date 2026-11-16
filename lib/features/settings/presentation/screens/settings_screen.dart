@@ -5,6 +5,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
@@ -13,7 +14,6 @@ import '../../../profile/domain/repositories/profile_repository.dart';
 import '../widgets/settings_account_section.dart';
 import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_currency_section.dart';
-import '../widgets/settings_header.dart';
 import '../widgets/settings_legal_section.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_profile_section.dart';
@@ -65,32 +65,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: context.colors.bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SettingsHeader(title: l10n.settingsTitle),
-            Expanded(
-              child: FutureBuilder<SettingsData>(
-                future: _future,
-                builder:
-                    (
-                      BuildContext context,
-                      AsyncSnapshot<SettingsData> snapshot,
-                    ) {
-                      final SettingsData? data = snapshot.data;
-                      if (data == null) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      return _SettingsList(
-                        data: data,
-                        email: getIt<AuthRepository>().currentUser?.email,
-                        onDisconnected: _reload,
-                      );
-                    },
-              ),
-            ),
-          ],
+      body: AppLargeTitleScrollView(
+        title: l10n.settingsTitle,
+        showBack: true,
+        body: FutureBuilder<SettingsData>(
+          future: _future,
+          builder:
+              (BuildContext context, AsyncSnapshot<SettingsData> snapshot) {
+                final SettingsData? data = snapshot.data;
+                if (data == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return _SettingsList(
+                  data: data,
+                  email: getIt<AuthRepository>().currentUser?.email,
+                  onDisconnected: _reload,
+                );
+              },
         ),
       ),
     );

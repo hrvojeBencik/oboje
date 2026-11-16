@@ -12,6 +12,7 @@ import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/balance.dart';
+import 'settle_up_success_mark.dart';
 
 /// Opens the one-step settle-up confirmation (screen 18): who pays whom,
 /// the amount, how it builds up month by month, and a button that records
@@ -35,17 +36,24 @@ Future<void> showSettleUpSheet(
       myName: myName,
       partnerName: partnerName,
       currency: currency,
-      onConfirm: () async {
-        unawaited(HapticFeedback.mediumImpact());
-        await onConfirm();
-      },
+      onConfirm: onConfirm,
     ),
   );
 }
 
 /// The content of the settle-up sheet. Disabled ("All square") when the
 /// balance is zero.
-class SettleUpSheetBody extends StatelessWidget {
+///
+/// Confirming starts [onConfirm] (the write) straight away and never
+/// waits for the animation. If the write succeeds, the sheet plays the
+/// settle-up moment (motion.md): the amount rolls down to zero, the two
+/// person colours slide together into one disc, a tick draws in
+/// `positive`, a light haptic fires, and the sheet dismisses itself;
+/// about 740ms in all. With Reduce Motion there is no roll and no draw:
+/// the settled state simply cross-fades in. If the write throws, the
+/// sheet stays open with the generic error and the button back, and no
+/// success animation plays.
+class SettleUpSheetBody extends StatefulWidget {
   const SettleUpSheetBody({
     super.key,
     required this.balance,
@@ -61,14 +69,108 @@ class SettleUpSheetBody extends StatelessWidget {
   final String currency;
   final Future<void> Function() onConfirm;
 
+  /// Time from the success state to the sheet dismissing: the merge and
+  /// roll (`duration-slow`), the tick (`duration-base`) and a short hold
+  /// (`duration-fast`).
+  static const Duration successDuration = Duration(milliseconds: 740);
+
+  @override
+  State<SettleUpSheetBody> createState() => _SettleUpSheetBodyState();
+}
+
+enum _Phase { idle, saving, success }
+
+class _SettleUpSheetBodyState extends State<SettleUpSheetBody>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this);
+  late final Animation<double> _merge = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(0, _mergeEnd, curve: AppMotion.easeStandard),
+  );
+  late final Animation<double> _check = CurvedAnimation(
+    parent: _controller,
+    curve: Interval(_mergeEnd, _checkEnd, curve: AppMotion.easeStandard),
+  );
+
+  static final double _total = SettleUpSheetBody.successDuration.inMilliseconds
+      .toDouble();
+  static final double _mergeEnd =
+      AppMotion.durationSlow.inMilliseconds / _total;
+  static final double _checkEnd =
+      (AppMotion.durationSlow + AppMotion.durationBase).inMilliseconds / _total;
+
+  _Phase _phase = _Phase.idle;
+  bool _failed = false;
+  bool _reduce = false;
+  bool _ticked = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    if (_phase != _Phase.idle) return;
+    setState(() {
+      _phase = _Phase.saving;
+      _failed = false;
+    });
+    try {
+      await widget.onConfirm();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _phase = _Phase.idle;
+        _failed = true;
+      });
+      return;
+    }
+    if (!mounted) return;
+    await _playSuccess();
+  }
+
+  Future<void> _playSuccess() async {
+    _reduce = AppMotion.reduceMotion(context);
+    setState(() => _phase = _Phase.success);
+    if (_reduce) {
+      // Cross-fade only; hold the settled state for a beat, then dismiss.
+      _tick();
+      _controller.duration = AppMotion.durationFast + AppMotion.durationBase;
+    } else {
+      _controller.duration = SettleUpSheetBody.successDuration;
+      _controller.addListener(() {
+        if (_controller.value >= _mergeEnd) _tick();
+      });
+    }
+    await _controller.forward().orCancel.catchError((_) {});
+    if (mounted) unawaited(Navigator.of(context).maybePop());
+  }
+
+  void _tick() {
+    if (_ticked) return;
+    _ticked = true;
+    unawaited(HapticFeedback.lightImpact());
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final RunningBalance balance = widget.balance;
+    final String partnerName = widget.partnerName;
     final int amount = balance.amount;
     final bool partnerPays = amount > 0;
-    final String amountText = formatMoney(amount.abs(), currency: currency);
-    final String from = partnerPays ? partnerName : myName;
-    final String to = partnerPays ? myName : partnerName;
+    final String amountText = formatMoney(
+      amount.abs(),
+      currency: widget.currency,
+    );
+    final String from = partnerPays ? partnerName : widget.myName;
+    final String to = partnerPays ? widget.myName : partnerName;
+    final bool success = _phase == _Phase.success;
+    final bool busy = _phase != _Phase.idle;
+    final String shownAmount = success
+        ? formatMoney(0, currency: widget.currency)
+        : amountText;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -92,27 +194,46 @@ class SettleUpSheetBody extends StatelessWidget {
                 tone: partnerPays ? AppAvatarTone.me : AppAvatarTone.partner,
               ),
               const Spacer(),
-              AppAmountText(amountText),
+              AppAmountText(shownAmount),
             ],
           ),
           Text(
             l10n.settleUpExplain(amountText, from, to),
             style: context.textStyles.caption,
           ),
-          _Breakdown(balance: balance, currency: currency),
+          _Breakdown(balance: balance, currency: widget.currency),
         ] else
           Text(l10n.balanceAllSquare, style: context.textStyles.body),
-        AppButton(
-          label: partnerPays
-              ? l10n.settleRecordFrom(amountText, partnerName)
-              : l10n.settleRecordTo(amountText, partnerName),
-          variant: AppButtonVariant.finance,
-          onPressed: amount == 0
-              ? null
-              : () {
-                  unawaited(onConfirm());
-                  Navigator.of(context).pop();
-                },
+        if (_failed)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.genericError,
+              key: const Key('settleUpError'),
+              style: context.textStyles.caption.copyWith(
+                color: context.colors.negative,
+              ),
+            ),
+          ),
+        AnimatedSwitcher(
+          duration: AppMotion.durationFast,
+          switchInCurve: AppMotion.easeStandard,
+          switchOutCurve: AppMotion.easeExit,
+          child: success
+              ? SettleUpSuccessMark(
+                  key: const Key('settleUpSuccess'),
+                  merge: _reduce ? kAlwaysCompleteAnimation : _merge,
+                  check: _reduce ? kAlwaysCompleteAnimation : _check,
+                )
+              : AppButton(
+                  key: const Key('settleUpConfirm'),
+                  label: partnerPays
+                      ? l10n.settleRecordFrom(amountText, partnerName)
+                      : l10n.settleRecordTo(amountText, partnerName),
+                  variant: AppButtonVariant.finance,
+                  loading: _phase == _Phase.saving,
+                  onPressed: amount == 0 || busy ? null : _confirm,
+                ),
         ),
       ],
     );

@@ -79,12 +79,15 @@ class _AppBalanceHeroState extends State<AppBalanceHero> {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.space2,
         children: [
-          Row(
-            spacing: AppSpacing.space2,
-            children: [
-              if (balance == 0) const _SquareDisc(),
-              Flexible(child: Text(sentence, style: caption)),
-            ],
+          _Fade(
+            child: Row(
+              key: ValueKey<int>(balance.sign),
+              spacing: AppSpacing.space2,
+              children: [
+                if (balance == 0) const _SquareDisc(),
+                Flexible(child: Text(sentence, style: caption)),
+              ],
+            ),
           ),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -97,27 +100,59 @@ class _AppBalanceHeroState extends State<AppBalanceHero> {
               style: context.textStyles.amountXl.copyWith(color: c.onHero),
             ),
           ),
-          Row(
-            children: [
-              Expanded(
-                child: sinceText == null
-                    ? const SizedBox.shrink()
-                    : Text(sinceText, style: caption),
-              ),
-              if (balance != 0 && widget.onSettle != null)
-                AppButton(
-                  label: l10n.settleUpAction,
-                  variant: AppButtonVariant.inverted,
-                  size: AppButtonSize.small,
-                  expand: false,
-                  onPressed: widget.onSettle,
+          AnimatedSize(
+            // Reduce Motion: the quick fade duration, never zero.
+            duration: AppMotion.reduceMotion(context)
+                ? AppMotion.durationFast
+                : AppMotion.durationBase,
+            curve: AppMotion.easeStandard,
+            alignment: Alignment.topCenter,
+            child: Row(
+              children: [
+                Expanded(
+                  child: sinceText == null
+                      ? const SizedBox.shrink()
+                      : Text(sinceText, style: caption),
                 ),
-            ],
+                _Fade(
+                  child: balance != 0 && widget.onSettle != null
+                      ? AppButton(
+                          key: const Key('balanceSettleButton'),
+                          label: l10n.settleUpAction,
+                          variant: AppButtonVariant.inverted,
+                          size: AppButtonSize.small,
+                          expand: false,
+                          onPressed: widget.onSettle,
+                        )
+                      : const SizedBox.shrink(key: Key('balanceNoSettle')),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Cross-fades between keyed children in `duration-fast` (also with Reduce
+/// Motion, where a fade is the one movement left, per motion.md).
+class _Fade extends StatelessWidget {
+  const _Fade({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: AppMotion.durationFast,
+    switchInCurve: AppMotion.easeStandard,
+    switchOutCurve: AppMotion.easeExit,
+    layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+      alignment: Alignment.centerLeft,
+      children: <Widget>[...previous, ?current],
+    ),
+    child: child,
+  );
 }
 
 /// The all-square mark: the two person colours merged into one disc with
