@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -53,30 +51,30 @@ class TransactionRow extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.s16,
+              horizontal: AppSpacing.space4,
               vertical: 14,
             ),
             child: Row(
               children: [
                 if (transaction.type == TransactionType.settlement)
                   Container(
-                    width: AppSizes.avatarMd,
-                    height: AppSizes.avatarMd,
+                    width: AppSizing.avatar,
+                    height: AppSizing.avatar,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                      color: context.colors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.swap_horiz,
-                      color: AppColors.textMuted,
+                      color: context.colors.textMuted,
                     ),
                   )
                 else
                   CategoryMonogram(
                     name: transaction.monogramName(category, fund),
                   ),
-                const SizedBox(width: AppSizes.s12),
+                const SizedBox(width: AppSpacing.space3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +82,7 @@ class TransactionRow extends StatelessWidget {
                     children: [
                       Text(
                         transaction.title(l10n, category, fund),
-                        style: AppTextStyles.label,
+                        style: context.textStyles.label,
                       ),
                       Text(
                         transaction.caption(
@@ -94,27 +92,28 @@ class TransactionRow extends StatelessWidget {
                           myName,
                           partnerName,
                         ),
-                        style: AppTextStyles.caption,
+                        style: context.textStyles.caption,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: AppSizes.s12),
+                const SizedBox(width: AppSpacing.space3),
                 Text(
                   formatMoney(
                     transaction.signedAmount,
                     currency: currency,
                     showSign: transaction.showSign,
                   ),
-                  style: AppTextStyles.amount(16)
-                      .copyWith(color: transaction.amountColor()),
+                  style: context.textStyles
+                      .amount(16)
+                      .copyWith(color: transaction.amountColor(context.colors)),
                 ),
               ],
             ),
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
     );
   }

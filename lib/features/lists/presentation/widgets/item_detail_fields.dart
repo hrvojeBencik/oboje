@@ -5,9 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../domain/entities/list_item.dart';
 import '../bloc/item_detail_cubit.dart';
@@ -57,7 +55,7 @@ class _ItemDetailFieldsState extends State<ItemDetailFields> {
       children: [
         TextField(
           controller: _text,
-          style: AppTextStyles.heading,
+          style: context.textStyles.heading,
           decoration: const InputDecoration(
             border: InputBorder.none,
             isDense: true,
@@ -65,14 +63,14 @@ class _ItemDetailFieldsState extends State<ItemDetailFields> {
           ),
           onChanged: cubit.saveText,
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppTextField(
           controller: _description,
           hint: l10n.descriptionHint,
           maxLines: 3,
           onChanged: cubit.saveDescription,
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         GestureDetector(
           onLongPress: () {
             if (_url.text.isEmpty) return;
@@ -83,10 +81,10 @@ class _ItemDetailFieldsState extends State<ItemDetailFields> {
           child: AppTextField(
             controller: _url,
             hint: l10n.linkHint,
-            leading: const Icon(
+            leading: Icon(
               Icons.link,
-              color: AppColors.finance,
-              size: AppSizes.iconSm,
+              color: context.colors.accentText,
+              size: AppSizing.iconSmall,
             ),
             onChanged: cubit.saveUrl,
           ),

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../domain/entities/category.dart';
 import '../bloc/categories_cubit.dart';
@@ -67,20 +65,20 @@ class CategoryRow extends StatelessWidget {
             onTap: () => showRenameCategoryDialog(context, category),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSizes.s16,
+                horizontal: AppSpacing.space4,
                 vertical: 14,
               ),
               child: Row(
                 children: [
                   CategoryMonogram(name: category.name),
-                  const SizedBox(width: AppSizes.s12),
+                  const SizedBox(width: AppSpacing.space3),
                   Expanded(
-                    child: Text(category.name, style: AppTextStyles.label),
+                    child: Text(category.name, style: context.textStyles.label),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
-                    size: AppSizes.iconSm,
-                    color: AppColors.textMuted,
+                    size: AppSizing.iconSmall,
+                    color: context.colors.textMuted,
                   ),
                 ],
               ),
@@ -88,7 +86,7 @@ class CategoryRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
     );
   }
@@ -101,9 +99,9 @@ class _DeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSizes.s24),
-      color: AppColors.dangerSoft,
-      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+      padding: const EdgeInsets.only(right: AppSpacing.space6),
+      color: context.colors.negativeSoft,
+      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

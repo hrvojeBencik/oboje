@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 import 'app_check_row_text.dart';
 
 const double _checkSize = 24;
@@ -51,33 +49,33 @@ class AppCheckRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: AppSizes.s12,
-        horizontal: AppSizes.s4,
+        vertical: AppSpacing.space3,
+        horizontal: AppSpacing.space1,
       ),
       child: Row(
         children: [
           InkWell(
             key: const Key('appCheckRowCheckbox'),
             onTap: _handleTap,
-            borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            borderRadius: BorderRadius.circular(AppRadius.radiusXs),
             child: AnimatedContainer(
               duration: appCheckRowAnimationDuration,
               width: _checkSize,
               height: _checkSize,
               decoration: BoxDecoration(
-                color: checked ? AppColors.finance : AppColors.surface,
+                color: checked ? context.colors.accent : context.colors.surface,
                 border: Border.all(
-                  color: checked ? AppColors.finance : AppColors.border,
+                  color: checked ? context.colors.accent : context.colors.line,
                   width: 2,
                 ),
-                borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                borderRadius: BorderRadius.circular(AppRadius.radiusXs),
               ),
               child: checked
-                  ? const Icon(Icons.check, size: 16, color: AppColors.onAccent)
+                  ? Icon(Icons.check, size: 16, color: context.colors.onAccent)
                   : null,
             ),
           ),
-          const SizedBox(width: AppSizes.s12),
+          const SizedBox(width: AppSpacing.space3),
           Expanded(
             child: InkWell(
               onTap: onTextTap ?? _handleTap,
@@ -87,7 +85,7 @@ class AppCheckRow extends StatelessWidget {
                 children: [
                   AppCheckRowText(text: text, checked: checked),
                   if (subtitle != null)
-                    Text(subtitle!, style: AppTextStyles.caption),
+                    Text(subtitle!, style: context.textStyles.caption),
                   ?meta,
                 ],
               ),

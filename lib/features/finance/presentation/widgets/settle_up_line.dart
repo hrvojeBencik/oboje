@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_badge.dart';
 
@@ -51,14 +49,16 @@ class SettleUpLine extends StatelessWidget {
     if (settleUp == 0) return AppBadge(label: text);
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: AppSizes.s8,
+      spacing: AppSpacing.space2,
       children: [
         AppBadge(label: text),
         GestureDetector(
           onTap: onSettle,
           child: Text(
             l10n.settleUpAction,
-            style: AppTextStyles.caption.copyWith(color: AppColors.finance),
+            style: context.textStyles.caption.copyWith(
+              color: context.colors.accentText,
+            ),
           ),
         ),
       ],

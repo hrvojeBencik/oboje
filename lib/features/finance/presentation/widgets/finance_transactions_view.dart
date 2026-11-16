@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/entities/category.dart';
@@ -48,7 +48,7 @@ class FinanceTransactionsView extends StatelessWidget {
           selectedCategoryId: state.categoryFilter,
           onSelect: cubit.setCategoryFilter,
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         Expanded(
           child: state.groups.isEmpty
               ? AppEmptyState(
@@ -60,10 +60,10 @@ class FinanceTransactionsView extends StatelessWidget {
                   onAction: () => showAddTransactionSheet(context),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: AppSizes.s16),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.space4),
                   itemCount: state.groups.length,
                   separatorBuilder: (BuildContext _, int _) =>
-                      const SizedBox(height: AppSizes.s24),
+                      const SizedBox(height: AppSpacing.space6),
                   itemBuilder: (BuildContext context, int i) {
                     final TransactionDayGroup group = state.groups[i];
                     return TransactionGroup(

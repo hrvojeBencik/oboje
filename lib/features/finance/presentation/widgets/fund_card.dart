@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -42,16 +41,16 @@ class FundCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        spacing: AppSizes.s12,
+        spacing: AppSpacing.space3,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
-                spacing: AppSizes.s8 + 2,
+                spacing: AppSpacing.space2 + 2,
                 children: [
                   CategoryMonogram(name: fund.name),
-                  Text(fund.name, style: AppTextStyles.label),
+                  Text(fund.name, style: context.textStyles.label),
                 ],
               ),
               if (fund.deadline != null)
@@ -59,7 +58,7 @@ class FundCard extends StatelessWidget {
                   l10n.fundDeadline(
                     DateFormat('d MMM yyyy').format(fund.deadline!),
                   ),
-                  style: AppTextStyles.caption,
+                  style: context.textStyles.caption,
                 ),
             ],
           ),
@@ -74,14 +73,14 @@ class FundCard extends StatelessWidget {
                         formatMoney(fund.balance, currency: currency),
                         formatMoney(target, currency: currency),
                       ),
-                style: AppTextStyles.caption,
+                style: context.textStyles.caption,
               ),
               if (target != null)
                 goalReached
                     ? AppBadge(label: l10n.goalReached)
                     : Text(
                         '${(progress.clamp(0.0, 1.0) * 100).round()}%',
-                        style: AppTextStyles.caption,
+                        style: context.textStyles.caption,
                       ),
             ],
           ),

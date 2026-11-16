@@ -2,7 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_section_header.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
 import 'home_list_strip_card.dart';
@@ -29,14 +29,14 @@ class HomeListsStrip extends StatelessWidget {
           actionLabel: l10n.seeAll,
           onAction: () => AutoTabsRouter.of(context).setActiveIndex(1),
         ),
-        const SizedBox(height: AppSizes.s12),
+        const SizedBox(height: AppSpacing.space3),
         SizedBox(
           height: 128,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: lists.length,
             separatorBuilder: (BuildContext context, int index) =>
-                const SizedBox(width: AppSizes.s12),
+                const SizedBox(width: AppSpacing.space3),
             itemBuilder: (BuildContext context, int index) =>
                 HomeListStripCard(list: lists[index]),
           ),

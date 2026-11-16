@@ -4,8 +4,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -49,7 +48,7 @@ class FundFormFields extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         AppTextField(
           controller: nameController,
@@ -57,13 +56,13 @@ class FundFormFields extends StatelessWidget {
           autofocus: isNewFund,
         ),
         FinanceIconPicker(selected: icon, onChanged: onIconChanged),
-        Text(l10n.fundTarget, style: AppTextStyles.label),
+        Text(l10n.fundTarget, style: context.textStyles.label),
         AmountDisplay(amountInput: amountInput, currency: currency),
         AppAmountNumpad(onKey: onAmountKey),
         AppChip(
           icon: const Icon(
             Icons.calendar_today_outlined,
-            size: AppSizes.iconSm,
+            size: AppSizing.iconSmall,
           ),
           label: deadline == null
               ? l10n.fundDeadlineLabel

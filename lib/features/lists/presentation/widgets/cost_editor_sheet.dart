@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -41,19 +39,21 @@ class EstimatedCostRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _open(context),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppSizes.tapTarget),
+        constraints: const BoxConstraints(minHeight: AppSizing.tapTarget),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               l10n.estimatedCost,
-              style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+              style: context.textStyles.label.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
             Text(
               estimatedCost == null
                   ? '—'
                   : formatMoney(estimatedCost!, currency: currency),
-              style: AppTextStyles.label,
+              style: context.textStyles.label,
             ),
           ],
         ),
@@ -102,11 +102,11 @@ class _CostEditorState extends State<_CostEditor> {
       children: [
         Text(
           parsed == null ? '—' : formatMoney(parsed, currency: widget.currency),
-          style: AppTextStyles.amount(28),
+          style: context.textStyles.amount(28),
         ),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppAmountNumpad(onKey: _onKey),
-        const SizedBox(height: AppSizes.s16),
+        const SizedBox(height: AppSpacing.space4),
         AppButton(
           label: l10n.save,
           onPressed: parsed == null

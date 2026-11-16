@@ -6,9 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -45,18 +43,21 @@ class _ListsScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.s16),
+          padding: const EdgeInsets.all(AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.listsTitle, style: AppTextStyles.title),
+                    child: Text(
+                      l10n.listsTitle,
+                      style: context.textStyles.title,
+                    ),
                   ),
                   SizedBox(
-                    width: AppSizes.tapTarget,
-                    height: AppSizes.tapTarget,
+                    width: AppSizing.tapTarget,
+                    height: AppSizing.tapTarget,
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       icon: const Icon(Icons.add),
@@ -65,7 +66,7 @@ class _ListsScaffold extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSizes.s8),
+              const SizedBox(height: AppSpacing.space2),
               const Expanded(child: _ListsBody()),
             ],
           ),
@@ -162,14 +163,14 @@ class _ListsReorderable extends StatelessWidget {
     final ListsCubit cubit = context.read<ListsCubit>();
     return ReorderableListView.builder(
       buildDefaultDragHandles: false,
-      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       itemCount: lists.length,
       onReorderItem: cubit.reorder,
       itemBuilder: (BuildContext context, int index) {
         final ShoppingList list = lists[index];
         return Padding(
           key: ValueKey(list.id),
-          padding: const EdgeInsets.only(bottom: AppSizes.s12),
+          padding: const EdgeInsets.only(bottom: AppSpacing.space3),
           child: Dismissible(
             key: ValueKey('dismiss-${list.id}'),
             direction: DismissDirection.endToStart,
@@ -180,10 +181,10 @@ class _ListsReorderable extends StatelessWidget {
               currency: currency,
               dragHandle: ReorderableDragStartListener(
                 index: index,
-                child: const Icon(
+                child: Icon(
                   Icons.drag_indicator,
-                  color: AppColors.border,
-                  size: AppSizes.iconSm,
+                  color: context.colors.line,
+                  size: AppSizing.iconSmall,
                 ),
               ),
               onTap: () =>
@@ -203,12 +204,12 @@ class _DeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSizes.s24),
+      padding: const EdgeInsets.only(right: AppSpacing.space6),
       decoration: BoxDecoration(
-        color: AppColors.dangerSoft,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        color: context.colors.negativeSoft,
+        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
       ),
-      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

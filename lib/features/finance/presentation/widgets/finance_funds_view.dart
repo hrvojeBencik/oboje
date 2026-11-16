@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/entities/fund.dart';
 import '../bloc/finance_state.dart';
@@ -35,10 +35,10 @@ class FinanceFundsView extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       itemCount: state.funds.length,
       separatorBuilder: (BuildContext _, int _) =>
-          const SizedBox(height: AppSizes.s16),
+          const SizedBox(height: AppSpacing.space4),
       itemBuilder: (BuildContext context, int i) {
         final Fund fund = state.funds[i];
         return FundCard(

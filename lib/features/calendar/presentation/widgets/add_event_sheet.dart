@@ -6,9 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -33,12 +31,12 @@ Future<Event?> showAddEventSheet(BuildContext context, {Event? editing}) {
   final AddEventCubit cubit = getIt<AddEventCubit>(param1: editing);
   return showModalBottomSheet<Event>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     isScrollControlled: true,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppSizes.radiusXl),
+        top: Radius.circular(AppRadius.radiusXl),
       ),
     ),
     builder: (BuildContext sheetContext) => BlocProvider<AddEventCubit>.value(
@@ -69,16 +67,16 @@ class AddEventSheet extends StatelessWidget {
           20,
           12,
           20,
-          MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SheetGrabber(),
-            const SizedBox(height: AppSizes.s16),
-            Text(title, style: AppTextStyles.heading),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space4),
+            Text(title, style: context.textStyles.heading),
+            const SizedBox(height: AppSpacing.space3),
             const _AddEventBody(),
           ],
         ),
@@ -98,8 +96,8 @@ class _SheetGrabber extends StatelessWidget {
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.border,
-          borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+          color: context.colors.line,
+          borderRadius: BorderRadius.circular(AppRadius.radiusPill),
         ),
       ),
     );
@@ -173,7 +171,7 @@ class _AddEventFormState extends State<_AddEventForm> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         AppTextField(
           controller: _titleController,
@@ -219,7 +217,7 @@ class _DateTimeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      spacing: AppSizes.s12,
+      spacing: AppSpacing.space3,
       children: [
         Expanded(
           child: _DateField(date: state.startsAt, onChanged: cubit.selectDate),
@@ -257,15 +255,17 @@ class _ReminderSection extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s8,
+      spacing: AppSpacing.space2,
       children: [
         Text(
           l10n.reminder,
-          style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+          style: context.textStyles.label.copyWith(
+            color: context.colors.textMuted,
+          ),
         ),
         Wrap(
-          spacing: AppSizes.s8,
-          runSpacing: AppSizes.s8,
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
           children: [
             for (final ReminderOption option in ReminderOption.values)
               AppChip(
@@ -305,11 +305,11 @@ class _ToggleRow extends StatelessWidget {
       onTap: () => onChanged(!value),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: AppTextStyles.label)),
+          Expanded(child: Text(label, style: context.textStyles.label)),
           Switch(
             key: switchKey,
             value: value,
-            activeTrackColor: AppColors.finance,
+            activeTrackColor: context.colors.accent,
             onChanged: onChanged,
           ),
         ],
@@ -343,17 +343,17 @@ class _DateField extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _pick(context),
       child: Container(
-        height: AppSizes.controlHeight,
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+        height: AppSizing.buttonLarge,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+          color: context.colors.surface,
+          border: Border.all(color: context.colors.line),
+          borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         ),
         child: Text(
           DateFormat('EEE, d MMM').format(date),
-          style: AppTextStyles.body,
+          style: context.textStyles.body,
         ),
       ),
     );
@@ -382,17 +382,17 @@ class _TimeField extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => _pick(context),
       child: Container(
-        height: AppSizes.controlHeight,
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+        height: AppSizing.buttonLarge,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+          color: context.colors.surface,
+          border: Border.all(color: context.colors.line),
+          borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         ),
         child: Text(
           DateFormat('HH:mm').format(date),
-          style: AppTextStyles.body,
+          style: context.textStyles.body,
         ),
       ),
     );

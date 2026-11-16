@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 
 /// Assigned-to row matching `ItemDetail.dc.html`: three chips selecting
@@ -46,12 +44,14 @@ class AssigneePickerRow extends StatelessWidget {
       children: [
         Text(
           l10n.assignedTo,
-          style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+          style: context.textStyles.label.copyWith(
+            color: context.colors.textMuted,
+          ),
         ),
-        const SizedBox(height: AppSizes.s8),
+        const SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: AppSizes.s8,
-          runSpacing: AppSizes.s8,
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
           children: [
             AppChip(
               label: myLabel,

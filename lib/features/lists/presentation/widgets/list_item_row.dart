@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_check_row.dart';
 import '../../domain/entities/list_item.dart';
 import 'complex_item_meta.dart';
@@ -44,12 +43,12 @@ class ListItemRow extends StatelessWidget {
     final bool isComplex = listType == ListType.complex;
     return DecoratedBox(
       decoration: showDivider
-          ? const BoxDecoration(
-              border: Border(bottom: BorderSide(color: AppColors.border)),
+          ? BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.colors.line)),
             )
           : const BoxDecoration(),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space3),
         child: AppCheckRow(
           text: item.text,
           checked: item.isChecked,

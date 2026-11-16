@@ -4,9 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
 
@@ -47,33 +45,33 @@ class HomeListStripCard extends StatelessWidget {
     return SizedBox(
       width: 150,
       child: AppCard(
-        padding: const EdgeInsets.all(AppSizes.s12),
+        padding: const EdgeInsets.all(AppSpacing.space3),
         onTap: () => context.router.push(ListDetailRoute(listId: list.id)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
-          spacing: AppSizes.s8,
+          spacing: AppSpacing.space2,
           children: [
             Container(
-              width: AppSizes.s48 - 8,
-              height: AppSizes.s48 - 8,
+              width: AppSpacing.space12 - 8,
+              height: AppSpacing.space12 - 8,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                color: context.colors.surfaceAlt,
+                borderRadius: BorderRadius.circular(AppRadius.radiusSm),
               ),
               child: Text(
                 _monogram(list.name),
-                style: AppTextStyles.amount(14),
+                style: context.textStyles.amount(14),
               ),
             ),
             Text(
               list.name,
-              style: AppTextStyles.label,
+              style: context.textStyles.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            Text(_subtitle(l10n, list), style: AppTextStyles.caption),
+            Text(_subtitle(l10n, list), style: context.textStyles.caption),
           ],
         ),
       ),

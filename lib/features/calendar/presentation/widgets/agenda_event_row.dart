@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_event_date_block.dart';
 import '../../domain/entities/event.dart';
 
@@ -53,29 +51,29 @@ class AgendaEventRow extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.s16,
+              horizontal: AppSpacing.space4,
               vertical: 14,
             ),
             child: Row(
               children: [
                 AppEventDateBlock(date: event.startsAt.toLocal()),
-                const SizedBox(width: AppSizes.s12 + 2),
+                const SizedBox(width: AppSpacing.space3 + 2),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(event.title, style: AppTextStyles.label),
-                      Text(_caption(l10n), style: AppTextStyles.caption),
+                      Text(event.title, style: context.textStyles.label),
+                      Text(_caption(l10n), style: context.textStyles.caption),
                     ],
                   ),
                 ),
                 if (isPinned) ...[
-                  const SizedBox(width: AppSizes.s8),
-                  const Icon(
+                  const SizedBox(width: AppSpacing.space2),
+                  Icon(
                     Icons.location_on_outlined,
-                    size: AppSizes.iconSm,
-                    color: AppColors.accent,
+                    size: AppSizing.iconSmall,
+                    color: context.colors.accentText,
                   ),
                 ],
               ],
@@ -83,7 +81,7 @@ class AgendaEventRow extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
     );
   }

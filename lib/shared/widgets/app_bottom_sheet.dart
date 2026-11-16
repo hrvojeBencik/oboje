@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// Modal bottom sheet matching `.sheet`: surface, top radius 24, 40x4
 /// border-colored grabber, padding 12/20/40/20, heading title.
@@ -14,14 +12,14 @@ abstract class AppBottomSheet {
   }) {
     return showModalBottomSheet<T>(
       context: context,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       // Without this the sheet is capped at 9/16 of the screen height, so
       // taller content (or a shorter screen with the keyboard open) simply
       // overflows instead of scrolling.
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSizes.radiusXl),
+          top: Radius.circular(AppRadius.radiusXl),
         ),
       ),
       builder: (BuildContext sheetContext) {
@@ -39,18 +37,18 @@ abstract class AppBottomSheet {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: AppColors.border,
+                        color: context.colors.line,
                         borderRadius: BorderRadius.circular(
-                          AppSizes.radiusFull,
+                          AppRadius.radiusPill,
                         ),
                       ),
                     ),
                   ),
                   if (title != null) ...[
-                    const SizedBox(height: AppSizes.s16),
-                    Text(title, style: AppTextStyles.heading),
+                    const SizedBox(height: AppSpacing.space4),
+                    Text(title, style: context.textStyles.heading),
                   ],
-                  const SizedBox(height: AppSizes.s12),
+                  const SizedBox(height: AppSpacing.space3),
                   child,
                 ],
               ),

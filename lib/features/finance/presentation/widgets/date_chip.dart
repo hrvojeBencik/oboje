@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 
 /// Date-picker chip matching `AddExpense.dc.html`: shows "Today" for
@@ -36,7 +36,10 @@ class DateChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AppChip(
-      icon: const Icon(Icons.calendar_today_outlined, size: AppSizes.iconSm),
+      icon: const Icon(
+        Icons.calendar_today_outlined,
+        size: AppSizing.iconSmall,
+      ),
       label: _isToday ? l10n.today : DateFormat('d MMM').format(date),
       onTap: () => _pick(context),
     );

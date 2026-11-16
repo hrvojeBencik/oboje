@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../domain/entities/category.dart';
 
@@ -23,12 +23,12 @@ class FinanceFilterChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return SizedBox(
-      height: AppSizes.chipHeight,
+      height: AppSizing.buttonSmall,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length + 1,
         separatorBuilder: (BuildContext _, int _) =>
-            const SizedBox(width: AppSizes.s8),
+            const SizedBox(width: AppSpacing.space2),
         itemBuilder: (BuildContext context, int i) {
           if (i == 0) {
             return AppChip(

@@ -6,9 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -52,12 +50,12 @@ Future<Transaction?> showAddTransactionSheet(
     ..start();
   return showModalBottomSheet<Transaction>(
     context: context,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     isScrollControlled: true,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppSizes.radiusXl),
+        top: Radius.circular(AppRadius.radiusXl),
       ),
     ),
     builder: (BuildContext sheetContext) =>
@@ -98,7 +96,7 @@ class AddTransactionSheet extends StatelessWidget {
           20,
           // Pushes content above the keyboard: `showModalBottomSheet`
           // does not do this on its own (see the class doc comment).
-          MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -109,14 +107,14 @@ class AddTransactionSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+                  color: context.colors.line,
+                  borderRadius: BorderRadius.circular(AppRadius.radiusPill),
                 ),
               ),
             ),
-            const SizedBox(height: AppSizes.s16),
-            Text(title, style: AppTextStyles.heading),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space4),
+            Text(title, style: context.textStyles.heading),
+            const SizedBox(height: AppSpacing.space3),
             BlocConsumer<AddTransactionCubit, AddTransactionState>(
               listener: (BuildContext context, AddTransactionState state) {
                 switch (state) {
@@ -250,7 +248,7 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         _FormTop(state: state, cubit: cubit, currency: currency),
         _ChipsRow(
@@ -297,8 +295,8 @@ class _ChipsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Wrap(
-      spacing: AppSizes.s8,
-      runSpacing: AppSizes.s8,
+      spacing: AppSpacing.space2,
+      runSpacing: AppSpacing.space2,
       children: [
         DateChip(date: date, onChanged: onDateChanged),
         Opacity(opacity: 0.5, child: AppChip(label: l10n.receipt)),
@@ -331,7 +329,7 @@ class _FormTop extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         IgnorePointer(
           ignoring: cubit.typeLocked,
@@ -352,8 +350,10 @@ class _FormTop extends StatelessWidget {
               l10n.availableBalance(
                 formatMoney(state.fundBalance!, currency: currency),
               ),
-              style: AppTextStyles.caption.copyWith(
-                color: exceedsBalance ? AppColors.danger : AppColors.textMuted,
+              style: context.textStyles.caption.copyWith(
+                color: exceedsBalance
+                    ? context.colors.negative
+                    : context.colors.textMuted,
               ),
             ),
           ),

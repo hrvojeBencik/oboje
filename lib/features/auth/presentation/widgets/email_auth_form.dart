@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -56,7 +54,7 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
               selectedIndex: _mode,
               onChanged: (int i) => setState(() => _mode = i),
             ),
-            const SizedBox(height: AppSizes.s16),
+            const SizedBox(height: AppSpacing.space4),
             AppTextField(
               controller: _email,
               hint: l10n.emailHint,
@@ -67,7 +65,7 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => _passwordFocus.requestFocus(),
             ),
-            const SizedBox(height: AppSizes.s16),
+            const SizedBox(height: AppSpacing.space4),
             AppTextField(
               controller: _password,
               focusNode: _passwordFocus,
@@ -76,18 +74,20 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => submitting ? null : _submit(cubit),
             ),
-            const SizedBox(height: AppSizes.s12),
+            const SizedBox(height: AppSpacing.space3),
             Align(
               alignment: Alignment.centerRight,
               child: GestureDetector(
                 onTap: submitting ? null : () => cubit.sendReset(_email.text),
                 child: Text(
                   l10n.forgotPassword,
-                  style: AppTextStyles.label.copyWith(color: AppColors.finance),
+                  style: context.textStyles.label.copyWith(
+                    color: context.colors.accentText,
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: AppSizes.s16),
+            const SizedBox(height: AppSpacing.space4),
             AppButton(
               label: _mode == 0 ? l10n.signIn : l10n.createAccount,
               onPressed: submitting ? null : () => _submit(cubit),

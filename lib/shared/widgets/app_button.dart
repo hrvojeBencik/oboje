@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 part 'app_button_palette.dart';
 
@@ -10,7 +8,7 @@ part 'app_button_palette.dart';
 enum AppButtonVariant { primary, finance, secondary, ghost, danger, dark }
 
 /// Primary call-to-action control. Matches `.btn` / `.btn-*` in the design
-/// canvas: height 52, radius 12, `AppTextStyles.button` label.
+/// canvas: height 52, radius 12, `context.textStyles.label` label.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -37,30 +35,32 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _Palette palette = _paletteFor(variant);
+    final _Palette palette = _paletteFor(variant, context.colors);
     final bool disabled = onPressed == null;
 
     return Opacity(
       opacity: disabled ? 0.5 : 1,
       child: SizedBox(
         width: expand ? double.infinity : null,
-        height: AppSizes.controlHeight,
+        height: AppSizing.buttonLarge,
         child: Material(
           color: palette.background,
-          borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+          borderRadius: BorderRadius.circular(AppRadius.radiusSm),
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+            borderRadius: BorderRadius.circular(AppRadius.radiusSm),
             onTap: onPressed,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (loading)
                     SizedBox(
-                      width: AppSizes.s16,
-                      height: AppSizes.s16,
+                      width: AppSpacing.space4,
+                      height: AppSpacing.space4,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation<Color>(
@@ -71,7 +71,7 @@ class AppButton extends StatelessWidget {
                   else ...[
                     if (icon != null) ...[
                       icon!,
-                      const SizedBox(width: AppSizes.s8),
+                      const SizedBox(width: AppSpacing.space2),
                     ],
                     // `Flexible` + ellipsis rather than a bare `Text`: a
                     // narrow fixed-width button (e.g. `AppEmptyState`'s
@@ -83,7 +83,7 @@ class AppButton extends StatelessWidget {
                       child: Text(
                         label,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.button.copyWith(
+                        style: context.textStyles.label.copyWith(
                           color: palette.foreground,
                         ),
                       ),

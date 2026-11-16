@@ -6,8 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
 import '../bloc/item_detail_cubit.dart';
@@ -62,14 +61,14 @@ class ItemDetailSheet extends StatelessWidget {
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSizes.s16,
+          spacing: AppSpacing.space4,
           children: [
             ItemDetailFields(item: state.item),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSizes.s8,
+              spacing: AppSpacing.space2,
               children: [
-                Text(l10n.photos, style: AppTextStyles.label),
+                Text(l10n.photos, style: context.textStyles.label),
                 AttachmentGallery(
                   attachments: state.attachments,
                   fileFor: cubit.fileFor,
@@ -95,7 +94,7 @@ class ItemDetailSheet extends StatelessWidget {
               partnerName: state.partnerName,
             ),
             Padding(
-              padding: const EdgeInsets.only(top: AppSizes.s8),
+              padding: const EdgeInsets.only(top: AppSpacing.space2),
               child: PurchaseButton(
                 purchased: state.item.isPurchased,
                 onToggle: cubit.togglePurchased,

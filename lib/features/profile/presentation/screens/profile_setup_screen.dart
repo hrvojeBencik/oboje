@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
@@ -51,7 +49,7 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ProfileSetupCubit cubit = context.read<ProfileSetupCubit>();
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.bg,
       resizeToAvoidBottomInset: true,
       body: BlocListener<ProfileSetupCubit, ProfileSetupState>(
         // `ProfileSetupCubit` never navigates: `saved` here nudges
@@ -75,46 +73,50 @@ class _ProfileSetupBodyState extends State<_ProfileSetupBody> {
             ),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.s24),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space6),
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+                bottom:
+                    MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
               ),
               child: Column(
                 children: [
-                  const SizedBox(height: AppSizes.s16),
-                  Text(l10n.profileSetupTitle, style: AppTextStyles.heading),
-                  const SizedBox(height: AppSizes.s24),
+                  const SizedBox(height: AppSpacing.space4),
+                  Text(
+                    l10n.profileSetupTitle,
+                    style: context.textStyles.heading,
+                  ),
+                  const SizedBox(height: AppSpacing.space6),
                   Container(
                     width: 96,
                     height: 96,
-                    decoration: const BoxDecoration(
-                      color: AppColors.surfaceAlt,
+                    decoration: BoxDecoration(
+                      color: context.colors.surfaceAlt,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const Icon(
+                    child: Icon(
                       Icons.camera_alt_outlined,
-                      size: AppSizes.iconMd,
-                      color: AppColors.textMuted,
+                      size: AppSizing.icon,
+                      color: context.colors.textMuted,
                     ),
                   ),
-                  const SizedBox(height: AppSizes.s16),
+                  const SizedBox(height: AppSpacing.space4),
                   Text(
                     l10n.avatarComingSoon,
-                    style: AppTextStyles.label.copyWith(
-                      color: AppColors.finance,
+                    style: context.textStyles.label.copyWith(
+                      color: context.colors.accentText,
                     ),
                   ),
-                  const SizedBox(height: AppSizes.s24),
+                  const SizedBox(height: AppSpacing.space6),
                   AppTextField(
                     hint: l10n.profileSetupNameHint,
                     controller: _name,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => cubit.save(_name.text),
                   ),
-                  const SizedBox(height: AppSizes.s32),
+                  const SizedBox(height: AppSpacing.space8),
                   BlocBuilder<ProfileSetupCubit, ProfileSetupState>(
                     builder: (BuildContext context, ProfileSetupState state) {
                       final bool saving = state is ProfileSetupSaving;

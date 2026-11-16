@@ -6,31 +6,14 @@ class _Palette {
   final Color foreground;
 }
 
-_Palette _paletteFor(AppButtonVariant variant) {
+_Palette _paletteFor(AppButtonVariant variant, AppColorTokens colors) {
   return switch (variant) {
-    AppButtonVariant.primary => const _Palette(
-      AppColors.accent,
-      AppColors.onAccent,
-    ),
-    AppButtonVariant.finance => const _Palette(
-      AppColors.finance,
-      AppColors.onAccent,
-    ),
-    AppButtonVariant.secondary => const _Palette(
-      AppColors.surfaceAlt,
-      AppColors.textPrimary,
-    ),
-    AppButtonVariant.ghost => const _Palette(
-      AppColors.transparent,
-      AppColors.textPrimary,
-    ),
-    AppButtonVariant.danger => const _Palette(
-      AppColors.dangerSoft,
-      AppColors.danger,
-    ),
-    AppButtonVariant.dark => const _Palette(
-      AppColors.textPrimary,
-      AppColors.onAccent,
-    ),
+    AppButtonVariant.primary => _Palette(colors.accent, colors.onAccent),
+    AppButtonVariant.finance => _Palette(colors.accent, colors.onAccent),
+    AppButtonVariant.secondary => _Palette(colors.surfaceAlt, colors.text),
+    AppButtonVariant.ghost => _Palette(Colors.transparent, colors.text),
+    AppButtonVariant.danger => _Palette(colors.negativeSoft, colors.negative),
+    // Inverted: `text` fill with `bg` label, readable in both themes.
+    AppButtonVariant.dark => _Palette(colors.text, colors.bg),
   };
 }

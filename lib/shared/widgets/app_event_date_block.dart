@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// 44x44 date badge used by agenda rows (`AgendaEventRow`,
 /// ../../features/calendar/presentation/widgets/agenda_event_row.dart)
@@ -20,21 +18,23 @@ class AppEventDateBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: AppSizes.s48 - 4,
-      height: AppSizes.s48 - 4,
+      width: AppSpacing.space12 - 4,
+      height: AppSpacing.space12 - 4,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.accentSoft,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        color: context.colors.accentSoft,
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             DateFormat('EEE').format(date),
-            style: AppTextStyles.caption.copyWith(color: AppColors.accentText),
+            style: context.textStyles.caption.copyWith(
+              color: context.colors.accentText,
+            ),
           ),
-          Text('${date.day}', style: AppTextStyles.label),
+          Text('${date.day}', style: context.textStyles.label),
         ],
       ),
     );

@@ -4,9 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/categories_cubit.dart';
 import '../widgets/categories_body.dart';
 import '../widgets/category_dialogs.dart';
@@ -36,7 +34,7 @@ class _CategoriesScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.s16),
+          padding: const EdgeInsets.all(AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,21 +42,18 @@ class _CategoriesScaffold extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: () => context.router.maybePop(),
-                    icon: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textPrimary,
-                    ),
+                    icon: Icon(Icons.chevron_left, color: context.colors.text),
                   ),
                   Expanded(
                     child: Text(
                       l10n.categoriesTitle,
                       textAlign: TextAlign.center,
-                      style: AppTextStyles.heading,
+                      style: context.textStyles.heading,
                     ),
                   ),
                   SizedBox(
-                    width: AppSizes.tapTarget,
-                    height: AppSizes.tapTarget,
+                    width: AppSizing.tapTarget,
+                    height: AppSizing.tapTarget,
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       icon: const Icon(Icons.add),
@@ -67,7 +62,7 @@ class _CategoriesScaffold extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSizes.s8),
+              const SizedBox(height: AppSpacing.space2),
               const Expanded(child: CategoriesBody()),
             ],
           ),

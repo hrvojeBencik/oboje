@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import 'attachment_thumb.dart' show kAttachmentThumbSize;
 
@@ -37,7 +35,7 @@ class AddPhotoTile extends StatelessWidget {
               label: l10n.takePhoto,
               onTap: () => Navigator.of(sheetContext).pop(true),
             ),
-            const SizedBox(height: AppSizes.s8),
+            const SizedBox(height: AppSpacing.space2),
             _SourceOption(
               icon: Icons.photo_library_outlined,
               label: l10n.chooseFromLibrary,
@@ -67,15 +65,15 @@ class AddPhotoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => _choose(context),
-      child: const CustomPaint(
-        painter: _DashedBorderPainter(),
+      child: CustomPaint(
+        painter: _DashedBorderPainter(context.colors.line),
         child: SizedBox(
           width: kAttachmentThumbSize,
           height: kAttachmentThumbSize,
           child: Icon(
             Icons.camera_alt_outlined,
-            color: AppColors.textMuted,
-            size: AppSizes.iconMd,
+            color: context.colors.textMuted,
+            size: AppSizing.icon,
           ),
         ),
       ),
@@ -99,17 +97,17 @@ class _SourceOption extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+      borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.s12,
-          vertical: AppSizes.s12,
+          horizontal: AppSpacing.space3,
+          vertical: AppSpacing.space3,
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.textPrimary, size: AppSizes.iconMd),
-            const SizedBox(width: AppSizes.s12),
-            Text(label, style: AppTextStyles.label),
+            Icon(icon, color: context.colors.text, size: AppSizing.icon),
+            const SizedBox(width: AppSpacing.space3),
+            Text(label, style: context.textStyles.label),
           ],
         ),
       ),
@@ -117,11 +115,13 @@ class _SourceOption extends StatelessWidget {
   }
 }
 
-/// Paints [AppColors.border] as a dashed rounded-rect outline, matching
+/// Paints the `line` token colour as a dashed rounded-rect outline, matching
 /// the "add photo" tile's dashed border in `ItemDetail.dc.html` (Flutter
 /// has no built-in dashed border).
 class _DashedBorderPainter extends CustomPainter {
-  const _DashedBorderPainter();
+  const _DashedBorderPainter(this.color);
+
+  final Color color;
 
   static const double _dash = 4;
   static const double _gap = 3;
@@ -130,10 +130,10 @@ class _DashedBorderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final RRect rrect = RRect.fromRectAndRadius(
       Offset.zero & size,
-      const Radius.circular(AppSizes.radiusMd),
+      const Radius.circular(AppRadius.radiusSm),
     );
     final Paint paint = Paint()
-      ..color = AppColors.border
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final Path outline = Path()..addRRect(rrect);
@@ -148,5 +148,6 @@ class _DashedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

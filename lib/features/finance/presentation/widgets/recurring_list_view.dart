@@ -4,8 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/di/injection.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
@@ -53,7 +52,7 @@ class RecurringListView extends StatelessWidget {
     final int count = state.rules.length;
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: AppSizes.s16),
+      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       children: [
         AppCard(
           child: Column(
@@ -96,9 +95,9 @@ class _DeleteBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSizes.s24),
-      color: AppColors.dangerSoft,
-      child: const Icon(Icons.delete_outline, color: AppColors.danger),
+      padding: const EdgeInsets.only(right: AppSpacing.space6),
+      color: context.colors.negativeSoft,
+      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

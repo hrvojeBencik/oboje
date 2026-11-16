@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// Six 48x56 boxes showing [code] over a hidden [TextField], matching the
 /// code-entry row in `PairingEnter.dc.html`. The next empty cell gets an
@@ -57,7 +55,7 @@ class _EnterCodeCellsState extends State<EnterCodeCells> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               for (int i = 0; i < 6; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: AppSizes.s8),
+                if (i > 0) const SizedBox(width: AppSpacing.space2),
                 _Cell(
                   char: i < widget.code.length ? widget.code[i] : '',
                   focused: i == nextEmpty,
@@ -95,13 +93,13 @@ class _Cell extends StatelessWidget {
       height: 56,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.colors.surface,
         border: Border.all(
-          color: focused ? AppColors.accent : AppColors.border,
+          color: focused ? context.colors.accent : context.colors.line,
         ),
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       ),
-      child: Text(char, style: AppTextStyles.title),
+      child: Text(char, style: context.textStyles.title),
     );
   }
 }

@@ -5,16 +5,14 @@ import '../../../../core/db/converters.dart' show Payer, TransactionType;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/transaction.dart';
 
 /// One row of a fund's history, matching `FundDetail.dc.html`: "Deposit"
 /// / "Withdraw" (plus " – {note}" when a note was recorded), a "{date} ·
 /// {payer}" caption, and the signed amount — a deposit in the default
-/// text colour, a withdrawal in [AppColors.danger].
+/// text colour, a withdrawal in the `negative` token colour.
 class FundHistoryRow extends StatelessWidget {
   const FundHistoryRow({
     super.key,
@@ -63,7 +61,7 @@ class FundHistoryRow extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.s16,
+              horizontal: AppSpacing.space4,
               vertical: 14,
             ),
             child: Row(
@@ -74,26 +72,30 @@ class FundHistoryRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_title(l10n), style: AppTextStyles.label),
+                      Text(_title(l10n), style: context.textStyles.label),
                       Text(
                         '${DateFormat('d MMM').format(transaction.occurredOn)} · ${_payerLabel(l10n)}',
-                        style: AppTextStyles.caption,
+                        style: context.textStyles.caption,
                       ),
                     ],
                   ),
                 ),
                 Text(
                   formatMoney(signed, currency: currency, showSign: isDeposit),
-                  style: AppTextStyles.amount(16).copyWith(
-                    color: isDeposit ? AppColors.textPrimary : AppColors.danger,
-                  ),
+                  style: context.textStyles
+                      .amount(16)
+                      .copyWith(
+                        color: isDeposit
+                            ? context.colors.text
+                            : context.colors.negative,
+                      ),
                 ),
               ],
             ),
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
     );
   }

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/sync/sync_status.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 
 /// Sync state pill: nothing when idle (and online), "Offline" (muted) when
 /// idle but offline, "Waiting to sync" (surfaceAlt) when pending,
@@ -31,8 +29,8 @@ class AppSyncStatusBar extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isError = status == SyncStatus.error;
     final Color foreground = isError
-        ? AppColors.danger
-        : (showOffline ? AppColors.textMuted : AppColors.textPrimary);
+        ? context.colors.negative
+        : (showOffline ? context.colors.textMuted : context.colors.text);
     final IconData icon = isError
         ? Icons.error_outline
         : (showOffline ? Icons.cloud_off_outlined : Icons.schedule);
@@ -43,23 +41,25 @@ class AppSyncStatusBar extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 36),
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.s12,
-        vertical: AppSizes.s8,
+        horizontal: AppSpacing.space3,
+        vertical: AppSpacing.space2,
       ),
       decoration: BoxDecoration(
-        color: isError ? AppColors.dangerSoft : AppColors.surfaceAlt,
+        color: isError
+            ? context.colors.negativeSoft
+            : context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(icon, size: AppSizes.iconSm, color: foreground),
-          const SizedBox(width: AppSizes.s8),
+          Icon(icon, size: AppSizing.iconSmall, color: foreground),
+          const SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
               text,
-              style: AppTextStyles.label.copyWith(color: foreground),
+              style: context.textStyles.label.copyWith(color: foreground),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

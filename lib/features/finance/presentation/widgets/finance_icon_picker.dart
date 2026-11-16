@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 
 /// Icon keys selectable for a fund or category (spec: "icon text — emoji
 /// or icon key"). `FundFormSheet` picks from this fixed, emoji-free set
@@ -47,8 +46,8 @@ class FinanceIconPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: AppSizes.s8,
-      runSpacing: AppSizes.s8,
+      spacing: AppSpacing.space2,
+      runSpacing: AppSpacing.space2,
       children: [
         for (final String key in financeIconKeys)
           _IconOption(
@@ -77,17 +76,17 @@ class _IconOption extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: AppSizes.tapTarget,
-        height: AppSizes.tapTarget,
+        width: AppSizing.tapTarget,
+        height: AppSizing.tapTarget,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.textPrimary : AppColors.surfaceAlt,
+          color: selected ? context.colors.accent : context.colors.surfaceAlt,
           shape: BoxShape.circle,
         ),
         child: Icon(
           financeIconFor(iconKey),
-          size: AppSizes.iconSm,
-          color: selected ? AppColors.onAccent : AppColors.textPrimary,
+          size: AppSizing.iconSmall,
+          color: selected ? context.colors.onAccent : context.colors.text,
         ),
       ),
     );

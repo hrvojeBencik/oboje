@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/recurring_cubit.dart';
 import '../bloc/recurring_state.dart';
 import 'recurring_form_sheet.dart';
@@ -19,8 +19,8 @@ class RecurringAddButton extends StatelessWidget {
       builder: (BuildContext context, RecurringState state) {
         final RecurringLoaded? loaded = state is RecurringLoaded ? state : null;
         return SizedBox(
-          width: AppSizes.tapTarget,
-          height: AppSizes.tapTarget,
+          width: AppSizing.tapTarget,
+          height: AppSizing.tapTarget,
           child: IconButton(
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.add),

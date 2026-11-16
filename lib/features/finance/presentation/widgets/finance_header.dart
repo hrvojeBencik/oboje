@@ -5,9 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
@@ -34,7 +32,7 @@ class FinanceHeader extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s8,
+      spacing: AppSpacing.space2,
       children: [
         Row(
           children: [
@@ -46,7 +44,7 @@ class FinanceHeader extends StatelessWidget {
               child: Text(
                 l10n.monthSpend(monthName),
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption,
+                style: context.textStyles.caption,
               ),
             ),
             _MonthArrow(icon: Icons.chevron_right, onPressed: cubit.nextMonth),
@@ -55,7 +53,7 @@ class FinanceHeader extends StatelessWidget {
         ),
         Text(
           formatMoney(state.summary.spend, currency: currency),
-          style: AppTextStyles.amount(36),
+          style: context.textStyles.amount(36),
         ),
         SettleUpLine(
           settleUp: state.summary.settleUp,
@@ -78,7 +76,7 @@ class _FinanceOverflowMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: AppColors.textPrimary),
+      icon: Icon(Icons.more_vert, color: context.colors.text),
       onSelected: (String value) {
         if (value == 'recurring') {
           context.router.push(const RecurringRoute());
@@ -100,11 +98,11 @@ class _MonthArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: AppSizes.tapTarget,
-      height: AppSizes.tapTarget,
+      width: AppSizing.tapTarget,
+      height: AppSizing.tapTarget,
       child: IconButton(
         padding: EdgeInsets.zero,
-        icon: Icon(icon, color: AppColors.textPrimary),
+        icon: Icon(icon, color: context.colors.text),
         onPressed: onPressed,
       ),
     );

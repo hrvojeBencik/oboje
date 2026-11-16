@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
+import '../../core/theme/theme.dart';
 import 'app_avatar.dart';
 
 const double _overlap = 12;
@@ -16,7 +15,7 @@ class AppAvatarPair extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const double size = AppSizes.avatarMd;
+    const double size = AppSizing.avatar;
     return SizedBox(
       height: size,
       width: size * 2 - _overlap,
@@ -26,10 +25,10 @@ class AppAvatarPair extends StatelessWidget {
           Positioned(
             left: size - _overlap,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.fromBorderSide(
-                  BorderSide(color: AppColors.surface, width: 2),
+                  BorderSide(color: context.colors.surface, width: 2),
                 ),
               ),
               child: AppAvatar(

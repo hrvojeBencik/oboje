@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 
 /// The two-interlaced-arcs mark shown on [WelcomeScreen], matching the SVG
 /// in `Welcome.dc.html` (48px, accent stroke, round caps).
@@ -10,21 +9,23 @@ class TwogetherLogoMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: AppSizes.s48,
-      height: AppSizes.s48,
-      child: CustomPaint(painter: _LogoPainter()),
+    return SizedBox(
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
+      child: CustomPaint(painter: _LogoPainter(context.colors.accent)),
     );
   }
 }
 
 class _LogoPainter extends CustomPainter {
-  const _LogoPainter();
+  const _LogoPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
-      ..color = AppColors.accent
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5
       ..strokeCap = StrokeCap.round;
@@ -47,5 +48,6 @@ class _LogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _LogoPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _LogoPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

@@ -4,7 +4,7 @@ import '../../../../core/db/converters.dart' show Payer, TransactionType;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -102,9 +102,9 @@ extension TransactionRowStyle on Transaction {
   bool get showSign =>
       type == TransactionType.income || type == TransactionType.fundDeposit;
 
-  Color amountColor() {
-    if (isTransfer) return AppColors.textMuted;
-    if (type == TransactionType.income) return AppColors.finance;
-    return AppColors.textPrimary;
+  Color amountColor(AppColorTokens colors) {
+    if (isTransfer) return colors.textMuted;
+    if (type == TransactionType.income) return colors.positive;
+    return colors.text;
   }
 }

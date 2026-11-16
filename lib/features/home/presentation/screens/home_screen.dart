@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_section_header.dart';
 import '../bloc/home_cubit.dart';
 import '../widgets/home_body.dart';
@@ -36,7 +36,7 @@ class _HomeScaffold extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.s16),
+          padding: const EdgeInsets.all(AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,8 +44,8 @@ class _HomeScaffold extends StatelessWidget {
                 children: [
                   Expanded(child: AppSectionHeader(title: l10n.tabHome)),
                   SizedBox(
-                    width: AppSizes.tapTarget,
-                    height: AppSizes.tapTarget,
+                    width: AppSizing.tapTarget,
+                    height: AppSizing.tapTarget,
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       icon: const Icon(Icons.settings_outlined),
@@ -55,7 +55,7 @@ class _HomeScaffold extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               const Expanded(child: HomeBody()),
             ],
           ),

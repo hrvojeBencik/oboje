@@ -6,9 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -36,14 +34,14 @@ class EventDetailContent extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSizes.s16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _DetailHeader(event: event),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.only(bottom: AppSizes.s32),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.space8),
                   children: [
                     if (event.isPinned) ...[
                       AppBadge(
@@ -52,14 +50,14 @@ class EventDetailContent extends StatelessWidget {
                         ),
                         tone: AppBadgeTone.accent,
                       ),
-                      const SizedBox(height: AppSizes.s12),
+                      const SizedBox(height: AppSpacing.space3),
                     ],
-                    Text(event.title, style: AppTextStyles.title),
-                    const SizedBox(height: AppSizes.s16),
+                    Text(event.title, style: context.textStyles.title),
+                    const SizedBox(height: AppSpacing.space4),
                     _DetailCard(event: event, l10n: l10n),
-                    const SizedBox(height: AppSizes.s16),
+                    const SizedBox(height: AppSpacing.space4),
                     _PinnedToggleRow(event: event, cubit: cubit, l10n: l10n),
-                    const SizedBox(height: AppSizes.s24),
+                    const SizedBox(height: AppSpacing.space6),
                     AppButton(
                       label: l10n.deleteEvent,
                       variant: AppButtonVariant.danger,
@@ -125,7 +123,7 @@ class EventDetailContent extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               l10n.deleteEvent,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: context.colors.negative),
             ),
           ),
         ],
@@ -149,7 +147,7 @@ class _DetailHeader extends StatelessWidget {
       children: [
         IconButton(
           onPressed: () => context.router.maybePop(),
-          icon: const Icon(Icons.chevron_left, color: AppColors.textPrimary),
+          icon: Icon(Icons.chevron_left, color: context.colors.text),
         ),
         const Spacer(),
         EventDetailMenu(event: event),
@@ -177,13 +175,13 @@ class _DetailCard extends StatelessWidget {
             caption: EventDetailContent._timeCaption(l10n, event),
           ),
           if (event.location != null && event.location!.isNotEmpty) ...[
-            const Divider(height: 1, thickness: 1, color: AppColors.border),
+            Divider(height: 1, thickness: 1, color: context.colors.line),
             _DetailRow(
               icon: Icons.location_on_outlined,
               label: event.location!,
             ),
           ],
-          const Divider(height: 1, thickness: 1, color: AppColors.border),
+          Divider(height: 1, thickness: 1, color: context.colors.line),
           _DetailRow(
             icon: Icons.schedule_outlined,
             label: EventDetailContent._reminderLabel(l10n, event),
@@ -209,15 +207,18 @@ class _PinnedToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space1),
       child: Row(
         children: [
           Expanded(
-            child: Text(l10n.showCountdownOnHome, style: AppTextStyles.label),
+            child: Text(
+              l10n.showCountdownOnHome,
+              style: context.textStyles.label,
+            ),
           ),
           Switch(
             value: event.isPinned,
-            activeTrackColor: AppColors.finance,
+            activeTrackColor: context.colors.accent,
             onChanged: cubit.setPinned,
           ),
         ],
@@ -239,19 +240,20 @@ class _DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.s16,
+        horizontal: AppSpacing.space4,
         vertical: 14,
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.textMuted),
-          const SizedBox(width: AppSizes.s12 + 2),
+          Icon(icon, color: context.colors.textMuted),
+          const SizedBox(width: AppSpacing.space3 + 2),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: AppTextStyles.label),
-              if (caption != null) Text(caption!, style: AppTextStyles.caption),
+              Text(label, style: context.textStyles.label),
+              if (caption != null)
+                Text(caption!, style: context.textStyles.caption),
             ],
           ),
         ],

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 const double _badgeHeight = 24;
 
@@ -20,23 +18,23 @@ class ListTypeBadge extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isSimple = type == ListType.simple;
     final Color background = isSimple
-        ? AppColors.financeSoft
-        : AppColors.accentSoft;
+        ? context.colors.surfaceAlt
+        : context.colors.accentSoft;
     final Color foreground = isSimple
-        ? AppColors.finance
-        : AppColors.accentText;
+        ? context.colors.textMuted
+        : context.colors.accentText;
 
     return Container(
       height: _badgeHeight,
-      padding: const EdgeInsets.symmetric(horizontal: AppSizes.s8 + 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space2 + 2),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppSizes.radiusFull),
+        borderRadius: BorderRadius.circular(AppRadius.radiusPill),
       ),
       child: Text(
         isSimple ? l10n.listTypeSimple : l10n.listTypeComplex,
-        style: AppTextStyles.caption.copyWith(
+        style: context.textStyles.caption.copyWith(
           color: foreground,
           fontWeight: FontWeight.w600,
         ),

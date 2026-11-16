@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -58,35 +56,35 @@ class ListCard extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppSizes.s16),
+      padding: const EdgeInsets.all(AppSpacing.space4),
       child: Row(
         children: [
           if (dragHandle != null) ...[
             dragHandle!,
-            const SizedBox(width: AppSizes.s12 + 2),
+            const SizedBox(width: AppSpacing.space3 + 2),
           ],
           Container(
-            width: AppSizes.avatarMd,
-            height: AppSizes.avatarMd,
+            width: AppSizing.avatar,
+            height: AppSizing.avatar,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.surfaceAlt,
-              borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              color: context.colors.surfaceAlt,
+              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
             ),
-            child: Text(_monogram, style: AppTextStyles.amount(14)),
+            child: Text(_monogram, style: context.textStyles.amount(14)),
           ),
-          const SizedBox(width: AppSizes.s12 + 2),
+          const SizedBox(width: AppSpacing.space3 + 2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(list.name, style: AppTextStyles.label),
-                Text(_subtitle(l10n), style: AppTextStyles.caption),
+                Text(list.name, style: context.textStyles.label),
+                Text(_subtitle(l10n), style: context.textStyles.caption),
               ],
             ),
           ),
-          const SizedBox(width: AppSizes.s12),
+          const SizedBox(width: AppSpacing.space3),
           ListTypeBadge(type: list.type),
         ],
       ),

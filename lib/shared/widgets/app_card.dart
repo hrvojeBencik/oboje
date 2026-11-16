@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_sizes.dart';
+import '../../core/theme/theme.dart';
 
-/// Surface container matching `.card`: radius 16, blur-12 offset-(0,4)
-/// shadow.
+/// Surface container matching `.card`: `surface` fill, `radius-md`, no
+/// shadow (cards are flat; depth comes from bg, surface and surface-alt).
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding, this.onTap});
 
@@ -14,25 +13,13 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: AppColors.surface,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
-        ),
+    return Material(
+      color: context.colors.surface,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
       ),
     );
   }

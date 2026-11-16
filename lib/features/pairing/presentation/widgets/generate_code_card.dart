@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/partnership.dart';
 
@@ -20,25 +19,25 @@ class GenerateCodeCard extends StatelessWidget {
     const double codeFontSize = 40;
     return AppCard(
       padding: const EdgeInsets.symmetric(
-        vertical: AppSizes.s24,
-        horizontal: AppSizes.s16,
+        vertical: AppSpacing.space6,
+        horizontal: AppSpacing.space4,
       ),
       child: Column(
         children: [
           Text(
             partnership.inviteCode,
-            style: AppTextStyles.display.copyWith(
+            style: context.textStyles.display.copyWith(
               fontSize: codeFontSize,
               letterSpacing: codeFontSize * 0.18,
             ),
           ),
-          const SizedBox(height: AppSizes.s12),
+          const SizedBox(height: AppSpacing.space3),
           Text(
             l10n.pairingExpiresCaption(
               DateFormat('EEE, d MMM · HH:mm')
                   .format(partnership.inviteExpiresAt.toLocal()),
             ),
-            style: AppTextStyles.caption,
+            style: context.textStyles.caption,
           ),
         ],
       ),

@@ -3,8 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/attachment.dart';
 
 /// The square thumb size a gallery photo (and the add tile next to it)
@@ -32,7 +31,7 @@ class AttachmentThumb extends StatelessWidget {
     return GestureDetector(
       onTap: () => _openViewer(context),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
         child: SizedBox(
           width: kAttachmentThumbSize,
           height: kAttachmentThumbSize,
@@ -40,7 +39,9 @@ class AttachmentThumb extends StatelessWidget {
             future: fileFor(attachment),
             builder: (context, snapshot) {
               final File? file = snapshot.data;
-              if (file == null) return Container(color: AppColors.surfaceAlt);
+              if (file == null) {
+                return Container(color: context.colors.surfaceAlt);
+              }
               return Image.file(file, fit: BoxFit.cover);
             },
           ),

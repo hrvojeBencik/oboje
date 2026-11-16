@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_sizes.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme.dart';
 import 'app_card.dart';
 
 /// Pinned-event countdown card: "PINNED" caption, heading title, a display
@@ -34,22 +33,22 @@ class AppCountdownCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (pinned) ...[
-            Text('PINNED', style: AppTextStyles.caption),
-            const SizedBox(height: AppSizes.s4),
+            Text('PINNED', style: context.textStyles.caption),
+            const SizedBox(height: AppSpacing.space1),
           ],
-          Text(title, style: AppTextStyles.heading),
-          const SizedBox(height: AppSizes.s4),
+          Text(title, style: context.textStyles.heading),
+          const SizedBox(height: AppSpacing.space1),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('$days', style: AppTextStyles.display),
-              const SizedBox(width: AppSizes.s4),
-              Text('days', style: AppTextStyles.label),
+              Text('$days', style: context.textStyles.display),
+              const SizedBox(width: AppSpacing.space1),
+              Text('days', style: context.textStyles.label),
             ],
           ),
-          const SizedBox(height: AppSizes.s4),
-          Text(subtitle, style: AppTextStyles.caption),
+          const SizedBox(height: AppSpacing.space1),
+          Text(subtitle, style: context.textStyles.caption),
         ],
       ),
     );

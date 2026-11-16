@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/pairing_cubit.dart';
 import '../bloc/pairing_error_message.dart';
@@ -26,35 +24,41 @@ class PairingEnteringView extends StatelessWidget {
         return ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.only(
-            bottom: MediaQuery.viewInsetsOf(context).bottom + AppSizes.s24,
+            bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
           ),
           children: [
             Text(
               l10n.pairingEnterSubtitle,
-              style: AppTextStyles.body.copyWith(color: AppColors.textMuted),
+              style: context.textStyles.body.copyWith(
+                color: context.colors.textMuted,
+              ),
             ),
-            const SizedBox(height: AppSizes.s24),
+            const SizedBox(height: AppSpacing.space6),
             EnterCodeCells(code: entering.code, onChanged: cubit.codeChanged),
             if (entering.errorCode != null) ...[
-              const SizedBox(height: AppSizes.s16),
+              const SizedBox(height: AppSpacing.space4),
               Text(
                 pairingErrorMessage(l10n, entering.errorCode!),
                 textAlign: TextAlign.center,
-                style: AppTextStyles.caption.copyWith(color: AppColors.danger),
+                style: context.textStyles.caption.copyWith(
+                  color: context.colors.negative,
+                ),
               ),
             ],
-            const SizedBox(height: AppSizes.s24),
+            const SizedBox(height: AppSpacing.space6),
             AppButton(
               label: l10n.pairingConnect,
               onPressed: entering.submitting ? null : cubit.submitCode,
             ),
-            const SizedBox(height: AppSizes.s16),
+            const SizedBox(height: AppSpacing.space4),
             GestureDetector(
               onTap: cubit.backToChoose,
               child: Text(
                 l10n.pairingGenerateInstead,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.label.copyWith(color: AppColors.finance),
+                style: context.textStyles.label.copyWith(
+                  color: context.colors.accentText,
+                ),
               ),
             ),
           ],

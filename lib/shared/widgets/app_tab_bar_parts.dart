@@ -13,7 +13,9 @@ class _TabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? AppColors.textPrimary : AppColors.textMuted;
+    final Color color = selected
+        ? context.colors.text
+        : context.colors.textMuted;
     return InkWell(
       onTap: onTap,
       child: SizedBox(
@@ -21,11 +23,11 @@ class _TabButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(item.icon, size: AppSizes.iconMd, color: color),
-            const SizedBox(height: AppSizes.s4),
+            Icon(item.icon, size: AppSizing.icon, color: color),
+            const SizedBox(height: AppSpacing.space1),
             Text(
               item.label,
-              style: AppTextStyles.caption.copyWith(
+              style: context.textStyles.caption.copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: color,
@@ -51,26 +53,26 @@ class _FabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: AppSizes.fabSize,
-      height: AppSizes.fabSize,
+      width: AppSizing.fab,
+      height: AppSizing.fab,
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: context.colors.accent,
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: AppColors.accent.withValues(alpha: 0.45),
+            color: context.colors.accent.withValues(alpha: 0.45),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Material(
-        color: AppColors.transparent,
+        color: Colors.transparent,
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: _handleTap,
-          child: const Icon(Icons.add, color: AppColors.onAccent),
+          child: Icon(Icons.add, color: context.colors.onAccent),
         ),
       ),
     );

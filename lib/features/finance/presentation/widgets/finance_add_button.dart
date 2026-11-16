@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
 import 'add_transaction_sheet.dart';
@@ -20,8 +20,8 @@ class FinanceAddButton extends StatelessWidget {
           state is FinanceLoaded ? state.segment : null,
       builder: (BuildContext context, FinanceSegment? segment) {
         return SizedBox(
-          width: AppSizes.tapTarget,
-          height: AppSizes.tapTarget,
+          width: AppSizing.tapTarget,
+          height: AppSizing.tapTarget,
           child: IconButton(
             padding: EdgeInsets.zero,
             icon: const Icon(Icons.add),

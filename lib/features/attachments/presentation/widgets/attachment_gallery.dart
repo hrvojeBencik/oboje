@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/theme.dart';
 import '../../domain/entities/attachment.dart';
 import 'add_photo_tile.dart';
 import 'attachment_thumb.dart';
@@ -31,7 +31,7 @@ class AttachmentGallery extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const ClampingScrollPhysics(),
         itemCount: attachments.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSizes.s8),
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.space2),
         itemBuilder: (context, index) {
           if (index == attachments.length) {
             return AddPhotoTile(onPick: onAddPhoto);

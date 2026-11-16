@@ -4,8 +4,7 @@ import '../../../../core/db/converters.dart' show Frequency, Payer;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
@@ -83,7 +82,7 @@ class RecurringFormFields extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         _TypeAndFrequency(
           type: type,
@@ -143,7 +142,7 @@ class _TypeAndFrequency extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         AppSegmentedControl(
           segments: [l10n.typeExpense, l10n.typeIncome, l10n.typeFund],
@@ -177,8 +176,8 @@ class _FirstRunRow extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return Row(
       children: [
-        Text(l10n.firstRun, style: AppTextStyles.label),
-        const SizedBox(width: AppSizes.s12),
+        Text(l10n.firstRun, style: context.textStyles.label),
+        const SizedBox(width: AppSpacing.space3),
         DateChip(date: date, onChanged: onChanged),
       ],
     );

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 
 /// 40x40 (by default) initials box for a category or fund, matching the
 /// monogram tiles in `FinanceTransactions.dc.html` / `FundDetail.dc.html`
@@ -13,7 +11,7 @@ class CategoryMonogram extends StatelessWidget {
   const CategoryMonogram({
     super.key,
     required this.name,
-    this.size = AppSizes.avatarMd,
+    this.size = AppSizing.avatar,
   });
 
   final String name;
@@ -40,10 +38,10 @@ class CategoryMonogram extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surfaceAlt,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        color: context.colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppRadius.radiusSm),
       ),
-      child: Text(_monogram, style: AppTextStyles.amount(14)),
+      child: Text(_monogram, style: context.textStyles.amount(14)),
     );
   }
 }

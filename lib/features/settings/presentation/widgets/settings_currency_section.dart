@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import 'settings_group.dart';
 
 /// The PARTNERSHIP group in `Settings.dc.html`, M1 subset: currency
@@ -25,10 +24,12 @@ class SettingsCurrencySection extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(l10n.settingsCurrencyLabel, style: AppTextStyles.label),
+              Text(l10n.settingsCurrencyLabel, style: context.textStyles.label),
               Text(
                 currency,
-                style: AppTextStyles.label.copyWith(color: AppColors.textMuted),
+                style: context.textStyles.label.copyWith(
+                  color: context.colors.textMuted,
+                ),
               ),
             ],
           ),
@@ -36,7 +37,7 @@ class SettingsCurrencySection extends StatelessWidget {
         SettingsRow(
           showChevron: true,
           onTap: () => context.router.push(const CategoriesRoute()),
-          child: Text(l10n.categoriesTitle, style: AppTextStyles.label),
+          child: Text(l10n.categoriesTitle, style: context.textStyles.label),
         ),
       ],
     );

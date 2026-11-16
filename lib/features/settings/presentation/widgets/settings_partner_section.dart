@@ -3,9 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
@@ -45,7 +43,7 @@ class SettingsPartnerSection extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               l10n.settingsDisconnect,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: context.colors.negative),
             ),
           ),
         ],
@@ -87,12 +85,12 @@ class SettingsPartnerSection extends StatelessWidget {
                     : partner.displayName[0].toUpperCase(),
                 tone: AppAvatarTone.finance,
               ),
-              const SizedBox(width: AppSizes.s16),
+              const SizedBox(width: AppSpacing.space4),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(partner.displayName, style: AppTextStyles.label),
-                  Text(connectedSince, style: AppTextStyles.caption),
+                  Text(partner.displayName, style: context.textStyles.label),
+                  Text(connectedSince, style: context.textStyles.caption),
                 ],
               ),
             ],
@@ -102,7 +100,9 @@ class SettingsPartnerSection extends StatelessWidget {
           onTap: () => _confirmDisconnect(context),
           child: Text(
             l10n.settingsDisconnect,
-            style: AppTextStyles.label.copyWith(color: AppColors.danger),
+            style: context.textStyles.label.copyWith(
+              color: context.colors.negative,
+            ),
           ),
         ),
       ],

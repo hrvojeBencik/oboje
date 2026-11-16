@@ -6,8 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
-import '../../../../core/theme/app_sizes.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -47,11 +46,11 @@ class _SettleUpSheetBody extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSizes.s16,
+      spacing: AppSpacing.space4,
       children: [
         Text(
           settleUpLabel(l10n, settleUp, currency, loaded?.partnerName),
-          style: AppTextStyles.body,
+          style: context.textStyles.body,
         ),
         if (settleUp != 0)
           Text(
@@ -64,7 +63,7 @@ class _SettleUpSheetBody extends StatelessWidget {
                   ? (loaded?.myName ?? l10n.payerMe)
                   : (loaded?.partnerName ?? ''),
             ),
-            style: AppTextStyles.caption,
+            style: context.textStyles.caption,
           ),
         AppButton(
           label: l10n.markSettled,
