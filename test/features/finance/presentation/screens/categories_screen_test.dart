@@ -67,8 +67,9 @@ void main() {
 
     await pumpCategories(tester);
 
-    expect(find.text('Expense'), findsOneWidget);
-    expect(find.text('Income'), findsOneWidget);
+    // Section headers use the overline style, upper-cased.
+    expect(find.text('EXPENSE'), findsOneWidget);
+    expect(find.text('INCOME'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
     expect(find.text('Salary'), findsOneWidget);
 

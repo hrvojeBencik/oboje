@@ -6,7 +6,6 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../shared/widgets/app_section_header.dart';
 import '../bloc/home_cubit.dart';
 import '../widgets/home_body.dart';
 
@@ -42,7 +41,12 @@ class _HomeScaffold extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: AppSectionHeader(title: l10n.tabHome)),
+                  Expanded(
+                    child: Text(
+                      l10n.tabHome,
+                      style: context.textStyles.display,
+                    ),
+                  ),
                   SizedBox(
                     width: AppSizing.tapTarget,
                     height: AppSizing.tapTarget,
