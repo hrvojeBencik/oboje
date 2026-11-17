@@ -115,6 +115,7 @@ class RecurringFormFields extends StatelessWidget {
           label: l10n.save,
           variant: AppButtonVariant.finance,
           onPressed: canSave ? onSave : null,
+          haptic: false,
         ),
       ],
     );

@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
+import 'core/haptics/haptics_cubit.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 
@@ -59,6 +60,7 @@ Future<void> _runApp() async {
   // Restored before the first frame so a saved Light/Dark choice never
   // flashes the system theme first.
   await getIt<ThemeModeCubit>().load();
+  await getIt<HapticsCubit>().load();
   getIt<SessionCubit>().start();
   // Subscribed before `runApp` so a cold-start notification tap's replayed
   // payload (`NotificationGateway.taps`) is never missed — see

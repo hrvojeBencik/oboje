@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -62,6 +63,7 @@ class _QuickAddItemSheetState extends State<QuickAddItemSheet> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     await context.read<QuickAddItemCubit>().add(trimmed);
     if (!context.mounted) return;
+    AppHaptics.success();
     Navigator.of(context).pop();
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.itemAddedTo(list.name))),
@@ -147,7 +149,11 @@ class _QuickAddForm extends StatelessWidget {
           onSubmitted: (_) => onAdd(),
         ),
         const SizedBox(height: AppSpacing.space4),
-        AppButton(label: l10n.add, onPressed: canAdd ? onAdd : null),
+        AppButton(
+          label: l10n.add,
+          onPressed: canAdd ? onAdd : null,
+          haptic: false,
+        ),
       ],
     );
   }

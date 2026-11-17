@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -52,7 +53,18 @@ class PairingEnteringView extends StatelessWidget {
             const SizedBox(height: AppSpacing.space6),
             AppButton(
               label: l10n.pairingConnect,
-              onPressed: entering.submitting ? null : cubit.submitCode,
+              haptic: false,
+              onPressed: entering.submitting
+                  ? null
+                  : () async {
+                      await cubit.submitCode();
+                      // A failure shakes the cells (error haptic); a join
+                      // that went through is the one success.
+                      final PairingState after = cubit.state;
+                      if (after is PairingEntering && after.errorCode == null) {
+                        AppHaptics.success();
+                      }
+                    },
             ),
             const SizedBox(height: AppSpacing.space4),
             GestureDetector(

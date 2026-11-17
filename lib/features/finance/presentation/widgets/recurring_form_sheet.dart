@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart'
     show Frequency, Payer, TransactionType;
 import '../../../../core/di/injection.dart';
@@ -121,7 +122,9 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       frequency: _frequency,
       nextRunOn: _firstRun,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    AppHaptics.success();
+    Navigator.of(context).pop();
   }
 
   @override

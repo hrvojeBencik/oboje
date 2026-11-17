@@ -5,6 +5,7 @@ import 'package:twogether_app/core/theme/theme.dart';
 import 'package:twogether_app/shared/widgets/app_check_row.dart';
 import 'package:twogether_app/shared/widgets/app_check_row_text.dart';
 
+import '../../support/haptics_recorder.dart';
 import 'theme_harness.dart';
 
 void main() {
@@ -125,5 +126,36 @@ void main() {
       DefaultTextStyle.of(tester.element(find.text('Tomatoes'))).style.color,
       c.textMuted,
     );
+  });
+
+  testWidgets('checking an item gives one medium impact, unchecking one tick', (
+    WidgetTester tester,
+  ) async {
+    final List<String> haptics = recordHaptics(tester);
+    bool checked = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) =>
+                AppCheckRow(
+                  text: 'Olive oil',
+                  checked: checked,
+                  onChanged: (bool v) => setState(() => checked = v),
+                ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Olive oil'));
+    await tester.pump();
+    expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
+
+    haptics.clear();
+    await tester.tap(find.text('Olive oil'));
+    await tester.pump();
+    expect(haptics, <String>['HapticFeedbackType.selectionClick']);
   });
 }

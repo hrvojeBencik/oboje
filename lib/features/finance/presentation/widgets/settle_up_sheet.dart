@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
@@ -124,6 +124,7 @@ class _SettleUpSheetBodyState extends State<SettleUpSheetBody>
         _phase = _Phase.idle;
         _failed = true;
       });
+      AppHaptics.error();
       return;
     }
     if (!mounted) return;
@@ -150,7 +151,7 @@ class _SettleUpSheetBodyState extends State<SettleUpSheetBody>
   void _tick() {
     if (_ticked) return;
     _ticked = true;
-    unawaited(HapticFeedback.lightImpact());
+    AppHaptics.success();
   }
 
   @override
@@ -232,6 +233,8 @@ class _SettleUpSheetBodyState extends State<SettleUpSheetBody>
                       : l10n.settleRecordTo(amountText, partnerName),
                   variant: AppButtonVariant.finance,
                   loading: _phase == _Phase.saving,
+                  // The success haptic is the one haptic for this action.
+                  haptic: false,
                   onPressed: amount == 0 || busy ? null : _confirm,
                 ),
         ),

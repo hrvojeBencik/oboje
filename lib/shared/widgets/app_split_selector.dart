@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/db/converters.dart' show Payer;
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
@@ -220,7 +220,7 @@ class _CustomSlider extends StatelessWidget {
               onChanged: (double v) {
                 final int next = v.round() * 100;
                 if (next == myShareBps) return;
-                HapticFeedback.selectionClick();
+                AppHaptics.selection();
                 onChanged(next);
               },
             ),

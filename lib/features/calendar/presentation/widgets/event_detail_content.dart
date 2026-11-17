@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -255,7 +256,10 @@ class _PinnedToggleRow extends StatelessWidget {
           Switch(
             value: event.isPinned,
             activeTrackColor: context.colors.accent,
-            onChanged: cubit.setPinned,
+            onChanged: (bool v) {
+              AppHaptics.selection();
+              cubit.setPinned(v);
+            },
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show Payer;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -88,13 +89,12 @@ class AddTransactionSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.space6,
           AppSpacing.space3,
           AppSpacing.space6,
-          // Pushes content above the keyboard: `showModalBottomSheet`
-          // does not do this on its own (see the class doc comment).
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
+          // The keyboard inset is applied by `showAppModalSheet`.
+          AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -108,8 +108,10 @@ class AddTransactionSheet extends StatelessWidget {
               listener: (BuildContext context, AddTransactionState state) {
                 switch (state) {
                   case AddTransactionSaved(:final transaction):
+                    AppHaptics.success();
                     Navigator.of(context).pop(transaction);
                   case AddTransactionEditing(errorCode: final errorCode?):
+                    AppHaptics.error();
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(_errorMessage(l10n, errorCode)),
@@ -273,6 +275,7 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
           variant: AppButtonVariant.finance,
           onPressed: canSave ? cubit.submit : null,
           loading: state.submitting,
+          haptic: false,
         ),
       ],
     );

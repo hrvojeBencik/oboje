@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/theme/theme.dart';
 import 'package:twogether_app/shared/widgets/app_tab_bar.dart';
 
+import '../../support/haptics_recorder.dart';
 import 'theme_harness.dart';
 
 const List<AppTabItem> _items = <AppTabItem>[
@@ -108,5 +109,24 @@ void main() {
       tester.widget<AnimatedRotation>(find.byType(AnimatedRotation)).turns,
       0.125,
     );
+  });
+
+  testWidgets('switching tabs gives one selection tick, the same tab none, '
+      'the FAB one light tap', (WidgetTester tester) async {
+    final List<String> haptics = recordHaptics(tester);
+    await pumpThemed(tester, _bar(), brightness: Brightness.light);
+
+    await tester.tap(find.text('Money'));
+    await tester.pump();
+    expect(haptics, <String>['HapticFeedbackType.selectionClick']);
+
+    haptics.clear();
+    await tester.tap(find.text('Home'));
+    await tester.pump();
+    expect(haptics, isEmpty);
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+    expect(haptics, <String>['HapticFeedbackType.lightImpact']);
   });
 }

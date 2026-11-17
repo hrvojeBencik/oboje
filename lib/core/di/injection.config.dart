@@ -16,6 +16,8 @@ import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 import 'package:twogether_app/core/db/app_database.dart' as _i590;
 import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
+import 'package:twogether_app/core/haptics/haptics_cubit.dart' as _i711;
+import 'package:twogether_app/core/haptics/haptics_store.dart' as _i798;
 import 'package:twogether_app/core/links/link_opener.dart' as _i74;
 import 'package:twogether_app/core/notifications/local_notification_gateway.dart'
     as _i825;
@@ -39,6 +41,7 @@ import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/testing/fake_attachment_storage.dart'
     as _i497;
 import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
+import 'package:twogether_app/core/testing/fake_haptics_store.dart' as _i481;
 import 'package:twogether_app/core/testing/fake_notification_gateway.dart'
     as _i965;
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
@@ -141,7 +144,7 @@ import 'package:twogether_app/features/finance/domain/usecases/rename_category_u
 import 'package:twogether_app/features/finance/domain/usecases/set_rule_active_use_case.dart'
     as _i732;
 import 'package:twogether_app/features/finance/domain/usecases/settle_up_use_case.dart'
-    as _i798;
+    as _i799;
 import 'package:twogether_app/features/finance/domain/usecases/update_fund_use_case.dart'
     as _i331;
 import 'package:twogether_app/features/finance/domain/usecases/update_rule_use_case.dart'
@@ -274,6 +277,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1021.FakePhotoPicker(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i798.HapticsStore>(
+      () => _i481.FakeHapticsStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i810.ThemeModeStore>(
       () => _i739.FakeThemeModeStore(),
       registerFor: {_test},
@@ -391,6 +398,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i810.FileThemeModeStore(),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i798.HapticsStore>(
+      () => _i798.FileHapticsStore(),
+      registerFor: {_prod},
+    );
     gh.factory<_i532.AddCategoryUseCase>(
       () => _i532.AddCategoryUseCase(gh<_i627.FinanceRepository>()),
     );
@@ -450,6 +461,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i124.WatchTransactionsUseCase>(
       () => _i124.WatchTransactionsUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.lazySingleton<_i711.HapticsCubit>(
+      () => _i711.HapticsCubit(gh<_i798.HapticsStore>()),
     );
     gh.lazySingleton<_i197.AttachmentsRepository>(
       () => _i201.DriftAttachmentsRepository(
@@ -587,8 +601,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i149.JoinPartnershipUseCase>(
       () => _i149.JoinPartnershipUseCase(gh<_i129.PartnershipRepository>()),
     );
-    gh.factory<_i798.SettleUpUseCase>(
-      () => _i798.SettleUpUseCase(
+    gh.factory<_i799.SettleUpUseCase>(
+      () => _i799.SettleUpUseCase(
         gh<_i627.FinanceRepository>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i841.Clock>(),
@@ -711,7 +725,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1069.WatchFundsUseCase>(),
         gh<_i745.WatchRunningBalanceUseCase>(),
         gh<_i131.DeleteTransactionUseCase>(),
-        gh<_i798.SettleUpUseCase>(),
+        gh<_i799.SettleUpUseCase>(),
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
@@ -774,7 +788,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i745.WatchRunningBalanceUseCase>(),
         gh<_i202.WatchUpcomingEventsUseCase>(),
         gh<_i345.WatchPinnedEventsUseCase>(),
-        gh<_i798.SettleUpUseCase>(),
+        gh<_i799.SettleUpUseCase>(),
         gh<_i851.WatchPartnerActivityUseCase>(),
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),

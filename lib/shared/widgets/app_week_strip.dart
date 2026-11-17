@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/db/date_only.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
@@ -363,7 +363,7 @@ class _PageGrid extends StatelessWidget {
         data.eventCount,
       ),
       onTap: () {
-        HapticFeedback.selectionClick();
+        AppHaptics.selection();
         strip.onDaySelected(day);
       },
     );

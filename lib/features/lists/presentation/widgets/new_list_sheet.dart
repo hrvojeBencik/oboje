@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -70,6 +71,7 @@ class _NewListSheetState extends State<NewListSheet> {
       _type,
       budgetMinor: _type == ListType.complex ? _budget : null,
     );
+    AppHaptics.success();
     Navigator.of(context).pop();
   }
 
@@ -95,7 +97,10 @@ class _NewListSheetState extends State<NewListSheet> {
                 label: l10n.listTypeSimple,
                 hint: l10n.listTypeSimpleHint,
                 selected: _type == ListType.simple,
-                onTap: () => setState(() => _type = ListType.simple),
+                onTap: () {
+                  AppHaptics.selection();
+                  setState(() => _type = ListType.simple);
+                },
               ),
             ),
             const SizedBox(width: AppSpacing.space3),
@@ -104,7 +109,10 @@ class _NewListSheetState extends State<NewListSheet> {
                 label: l10n.listTypeComplex,
                 hint: l10n.listTypeComplexHint,
                 selected: _type == ListType.complex,
-                onTap: () => setState(() => _type = ListType.complex),
+                onTap: () {
+                  AppHaptics.selection();
+                  setState(() => _type = ListType.complex);
+                },
               ),
             ),
           ],
@@ -125,6 +133,7 @@ class _NewListSheetState extends State<NewListSheet> {
         AppButton(
           label: l10n.create,
           onPressed: _name.trim().isEmpty ? null : _create,
+          haptic: false,
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/theme.dart';
 
 /// One tappable row of the quick-add sheet: a 44px rounded icon tile, a
@@ -31,7 +32,12 @@ class QuickAddRow extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
-        onTap: enabled ? (onTap ?? () => Navigator.of(context).pop()) : null,
+        onTap: enabled
+            ? () {
+                AppHaptics.tap();
+                (onTap ?? () => Navigator.of(context).pop())();
+              }
+            : null,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: AppSpacing.space3,

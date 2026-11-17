@@ -170,8 +170,8 @@ void main() {
       expect(shownAmount(tester), '€84,50');
 
       await tester.tap(find.text('Record €84,50 from Luka'));
-      // AppButton's own press haptic is not the success haptic.
-      haptics.clear();
+      // The confirm button is silent: the success haptic is the only one.
+      expect(haptics, isEmpty);
       await tester.pump();
       // The write started on the tap, not after any animation.
       expect(writes, 1);
@@ -182,7 +182,8 @@ void main() {
 
       // The two colours have merged and the tick starts: haptic fires.
       await tester.pump(const Duration(milliseconds: 400));
-      expect(haptics, ['HapticFeedbackType.lightImpact']);
+      // `AppHaptics.success` on Android (the test platform) is a medium impact.
+      expect(haptics, ['HapticFeedbackType.mediumImpact']);
       expect(sheetTitle, findsOneWidget);
 
       // Under 900ms in all, the sheet is gone.
@@ -269,8 +270,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 130));
       expect(success, findsOneWidget);
       expect(shownAmount(tester), '€0,00');
-      // The button's own press haptic, then the success one.
-      expect(haptics, hasLength(2));
+      // One haptic for the whole action: the success one.
+      expect(haptics, hasLength(1));
       expect(sheetTitle, findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 260));

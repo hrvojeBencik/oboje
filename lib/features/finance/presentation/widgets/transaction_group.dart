@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -72,6 +73,7 @@ class TransactionGroup extends StatelessWidget {
                 Dismissible(
                   key: ValueKey(group.transactions[i].id),
                   direction: DismissDirection.endToStart,
+                  onUpdate: AppHaptics.swipeThreshold,
                   onDismissed: (_) => onDelete(group.transactions[i].id),
                   background: const _DeleteBackground(),
                   child: TransactionRow(

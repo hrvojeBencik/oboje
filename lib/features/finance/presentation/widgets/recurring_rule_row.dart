@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show Frequency;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -50,7 +51,12 @@ class RecurringRuleRow extends StatelessWidget {
     return Column(
       children: [
         InkWell(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  AppHaptics.tap();
+                  onTap!();
+                },
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.space4,
@@ -85,7 +91,10 @@ class RecurringRuleRow extends StatelessWidget {
                 Switch(
                   value: rule.isActive,
                   activeTrackColor: context.colors.accent,
-                  onChanged: onActiveChanged,
+                  onChanged: (bool v) {
+                    AppHaptics.selection();
+                    onActiveChanged(v);
+                  },
                 ),
               ],
             ),

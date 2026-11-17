@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
@@ -60,11 +61,11 @@ class AddEventSheet extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(
+        padding: const EdgeInsets.fromLTRB(
           AppSpacing.space6,
           AppSpacing.space3,
           AppSpacing.space6,
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
+          AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -94,8 +95,10 @@ class _AddEventBody extends StatelessWidget {
       listener: (BuildContext context, AddEventState state) {
         switch (state) {
           case AddEventSaved(:final event):
+            AppHaptics.success();
             Navigator.of(context).pop(event);
           case AddEventFailure():
+            AppHaptics.error();
             ScaffoldMessenger.of(context)
                 .showSnackBar(SnackBar(content: Text(l10n.genericError)));
           case AddEventEditing():
@@ -185,7 +188,11 @@ class _AddEventFormState extends State<_AddEventForm> {
           value: state.isPinned,
           onChanged: cubit.togglePinned,
         ),
-        AppButton(label: l10n.save, onPressed: canSave ? cubit.submit : null),
+        AppButton(
+          label: l10n.save,
+          onPressed: canSave ? cubit.submit : null,
+          haptic: false,
+        ),
       ],
     );
   }
@@ -411,7 +418,10 @@ class _ToggleRow extends StatelessWidget {
     // that lands a few pixels off the switch's thumb/track should still
     // register instead of silently doing nothing.
     return InkWell(
-      onTap: () => onChanged(!value),
+      onTap: () {
+        AppHaptics.selection();
+        onChanged(!value);
+      },
       child: Row(
         children: [
           Expanded(child: Text(label, style: context.textStyles.label)),
@@ -419,7 +429,10 @@ class _ToggleRow extends StatelessWidget {
             key: switchKey,
             value: value,
             activeTrackColor: context.colors.accent,
-            onChanged: onChanged,
+            onChanged: (bool v) {
+              AppHaptics.selection();
+              onChanged(v);
+            },
           ),
         ],
       ),
@@ -443,7 +456,10 @@ class _DateField extends StatelessWidget {
       firstDate: DateTime(math.min(now.year - 1, date.year)),
       lastDate: DateTime(math.max(now.year + 5, date.year + 1)),
     );
-    if (picked != null) onChanged(picked);
+    if (picked != null) {
+      AppHaptics.selection();
+      onChanged(picked);
+    }
   }
 
   @override

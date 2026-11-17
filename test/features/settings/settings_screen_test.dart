@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:twogether_app/core/haptics/app_haptics.dart';
+import 'package:twogether_app/core/haptics/haptics_cubit.dart';
+import 'package:twogether_app/core/haptics/haptics_store.dart';
+import 'package:twogether_app/core/testing/fake_haptics_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/di/injection.dart';
@@ -24,6 +28,9 @@ void main() {
   });
 
   Future<void> pumpSettings(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -106,4 +113,20 @@ void main() {
       );
     },
   );
+
+  testWidgets('the Haptics switch turns AppHaptics off and saves the choice', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    expect(find.text('Haptics'), findsOneWidget);
+    expect(AppHaptics.enabled, isTrue);
+
+    await tester.tap(find.byKey(const Key('settingsHapticsRow')));
+    await tester.pump();
+
+    expect(AppHaptics.enabled, isFalse);
+    expect(getIt<HapticsCubit>().state, isFalse);
+    expect((getIt<HapticsStore>() as FakeHapticsStore).saved, isFalse);
+    AppHaptics.enabled = true;
+  });
 }

@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/theme.dart';
 
 /// Pairing code entry (CodeCells README, "Enter"): six 48x56 `surface`
@@ -49,7 +49,7 @@ class _EnterCodeCellsState extends State<EnterCodeCells>
       );
     }
     if (widget.hasError && !oldWidget.hasError) {
-      HapticFeedback.heavyImpact();
+      AppHaptics.error();
       if (!AppMotion.reduceMotion(context)) _shake.forward(from: 0);
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/theme.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
@@ -27,9 +28,12 @@ class FinanceAddButton extends StatelessWidget {
             icon: const Icon(Icons.add),
             onPressed: segment == null
                 ? null
-                : () => segment == FinanceSegment.funds
-                      ? showFundFormSheet(context)
-                      : showAddTransactionSheet(context),
+                : () {
+                    AppHaptics.tap();
+                    segment == FinanceSegment.funds
+                        ? showFundFormSheet(context)
+                        : showAddTransactionSheet(context);
+                  },
           ),
         );
       },
