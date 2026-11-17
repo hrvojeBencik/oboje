@@ -1497,4 +1497,30 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get settingsCurrencyOffline =>
       'Nisi na mreži. Poveži se s internetom da promijeniš valutu.';
+
+  @override
+  String get oftenAdded => 'Često dodajete';
+
+  @override
+  String get startShopping => 'Kreni u kupnju';
+
+  @override
+  String shoppingProgress(int done, int total) {
+    return '$done od $total';
+  }
+
+  @override
+  String get shoppingInCart => 'U košarici';
+
+  @override
+  String get shoppingAllDone => 'Sve gotovo';
+
+  @override
+  String get shoppingAllDoneBody => 'Sve je u košarici.';
+
+  @override
+  String get shoppingFinish => 'Završi';
+
+  @override
+  String get shoppingEmpty => 'Nema se što kupiti';
 }

@@ -1,0 +1,165 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_chip.dart';
+import '../../../../shared/widgets/app_text_field.dart';
+import '../bloc/item_suggestions_cubit.dart';
+import '../bloc/item_suggestions_state.dart';
+
+/// The add-item field with suggestion chips above it, shared by the list
+/// detail screen and shopping mode. Submitting (or tapping a chip) calls
+/// [onAdd], clears the field and keeps it focused for rapid entry.
+/// [existing] are the list's unchecked item texts, which are never
+/// suggested.
+///
+/// Sits above the keyboard via the surrounding `Scaffold`'s default
+/// `resizeToAvoidBottomInset`, like the list detail field always did.
+class ItemAddBar extends StatefulWidget {
+  const ItemAddBar({super.key, required this.onAdd, required this.existing});
+
+  final ValueChanged<String> onAdd;
+  final List<String> existing;
+
+  @override
+  State<ItemAddBar> createState() => _ItemAddBarState();
+}
+
+class _ItemAddBarState extends State<ItemAddBar> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  late final ItemSuggestionsCubit _suggestions = getIt<ItemSuggestionsCubit>()
+    ..load();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_refresh);
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(ItemAddBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.existing, widget.existing)) _refresh();
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_refresh);
+    _controller.dispose();
+    _focusNode.dispose();
+    _suggestions.close();
+    super.dispose();
+  }
+
+  void _refresh() =>
+      _suggestions.update(query: _controller.text, existing: widget.existing);
+
+  void _add(String value) {
+    final String trimmed = value.trim();
+    if (trimmed.isNotEmpty) {
+      widget.onAdd(trimmed);
+      _controller.clear();
+    }
+    _focusNode.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space4,
+        0,
+        AppSpacing.space4,
+        AppSpacing.space6,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          BlocBuilder<ItemSuggestionsCubit, ItemSuggestionsState>(
+            bloc: _suggestions,
+            builder: (BuildContext context, ItemSuggestionsState state) {
+              final Widget strip = state.suggestions.isEmpty
+                  ? const SizedBox(width: double.infinity)
+                  : _SuggestionStrip(
+                      state: state,
+                      caption: l10n.oftenAdded,
+                      onPick: _add,
+                    );
+              final Duration duration = context.motion(AppMotion.durationFast);
+              // AnimatedSize asserts on a zero duration (reduced motion).
+              if (duration == Duration.zero) return strip;
+              return AnimatedSize(
+                duration: duration,
+                curve: AppMotion.easeStandard,
+                alignment: Alignment.bottomCenter,
+                child: strip,
+              );
+            },
+          ),
+          AppTextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            hint: l10n.addItem,
+            leading: Icon(
+              Icons.add,
+              color: context.colors.accentText,
+              size: AppSizing.iconSmall,
+            ),
+            textInputAction: TextInputAction.done,
+            onSubmitted: _add,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestionStrip extends StatelessWidget {
+  const _SuggestionStrip({
+    required this.state,
+    required this.caption,
+    required this.onPick,
+  });
+
+  final ItemSuggestionsState state;
+  final String caption;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (state.query.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.space1),
+            child: Text(caption, style: context.textStyles.caption),
+          ),
+        SizedBox(
+          height: AppSizing.tapTarget,
+          width: double.infinity,
+          child: ListView.separated(
+            key: const Key('itemSuggestions'),
+            scrollDirection: Axis.horizontal,
+            itemCount: state.suggestions.length,
+            separatorBuilder: (_, _) =>
+                const SizedBox(width: AppSpacing.space2),
+            itemBuilder: (BuildContext context, int index) => AppChip(
+              label: state.suggestions[index],
+              onTap: () => onPick(state.suggestions[index]),
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.space1),
+      ],
+    );
+  }
+}

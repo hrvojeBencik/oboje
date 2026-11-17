@@ -125,6 +125,25 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     );
   }
 
+  /// Items created in [partnershipId] since [since], newest first, capped
+  /// at [limit] in SQL. Deliberately includes checked and soft-deleted
+  /// items: it is the couple's history, used to suggest item texts.
+  Future<List<ListItemRow>> getItemHistory(
+    String partnershipId,
+    DateTime since, {
+    required int limit,
+  }) {
+    return (select(listItems)
+          ..where(
+            (t) =>
+                t.partnershipId.equals(partnershipId) &
+                t.createdAt.isBiggerOrEqualValue(since),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+          ..limit(limit))
+        .get();
+  }
+
   /// The item with [id], or `null` if it doesn't exist or is soft-deleted.
   Future<ListItemRow?> getItem(String id) {
     return (select(

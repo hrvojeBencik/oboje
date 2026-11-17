@@ -13,6 +13,7 @@ import '../../domain/entities/list_item.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../../domain/events/item_purchased.dart';
 import '../../domain/repositories/lists_repository.dart';
+import '../../domain/suggestions/item_suggestions.dart';
 import '../combine_latest.dart';
 import '../lists_dao_x.dart';
 import '../mappers/list_mappers.dart';
@@ -129,6 +130,19 @@ class DriftListsRepository implements ListsRepository {
   @override
   Stream<ListItem?> watchItem(String itemId) =>
       _dao.watchItem(itemId).map((row) => row?.toEntity());
+
+  @override
+  Future<List<ItemHistoryEntry>> itemHistory() async {
+    final rows = await _dao.getItemHistory(
+      _current.requirePartnershipId(),
+      _clock.now().subtract(const Duration(days: kSuggestionWindowDays)),
+      limit: kSuggestionHistoryLimit,
+    );
+    return [
+      for (final row in rows)
+        ItemHistoryEntry(text: row.itemText, at: row.createdAt),
+    ];
+  }
 
   @override
   Future<ListItem> addItem(String listId, String text) async {

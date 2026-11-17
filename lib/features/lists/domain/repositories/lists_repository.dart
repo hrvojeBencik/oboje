@@ -1,6 +1,7 @@
 import '../../../../core/db/converters.dart' show ListType;
 import '../entities/list_item.dart';
 import '../entities/shopping_list.dart';
+import '../suggestions/item_suggestions.dart';
 
 /// Contract for reading and writing lists and their items, scoped to the
 /// caller's active partnership (`CurrentPartnership`). Implemented by
@@ -39,6 +40,12 @@ abstract class ListsRepository {
   /// The item with [itemId], live, or `null` once it doesn't exist or is
   /// soft-deleted.
   Stream<ListItem?> watchItem(String itemId);
+
+  /// Item texts added by the couple in the last
+  /// [kSuggestionWindowDays] days across all lists (checked and
+  /// soft-deleted included), newest first, bounded to
+  /// [kSuggestionHistoryLimit] rows in SQL.
+  Future<List<ItemHistoryEntry>> itemHistory();
 
   Future<ListItem> addItem(String listId, String text);
 

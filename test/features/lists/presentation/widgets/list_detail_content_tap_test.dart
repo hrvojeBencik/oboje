@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:twogether_app/features/lists/presentation/widgets/list_item_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
@@ -239,7 +240,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Done'), findsOneWidget);
-        expect(find.text('Tiles'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(ListItemRow),
+            matching: find.text('Tiles'),
+          ),
+          findsOneWidget,
+        );
 
         // Type the new item's text, then simulate the on-screen keyboard
         // being open (as it would be on a real device while typing into
@@ -281,7 +288,12 @@ void main() {
         Navigator.of(tester.element(find.byType(ItemDetailTitleField))).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Tiles'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ListItemRow),
+            matching: find.text('Tiles'),
+          ),
+        );
         await tester.pumpAndSettle();
 
         heading = tester

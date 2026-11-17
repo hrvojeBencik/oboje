@@ -202,6 +202,8 @@ import 'package:twogether_app/features/lists/domain/usecases/delete_item_use_cas
     as _i182;
 import 'package:twogether_app/features/lists/domain/usecases/delete_list_use_case.dart'
     as _i430;
+import 'package:twogether_app/features/lists/domain/usecases/get_item_history_use_case.dart'
+    as _i95;
 import 'package:twogether_app/features/lists/domain/usecases/mark_purchased_use_case.dart'
     as _i759;
 import 'package:twogether_app/features/lists/domain/usecases/rename_list_use_case.dart'
@@ -226,6 +228,8 @@ import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_cas
     as _i215;
 import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart'
     as _i388;
+import 'package:twogether_app/features/lists/presentation/bloc/item_suggestions_cubit.dart'
+    as _i1063;
 import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart'
     as _i671;
 import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
@@ -514,6 +518,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i430.DeleteListUseCase>(
       () => _i430.DeleteListUseCase(gh<_i895.ListsRepository>()),
     );
+    gh.factory<_i95.GetItemHistoryUseCase>(
+      () => _i95.GetItemHistoryUseCase(gh<_i895.ListsRepository>()),
+    );
     gh.factory<_i759.MarkPurchasedUseCase>(
       () => _i759.MarkPurchasedUseCase(gh<_i895.ListsRepository>()),
     );
@@ -573,6 +580,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i955.LocaleCubit>(
       () => _i955.LocaleCubit(gh<_i292.LocaleStore>()),
+    );
+    gh.factory<_i1063.ItemSuggestionsCubit>(
+      () => _i1063.ItemSuggestionsCubit(
+        gh<_i95.GetItemHistoryUseCase>(),
+        gh<_i841.Clock>(),
+      ),
     );
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i620.SupabasePartnershipRepository(
