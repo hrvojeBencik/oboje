@@ -7,10 +7,12 @@ import 'package:intl/intl.dart' show DateFormat;
 /// The first day of the week for the user's region, as a [DateTime.weekday]
 /// (`DateTime.monday` is 1 ... `DateTime.sunday` is 7).
 ///
-/// The app ships English strings only, so the resolved app locale is plain
-/// `en` and says nothing about the region (Sunday). The week start follows
-/// the device locale instead (`hr_HR` and `en_GB` start on Monday, `en_US`
-/// on Sunday), read from intl's date symbols, which `main` loads with
+/// The resolved app locale is a bare language (`en`, `hr`) and says nothing
+/// about the region (`en` is Sunday-first, but an `en_GB` phone is
+/// Monday-first), and the user can pick a language that differs from the
+/// phone's. The week start follows the device locale instead (`hr_HR` and
+/// `en_GB` start on Monday, `en_US` on Sunday), read from intl's date
+/// symbols, which `main` loads with
 /// `initializeDateFormatting()`. Without them (tests) it falls back to the
 /// app locale's `MaterialLocalizations`.
 int firstWeekdayOfDevice(BuildContext context) {

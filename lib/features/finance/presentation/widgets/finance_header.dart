@@ -29,7 +29,7 @@ class FinanceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final FinanceCubit cubit = context.read<FinanceCubit>();
-    final String monthName = DateFormat('MMMM')
+    final String monthName = DateFormat('LLLL')
         .format(state.month)
         .toUpperCase();
 

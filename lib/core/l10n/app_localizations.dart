@@ -2573,6 +2573,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get linkTitle;
+
+  /// No description provided for @settingsLanguageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGE'**
+  String get settingsLanguageSection;
+
+  /// No description provided for @settingsLanguageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get settingsLanguageSystem;
 }
 
 class _AppLocalizationsDelegate

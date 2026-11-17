@@ -774,5 +774,7 @@
   "dueCalendar": "Pick a date",
   "dueDateTitle": "Due date",
   "assigneeTitle": "Assigned to",
-  "linkTitle": "Link"
+  "linkTitle": "Link",
+  "settingsLanguageSection": "LANGUAGE",
+  "settingsLanguageSystem": "Device language"
 }

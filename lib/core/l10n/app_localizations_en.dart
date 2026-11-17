@@ -1429,4 +1429,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkTitle => 'Link';
+
+  @override
+  String get settingsLanguageSection => 'LANGUAGE';
+
+  @override
+  String get settingsLanguageSystem => 'Device language';
 }

@@ -1456,4 +1456,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get linkTitle => 'Poveznica';
+
+  @override
+  String get settingsLanguageSection => 'JEZIK';
+
+  @override
+  String get settingsLanguageSystem => 'Jezik uređaja';
 }

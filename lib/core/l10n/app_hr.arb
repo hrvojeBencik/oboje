@@ -410,5 +410,7 @@
   "dueCalendar": "Odaberi datum",
   "dueDateTitle": "Rok",
   "assigneeTitle": "Zaduženo",
-  "linkTitle": "Poveznica"
+  "linkTitle": "Poveznica",
+  "settingsLanguageSection": "JEZIK",
+  "settingsLanguageSystem": "Jezik uređaja"
 }

@@ -79,7 +79,7 @@ class _CalendarStripSectionState extends State<CalendarStripSection> {
     final DateTime shown = _visibleDay ?? state.selectedDay;
     final bool otherYear = shown.year != state.today.year;
     final String title = DateFormat(
-      otherYear ? 'MMMM yyyy' : 'MMMM',
+      otherYear ? 'LLLL yyyy' : 'LLLL',
       locale,
     ).format(shown);
     return Column(
