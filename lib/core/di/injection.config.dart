@@ -640,6 +640,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i124.WatchTransactionsUseCase>(),
         gh<_i935.AddTransactionUseCase>(),
         gh<_i378.UpdateTransactionUseCase>(),
+        gh<_i131.DeleteTransactionUseCase>(),
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),

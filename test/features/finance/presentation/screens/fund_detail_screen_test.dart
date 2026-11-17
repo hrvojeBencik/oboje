@@ -119,7 +119,7 @@ void main() {
     await tester.tap(find.text('Deposit'));
     await tester.pumpAndSettle();
     await typeAmount(tester, ['3', ',', '0', '0']);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Add to fund'));
     await tester.pumpAndSettle();
 
     expect(find.text('€3,00'), findsOneWidget);
@@ -157,7 +157,12 @@ void main() {
     // itself, exercised via a race the client-side guard can't see).
     expect(
       tester
-          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
+          .widget<AppButton>(
+            find.descendant(
+              of: find.byType(BottomSheet),
+              matching: find.widgetWithText(AppButton, 'Withdraw'),
+            ),
+          )
           .onPressed,
       isNull,
     );

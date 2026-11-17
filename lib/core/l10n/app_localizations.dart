@@ -1090,6 +1090,161 @@ abstract class AppLocalizations {
   /// **'Add transaction'**
   String get addTransactionTitle;
 
+  /// No description provided for @addIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get addIncome;
+
+  /// No description provided for @addToFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to fund'**
+  String get addToFund;
+
+  /// No description provided for @withdrawFromFund.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdrawFromFund;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @closeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeLabel;
+
+  /// No description provided for @deleteTransactionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction'**
+  String get deleteTransactionAction;
+
+  /// No description provided for @deleteTransactionConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this transaction?'**
+  String get deleteTransactionConfirmTitle;
+
+  /// No description provided for @deleteTransactionConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for both of you.'**
+  String get deleteTransactionConfirmBody;
+
+  /// No description provided for @numpadDecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Decimal separator'**
+  String get numpadDecimal;
+
+  /// No description provided for @titleFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What for?'**
+  String get titleFieldHint;
+
+  /// No description provided for @chipPaidBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name}'**
+  String chipPaidBy(String name);
+
+  /// No description provided for @chipDateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get chipDateYesterday;
+
+  /// No description provided for @chipDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get chipDatePick;
+
+  /// No description provided for @chipDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get chipDone;
+
+  /// No description provided for @chipPaidByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get chipPaidByTitle;
+
+  /// No description provided for @chipDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get chipDateTitle;
+
+  /// No description provided for @chipCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get chipCategoryTitle;
+
+  /// No description provided for @chipFundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get chipFundTitle;
+
+  /// No description provided for @chipSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get chipSplitTitle;
+
+  /// No description provided for @chipSplitCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom split'**
+  String get chipSplitCustom;
+
+  /// No description provided for @amountSemanticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, zero {currency}'**
+  String amountSemanticsEmpty(String currency);
+
+  /// No description provided for @amountSemanticsWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, {whole} {currency}'**
+  String amountSemanticsWhole(int whole, String currency);
+
+  /// No description provided for @amountSemanticsFraction.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount, {whole} {currency} and {fraction} {unit}'**
+  String amountSemanticsFraction(
+    int whole,
+    String currency,
+    int fraction,
+    String unit,
+  );
+
+  /// No description provided for @fractionUnitCents.
+  ///
+  /// In en, this message translates to:
+  /// **'cents'**
+  String get fractionUnitCents;
+
+  /// No description provided for @fractionUnitThousandths.
+  ///
+  /// In en, this message translates to:
+  /// **'thousandths'**
+  String get fractionUnitThousandths;
+
   /// No description provided for @typeExpense.
   ///
   /// In en, this message translates to:

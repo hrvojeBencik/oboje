@@ -562,6 +562,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addTransactionTitle => 'Add transaction';
 
   @override
+  String get addIncome => 'Add income';
+
+  @override
+  String get addToFund => 'Add to fund';
+
+  @override
+  String get withdrawFromFund => 'Withdraw';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get closeLabel => 'Close';
+
+  @override
+  String get deleteTransactionAction => 'Delete transaction';
+
+  @override
+  String get deleteTransactionConfirmTitle => 'Delete this transaction?';
+
+  @override
+  String get deleteTransactionConfirmBody =>
+      'It will be removed for both of you.';
+
+  @override
+  String get numpadDecimal => 'Decimal separator';
+
+  @override
+  String get titleFieldHint => 'What for?';
+
+  @override
+  String chipPaidBy(String name) {
+    return 'Paid by $name';
+  }
+
+  @override
+  String get chipDateYesterday => 'Yesterday';
+
+  @override
+  String get chipDatePick => 'Pick a date';
+
+  @override
+  String get chipDone => 'Done';
+
+  @override
+  String get chipPaidByTitle => 'Paid by';
+
+  @override
+  String get chipDateTitle => 'Date';
+
+  @override
+  String get chipCategoryTitle => 'Category';
+
+  @override
+  String get chipFundTitle => 'Fund';
+
+  @override
+  String get chipSplitTitle => 'Split';
+
+  @override
+  String get chipSplitCustom => 'Custom split';
+
+  @override
+  String amountSemanticsEmpty(String currency) {
+    return 'Amount, zero $currency';
+  }
+
+  @override
+  String amountSemanticsWhole(int whole, String currency) {
+    return 'Amount, $whole $currency';
+  }
+
+  @override
+  String amountSemanticsFraction(
+    int whole,
+    String currency,
+    int fraction,
+    String unit,
+  ) {
+    return 'Amount, $whole $currency and $fraction $unit';
+  }
+
+  @override
+  String get fractionUnitCents => 'cents';
+
+  @override
+  String get fractionUnitThousandths => 'thousandths';
+
+  @override
   String get typeExpense => 'Expense';
 
   @override

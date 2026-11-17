@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/core/util/money.dart';
+import 'package:twogether_app/shared/widgets/app_amount_numpad.dart';
 import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart'
@@ -14,6 +16,7 @@ import 'package:twogether_app/core/testing/fake_photo_picker.dart';
 import 'package:twogether_app/features/attachments/data/attachment_files.dart';
 import 'package:twogether_app/features/attachments/data/photo_picker.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
@@ -49,33 +52,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   }
 
-  // The sheet (type segment, amount, chips, payer, date/receipt/note
-  // chips and the full numpad) is taller than flutter_test's default
-  // 800x600 surface, which leaves the numpad's bottom rows and the Save
-  // button off-screen — `tester.tap` on an off-screen widget silently
-  // misses. See `email_auth_form_test.dart` for the same pattern.
-  void useTallSurface(WidgetTester tester) {
-    final Size originalSize = tester.view.physicalSize;
-    final double originalRatio = tester.view.devicePixelRatio;
-    tester.view.physicalSize = const Size(393 * 3, 1400 * 3);
+  // A phone-sized surface (the sheet is full height, so it needs a real
+  // screen to lay out against).
+  void usePhoneSurface(
+    WidgetTester tester, {
+    Size size = const Size(393, 852),
+  }) {
+    tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
-    addTearDown(() {
-      tester.view.physicalSize = originalSize;
-      tester.view.devicePixelRatio = originalRatio;
-      tester.view.reset();
-    });
+    addTearDown(tester.view.reset);
   }
 
   Future<void> pumpSheetOpener(
     WidgetTester tester, {
     AddTransactionPrefill? prefill,
+    Size size = const Size(393, 852),
+    double textScale = 1,
   }) async {
-    useTallSurface(tester);
+    usePhoneSurface(tester, size: size);
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: Builder(
           builder: (BuildContext context) => Scaffold(
             body: Center(
@@ -93,62 +97,346 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets(
-    'typing 64,30, picking Groceries and saving creates the transaction',
-    (tester) async {
-      // Real Drift/sqlite3 FFI round trip, same as `quick_add_item_sheet_test`.
-      await tester.runAsync(() async {
-        await getIt<FinanceRepository>().addCategory(
-          name: 'Groceries',
-          icon: '🛒',
-          color: '#FF8A65',
-          kind: CategoryKind.expense,
-        );
-      });
-
-      final List<String> haptics = recordHaptics(tester);
-      await pumpSheetOpener(tester);
-
-      for (final String key in ['6', '4', ',', '3', '0']) {
-        await tester.tap(find.text(key));
-        await tester.pump();
-      }
-
-      expect(
-        find.byWidgetPredicate(
-          (Widget w) => w is AppAmountText && w.text == '€64,30',
-        ),
-        findsOneWidget,
+  Future<Category> seedCategory(
+    WidgetTester tester,
+    String name, {
+    CategoryKind kind = CategoryKind.expense,
+    String icon = 'cart',
+  }) async {
+    late Category category;
+    await tester.runAsync(() async {
+      category = await getIt<FinanceRepository>().addCategory(
+        name: name,
+        icon: icon,
+        color: '#FF8A65',
+        kind: kind,
       );
+    });
+    return category;
+  }
 
-      await tester.tap(find.text('Groceries'));
+  Future<List<Transaction>> savedTransactions(WidgetTester tester) async {
+    List<Transaction> transactions = const <Transaction>[];
+    await tester.runAsync(() async {
+      transactions = await getIt<FinanceRepository>().watchTransactions().first;
+    });
+    return transactions;
+  }
+
+  Future<void> typeKeys(WidgetTester tester, List<String> keys) async {
+    for (final String key in keys) {
+      final Finder numpad = find.byType(AppAmountNumpad);
+      await tester.tap(
+        key == 'backspace'
+            ? find.descendant(
+                of: numpad,
+                matching: find.byIcon(Icons.backspace_outlined),
+              )
+            : find.descendant(of: numpad, matching: find.text(key)),
+      );
       await tester.pump();
+    }
+  }
 
-      haptics.clear();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      // Saving is one haptic (success); the Save button's press is silent.
-      expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
-
-      // The sheet pops itself once `AddTransactionCubit` emits `saved`.
-      expect(find.text('open'), findsOneWidget);
-      expect(find.byType(BottomSheet), findsNothing);
-
-      List<Transaction> transactions = const <Transaction>[];
-      await tester.runAsync(() async {
-        transactions = await getIt<FinanceRepository>()
-            .watchTransactions()
-            .first;
-      });
-
-      expect(transactions, hasLength(1));
-      expect(transactions.single.amount, 6430);
-      expect(transactions.single.categoryId, isNotNull);
-
-      await disposeTree(tester);
-    },
+  Finder amountText(String text) => find.byWidgetPredicate(
+    (Widget w) => w is AppAmountText && w.text == text,
   );
+
+  Finder primaryButton(String label) => find.descendant(
+    of: find.byType(BottomSheet),
+    matching: find.widgetWithText(AppButton, label),
+  );
+
+  AppButton button(WidgetTester tester, String label) =>
+      tester.widget<AppButton>(primaryButton(label));
+
+  Future<void> tapChip(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  Finder inChip(String key, String text) =>
+      find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+
+  testWidgets('typing 64,30, picking Rent and saving creates the transaction', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    final Category rent = await seedCategory(tester, 'Rent');
+
+    final List<String> haptics = recordHaptics(tester);
+    await pumpSheetOpener(tester);
+
+    await typeKeys(tester, ['6', '4', ',', '3', '0']);
+    expect(amountText('€64,30'), findsOneWidget);
+
+    await tapChip(tester, 'categoryChip');
+    await tester.tap(find.text('Rent'));
+    await tester.pumpAndSettle();
+    expect(inChip('categoryChip', 'Rent'), findsOneWidget);
+
+    haptics.clear();
+    await tester.tap(primaryButton('Add expense'));
+    await tester.pumpAndSettle();
+
+    // Saving is one haptic (success); the Save button's press is silent.
+    expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
+    expect(find.text('open'), findsOneWidget);
+    expect(find.byType(BottomSheet), findsNothing);
+
+    final List<Transaction> transactions = await savedTransactions(tester);
+    expect(transactions, hasLength(1));
+    expect(transactions.single.amount, 6430);
+    expect(transactions.single.categoryId, rent.id);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('starts on defaults: last-used category, You, 50 / 50, Today', (
+    tester,
+  ) async {
+    final Category groceries = await seedCategory(tester, 'Groceries');
+    final Category rent = await seedCategory(tester, 'Rent');
+    await tester.runAsync(() async {
+      final FinanceRepository repo = getIt<FinanceRepository>();
+      await repo.addTransaction(
+        amount: 1000,
+        type: TransactionType.expense,
+        categoryId: groceries.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      await repo.addTransaction(
+        amount: 2000,
+        type: TransactionType.expense,
+        categoryId: rent.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+    });
+
+    await pumpSheetOpener(tester);
+
+    expect(
+      inChip('categoryChip', 'Rent'),
+      findsOneWidget,
+      reason: 'Rent was used last, even though Groceries sorts first',
+    );
+    expect(find.text('Paid by You'), findsOneWidget);
+    expect(find.text('50 / 50'), findsOneWidget);
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('falls back to the first category when none was used yet', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await seedCategory(tester, 'Rent');
+    await pumpSheetOpener(tester);
+
+    expect(inChip('categoryChip', 'Groceries'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('Save stays disabled until the amount is above zero', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+
+    expect(button(tester, 'Add expense').onPressed, isNull);
+    await typeKeys(tester, ['0']);
+    expect(button(tester, 'Add expense').onPressed, isNull);
+    await typeKeys(tester, ['6']);
+    expect(button(tester, 'Add expense').onPressed, isNotNull);
+    await typeKeys(tester, ['backspace']);
+    expect(button(tester, 'Add expense').onPressed, isNull);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('Save stays disabled without a category to save into', (
+    tester,
+  ) async {
+    await pumpSheetOpener(tester);
+
+    await typeKeys(tester, ['6']);
+    expect(button(tester, 'Add expense').onPressed, isNull);
+    expect(find.text('Choose a category'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('long-pressing backspace clears the amount', (tester) async {
+    await pumpSheetOpener(tester);
+
+    await typeKeys(tester, ['1', '2', '3']);
+    expect(amountText('€123'), findsOneWidget);
+    await tester.longPress(find.byIcon(Icons.backspace_outlined));
+    await tester.pump();
+    expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a 0-decimal currency has no decimal key and whole amounts', (
+    tester,
+  ) async {
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'JPY',
+      user1Id: 'u1',
+    );
+    await pumpSheetOpener(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(AppAmountNumpad),
+        matching: find.text(','),
+      ),
+      findsNothing,
+    );
+    await typeKeys(tester, ['5', '0', '0']);
+    expect(amountText('¥500'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a 3-decimal currency keeps three decimals', (tester) async {
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'KWD',
+      user1Id: 'u1',
+    );
+    await pumpSheetOpener(tester);
+
+    await typeKeys(tester, ['1', ',', '2', '3', '4', '5']);
+    expect(
+      amountText(formatAmountInput('1,234', currency: 'KWD')!),
+      findsOneWidget,
+    );
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a leading decimal key reads as 0,', (tester) async {
+    await pumpSheetOpener(tester);
+
+    await typeKeys(tester, [',', '5']);
+    expect(amountText('€0,5'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('the amount is read out with the currency name', (tester) async {
+    final SemanticsHandle handle = tester.ensureSemantics();
+    await pumpSheetOpener(tester);
+
+    expect(find.bySemanticsLabel('Amount, zero Euro'), findsOneWidget);
+    await typeKeys(tester, ['4', '2', ',', '8']);
+    expect(
+      find.bySemanticsLabel('Amount, 42 Euro and 80 cents'),
+      findsOneWidget,
+    );
+
+    handle.dispose();
+    await disposeTree(tester);
+  });
+
+  testWidgets('the title field swaps the numpad for the keyboard and back', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+
+    expect(find.byType(AppAmountNumpad), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
+      isFalse,
+      reason: 'nothing is pre-focused, so the keyboard stays closed',
+    );
+
+    await tester.tap(find.byKey(const Key('transactionTitleField')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppAmountNumpad), findsNothing);
+    await tester.enterText(
+      find.byKey(const Key('transactionTitleField')),
+      'Dinner',
+    );
+    await tester.pump();
+
+    // The amount takes the numpad back.
+    await tester.tap(find.byKey(const Key('amountPlaceholder')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppAmountNumpad), findsOneWidget);
+
+    await typeKeys(tester, ['9']);
+    await tester.tap(primaryButton('Add expense'));
+    await tester.pumpAndSettle();
+
+    final List<Transaction> transactions = await savedTransactions(tester);
+    expect(transactions.single.note, 'Dinner');
+    expect(transactions.single.amount, 900);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('the Paid by, Split and Date pickers set their chips', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+    await typeKeys(tester, ['8']);
+
+    await tapChip(tester, 'paidByChip');
+    await tester.tap(find.text('Former partner'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paid by Former partner'), findsOneWidget);
+
+    await tapChip(tester, 'splitChip');
+    await tester.tap(find.text('Just me'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(inChip('splitChip', 'Just me'), findsOneWidget);
+
+    await tapChip(tester, 'dateChip');
+    await tester.tap(find.text('Yesterday'));
+    await tester.pumpAndSettle();
+    expect(inChip('dateChip', 'Yesterday'), findsOneWidget);
+
+    // Paid jointly: the split no longer applies, so its chip goes.
+    await tapChip(tester, 'paidByChip');
+    await tester.tap(find.text('Shared'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('splitChip')), findsNothing);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('the date picker offers a calendar for other days', (
+    tester,
+  ) async {
+    await pumpSheetOpener(tester);
+
+    await tapChip(tester, 'dateChip');
+    await tester.tap(find.byKey(const Key('pickDateRow')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 
   testWidgets(
     '"Add receipt" opens the source chooser and a picked photo shows as a '
@@ -167,8 +455,7 @@ void main() {
       await pumpSheetOpener(tester);
       expect(find.byType(Image), findsNothing);
 
-      await tester.tap(find.byKey(const Key('addReceiptChip')));
-      await tester.pumpAndSettle();
+      await tapChip(tester, 'addReceiptChip');
       expect(find.text('Take photo'), findsOneWidget);
 
       await tester.tap(find.text('Choose from library'));
@@ -192,191 +479,172 @@ void main() {
     },
   );
 
-  testWidgets('hides the system "Settle up" category from the category chips', (
+  testWidgets('hides the system "Settle up" category from the picker', (
     tester,
   ) async {
-    await tester.runAsync(() async {
-      await getIt<FinanceRepository>().addCategory(
-        name: 'Groceries',
-        icon: '🛒',
-        color: '#FF8A65',
-        kind: CategoryKind.expense,
-      );
-      await getIt<FinanceRepository>().addCategory(
-        name: 'Settle up',
-        icon: 'wallet',
-        color: '#4A6B5D',
-        kind: CategoryKind.expense,
-      );
-    });
+    await seedCategory(tester, 'Groceries');
+    await seedCategory(tester, 'Settle up', icon: 'wallet');
 
     await pumpSheetOpener(tester);
+    await tapChip(tester, 'categoryChip');
 
-    expect(find.text('Groceries'), findsOneWidget);
+    expect(find.text('Groceries'), findsWidgets);
     expect(find.text('Settle up'), findsNothing);
 
     await disposeTree(tester);
   });
 
-  testWidgets('Save stays disabled until an amount and a category are set', (
+  testWidgets('switching to Fund hides Paid by and offers the funds', (
     tester,
   ) async {
     await tester.runAsync(() async {
-      await getIt<FinanceRepository>().addCategory(
-        name: 'Groceries',
-        icon: '🛒',
-        color: '#FF8A65',
-        kind: CategoryKind.expense,
-      );
+      final FinanceRepository repo = getIt<FinanceRepository>();
+      await repo.createFund(name: 'Holiday', icon: 'plane');
+      await repo.createFund(name: 'Car', icon: 'car');
     });
 
     await pumpSheetOpener(tester);
-
-    AppButton saveButton() =>
-        tester.widget<AppButton>(find.widgetWithText(AppButton, 'Save'));
-
-    expect(saveButton().onPressed, isNull);
-
-    await tester.tap(find.text('6'));
-    await tester.pump();
-    expect(
-      saveButton().onPressed,
-      isNull,
-      reason: 'an amount alone is not enough without a category',
-    );
-
-    await tester.tap(find.text('Groceries'));
-    await tester.pump();
-    expect(saveButton().onPressed, isNotNull);
-
-    await disposeTree(tester);
-  });
-
-  testWidgets('switching to Fund hides the payer segment and shows funds', (
-    tester,
-  ) async {
-    await tester.runAsync(() async {
-      await getIt<FinanceRepository>().createFund(name: 'Holiday', icon: '✈️');
-    });
-
-    await pumpSheetOpener(tester);
-
     final AppLocalizations l10n = AppLocalizations.of(
       tester.element(find.text('open')),
     );
-    expect(find.text(l10n.payerMe), findsOneWidget);
+    expect(find.byKey(const Key('paidByChip')), findsOneWidget);
 
     await tester.tap(find.text(l10n.typeFund));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('paidByChip')), findsNothing);
+    expect(find.text('Choose a fund'), findsOneWidget);
 
-    expect(find.text(l10n.payerMe), findsNothing);
-    expect(find.text('Holiday'), findsOneWidget);
+    await tapChip(tester, 'fundChip');
+    await tester.tap(find.text('Holiday'));
+    await tester.pumpAndSettle();
+    await typeKeys(tester, ['5']);
+    expect(button(tester, 'Add to fund').onPressed, isNotNull);
 
     await disposeTree(tester);
   });
 
-  testWidgets('the Save button stays reachable once the keyboard opens for the '
-      'note field', (tester) async {
+  testWidgets('editing pre-fills every field and can delete', (tester) async {
+    final Category groceries = await seedCategory(tester, 'Groceries');
+    late Transaction existing;
     await tester.runAsync(() async {
-      await getIt<FinanceRepository>().addCategory(
-        name: 'Groceries',
-        icon: '🛒',
-        color: '#FF8A65',
-        kind: CategoryKind.expense,
+      existing = await getIt<FinanceRepository>().addTransaction(
+        amount: 1250,
+        type: TransactionType.expense,
+        categoryId: groceries.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now().subtract(const Duration(days: 1)),
+        note: 'Dinner',
       );
     });
 
-    // A realistic phone-sized surface (393x600 logical px, matching
-    // the simulator device used for manual verification) — unlike
-    // `useTallSurface`, deliberately NOT tall enough to fit the whole
-    // sheet without scrolling once the keyboard also claims space.
-    tester.view.physicalSize = const Size(393 * 3, 600 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (BuildContext context) => Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                onPressed: () => showAddTransactionSheet(context),
-                child: const Text('open'),
-              ),
-            ),
-          ),
-        ),
-      ),
+    await pumpSheetOpener(
+      tester,
+      prefill: AddTransactionPrefill.existing(existing),
     );
-    await tester.tap(find.text('open'));
+
+    expect(amountText('€12,50'), findsOneWidget);
+    expect(find.text('Dinner'), findsOneWidget);
+    expect(inChip('dateChip', 'Yesterday'), findsOneWidget);
+    expect(inChip('categoryChip', 'Groceries'), findsOneWidget);
+    expect(find.byType(AppAmountNumpad), findsOneWidget);
+    expect(button(tester, 'Save changes').onPressed, isNotNull);
+
+    await tester.tap(find.byKey(const Key('deleteTransactionButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete this transaction?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, 'Delete transaction'));
     await tester.pumpAndSettle();
 
-    // Reveal the note field (it's `autofocus`, so this also focuses
-    // it), then simulate the keyboard opening (300 logical px = 900
-    // physical px at devicePixelRatio 3) the way the real on-screen
-    // keyboard would once the field is focused.
-    await tester.ensureVisible(find.text('Note'));
-    await tester.pump();
-    await tester.tap(find.text('Note'));
-    await tester.pump();
-    expect(find.byType(TextField), findsOneWidget);
-    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(await savedTransactions(tester), isEmpty);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a new transaction has no delete action', (tester) async {
+    await pumpSheetOpener(tester);
+    expect(find.byKey(const Key('deleteTransactionButton')), findsNothing);
+    await disposeTree(tester);
+  });
+
+  testWidgets('editing an amount and saving updates the transaction', (
+    tester,
+  ) async {
+    final Category groceries = await seedCategory(tester, 'Groceries');
+    late Transaction existing;
+    await tester.runAsync(() async {
+      existing = await getIt<FinanceRepository>().addTransaction(
+        amount: 1250,
+        type: TransactionType.expense,
+        categoryId: groceries.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+    });
+
+    await pumpSheetOpener(
+      tester,
+      prefill: AddTransactionPrefill.existing(existing),
+    );
+    await typeKeys(tester, ['backspace', 'backspace']);
+    await tester.tap(primaryButton('Save changes'));
     await tester.pumpAndSettle();
 
+    final List<Transaction> transactions = await savedTransactions(tester);
+    expect(transactions.single.amount, 1200);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('the close button dismisses without saving', (tester) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+    await typeKeys(tester, ['6']);
+
+    await tester.tap(find.byKey(const Key('closeTransactionButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsNothing);
+    expect(await savedTransactions(tester), isEmpty);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('has no overflow at text scale 2.0 on a 360x640 screen', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester, size: const Size(360, 640), textScale: 2);
+    await typeKeys(tester, ['1', '2', '3', '4', '5', '6', '7', ',', '8', '9']);
+
+    expect(tester.takeException(), isNull);
     expect(
-      tester.takeException(),
-      isNull,
-      reason: 'the sheet must not overflow once the keyboard opens',
+      tester.getRect(primaryButton('Add expense')).bottom,
+      lessThanOrEqualTo(640),
     );
 
-    final Finder scrollView = find.descendant(
-      of: find.byType(BottomSheet),
-      matching: find.byType(SingleChildScrollView),
-    );
-    expect(scrollView, findsOneWidget);
+    // The keyboard for the title field takes space too.
+    await tester.tap(find.byKey(const Key('transactionTitleField')));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 270 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(
-      tester.widget<SingleChildScrollView>(scrollView).keyboardDismissBehavior,
-      ScrollViewKeyboardDismissBehavior.onDrag,
-    );
-
-    expect(
-      find.text('Save'),
-      findsOneWidget,
-      reason: 'Save must still be reachable, not scrolled/clipped away',
-    );
-    expect(
-      tester.getRect(find.text('Save')).bottom,
-      lessThanOrEqualTo(600),
-      reason:
-          'Save must be within the (keyboard-shrunk) viewport, not '
-          'pushed below it',
+      tester.getRect(primaryButton('Add expense')).bottom,
+      lessThanOrEqualTo(640 - 270),
     );
 
     await disposeTree(tester);
   });
 
-  testWidgets('a withdrawal rejected by the repository shows the SnackBar and '
-      'leaves Save enabled again, instead of an unrecoverable spinner', (
+  testWidgets('a withdrawal rejected by the repository shows an inline '
+      'message with the error haptic and leaves Save enabled again', (
     tester,
   ) async {
-    // The client-side guard (`_exceedsFundBalance`) only knows the
-    // fund's balance as of when the sheet opened — a one-shot load,
-    // not a live subscription (see `AddTransactionCubit.
-    // _loadFundBalance`'s doc comment for why) — so it can't catch
-    // every case the repository itself still guards against (e.g. the
-    // partner withdrawing at the same time from their own device).
-    // Standing in for that race without actually racing two real
-    // writes against the same in-test database (which the widget
-    // tree's live subscriptions can't reliably observe — see
-    // `fund_detail_screen_test.dart`'s `pumpDetail` doc comment on a
-    // second real-DB write issued after the tree is already pumped
-    // and subscribed), this swaps in a fake `AddTransactionUseCase`
-    // that always throws `FinanceFailure('insufficient_funds')`,
-    // leaving everything else (categories/funds/fund-balance) on the
-    // real repository.
+    // The client-side guard only knows the balance from when the sheet
+    // opened, so it can't catch every case the repository guards against
+    // (e.g. the partner withdrawing at the same time). A fake use case
+    // that always throws `FinanceFailure('insufficient_funds')` stands in
+    // for that race.
     getIt.unregister<AddTransactionUseCase>();
     getIt.registerFactory<AddTransactionUseCase>(
       () => _AlwaysInsufficientFunds(),
@@ -385,7 +653,7 @@ void main() {
     late Fund fund;
     await tester.runAsync(() async {
       final FinanceRepository repository = getIt<FinanceRepository>();
-      fund = await repository.createFund(name: 'Holiday', icon: '✈️');
+      fund = await repository.createFund(name: 'Holiday', icon: 'plane');
       await repository.addTransaction(
         amount: 5000,
         type: TransactionType.fundDeposit,
@@ -395,6 +663,7 @@ void main() {
       );
     });
 
+    final List<String> haptics = recordHaptics(tester);
     await pumpSheetOpener(
       tester,
       prefill: AddTransactionPrefill(
@@ -409,45 +678,23 @@ void main() {
     );
     expect(find.text(l10n.availableBalance('€50,00')), findsOneWidget);
 
-    // 40,00 — comfortably within the known (€50,00) balance, so the
-    // guard doesn't block Save; the fake use case rejects it anyway.
-    for (final String key in ['4', '0', ',', '0', '0']) {
-      await tester.tap(find.text(key));
-      await tester.pump();
-    }
-    expect(
-      tester
-          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
-          .onPressed,
-      isNotNull,
-    );
+    await typeKeys(tester, ['4', '0', ',', '0', '0']);
+    expect(button(tester, 'Withdraw').onPressed, isNotNull);
 
-    await tester.tap(find.text('Save'));
-    // Not `pumpAndSettle`: before this fix, `submit`'s failure replaced
-    // `editing` with a separate `failure` state the sheet only ever
-    // rendered as an indefinitely-animating spinner, which
-    // `pumpAndSettle` would wait on forever. Bounded pumps are enough
-    // for the fake use case's rejected Future and the SnackBar's
-    // entrance animation to land.
+    haptics.clear();
+    await tester.tap(primaryButton('Withdraw'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text(l10n.insufficientFunds), findsOneWidget);
-    // The amount is still there and Save is tappable again — the sheet
-    // recovered instead of getting stuck.
-    expect(
-      find.byWidgetPredicate(
-        (Widget w) => w is AppAmountText && w.text == '€40,00',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<AppButton>(find.widgetWithText(AppButton, 'Save'))
-          .onPressed,
-      isNotNull,
-    );
+    expect(haptics, <String>['HapticFeedbackType.heavyImpact']);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(amountText('€40,00'), findsOneWidget);
+    expect(button(tester, 'Withdraw').onPressed, isNotNull);
+
+    // Typing again clears the message.
+    await typeKeys(tester, ['backspace']);
+    expect(find.text(l10n.insufficientFunds), findsNothing);
 
     await disposeTree(tester);
   });

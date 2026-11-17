@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
-    show AttachmentParent, Payer, TransactionType;
+    show AttachmentParent, CategoryKind, Payer, TransactionType;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -19,6 +19,7 @@ import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_transaction_use_case.dart';
+import '../../domain/usecases/delete_transaction_use_case.dart';
 import '../../domain/usecases/update_transaction_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_fund_use_case.dart';
@@ -48,6 +49,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     this._watchTransactions,
     this._addTransaction,
     this._updateTransaction,
+    this._deleteTransaction,
     this._clock,
     this._current,
     this._db,
@@ -81,6 +83,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final WatchTransactionsUseCase _watchTransactions;
   final AddTransactionUseCase _addTransaction;
   final UpdateTransactionUseCase _updateTransaction;
+  final DeleteTransactionUseCase _deleteTransaction;
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
@@ -95,6 +98,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   static Duration submitTimeout = const Duration(seconds: 15);
 
   StreamSubscription<_SheetData>? _subscription;
+  _SheetData? _data;
   StreamSubscription<List<Attachment>>? _receiptsSubscription;
   bool _saved = false;
 
@@ -137,10 +141,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         ).listen((_SheetData data) {
           final AddTransactionState current = state;
           if (current is! AddTransactionEditing) return;
+          final List<Category> ordered = _orderedByUsage(
+            data.categories,
+            data.txns,
+          );
+          _data = (categories: ordered, funds: data.funds, txns: data.txns);
           emit(
-            current.copyWith(
-              categories: _orderedByUsage(data.categories, data.txns),
-              funds: data.funds,
+            _withDefaults(
+              current.copyWith(categories: ordered, funds: data.funds),
             ),
           );
         });
@@ -175,7 +183,47 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (typeLocked) return;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    emit(current.copyWith(type: type, categoryId: null, fundId: null));
+    emit(
+      _withDefaults(
+        current.copyWith(type: type, categoryId: null, fundId: null),
+      ),
+    );
+  }
+
+  /// Fills in the category (or fund) a new transaction starts with: the one
+  /// used by the most recently saved transaction of this kind, else the
+  /// first (most-used) category; a fund only when there is exactly one.
+  /// Never touches an edit, and never overrides a choice already made.
+  AddTransactionEditing _withDefaults(AddTransactionEditing s) {
+    final _SheetData? data = _data;
+    if (isEditing || data == null) return s;
+    if (s.type == AddTransactionType.fund) {
+      if (s.fundId != null || data.funds.length != 1) return s;
+      return s.copyWith(fundId: data.funds.single.id);
+    }
+    if (s.categoryId != null) return s;
+    final CategoryKind kind = s.type == AddTransactionType.income
+        ? CategoryKind.income
+        : CategoryKind.expense;
+    final TransactionType txType = s.type == AddTransactionType.income
+        ? TransactionType.income
+        : TransactionType.expense;
+    final Set<String> offered = {
+      for (final Category c in data.categories)
+        if (c.kind == kind && !c.isSystem) c.id,
+    };
+    if (offered.isEmpty) return s;
+    Transaction? last;
+    for (final Transaction t in data.txns) {
+      if (t.type != txType || !offered.contains(t.categoryId)) continue;
+      if (last == null || t.updatedAt.isAfter(last.updatedAt)) last = t;
+    }
+    final String id =
+        last?.categoryId ??
+        data.categories
+            .firstWhere((Category c) => c.kind == kind && !c.isSystem)
+            .id;
+    return s.copyWith(categoryId: id);
   }
 
   /// Numpad key handler: digits, `','` and `'backspace'`. Strips leading
@@ -184,15 +232,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   void keyPressed(String key) {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    emit(
-      current.copyWith(
-        amountInput: applyNumpadKey(
-          current.amountInput,
-          key,
-          decimals: currencyDigits(_current.currency ?? 'EUR'),
-        ),
-      ),
-    );
+    final int decimals = currencyDigits(_current.currency ?? 'EUR');
+    final String next = switch (key) {
+      'clear' => '',
+      // A leading decimal separator reads as "0,".
+      ',' when current.amountInput.isEmpty && decimals > 0 => '0,',
+      _ => applyNumpadKey(current.amountInput, key, decimals: decimals),
+    };
+    emit(current.copyWith(amountInput: next));
   }
 
   void selectCategory(String categoryId) {
@@ -367,6 +414,27 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         // turn that into a failure.
       }
       emit(AddTransactionState.saved(transaction));
+    } on TimeoutException {
+      emit(current.copyWith(submitting: false, errorCode: 'timeout'));
+    } on FinanceFailure catch (e) {
+      emit(current.copyWith(submitting: false, errorCode: e.code));
+    } catch (_) {
+      emit(current.copyWith(submitting: false, errorCode: 'unknown'));
+    }
+  }
+
+  /// Deletes the transaction being edited ([isEditing]); the sheet asks
+  /// for confirmation first. Emits `deleted`, or sets `errorCode` and keeps
+  /// the sheet open when it fails.
+  Future<void> delete() async {
+    final AddTransactionState current = state;
+    final Transaction? editing = prefill?.editing;
+    if (current is! AddTransactionEditing || editing == null) return;
+    emit(current.copyWith(submitting: true, errorCode: null));
+    try {
+      await _deleteTransaction(editing.id).timeout(submitTimeout);
+      _saved = true;
+      emit(const AddTransactionState.deleted());
     } on TimeoutException {
       emit(current.copyWith(submitting: false, errorCode: 'timeout'));
     } on FinanceFailure catch (e) {

@@ -127,6 +127,18 @@ Motion tokens referenced below: `duration-fast` 120ms, `duration-base` 240ms, `d
 **States:** Custom 60 / 40, so Luka owes €48,00. One receipt attached.
 **Motion:** choosing Custom expands the slider (`duration-base`). Dragging the handle updates both shares and the result line live, with selection haptics at every 5%. The result colour cross-fades between `positive`, `negative` and `text-muted` (`duration-fast`).
 
+### Expense entry layout (implemented, amount-first)
+The app's add / edit transaction screen (`add_transaction_sheet.dart`) supersedes the two-step layout of screens 16 and 17 above: everything is one full-height sheet, with the amount first and the numpad always under the thumb.
+
+From top to bottom:
+1. **Header.** Close (×) on the left, the type segment (Expense / Income / Fund) in the middle, and in edit mode a delete action on the right (confirm dialog first). Nothing else. The segment is locked when the type is pinned (editing, withdrawing).
+2. **Amount.** Centred at 56, tabular digits that roll in (`duration-slow`, off with Reduce Motion), the currency symbol in its catalogue position, a muted zero as the placeholder. It scales down to fit, so large text never overflows. Under it a one-line, optional "What for?" field (stored as the note). Tapping the field raises the system keyboard and hides the numpad; tapping the amount brings the numpad back. The system keyboard never opens for the amount.
+3. **Chip row** (scrolls sideways, never wraps). Each chip shows its current value and opens a small picker sheet: Category (Fund for a fund transaction), Paid by (You, the partner, Shared), Split (the SplitSelector; hidden when paid jointly), Date (Today, Yesterday, Pick a date) and Receipt (the camera / library chooser; attached photos show as a gallery under the row). Defaults: the last-used category, You, 50 / 50, Today.
+4. **Numpad.** Fixed above the save button: digits, the decimal key (absent for 0-decimal currencies) and backspace (hold to clear). Keys are 56 high, 48 on screens shorter than 700.
+5. **Save button.** Full width, fixed at the bottom above the safe area: "Add expense" / "Add income" / "Add to fund" / "Withdraw", or "Save changes" when editing. Disabled until the amount is above zero and a category (or fund) is set. A failed save keeps the sheet open, plays the error haptic and shows a short message above the button.
+
+A typical expense is three taps after the amount: type it, optionally change the category, save. Swipe-to-dismiss is off so a drag across the numpad cannot discard a typed amount; the close button is the way out.
+
 ### 18. Settle up: confirm
 **For:** saying exactly what settling will record, including balance carried over from earlier months.
 **Components:** BottomSheet, Avatar (`l`: Luka → Mia), `amount-xl`, a breakdown card (carried over from October €52,30, November so far €32,20, running balance €84,50), SectionHeader (overline "What will be recorded"), TransactionRow (preview of the settlement), Button (large primary "Record €84,50 from Luka").

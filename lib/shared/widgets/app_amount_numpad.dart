@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/haptics/app_haptics.dart';
+import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
 import 'app_pressable.dart';
 
@@ -25,13 +26,24 @@ const List<String> _keys = <String>[
 ///
 /// Each key dips to 0.93 on the spring (`ease-spring`, `duration-fast`),
 /// darkens to `surface-alt` while held, and gives a light haptic.
+///
+/// [showDecimal] false leaves the decimal key's slot empty (currencies
+/// without minor units). Holding backspace emits `'clear'`. A shorter
+/// [keyHeight] fits the pad on small screens.
 class AppAmountNumpad extends StatelessWidget {
-  const AppAmountNumpad({super.key, required this.onKey});
+  const AppAmountNumpad({
+    super.key,
+    required this.onKey,
+    this.showDecimal = true,
+    this.keyHeight = defaultKeyHeight,
+  });
 
   final ValueChanged<String> onKey;
+  final bool showDecimal;
+  final double keyHeight;
 
   /// Not a token: key height from the AmountNumpad README.
-  static const double keyHeight = 56;
+  static const double defaultKeyHeight = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +52,7 @@ class AppAmountNumpad extends StatelessWidget {
       padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _keys.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
         mainAxisExtent: keyHeight,
         mainAxisSpacing: AppSpacing.space2,
@@ -48,12 +60,19 @@ class AppAmountNumpad extends StatelessWidget {
       ),
       itemBuilder: (BuildContext context, int index) {
         final String key = _keys[index];
+        if (key == ',' && !showDecimal) return const SizedBox.shrink();
         return _NumpadKey(
           value: key,
           onTap: () {
             AppHaptics.selection();
             onKey(key);
           },
+          onLongPress: key == 'backspace'
+              ? () {
+                  AppHaptics.selection();
+                  onKey('clear');
+                }
+              : null,
         );
       },
     );
@@ -61,10 +80,15 @@ class AppAmountNumpad extends StatelessWidget {
 }
 
 class _NumpadKey extends StatelessWidget {
-  const _NumpadKey({required this.value, required this.onTap});
+  const _NumpadKey({
+    required this.value,
+    required this.onTap,
+    this.onLongPress,
+  });
 
   final String value;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -74,9 +98,15 @@ class _NumpadKey extends StatelessWidget {
       button: true,
       label: isBackspace
           ? MaterialLocalizations.of(context).deleteButtonTooltip
-          : null,
+          : value == ','
+          ? AppLocalizations.of(context).numpadDecimal
+          : value,
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
       child: AppPressable(
         onTap: onTap,
+        onLongPress: onLongPress,
         pressedScale: 0.93,
         curve: AppMotion.easeSpring,
         builder: (BuildContext context, AppPressState state) =>

@@ -56,15 +56,35 @@ String formatMoney(
       : '$grouped,${(absUnits % scale).toString().padLeft(digits, '0')}';
 
   final String sign = minorUnits < 0 ? '−' : (showSign ? '+' : '');
-  if (known == null) {
-    return '$sign$currency $number';
-  }
-  if (known.symbolAfter) {
-    return '$sign$number ${known.symbol}';
-  }
-  final String gap = _hasLetter.hasMatch(known.symbol) ? ' ' : '';
-  return '$sign${known.symbol}$gap$number';
+  return '$sign${_withSymbol(number, known, currency)}';
 }
+
+/// Places the symbol of [known] (or the [code] when the catalogue does not
+/// know it) before or after the already formatted [number].
+String _withSymbol(String number, Currency? known, String code) {
+  if (known == null) return '$code $number';
+  if (known.symbolAfter) return '$number ${known.symbol}';
+  final String gap = _hasLetter.hasMatch(known.symbol) ? ' ' : '';
+  return '${known.symbol}$gap$number';
+}
+
+/// The amount being typed on the numpad ([input], e.g. `'1234,5'`) as it is
+/// shown: thousands grouped, only the decimals typed so far (so `'64,'`
+/// stays `'64,'`), and the symbol in its catalogue position. Returns null
+/// for an empty [input].
+String? formatAmountInput(String input, {required String currency}) {
+  if (input.isEmpty) return null;
+  final int comma = input.indexOf(',');
+  final String whole = comma == -1 ? input : input.substring(0, comma);
+  final String fraction = comma == -1 ? '' : input.substring(comma);
+  final String number = '${_groupThousands(int.tryParse(whole) ?? 0)}$fraction';
+  return _withSymbol(number, currencyByCode(currency), currency);
+}
+
+/// The symbol layout of [currency] around a placeholder amount of zero,
+/// e.g. `'€0'` or `'0 kr'`, used as the empty state of the amount field.
+String formatAmountPlaceholder({required String currency}) =>
+    _withSymbol('0', currencyByCode(currency), currency);
 
 /// Splits [body] (already stripped of sign and currency symbol) into an
 /// integer part and a fraction part according to the separator rules, or
