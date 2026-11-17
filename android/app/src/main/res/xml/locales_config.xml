@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages shown in Android 13+ per-app language settings. Keep in sync
+     with lib/core/l10n/app_*.arb. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="hr" />
+</locale-config>
