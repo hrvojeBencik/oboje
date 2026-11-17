@@ -294,6 +294,10 @@ import 'package:twogether_app/features/shortcuts/domain/app_action_ui.dart'
     as _i432;
 import 'package:twogether_app/features/shortcuts/presentation/root_app_action_ui.dart'
     as _i13;
+import 'package:twogether_app/features/widgets/data/home_widget_sync_service.dart'
+    as _i304;
+import 'package:twogether_app/features/widgets/data/home_widget_writer.dart'
+    as _i329;
 
 const String _test = 'test';
 const String _prod = 'prod';
@@ -307,6 +311,9 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final registerModule = _$RegisterModule();
     gh.lazySingleton<_i841.Clock>(() => registerModule.clock);
+    gh.lazySingleton<_i329.HomeWidgetWriter>(
+      () => registerModule.homeWidgetWriter,
+    );
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
     gh.lazySingleton<_i247.RootNavigator>(() => _i247.RootNavigator());
@@ -969,6 +976,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.SyncEngine>(),
         gh<_i187.DeleteAccountUseCase>(),
         gh<_i212.SessionCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i304.HomeWidgetSyncService>(
+      () => _i304.HomeWidgetSyncService(
+        gh<_i212.SessionCubit>(),
+        gh<_i329.HomeWidgetWriter>(),
+        gh<_i745.WatchRunningBalanceUseCase>(),
+        gh<_i202.WatchUpcomingEventsUseCase>(),
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i513.WatchItemsUseCase>(),
+        gh<_i846.LastUsedList>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i955.LocaleCubit>(),
+        gh<_i841.Clock>(),
       ),
     );
     gh.lazySingleton<_i676.AppActionDispatcher>(

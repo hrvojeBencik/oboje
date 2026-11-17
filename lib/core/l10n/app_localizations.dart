@@ -2987,6 +2987,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {item} to {list}'**
   String deepLinkItemAdded(String item, String list);
+
+  /// Home-screen widget balance line.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you {amount}'**
+  String widgetBalanceOwesYou(String name, String amount);
+
+  /// No description provided for @widgetBalanceYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name} {amount}'**
+  String widgetBalanceYouOwe(String name, String amount);
+
+  /// No description provided for @widgetAllSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all square'**
+  String get widgetAllSquare;
+
+  /// No description provided for @widgetNextToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get widgetNextToday;
+
+  /// No description provided for @widgetNextTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get widgetNextTomorrow;
+
+  /// No description provided for @widgetNextInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{in {count} day} other{in {count} days}}'**
+  String widgetNextInDays(int count);
+
+  /// No description provided for @widgetNextNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get widgetNextNow;
+
+  /// No description provided for @widgetNextEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} · {when}'**
+  String widgetNextEvent(String title, String when);
+
+  /// No description provided for @widgetNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned yet'**
+  String get widgetNothingPlanned;
+
+  /// No description provided for @widgetNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired yet'**
+  String get widgetNotPaired;
+
+  /// No description provided for @widgetNoLists.
+  ///
+  /// In en, this message translates to:
+  /// **'No lists yet'**
+  String get widgetNoLists;
+
+  /// No description provided for @widgetListDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to get'**
+  String get widgetListDone;
+
+  /// No description provided for @widgetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String widgetMore(int count);
+
+  /// No description provided for @widgetBalanceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance and next date'**
+  String get widgetBalanceName;
+
+  /// No description provided for @widgetBalanceDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes whom, and your next shared date.'**
+  String get widgetBalanceDescription;
+
+  /// No description provided for @widgetShoppingName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get widgetShoppingName;
+
+  /// No description provided for @widgetShoppingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your most recent list, open items first.'**
+  String get widgetShoppingDescription;
 }
 
 class _AppLocalizationsDelegate

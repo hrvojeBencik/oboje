@@ -14,6 +14,7 @@ import 'core/theme/theme_mode_cubit.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
 import 'features/shortcuts/data/quick_actions_service.dart';
+import 'features/widgets/data/home_widget_sync_service.dart';
 
 Future<void> main() async {
   if (AppConfig.sentryEnabled) {
@@ -108,6 +109,9 @@ Future<void> _runApp({bool wrap = false}) async {
   // cold-start tap or link is never missed.
   getIt<QuickActionsService>().start();
   getIt<DeepLinkService>().start();
+  // Keeps the home-screen widgets' snapshot current (and clears it on
+  // sign-out).
+  getIt<HomeWidgetSyncService>().start();
   const Widget app = TwogetherApp();
   runApp(wrap ? SentryWidget(child: app) : app);
 }

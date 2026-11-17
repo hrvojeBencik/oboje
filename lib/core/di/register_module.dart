@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../db/app_database.dart';
 import '../router/app_router.dart';
 import '../router/root_navigator.dart';
+import '../../features/widgets/data/home_widget_writer.dart';
 import '../util/clock.dart';
 
 /// Provides third-party and framework instances that cannot carry
@@ -13,6 +14,9 @@ import '../util/clock.dart';
 abstract class RegisterModule {
   @lazySingleton
   Clock get clock => SystemClock();
+
+  @lazySingleton
+  HomeWidgetWriter get homeWidgetWriter => HomeWidgetWriter();
 
   /// A method (not a getter) so injectable injects [rootNavigator] as it
   /// would a constructor parameter — see the "register module" section of

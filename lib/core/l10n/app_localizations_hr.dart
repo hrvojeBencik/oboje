@@ -1715,4 +1715,73 @@ class AppLocalizationsHr extends AppLocalizations {
   String deepLinkItemAdded(String item, String list) {
     return 'Dodano: $item u $list';
   }
+
+  @override
+  String widgetBalanceOwesYou(String name, String amount) {
+    return '$name ti duguje $amount';
+  }
+
+  @override
+  String widgetBalanceYouOwe(String name, String amount) {
+    return 'Duguješ $name $amount';
+  }
+
+  @override
+  String get widgetAllSquare => 'Kvit ste';
+
+  @override
+  String get widgetNextToday => 'danas';
+
+  @override
+  String get widgetNextTomorrow => 'sutra';
+
+  @override
+  String widgetNextInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'za $count dana',
+      one: 'za $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNextNow => 'sada';
+
+  @override
+  String widgetNextEvent(String title, String when) {
+    return '$title · $when';
+  }
+
+  @override
+  String get widgetNothingPlanned => 'Još ništa nije planirano';
+
+  @override
+  String get widgetNotPaired => 'Još niste povezani';
+
+  @override
+  String get widgetNoLists => 'Još nema popisa';
+
+  @override
+  String get widgetListDone => 'Ništa više za kupiti';
+
+  @override
+  String widgetMore(int count) {
+    return '+$count još';
+  }
+
+  @override
+  String get widgetBalanceName => 'Stanje i sljedeći datum';
+
+  @override
+  String get widgetBalanceDescription =>
+      'Tko kome duguje i vaš sljedeći zajednički datum.';
+
+  @override
+  String get widgetShoppingName => 'Popis za kupnju';
+
+  @override
+  String get widgetShoppingDescription =>
+      'Vaš najnoviji popis, otvorene stavke prve.';
 }

@@ -479,5 +479,22 @@
   "shortcutLogExpense": "Zabilježi trošak",
   "shortcutAddEvent": "Dodaj događaj",
   "shortcutStartShopping": "Kreni u kupnju",
-  "deepLinkItemAdded": "Dodano: {item} u {list}"
+  "deepLinkItemAdded": "Dodano: {item} u {list}",
+  "widgetBalanceOwesYou": "{name} ti duguje {amount}",
+  "widgetBalanceYouOwe": "Duguješ {name} {amount}",
+  "widgetAllSquare": "Kvit ste",
+  "widgetNextToday": "danas",
+  "widgetNextTomorrow": "sutra",
+  "widgetNextInDays": "{count, plural, one{za {count} dan} other{za {count} dana}}",
+  "widgetNextNow": "sada",
+  "widgetNextEvent": "{title} · {when}",
+  "widgetNothingPlanned": "Još ništa nije planirano",
+  "widgetNotPaired": "Još niste povezani",
+  "widgetNoLists": "Još nema popisa",
+  "widgetListDone": "Ništa više za kupiti",
+  "widgetMore": "+{count} još",
+  "widgetBalanceName": "Stanje i sljedeći datum",
+  "widgetBalanceDescription": "Tko kome duguje i vaš sljedeći zajednički datum.",
+  "widgetShoppingName": "Popis za kupnju",
+  "widgetShoppingDescription": "Vaš najnoviji popis, otvorene stavke prve."
 }

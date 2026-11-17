@@ -936,5 +936,27 @@
       "item": { "type": "String" },
       "list": { "type": "String" }
     }
-  }
+  },
+  "widgetBalanceOwesYou": "{name} owes you {amount}",
+  "@widgetBalanceOwesYou": {"description": "Home-screen widget balance line.", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
+  "widgetBalanceYouOwe": "You owe {name} {amount}",
+  "@widgetBalanceYouOwe": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
+  "widgetAllSquare": "You're all square",
+  "widgetNextToday": "today",
+  "widgetNextTomorrow": "tomorrow",
+  "widgetNextInDays": "{count, plural, one{in {count} day} other{in {count} days}}",
+  "@widgetNextInDays": {"placeholders": {"count": {"type": "int"}}},
+  "widgetNextNow": "now",
+  "widgetNextEvent": "{title} · {when}",
+  "@widgetNextEvent": {"placeholders": {"title": {"type": "String"}, "when": {"type": "String"}}},
+  "widgetNothingPlanned": "Nothing planned yet",
+  "widgetNotPaired": "Not paired yet",
+  "widgetNoLists": "No lists yet",
+  "widgetListDone": "Nothing left to get",
+  "widgetMore": "+{count} more",
+  "@widgetMore": {"placeholders": {"count": {"type": "int"}}},
+  "widgetBalanceName": "Balance and next date",
+  "widgetBalanceDescription": "Who owes whom, and your next shared date.",
+  "widgetShoppingName": "Shopping list",
+  "widgetShoppingDescription": "Your most recent list, open items first."
 }
