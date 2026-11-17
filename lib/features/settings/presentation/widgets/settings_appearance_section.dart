@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/haptics/haptics_cubit.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/theme/theme_mode_cubit.dart';
@@ -51,8 +55,32 @@ class SettingsAppearanceSection extends StatelessWidget {
                 ),
               ),
             ),
+          BlocBuilder<HapticsCubit, bool>(
+            bloc: getIt<HapticsCubit>(),
+            builder: (BuildContext context, bool enabled) => SettingsRow(
+              key: const Key('settingsHapticsRow'),
+              onTap: () => _setHaptics(!enabled),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.settingsHaptics,
+                      style: context.textStyles.label,
+                    ),
+                  ),
+                  Switch(value: enabled, onChanged: _setHaptics),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// Switching it on gives one tick as confirmation; off is silent.
+  static void _setHaptics(bool on) {
+    unawaited(getIt<HapticsCubit>().setEnabled(on));
+    if (on) AppHaptics.selection();
   }
 }

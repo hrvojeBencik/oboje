@@ -159,6 +159,7 @@
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
+  "settingsHaptics": "Haptics",
   "settingsDisconnect": "Disconnect",
   "settingsDisconnectConfirmTitle": "Disconnect from {name}?",
   "@settingsDisconnectConfirmTitle": {
