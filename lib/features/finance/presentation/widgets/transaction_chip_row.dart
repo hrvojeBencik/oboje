@@ -10,7 +10,7 @@ import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_state.dart';
 import 'category_monogram.dart';
-import 'finance_icon_picker.dart';
+import 'fund_emoji.dart';
 import 'transaction_pickers.dart';
 
 /// The horizontally scrollable chips under the title field. Each shows its
@@ -113,11 +113,9 @@ class TransactionChipRow extends StatelessWidget {
     }
     return AppChip(
       key: const Key('fundChip'),
-      icon: Icon(
-        selected == null
-            ? Icons.savings_outlined
-            : financeIconFor(selected.icon),
-      ),
+      icon: selected == null
+          ? const Icon(Icons.savings_outlined)
+          : FundGlyph(icon: selected.icon, size: AppSizing.iconSmall),
       label: selected?.name ?? l10n.chooseFund,
       onTap: () => showFundPicker(context, cubit, state),
     );
