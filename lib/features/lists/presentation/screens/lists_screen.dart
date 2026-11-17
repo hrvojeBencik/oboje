@@ -18,6 +18,7 @@ import '../widgets/list_card.dart';
 import '../widgets/new_list_sheet.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 
 /// Lists tab: a header with a "New list" action, the shared lists as
 /// reorderable, swipe-to-delete cards, or an empty state. Matches
@@ -172,12 +173,11 @@ class _ListsReorderable extends StatelessWidget {
         return Padding(
           key: ValueKey(list.id),
           padding: const EdgeInsets.only(bottom: AppSpacing.space3),
-          child: Dismissible(
+          child: AppSwipeToDelete(
             key: ValueKey('dismiss-${list.id}'),
-            direction: DismissDirection.endToStart,
-            onUpdate: AppHaptics.swipeThreshold,
-            onDismissed: (_) => cubit.deleteList(list.id),
-            background: const _DeleteBackground(),
+            borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+            peekKey: index == 0 ? 'swipe:lists' : null,
+            onDismissed: () => cubit.deleteList(list.id),
             child: ListCard(
               list: list,
               currency: currency,
@@ -195,23 +195,6 @@ class _ListsReorderable extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: context.colors.negativeSoft,
-        borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-      ),
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

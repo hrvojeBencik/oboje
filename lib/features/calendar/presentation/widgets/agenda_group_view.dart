@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -9,6 +8,7 @@ import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../domain/agenda_group.dart';
 import '../../domain/entities/event.dart';
 import 'agenda_event_row.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 
 /// One agenda section's caption ("TODAY" / "THIS WEEK" / "LATER") plus an
 /// `AppCard` of swipe-to-delete [AgendaEventRow]s, matching
@@ -70,21 +70,25 @@ class AgendaGroupView extends StatelessWidget {
           child: Column(
             children: [
               for (int i = 0; i < count; i++)
-                Dismissible(
+                AppSwipeToDelete(
                   key: ValueKey<String>(
                     '${group.events[i].id}-'
                     '${group.events[i].startsAt.millisecondsSinceEpoch}',
                   ),
-                  direction: DismissDirection.endToStart,
+                  borderRadius: AppSwipeToDelete.radiusFor(
+                    i,
+                    count,
+                    AppRadius.radiusMd,
+                  ),
+                  peekKey: i == 0 ? 'swipe:events' : null,
                   confirmDismiss: group.events[i].repeatRule == RepeatRule.never
                       ? null
-                      : (_) => _confirmDeleteSeries(context, group.events[i]),
+                      : () => _confirmDeleteSeries(context, group.events[i]),
                   // A series asks for confirmation, whose dialog warns.
                   onUpdate: group.events[i].repeatRule == RepeatRule.never
-                      ? AppHaptics.swipeThreshold
-                      : null,
-                  onDismissed: (_) => onDelete(group.events[i].id),
-                  background: const _DeleteBackground(),
+                      ? null
+                      : (_) {},
+                  onDismissed: () => onDelete(group.events[i].id),
                   child: AgendaEventRow(
                     event: group.events[i],
                     isPinned: pinnedIds.contains(group.events[i].id),
@@ -97,20 +101,6 @@ class AgendaGroupView extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

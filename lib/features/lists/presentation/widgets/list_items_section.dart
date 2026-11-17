@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 import '../../domain/entities/list_item.dart';
 import 'list_item_row.dart';
+
+/// Surface key of the item rows' one-time swipe-to-delete peek.
+const String kItemsSwipePeekKey = 'swipe:items';
 
 /// The unchecked items of a list: a `ReorderableListView` (long-press
 /// anywhere on a row to drag it; the default touch behavior needs no
@@ -51,12 +54,18 @@ class ListItemsSection extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (BuildContext context, int index) {
         final ListItem item = items[index];
-        return Dismissible(
+        return AppSwipeToDelete(
           key: ValueKey(item.id),
-          direction: DismissDirection.endToStart,
-          onUpdate: AppHaptics.swipeThreshold,
-          onDismissed: (_) => onDeleteItem(item.id),
-          background: const _DeleteBackground(),
+          // The first row is the card's top; the last is its bottom only
+          // when no Done section follows.
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(index == 0 ? AppRadius.radiusMd : 0),
+            bottom: Radius.circular(
+              !hasDone && index == items.length - 1 ? AppRadius.radiusMd : 0,
+            ),
+          ),
+          peekKey: index == 0 ? kItemsSwipePeekKey : null,
+          onDismissed: () => onDeleteItem(item.id),
           child: ListItemRow(
             item: item,
             listType: listType,
@@ -69,20 +78,6 @@ class ListItemsSection extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

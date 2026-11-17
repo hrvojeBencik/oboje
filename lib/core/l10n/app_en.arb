@@ -687,5 +687,22 @@
       "planned": { "type": "String" },
       "status": { "type": "String" }
     }
-  }
+  },
+  "delete": "Delete",
+  "swipeDeleteHint": "Swipe left to delete",
+  "deleteItemConfirmTitle": "Delete this item?",
+  "deleteItemConfirmBody": "It will be removed for both of you.",
+  "itemSaved": "Saved",
+  "itemTitleHint": "Item",
+  "itemNotesHint": "Add notes",
+  "chipPrice": "Price",
+  "chipAssignee": "Assignee",
+  "chipLink": "Link",
+  "dueTomorrow": "Tomorrow",
+  "dueThisWeekend": "This weekend",
+  "dueNextWeek": "Next week",
+  "dueCalendar": "Pick a date",
+  "dueDateTitle": "Due date",
+  "assigneeTitle": "Assigned to",
+  "linkTitle": "Link"
 }

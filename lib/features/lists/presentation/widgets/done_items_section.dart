@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 import '../../domain/entities/list_item.dart';
 import 'list_item_row.dart';
+import 'list_items_section.dart' show kItemsSwipePeekKey;
 
 /// The checked items of a list, under a "Done" caption divider, matching
 /// `ListDetailSimple.dc.html` / `ListDetailComplex.dc.html`. Each row is
@@ -56,12 +57,16 @@ class DoneItemsSection extends StatelessWidget {
           ),
         ),
         for (int i = 0; i < items.length; i++)
-          Dismissible(
+          AppSwipeToDelete(
             key: ValueKey(items[i].id),
-            direction: DismissDirection.endToStart,
-            onUpdate: AppHaptics.swipeThreshold,
-            onDismissed: (_) => onDeleteItem(items[i].id),
-            background: const _DeleteBackground(),
+            // Always the card's bottom; never its top (the Done caption is).
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(
+                i == items.length - 1 ? AppRadius.radiusMd : 0,
+              ),
+            ),
+            peekKey: i == 0 ? kItemsSwipePeekKey : null,
+            onDismissed: () => onDeleteItem(items[i].id),
             child: ListItemRow(
               item: items[i],
               listType: listType,
@@ -74,20 +79,6 @@ class DoneItemsSection extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }
