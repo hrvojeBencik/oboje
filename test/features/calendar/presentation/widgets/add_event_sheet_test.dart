@@ -6,6 +6,7 @@ import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
 import 'package:twogether_app/features/calendar/domain/entities/event.dart';
 import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart';
@@ -15,6 +16,14 @@ import 'package:twogether_app/shared/widgets/app_button.dart';
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
+    // Pin the clock to today at 10:17, so "next full hour" never rolls
+    // past midnight (these tests failed when run after 22:00).
+    final DateTime now = DateTime.now();
+    getIt
+      ..unregister<Clock>()
+      ..registerSingleton<Clock>(
+        FixedClock(DateTime(now.year, now.month, now.day, 10, 17)),
+      );
     getIt<CurrentPartnership>().set(
       partnershipId: 'p1',
       userId: 'u1',
