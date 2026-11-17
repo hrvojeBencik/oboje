@@ -14,9 +14,17 @@ import 'core/theme/theme_mode_cubit.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
 import 'features/shortcuts/data/quick_actions_service.dart';
+import 'features/store_demo/store_demo.dart';
+import 'features/store_demo/store_demo_app.dart';
 import 'features/widgets/data/home_widget_sync_service.dart';
 
 Future<void> main() async {
+  // `STORE_DEMO` is a compile-time constant: without the flag this branch
+  // and all of `features/store_demo` are dropped from the build.
+  if (StoreDemo.enabled) {
+    await runStoreDemoApp();
+    return;
+  }
   if (AppConfig.sentryEnabled) {
     await SentryFlutter.init((options) {
       options.dsn = AppConfig.sentryDsn;
