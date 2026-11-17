@@ -18,12 +18,17 @@ class AppChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.icon,
+    this.semanticLabel,
   });
 
   final String label;
   final bool selected;
   final VoidCallback? onTap;
   final Widget? icon;
+
+  /// Read by screen readers instead of [label], for chips whose value alone
+  /// is ambiguous ("Time: 19:00 – 20:00").
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +40,7 @@ class AppChip extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: selected,
+      label: semanticLabel,
       child: SizedBox(
         height: AppSizing.tapTarget,
         child: AppPressable(
@@ -77,7 +83,9 @@ class AppChip extends StatelessWidget {
                         fontSize: 13,
                         height: 16 / 13,
                       ),
-                      child: Text(label),
+                      child: semanticLabel == null
+                          ? Text(label)
+                          : ExcludeSemantics(child: Text(label)),
                     ),
                   ],
                 ),
