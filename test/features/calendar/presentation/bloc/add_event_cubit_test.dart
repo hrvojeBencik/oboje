@@ -6,6 +6,7 @@ import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/calendar/domain/entities/event.dart';
 import 'package:twogether_app/features/calendar/domain/reminder_option.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/add_event_use_case.dart';
+import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/update_event_use_case.dart';
 import 'package:twogether_app/features/calendar/presentation/bloc/add_event_cubit.dart';
 import 'package:twogether_app/features/calendar/presentation/bloc/add_event_state.dart';
@@ -13,6 +14,8 @@ import 'package:twogether_app/features/calendar/presentation/bloc/add_event_stat
 class _MockAddEvent extends Mock implements AddEventUseCase {}
 
 class _MockUpdateEvent extends Mock implements UpdateEventUseCase {}
+
+class _MockDeleteEvent extends Mock implements DeleteEventUseCase {}
 
 final DateTime _now = DateTime.utc(2026, 3, 15, 9);
 
@@ -35,13 +38,22 @@ void main() {
 
   late _MockAddEvent addEvent;
   late _MockUpdateEvent updateEvent;
+  late _MockDeleteEvent deleteEvent;
 
-  AddEventCubit buildCubit({Event? editing}) =>
-      AddEventCubit(editing, addEvent, updateEvent, FixedClock(_now));
+  AddEventCubit buildCubit({Event? editing, DateTime? initialDay}) =>
+      AddEventCubit(
+        editing,
+        initialDay,
+        addEvent,
+        updateEvent,
+        deleteEvent,
+        FixedClock(_now),
+      );
 
   setUp(() {
     addEvent = _MockAddEvent();
     updateEvent = _MockUpdateEvent();
+    deleteEvent = _MockDeleteEvent();
   });
 
   group('creating', () {
@@ -86,7 +98,7 @@ void main() {
     );
 
     blocTest<AddEventCubit, AddEventState>(
-      'toggleAllDay(false) leaves startsAt untouched',
+      'toggleAllDay(false) restores the time slot from before',
       build: buildCubit,
       act: (cubit) {
         cubit.selectDate(DateTime(2026, 4, 1));
@@ -96,7 +108,8 @@ void main() {
       },
       verify: (cubit) {
         final state = cubit.state as AddEventEditing;
-        expect(state.startsAt, DateTime(2026, 4, 1));
+        expect(state.startsAt, DateTime(2026, 4, 1, 14, 30));
+        expect(state.endsAt, DateTime(2026, 4, 1, 15, 30));
         expect(state.allDay, isFalse);
       },
     );
@@ -128,6 +141,7 @@ void main() {
           () => addEvent(
             title: 'Anniversary dinner',
             startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
             allDay: false,
             location: 'Ambar',
             category: null,
@@ -149,6 +163,7 @@ void main() {
           () => addEvent(
             title: 'Anniversary dinner',
             startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
             allDay: false,
             location: 'Ambar',
             category: null,
@@ -307,33 +322,76 @@ void main() {
     );
   });
 
-  group('end and repeat', () {
-    test(
-      'toggleEnd defaults to start + 1h; moving the start keeps the length',
-      () {
-        final AddEventCubit cubit = buildCubit();
-        addTearDown(cubit.close);
-        final DateTime start = (cubit.state as AddEventEditing).startsAt;
-        cubit.toggleEnd(true);
-        expect(
-          (cubit.state as AddEventEditing).endsAt,
-          start.add(const Duration(hours: 1)),
-        );
-        cubit.selectTime(start.hour == 23 ? 0 : start.hour + 1, 15);
-        final AddEventEditing s = cubit.state as AddEventEditing;
-        expect(s.endsAt!.difference(s.startsAt), const Duration(hours: 1));
-        cubit.toggleEnd(false);
-        expect((cubit.state as AddEventEditing).endsAt, isNull);
-      },
-    );
+  group('defaults', () {
+    test('a new event starts the next full hour, one hour long', () {
+      final AddEventCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      final AddEventEditing s = cubit.state as AddEventEditing;
+      expect(
+        s.startsAt,
+        DateTime(_now.year, _now.month, _now.day, _now.hour + 1),
+      );
+      expect(s.endsAt!.difference(s.startsAt), const Duration(hours: 1));
+      expect(s.allDay, isFalse);
+      expect(s.repeatRule, RepeatRule.never);
+    });
 
-    test('an end not after the start is invalid and blocks submit', () async {
+    test('the selected calendar day is used, at the next full hour', () {
+      final AddEventCubit cubit = buildCubit(initialDay: DateTime(2026, 5, 2));
+      addTearDown(cubit.close);
+      final AddEventEditing s = cubit.state as AddEventEditing;
+      expect(s.startsAt, DateTime(2026, 5, 2, _now.hour + 1));
+      expect(s.endsAt, DateTime(2026, 5, 2, _now.hour + 2));
+    });
+  });
+
+  group('end and repeat', () {
+    test('moving the start keeps the length', () {
+      final AddEventCubit cubit = buildCubit(initialDay: DateTime(2026, 5, 2));
+      addTearDown(cubit.close);
+      cubit.selectDuration(const Duration(hours: 2));
+      cubit.selectTime(16, 15);
+      final AddEventEditing s = cubit.state as AddEventEditing;
+      expect(s.startsAt, DateTime(2026, 5, 2, 16, 15));
+      expect(s.endsAt, DateTime(2026, 5, 2, 18, 15));
+      cubit.selectDate(DateTime(2026, 5, 9));
+      expect(
+        (cubit.state as AddEventEditing).endsAt,
+        DateTime(2026, 5, 9, 18, 15),
+      );
+    });
+
+    test('quick picks set the duration; evening ends at 23:00', () {
+      final AddEventCubit cubit = buildCubit(initialDay: DateTime(2026, 5, 2));
+      addTearDown(cubit.close);
+      cubit.selectTime(19, 0);
+      cubit.selectDuration(const Duration(minutes: 30));
+      expect(
+        (cubit.state as AddEventEditing).endsAt,
+        DateTime(2026, 5, 2, 19, 30),
+      );
+      cubit.selectEndOfEvening();
+      expect((cubit.state as AddEventEditing).endsAt, DateTime(2026, 5, 2, 23));
+      cubit.clearEnd();
+      expect((cubit.state as AddEventEditing).endsAt, isNull);
+    });
+
+    test('an end time before the start rolls over to the next day', () {
+      final AddEventCubit cubit = buildCubit(initialDay: DateTime(2026, 5, 2));
+      addTearDown(cubit.close);
+      cubit.selectTime(22, 0);
+      cubit.selectEndTime(1, 0);
+      final AddEventEditing s = cubit.state as AddEventEditing;
+      expect(s.endsAt, DateTime(2026, 5, 3, 1));
+      expect(s.endInvalid, isFalse);
+    });
+
+    test('an end before the start day is invalid and blocks submit', () async {
       final AddEventCubit cubit = buildCubit();
       addTearDown(cubit.close);
       cubit.titleChanged('X');
-      cubit.toggleEnd(true);
       final DateTime start = (cubit.state as AddEventEditing).startsAt;
-      cubit.selectEndTime(start.hour, start.minute);
+      cubit.selectEndDate(start.subtract(const Duration(days: 1)));
       expect((cubit.state as AddEventEditing).endInvalid, isTrue);
       await cubit.submit();
       expect(cubit.state, isA<AddEventEditing>());
@@ -343,6 +401,14 @@ void main() {
           startsAt: any(named: 'startsAt'),
         ),
       );
+    });
+
+    test('delete calls the use case for the edited event', () async {
+      when(() => deleteEvent('e1')).thenAnswer((_) async {});
+      final AddEventCubit cubit = buildCubit(editing: _existingEvent());
+      addTearDown(cubit.close);
+      expect(await cubit.delete(), isTrue);
+      verify(() => deleteEvent('e1')).called(1);
     });
 
     test(
@@ -365,7 +431,6 @@ void main() {
         addTearDown(cubit.close);
         cubit.titleChanged('Trip');
         cubit.toggleAllDay(true);
-        cubit.toggleEnd(true);
         final AddEventEditing s = cubit.state as AddEventEditing;
         expect(s.endsAt, s.startsAt);
         cubit.selectEndDate(s.startsAt.add(const Duration(days: 2)));

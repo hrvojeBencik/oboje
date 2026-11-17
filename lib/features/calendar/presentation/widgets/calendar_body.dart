@@ -13,6 +13,7 @@ import '../../domain/agenda_group.dart';
 import '../../domain/entities/event.dart';
 import '../bloc/calendar_cubit.dart';
 import '../bloc/calendar_state.dart';
+import '../selected_calendar_day.dart';
 import 'add_event_sheet.dart';
 import 'calendar_strip_section.dart';
 import 'agenda_event_row.dart';
@@ -94,7 +95,8 @@ class _CalendarLoadedView extends StatelessWidget {
         title: l10n.emptyCalendarTitle,
         body: l10n.emptyCalendarBody,
         actionLabel: l10n.emptyCalendarAction,
-        onAction: () => showAddEventSheet(context),
+        onAction: () =>
+            showAddEventSheet(context, initialDay: selectedCalendarDay(state)),
       );
     } else {
       agenda = ListView(

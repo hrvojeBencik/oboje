@@ -544,6 +544,68 @@
       "date": { "type": "String" }
     }
   },
+  "eventWhatsHappening": "What's happening?",
+  "addEvent": "Add event",
+  "eventChipDate": "Date",
+  "eventChipTime": "Time",
+  "eventChipMore": "More",
+  "eventMoreTitle": "More",
+  "eventPinned": "Pinned",
+  "tomorrow": "Tomorrow",
+  "thisWeekend": "This weekend",
+  "nextWeek": "Next week",
+  "eventStarts": "Starts",
+  "eventLastDay": "Last day",
+  "durationHalfHour": "30 min",
+  "durationOneHour": "1 hour",
+  "durationTwoHours": "2 hours",
+  "durationEvening": "All evening",
+  "durationNoEnd": "No end",
+  "repeatEveryDay": "Every day",
+  "repeatEveryWeek": "Every week",
+  "repeatEveryTwoWeeksPhrase": "Every 2 weeks",
+  "repeatEveryMonth": "Every month",
+  "repeatEveryYear": "Every year",
+  "eventSummaryRepeat": "{rule} · from {when}",
+  "@eventSummaryRepeat": {
+    "placeholders": {
+      "rule": { "type": "String" },
+      "when": { "type": "String" }
+    }
+  },
+  "eventSummaryUntil": "{summary} · until {date}",
+  "@eventSummaryUntil": {
+    "placeholders": {
+      "summary": { "type": "String" },
+      "date": { "type": "String" }
+    }
+  },
+  "eventSummaryJoin": "{day} · {time}",
+  "@eventSummaryJoin": {
+    "placeholders": {
+      "day": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  },
+  "eventSummaryRange": "{from} – {to}",
+  "@eventSummaryRange": {
+    "placeholders": {
+      "from": { "type": "String" },
+      "to": { "type": "String" }
+    }
+  },
+  "eventWhenSemantics": "When: {summary}. Tap to change the date.",
+  "@eventWhenSemantics": {
+    "placeholders": {
+      "summary": { "type": "String" }
+    }
+  },
+  "reminderChipValue": "{label} before",
+  "@reminderChipValue": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
   "calendarWeek": "Week",
   "calendarMonth": "Month",
   "calendarToday": "Today",

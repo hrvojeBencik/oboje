@@ -107,7 +107,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Board games night');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Add event'));
     await tester.pumpAndSettle();
 
     expect(find.text('Board games night'), findsOneWidget);
