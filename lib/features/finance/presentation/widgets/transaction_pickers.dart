@@ -11,7 +11,7 @@ import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_state.dart';
 import 'category_monogram.dart';
-import 'finance_icon_picker.dart';
+import 'fund_emoji.dart';
 
 // The small pickers behind the chips of the add/edit transaction screen.
 // Each is a bottom sheet listing the options; choosing one applies it
@@ -72,7 +72,7 @@ Future<void> showFundPicker(
         children: [
           for (final Fund fund in state.funds)
             AppPickerRow(
-              leading: Icon(financeIconFor(fund.icon), size: AppSizing.icon),
+              leading: FundGlyph(icon: fund.icon, size: AppSizing.icon),
               label: fund.name,
               selected: fund.id == state.fundId,
               onTap: () {

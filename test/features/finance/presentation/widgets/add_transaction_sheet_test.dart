@@ -26,6 +26,7 @@ import 'package:twogether_app/features/finance/presentation/bloc/add_transaction
 import 'package:twogether_app/features/finance/presentation/bloc/add_transaction_state.dart';
 import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 import 'package:twogether_app/shared/widgets/app_button.dart';
+import 'package:twogether_app/shared/widgets/app_picker_row.dart';
 
 import '../../../../support/haptics_recorder.dart';
 
@@ -511,6 +512,60 @@ void main() {
     await tester.pumpAndSettle();
     await typeKeys(tester, ['5']);
     expect(button(tester, 'Add to fund').onPressed, isNotNull);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('fund picker rows and the chip show the fund emoji', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final FinanceRepository repo = getIt<FinanceRepository>();
+      await repo.createFund(name: 'Lisbon', icon: '✈️');
+      await repo.createFund(name: 'Savings', icon: 'piggy-bank');
+    });
+
+    await pumpSheetOpener(tester);
+    final AppLocalizations l10n = AppLocalizations.of(
+      tester.element(find.text('open')),
+    );
+    await tester.tap(find.text(l10n.typeFund));
+    await tester.pumpAndSettle();
+    await tapChip(tester, 'fundChip');
+
+    Finder rowOf(String label) => find.ancestor(
+      of: find.text(label),
+      matching: find.byType(AppPickerRow),
+    );
+    // The emoji fund shows its emoji; the piggy fund keeps the piggy icon.
+    expect(
+      find.descendant(of: rowOf('Lisbon'), matching: find.text('✈️')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: rowOf('Savings'),
+        matching: find.byIcon(Icons.savings_outlined),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Lisbon'));
+    await tester.pumpAndSettle();
+    expect(inChip('fundChip', 'Lisbon'), findsOneWidget);
+    expect(inChip('fundChip', '✈️'), findsOneWidget);
+
+    await tapChip(tester, 'fundChip');
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    expect(inChip('fundChip', 'Savings'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('fundChip')),
+        matching: find.byIcon(Icons.savings_outlined),
+      ),
+      findsOneWidget,
+    );
 
     await disposeTree(tester);
   });
