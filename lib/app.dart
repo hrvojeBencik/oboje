@@ -8,6 +8,7 @@ import 'core/l10n/app_localizations.dart';
 import 'core/l10n/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/router/root_navigator.dart';
+import 'core/session/currency_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/session/presentation/widgets/session_navigator.dart';
@@ -61,7 +62,9 @@ class TwogetherApp extends StatelessWidget {
                       // switch in Settings.
                       Intl.defaultLocale = Localizations.localeOf(context)
                           .toString();
-                      return child ?? const SizedBox.shrink();
+                      return CurrencyScope(
+                        child: child ?? const SizedBox.shrink(),
+                      );
                     },
                     debugShowCheckedModeBanner: false,
                   ),

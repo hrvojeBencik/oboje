@@ -1,9 +1,9 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -44,7 +44,7 @@ class FundFormFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

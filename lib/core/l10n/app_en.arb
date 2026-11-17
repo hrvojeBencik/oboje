@@ -782,5 +782,19 @@
   "onboardingExpense": "Log a shared expense",
   "onboardingEvent": "Add a date to remember",
   "onboardingSkip": "Skip for now",
-  "onboardingShoppingListName": "Shopping"
+  "onboardingShoppingListName": "Shopping",
+  "settingsCurrencyChangeTitle": "Change currency to {code}?",
+  "@settingsCurrencyChangeTitle": {
+    "placeholders": {
+      "code": { "type": "String" }
+    }
+  },
+  "settingsCurrencyChangeBody": "Both of you will see amounts in {name}. Existing amounts are not converted.",
+  "@settingsCurrencyChangeBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "settingsCurrencyChangeConfirm": "Change",
+  "settingsCurrencyOffline": "You are offline. Connect to the internet to change the currency."
 }

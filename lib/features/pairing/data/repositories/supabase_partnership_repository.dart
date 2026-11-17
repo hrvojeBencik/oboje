@@ -22,6 +22,7 @@ const List<String> _knownFailureCodes = [
   'already_paired',
   'no_active_partnership',
   'not_authenticated',
+  'invalid_currency',
 ];
 
 /// [PartnershipRepository] backed by Supabase: the pairing RPCs for
@@ -153,6 +154,26 @@ class SupabasePartnershipRepository implements PartnershipRepository {
       await _client.rpc<void>('disconnect_partnership');
     } on PostgrestException catch (e) {
       throw _mapError(e);
+    }
+  }
+
+  @override
+  Future<void> setCurrency(String currency) async {
+    try {
+      final Map<String, dynamic> json = await _client.rpc<Map<String, dynamic>>(
+        'set_partnership_currency',
+        params: <String, Object?>{'p_currency': currency},
+      );
+      // Mirror the server's row at once; the partner receives it through
+      // the `partnerships` realtime stream / pull.
+      _mirror(json);
+    } on PostgrestException catch (e) {
+      throw _mapError(e);
+    } on PairingFailure {
+      rethrow;
+    } on Exception {
+      // Socket / DNS / timeout: the server was not reached.
+      throw const PairingFailure('offline');
     }
   }
 

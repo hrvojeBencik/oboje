@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:injectable/injectable.dart';
 
 /// Who a stored user id (`created_by`, `assigned_to`, ...) points at.
@@ -15,7 +16,7 @@ class CurrentPartnership {
   String? _partnershipId;
   String? _userId;
   String? _partnerId;
-  String? _currency;
+  final ValueNotifier<String?> _currency = ValueNotifier<String?>(null);
   String? _user1Id;
 
   /// The id of the active partnership, or `null` if there isn't one.
@@ -28,7 +29,14 @@ class CurrentPartnership {
   String? get partnerId => _partnerId;
 
   /// The partnership's currency code, or `null` if there isn't one.
-  String? get currency => _currency;
+  String? get currency => _currency.value;
+
+  /// Notifies when [currency] changes (the partnership's currency was
+  /// changed by either partner), so money screens can re-render.
+  ValueListenable<String?> get currencyListenable => _currency;
+
+  /// Applies a currency change without touching the other fields.
+  void updateCurrency(String currency) => _currency.value = currency;
 
   /// Resolves [userId] to the signed-in user, the current partner, or
   /// [AuthorKind.former] for anything else (including `null`).
@@ -60,7 +68,7 @@ class CurrentPartnership {
     _partnershipId = partnershipId;
     _userId = userId;
     _partnerId = partnerId;
-    _currency = currency;
+    _currency.value = currency;
     _user1Id = user1Id;
   }
 
@@ -69,7 +77,7 @@ class CurrentPartnership {
     _partnershipId = null;
     _userId = null;
     _partnerId = null;
-    _currency = null;
+    _currency.value = null;
     _user1Id = null;
   }
 

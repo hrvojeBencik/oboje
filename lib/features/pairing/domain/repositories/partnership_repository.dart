@@ -5,7 +5,7 @@ import '../entities/partnership.dart';
 /// `create_partnership` / `join_partnership` / `disconnect_partnership`
 /// (`invalid_code`, `expired`, `own_code`, `already_paired`,
 /// `already_has_partnership`, `no_active_partnership`, `not_authenticated`,
-/// `code_generation_failed`), or `'unknown'` for anything unrecognized.
+/// `code_generation_failed`, `invalid_currency`, `offline`), or `'unknown'` for anything unrecognized.
 class PairingFailure implements Exception {
   const PairingFailure(this.code);
 
@@ -28,4 +28,9 @@ abstract class PartnershipRepository {
   Future<Partnership> join(String code);
 
   Future<void> disconnect();
+
+  /// Changes the active partnership's currency for both partners (online
+  /// only). Throws [PairingFailure] with `offline` when the server cannot
+  /// be reached, `invalid_currency` or `no_active_partnership` otherwise.
+  Future<void> setCurrency(String currency);
 }

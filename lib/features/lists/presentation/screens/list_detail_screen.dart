@@ -1,3 +1,5 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -6,7 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
@@ -47,7 +48,7 @@ class _ListDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     return MultiBlocListener(
       listeners: [
         // Pops the screen once the list itself disappears (deleted by

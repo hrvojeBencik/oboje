@@ -20,7 +20,7 @@ import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_profile_section.dart';
 
 /// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
-/// partnership currency (read-only), appearance (System / Light / Dark)
+/// partnership currency, appearance (System / Light / Dark)
 /// and account sign-out.
 @RoutePage()
 class SettingsScreen extends StatefulWidget {
@@ -124,7 +124,10 @@ class _SettingsList extends StatelessWidget {
               onDisconnected: onDisconnected,
             ),
             const SizedBox(height: AppSpacing.space4),
-            SettingsCurrencySection(currency: data.partnership!.currency),
+            SettingsCurrencySection(
+              currency: data.partnership!.currency,
+              onChanged: onDisconnected,
+            ),
             const SizedBox(height: AppSpacing.space4),
           ],
           const SettingsAppearanceSection(),

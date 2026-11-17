@@ -1,9 +1,9 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/di/injection.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../domain/entities/fund.dart';
@@ -43,7 +43,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
   late String _amountInput = widget.fund?.targetAmount == null
       ? ''
       : amountInputFromMinor(widget.fund!.targetAmount!, currency: _currency);
-  String get _currency => getIt<CurrentPartnership>().currency ?? 'EUR';
+  String get _currency => context.partnershipCurrency;
 
   late DateTime? _deadline = widget.fund?.deadline;
   String _name = '';

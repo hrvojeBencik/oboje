@@ -59,6 +59,22 @@ class FakePartnershipRepository implements PartnershipRepository {
     return partnership;
   }
 
+  /// Makes [setCurrency] throw `PairingFailure(failWith)` while set.
+  String? failWith;
+
+  /// Currencies passed to [setCurrency], in order.
+  final List<String> setCurrencyCalls = <String>[];
+
+  @override
+  Future<void> setCurrency(String currency) async {
+    setCurrencyCalls.add(currency);
+    final String? code = failWith;
+    if (code != null) throw PairingFailure(code);
+    final Partnership? current = _current;
+    if (current == null) throw const PairingFailure('no_active_partnership');
+    setCurrent(current.copyWith(currency: currency));
+  }
+
   @override
   Future<void> disconnect() async => setCurrent(null);
 }

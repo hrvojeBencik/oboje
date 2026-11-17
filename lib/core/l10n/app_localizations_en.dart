@@ -1453,4 +1453,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingShoppingListName => 'Shopping';
+
+  @override
+  String settingsCurrencyChangeTitle(String code) {
+    return 'Change currency to $code?';
+  }
+
+  @override
+  String settingsCurrencyChangeBody(String name) {
+    return 'Both of you will see amounts in $name. Existing amounts are not converted.';
+  }
+
+  @override
+  String get settingsCurrencyChangeConfirm => 'Change';
+
+  @override
+  String get settingsCurrencyOffline =>
+      'You are offline. Connect to the internet to change the currency.';
 }

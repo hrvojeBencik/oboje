@@ -1,3 +1,5 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
@@ -73,7 +75,7 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   late String _note = widget.rule?.note ?? '';
   bool _saving = false;
 
-  String get _currency => getIt<CurrentPartnership>().currency ?? 'EUR';
+  String get _currency => context.partnershipCurrency;
 
   Payer get _mePayer =>
       getIt<CurrentPartnership>().isUser1 ? Payer.user1 : Payer.user2;
