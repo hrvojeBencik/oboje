@@ -2688,6 +2688,36 @@ abstract class AppLocalizations {
   /// **'Finish'**
   String get shoppingFinish;
 
+  /// No description provided for @logAsExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Log as expense'**
+  String get logAsExpense;
+
+  /// No description provided for @listExpenseNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count, plural, =1{1 item} other{{count} items}}'**
+  String listExpenseNote(String name, int count);
+
+  /// No description provided for @expenseLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense logged'**
+  String get expenseLogged;
+
+  /// No description provided for @clearTickedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear ticked items'**
+  String get clearTickedItems;
+
+  /// No description provided for @itemsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item removed} other{{count} items removed}}'**
+  String itemsCleared(int count);
+
   /// No description provided for @shoppingEmpty.
   ///
   /// In en, this message translates to:

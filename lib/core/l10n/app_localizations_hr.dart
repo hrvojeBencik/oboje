@@ -1522,6 +1522,39 @@ class AppLocalizationsHr extends AppLocalizations {
   String get shoppingFinish => 'Završi';
 
   @override
+  String get logAsExpense => 'Zabilježi kao trošak';
+
+  @override
+  String listExpenseNote(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get expenseLogged => 'Trošak je zabilježen';
+
+  @override
+  String get clearTickedItems => 'Očisti označeno';
+
+  @override
+  String itemsCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uklonjeno $count stavki',
+      few: 'Uklonjene $count stavke',
+      one: 'Uklonjena $count stavka',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shoppingEmpty => 'Nema se što kupiti';
 
   @override

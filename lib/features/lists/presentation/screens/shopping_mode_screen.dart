@@ -16,7 +16,9 @@ import '../../domain/entities/list_item.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import '../widgets/item_add_bar.dart';
+import '../widgets/log_list_expense.dart';
 import '../widgets/shopping_items_list.dart';
+import '../widgets/undo_delete_snackbar.dart';
 
 /// Full-screen shopping mode for one list: big rows, checked items sink to
 /// an "In the cart" section, progress up top and a quick-add field at the
@@ -81,6 +83,25 @@ class _ShoppingModeBodyState extends State<_ShoppingModeBody> {
               p is ListDetailLoaded && !_isComplete(p) && _isComplete(c),
           listener: (_, _) => AppHaptics.success(),
         ),
+        // "Clear ticked items" (after logging the trip) soft-deletes
+        // with Undo, same SnackBar as the list detail screen.
+        BlocListener<ListDetailCubit, ListDetailState>(
+          listenWhen: (ListDetailState p, ListDetailState c) =>
+              c is ListDetailLoaded &&
+              c.pendingDelete != null &&
+              (p is! ListDetailLoaded ||
+                  p.pendingDelete?.id != c.pendingDelete?.id),
+          listener: (BuildContext context, _) =>
+              showUndoDeleteSnackBar(context, context.read<ListDetailCubit>()),
+        ),
+        BlocListener<ListDetailCubit, ListDetailState>(
+          listenWhen: (ListDetailState p, ListDetailState c) =>
+              p is ListDetailLoaded &&
+              p.pendingDelete != null &&
+              (c is! ListDetailLoaded || c.pendingDelete == null),
+          listener: (BuildContext context, _) =>
+              ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+        ),
       ],
       child: BlocBuilder<ListDetailCubit, ListDetailState>(
         builder: (BuildContext context, ListDetailState state) =>
@@ -137,11 +158,33 @@ class _Loaded extends StatelessWidget {
                   AppSpacing.space4,
                   AppSpacing.space3,
                 ),
-                child: AppButton(
-                  key: const Key('shoppingFinishButton'),
-                  label: l10n.shoppingFinish,
-                  haptic: false,
-                  onPressed: onClose,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        key: const Key('shoppingFinishButton'),
+                        label: l10n.shoppingFinish,
+                        variant: AppButtonVariant.secondary,
+                        haptic: false,
+                        onPressed: onClose,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.space3),
+                    Expanded(
+                      child: AppButton(
+                        key: const Key('shoppingLogExpenseButton'),
+                        label: l10n.logAsExpense,
+                        onPressed: () => unawaited(
+                          logListAsExpense(
+                            context,
+                            cubit: cubit,
+                            list: state.list,
+                            items: state.items,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ColoredBox(
