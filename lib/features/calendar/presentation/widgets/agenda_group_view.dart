@@ -6,6 +6,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../domain/agenda_group.dart';
+import '../../domain/device_calendar_source.dart';
+import '../../domain/device_events.dart';
 import '../../domain/entities/event.dart';
 import 'agenda_event_row.dart';
 import '../../../../shared/widgets/app_swipe_to_delete.dart';
@@ -21,6 +23,7 @@ class AgendaGroupView extends StatelessWidget {
     required this.onTap,
     required this.onDelete,
     this.title,
+    this.deviceById = const <String, DeviceEvent>{},
   });
 
   final AgendaGroup group;
@@ -30,6 +33,10 @@ class AgendaGroupView extends StatelessWidget {
 
   /// Replaces the section caption (used for a single selected day).
   final String? title;
+
+  /// The phone events among [group], by their stand-in id. Those rows are
+  /// read-only: no swipe to delete, and a tap opens the same [onTap].
+  final Map<String, DeviceEvent> deviceById;
 
   String _label(AppLocalizations l10n) => switch (group.section) {
     AgendaSection.today => l10n.todayGroup,
@@ -70,33 +77,45 @@ class AgendaGroupView extends StatelessWidget {
           child: Column(
             children: [
               for (int i = 0; i < count; i++)
-                AppSwipeToDelete(
-                  key: ValueKey<String>(
-                    '${group.events[i].id}-'
-                    '${group.events[i].startsAt.millisecondsSinceEpoch}',
-                  ),
-                  borderRadius: AppSwipeToDelete.radiusFor(
-                    i,
-                    count,
-                    AppRadius.radiusMd,
-                  ),
-                  peekKey: i == 0 ? 'swipe:events' : null,
-                  confirmDismiss: group.events[i].repeatRule == RepeatRule.never
-                      ? null
-                      : () => _confirmDeleteSeries(context, group.events[i]),
-                  // A series asks for confirmation, whose dialog warns.
-                  onUpdate: group.events[i].repeatRule == RepeatRule.never
-                      ? null
-                      : (_) {},
-                  onDismissed: () => onDelete(group.events[i].id),
-                  child: AgendaEventRow(
+                if (isDeviceEventId(group.events[i].id))
+                  AgendaEventRow(
+                    key: ValueKey<String>(group.events[i].id),
                     event: group.events[i],
-                    isPinned: pinnedIds.contains(group.events[i].id),
+                    isPinned: false,
+                    deviceEvent: deviceById[group.events[i].id],
                     showDateInCaption: showDateInCaption,
                     showDivider: i < count - 1,
                     onTap: () => onTap(group.events[i]),
+                  )
+                else
+                  AppSwipeToDelete(
+                    key: ValueKey<String>(
+                      '${group.events[i].id}-'
+                      '${group.events[i].startsAt.millisecondsSinceEpoch}',
+                    ),
+                    borderRadius: AppSwipeToDelete.radiusFor(
+                      i,
+                      count,
+                      AppRadius.radiusMd,
+                    ),
+                    peekKey: i == 0 ? 'swipe:events' : null,
+                    confirmDismiss:
+                        group.events[i].repeatRule == RepeatRule.never
+                        ? null
+                        : () => _confirmDeleteSeries(context, group.events[i]),
+                    // A series asks for confirmation, whose dialog warns.
+                    onUpdate: group.events[i].repeatRule == RepeatRule.never
+                        ? null
+                        : (_) {},
+                    onDismissed: () => onDelete(group.events[i].id),
+                    child: AgendaEventRow(
+                      event: group.events[i],
+                      isPinned: pinnedIds.contains(group.events[i].id),
+                      showDateInCaption: showDateInCaption,
+                      showDivider: i < count - 1,
+                      onTap: () => onTap(group.events[i]),
+                    ),
                   ),
-                ),
             ],
           ),
         ),

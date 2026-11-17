@@ -414,6 +414,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHaptics => 'Haptics';
 
   @override
+  String get settingsPhoneCalendars => 'Phone calendars';
+
+  @override
+  String get settingsPhoneCalendarsHint =>
+      'Show events from your phone\'s calendars next to your shared ones. They stay on this phone and are never shared.';
+
+  @override
+  String get settingsPhoneCalendarsDenied =>
+      'Oboje can\'t see your calendars. You can allow it in your phone\'s settings whenever you like.';
+
+  @override
+  String get settingsPhoneCalendarsOpenSettings => 'Open settings';
+
+  @override
+  String get settingsPhoneCalendarsPick => 'Calendars to show';
+
+  @override
+  String get settingsPhoneCalendarsNone => 'No calendars found on this phone.';
+
+  @override
+  String get fromYourPhone => 'From your phone';
+
+  @override
+  String get deviceEventOpen => 'Open in Calendar';
+
+  @override
+  String get deviceEventNoTitle => '(No title)';
+
+  @override
+  String get deviceEventReadOnlyNote =>
+      'Only you can see this. Edit it in your Calendar app.';
+
+  @override
   String get settingsDisconnect => 'Disconnect';
 
   @override

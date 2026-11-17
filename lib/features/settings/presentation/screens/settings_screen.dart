@@ -17,6 +17,7 @@ import '../widgets/settings_language_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_legal_section.dart';
 import '../widgets/settings_partner_section.dart';
+import '../widgets/settings_phone_calendars_section.dart';
 import '../widgets/settings_profile_section.dart';
 
 /// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
@@ -133,6 +134,8 @@ class _SettingsList extends StatelessWidget {
           const SettingsAppearanceSection(),
           const SizedBox(height: AppSpacing.space4),
           const SettingsLanguageSection(),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsPhoneCalendarsSection(),
           const SizedBox(height: AppSpacing.space4),
           const SettingsLegalSection(),
           const SizedBox(height: AppSpacing.space4),

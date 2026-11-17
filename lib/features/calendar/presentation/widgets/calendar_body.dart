@@ -10,12 +10,14 @@ import '../../../../core/util/undo_snackbar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
 import '../../domain/agenda_group.dart';
+import '../../domain/device_events.dart';
 import '../../domain/entities/event.dart';
 import '../bloc/calendar_cubit.dart';
 import '../bloc/calendar_state.dart';
 import '../selected_calendar_day.dart';
 import 'add_event_sheet.dart';
 import 'calendar_strip_section.dart';
+import 'device_event_sheet.dart';
 import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
@@ -82,6 +84,17 @@ class CalendarBody extends StatelessWidget {
   }
 }
 
+/// A shared event opens its detail screen; one from the phone opens the
+/// small read-only sheet.
+void _openEvent(BuildContext context, CalendarLoaded state, Event event) {
+  if (isDeviceEventId(event.id)) {
+    final device = state.deviceById[event.id];
+    if (device != null) showDeviceEventSheet(context, device);
+    return;
+  }
+  context.router.push(EventDetailRoute(eventId: event.id));
+}
+
 class _CalendarLoadedView extends StatelessWidget {
   const _CalendarLoadedView({required this.state});
 
@@ -117,8 +130,8 @@ class _CalendarLoadedView extends StatelessWidget {
               AgendaGroupView(
                 group: group,
                 pinnedIds: state.pinnedIds,
-                onTap: (Event event) =>
-                    context.router.push(EventDetailRoute(eventId: event.id)),
+                deviceById: state.deviceById,
+                onTap: (Event event) => _openEvent(context, state, event),
                 onDelete: cubit.deleteEvent,
               ),
               const SizedBox(height: AppSpacing.space4 + 4),
@@ -180,8 +193,8 @@ class _SelectedDayAgenda extends StatelessWidget {
                 )
                 .toUpperCase(),
             pinnedIds: state.pinnedIds,
-            onTap: (Event event) =>
-                context.router.push(EventDetailRoute(eventId: event.id)),
+            deviceById: state.deviceById,
+            onTap: (Event event) => _openEvent(context, state, event),
             onDelete: cubit.deleteEvent,
           ),
         ]),

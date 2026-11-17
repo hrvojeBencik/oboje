@@ -123,11 +123,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents,  List<DeviceEvent> deviceEvents,  Map<String, DeviceEvent> deviceById)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CalendarLoading() when loading != null:
 return loading();case CalendarLoaded() when loaded != null:
-return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents);case CalendarError() when error != null:
+return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents,_that.deviceEvents,_that.deviceById);case CalendarError() when error != null:
 return error();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents)  loaded,required TResult Function()  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents,  List<DeviceEvent> deviceEvents,  Map<String, DeviceEvent> deviceById)  loaded,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case CalendarLoading():
 return loading();case CalendarLoaded():
-return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents);case CalendarError():
+return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents,_that.deviceEvents,_that.deviceById);case CalendarError():
 return error();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return error();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents)?  loaded,TResult? Function()?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<AgendaGroup> groups,  Set<String> pinnedIds,  Event? pendingDelete,  bool showEarlier,  List<Event> earlierEvents,  DateTime today,  List<Event> events,  DateTime selectedDay,  bool dayFiltered,  bool monthView,  List<Event> dayEvents,  List<DeviceEvent> deviceEvents,  Map<String, DeviceEvent> deviceById)?  loaded,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case CalendarLoading() when loading != null:
 return loading();case CalendarLoaded() when loaded != null:
-return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents);case CalendarError() when error != null:
+return loaded(_that.groups,_that.pinnedIds,_that.pendingDelete,_that.showEarlier,_that.earlierEvents,_that.today,_that.events,_that.selectedDay,_that.dayFiltered,_that.monthView,_that.dayEvents,_that.deviceEvents,_that.deviceById);case CalendarError() when error != null:
 return error();case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class CalendarLoaded implements CalendarState {
-  const CalendarLoaded({required  List<AgendaGroup> groups, required  Set<String> pinnedIds, this.pendingDelete, this.showEarlier = false,  List<Event> earlierEvents = const <Event>[], required this.today,  List<Event> events = const <Event>[], required this.selectedDay, this.dayFiltered = false, this.monthView = false,  List<Event> dayEvents = const <Event>[]}): _groups = groups,_pinnedIds = pinnedIds,_earlierEvents = earlierEvents,_events = events,_dayEvents = dayEvents;
+  const CalendarLoaded({required  List<AgendaGroup> groups, required  Set<String> pinnedIds, this.pendingDelete, this.showEarlier = false,  List<Event> earlierEvents = const <Event>[], required this.today,  List<Event> events = const <Event>[], required this.selectedDay, this.dayFiltered = false, this.monthView = false,  List<Event> dayEvents = const <Event>[],  List<DeviceEvent> deviceEvents = const <DeviceEvent>[],  Map<String, DeviceEvent> deviceById = const <String, DeviceEvent>{}}): _groups = groups,_pinnedIds = pinnedIds,_earlierEvents = earlierEvents,_events = events,_dayEvents = dayEvents,_deviceEvents = deviceEvents,_deviceById = deviceById;
   
 
  final  List<AgendaGroup> _groups;
@@ -258,6 +258,20 @@ class CalendarLoaded implements CalendarState {
   return EqualUnmodifiableListView(_dayEvents);
 }
 
+ final  List<DeviceEvent> _deviceEvents;
+@JsonKey() List<DeviceEvent> get deviceEvents {
+  if (_deviceEvents is EqualUnmodifiableListView) return _deviceEvents;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_deviceEvents);
+}
+
+ final  Map<String, DeviceEvent> _deviceById;
+@JsonKey() Map<String, DeviceEvent> get deviceById {
+  if (_deviceById is EqualUnmodifiableMapView) return _deviceById;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_deviceById);
+}
+
 
 /// Create a copy of CalendarState
 /// with the given fields replaced by the non-null parameter values.
@@ -269,18 +283,18 @@ $CalendarLoadedCopyWith<CalendarLoaded> get copyWith => _$CalendarLoadedCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarLoaded&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.pinnedIds, _pinnedIds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete)&&(identical(other.showEarlier, showEarlier) || other.showEarlier == showEarlier)&&const DeepCollectionEquality().equals(other.earlierEvents, _earlierEvents)&&(identical(other.today, today) || other.today == today)&&const DeepCollectionEquality().equals(other.events, _events)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay)&&(identical(other.dayFiltered, dayFiltered) || other.dayFiltered == dayFiltered)&&(identical(other.monthView, monthView) || other.monthView == monthView)&&const DeepCollectionEquality().equals(other.dayEvents, _dayEvents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CalendarLoaded&&const DeepCollectionEquality().equals(other.groups, _groups)&&const DeepCollectionEquality().equals(other.pinnedIds, _pinnedIds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete)&&(identical(other.showEarlier, showEarlier) || other.showEarlier == showEarlier)&&const DeepCollectionEquality().equals(other.earlierEvents, _earlierEvents)&&(identical(other.today, today) || other.today == today)&&const DeepCollectionEquality().equals(other.events, _events)&&(identical(other.selectedDay, selectedDay) || other.selectedDay == selectedDay)&&(identical(other.dayFiltered, dayFiltered) || other.dayFiltered == dayFiltered)&&(identical(other.monthView, monthView) || other.monthView == monthView)&&const DeepCollectionEquality().equals(other.dayEvents, _dayEvents)&&const DeepCollectionEquality().equals(other.deviceEvents, _deviceEvents)&&const DeepCollectionEquality().equals(other.deviceById, _deviceById));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_pinnedIds),pendingDelete,showEarlier,const DeepCollectionEquality().hash(_earlierEvents),today,const DeepCollectionEquality().hash(_events),selectedDay,dayFiltered,monthView,const DeepCollectionEquality().hash(_dayEvents));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_groups),const DeepCollectionEquality().hash(_pinnedIds),pendingDelete,showEarlier,const DeepCollectionEquality().hash(_earlierEvents),today,const DeepCollectionEquality().hash(_events),selectedDay,dayFiltered,monthView,const DeepCollectionEquality().hash(_dayEvents),const DeepCollectionEquality().hash(_deviceEvents),const DeepCollectionEquality().hash(_deviceById));
 }
 
 @override
 String toString() {
-    return 'CalendarState.loaded(groups: $groups, pinnedIds: $pinnedIds, pendingDelete: $pendingDelete, showEarlier: $showEarlier, earlierEvents: $earlierEvents, today: $today, events: $events, selectedDay: $selectedDay, dayFiltered: $dayFiltered, monthView: $monthView, dayEvents: $dayEvents)';
+    return 'CalendarState.loaded(groups: $groups, pinnedIds: $pinnedIds, pendingDelete: $pendingDelete, showEarlier: $showEarlier, earlierEvents: $earlierEvents, today: $today, events: $events, selectedDay: $selectedDay, dayFiltered: $dayFiltered, monthView: $monthView, dayEvents: $dayEvents, deviceEvents: $deviceEvents, deviceById: $deviceById)';
 }
 
 
@@ -291,7 +305,7 @@ abstract mixin class $CalendarLoadedCopyWith<$Res> implements $CalendarStateCopy
   factory $CalendarLoadedCopyWith(CalendarLoaded value, $Res Function(CalendarLoaded) _then) = _$CalendarLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<AgendaGroup> groups, Set<String> pinnedIds, Event? pendingDelete, bool showEarlier, List<Event> earlierEvents, DateTime today, List<Event> events, DateTime selectedDay, bool dayFiltered, bool monthView, List<Event> dayEvents
+ List<AgendaGroup> groups, Set<String> pinnedIds, Event? pendingDelete, bool showEarlier, List<Event> earlierEvents, DateTime today, List<Event> events, DateTime selectedDay, bool dayFiltered, bool monthView, List<Event> dayEvents, List<DeviceEvent> deviceEvents, Map<String, DeviceEvent> deviceById
 });
 
 
@@ -308,7 +322,7 @@ class _$CalendarLoadedCopyWithImpl<$Res>
 
 /// Create a copy of CalendarState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? groups = null,Object? pinnedIds = null,Object? pendingDelete = freezed,Object? showEarlier = null,Object? earlierEvents = null,Object? today = null,Object? events = null,Object? selectedDay = null,Object? dayFiltered = null,Object? monthView = null,Object? dayEvents = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? groups = null,Object? pinnedIds = null,Object? pendingDelete = freezed,Object? showEarlier = null,Object? earlierEvents = null,Object? today = null,Object? events = null,Object? selectedDay = null,Object? dayFiltered = null,Object? monthView = null,Object? dayEvents = null,Object? deviceEvents = null,Object? deviceById = null,}) {
   return _then(CalendarLoaded(
 groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
 as List<AgendaGroup>,pinnedIds: null == pinnedIds ? _self._pinnedIds : pinnedIds // ignore: cast_nullable_to_non_nullable
@@ -321,7 +335,9 @@ as List<Event>,selectedDay: null == selectedDay ? _self.selectedDay : selectedDa
 as DateTime,dayFiltered: null == dayFiltered ? _self.dayFiltered : dayFiltered // ignore: cast_nullable_to_non_nullable
 as bool,monthView: null == monthView ? _self.monthView : monthView // ignore: cast_nullable_to_non_nullable
 as bool,dayEvents: null == dayEvents ? _self._dayEvents : dayEvents // ignore: cast_nullable_to_non_nullable
-as List<Event>,
+as List<Event>,deviceEvents: null == deviceEvents ? _self._deviceEvents : deviceEvents // ignore: cast_nullable_to_non_nullable
+as List<DeviceEvent>,deviceById: null == deviceById ? _self._deviceById : deviceById // ignore: cast_nullable_to_non_nullable
+as Map<String, DeviceEvent>,
   ));
 }
 

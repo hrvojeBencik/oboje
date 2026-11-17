@@ -4,7 +4,10 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
+import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart';
+import 'package:twogether_app/core/testing/fake_device_calendar_source.dart';
 import 'package:twogether_app/core/util/clock.dart';
+import 'package:twogether_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
 import 'package:twogether_app/features/calendar/domain/agenda_group.dart';
 import 'package:twogether_app/features/calendar/domain/entities/event.dart';
 import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
@@ -40,6 +43,7 @@ Event _event(
 
 void main() {
   setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(_now);
   });
 
@@ -47,6 +51,7 @@ void main() {
   late _MockWatchPast watchPast;
   late _MockDeleteEvent deleteEvent;
   late _MockSetPinned setPinned;
+  late FakeDeviceCalendarSource deviceSource;
   late StreamController<List<Event>> upcomingController;
   late StreamController<List<Event>> pastController;
 
@@ -56,6 +61,8 @@ void main() {
     deleteEvent,
     setPinned,
     FixedClock(_now),
+    DeviceCalendarCubit(deviceSource, FakeDeviceCalendarPrefsStore()),
+    deviceSource,
   );
 
   setUp(() {
@@ -63,6 +70,7 @@ void main() {
     watchPast = _MockWatchPast();
     deleteEvent = _MockDeleteEvent();
     setPinned = _MockSetPinned();
+    deviceSource = FakeDeviceCalendarSource();
     upcomingController = StreamController<List<Event>>.broadcast();
     pastController = StreamController<List<Event>>.broadcast();
     when(() => watchAll()).thenAnswer((_) => upcomingController.stream);

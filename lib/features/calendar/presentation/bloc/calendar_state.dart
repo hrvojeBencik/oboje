@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/agenda_group.dart';
+import '../../domain/device_calendar_source.dart';
 import '../../domain/entities/event.dart';
 
 part 'calendar_state.freezed.dart';
@@ -21,6 +22,11 @@ sealed class CalendarState with _$CalendarState {
   /// [dayFiltered] the agenda shows only [dayEvents], the occurrences that
   /// cover it, instead of [groups]. [monthView] is the strip's expanded
   /// state.
+  ///
+  /// [deviceEvents] are the phone's events loaded for the months on show
+  /// (read-only, never stored); [groups] and [dayEvents] already hold them
+  /// as stand-in events, and [deviceById] maps such an event's id back to
+  /// its [DeviceEvent].
   const factory CalendarState.loaded({
     required List<AgendaGroup> groups,
     required Set<String> pinnedIds,
@@ -33,6 +39,8 @@ sealed class CalendarState with _$CalendarState {
     @Default(false) bool dayFiltered,
     @Default(false) bool monthView,
     @Default(<Event>[]) List<Event> dayEvents,
+    @Default(<DeviceEvent>[]) List<DeviceEvent> deviceEvents,
+    @Default(<String, DeviceEvent>{}) Map<String, DeviceEvent> deviceById,
   }) = CalendarLoaded;
 
   const factory CalendarState.error() = CalendarError;
