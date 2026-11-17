@@ -197,7 +197,7 @@ void main() {
     );
   });
 
-  group('split', () {
+  group('even split', () {
     setUp(() {
       when(
         () => addTransaction(
@@ -214,14 +214,9 @@ void main() {
       ).thenAnswer((_) async => _transaction());
     });
 
-    Future<void> submitWith(
-      AddTransactionCubit cubit, {
-      int? myShare,
-      Payer? payer,
-    }) async {
+    Future<void> submitWith(AddTransactionCubit cubit, {Payer? payer}) async {
       cubit.keyPressed('9');
       cubit.selectCategory('c1');
-      if (myShare != null) cubit.selectSplit(myShare);
       if (payer != null) cubit.selectPayer(payer);
       await cubit.submit();
     }
@@ -242,22 +237,14 @@ void main() {
             ).captured.single
             as int;
 
-    test('defaults to 50/50', () async {
+    test('a new expense is saved as an even 50/50 split', () async {
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      expect((cubit.state as AddTransactionEditing).myShareBps, 5000);
       await submitWith(cubit);
       expect(sentBps(), 5000);
     });
 
-    test('is stored as user1\'s share when the user is user1', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      await submitWith(cubit, myShare: 6000);
-      expect(sentBps(), 6000);
-    });
-
-    test('is flipped when the user is user2', () async {
+    test('a user2 expense is 5000 too', () async {
       current.set(
         partnershipId: 'p1',
         userId: 'u2',
@@ -267,32 +254,58 @@ void main() {
       );
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      await submitWith(cubit, myShare: 6000);
-      expect(sentBps(), 4000);
-    });
-
-    test('a joint payment is always stored as 50/50', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      await submitWith(cubit, myShare: 10000, payer: Payer.shared);
+      await submitWith(cubit, payer: Payer.user1);
       expect(sentBps(), 5000);
     });
 
-    test('editing seeds the split relative to the user', () {
-      current.set(
-        partnershipId: 'p1',
-        userId: 'u2',
-        partnerId: 'u1',
-        currency: 'EUR',
-        user1Id: 'u1',
-      );
+    test('a joint payment is saved as 50/50', () async {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+      await submitWith(cubit, payer: Payer.shared);
+      expect(sentBps(), 5000);
+    });
+
+    test('editing an old uneven split keeps the stored share', () async {
+      when(
+        () => updateTransaction(
+          any(),
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          clearCategory: any(named: 'clearCategory'),
+          fundId: any(named: 'fundId'),
+          clearFund: any(named: 'clearFund'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          clearNote: any(named: 'clearNote'),
+        ),
+      ).thenAnswer((_) async {});
       final cubit = buildCubit(
         prefill: AddTransactionPrefill.existing(
           _transaction().copyWith(user1ShareBps: 7000),
         ),
       );
       addTearDown(cubit.close);
-      expect((cubit.state as AddTransactionEditing).myShareBps, 3000);
+      cubit.keyPressed('1');
+      await cubit.submit();
+      verify(
+        () => updateTransaction(
+          any(),
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          clearCategory: any(named: 'clearCategory'),
+          fundId: any(named: 'fundId'),
+          clearFund: any(named: 'clearFund'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: 7000,
+          note: any(named: 'note'),
+          clearNote: any(named: 'clearNote'),
+        ),
+      ).called(1);
     });
   });
 

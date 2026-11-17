@@ -45,13 +45,35 @@ Future<Transaction?> showAddTransactionSheet(
   return showAppModalSheet<Transaction>(
     context,
     useSafeArea: true,
-    enableDrag: false,
+    confirmDismiss: (BuildContext sheetContext) =>
+        _confirmDiscard(sheetContext, cubit),
     builder: (BuildContext sheetContext) =>
         BlocProvider<AddTransactionCubit>.value(
           value: cubit,
           child: const AddTransactionSheet(),
         ),
   ).whenComplete(() => unawaited(cubit.close()));
+}
+
+/// The sheet's dismiss guard: true when nothing would be lost or the user
+/// chose to discard.
+Future<bool> _confirmDiscard(
+  BuildContext context,
+  AddTransactionCubit cubit,
+) async {
+  if (!cubit.isDirty) return true;
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final AddTransactionState state = cubit.state;
+  final bool expense =
+      state is AddTransactionEditing &&
+      state.type == AddTransactionType.expense;
+  return showAppConfirmDialog(
+    context,
+    title: expense ? l10n.discardExpenseTitle : l10n.discardEntryTitle,
+    body: l10n.discardEntryBody,
+    cancelLabel: l10n.keepEditingAction,
+    confirmLabel: l10n.discardAction,
+  );
 }
 
 /// Maps a `FinanceFailure.code`/`AddTransactionEditing.errorCode`
@@ -198,6 +220,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
     return Column(
       children: [
+        const Padding(
+          padding: EdgeInsets.only(top: AppSpacing.space3),
+          child: AppSheetGrabber(),
+        ),
         _Header(
           state: state,
           cubit: cubit,
@@ -356,7 +382,10 @@ class _Header extends StatelessWidget {
               height: AppSizing.tapTarget,
             ),
             icon: Icon(Icons.close, color: c.text),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () async {
+              final NavigatorState navigator = Navigator.of(context);
+              if (await _confirmDiscard(context, cubit)) navigator.pop();
+            },
           ),
           Expanded(
             child: IgnorePointer(

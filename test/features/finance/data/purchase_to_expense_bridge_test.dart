@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 import 'package:twogether_app/shared/widgets/app_button.dart';
 import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
@@ -131,7 +132,7 @@ void main() {
       await tester.pumpAndSettle();
       // The snackbar action and the sheet's save button share a label.
       final Finder saveButton = find.descendant(
-        of: find.byType(BottomSheet),
+        of: find.byType(AddTransactionSheet),
         matching: find.widgetWithText(AppButton, 'Add expense'),
       );
 

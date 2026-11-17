@@ -6,7 +6,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_avatar.dart';
-import '../../domain/balance.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -89,30 +88,8 @@ extension TransactionRowStyle on Transaction {
       case TransactionType.expense:
         final String name = category?.name ?? '';
         if (paidBy == Payer.shared) return '$name · ${l10n.payerShared}';
-        final String paid =
-            '$name · ${l10n.paidBy(_payerLabel(l10n, myName, partnerName))}';
-        final String? split = _splitLabel(l10n, partnerName);
-        return split == null ? paid : '$paid · $split';
+        return '$name · ${l10n.paidBy(_payerLabel(l10n, myName, partnerName))}';
     }
-  }
-
-  /// The split, from the signed-in user's view, or `null` when it is the
-  /// default 50 / 50 (nothing to say) or the payment is joint.
-  String? _splitLabel(AppLocalizations l10n, String? partnerName) {
-    if (type != TransactionType.expense ||
-        paidBy == Payer.shared ||
-        user1ShareBps == evenSplitBps) {
-      return null;
-    }
-    final int mine = getIt<CurrentPartnership>().isUser1
-        ? user1ShareBps
-        : 10000 - user1ShareBps;
-    if (mine >= 10000) return l10n.splitCaptionOnlyMe;
-    if (mine <= 0) {
-      return l10n.splitCaptionOnlyPartner(partnerName ?? l10n.formerPartner);
-    }
-    final int pct = (mine / 100).round();
-    return l10n.splitCaptionCustom(pct, 100 - pct);
   }
 
   bool get isTransfer =>

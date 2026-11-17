@@ -587,6 +587,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'It will be removed for both of you.';
 
   @override
+  String get discardExpenseTitle => 'Discard this expense?';
+
+  @override
+  String get discardEntryTitle => 'Discard this entry?';
+
+  @override
+  String get discardEntryBody => 'What you entered will be lost.';
+
+  @override
+  String get discardAction => 'Discard';
+
+  @override
+  String get keepEditingAction => 'Keep editing';
+
+  @override
   String get numpadDecimal => 'Decimal separator';
 
   @override
@@ -617,12 +632,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chipFundTitle => 'Fund';
-
-  @override
-  String get chipSplitTitle => 'Split';
-
-  @override
-  String get chipSplitCustom => 'Custom split';
 
   @override
   String amountSemanticsEmpty(String currency) {
@@ -768,50 +777,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String balanceSince(String date) {
     return 'Running balance since $date';
-  }
-
-  @override
-  String get splitSectionLabel => 'Split';
-
-  @override
-  String get splitEven => '50 / 50';
-
-  @override
-  String get splitCustom => 'Custom';
-
-  @override
-  String get splitJustMe => 'Just me';
-
-  @override
-  String splitForPartner(String name) {
-    return 'For $name';
-  }
-
-  @override
-  String get splitNobodyOwes => 'No one owes anything';
-
-  @override
-  String get splitResultLabel => 'Result';
-
-  @override
-  String splitShareLine(String name, int percent, String amount) {
-    return '$name $percent% · $amount';
-  }
-
-  @override
-  String get splitSliderLabel => 'Your share of the expense';
-
-  @override
-  String splitCaptionCustom(int mine, int theirs) {
-    return 'Split $mine / $theirs';
-  }
-
-  @override
-  String get splitCaptionOnlyMe => 'Only me';
-
-  @override
-  String splitCaptionOnlyPartner(String name) {
-    return 'Only $name';
   }
 
   @override

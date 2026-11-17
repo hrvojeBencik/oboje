@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind, Payer;
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_pressable.dart';
-import '../../../../shared/widgets/app_split_selector.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_cubit.dart';
@@ -118,55 +114,6 @@ Future<void> showPaidByPicker(
               },
             ),
         ],
-      ),
-    ),
-  );
-}
-
-/// The split picker keeps the existing `AppSplitSelector` (options, custom
-/// slider, result line) and follows the cubit live, since its custom slider
-/// changes the value repeatedly while the sheet stays open.
-Future<void> showSplitPicker(
-  BuildContext context,
-  AddTransactionCubit cubit,
-  String currency,
-) {
-  final AppLocalizations l10n = AppLocalizations.of(context);
-  return AppBottomSheet.show<void>(
-    context,
-    title: l10n.chipSplitTitle,
-    child: BlocProvider<AddTransactionCubit>.value(
-      value: cubit,
-      child: Builder(
-        builder: (BuildContext sheetContext) => Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.space4,
-          children: [
-            BlocBuilder<AddTransactionCubit, AddTransactionState>(
-              builder: (BuildContext context, AddTransactionState s) {
-                if (s is! AddTransactionEditing) return const SizedBox();
-                return AppSplitSelector(
-                  myName: l10n.payerMe,
-                  partnerName: s.partnerName ?? l10n.formerPartner,
-                  amount: parseMoney(s.amountInput, currency: currency) ?? 0,
-                  currency: currency,
-                  paidBy: s.payer == Payer.shared
-                      ? SplitPayer.joint
-                      : s.payer == cubit.mePayer
-                      ? SplitPayer.me
-                      : SplitPayer.partner,
-                  myShareBps: s.myShareBps,
-                  onChanged: cubit.selectSplit,
-                );
-              },
-            ),
-            AppButton(
-              label: l10n.chipDone,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => Navigator.of(sheetContext).pop(),
-            ),
-          ],
-        ),
       ),
     ),
   );

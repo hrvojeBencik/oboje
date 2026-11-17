@@ -251,6 +251,11 @@
   "deleteTransactionAction": "Delete transaction",
   "deleteTransactionConfirmTitle": "Delete this transaction?",
   "deleteTransactionConfirmBody": "It will be removed for both of you.",
+  "discardExpenseTitle": "Discard this expense?",
+  "discardEntryTitle": "Discard this entry?",
+  "discardEntryBody": "What you entered will be lost.",
+  "discardAction": "Discard",
+  "keepEditingAction": "Keep editing",
   "numpadDecimal": "Decimal separator",
   "titleFieldHint": "What for?",
   "chipPaidBy": "Paid by {name}",
@@ -266,8 +271,6 @@
   "chipDateTitle": "Date",
   "chipCategoryTitle": "Category",
   "chipFundTitle": "Fund",
-  "chipSplitTitle": "Split",
-  "chipSplitCustom": "Custom split",
   "amountSemanticsEmpty": "Amount, zero {currency}",
   "@amountSemanticsEmpty": {
     "placeholders": {
@@ -364,33 +367,6 @@
   "balanceAllSquare": "All square",
   "balanceSince": "Running balance since {date}",
   "@balanceSince": { "placeholders": { "date": { "type": "String" } } },
-  "splitSectionLabel": "Split",
-  "splitEven": "50 / 50",
-  "splitCustom": "Custom",
-  "splitJustMe": "Just me",
-  "splitForPartner": "For {name}",
-  "@splitForPartner": { "placeholders": { "name": { "type": "String" } } },
-  "splitNobodyOwes": "No one owes anything",
-  "splitResultLabel": "Result",
-  "splitShareLine": "{name} {percent}% · {amount}",
-  "@splitShareLine": {
-    "placeholders": {
-      "name": { "type": "String" },
-      "percent": { "type": "int" },
-      "amount": { "type": "String" }
-    }
-  },
-  "splitSliderLabel": "Your share of the expense",
-  "splitCaptionCustom": "Split {mine} / {theirs}",
-  "@splitCaptionCustom": {
-    "placeholders": {
-      "mine": { "type": "int" },
-      "theirs": { "type": "int" }
-    }
-  },
-  "splitCaptionOnlyMe": "Only me",
-  "splitCaptionOnlyPartner": "Only {name}",
-  "@splitCaptionOnlyPartner": { "placeholders": { "name": { "type": "String" } } },
   "settleBreakdownTitle": "Balance by month",
   "settleBreakdownEarlier": "Earlier",
   "settleBreakdownTotal": "Running balance",

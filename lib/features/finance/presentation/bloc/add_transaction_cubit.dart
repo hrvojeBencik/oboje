@@ -69,10 +69,6 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
               prefill?.payer ?? (_current.isUser1 ? Payer.user1 : Payer.user2),
           date: prefill?.occurredOn ?? _clock.now(),
           note: prefill?.note ?? '',
-          myShareBps: _myShareFromStored(
-            prefill?.editing?.user1ShareBps ?? 5000,
-            _current.isUser1,
-          ),
         ),
       );
 
@@ -167,6 +163,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
 
   /// Picks a receipt photo (camera or library) and attaches it.
   Future<void> addReceipt({required bool fromCamera}) async {
+    _touched = true;
     await _attachments.addFromPicker(
       receiptParentId,
       fromCamera: fromCamera,
@@ -179,8 +176,26 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   Future<File?> receiptFile(Attachment attachment) =>
       _attachments.fileFor(attachment);
 
+  bool _touched = false;
+
+  /// Whether closing the sheet now would lose something the user did: a
+  /// new transaction with an amount typed, or any field changed since the
+  /// sheet opened. Asked by the sheet's dismiss guard.
+  bool get isDirty {
+    final AddTransactionState current = state;
+    if (current is! AddTransactionEditing || _saved) return false;
+    if (_touched) return true;
+    if (isEditing) return false;
+    final int? amount = parseMoney(
+      current.amountInput,
+      currency: _current.currency,
+    );
+    return amount != null && amount > 0;
+  }
+
   void typeChanged(AddTransactionType type) {
     if (typeLocked) return;
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(
@@ -230,6 +245,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// zeros (`'0'` then `'5'` -> `'5'`, not `'05'`), allows at most one
   /// comma, and ignores digits once two decimals have been typed.
   void keyPressed(String key) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     final int decimals = currencyDigits(_current.currency ?? 'EUR');
@@ -243,41 +259,35 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   }
 
   void selectCategory(String categoryId) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(categoryId: categoryId));
   }
 
   void selectFund(String fundId) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(fundId: fundId));
   }
 
   void selectPayer(Payer payer) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(payer: payer));
   }
 
-  /// Sets the split: the signed-in user's share of the expense in basis
-  /// points (the sheet stores it as user1's share on submit).
-  void selectSplit(int myShareBps) {
-    final AddTransactionState current = state;
-    if (current is! AddTransactionEditing) return;
-    emit(current.copyWith(myShareBps: myShareBps.clamp(0, 10000)));
-  }
-
-  static int _myShareFromStored(int user1ShareBps, bool isUser1) =>
-      isUser1 ? user1ShareBps : 10000 - user1ShareBps;
-
   void selectDate(DateTime date) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(date: date));
   }
 
   void noteChanged(String note) {
+    _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(current.copyWith(note: note));
@@ -344,13 +354,6 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final String? categoryId = isFund ? null : current.categoryId;
     final String? fundId = isFund ? current.fundId : null;
     final Payer paidBy = isFund ? Payer.shared : current.payer;
-    // Only an expense paid by a partner is split; anything else keeps the
-    // default so the stored value never carries a stale choice.
-    final bool split =
-        type == TransactionType.expense && paidBy != Payer.shared;
-    final int user1ShareBps = !split
-        ? 5000
-        : _myShareFromStored(current.myShareBps, _current.isUser1);
     final String? note = current.note.trim().isEmpty
         ? null
         : current.note.trim();
@@ -368,7 +371,9 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             clearFund: !isFund,
             paidBy: paidBy,
             occurredOn: current.date,
-            user1ShareBps: user1ShareBps,
+            // The split is not editable any more; an edit keeps whatever
+            // share is stored (5000 for everything saved from now on).
+            user1ShareBps: editing.user1ShareBps,
             note: note,
             clearNote: note == null,
           ),
@@ -383,7 +388,6 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
               fundId: fundId,
               paidBy: paidBy,
               occurredOn: current.date,
-              user1ShareBps: user1ShareBps,
               note: note,
             ),
           ),
@@ -398,7 +402,6 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           fundId: fundId,
           paidBy: paidBy,
           occurredOn: current.date,
-          user1ShareBps: user1ShareBps,
           note: note,
           sourceItemId: prefill?.sourceItemId,
         ),

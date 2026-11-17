@@ -143,7 +143,7 @@ void main() {
   );
 
   Finder primaryButton(String label) => find.descendant(
-    of: find.byType(BottomSheet),
+    of: find.byType(AddTransactionSheet),
     matching: find.widgetWithText(AppButton, label),
   );
 
@@ -184,17 +184,18 @@ void main() {
     // Saving is one haptic (success); the Save button's press is silent.
     expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
     expect(find.text('open'), findsOneWidget);
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(AddTransactionSheet), findsNothing);
 
     final List<Transaction> transactions = await savedTransactions(tester);
     expect(transactions, hasLength(1));
     expect(transactions.single.amount, 6430);
     expect(transactions.single.categoryId, rent.id);
+    expect(transactions.single.user1ShareBps, 5000);
 
     await disposeTree(tester);
   });
 
-  testWidgets('starts on defaults: last-used category, You, 50 / 50, Today', (
+  testWidgets('starts on defaults: last-used category, You, Today', (
     tester,
   ) async {
     final Category groceries = await seedCategory(tester, 'Groceries');
@@ -226,7 +227,7 @@ void main() {
       reason: 'Rent was used last, even though Groceries sorts first',
     );
     expect(find.text('Paid by You'), findsOneWidget);
-    expect(find.text('50 / 50'), findsOneWidget);
+    expect(find.byKey(const Key('splitChip')), findsNothing);
     expect(find.text('Today'), findsOneWidget);
     expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);
 
@@ -392,9 +393,7 @@ void main() {
     await disposeTree(tester);
   });
 
-  testWidgets('the Paid by, Split and Date pickers set their chips', (
-    tester,
-  ) async {
+  testWidgets('the Paid by and Date pickers set their chips', (tester) async {
     await seedCategory(tester, 'Groceries');
     await pumpSheetOpener(tester);
     await typeKeys(tester, ['8']);
@@ -404,19 +403,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Paid by Former partner'), findsOneWidget);
 
-    await tapChip(tester, 'splitChip');
-    await tester.tap(find.text('Just me'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
-    expect(inChip('splitChip', 'Just me'), findsOneWidget);
-
     await tapChip(tester, 'dateChip');
     await tester.tap(find.text('Yesterday'));
     await tester.pumpAndSettle();
     expect(inChip('dateChip', 'Yesterday'), findsOneWidget);
 
-    // Paid jointly: the split no longer applies, so its chip goes.
+    // There is no split chip at all.
     await tapChip(tester, 'paidByChip');
     await tester.tap(find.text('Shared'));
     await tester.pumpAndSettle();
@@ -555,7 +547,7 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Delete transaction'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(AddTransactionSheet), findsNothing);
     expect(await savedTransactions(tester), isEmpty);
 
     await disposeTree(tester);
@@ -596,6 +588,65 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('an untouched sheet closes without asking', (tester) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+
+    await tester.tap(find.byKey(const Key('closeTransactionButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard this expense?'), findsNothing);
+    expect(find.byType(AddTransactionSheet), findsNothing);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('swiping a dirty sheet asks, and keeping it springs back', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+    await typeKeys(tester, ['6']);
+    final double rest = tester
+        .getTopLeft(find.byKey(const Key('appSheetSurface')))
+        .dy;
+
+    await tester.fling(
+      find.byKey(const Key('appSheetGrabber')),
+      const Offset(0, 100),
+      2000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard this expense?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTransactionSheet), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('appSheetSurface'))).dy,
+      closeTo(rest, 0.5),
+    );
+    expect(await savedTransactions(tester), isEmpty);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('swiping an untouched sheet down just closes it', (tester) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+
+    await tester.fling(
+      find.byKey(const Key('appSheetGrabber')),
+      const Offset(0, 100),
+      2000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AddTransactionSheet), findsNothing);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('the close button dismisses without saving', (tester) async {
     await seedCategory(tester, 'Groceries');
     await pumpSheetOpener(tester);
@@ -603,8 +654,12 @@ void main() {
 
     await tester.tap(find.byKey(const Key('closeTransactionButton')));
     await tester.pumpAndSettle();
+    // Something was typed, so closing asks first.
+    expect(find.text('Discard this expense?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
 
-    expect(find.byType(BottomSheet), findsNothing);
+    expect(find.byType(AddTransactionSheet), findsNothing);
     expect(await savedTransactions(tester), isEmpty);
 
     await disposeTree(tester);
@@ -688,7 +743,7 @@ void main() {
 
     expect(find.text(l10n.insufficientFunds), findsOneWidget);
     expect(haptics, <String>['HapticFeedbackType.heavyImpact']);
-    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byType(AddTransactionSheet), findsOneWidget);
     expect(amountText('€40,00'), findsOneWidget);
     expect(button(tester, 'Withdraw').onPressed, isNotNull);
 
