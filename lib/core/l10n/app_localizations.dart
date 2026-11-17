@@ -1579,6 +1579,48 @@ abstract class AppLocalizations {
   /// **'Deadline'**
   String get fundDeadlineLabel;
 
+  /// No description provided for @fundGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get fundGoalTitle;
+
+  /// No description provided for @fundGoalOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get fundGoalOptional;
+
+  /// No description provided for @fundIconTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get fundIconTitle;
+
+  /// No description provided for @fundByTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get fundByTitle;
+
+  /// No description provided for @fundClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get fundClear;
+
+  /// No description provided for @fundSaveMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {amount} a month to reach it by {month}'**
+  String fundSaveMonthly(String amount, String month);
+
+  /// No description provided for @fundDatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The target date has passed'**
+  String get fundDatePassed;
+
   /// No description provided for @fundDeadline.
   ///
   /// In en, this message translates to:

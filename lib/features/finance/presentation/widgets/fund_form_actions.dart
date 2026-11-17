@@ -1,5 +1,6 @@
 import '../../../../core/di/injection.dart';
 import '../../domain/entities/fund.dart';
+import '../../domain/goal_access.dart';
 import '../../domain/usecases/create_fund_use_case.dart';
 import '../../domain/usecases/update_fund_use_case.dart';
 
@@ -13,6 +14,11 @@ Future<void> saveFund({
   required int? targetAmount,
   required DateTime? deadline,
 }) {
+  if (!canCreateGoal()) {
+    // Goals are gated: keep whatever the fund already has, add nothing.
+    targetAmount = existing?.targetAmount;
+    deadline = existing?.deadline;
+  }
   if (existing == null) {
     return getIt<CreateFundUseCase>()(
       name: name,

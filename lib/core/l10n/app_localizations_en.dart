@@ -843,6 +843,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fundDeadlineLabel => 'Deadline';
 
   @override
+  String get fundGoalTitle => 'Goal';
+
+  @override
+  String get fundGoalOptional => 'Optional';
+
+  @override
+  String get fundIconTitle => 'Icon';
+
+  @override
+  String get fundByTitle => 'By';
+
+  @override
+  String get fundClear => 'Clear';
+
+  @override
+  String fundSaveMonthly(String amount, String month) {
+    return 'Save $amount a month to reach it by $month';
+  }
+
+  @override
+  String get fundDatePassed => 'The target date has passed';
+
+  @override
   String fundDeadline(String date) {
     return 'by $date';
   }
