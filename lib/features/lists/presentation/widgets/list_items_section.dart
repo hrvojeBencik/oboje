@@ -9,12 +9,12 @@ import 'list_item_row.dart';
 /// Surface key of the item rows' one-time swipe-to-delete peek.
 const String kItemsSwipePeekKey = 'swipe:items';
 
-/// The unchecked items of a list: a `ReorderableListView` (long-press
-/// anywhere on a row to drag it; the default touch behavior needs no
-/// separate handle icon), each row swipe-to-delete. Checked items are
-/// rendered separately by `DoneItemsSection`, which follows immediately
-/// after this in the same `AppCard` and is not draggable. Embedded
-/// (`shrinkWrap`, non-scrolling) inside the screen's outer scroll view.
+/// The unchecked items of a list: a `SliverReorderableList` (long-press
+/// anywhere on a row to drag it; no separate handle icon), each row
+/// swipe-to-delete. Checked items are rendered separately by
+/// `DoneItemsSection`, which follows immediately after this in the same
+/// card and is not draggable. A sliver of the screen's one scroll view, so
+/// the drag's auto-scroll moves that view and nothing is nested.
 class ListItemsSection extends StatelessWidget {
   const ListItemsSection({
     super.key,
@@ -46,7 +46,9 @@ class ListItemsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
     // The default proxy wraps the lifted row in a `Material`, which swaps
     // the ambient text style and paints its own elevation. This one keeps
     // the row exactly as it is (the list's own text style is carried over
@@ -54,8 +56,7 @@ class ListItemsSection extends StatelessWidget {
     // sheet shadow on a surface-coloured backdrop.
     final TextStyle ambient = DefaultTextStyle.of(context).style;
     final AppColorTokens colors = context.colors;
-    return ReorderableListView.builder(
-      shrinkWrap: true,
+    return SliverReorderableList(
       proxyDecorator: (Widget child, int index, Animation<double> animation) =>
           AnimatedBuilder(
             animation: animation,
@@ -76,32 +77,35 @@ class ListItemsSection extends StatelessWidget {
               );
             },
           ),
-      physics: const NeverScrollableScrollPhysics(),
       onReorderItem: onReorder,
       itemCount: items.length,
       itemBuilder: (BuildContext context, int index) {
         final ListItem item = items[index];
-        return AppSwipeToDelete(
+        return ReorderableDelayedDragStartListener(
           key: ValueKey(item.id),
-          // The first row is the card's top; the last is its bottom only
-          // when no Done section follows.
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(index == 0 ? AppRadius.radiusMd : 0),
-            bottom: Radius.circular(
-              !hasDone && index == items.length - 1 ? AppRadius.radiusMd : 0,
+          index: index,
+          child: AppSwipeToDelete(
+            key: ValueKey('dismiss-${item.id}'),
+            // The first row is the card's top; the last is its bottom only
+            // when no Done section follows.
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(index == 0 ? AppRadius.radiusMd : 0),
+              bottom: Radius.circular(
+                !hasDone && index == items.length - 1 ? AppRadius.radiusMd : 0,
+              ),
             ),
-          ),
-          peekKey: index == 0 ? kItemsSwipePeekKey : null,
-          onDismissed: () => onDeleteItem(item.id),
-          child: ListItemRow(
-            item: item,
-            listType: listType,
-            currency: currency,
-            myName: myName,
-            partnerName: partnerName,
-            onToggle: onToggle,
-            onOpenDetail: onOpenDetail,
-            showDivider: hasDone || index < items.length - 1,
+            peekKey: index == 0 ? kItemsSwipePeekKey : null,
+            onDismissed: () => onDeleteItem(item.id),
+            child: ListItemRow(
+              item: item,
+              listType: listType,
+              currency: currency,
+              myName: myName,
+              partnerName: partnerName,
+              onToggle: onToggle,
+              onOpenDetail: onOpenDetail,
+              showDivider: hasDone || index < items.length - 1,
+            ),
           ),
         );
       },

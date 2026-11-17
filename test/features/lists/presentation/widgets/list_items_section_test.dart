@@ -40,19 +40,21 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: ListItemsSection(
-              items: items,
-              listType: ListType.simple,
-              currency: 'EUR',
-              myName: null,
-              partnerName: null,
-              hasDone: false,
-              onToggle: (_) {},
-              onDeleteItem: (_) {},
-              onReorder: (int o, int n) => reorders.add((o, n)),
-              onOpenDetail: (_) {},
-            ),
+          body: CustomScrollView(
+            slivers: [
+              ListItemsSection(
+                items: items,
+                listType: ListType.simple,
+                currency: 'EUR',
+                myName: null,
+                partnerName: null,
+                hasDone: false,
+                onToggle: (_) {},
+                onDeleteItem: (_) {},
+                onReorder: (int o, int n) => reorders.add((o, n)),
+                onOpenDetail: (_) {},
+              ),
+            ],
           ),
         ),
       ),

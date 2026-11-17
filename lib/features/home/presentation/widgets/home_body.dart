@@ -24,7 +24,7 @@ bool _isEmpty(HomeData data) =>
     data.activity.isEmpty &&
     data.balance.since == null;
 
-/// The scrollable body of `HomeScreen`: a loading spinner, the empty
+/// The sliver body of `HomeScreen` (inside its large-title scroll view): a loading spinner, the empty
 /// state when there is nothing at all, or every section in order
 /// (partner strip, balance hero, countdown, active lists, upcoming), each
 /// separated by `AppSpacing.space4`, matching `Main.dc.html`.
@@ -36,16 +36,18 @@ class HomeBody extends StatelessWidget {
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (BuildContext context, HomeState state) {
         return switch (state) {
-          HomeLoading() => const AppSkeletonList(),
-          HomeLoaded(:final data) when _isEmpty(data) => AppEmptyState(
-            myInitial: data.myInitial,
-            partnerInitial: data.partnerInitial,
-            title: AppLocalizations.of(context).emptyHomeTitle,
-            body: AppLocalizations.of(context).emptyHomeBody,
+          HomeLoading() => const SliverToBoxAdapter(child: AppSkeletonList()),
+          HomeLoaded(:final data) when _isEmpty(data) => SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppEmptyState(
+              myInitial: data.myInitial,
+              partnerInitial: data.partnerInitial,
+              title: AppLocalizations.of(context).emptyHomeTitle,
+              body: AppLocalizations.of(context).emptyHomeBody,
+            ),
           ),
-          HomeLoaded(:final data) => ListView(
-            padding: EdgeInsets.zero,
-            children: [
+          HomeLoaded(:final data) => SliverList(
+            delegate: SliverChildListDelegate([
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
               HomeBalanceHero(data: data),
@@ -58,7 +60,7 @@ class HomeBody extends StatelessWidget {
               HomeListsStrip(lists: data.activeLists),
               const SizedBox(height: AppSpacing.space4),
               HomeUpcomingCard(events: data.upcoming),
-            ],
+            ]),
           ),
         };
       },

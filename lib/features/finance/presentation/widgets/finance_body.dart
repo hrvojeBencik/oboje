@@ -58,8 +58,13 @@ class FinanceBody extends StatelessWidget {
         },
         builder: (BuildContext context, FinanceState state) {
           return switch (state) {
-            FinanceLoading() => const AppSkeletonList(),
-            FinanceError() => Center(child: Text(l10n.genericError)),
+            FinanceLoading() => const SliverToBoxAdapter(
+              child: AppSkeletonList(),
+            ),
+            FinanceError() => SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: Text(l10n.genericError)),
+            ),
             FinanceLoaded() => FinanceLoadedView(state: state),
           };
         },

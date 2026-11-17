@@ -216,13 +216,15 @@ class _GalleryState extends State<_Gallery> {
                 actions: [
                   IconButton(onPressed: () {}, icon: const Icon(Icons.add)),
                 ],
-                body: ListView.builder(
-                  itemCount: 30,
-                  itemBuilder: (BuildContext context, int i) => Padding(
-                    padding: const EdgeInsets.all(AppSpacing.space3),
-                    child: Text('Row ${i + 1}'),
+                slivers: [
+                  SliverList.builder(
+                    itemCount: 30,
+                    itemBuilder: (BuildContext context, int i) => Padding(
+                      padding: const EdgeInsets.all(AppSpacing.space3),
+                      child: Text('Row ${i + 1}'),
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

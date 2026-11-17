@@ -93,12 +93,30 @@ class ListsCubit extends Cubit<ListsState> {
 
   /// [newIndex] is already adjusted for the item's removal at [oldIndex]
   /// (the semantics of `ReorderableListView.onReorderItem`).
+  ///
+  /// The new order is shown at once (optimistically); the database stream
+  /// later reports the same order, so dropping a card never flashes the old
+  /// one while the write round-trips.
   Future<void> reorder(int oldIndex, int newIndex) {
     final ListsState current = state;
     if (current is! ListsLoaded) return Future<void>.value();
-    final List<String> ids = [for (final l in current.lists) l.id];
-    ids.insert(newIndex, ids.removeAt(oldIndex));
-    return _reorderLists(ids);
+    final List<ShoppingList> visible = [...current.lists];
+    if (oldIndex < 0 || oldIndex >= visible.length) {
+      return Future<void>.value();
+    }
+    visible.insert(newIndex, visible.removeAt(oldIndex));
+    final Iterator<ShoppingList> order = <ShoppingList>[
+      for (int i = 0; i < visible.length; i++) visible[i].copyWith(position: i),
+    ].iterator;
+    final Set<String> visibleIds = {for (final l in visible) l.id};
+    // Visible lists take the visible slots in the new order; a list that is
+    // pending deletion stays where it is.
+    _lastLists = [
+      for (final ShoppingList l in _lastLists)
+        if (visibleIds.contains(l.id) && order.moveNext()) order.current else l,
+    ];
+    emit(_buildState());
+    return _reorderLists([for (final ShoppingList l in visible) l.id]);
   }
 
   ShoppingList? _find(String id) {

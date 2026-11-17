@@ -13,6 +13,7 @@ Future<void> _pump(
   TargetPlatform platform = TargetPlatform.android,
   double topInset = 0,
   VoidCallback? onAction,
+  int rows = 60,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -36,11 +37,13 @@ Future<void> _pump(
               icon: const Icon(Icons.add),
             ),
           ],
-          body: ListView.builder(
-            itemCount: 60,
-            itemBuilder: (_, int i) =>
-                SizedBox(height: 56, child: Text('Row $i')),
-          ),
+          slivers: [
+            SliverList.builder(
+              itemCount: rows,
+              itemBuilder: (_, int i) =>
+                  SizedBox(height: 56, child: Text('Row $i')),
+            ),
+          ],
         ),
       ),
     ),
@@ -68,7 +71,7 @@ double _hairlineAlpha(WidgetTester tester) {
 }
 
 Future<void> _scrollBy(WidgetTester tester, double dy) async {
-  await tester.drag(find.byType(ListView), Offset(0, -dy));
+  await tester.drag(find.byType(CustomScrollView), Offset(0, -dy));
   await tester.pump();
 }
 
@@ -169,9 +172,31 @@ void main() {
         .transform
         .getMaxScaleOnAxis();
     expect(scaleOf(), 1);
-    await tester.drag(find.byType(ListView), const Offset(0, 120));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 120));
     await tester.pump();
     expect(scaleOf(), greaterThan(1));
     expect(scaleOf(), lessThan(1.12));
   });
+
+  for (final TargetPlatform platform in [
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+  ]) {
+    testWidgets('content that fits never collapses the title ($platform)', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, platform: platform, rows: 3);
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(_largeOpacity(tester), 1);
+      expect(_compactOpacity(tester), 0);
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        0,
+      );
+    });
+  }
 }

@@ -62,15 +62,17 @@ class _ListsScaffold extends StatelessWidget {
             ),
           ),
         ],
-        body: const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space2,
-            AppSpacing.space4,
-            AppSpacing.space4,
+        slivers: const [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.space4,
+              AppSpacing.space2,
+              AppSpacing.space4,
+              AppSpacing.space4,
+            ),
+            sliver: _ListsBody(),
           ),
-          child: _ListsBody(),
-        ),
+        ],
       ),
     );
   }
@@ -133,13 +135,21 @@ class _ListsBody extends StatelessWidget {
         },
         builder: (BuildContext context, ListsState state) {
           return switch (state) {
-            ListsLoading() => const AppSkeletonList(),
-            ListsError() => Center(child: Text(l10n.genericError)),
-            ListsLoaded(:final lists) when lists.isEmpty => AppEmptyState(
-              title: l10n.emptyListsTitle,
-              body: l10n.emptyListsBody,
-              actionLabel: l10n.emptyListsAction,
-              onAction: () => showNewListSheet(context),
+            ListsLoading() => const SliverToBoxAdapter(
+              child: AppSkeletonList(),
+            ),
+            ListsError() => SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: Text(l10n.genericError)),
+            ),
+            ListsLoaded(:final lists) when lists.isEmpty => SliverFillRemaining(
+              hasScrollBody: false,
+              child: AppEmptyState(
+                title: l10n.emptyListsTitle,
+                body: l10n.emptyListsBody,
+                actionLabel: l10n.emptyListsAction,
+                onAction: () => showNewListSheet(context),
+              ),
             ),
             ListsLoaded(:final lists) => _ListsReorderable(
               lists: lists,
@@ -152,45 +162,93 @@ class _ListsBody extends StatelessWidget {
   }
 }
 
-/// The populated state: a drag-to-reorder, swipe-to-delete list of
-/// [ListCard]s.
+/// The populated state: a long-press-to-reorder, swipe-to-delete list of
+/// [ListCard]s, as a sliver of the screen's one scroll view, so the drag,
+/// its auto-scroll and the collapsing title all share one scroll position.
 class _ListsReorderable extends StatelessWidget {
   const _ListsReorderable({required this.lists, required this.currency});
 
   final List<ShoppingList> lists;
   final String currency;
 
+  /// The default proxy has no `Material` (the card's ink needs one) and a
+  /// plain lift. This keeps the card as it is (text style carried over
+  /// from the list), with the card's own radius, a slight scale and the
+  /// sheet shadow behind it, leaving out the gap under the card.
+  Widget _proxy(
+    BuildContext context,
+    Widget child,
+    int index,
+    Animation<double> animation,
+  ) {
+    final TextStyle ambient = DefaultTextStyle.of(context).style;
+    final AppColorTokens colors = context.colors;
+    return AnimatedBuilder(
+      animation: animation,
+      child: Material(
+        type: MaterialType.transparency,
+        child: DefaultTextStyle(style: ambient, child: child),
+      ),
+      builder: (BuildContext context, Widget? child) {
+        final double t = Curves.easeOut.transform(animation.value);
+        return Transform.scale(
+          scale: 1 + 0.02 * t,
+          child: Stack(
+            key: const Key('reorderProxy'),
+            children: [
+              Positioned.fill(
+                bottom: _cardGap,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+                    boxShadow: t > 0 ? colors.shadowSheet : null,
+                  ),
+                ),
+              ),
+              child!,
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static const double _cardGap = AppSpacing.space3;
+
   @override
   Widget build(BuildContext context) {
     final ListsCubit cubit = context.read<ListsCubit>();
-    return ReorderableListView.builder(
-      buildDefaultDragHandles: false,
-      padding: const EdgeInsets.only(bottom: AppSpacing.space4),
+    return SliverReorderableList(
       itemCount: lists.length,
       onReorderItem: cubit.reorder,
+      proxyDecorator: (Widget child, int index, Animation<double> animation) =>
+          _proxy(context, child, index, animation),
       itemBuilder: (BuildContext context, int index) {
         final ShoppingList list = lists[index];
-        return Padding(
+        return ReorderableDelayedDragStartListener(
           key: ValueKey(list.id),
-          padding: const EdgeInsets.only(bottom: AppSpacing.space3),
-          child: AppSwipeToDelete(
-            key: ValueKey('dismiss-${list.id}'),
-            borderRadius: BorderRadius.circular(AppRadius.radiusMd),
-            peekKey: index == 0 ? 'swipe:lists' : null,
-            onDismissed: () => cubit.deleteList(list.id),
-            child: ListCard(
-              list: list,
-              currency: currency,
-              dragHandle: ReorderableDragStartListener(
-                index: index,
-                child: Icon(
-                  Icons.drag_indicator,
-                  color: context.colors.line,
-                  size: AppSizing.iconSmall,
+          index: index,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: _cardGap),
+            child: AppSwipeToDelete(
+              key: ValueKey('dismiss-${list.id}'),
+              borderRadius: BorderRadius.circular(AppRadius.radiusMd),
+              peekKey: index == 0 ? 'swipe:lists' : null,
+              onDismissed: () => cubit.deleteList(list.id),
+              child: ListCard(
+                list: list,
+                currency: currency,
+                dragHandle: ReorderableDragStartListener(
+                  index: index,
+                  child: Icon(
+                    Icons.drag_indicator,
+                    color: context.colors.line,
+                    size: AppSizing.iconSmall,
+                  ),
                 ),
+                onTap: () =>
+                    context.router.push(ListDetailRoute(listId: list.id)),
               ),
-              onTap: () =>
-                  context.router.push(ListDetailRoute(listId: list.id)),
             ),
           ),
         );

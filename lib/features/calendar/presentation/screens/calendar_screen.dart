@@ -51,15 +51,17 @@ class _CalendarScaffold extends StatelessWidget {
             icon: const Icon(Icons.add),
           ),
         ],
-        body: const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space2,
-            AppSpacing.space4,
-            AppSpacing.space4,
+        slivers: const [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.space4,
+              AppSpacing.space2,
+              AppSpacing.space4,
+              AppSpacing.space4,
+            ),
+            sliver: CalendarBody(),
           ),
-          child: CalendarBody(),
-        ),
+        ],
       ),
     );
   }

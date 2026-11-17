@@ -1,4 +1,5 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
@@ -362,6 +363,44 @@ void main() {
       },
     );
     expect(find.text('€20,00 over budget'), findsOneWidget);
+    await disposeTree(tester);
+  });
+
+  testWidgets('long-press drag reorders items inside the one scroll view', (
+    tester,
+  ) async {
+    await pumpDetail(tester);
+    await addItem(tester, 'Bread');
+    await addItem(tester, 'Milk');
+    await addItem(tester, 'Eggs');
+
+    final ScrollableState scrollable = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    final TestGesture g = await tester.startGesture(
+      tester.getCenter(find.text('Bread')),
+    );
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    for (int i = 0; i < 6; i++) {
+      await g.moveBy(const Offset(0, 20));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(scrollable.position.pixels, 0);
+    }
+    await g.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // Bread was dragged two rows down: Milk, Eggs, Bread.
+    final double milk = tester.getTopLeft(find.text('Milk')).dy;
+    final double eggs = tester.getTopLeft(find.text('Eggs')).dy;
+    final double bread = tester.getTopLeft(find.text('Bread')).dy;
+    expect(milk, lessThan(eggs));
+    expect(eggs, lessThan(bread));
     await disposeTree(tester);
   });
 }

@@ -19,11 +19,13 @@ import 'app_large_title_header.dart';
 /// whose scroll physics overscroll).
 ///
 /// Everything is driven by the scroll offset: a pinned
-/// [SliverPersistentHeader] inside a [NestedScrollView] hands its
-/// `shrinkOffset` to the header on layout, so the body's content is never
-/// rebuilt by scrolling. [body] should contain one vertical scrollable
-/// that uses the primary scroll controller (a plain `ListView` does); a
-/// body with nothing to scroll leaves the title expanded.
+/// [SliverPersistentHeader] hands its `shrinkOffset` to the header on
+/// layout, so the content is never rebuilt by scrolling. The header and
+/// the content [slivers] live in ONE [CustomScrollView], so a drag-to-
+/// reorder (`SliverReorderableList`), its auto-scroll and the collapsing
+/// header all belong to the same scrollable; there is no nested scroll
+/// coordination to fight the drag. Content that does not overflow leaves
+/// the title expanded.
 ///
 /// The bar adds the top safe area itself, so the screen must not wrap this
 /// in a top `SafeArea`; it reads `MediaQuery.paddingOf`, which the shell
@@ -35,7 +37,7 @@ class AppLargeTitleScrollView extends StatefulWidget {
   const AppLargeTitleScrollView({
     super.key,
     required this.title,
-    required this.body,
+    required this.slivers,
     this.subtitle,
     this.actions = const <Widget>[],
     this.showBack = false,
@@ -44,9 +46,36 @@ class AppLargeTitleScrollView extends StatefulWidget {
     this.titleInset = AppSpacing.space4,
   });
 
+  /// A body that is a single box widget (a loading skeleton, an empty
+  /// state, a short column): it fills the space under the title and
+  /// scrolls with it when taller.
+  AppLargeTitleScrollView.box({
+    Key? key,
+    required String title,
+    required Widget body,
+    String? subtitle,
+    List<Widget> actions = const <Widget>[],
+    bool showBack = false,
+    String? backLabel,
+    VoidCallback? onBack,
+    double titleInset = AppSpacing.space4,
+  }) : this(
+         key: key,
+         title: title,
+         subtitle: subtitle,
+         actions: actions,
+         showBack: showBack,
+         backLabel: backLabel,
+         onBack: onBack,
+         titleInset: titleInset,
+         slivers: [SliverFillRemaining(hasScrollBody: false, child: body)],
+       );
+
   final String title;
   final String? subtitle;
-  final Widget body;
+
+  /// The content, in order, under the pinned header.
+  final List<Widget> slivers;
   final List<Widget> actions;
   final bool showBack;
   final String? backLabel;
@@ -96,32 +125,38 @@ class _AppLargeTitleScrollViewState extends State<AppLargeTitleScrollView> {
             : AppSpacing.space1 +
                   _measure(context.textStyles.caption, scaler)) +
         AppSpacing.space2;
-    return NestedScrollView(
-      headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) => [
-        SliverPersistentHeader(
-          pinned: true,
-          delegate: _LargeTitleDelegate(
-            title: title,
-            subtitle: subtitle,
-            actions: w.actions,
-            showBack: w.showBack,
-            backLabel: w.backLabel,
-            onBack: w.onBack,
-            inset: w.titleInset,
-            topInset: topInset,
-            largeHeight: largeHeight,
-            reduceMotion: AppMotion.reduceMotion(context),
-            stretch: _stretch,
-            colors: context.colors,
-            largeStyle: context.textStyles.display,
-            subtitleStyle: context.textStyles.caption,
-            compactStyle: context.textStyles.label,
+    final TargetPlatform platform = Theme.of(context).platform;
+    final bool apple =
+        platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    return NotificationListener<ScrollNotification>(
+      onNotification: _onScroll,
+      child: CustomScrollView(
+        // Only iOS overscrolls (the title stretch); elsewhere content that
+        // fits stays put.
+        physics: apple ? const _TitleBouncePhysics() : null,
+        slivers: [
+          SliverPersistentHeader(
+            pinned: true,
+            delegate: _LargeTitleDelegate(
+              title: title,
+              subtitle: subtitle,
+              actions: w.actions,
+              showBack: w.showBack,
+              backLabel: w.backLabel,
+              onBack: w.onBack,
+              inset: w.titleInset,
+              topInset: topInset,
+              largeHeight: largeHeight,
+              reduceMotion: AppMotion.reduceMotion(context),
+              stretch: _stretch,
+              colors: context.colors,
+              largeStyle: context.textStyles.display,
+              subtitleStyle: context.textStyles.caption,
+              compactStyle: context.textStyles.label,
+            ),
           ),
-        ),
-      ],
-      body: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: w.body,
+          ...w.slivers,
+        ],
       ),
     );
   }
@@ -135,6 +170,29 @@ class _AppLargeTitleScrollViewState extends State<AppLargeTitleScrollView> {
     final double height = painter.height;
     painter.dispose();
     return height;
+  }
+}
+
+/// iOS bounce for the title stretch: always scrollable at the top, but
+/// content that does not overflow cannot be dragged past its end, so the
+/// pinned header never collapses (nor does a reorder's auto-scroll move it).
+class _TitleBouncePhysics extends BouncingScrollPhysics {
+  const _TitleBouncePhysics({super.parent});
+
+  @override
+  _TitleBouncePhysics applyTo(ScrollPhysics? ancestor) =>
+      _TitleBouncePhysics(parent: buildParent(ancestor));
+
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) => true;
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) {
+    final bool fits = position.maxScrollExtent <= position.minScrollExtent;
+    if (fits && value > position.pixels && position.pixels >= 0) {
+      return value - position.pixels;
+    }
+    return super.applyBoundaryConditions(position, value);
   }
 }
 
