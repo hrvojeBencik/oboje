@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/shared/widgets/app_button.dart';
 import 'package:twogether_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart'
@@ -128,6 +129,11 @@ void main() {
 
       await tester.tap(find.text('Add expense'));
       await tester.pumpAndSettle();
+      // The snackbar action and the sheet's save button share a label.
+      final Finder saveButton = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.widgetWithText(AppButton, 'Add expense'),
+      );
 
       // Prefilled amount and note, from the purchased item.
       expect(
@@ -138,9 +144,7 @@ void main() {
       );
       expect(find.text('Tiles for shower wall'), findsOneWidget);
 
-      await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(saveButton);
       await tester.pumpAndSettle();
 
       ListItem? updatedItem;

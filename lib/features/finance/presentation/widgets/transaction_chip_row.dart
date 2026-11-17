@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../../core/db/converters.dart' show Payer;
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_chip.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/entities/fund.dart';
+import '../bloc/add_transaction_cubit.dart';
+import '../bloc/add_transaction_state.dart';
+import 'category_monogram.dart';
+import 'finance_icon_picker.dart';
+import 'transaction_pickers.dart';
+
+/// The horizontally scrollable chips under the title field. Each shows its
+/// current value and opens a small picker: Category (Fund for a fund
+/// transaction), Paid by, Split (expenses not paid jointly), Date, and the
+/// receipt chip, which opens the camera / library chooser via
+/// [onReceiptTap].
+class TransactionChipRow extends StatelessWidget {
+  const TransactionChipRow({
+    super.key,
+    required this.state,
+    required this.cubit,
+    required this.currency,
+    required this.onReceiptTap,
+  });
+
+  final AddTransactionEditing state;
+  final AddTransactionCubit cubit;
+  final String currency;
+  final VoidCallback onReceiptTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool isFund = state.type == AddTransactionType.fund;
+    final String partner = state.partnerName ?? l10n.formerPartner;
+    final DateTime now = DateTime.now();
+    final bool isToday = isSameDay(state.date, now);
+    final bool isYesterday = isSameDay(
+      state.date,
+      now.subtract(const Duration(days: 1)),
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+      child: Row(
+        spacing: AppSpacing.space2,
+        children: [
+          if (isFund)
+            _fundChip(context, l10n)
+          else
+            _categoryChip(context, l10n),
+          if (!isFund)
+            AppChip(
+              key: const Key('paidByChip'),
+              icon: const Icon(Icons.person_outline),
+              label: state.payer == Payer.shared
+                  ? l10n.payerShared
+                  : l10n.chipPaidBy(
+                      state.payer == cubit.mePayer ? l10n.payerMe : partner,
+                    ),
+              onTap: () => showPaidByPicker(context, cubit, state),
+            ),
+          if (state.type == AddTransactionType.expense &&
+              state.payer != Payer.shared)
+            AppChip(
+              key: const Key('splitChip'),
+              icon: const Icon(Icons.call_split),
+              label: switch (state.myShareBps) {
+                5000 => l10n.splitEven,
+                10000 => l10n.splitJustMe,
+                0 => l10n.splitForPartner(partner),
+                _ => l10n.chipSplitCustom,
+              },
+              onTap: () => showSplitPicker(context, cubit, currency),
+            ),
+          AppChip(
+            key: const Key('dateChip'),
+            icon: const Icon(Icons.calendar_today_outlined),
+            label: isToday
+                ? l10n.today
+                : isYesterday
+                ? l10n.chipDateYesterday
+                : DateFormat('d MMM').format(state.date),
+            onTap: () => showDatePickerSheet(context, cubit, state.date),
+          ),
+          AppChip(
+            key: const Key('addReceiptChip'),
+            icon: const Icon(Icons.attach_file),
+            label: state.receipts.isEmpty ? l10n.addReceipt : l10n.receipt,
+            selected: state.receipts.isNotEmpty,
+            onTap: onReceiptTap,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _categoryChip(BuildContext context, AppLocalizations l10n) {
+    Category? selected;
+    for (final Category c in state.categories) {
+      if (c.id == state.categoryId) selected = c;
+    }
+    return AppChip(
+      key: const Key('categoryChip'),
+      icon: selected == null
+          ? const Icon(Icons.category_outlined)
+          : CategoryMonogram(
+              name: selected.name,
+              size: AppSizing.iconSmall,
+              background: Colors.transparent,
+            ),
+      label: selected?.name ?? l10n.chooseCategory,
+      onTap: () => showCategoryPicker(context, cubit, state),
+    );
+  }
+
+  Widget _fundChip(BuildContext context, AppLocalizations l10n) {
+    Fund? selected;
+    for (final Fund f in state.funds) {
+      if (f.id == state.fundId) selected = f;
+    }
+    return AppChip(
+      key: const Key('fundChip'),
+      icon: Icon(
+        selected == null
+            ? Icons.savings_outlined
+            : financeIconFor(selected.icon),
+      ),
+      label: selected?.name ?? l10n.chooseFund,
+      onTap: () => showFundPicker(context, cubit, state),
+    );
+  }
+}

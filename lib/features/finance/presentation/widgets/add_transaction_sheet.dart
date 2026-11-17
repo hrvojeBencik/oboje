@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
-import '../../../../core/db/converters.dart' show Payer;
 import '../../../../core/di/injection.dart';
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
@@ -13,140 +12,50 @@ import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_chip.dart';
+import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
-import '../../../../shared/widgets/app_split_selector.dart';
 import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
 import '../../domain/entities/transaction.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_prefill.dart';
 import '../bloc/add_transaction_state.dart';
-import 'amount_display.dart';
-import 'category_chip_row.dart';
-import 'date_chip.dart';
-import 'note_field.dart';
-import 'payer_segment.dart';
+import 'expense_amount_display.dart';
+import 'transaction_chip_row.dart';
+import 'transaction_title_field.dart';
 
-/// Opens `AddTransactionSheet`, matching `AddExpense.dc.html`. Resolves
-/// once the sheet is dismissed, with the saved `Transaction` if Save
-/// succeeded (used by `PurchaseToExpenseBridge`
-/// (../../data/purchase_to_expense_bridge.dart) to link it back onto the
-/// source list item), or `null` otherwise.
+/// Opens the add/edit transaction screen. Resolves once it is dismissed,
+/// with the saved `Transaction` if Save succeeded (used by
+/// `PurchaseToExpenseBridge` (../../data/purchase_to_expense_bridge.dart)
+/// to link it back onto the source list item), or `null` otherwise
+/// (closed, or the transaction was deleted from the edit screen).
 ///
-/// Unlike the other finance sheets (`FundFormSheet`, `RecurringFormSheet`,
-/// the add-category sheet), this one doesn't go through the shared
-/// `AppBottomSheet` (../../../../shared/widgets/app_bottom_sheet.dart):
-/// that helper never accounts for the keyboard at all, which is mostly
-/// invisible elsewhere (those sheets have at most one text field, so the
-/// keyboard rarely needs to coexist with the rest of the content) but
-/// broke badly here once the Note field is focused — the numpad-sized
-/// sheet plus a keyboard both wanting most of the screen clipped the
-/// header under the status bar and pushed Save out of reach. This
-/// builds its own modal instead, with `useSafeArea: true` (so the sheet
-/// starts below the status bar instead of the route's default
-/// `MediaQuery.removePadding(removeTop: true)`) and explicit
-/// `viewInsets.bottom` padding around the scrollable content.
+/// It is a full-height modal sheet rather than a pushed route: every
+/// caller (quick-add menu, Finance, fund detail, activity rows, the
+/// purchase bridge) already opens it over the current screen and awaits the
+/// result, and the sheet keeps that context visible behind it. Swipe-to-
+/// dismiss is off because a drag across the numpad would otherwise throw
+/// away a typed amount; the close button is the way out.
 Future<Transaction?> showAddTransactionSheet(
   BuildContext context, {
   AddTransactionPrefill? prefill,
 }) {
-  final AppLocalizations l10n = AppLocalizations.of(context);
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
   return showAppModalSheet<Transaction>(
     context,
     useSafeArea: true,
+    enableDrag: false,
     builder: (BuildContext sheetContext) =>
         BlocProvider<AddTransactionCubit>.value(
           value: cubit,
-          child: AddTransactionSheet(
-            title: cubit.isEditing
-                ? l10n.editTransactionTitle
-                : l10n.addTransactionTitle,
-          ),
+          child: const AddTransactionSheet(),
         ),
   ).whenComplete(() => unawaited(cubit.close()));
 }
 
-/// Sheet chrome (grabber + title) plus body: type segment, amount,
-/// category/fund chips, payer, date/receipt/note chips and the numpad.
-/// Pops itself with the saved transaction once `AddTransactionCubit`
-/// emits `saved`.
-class AddTransactionSheet extends StatelessWidget {
-  const AddTransactionSheet({super.key, required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    // Caps the sheet's own height (independent of `useSafeArea`, which
-    // only keeps its top edge below the status bar) so it can never
-    // grow to fill the entire screen even before the keyboard opens.
-    final double maxHeight = MediaQuery.sizeOf(context).height * 0.92;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      child: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.space6,
-          AppSpacing.space3,
-          AppSpacing.space6,
-          // The keyboard inset is applied by `showAppModalSheet`.
-          AppSpacing.space6,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const AppSheetGrabber(),
-            const SizedBox(height: AppSpacing.space3),
-            Text(title, style: context.textStyles.title),
-            const SizedBox(height: AppSpacing.space3),
-            BlocConsumer<AddTransactionCubit, AddTransactionState>(
-              listener: (BuildContext context, AddTransactionState state) {
-                switch (state) {
-                  case AddTransactionSaved(:final transaction):
-                    AppHaptics.success();
-                    Navigator.of(context).pop(transaction);
-                  case AddTransactionEditing(errorCode: final errorCode?):
-                    AppHaptics.error();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(_errorMessage(l10n, errorCode)),
-                        persist: false,
-                      ),
-                    );
-                    // Clears the code right after showing it so the same
-                    // failure (e.g. two over-balance attempts in a row)
-                    // can trigger this listener again — it only reacts
-                    // to a *change* in `errorCode`, and a code left in
-                    // place would never re-fire for a repeat.
-                    context.read<AddTransactionCubit>().clearError();
-                  case AddTransactionEditing():
-                    break;
-                }
-              },
-              builder: (BuildContext context, AddTransactionState state) {
-                if (state is! AddTransactionEditing) {
-                  return const SizedBox(
-                    height: 120,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                return _AddTransactionForm(state: state);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Maps a `FinanceFailure.code`/`AddTransactionEditing.errorCode`
-/// (../bloc/add_transaction_state.dart) to a localized SnackBar message.
+/// (../bloc/add_transaction_state.dart) to a localized inline message.
 /// Anything not called out explicitly — `'unknown'`, `'timeout'`, or a
 /// code this sheet doesn't otherwise expect — falls back to a generic
 /// message rather than surfacing a raw code to the user.
@@ -175,234 +84,309 @@ bool _exceedsFundBalance(
   return amount != null && amount > state.fundBalance!;
 }
 
-class _AddTransactionForm extends StatefulWidget {
-  const _AddTransactionForm({required this.state});
-
-  final AddTransactionEditing state;
+/// The amount-first add/edit transaction screen, top to bottom: a header
+/// (close, type segment, delete when editing), the big amount with the
+/// "What for?" line under it, the chip row, the app's own numpad and the
+/// full-width save button. The system keyboard only opens for the title
+/// field (which hides the numpad meanwhile), never for the amount. Pops
+/// itself with the saved transaction once `AddTransactionCubit` emits
+/// `saved`.
+class AddTransactionSheet extends StatefulWidget {
+  const AddTransactionSheet({super.key});
 
   @override
-  State<_AddTransactionForm> createState() => _AddTransactionFormState();
+  State<AddTransactionSheet> createState() => _AddTransactionSheetState();
 }
 
-class _AddTransactionFormState extends State<_AddTransactionForm>
-    with WidgetsBindingObserver {
-  bool _noteExpanded = false;
-  final GlobalKey _saveKey = GlobalKey();
+class _AddTransactionSheetState extends State<AddTransactionSheet> {
+  final FocusNode _titleFocus = FocusNode();
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    _titleFocus.addListener(_onFocusChanged);
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    _titleFocus.removeListener(_onFocusChanged);
+    _titleFocus.dispose();
     super.dispose();
   }
 
-  // The on-screen keyboard opening (focusing the Note field, which is
-  // `autofocus`) or closing resizes the viewport; keep Save in view
-  // instead of leaving it scrolled out of reach. A post-frame callback
-  // is needed because the new viewport size isn't laid out yet when
-  // this fires.
-  @override
-  void didChangeMetrics() => _ensureSaveVisible();
+  void _onFocusChanged() => setState(() {});
 
-  void _ensureSaveVisible() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final BuildContext? saveContext = _saveKey.currentContext;
-      if (mounted && saveContext != null) {
-        unawaited(
-          Scrollable.ensureVisible(
-            saveContext,
-            duration: const Duration(milliseconds: 200),
-          ),
-        );
-      }
-    });
+  void _onState(BuildContext context, AddTransactionState state) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    switch (state) {
+      case AddTransactionSaved(:final transaction):
+        AppHaptics.success();
+        Navigator.of(context).pop(transaction);
+      case AddTransactionDeleted():
+        AppHaptics.success();
+        Navigator.of(context).pop();
+      case AddTransactionEditing(errorCode: final errorCode?):
+        AppHaptics.error();
+        setState(() => _error = _errorMessage(l10n, errorCode));
+        // Clears the code right after showing it so the same failure
+        // (e.g. two over-balance attempts in a row) can trigger this
+        // listener again — it only reacts to a *change* in `errorCode`.
+        context.read<AddTransactionCubit>().clearError();
+      case AddTransactionEditing():
+        break;
+    }
+  }
+
+  Future<void> _confirmDelete(AddTransactionCubit cubit) async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final bool confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteTransactionConfirmTitle,
+      body: l10n.deleteTransactionConfirmBody,
+      cancelLabel: l10n.cancel,
+      confirmLabel: l10n.deleteTransactionAction,
+    );
+    if (confirmed) unawaited(cubit.delete());
+  }
+
+  void _submit(AddTransactionCubit cubit) {
+    setState(() => _error = null);
+    unawaited(cubit.submit());
   }
 
   @override
   Widget build(BuildContext context) {
+    return SizedBox(
+      height: double.infinity,
+      child: BlocConsumer<AddTransactionCubit, AddTransactionState>(
+        listener: _onState,
+        builder: (BuildContext context, AddTransactionState state) {
+          if (state is! AddTransactionEditing) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return _body(context, state);
+        },
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, AddTransactionEditing state) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AddTransactionCubit cubit = context.read<AddTransactionCubit>();
-    final AddTransactionEditing state = widget.state;
     final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
     final bool isFund = state.type == AddTransactionType.fund;
     final int? amount = parseMoney(state.amountInput, currency: currency);
+    final bool exceeds = _exceedsFundBalance(cubit, state);
     final bool canSave =
         amount != null &&
         amount > 0 &&
         (isFund ? state.fundId != null : state.categoryId != null) &&
         !state.submitting &&
-        !_exceedsFundBalance(cubit, state);
-    final bool showNote = _noteExpanded || state.note.isNotEmpty;
+        !exceeds;
+    final bool keyboardMode = _titleFocus.hasFocus;
+    final String saveLabel = cubit.isEditing
+        ? l10n.saveChanges
+        : switch (state.type) {
+            AddTransactionType.expense => l10n.addExpense,
+            AddTransactionType.income => l10n.addIncome,
+            AddTransactionType.fund =>
+              cubit.isWithdrawal ? l10n.withdrawFromFund : l10n.addToFund,
+          };
+    final double safeBottom = MediaQuery.paddingOf(context).bottom;
+    final bool compact = MediaQuery.sizeOf(context).height < 700;
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.space4,
       children: [
-        _FormTop(state: state, cubit: cubit, currency: currency),
-        _ChipsRow(
-          date: state.date,
-          onDateChanged: cubit.selectDate,
-          onReceiptTap: () => choosePhotoSource(
-            context,
-            (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),
-          ),
-          noteExpanded: showNote,
-          onNoteTap: () {
-            setState(() => _noteExpanded = true);
-            _ensureSaveVisible();
-          },
+        _Header(
+          state: state,
+          cubit: cubit,
+          onDelete: () => _confirmDelete(cubit),
         ),
-        if (state.receipts.isNotEmpty)
-          AttachmentGallery(
-            attachments: state.receipts,
-            fileFor: cubit.receiptFile,
-            onAddPhoto: (fromCamera) =>
-                cubit.addReceipt(fromCamera: fromCamera),
-            onRemove: cubit.removeReceipt,
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.space2,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.space6,
+                  ),
+                  child: Column(
+                    children: [
+                      ExpenseAmountDisplay(
+                        amountInput: state.amountInput,
+                        currency: currency,
+                        onTap: _titleFocus.unfocus,
+                      ),
+                      TransactionTitleField(
+                        initialValue: state.note,
+                        onChanged: cubit.noteChanged,
+                        focusNode: _titleFocus,
+                      ),
+                      if (cubit.isWithdrawal && state.fundBalance != null)
+                        Text(
+                          l10n.availableBalance(
+                            formatMoney(state.fundBalance!, currency: currency),
+                          ),
+                          style: context.textStyles.caption.copyWith(
+                            color: exceeds
+                                ? context.colors.negative
+                                : context.colors.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                TransactionChipRow(
+                  state: state,
+                  cubit: cubit,
+                  currency: currency,
+                  onReceiptTap: () => choosePhotoSource(
+                    context,
+                    (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),
+                  ),
+                ),
+                if (state.receipts.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space6,
+                    ),
+                    child: AttachmentGallery(
+                      attachments: state.receipts,
+                      fileFor: cubit.receiptFile,
+                      onAddPhoto: (fromCamera) =>
+                          cubit.addReceipt(fromCamera: fromCamera),
+                      onRemove: cubit.removeReceipt,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        if (showNote)
-          NoteField(initialValue: state.note, onChanged: cubit.noteChanged),
-        AppAmountNumpad(onKey: cubit.keyPressed),
-        AppButton(
-          key: _saveKey,
-          label: l10n.save,
-          variant: AppButtonVariant.finance,
-          onPressed: canSave ? cubit.submit : null,
-          loading: state.submitting,
-          haptic: false,
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space6,
+            AppSpacing.space2,
+            AppSpacing.space6,
+            keyboardMode
+                ? AppSpacing.space4
+                : (safeBottom > AppSpacing.space4
+                      ? safeBottom
+                      : AppSpacing.space4),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.space3,
+            children: [
+              if (_error != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _error!,
+                    key: const Key('transactionError'),
+                    textAlign: TextAlign.center,
+                    style: context.textStyles.caption.copyWith(
+                      color: context.colors.negative,
+                    ),
+                  ),
+                ),
+              if (!keyboardMode)
+                AppAmountNumpad(
+                  onKey: (String key) {
+                    if (_error != null) setState(() => _error = null);
+                    cubit.keyPressed(key);
+                  },
+                  showDecimal: currencyDigits(currency) > 0,
+                  keyHeight: compact
+                      ? AppSizing.tapTarget + AppSpacing.space1
+                      : AppAmountNumpad.defaultKeyHeight,
+                ),
+              AppButton(
+                label: saveLabel,
+                variant: AppButtonVariant.finance,
+                onPressed: canSave ? () => _submit(cubit) : null,
+                loading: state.submitting,
+                haptic: false,
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 }
 
-/// Date / receipt / note chips row, split out of `_AddTransactionFormState
-/// .build` to keep it short. The "Add receipt" chip opens the camera /
-/// library chooser; attached receipts show as a gallery under the row.
-class _ChipsRow extends StatelessWidget {
-  const _ChipsRow({
-    required this.date,
-    required this.onDateChanged,
-    required this.onReceiptTap,
-    required this.noteExpanded,
-    required this.onNoteTap,
-  });
-
-  final DateTime date;
-  final ValueChanged<DateTime> onDateChanged;
-  final VoidCallback onReceiptTap;
-  final bool noteExpanded;
-  final VoidCallback onNoteTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Wrap(
-      spacing: AppSpacing.space2,
-      runSpacing: AppSpacing.space2,
-      children: [
-        DateChip(date: date, onChanged: onDateChanged),
-        AppChip(
-          key: const Key('addReceiptChip'),
-          label: l10n.addReceipt,
-          icon: const Icon(Icons.attach_file, size: AppSizing.iconSmall),
-          onTap: onReceiptTap,
-        ),
-        AppChip(label: l10n.note, selected: noteExpanded, onTap: onNoteTap),
-      ],
-    );
-  }
-}
-
-/// Type segment + amount display + category/fund chips + payer segment,
-/// split out of `_AddTransactionFormState.build` to keep it short. Purely
-/// presentational: all state lives in [state]/[cubit].
-class _FormTop extends StatelessWidget {
-  const _FormTop({
+/// Close on the left, the type segment in the middle (locked when the type
+/// is pinned, e.g. when editing or withdrawing), and delete on the right
+/// in edit mode.
+class _Header extends StatelessWidget {
+  const _Header({
     required this.state,
     required this.cubit,
-    required this.currency,
+    required this.onDelete,
   });
 
   final AddTransactionEditing state;
   final AddTransactionCubit cubit;
-  final String currency;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final bool isFund = state.type == AddTransactionType.fund;
-    final bool exceedsBalance = _exceedsFundBalance(cubit, state);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.space4,
-      children: [
-        IgnorePointer(
-          ignoring: cubit.typeLocked,
-          child: Opacity(
-            opacity: cubit.typeLocked ? 0.6 : 1,
-            child: AppSegmentedControl(
-              segments: [l10n.typeExpense, l10n.typeIncome, l10n.typeFund],
-              selectedIndex: state.type.index,
-              onChanged: (int i) =>
-                  cubit.typeChanged(AddTransactionType.values[i]),
+    final AppColorTokens c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.space2,
+        AppSpacing.space3,
+        AppSpacing.space2,
+        AppSpacing.space2,
+      ),
+      child: Row(
+        spacing: AppSpacing.space2,
+        children: [
+          IconButton(
+            key: const Key('closeTransactionButton'),
+            tooltip: l10n.closeLabel,
+            constraints: const BoxConstraints.tightFor(
+              width: AppSizing.tapTarget,
+              height: AppSizing.tapTarget,
+            ),
+            icon: Icon(Icons.close, color: c.text),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          Expanded(
+            child: IgnorePointer(
+              ignoring: cubit.typeLocked,
+              child: Opacity(
+                opacity: cubit.typeLocked ? 0.6 : 1,
+                child: AppSegmentedControl(
+                  segments: [l10n.typeExpense, l10n.typeIncome, l10n.typeFund],
+                  selectedIndex: state.type.index,
+                  onChanged: (int i) =>
+                      cubit.typeChanged(AddTransactionType.values[i]),
+                ),
+              ),
             ),
           ),
-        ),
-        AmountDisplay(amountInput: state.amountInput, currency: currency),
-        if (cubit.isWithdrawal && state.fundBalance != null)
-          Center(
-            child: Text(
-              l10n.availableBalance(
-                formatMoney(state.fundBalance!, currency: currency),
+          if (cubit.isEditing)
+            IconButton(
+              key: const Key('deleteTransactionButton'),
+              tooltip: l10n.deleteTransactionAction,
+              constraints: const BoxConstraints.tightFor(
+                width: AppSizing.tapTarget,
+                height: AppSizing.tapTarget,
               ),
-              style: context.textStyles.caption.copyWith(
-                color: exceedsBalance
-                    ? context.colors.negative
-                    : context.colors.textMuted,
-              ),
-            ),
-          ),
-        CategoryChipRow(
-          type: state.type,
-          categories: state.categories,
-          funds: state.funds,
-          selectedCategoryId: state.categoryId,
-          selectedFundId: state.fundId,
-          onSelectCategory: cubit.selectCategory,
-          onSelectFund: cubit.selectFund,
-        ),
-        if (!isFund)
-          PayerSegment(
-            partnerName: state.partnerName ?? l10n.formerPartner,
-            payer: state.payer,
-            mePayer: cubit.mePayer,
-            partnerPayer: cubit.partnerPayer,
-            onChanged: cubit.selectPayer,
-          ),
-        if (state.type == AddTransactionType.expense)
-          AppSplitSelector(
-            myName: l10n.payerMe,
-            partnerName: state.partnerName ?? l10n.formerPartner,
-            amount: parseMoney(state.amountInput, currency: currency) ?? 0,
-            currency: currency,
-            paidBy: state.payer == Payer.shared
-                ? SplitPayer.joint
-                : state.payer == cubit.mePayer
-                ? SplitPayer.me
-                : SplitPayer.partner,
-            myShareBps: state.myShareBps,
-            onChanged: cubit.selectSplit,
-          ),
-      ],
+              icon: Icon(Icons.delete_outline, color: c.negative),
+              onPressed: state.submitting ? null : onDelete,
+            )
+          else
+            const SizedBox(width: AppSizing.tapTarget),
+        ],
+      ),
     );
   }
 }
