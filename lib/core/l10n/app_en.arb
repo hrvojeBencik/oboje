@@ -796,5 +796,19 @@
     }
   },
   "settingsCurrencyChangeConfirm": "Change",
-  "settingsCurrencyOffline": "You are offline. Connect to the internet to change the currency."
+  "settingsCurrencyOffline": "You are offline. Connect to the internet to change the currency.",
+  "oftenAdded": "Often added",
+  "startShopping": "Start shopping",
+  "shoppingProgress": "{done} of {total}",
+  "@shoppingProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "shoppingInCart": "In the cart",
+  "shoppingAllDone": "All done",
+  "shoppingAllDoneBody": "Everything is in the cart.",
+  "shoppingFinish": "Finish",
+  "shoppingEmpty": "Nothing left to buy"
 }

@@ -422,5 +422,13 @@
   "settingsCurrencyChangeTitle": "Promijeniti valutu u {code}?",
   "settingsCurrencyChangeBody": "Oboje ćete vidjeti iznose u valuti {name}. Postojeći iznosi neće se pretvoriti.",
   "settingsCurrencyChangeConfirm": "Promijeni",
-  "settingsCurrencyOffline": "Nisi na mreži. Poveži se s internetom da promijeniš valutu."
+  "settingsCurrencyOffline": "Nisi na mreži. Poveži se s internetom da promijeniš valutu.",
+  "oftenAdded": "Često dodaješ",
+  "startShopping": "Kreni u kupnju",
+  "shoppingProgress": "{done} od {total}",
+  "shoppingInCart": "U košarici",
+  "shoppingAllDone": "Sve gotovo",
+  "shoppingAllDoneBody": "Sve je u košarici.",
+  "shoppingFinish": "Završi",
+  "shoppingEmpty": "Nema se što kupiti"
 }

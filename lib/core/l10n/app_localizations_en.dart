@@ -1470,4 +1470,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsCurrencyOffline =>
       'You are offline. Connect to the internet to change the currency.';
+
+  @override
+  String get oftenAdded => 'Often added';
+
+  @override
+  String get startShopping => 'Start shopping';
+
+  @override
+  String shoppingProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get shoppingInCart => 'In the cart';
+
+  @override
+  String get shoppingAllDone => 'All done';
+
+  @override
+  String get shoppingAllDoneBody => 'Everything is in the cart.';
+
+  @override
+  String get shoppingFinish => 'Finish';
+
+  @override
+  String get shoppingEmpty => 'Nothing left to buy';
 }

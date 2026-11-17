@@ -1,7 +1,11 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_router.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/budget/list_budget.dart';
@@ -53,11 +57,30 @@ class ListDetailContent extends StatelessWidget {
                   currency: currency,
                   partnerName: state.partnerName,
                 ),
+                if (unchecked.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.space4,
+                      0,
+                      AppSpacing.space4,
+                      AppSpacing.space3,
+                    ),
+                    child: AppButton(
+                      key: const Key('startShoppingButton'),
+                      label: AppLocalizations.of(context).startShopping,
+                      icon: const Icon(Icons.shopping_cart_outlined),
+                      variant: AppButtonVariant.secondary,
+                      size: AppButtonSize.medium,
+                      onPressed: () => context.router.push(
+                        ShoppingModeRoute(listId: state.list.id),
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: CustomScrollView(
                     slivers: [
                       SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 168),
                         sliver: SliverMainAxisGroup(
                           slivers: [
                             if (state.list.budgetMinor != null)
@@ -125,9 +148,14 @@ class ListDetailContent extends StatelessWidget {
                 ),
               ],
             ),
-            const Align(
+            Align(
               alignment: Alignment.bottomCenter,
-              child: AddItemField(),
+              child: ColoredBox(
+                color: context.colors.bg,
+                child: AddItemField(
+                  existing: [for (final ListItem i in unchecked) i.text],
+                ),
+              ),
             ),
           ],
         ),

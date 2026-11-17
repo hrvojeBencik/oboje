@@ -2645,6 +2645,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are offline. Connect to the internet to change the currency.'**
   String get settingsCurrencyOffline;
+
+  /// No description provided for @oftenAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Often added'**
+  String get oftenAdded;
+
+  /// No description provided for @startShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start shopping'**
+  String get startShopping;
+
+  /// No description provided for @shoppingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String shoppingProgress(int done, int total);
+
+  /// No description provided for @shoppingInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cart'**
+  String get shoppingInCart;
+
+  /// No description provided for @shoppingAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All done'**
+  String get shoppingAllDone;
+
+  /// No description provided for @shoppingAllDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is in the cart.'**
+  String get shoppingAllDoneBody;
+
+  /// No description provided for @shoppingFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get shoppingFinish;
+
+  /// No description provided for @shoppingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to buy'**
+  String get shoppingEmpty;
 }
 
 class _AppLocalizationsDelegate

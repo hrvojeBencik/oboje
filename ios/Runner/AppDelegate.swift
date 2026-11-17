@@ -20,5 +20,19 @@ import UserNotifications
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+
+    // Shopping mode keeps the screen awake (lib/core/util/screen_awake.dart).
+    let screenAwake = FlutterMethodChannel(
+      name: "dev.hrvojebencik.oboje/screen_awake",
+      binaryMessenger: engineBridge.applicationRegistrar.messenger()
+    )
+    screenAwake.setMethodCallHandler { call, result in
+      if call.method == "set", let on = call.arguments as? Bool {
+        UIApplication.shared.isIdleTimerDisabled = on
+        result(nil)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
   }
 }
