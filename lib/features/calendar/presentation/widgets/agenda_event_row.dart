@@ -7,6 +7,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../shared/widgets/app_pressable.dart';
+import '../../domain/device_calendar_source.dart';
 import '../../domain/entities/event.dart';
 import '../repeat_rule_label.dart';
 
@@ -18,6 +19,11 @@ import '../repeat_rule_label.dart';
 /// [showDateInCaption] is true for the LATER and EARLIER sections, where
 /// the caption names the month too ("Fri 2 Oct · 07:45") since the
 /// weekday and day alone aren't enough context that far out.
+///
+/// With a [deviceEvent] the row stands for an event from the phone's own
+/// calendar: read-only, so it is muted, has a thin bar in that calendar's
+/// colour, names the calendar, shows a phone icon, and is announced as
+/// "From your phone".
 class AgendaEventRow extends StatelessWidget {
   const AgendaEventRow({
     super.key,
@@ -26,6 +32,7 @@ class AgendaEventRow extends StatelessWidget {
     this.showDateInCaption = false,
     this.showDivider = true,
     this.onTap,
+    this.deviceEvent,
   });
 
   final Event event;
@@ -33,6 +40,7 @@ class AgendaEventRow extends StatelessWidget {
   final bool showDateInCaption;
   final bool showDivider;
   final VoidCallback? onTap;
+  final DeviceEvent? deviceEvent;
 
   /// "Fri 2 Oct · 10:00 – 11:30 · Weekly", or for an event spanning days
   /// "Fri 10 – Sun 12" (all day) / "Fri 10 22:00 – Sat 11 02:00".
@@ -73,12 +81,22 @@ class AgendaEventRow extends StatelessWidget {
       if (location != null && location.isNotEmpty) location,
       if (event.repeatRule != RepeatRule.never)
         repeatRuleLabel(l10n, event.repeatRule),
+      if (deviceEvent != null && deviceEvent!.calendarName.isNotEmpty)
+        deviceEvent!.calendarName,
     ].join(' · ');
   }
 
   /// The person the event belongs to: whoever created it. A creator who is
   /// neither of us (a deleted partner) gets a neutral colour.
-  Color _ownerColor(AppColorTokens c) =>
+  Color _ownerColor(AppColorTokens c) {
+    final int? phoneColor = deviceEvent?.colorValue;
+    if (deviceEvent != null) {
+      return phoneColor == null ? c.textMuted : Color(phoneColor);
+    }
+    return _authorColor(c);
+  }
+
+  Color _authorColor(AppColorTokens c) =>
       switch (getIt<CurrentPartnership>().authorKind(event.createdBy)) {
         AuthorKind.me => c.me,
         AuthorKind.partner => c.partner,
@@ -89,69 +107,96 @@ class AgendaEventRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppColorTokens c = context.colors;
-    return Column(
-      children: [
-        AppPressable(
-          onTap: onTap,
-          pressedScale: 0.98,
-          builder: (BuildContext context, AppPressState state) => Padding(
-            padding: const EdgeInsets.all(AppSpacing.space4),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Container(
-                    key: const Key('agendaEventOwnerBar'),
-                    width: 4,
-                    decoration: BoxDecoration(
-                      color: _ownerColor(c),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.space3),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          event.title,
-                          style: context.textStyles.body.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          _caption(context, l10n),
-                          style: context.textStyles.caption,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isPinned) ...[
-                    const SizedBox(width: AppSpacing.space2),
-                    Center(
-                      child: Icon(
-                        Icons.push_pin_outlined,
-                        size: AppSizing.iconSmall,
-                        color: c.accentText,
-                        semanticLabel: l10n.pinnedLabel,
+    final bool fromPhone = deviceEvent != null;
+    final String title = event.title.isEmpty
+        ? l10n.deviceEventNoTitle
+        : event.title;
+    return Semantics(
+      label: fromPhone
+          ? '$title, ${_caption(context, l10n)}, ${l10n.fromYourPhone}'
+          : null,
+      excludeSemantics: fromPhone,
+      button: fromPhone,
+      child: Column(
+        children: [
+          AppPressable(
+            onTap: onTap,
+            pressedScale: 0.98,
+            builder: (BuildContext context, AppPressState state) => Padding(
+              padding: const EdgeInsets.all(AppSpacing.space4),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      key: Key(
+                        fromPhone ? 'agendaDeviceBar' : 'agendaEventOwnerBar',
+                      ),
+                      width: fromPhone ? 3 : 4,
+                      decoration: BoxDecoration(
+                        color: _ownerColor(c),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.space3),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            style: context.textStyles.body.copyWith(
+                              fontWeight: fromPhone
+                                  ? FontWeight.w500
+                                  : FontWeight.w700,
+                              color: fromPhone ? c.textMuted : null,
+                            ),
+                          ),
+                          Text(
+                            _caption(context, l10n),
+                            style: context.textStyles.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (fromPhone) ...[
+                      const SizedBox(width: AppSpacing.space2),
+                      Center(
+                        child: Icon(
+                          Icons.smartphone_outlined,
+                          key: const Key('agendaDeviceIcon'),
+                          size: AppSizing.iconSmall,
+                          color: c.textMuted,
+                        ),
+                      ),
+                    ],
+                    if (isPinned) ...[
+                      const SizedBox(width: AppSpacing.space2),
+                      Center(
+                        child: Icon(
+                          Icons.push_pin_outlined,
+                          size: AppSizing.iconSmall,
+                          color: c.accentText,
+                          semanticLabel: l10n.pinnedLabel,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
-        if (showDivider)
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: AppSpacing.space4,
-            endIndent: AppSpacing.space4,
-            color: c.line,
-          ),
-      ],
+          if (showDivider)
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: AppSpacing.space4,
+              endIndent: AppSpacing.space4,
+              color: c.line,
+            ),
+        ],
+      ),
     );
   }
 }

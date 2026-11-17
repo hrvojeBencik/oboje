@@ -8,6 +8,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/util/first_weekday.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../../shared/widgets/app_week_strip.dart';
+import '../../domain/device_calendar_source.dart';
+import '../../domain/device_events.dart';
 import '../../domain/event_occurrences.dart';
 import '../bloc/calendar_cubit.dart';
 import '../bloc/calendar_state.dart';
@@ -51,13 +53,19 @@ class _CalendarStripSectionState extends State<CalendarStripSection> {
       first,
       last,
     );
+    final Map<DateTime, List<DeviceEvent>> deviceByDay = deviceEventsByDay(
+      widget.state.deviceEvents,
+      first,
+      last,
+    );
     return <DateTime, AppWeekStripDay>{
-      for (final MapEntry<DateTime, List<EventOccurrence>> e in byDay.entries)
-        e.key: AppWeekStripDay(
-          eventCount: e.value.length,
+      for (final DateTime day in <DateTime>{...byDay.keys, ...deviceByDay.keys})
+        day: AppWeekStripDay(
+          eventCount:
+              (byDay[day]?.length ?? 0) + (deviceByDay[day]?.length ?? 0),
           dots: <Color>[
             for (final AuthorKind kind in AuthorKind.values)
-              if (e.value.any(
+              if ((byDay[day] ?? const <EventOccurrence>[]).any(
                 (EventOccurrence o) =>
                     current.authorKind(o.event.createdBy) == kind,
               ))
@@ -66,6 +74,8 @@ class _CalendarStripSectionState extends State<CalendarStripSection> {
                   AuthorKind.partner => c.partner,
                   AuthorKind.former => c.textMuted,
                 },
+            // Phone events: one muted dot, last.
+            if (deviceByDay[day]?.isNotEmpty ?? false) c.textMuted,
           ],
         ),
     };
@@ -124,8 +134,10 @@ class _CalendarStripSectionState extends State<CalendarStripSection> {
           firstWeekday: firstWeekdayOfDevice(context),
           dayInfo: _dayInfo,
           onDaySelected: widget.cubit.selectDay,
-          onVisibleDayChanged: (DateTime day) =>
-              setState(() => _visibleDay = day),
+          onVisibleDayChanged: (DateTime day) {
+            setState(() => _visibleDay = day);
+            widget.cubit.showDeviceEventsAround(day);
+          },
         ),
         const SizedBox(height: AppSpacing.space3),
       ],

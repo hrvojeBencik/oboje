@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -7,6 +8,8 @@ import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/db/date_only.dart';
 import '../../../../core/util/clock.dart';
 import '../../domain/agenda_group.dart';
+import '../../domain/device_calendar_source.dart';
+import '../../domain/device_events.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/event_occurrences.dart';
 import '../../domain/usecases/delete_event_use_case.dart';
@@ -14,27 +17,38 @@ import '../../domain/usecases/set_pinned_use_case.dart';
 import '../../domain/usecases/watch_past_events_use_case.dart';
 import '../../domain/usecases/watch_all_events_use_case.dart';
 import 'calendar_state.dart';
+import 'device_calendar_cubit.dart';
 
 /// Drives `CalendarScreen`: the live events stream, expanded into
 /// occurrences (`occurrencesInRange`) and bucketed by `groupEventsForAgenda`,
 /// the week strip's selected day and week/month toggle, delete-with-undo (pattern from
 /// `ListsCubit`, ../../../lists/presentation/bloc/lists_cubit.dart), pin
 /// toggling and the lazily-loaded "Earlier" expander.
+///
+/// Events from the phone's own calendars (Settings > Phone calendars) are
+/// read through [DeviceEventsCache], only for the months on show, and
+/// merged in for display. They never touch the repository, so they are
+/// never stored, synced, reminded or counted down.
 @injectable
-class CalendarCubit extends Cubit<CalendarState> {
+class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
   CalendarCubit(
     this._watchAll,
     this._watchPast,
     this._deleteEvent,
     this._setPinned,
     this._clock,
-  ) : super(const CalendarState.loading());
+    this._deviceCalendars,
+    DeviceCalendarSource deviceSource,
+  ) : _deviceCache = DeviceEventsCache(deviceSource),
+      super(const CalendarState.loading());
 
   final WatchAllEventsUseCase _watchAll;
   final WatchPastEventsUseCase _watchPast;
   final DeleteEventUseCase _deleteEvent;
   final SetPinnedUseCase _setPinned;
   final Clock _clock;
+  final DeviceCalendarCubit _deviceCalendars;
+  final DeviceEventsCache _deviceCache;
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
@@ -57,15 +71,101 @@ class CalendarCubit extends Cubit<CalendarState> {
   List<Event> _earlierEvents = const <Event>[];
   bool _showEarlier = false;
   Event? _pendingDelete;
+  StreamSubscription<DeviceCalendarState>? _deviceSubscription;
+  int _deviceGeneration = -1;
+  bool _observing = false;
+  List<DeviceEvent> _deviceEvents = const <DeviceEvent>[];
+
+  /// A day in each month the strip has shown, besides the agenda's own
+  /// window, so their phone events are read too.
+  final Set<DateTime> _deviceAnchors = <DateTime>{};
 
   /// Subscribes to the live upcoming-events stream. Safe to call again;
   /// the previous subscription is cancelled first.
   void start() {
+    _startDeviceEvents();
     unawaited(_upcomingSubscription?.cancel());
     _upcomingSubscription = _watchAll().listen((List<Event> events) {
       _lastUpcoming = events;
       emit(_buildState());
     }, onError: (Object _, StackTrace _) => emit(const CalendarState.error()));
+  }
+
+  void _startDeviceEvents() {
+    if (!_observing) {
+      _observing = true;
+      WidgetsBinding.instance.addObserver(this);
+    }
+    unawaited(_deviceSubscription?.cancel());
+    _deviceSubscription = _deviceCalendars.stream.listen((
+      DeviceCalendarState device,
+    ) {
+      if (device.generation == _deviceGeneration) return;
+      _deviceGeneration = device.generation;
+      _deviceCache.clear();
+      unawaited(_refreshDeviceEvents());
+    });
+    // Reads the saved choice only; never asks for permission.
+    unawaited(_deviceCalendars.load().then((_) => _refreshDeviceEvents()));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _deviceCalendars.state.active) {
+      _deviceCache.clear();
+      unawaited(_refreshDeviceEvents());
+    }
+  }
+
+  /// Makes sure the phone events of the month containing [day] (and its
+  /// neighbours, for the month grid's spill-over days) are loaded. Called
+  /// as the strip pages.
+  void showDeviceEventsAround(DateTime day) {
+    final DateTime anchor = DateTime(day.year, day.month);
+    if (!_deviceAnchors.add(anchor)) return;
+    unawaited(_refreshDeviceEvents());
+  }
+
+  /// The phone events for what is on screen: the agenda window (today to
+  /// [repeatHorizon]), the selected day's month and every month the strip
+  /// visited, each with a month either side. Cached per month.
+  Future<void> _refreshDeviceEvents() async {
+    if (isClosed) return;
+    final DeviceCalendarState device = _deviceCalendars.state;
+    List<DeviceEvent> events = const <DeviceEvent>[];
+    if (device.active && device.selectedIds.isNotEmpty) {
+      final DateTime now = _clock.now();
+      final DateTime today = dateOnly(now);
+      final DateTime selected = _selectedDay ?? today;
+      final Set<DateTime> anchors = <DateTime>{
+        DateTime(selected.year, selected.month),
+        ..._deviceAnchors,
+      };
+      final List<(DateTime, DateTime)> windows = <(DateTime, DateTime)>[
+        (today, today.add(repeatHorizon)),
+        for (final DateTime a in anchors)
+          (DateTime(a.year, a.month - 1), DateTime(a.year, a.month + 2)),
+      ];
+      final Map<String, DeviceEvent> unique = <String, DeviceEvent>{};
+      for (final (DateTime from, DateTime to) in windows) {
+        for (final DeviceEvent e in await _deviceCache.range(
+          from,
+          to,
+          device.selectedIds,
+        )) {
+          unique[e.id] = e;
+        }
+      }
+      events = unique.values.toList();
+    }
+    if (isClosed) return;
+    // A stale answer (selection changed while reading) is dropped.
+    if (_deviceCalendars.state.generation != _deviceGeneration &&
+        _deviceGeneration != -1) {
+      return;
+    }
+    _deviceEvents = events;
+    if (state is CalendarLoaded) emit(_buildState());
   }
 
   /// Subscribes to the last [earlierLimit] past events, expanding the
@@ -110,6 +210,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     _selectedDay = dateOnly(day);
     _dayFiltered = true;
     if (state is CalendarLoaded) emit(_buildState());
+    showDeviceEventsAround(day);
   }
 
   /// Back to today with the full upcoming agenda.
@@ -117,6 +218,7 @@ class CalendarCubit extends Cubit<CalendarState> {
     _selectedDay = null;
     _dayFiltered = false;
     if (state is CalendarLoaded) emit(_buildState());
+    unawaited(_refreshDeviceEvents());
   }
 
   /// Expands the strip into the month grid, or collapses it to a week.
@@ -164,17 +266,37 @@ class CalendarCubit extends Cubit<CalendarState> {
           event.repeatRule == RepeatRule.never ? farFuture : horizon,
         ))
           o.toEvent(),
-    ]..sort((Event a, Event b) => a.startsAt.compareTo(b.startsAt));
+    ];
+    final Map<String, DeviceEvent> deviceById = <String, DeviceEvent>{};
+    for (final DeviceEvent e in _deviceEvents) {
+      final Event stand = deviceEventAsEvent(e);
+      deviceById[stand.id] = e;
+      if (e.end.isAfter(from) && e.start.isBefore(horizon)) {
+        upcoming.add(stand);
+      }
+    }
+    upcoming.sort((Event a, Event b) => a.startsAt.compareTo(b.startsAt));
     final Set<String> upcomingIds = {for (final Event e in upcoming) e.id};
 
     final List<Event> dayEvents = !_dayFiltered
         ? const <Event>[]
-        : <Event>[
+        : (<Event>[
             for (final EventOccurrence o
                 in occurrencesByDay(visible, selected, selected)[selected] ??
                     const <EventOccurrence>[])
               o.toEvent(),
-          ];
+            for (final DeviceEvent e
+                in deviceEventsByDay(
+                      _deviceEvents,
+                      selected,
+                      selected,
+                    )[selected] ??
+                    const <DeviceEvent>[])
+              deviceEventAsEvent(e),
+          ]..sort((Event a, Event b) {
+            if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+            return a.startsAt.compareTo(b.startsAt);
+          }));
     return CalendarState.loaded(
       groups: groupEventsForAgenda(upcoming, now),
       pinnedIds: {
@@ -193,6 +315,8 @@ class CalendarCubit extends Cubit<CalendarState> {
       dayFiltered: _dayFiltered,
       monthView: _monthView,
       dayEvents: dayEvents,
+      deviceEvents: _deviceEvents,
+      deviceById: deviceById,
     );
   }
 
@@ -211,6 +335,8 @@ class CalendarCubit extends Cubit<CalendarState> {
   @override
   Future<void> close() async {
     await _flushPendingDelete();
+    if (_observing) WidgetsBinding.instance.removeObserver(this);
+    await _deviceSubscription?.cancel();
     await _upcomingSubscription?.cancel();
     await _earlierSubscription?.cancel();
     return super.close();

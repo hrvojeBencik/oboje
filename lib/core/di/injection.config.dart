@@ -44,6 +44,10 @@ import 'package:twogether_app/core/sync/sync_engine.dart' as _i996;
 import 'package:twogether_app/core/testing/fake_attachment_storage.dart'
     as _i497;
 import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
+import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart'
+    as _i716;
+import 'package:twogether_app/core/testing/fake_device_calendar_source.dart'
+    as _i42;
 import 'package:twogether_app/core/testing/fake_haptics_store.dart' as _i481;
 import 'package:twogether_app/core/testing/fake_hint_store.dart' as _i934;
 import 'package:twogether_app/core/testing/fake_locale_store.dart' as _i330;
@@ -88,10 +92,16 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_u
     as _i266;
 import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i829;
+import 'package:twogether_app/features/calendar/data/device_calendar_prefs_store.dart'
+    as _i111;
+import 'package:twogether_app/features/calendar/data/plugin_device_calendar_source.dart'
+    as _i353;
 import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart'
     as _i990;
 import 'package:twogether_app/features/calendar/data/repositories/drift_events_repository.dart'
     as _i1015;
+import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart'
+    as _i322;
 import 'package:twogether_app/features/calendar/domain/entities/event.dart'
     as _i839;
 import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart'
@@ -118,6 +128,8 @@ import 'package:twogether_app/features/calendar/presentation/bloc/add_event_cubi
     as _i132;
 import 'package:twogether_app/features/calendar/presentation/bloc/calendar_cubit.dart'
     as _i351;
+import 'package:twogether_app/features/calendar/presentation/bloc/device_calendar_cubit.dart'
+    as _i422;
 import 'package:twogether_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i857;
 import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart'
@@ -312,6 +324,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i481.FakeHapticsStore(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i111.DeviceCalendarPrefsStore>(
+      () => _i716.FakeDeviceCalendarPrefsStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i810.ThemeModeStore>(
       () => _i739.FakeThemeModeStore(),
       registerFor: {_test},
@@ -384,6 +400,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i510.DeepLinkSource>(
       () => _i510.AppLinksDeepLinkSource(),
     );
+    gh.lazySingleton<_i322.DeviceCalendarSource>(
+      () => _i42.FakeDeviceCalendarSource(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i1050.AttachmentStorage>(
       () => _i511.SupabaseAttachmentStorage(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -395,8 +415,16 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.testDb,
       registerFor: {_test},
     );
+    gh.lazySingleton<_i322.DeviceCalendarSource>(
+      () => _i353.PluginDeviceCalendarSource(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i761.NotificationGateway>(
       () => _i825.LocalNotificationGateway(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i111.DeviceCalendarPrefsStore>(
+      () => _i111.FileDeviceCalendarPrefsStore(),
       registerFor: {_prod},
     );
     gh.factory<_i829.AuthCubit>(
@@ -685,6 +713,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.lazySingleton<_i422.DeviceCalendarCubit>(
+      () => _i422.DeviceCalendarCubit(
+        gh<_i322.DeviceCalendarSource>(),
+        gh<_i111.DeviceCalendarPrefsStore>(),
+      ),
+    );
     gh.lazySingleton<_i432.AppActionUi>(
       () => _i13.RootAppActionUi(
         gh<_i247.RootNavigator>(),
@@ -861,6 +895,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.lazySingleton<_i142.LifecycleSync>(
+      () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
+    );
     gh.factory<_i351.CalendarCubit>(
       () => _i351.CalendarCubit(
         gh<_i1008.WatchAllEventsUseCase>(),
@@ -868,10 +905,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i379.DeleteEventUseCase>(),
         gh<_i125.SetPinnedUseCase>(),
         gh<_i841.Clock>(),
+        gh<_i422.DeviceCalendarCubit>(),
+        gh<_i322.DeviceCalendarSource>(),
       ),
-    );
-    gh.lazySingleton<_i142.LifecycleSync>(
-      () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
     );
     gh.factory<_i864.RecurringCubit>(
       () => _i864.RecurringCubit(

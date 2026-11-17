@@ -416,6 +416,39 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsHaptics => 'Haptika';
 
   @override
+  String get settingsPhoneCalendars => 'Kalendari na mobitelu';
+
+  @override
+  String get settingsPhoneCalendarsHint =>
+      'Prikaži događaje iz kalendara na mobitelu uz vaše zajedničke. Ostaju na ovom mobitelu i nikad se ne dijele.';
+
+  @override
+  String get settingsPhoneCalendarsDenied =>
+      'Oboje ne vidi tvoje kalendare. Možeš to dopustiti u postavkama mobitela kad god poželiš.';
+
+  @override
+  String get settingsPhoneCalendarsOpenSettings => 'Otvori postavke';
+
+  @override
+  String get settingsPhoneCalendarsPick => 'Kalendari za prikaz';
+
+  @override
+  String get settingsPhoneCalendarsNone => 'Na ovom mobitelu nema kalendara.';
+
+  @override
+  String get fromYourPhone => 'S tvog mobitela';
+
+  @override
+  String get deviceEventOpen => 'Otvori u Kalendaru';
+
+  @override
+  String get deviceEventNoTitle => '(Bez naslova)';
+
+  @override
+  String get deviceEventReadOnlyNote =>
+      'Vidiš ga samo ti. Uredi ga u aplikaciji Kalendar.';
+
+  @override
   String get settingsDisconnect => 'Prekini vezu';
 
   @override

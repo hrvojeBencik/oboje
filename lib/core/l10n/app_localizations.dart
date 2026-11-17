@@ -842,6 +842,66 @@ abstract class AppLocalizations {
   /// **'Haptics'**
   String get settingsHaptics;
 
+  /// No description provided for @settingsPhoneCalendars.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone calendars'**
+  String get settingsPhoneCalendars;
+
+  /// No description provided for @settingsPhoneCalendarsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show events from your phone\'s calendars next to your shared ones. They stay on this phone and are never shared.'**
+  String get settingsPhoneCalendarsHint;
+
+  /// No description provided for @settingsPhoneCalendarsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje can\'t see your calendars. You can allow it in your phone\'s settings whenever you like.'**
+  String get settingsPhoneCalendarsDenied;
+
+  /// No description provided for @settingsPhoneCalendarsOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get settingsPhoneCalendarsOpenSettings;
+
+  /// No description provided for @settingsPhoneCalendarsPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendars to show'**
+  String get settingsPhoneCalendarsPick;
+
+  /// No description provided for @settingsPhoneCalendarsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No calendars found on this phone.'**
+  String get settingsPhoneCalendarsNone;
+
+  /// No description provided for @fromYourPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'From your phone'**
+  String get fromYourPhone;
+
+  /// No description provided for @deviceEventOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Calendar'**
+  String get deviceEventOpen;
+
+  /// No description provided for @deviceEventNoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'(No title)'**
+  String get deviceEventNoTitle;
+
+  /// No description provided for @deviceEventReadOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see this. Edit it in your Calendar app.'**
+  String get deviceEventReadOnlyNote;
+
   /// No description provided for @settingsDisconnect.
   ///
   /// In en, this message translates to:
