@@ -25,7 +25,7 @@ dependencies:
   intl: ^0.20.3
   json_annotation: ^4.12.0
   path_provider: ^2.1.6
-  sentry_flutter: ^9.9.1
+  sentry_flutter: ^10.4.0
   share_plus: ^13.3.1
   sign_in_with_apple: ^8.2.0
   sqlite3: ^3.5.2
@@ -48,7 +48,21 @@ dev_dependencies:
   mocktail: ^1.0.5
   bloc_test: ^10.0.0
   image: ^4.3.0
+  sentry_dart_plugin: ^3.5.0
   flutter_launcher_icons: ^0.14.3
+
+# Debug-symbol upload (`dart run sentry_dart_plugin`, run by
+# tool/build_store.sh). The auth token is never stored here: it is read from
+# the SENTRY_AUTH_TOKEN environment variable at build time.
+sentry:
+  project: oboje
+  org: lootique
+  upload_debug_symbols: true
+  upload_source_maps: false # Flutter Web only; this app ships iOS/Android
+  upload_sources: true # source context in stack traces (needs --split-debug-info)
+  dart_symbol_map_path: build/app/obfuscation.map.json
+  commits: false # no repository integration configured
+  log_level: warn
 
 flutter:
   uses-material-design: true

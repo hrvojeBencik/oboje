@@ -64,3 +64,22 @@ The app signs in with native Google and Apple flows, so the new app ID needs:
   with the SHA-1 of the **Play app signing key** (Play Console → Test and release →
   App integrity → App signing). Add a second one with the upload key SHA-1 above if you
   also install builds straight from this Mac.
+
+## Sentry
+
+- **DSN:** Sentry project `oboje` (org `lootique`) → Settings → Client Keys. Put it in the
+  env file as `SENTRY_DSN` (`env/dev.json` or `env/prod.json`, both git-ignored; the
+  `*.example.json` files show the keys). Set `APP_ENV` to `prod` for store builds. With no
+  DSN, Sentry is never initialised.
+- **Debug symbols:** store builds are obfuscated, so uploading the symbols is what makes
+  stack traces readable. Export `SENTRY_AUTH_TOKEN` (an organization auth token with
+  `project:releases` and `org:read` scopes) in the shell before running
+  `tool/build_store.sh`; the script then runs `dart run sentry_dart_plugin` after a
+  successful build. Without the token it prints a note and skips the upload. Never put the
+  token in the repo.
+- **Production build:** `ENV_FILE=env/prod.json tool/build_store.sh ios --upload`.
+- **Session Replay masks all text and images** (including asset images), because the app
+  shows lists, money amounts, names and calendar events. Do not add unmask rules.
+  Replay samples 10% of sessions and every session with an error in prod, and error
+  screenshots use the same masking.
+- **User:** events carry the Supabase user id only, no email or name.
