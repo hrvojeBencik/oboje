@@ -17,15 +17,15 @@ case "${1:-}" in
     jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tail -1
     ;;
   ios)
-    DEST=export; [ "${2:-}" = "--upload" ] && DEST=upload
-    OPTS="$(mktemp -d)/ExportOptions.plist"
-    cat > "$OPTS" <<PLIST
+    OPTS_DIR="$(mktemp -d)"
+    write_opts() {
+      cat > "$OPTS_DIR/$1.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>method</key><string>app-store-connect</string>
-  <key>destination</key><string>$DEST</string>
+  <key>destination</key><string>$1</string>
   <key>teamID</key><string>W8S6KJRW8C</string>
   <key>signingStyle</key><string>automatic</string>
   <key>uploadSymbols</key><true/>
@@ -33,7 +33,19 @@ case "${1:-}" in
 </dict>
 </plist>
 PLIST
-    flutter build ipa --release --dart-define-from-file="$ENV_FILE" --export-options-plist="$OPTS"
+    }
+    write_opts export
+    # Flutter builds the archive and an IPA; uploading is a separate export
+    # from the same archive (flutter build ipa crashes after an upload
+    # export because it expects build/ios/ipa to exist).
+    flutter build ipa --release --dart-define-from-file="$ENV_FILE" \
+      --export-options-plist="$OPTS_DIR/export.plist"
+    if [ "${2:-}" = "--upload" ]; then
+      write_opts upload
+      xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive \
+        -exportOptionsPlist "$OPTS_DIR/upload.plist" -exportPath "$OPTS_DIR/upload" \
+        -allowProvisioningUpdates 2>&1 | grep -E "Upload succeeded|EXPORT|error:"
+    fi
     ;;
   *) echo "usage: tool/build_store.sh android | ios [--upload]"; exit 1 ;;
 esac
