@@ -1,3 +1,5 @@
+import 'legacy_list_items.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -112,6 +114,7 @@ void main() {
             'updated_at, title, starts_at, ends_at) VALUES '
             "('old','p','u',1,1,'Old',1000,2000)",
           );
+          raw.execute(kListItemsV4Sql);
           raw.execute('PRAGMA user_version = 3');
         },
       ),
