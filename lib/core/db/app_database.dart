@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +78,10 @@ class AppDatabase extends _$AppDatabase {
         // Repeating events (ends_at already existed).
         await m.addColumn(events, events.repeatRule);
         await m.addColumn(events, events.repeatUntil);
+      }
+      if (from < 5) {
+        // Who ticked a list item.
+        await m.addColumn(listItems, listItems.checkedBy);
       }
     },
   );

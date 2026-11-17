@@ -627,6 +627,28 @@
       "list": { "type": "String" }
     }
   },
+  "activityCheckedItem": "{name} ticked {item} in {list}",
+  "@activityCheckedItem": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "item": { "type": "String" },
+      "list": { "type": "String" }
+    }
+  },
+  "activityCheckedItems": "{name} ticked {count} items in {list}",
+  "@activityCheckedItems": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" },
+      "list": { "type": "String" }
+    }
+  },
+  "checkedByCaption": "by {name}",
+  "@checkedByCaption": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "activityLoggedExpense": "{name} logged {amount}",
   "@activityLoggedExpense": {
     "placeholders": {

@@ -14,6 +14,9 @@ class ListItems extends Table with SyncedColumns {
 
   BoolColumn get isChecked => boolean().withDefault(const Constant(false))();
   DateTimeColumn get checkedAt => dateTime().nullable()();
+
+  /// Who ticked the item; null when unchecked or ticked before this existed.
+  TextColumn get checkedBy => text().nullable()();
   IntColumn get position => integer()();
   TextColumn get description => text().nullable()();
   TextColumn get url => text().nullable()();

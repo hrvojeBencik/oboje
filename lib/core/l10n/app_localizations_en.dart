@@ -1234,6 +1234,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String activityCheckedItem(String name, String item, String list) {
+    return '$name ticked $item in $list';
+  }
+
+  @override
+  String activityCheckedItems(String name, int count, String list) {
+    return '$name ticked $count items in $list';
+  }
+
+  @override
+  String checkedByCaption(String name) {
+    return 'by $name';
+  }
+
+  @override
   String activityLoggedExpense(String name, String amount) {
     return '$name logged $amount';
   }
