@@ -111,21 +111,20 @@ Motion tokens referenced below: `duration-fast` 120ms, `duration-base` 240ms, `d
 
 ### 15. Money: recurring
 **For:** fixed costs and when they next run.
-**Components:** TransactionRow (recurring variant: next date, split or joint, payer avatar), SectionHeader (Monthly, Yearly).
+**Components:** TransactionRow (recurring variant: next date, joint or payer avatar), SectionHeader (Monthly, Yearly).
 **States:** four monthly costs and one yearly cost.
 **Motion:** as on Spending. Deleting a cost uses a swipe with an undo Snackbar.
 
 ### 16. Add expense: amount
 **For:** entering an expense in three seconds.
-**Components:** BottomSheet, AmountNumpad (keys on `surface-alt`, as the token note says for a sheet), Chip (category row, scrolling and never wrapping), a one-line summary of SplitSelector ("You paid · split 50 / 50 · Luka owes you €60,00") that opens the full selector, Chips for Date, Receipt and Note, and Button (large primary "Save expense").
-**States:** €120,00, Fun, defaults (paid by Mia, 50 / 50).
+**Components:** BottomSheet, AmountNumpad (keys on `surface-alt`, as the token note says for a sheet), Chip (category row, scrolling and never wrapping), Chips for Date, Receipt and Note, and Button (large primary "Save expense").
+**States:** €120,00, Fun, defaults (paid by Mia).
 **Motion:** the sheet rises on a spring (`ease-spring`), follows the finger, and dismisses with velocity. Numpad keys dip on a spring with a light haptic. The amount's digits roll (`duration-slow`). After saving, the sheet leaves on `ease-exit`, an "Expense saved" Snackbar appears, and the balance hero rolls to the new value.
 
-### 17. Add expense: split and receipt
-**For:** the details step: who paid, how it's split, the date and a receipt photo.
-**Components:** BottomSheet, Chip, SplitSelector (Paid by; Split with 50 / 50, **Custom**, Just me, For Luka; the result line in words), a **custom percent slider** (a new piece; see below), a date value (the system date picker opens from it), a receipt thumbnail and an add-photo tile (system camera or library), and Button.
-**States:** Custom 60 / 40, so Luka owes €48,00. One receipt attached.
-**Motion:** choosing Custom expands the slider (`duration-base`). Dragging the handle updates both shares and the result line live, with selection haptics at every 5%. The result colour cross-fades between `positive`, `negative` and `text-muted` (`duration-fast`).
+### 17. Add expense: receipt
+**For:** the details step: who paid, the date and a receipt photo. (There is no split option: every expense is shared 50 / 50.)
+**Components:** BottomSheet, Chip, a date value (the system date picker opens from it), a receipt thumbnail and an add-photo tile (system camera or library), and Button.
+**States:** One receipt attached.
 
 ### Expense entry layout (implemented, amount-first)
 The app's add / edit transaction screen (`add_transaction_sheet.dart`) supersedes the two-step layout of screens 16 and 17 above: everything is one full-height sheet, with the amount first and the numpad always under the thumb.
@@ -133,11 +132,11 @@ The app's add / edit transaction screen (`add_transaction_sheet.dart`) supersede
 From top to bottom:
 1. **Header.** Close (×) on the left, the type segment (Expense / Income / Fund) in the middle, and in edit mode a delete action on the right (confirm dialog first). Nothing else. The segment is locked when the type is pinned (editing, withdrawing).
 2. **Amount.** Centred at 56, tabular digits that roll in (`duration-slow`, off with Reduce Motion), the currency symbol in its catalogue position, a muted zero as the placeholder. It scales down to fit, so large text never overflows. Under it a one-line, optional "What for?" field (stored as the note). Tapping the field raises the system keyboard and hides the numpad; tapping the amount brings the numpad back. The system keyboard never opens for the amount.
-3. **Chip row** (scrolls sideways, never wraps). Each chip shows its current value and opens a small picker sheet: Category (Fund for a fund transaction), Paid by (You, the partner, Shared), Split (the SplitSelector; hidden when paid jointly), Date (Today, Yesterday, Pick a date) and Receipt (the camera / library chooser; attached photos show as a gallery under the row). Defaults: the last-used category, You, 50 / 50, Today.
+3. **Chip row** (scrolls sideways, never wraps). Each chip shows its current value and opens a small picker sheet: Category (Fund for a fund transaction), Paid by (You, the partner, Shared), Date (Today, Yesterday, Pick a date) and Receipt (the camera / library chooser; attached photos show as a gallery under the row). Defaults: the last-used category, You, Today.
 4. **Numpad.** Fixed above the save button: digits, the decimal key (absent for 0-decimal currencies) and backspace (hold to clear). Keys are 56 high, 48 on screens shorter than 700.
 5. **Save button.** Full width, fixed at the bottom above the safe area: "Add expense" / "Add income" / "Add to fund" / "Withdraw", or "Save changes" when editing. Disabled until the amount is above zero and a category (or fund) is set. A failed save keeps the sheet open, plays the error haptic and shows a short message above the button.
 
-A typical expense is three taps after the amount: type it, optionally change the category, save. Swipe-to-dismiss is off so a drag across the numpad cannot discard a typed amount; the close button is the way out.
+A typical expense is three taps after the amount: type it, optionally change the category, save. The sheet can be swiped down; once an amount or any field was entered, every way out (swipe, scrim, back, close) first asks "Discard this expense?" and a cancelled swipe springs back. Taps on the numpad never start a dismiss.
 
 ### 18. Settle up: confirm
 **For:** saying exactly what settling will record, including balance carried over from earlier months.
@@ -227,7 +226,6 @@ These were composed on the screens from tokens, because no component covered the
 
 - **Settings row and switch.** A row with an icon tile, label and trailing control, and an iOS-style switch in `accent`. On iOS, use the system switch.
 - **Month selector card.** Previous and next round buttons around the month name, a total, and a two-colour paid-by bar (`me` / `partner`).
-- **Custom percent slider** inside SplitSelector. A `me`/`partner` two-colour track with a handle and both shares in words. SplitSelector itself only has 50 / 50, Just me and For Luka today.
 - **Receipt thumbnail and add-photo tile.**
 - **Settle-up breakdown card** (key/value rows) and the **merged-colour disc** in the all-square hero.
 - **Month grid**, drawn with the WeekStrip CSS extended to six rows.

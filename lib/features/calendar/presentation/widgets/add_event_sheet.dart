@@ -29,9 +29,8 @@ import 'event_time_picker.dart';
 /// [initialDay] is the day a new event starts on (the calendar's selected
 /// day); it defaults to today.
 ///
-/// Like the expense sheet it is a full-height modal with swipe-to-dismiss
-/// off, so a drag cannot throw away a typed title; the close button is the
-/// way out.
+/// Like the expense sheet it is a full-height modal that can be swiped
+/// down; when something was entered it asks before discarding it.
 Future<Event?> showAddEventSheet(
   BuildContext context, {
   Event? editing,
@@ -44,7 +43,17 @@ Future<Event?> showAddEventSheet(
   return showAppModalSheet<Event>(
     context,
     useSafeArea: true,
-    enableDrag: false,
+    confirmDismiss: (BuildContext sheetContext) async {
+      if (!cubit.isDirty) return true;
+      final AppLocalizations l10n = AppLocalizations.of(sheetContext);
+      return showAppConfirmDialog(
+        sheetContext,
+        title: l10n.discardEventTitle,
+        body: l10n.discardEntryBody,
+        cancelLabel: l10n.keepEditingAction,
+        confirmLabel: l10n.discardAction,
+      );
+    },
     builder: (BuildContext sheetContext) => BlocProvider<AddEventCubit>.value(
       value: cubit,
       child: const AddEventSheet(),

@@ -15,7 +15,7 @@ import 'transaction_pickers.dart';
 
 /// The horizontally scrollable chips under the title field. Each shows its
 /// current value and opens a small picker: Category (Fund for a fund
-/// transaction), Paid by, Split (expenses not paid jointly), Date, and the
+/// transaction), Paid by, Date, and the
 /// receipt chip, which opens the camera / library chooser via
 /// [onReceiptTap].
 class TransactionChipRow extends StatelessWidget {
@@ -64,19 +64,6 @@ class TransactionChipRow extends StatelessWidget {
                       state.payer == cubit.mePayer ? l10n.payerMe : partner,
                     ),
               onTap: () => showPaidByPicker(context, cubit, state),
-            ),
-          if (state.type == AddTransactionType.expense &&
-              state.payer != Payer.shared)
-            AppChip(
-              key: const Key('splitChip'),
-              icon: const Icon(Icons.call_split),
-              label: switch (state.myShareBps) {
-                5000 => l10n.splitEven,
-                10000 => l10n.splitJustMe,
-                0 => l10n.splitForPartner(partner),
-                _ => l10n.chipSplitCustom,
-              },
-              onTap: () => showSplitPicker(context, cubit, currency),
             ),
           AppChip(
             key: const Key('dateChip'),

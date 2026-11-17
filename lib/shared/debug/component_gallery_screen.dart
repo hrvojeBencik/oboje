@@ -39,7 +39,6 @@ import '../widgets/app_section_header.dart';
 import '../widgets/app_segmented_control.dart';
 import '../widgets/app_skeleton.dart';
 import '../widgets/app_snack_bar.dart';
-import '../widgets/app_split_selector.dart';
 import '../widgets/app_sync_status_bar.dart';
 import '../widgets/app_tab_bar.dart';
 import '../widgets/app_text_field.dart';
@@ -108,8 +107,6 @@ class _ComponentGalleryScreenState extends State<ComponentGalleryScreen> {
   }
 }
 
-void _ignoreSplit(int _) {}
-
 class _Gallery extends StatefulWidget {
   const _Gallery({required this.brightness, required this.onToggle});
 
@@ -127,7 +124,6 @@ class _GalleryState extends State<_Gallery> {
   String _amount = '42,80';
   String _code = 'K7M';
   int _syncIndex = 0;
-  int _splitBps = 6000;
   int _settleDemoBalance = 8450;
   DateTime _stripDay = DateTime(2026, 11, 16);
   bool _stripMonth = false;
@@ -333,27 +329,6 @@ class _GalleryState extends State<_Gallery> {
             variant: AppButtonVariant.secondary,
             expand: false,
             onPressed: () => setState(() => _settleDemoBalance = 8450),
-          ),
-        ]),
-        section('Split selector', [
-          AppSplitSelector(
-            myName: 'Mia',
-            partnerName: 'Luka',
-            amount: 12000,
-            currency: 'EUR',
-            paidBy: SplitPayer.me,
-            myShareBps: _splitBps,
-            onChanged: (int v) => setState(() => _splitBps = v),
-          ),
-          gap,
-          const AppSplitSelector(
-            myName: 'Mia',
-            partnerName: 'Luka',
-            amount: 12000,
-            currency: 'EUR',
-            paidBy: SplitPayer.joint,
-            myShareBps: 5000,
-            onChanged: _ignoreSplit,
           ),
         ]),
         section('Chips and segmented control', [
@@ -641,9 +616,22 @@ class _GalleryState extends State<_Gallery> {
           ),
         ]),
         section('Sync status bar', [
-          AppSyncStatusBar(status: statuses[_syncIndex]),
+          SizedBox(
+            height: 96,
+            child: AppSyncStatusBar(
+              status: statuses[_syncIndex],
+              child: const SizedBox.expand(),
+            ),
+          ),
           gap,
-          const AppSyncStatusBar(status: SyncStatus.idle, offline: true),
+          const SizedBox(
+            height: 96,
+            child: AppSyncStatusBar(
+              status: SyncStatus.idle,
+              offline: true,
+              child: SizedBox.expand(),
+            ),
+          ),
           gap,
           AppButton(
             label: 'Next sync state',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
+import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 import 'package:twogether_app/core/db/converters.dart';
 import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
@@ -159,7 +160,7 @@ void main() {
       tester
           .widget<AppButton>(
             find.descendant(
-              of: find.byType(BottomSheet),
+              of: find.byType(AddTransactionSheet),
               matching: find.widgetWithText(AppButton, 'Withdraw'),
             ),
           )

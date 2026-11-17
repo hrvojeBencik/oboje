@@ -12,6 +12,7 @@ import '../../domain/usecases/delete_fund_use_case.dart';
 import '../../domain/usecases/watch_fund_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
 import 'fund_detail_state.dart';
+import '../../../../core/util/first_name.dart';
 
 /// Drives `FundDetailScreen`: the live fund + its transaction history
 /// (`watchTransactions(fundId:)`), and delete. Deposit/Withdraw and Edit
@@ -81,8 +82,8 @@ class FundDetailCubit extends Cubit<FundDetailState> {
     final ProfileRow? partner = partnerId == null
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
-    _myName = me?.displayName;
-    _partnerName = partner?.displayName;
+    _myName = firstNameOrNull(me?.displayName);
+    _partnerName = firstNameOrNull(partner?.displayName);
     final FundDetailState current = state;
     if (current is FundDetailLoaded) {
       emit(

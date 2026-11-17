@@ -465,4 +465,17 @@ void main() {
       expect((cubit.state as AddEventEditing).repeatUntil, isNull);
     });
   });
+
+  group('isDirty', () {
+    test('is false on open and true once a field changes', () {
+      final AddEventCubit cubit = buildCubit();
+      expect(cubit.isDirty, isFalse);
+      cubit.titleChanged('Dinner');
+      expect(cubit.isDirty, isTrue);
+      cubit.titleChanged('');
+      expect(cubit.isDirty, isFalse);
+      cubit.locationChanged('Zagreb');
+      expect(cubit.isDirty, isTrue);
+    });
+  });
 }

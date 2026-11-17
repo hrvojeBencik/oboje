@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/first_name.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../domain/entities/shopping_list.dart';
@@ -30,7 +31,7 @@ class ListDetailHeader extends StatelessWidget {
       final String? name = partnerName;
       final String shared = name == null || name.isEmpty
           ? l10n.sharedWithPartner
-          : l10n.sharedWith(name);
+          : l10n.sharedWith(firstName(name));
       return '$base · $shared';
     }
     final int done = list.totalCount - list.openCount;

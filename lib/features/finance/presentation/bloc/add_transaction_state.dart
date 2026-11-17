@@ -24,8 +24,6 @@ sealed class AddTransactionState with _$AddTransactionState {
   /// `type`/kind and ordered most-used-first by the sheet; [funds] backs
   /// the chip row instead when [type] is `fund`, which also hides the
   /// payer segment (fund deposits are always `Payer.shared`).
-  /// [myShareBps] is the signed-in user's share of an expense in basis
-  /// points (5000 = split in half); the cubit stores it as user1's share.
   /// [partnerName] is `null` until the one-shot profile lookup resolves.
   /// [fundBalance] is a one-shot load of the selected fund's balance
   /// (minor units) when the sheet opens with a `fundId` prefilled — used
@@ -47,7 +45,6 @@ sealed class AddTransactionState with _$AddTransactionState {
     required Payer payer,
     required DateTime date,
     @Default('') String note,
-    @Default(5000) int myShareBps,
     @Default(false) bool submitting,
     @Default(<Category>[]) List<Category> categories,
     @Default(<Fund>[]) List<Fund> funds,

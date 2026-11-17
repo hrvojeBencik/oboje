@@ -39,6 +39,13 @@ void main() {
     expect(find.textContaining('shared with Ana'), findsOneWidget);
   });
 
+  testWidgets('shows only the first name of a full name', (tester) async {
+    await pump(tester, 'Hrvoje Bencik');
+
+    expect(find.textContaining('shared with Hrvoje'), findsOneWidget);
+    expect(find.textContaining('Bencik'), findsNothing);
+  });
+
   testWidgets(
     'falls back to "shared with your partner" when the profile is unknown',
     (tester) async {

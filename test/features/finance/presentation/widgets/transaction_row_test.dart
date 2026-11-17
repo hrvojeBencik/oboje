@@ -134,7 +134,7 @@ void main() {
     expect(tabularRootStyle(tester, '+€42,80').color, c.positive);
   });
 
-  testBothThemes('the caption names the split only when it is not 50/50', (
+  testBothThemes('the caption never mentions a split, even an old uneven one', (
     WidgetTester tester,
     Brightness brightness,
   ) async {
@@ -147,22 +147,8 @@ void main() {
     await show(
       _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 6000),
     );
-    expect(
-      find.text('Groceries · paid by Mia · Split 60 / 40'),
-      findsOneWidget,
-    );
+    expect(find.text('Groceries · paid by Mia'), findsOneWidget);
 
-    await show(
-      _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 10000),
-    );
-    expect(find.text('Groceries · paid by Mia · Only me'), findsOneWidget);
-
-    await show(
-      _tx(TransactionType.expense, Payer.user1).copyWith(user1ShareBps: 0),
-    );
-    expect(find.text('Groceries · paid by Mia · Only Luka'), findsOneWidget);
-
-    // Joint payments are never split.
     await show(
       _tx(TransactionType.expense, Payer.shared).copyWith(user1ShareBps: 0),
     );

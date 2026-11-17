@@ -47,7 +47,25 @@ class AddEventCubit extends Cubit<AddEventState> {
           reminder: ReminderOptionMinutes.fromMinutes(editing?.reminderMinutes),
           isPinned: editing?.isPinned ?? false,
         ),
-      );
+      ) {
+    _initial = state;
+  }
+
+  /// The state the sheet opened with, for [isDirty].
+  late final AddEventState _initial;
+
+  /// Whether closing the sheet now would lose something the user entered:
+  /// any field differs from how the sheet opened and nothing was saved.
+  /// The sheet's dismiss guard asks before throwing that away.
+  bool get isDirty {
+    final AddEventState current = state;
+    final AddEventState initial = _initial;
+    if (current is! AddEventEditing || initial is! AddEventEditing) {
+      return false;
+    }
+    return current.copyWith(submitting: false) !=
+        initial.copyWith(submitting: false);
+  }
 
   final Event? editing;
   final AddEventUseCase _addEvent;

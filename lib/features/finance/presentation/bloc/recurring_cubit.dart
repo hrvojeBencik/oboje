@@ -16,6 +16,7 @@ import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_funds_use_case.dart';
 import '../../domain/usecases/watch_rules_use_case.dart';
 import 'recurring_state.dart';
+import '../../../../core/util/first_name.dart';
 
 typedef _RulesAndCategories = ({
   List<RecurringRule> rules,
@@ -153,7 +154,7 @@ class RecurringCubit extends Cubit<RecurringState> {
     final ProfileRow? partner = partnerId == null
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
-    _partnerName = partner?.displayName;
+    _partnerName = firstNameOrNull(partner?.displayName);
     _emitBuilt();
   }
 

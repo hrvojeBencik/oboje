@@ -17,6 +17,7 @@ import '../../domain/usecases/set_checked_use_case.dart';
 import '../../domain/usecases/update_item_use_case.dart';
 import '../../domain/usecases/watch_item_use_case.dart';
 import 'item_detail_state.dart';
+import '../../../../core/util/first_name.dart';
 
 /// Drives `ItemDetailSheet`: the live item + attachments streams, the
 /// debounced text/description/url saves, due date/cost/assignee edits,
@@ -182,8 +183,8 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     final ProfileRow? partner = partnerId == null
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
-    _myName = mine?.displayName;
-    _partnerName = partner?.displayName;
+    _myName = firstNameOrNull(mine?.displayName);
+    _partnerName = firstNameOrNull(partner?.displayName);
     if (!isClosed && state is ItemDetailLoaded) emit(_buildState());
   }
 

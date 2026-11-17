@@ -14,6 +14,7 @@ import '../../../finance/presentation/bloc/add_transaction_prefill.dart';
 import '../../../finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../domain/home_data.dart';
 import '../../domain/partner_activity.dart';
+import '../../../../core/util/first_name.dart';
 
 /// The one-line sentence for [a], naming [partnerName] first (design
 /// README, Voice: "Luka added 3 items to Groceries").
@@ -65,7 +66,7 @@ class HomeActivitySection extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String partnerName = data.partnerName.isEmpty
         ? l10n.formerPartner
-        : data.partnerName;
+        : firstName(data.partnerName);
     final DateTime reference = now ?? DateTime.now();
     return Column(
       key: const Key('homeActivitySection'),
