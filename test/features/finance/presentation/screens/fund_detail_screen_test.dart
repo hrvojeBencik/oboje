@@ -106,7 +106,7 @@ void main() {
     await pumpDetail(tester, targetAmount: 200000);
 
     expect(find.text('Italy trip'), findsOneWidget);
-    expect(find.text('€0,00'), findsOneWidget);
+    expect(find.text('€0,00 of €2.000,00'), findsOneWidget);
     expect(find.text('History'), findsNothing);
 
     await disposeTree(tester);
