@@ -12,9 +12,6 @@ import 'core/haptics/haptics_cubit.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 
-/// TEMPORARY: Sentry setup verification (see the block in [_runApp]).
-const bool _sentryTestError = bool.fromEnvironment('SENTRY_TEST_ERROR');
-
 Future<void> main() async {
   if (AppConfig.sentryEnabled) {
     await SentryFlutter.init((options) {
@@ -104,20 +101,4 @@ Future<void> _runApp({bool wrap = false}) async {
   getIt<NotificationTapRouter>().start();
   const Widget app = TwogetherApp();
   runApp(wrap ? SentryWidget(child: app) : app);
-
-  // TEMPORARY: Sentry setup verification
-  if (_sentryTestError) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future<void>.delayed(const Duration(seconds: 3), () {
-        // Thrown from a frame callback so it reaches Sentry through the
-        // normal FlutterError.onError hook, not a direct capture call.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          throw StateError(
-            'Sentry test error ${DateTime.now().millisecondsSinceEpoch}',
-          );
-        });
-        WidgetsBinding.instance.scheduleFrame();
-      });
-    });
-  }
 }
