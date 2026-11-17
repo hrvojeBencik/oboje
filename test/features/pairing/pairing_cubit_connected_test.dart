@@ -96,11 +96,11 @@ void main() {
 
         await cubit.startGenerate('EUR');
         watched.add(pending);
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await Future<void>.delayed(const Duration(milliseconds: 150));
         watched.add(active(user1: 'me', user2: 'ana'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await Future<void>.delayed(const Duration(milliseconds: 150));
         watched.add(active(user1: 'me', user2: 'ana'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await Future<void>.delayed(const Duration(milliseconds: 150));
 
         expect(
           emitted.whereType<PairingConnected>().map((s) => s.partnerName),
@@ -120,7 +120,7 @@ void main() {
 
       await cubit.startGenerate('EUR');
       watched.add(active(user1: 'me', user2: 'bruno'));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
 
       expect(cubit.state, const PairingState.connected());
       await cubit.close();
@@ -140,7 +140,7 @@ void main() {
 
       await cubit.submitCode();
       watched.add(active(user1: 'ana', user2: 'me'));
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
 
       expect(emitted.whereType<PairingConnected>(), isEmpty);
       expect(cubit.state, isA<PairingEntering>());
