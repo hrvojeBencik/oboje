@@ -42,6 +42,29 @@ class DriftPartnerActivityRepository implements PartnerActivityRepository {
   }
 
   @override
+  Stream<List<PartnerActivity>> watchItemsChecked(
+    DateTime since, {
+    required int limit,
+  }) {
+    final (String, String)? ids = _ids();
+    if (ids == null) return Stream.value(const <PartnerActivity>[]);
+    return _db.listsDao
+        .watchItemsCheckedBy(ids.$1, ids.$2, since, limit: limit)
+        .map(
+          (rows) => [
+            for (final r in rows)
+              PartnerActivity(
+                kind: PartnerActivityKind.itemsChecked,
+                targetId: r.item.listId,
+                at: r.item.checkedAt!,
+                listName: r.listName,
+                itemText: r.item.itemText,
+              ),
+          ],
+        );
+  }
+
+  @override
   Stream<List<PartnerActivity>> watchExpensesLogged(
     DateTime since, {
     required int limit,

@@ -69,6 +69,30 @@ void main() {
     ),
   );
 
+  Future<void> ticked(
+    String id, {
+    String listId = 'l1',
+    String? by = 'ana',
+    DateTime? at,
+    bool checked = true,
+    DateTime? deletedAt,
+  }) => db.listsDao.upsertItem(
+    ListItemsCompanion.insert(
+      id: id,
+      partnershipId: 'p1',
+      createdBy: 'me',
+      createdAt: now.subtract(const Duration(days: 30)),
+      updatedAt: now,
+      listId: listId,
+      itemText: 'Milk',
+      position: 0,
+      isChecked: Value(checked),
+      checkedAt: Value(at),
+      checkedBy: Value(by),
+      deletedAt: Value(deletedAt),
+    ),
+  );
+
   Future<void> expense(
     String id, {
     String by = 'ana',
@@ -211,6 +235,50 @@ void main() {
           .first;
       expect(rows, hasLength(3));
       expect(rows.first.item.id, 'i0');
+    });
+  });
+
+  group('check-offs', () {
+    Future<List<PartnerActivity>> checked() =>
+        repo.watchItemsChecked(ago(const Duration(days: 14)), limit: 50).first;
+
+    test('only the partner ticks, in the window, on live rows', () async {
+      await list('l1', 'Groceries');
+      await list('l2', 'Gone', deletedAt: now);
+      await ticked('a', at: ago(const Duration(hours: 1)));
+      await ticked('mine', by: 'me', at: ago(const Duration(hours: 1)));
+      await ticked('former', by: 'x', at: ago(const Duration(hours: 1)));
+      await ticked('old', at: ago(const Duration(days: 20)));
+      await ticked('del', at: ago(const Duration(hours: 1)), deletedAt: now);
+      await ticked('gone', listId: 'l2', at: ago(const Duration(hours: 1)));
+      final rows = await checked();
+      expect(rows, hasLength(1));
+      expect(rows.single.kind, PartnerActivityKind.itemsChecked);
+      expect(rows.single.listName, 'Groceries');
+      expect(rows.single.targetId, 'l1');
+    });
+
+    test('an item unchecked again no longer appears', () async {
+      await list('l1', 'Groceries');
+      await ticked('a', at: ago(const Duration(hours: 1)));
+      expect(await checked(), hasLength(1));
+      await ticked('a', by: null, checked: false);
+      expect(await checked(), isEmpty);
+    });
+
+    test('bursts group per list and kind', () async {
+      await list('l1', 'Groceries');
+      for (var i = 0; i < 3; i++) {
+        await ticked('t$i', at: ago(Duration(minutes: i)));
+      }
+      await item('added', at: ago(const Duration(minutes: 1)));
+      final rows = await run();
+      final c = rows.where((r) => r.kind == PartnerActivityKind.itemsChecked);
+      expect(c.single.count, 3);
+      expect(
+        rows.where((r) => r.kind == PartnerActivityKind.itemsAdded),
+        hasLength(1),
+      );
     });
   });
 
