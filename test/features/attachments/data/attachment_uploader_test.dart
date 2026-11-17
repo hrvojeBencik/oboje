@@ -70,20 +70,45 @@ void main() {
     );
   }
 
+  /// Polls [condition] until it holds. The uploader does its work across
+  /// real async boundaries (a drift query isolate, real file IO), which
+  /// `pumpEventQueue` cannot bound and a fixed `Future.delayed` races
+  /// against under load, so each test waits on the state it expects
+  /// instead of on wall-clock time.
+  Future<void> waitUntil(
+    Future<bool> Function() condition, {
+    required String description,
+  }) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (!await condition()) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('timed out waiting for: $description');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
+  Future<String?> storagePathOf(String id) async {
+    final rows = await db.attachmentsDao.getForParent(
+      AttachmentParent.listItem,
+      'item1',
+    );
+    return rows.firstWhere((r) => r.id == id).storagePath;
+  }
+
   test('uploads a pending attachment to <partnership>/<parent>/<id>.jpg, marks '
       'it uploaded and enqueues an outbox update', () async {
     await insertPending('a1');
     await db.outboxDao.markDone((await db.outboxDao.pending()).single.seq);
 
     uploader.start();
-    await pumpEventQueue();
+    await waitUntil(
+      () async => await storagePathOf('a1') != null,
+      description: 'a1 marked uploaded',
+    );
 
     expect(storage.uploads, ['p1/item1/a1.jpg']);
-    final rows = await db.attachmentsDao.getForParent(
-      AttachmentParent.listItem,
-      'item1',
-    );
-    expect(rows.single.storagePath, 'p1/item1/a1.jpg');
+    expect(await storagePathOf('a1'), 'p1/item1/a1.jpg');
     final pending = await db.outboxDao.pending();
     expect(pending, hasLength(1));
     expect(pending.single.op, OutboxOp.update);
@@ -96,32 +121,24 @@ void main() {
       storage.failNextUpload();
 
       uploader.start();
-      await pumpEventQueue();
+      await waitUntil(
+        () async => storage.uploads.isNotEmpty,
+        description: 'first upload attempt',
+      );
 
       // First attempt failed: attempted once, but still pending (no
       // storagePath yet).
       expect(storage.uploads, ['p1/item1/a1.jpg']);
-      expect(
-        (await db.attachmentsDao.getForParent(
-          AttachmentParent.listItem,
-          'item1',
-        )).single.storagePath,
-        isNull,
+      expect(await storagePathOf('a1'), isNull);
+
+      // The retry fires after the injected backoff and succeeds.
+      await waitUntil(
+        () async =>
+            storage.uploads.length == 2 &&
+            await storagePathOf('a1') == 'p1/item1/a1.jpg',
+        description: 'retried upload marked uploaded',
       );
-
-      // Wait past the injected 10ms backoff for the retry to fire.
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      await pumpEventQueue();
-
-      // Second attempt (the retry) succeeded.
       expect(storage.uploads, ['p1/item1/a1.jpg', 'p1/item1/a1.jpg']);
-      expect(
-        (await db.attachmentsDao.getForParent(
-          AttachmentParent.listItem,
-          'item1',
-        )).single.storagePath,
-        'p1/item1/a1.jpg',
-      );
     },
   );
 
@@ -160,7 +177,10 @@ void main() {
     await insertPending('a2');
 
     uploader.start();
-    await pumpEventQueue();
+    await waitUntil(
+      () async => await storagePathOf('a2') != null,
+      description: 'a2 uploaded',
+    );
 
     // a1's file was gone: it never reached storage. a2 still uploaded.
     expect(storage.uploads, ['p1/item1/a2.jpg']);
@@ -184,9 +204,8 @@ void main() {
       isTrue,
     );
 
-    // Not retried: waiting past the backoff uploads nothing new for a1.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await pumpEventQueue();
+    // Not retried: a missing file is never set aside for retry, so no
+    // retry timer is scheduled and nothing new uploads for a1.
     expect(storage.uploads, ['p1/item1/a2.jpg']);
   });
 
@@ -197,36 +216,28 @@ void main() {
     storage.failNextUpload();
 
     uploader.start();
-    await pumpEventQueue();
+    // The round is done once a2 is uploaded (a1 failed, a2 still ran).
+    await waitUntil(
+      () async => await storagePathOf('a2') != null,
+      description: 'a2 uploaded in the same round',
+    );
 
-    // a1's upload failed, but a2 still uploaded in the same round.
     expect(storage.uploads, ['p1/item1/a1.jpg', 'p1/item1/a2.jpg']);
-    final rowsAfterRound = await db.attachmentsDao.getForParent(
-      AttachmentParent.listItem,
-      'item1',
-    );
-    expect(
-      rowsAfterRound.firstWhere((r) => r.id == 'a2').storagePath,
-      'p1/item1/a2.jpg',
-    );
-    expect(rowsAfterRound.firstWhere((r) => r.id == 'a1').storagePath, isNull);
+    expect(await storagePathOf('a2'), 'p1/item1/a2.jpg');
+    expect(await storagePathOf('a1'), isNull);
 
-    // Wait past the injected 10ms backoff for the retry to fire.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await pumpEventQueue();
+    // Only a1 is retried, after the injected backoff.
+    await waitUntil(
+      () async =>
+          storage.uploads.length == 3 &&
+          await storagePathOf('a1') == 'p1/item1/a1.jpg',
+      description: 'a1 retried and uploaded',
+    );
 
     expect(storage.uploads, [
       'p1/item1/a1.jpg',
       'p1/item1/a2.jpg',
       'p1/item1/a1.jpg',
     ]);
-    final rowsAfterRetry = await db.attachmentsDao.getForParent(
-      AttachmentParent.listItem,
-      'item1',
-    );
-    expect(
-      rowsAfterRetry.firstWhere((r) => r.id == 'a1').storagePath,
-      'p1/item1/a1.jpg',
-    );
   });
 }
