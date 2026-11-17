@@ -56,13 +56,14 @@ extension PairingStatePatterns on PairingState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PairingChoose value)?  choose,TResult Function( PairingGenerating value)?  generating,TResult Function( PairingWaiting value)?  waiting,TResult Function( PairingEntering value)?  entering,TResult Function( PairingFailureState value)?  failure,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PairingChoose value)?  choose,TResult Function( PairingGenerating value)?  generating,TResult Function( PairingWaiting value)?  waiting,TResult Function( PairingConnected value)?  connected,TResult Function( PairingEntering value)?  entering,TResult Function( PairingFailureState value)?  failure,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
 return choose(_that);case PairingGenerating() when generating != null:
 return generating(_that);case PairingWaiting() when waiting != null:
-return waiting(_that);case PairingEntering() when entering != null:
+return waiting(_that);case PairingConnected() when connected != null:
+return connected(_that);case PairingEntering() when entering != null:
 return entering(_that);case PairingFailureState() when failure != null:
 return failure(_that);case _:
   return orElse();
@@ -82,13 +83,14 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PairingChoose value)  choose,required TResult Function( PairingGenerating value)  generating,required TResult Function( PairingWaiting value)  waiting,required TResult Function( PairingEntering value)  entering,required TResult Function( PairingFailureState value)  failure,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PairingChoose value)  choose,required TResult Function( PairingGenerating value)  generating,required TResult Function( PairingWaiting value)  waiting,required TResult Function( PairingConnected value)  connected,required TResult Function( PairingEntering value)  entering,required TResult Function( PairingFailureState value)  failure,}){
 final _that = this;
 switch (_that) {
 case PairingChoose():
 return choose(_that);case PairingGenerating():
 return generating(_that);case PairingWaiting():
-return waiting(_that);case PairingEntering():
+return waiting(_that);case PairingConnected():
+return connected(_that);case PairingEntering():
 return entering(_that);case PairingFailureState():
 return failure(_that);}
 }
@@ -104,13 +106,14 @@ return failure(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PairingChoose value)?  choose,TResult? Function( PairingGenerating value)?  generating,TResult? Function( PairingWaiting value)?  waiting,TResult? Function( PairingEntering value)?  entering,TResult? Function( PairingFailureState value)?  failure,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PairingChoose value)?  choose,TResult? Function( PairingGenerating value)?  generating,TResult? Function( PairingWaiting value)?  waiting,TResult? Function( PairingConnected value)?  connected,TResult? Function( PairingEntering value)?  entering,TResult? Function( PairingFailureState value)?  failure,}){
 final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
 return choose(_that);case PairingGenerating() when generating != null:
 return generating(_that);case PairingWaiting() when waiting != null:
-return waiting(_that);case PairingEntering() when entering != null:
+return waiting(_that);case PairingConnected() when connected != null:
+return connected(_that);case PairingEntering() when entering != null:
 return entering(_that);case PairingFailureState() when failure != null:
 return failure(_that);case _:
   return null;
@@ -129,12 +132,13 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool hasArchived)?  choose,TResult Function()?  generating,TResult Function( Partnership pending)?  waiting,TResult Function( String code,  String? errorCode,  bool submitting)?  entering,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool hasArchived)?  choose,TResult Function()?  generating,TResult Function( Partnership pending)?  waiting,TResult Function( String partnerName)?  connected,TResult Function( String code,  String? errorCode,  bool submitting)?  entering,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
 return choose(_that.hasArchived);case PairingGenerating() when generating != null:
 return generating();case PairingWaiting() when waiting != null:
-return waiting(_that.pending);case PairingEntering() when entering != null:
+return waiting(_that.pending);case PairingConnected() when connected != null:
+return connected(_that.partnerName);case PairingEntering() when entering != null:
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState() when failure != null:
 return failure(_that.code);case _:
   return orElse();
@@ -154,12 +158,13 @@ return failure(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool hasArchived)  choose,required TResult Function()  generating,required TResult Function( Partnership pending)  waiting,required TResult Function( String code,  String? errorCode,  bool submitting)  entering,required TResult Function( String code)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool hasArchived)  choose,required TResult Function()  generating,required TResult Function( Partnership pending)  waiting,required TResult Function( String partnerName)  connected,required TResult Function( String code,  String? errorCode,  bool submitting)  entering,required TResult Function( String code)  failure,}) {final _that = this;
 switch (_that) {
 case PairingChoose():
 return choose(_that.hasArchived);case PairingGenerating():
 return generating();case PairingWaiting():
-return waiting(_that.pending);case PairingEntering():
+return waiting(_that.pending);case PairingConnected():
+return connected(_that.partnerName);case PairingEntering():
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState():
 return failure(_that.code);}
 }
@@ -175,12 +180,13 @@ return failure(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool hasArchived)?  choose,TResult? Function()?  generating,TResult? Function( Partnership pending)?  waiting,TResult? Function( String code,  String? errorCode,  bool submitting)?  entering,TResult? Function( String code)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool hasArchived)?  choose,TResult? Function()?  generating,TResult? Function( Partnership pending)?  waiting,TResult? Function( String partnerName)?  connected,TResult? Function( String code,  String? errorCode,  bool submitting)?  entering,TResult? Function( String code)?  failure,}) {final _that = this;
 switch (_that) {
 case PairingChoose() when choose != null:
 return choose(_that.hasArchived);case PairingGenerating() when generating != null:
 return generating();case PairingWaiting() when waiting != null:
-return waiting(_that.pending);case PairingEntering() when entering != null:
+return waiting(_that.pending);case PairingConnected() when connected != null:
+return connected(_that.partnerName);case PairingEntering() when entering != null:
 return entering(_that.code,_that.errorCode,_that.submitting);case PairingFailureState() when failure != null:
 return failure(_that.code);case _:
   return null;
@@ -365,6 +371,74 @@ $PartnershipCopyWith<$Res> get pending {
     return _then(_self.copyWith(pending: value));
   });
 }
+}
+
+/// @nodoc
+
+
+class PairingConnected implements PairingState {
+  const PairingConnected({this.partnerName = ''});
+  
+
+@JsonKey() final  String partnerName;
+
+/// Create a copy of PairingState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PairingConnectedCopyWith<PairingConnected> get copyWith => _$PairingConnectedCopyWithImpl<PairingConnected>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PairingConnected&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,partnerName);
+}
+
+@override
+String toString() {
+    return 'PairingState.connected(partnerName: $partnerName)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PairingConnectedCopyWith<$Res> implements $PairingStateCopyWith<$Res> {
+  factory $PairingConnectedCopyWith(PairingConnected value, $Res Function(PairingConnected) _then) = _$PairingConnectedCopyWithImpl;
+@useResult
+$Res call({
+ String partnerName
+});
+
+
+
+
+}
+/// @nodoc
+class _$PairingConnectedCopyWithImpl<$Res>
+    implements $PairingConnectedCopyWith<$Res> {
+  _$PairingConnectedCopyWithImpl(this._self, this._then);
+
+  final PairingConnected _self;
+  final $Res Function(PairingConnected) _then;
+
+/// Create a copy of PairingState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? partnerName = null,}) {
+  return _then(PairingConnected(
+partnerName: null == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
 }
 
 /// @nodoc
