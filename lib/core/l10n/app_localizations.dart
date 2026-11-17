@@ -2049,6 +2049,174 @@ abstract class AppLocalizations {
   /// **'{rule} until {date}'**
   String repeatsUntil(String rule, String date);
 
+  /// No description provided for @eventWhatsHappening.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s happening?'**
+  String get eventWhatsHappening;
+
+  /// No description provided for @addEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get addEvent;
+
+  /// No description provided for @eventChipDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get eventChipDate;
+
+  /// No description provided for @eventChipTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get eventChipTime;
+
+  /// No description provided for @eventChipMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get eventChipMore;
+
+  /// No description provided for @eventMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get eventMoreTitle;
+
+  /// No description provided for @eventPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get eventPinned;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @thisWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'This weekend'**
+  String get thisWeekend;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get nextWeek;
+
+  /// No description provided for @eventStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get eventStarts;
+
+  /// No description provided for @eventLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day'**
+  String get eventLastDay;
+
+  /// No description provided for @durationHalfHour.
+  ///
+  /// In en, this message translates to:
+  /// **'30 min'**
+  String get durationHalfHour;
+
+  /// No description provided for @durationOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get durationOneHour;
+
+  /// No description provided for @durationTwoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'2 hours'**
+  String get durationTwoHours;
+
+  /// No description provided for @durationEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'All evening'**
+  String get durationEvening;
+
+  /// No description provided for @durationNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end'**
+  String get durationNoEnd;
+
+  /// No description provided for @repeatEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get repeatEveryDay;
+
+  /// No description provided for @repeatEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get repeatEveryWeek;
+
+  /// No description provided for @repeatEveryTwoWeeksPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Every 2 weeks'**
+  String get repeatEveryTwoWeeksPhrase;
+
+  /// No description provided for @repeatEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get repeatEveryMonth;
+
+  /// No description provided for @repeatEveryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get repeatEveryYear;
+
+  /// No description provided for @eventSummaryRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{rule} · from {when}'**
+  String eventSummaryRepeat(String rule, String when);
+
+  /// No description provided for @eventSummaryUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'{summary} · until {date}'**
+  String eventSummaryUntil(String summary, String date);
+
+  /// No description provided for @eventSummaryJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {time}'**
+  String eventSummaryJoin(String day, String time);
+
+  /// No description provided for @eventSummaryRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String eventSummaryRange(String from, String to);
+
+  /// No description provided for @eventWhenSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'When: {summary}. Tap to change the date.'**
+  String eventWhenSemantics(String summary);
+
+  /// No description provided for @reminderChipValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} before'**
+  String reminderChipValue(String label);
+
   /// No description provided for @calendarWeek.
   ///
   /// In en, this message translates to:

@@ -8,7 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../../shared/widgets/app_pressable.dart';
+import '../../../../shared/widgets/app_picker_row.dart';
 import '../../../../shared/widgets/app_split_selector.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -46,7 +46,7 @@ Future<void> showCategoryPicker(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final Category category in visible)
-            _PickerRow(
+            AppPickerRow(
               leading: CategoryMonogram(name: category.name),
               label: category.name,
               selected: category.id == state.categoryId,
@@ -75,7 +75,7 @@ Future<void> showFundPicker(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final Fund fund in state.funds)
-            _PickerRow(
+            AppPickerRow(
               leading: Icon(financeIconFor(fund.icon), size: AppSizing.icon),
               label: fund.name,
               selected: fund.id == state.fundId,
@@ -109,7 +109,7 @@ Future<void> showPaidByPicker(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (Payer, String) option in options)
-            _PickerRow(
+            AppPickerRow(
               label: option.$2,
               selected: option.$1 == state.payer,
               onTap: () {
@@ -186,7 +186,7 @@ Future<void> showDatePickerSheet(
       builder: (BuildContext sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _PickerRow(
+          AppPickerRow(
             label: l10n.today,
             selected: isSameDay(current, now),
             onTap: () {
@@ -194,7 +194,7 @@ Future<void> showDatePickerSheet(
               Navigator.of(sheetContext).pop();
             },
           ),
-          _PickerRow(
+          AppPickerRow(
             label: l10n.chipDateYesterday,
             selected: isSameDay(current, now.subtract(const Duration(days: 1))),
             onTap: () {
@@ -202,7 +202,7 @@ Future<void> showDatePickerSheet(
               Navigator.of(sheetContext).pop();
             },
           ),
-          _PickerRow(
+          AppPickerRow(
             key: const Key('pickDateRow'),
             label: l10n.chipDatePick,
             selected: false,
@@ -225,55 +225,4 @@ Future<void> showDatePickerSheet(
       ),
     ),
   );
-}
-
-/// One option of a picker: optional [leading], the [label], and a check when
-/// [selected] (or a [trailing] icon). At least `tap-target` high.
-class _PickerRow extends StatelessWidget {
-  const _PickerRow({
-    super.key,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.leading,
-    this.trailing,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget? leading;
-  final IconData? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColorTokens c = context.colors;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: AppPressable(
-        onTap: () {
-          AppHaptics.selection();
-          onTap();
-        },
-        builder: (BuildContext context, AppPressState state) => Container(
-          constraints: const BoxConstraints(minHeight: AppSizing.field),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.space2),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading!,
-                const SizedBox(width: AppSpacing.space3),
-              ],
-              Expanded(child: Text(label, style: context.textStyles.label)),
-              if (selected)
-                Icon(Icons.check, size: AppSizing.icon, color: c.accentText)
-              else if (trailing != null)
-                Icon(trailing, size: AppSizing.icon, color: c.textMuted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

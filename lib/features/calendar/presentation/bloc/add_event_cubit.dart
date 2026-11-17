@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -8,25 +10,36 @@ import '../../domain/entities/event.dart';
 import '../../domain/event_occurrences.dart' show daysBetween;
 import '../../domain/reminder_option.dart';
 import '../../domain/usecases/add_event_use_case.dart';
+import '../../domain/usecases/delete_event_use_case.dart';
 import '../../domain/usecases/update_event_use_case.dart';
 import 'add_event_state.dart';
 
-/// Drives `AddEventSheet`: title, date/time, all-day, location, reminder
-/// and pin fields, plus submit. [editing] is an optional `@factoryParam`
-/// — when set, `submit()` updates that event instead of creating one, so
-/// this is resolved with `getIt<AddEventCubit>(param1: editing)`.
+/// Drives `AddEventSheet`: title, date/time, all-day, repeat, location,
+/// reminder and pin fields, plus submit and delete. [editing] is an
+/// optional `@factoryParam`: when set, `submit()` updates that event
+/// instead of creating one. [initialDay] (second `@factoryParam`) is the
+/// day a new event starts on (the calendar's selected day); it defaults to
+/// today. Resolved with
+/// `getIt<AddEventCubit>(param1: editing, param2: initialDay)`.
 @injectable
 class AddEventCubit extends Cubit<AddEventState> {
   AddEventCubit(
     @factoryParam this.editing,
+    @factoryParam DateTime? initialDay,
     this._addEvent,
     this._updateEvent,
+    this._deleteEvent,
     Clock clock,
   ) : super(
         AddEventState.editing(
           title: editing?.title ?? '',
-          startsAt: editing?.startsAt ?? _defaultStart(clock.now()),
-          endsAt: editing?.endsAt,
+          startsAt: editing?.startsAt ?? _defaultStart(clock.now(), initialDay),
+          endsAt: editing != null
+              ? editing.endsAt
+              : _defaultStart(
+                  clock.now(),
+                  initialDay,
+                ).add(const Duration(hours: 1)),
           repeatRule: editing?.repeatRule ?? RepeatRule.never,
           repeatUntil: editing?.repeatUntil,
           allDay: editing?.allDay ?? false,
@@ -39,21 +52,24 @@ class AddEventCubit extends Cubit<AddEventState> {
   final Event? editing;
   final AddEventUseCase _addEvent;
   final UpdateEventUseCase _updateEvent;
+  final DeleteEventUseCase _deleteEvent;
+
+  /// Time of day and length remembered while all-day is on, so turning it
+  /// off again gives the event its old slot back.
+  (int, int)? _clockBeforeAllDay;
+  Duration? _lengthBeforeAllDay;
 
   /// Whether this sheet is editing an existing event rather than creating
   /// one.
   bool get isEditing => editing != null;
 
-  /// The next half-hour after [now], the default start time for a new
-  /// event.
-  static DateTime _defaultStart(DateTime now) {
-    final DateTime rounded = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      now.hour,
-    ).add(const Duration(hours: 1));
-    return rounded;
+  /// The next full hour after [now] on [day] (default: today), the default
+  /// start for a new event. On another day the hour is capped at 23:00.
+  static DateTime _defaultStart(DateTime now, DateTime? day) {
+    if (day == null) {
+      return DateTime(now.year, now.month, now.day, now.hour + 1);
+    }
+    return DateTime(day.year, day.month, day.day, math.min(now.hour + 1, 23));
   }
 
   void titleChanged(String title) {
@@ -98,23 +114,8 @@ class AddEventCubit extends Cubit<AddEventState> {
     emit(current.copyWith(startsAt: newStart, endsAt: newEnd));
   }
 
-  /// Turns the end on (defaulting to start + 1 hour, or the start day for
-  /// an all-day event) or off.
-  void toggleEnd(bool on) {
-    final AddEventState current = state;
-    if (current is! AddEventEditing) return;
-    emit(
-      current.copyWith(
-        endsAt: !on
-            ? null
-            : current.allDay
-            ? _midnight(current.startsAt)
-            : current.startsAt.add(const Duration(hours: 1)),
-      ),
-    );
-  }
-
-  /// Replaces the end date, keeping the end's time of day.
+  /// Replaces the end date (all-day: the last covered day), keeping the
+  /// end's time of day.
   void selectEndDate(DateTime date) {
     final AddEventState current = state;
     if (current is! AddEventEditing) return;
@@ -128,14 +129,45 @@ class AddEventCubit extends Cubit<AddEventState> {
     );
   }
 
-  /// Replaces the end time of day, keeping the end date.
+  /// Sets the end's time of day on the start's day, or on the next day
+  /// when that would not be after the start (an overnight event).
   void selectEndTime(int hour, int minute) {
     final AddEventState current = state;
     if (current is! AddEventEditing) return;
-    final DateTime e = current.endsAt ?? current.startsAt;
-    emit(
-      current.copyWith(endsAt: DateTime(e.year, e.month, e.day, hour, minute)),
+    final DateTime s = current.startsAt;
+    DateTime end = DateTime(s.year, s.month, s.day, hour, minute);
+    if (!end.isAfter(s)) {
+      end = DateTime(s.year, s.month, s.day + 1, hour, minute);
+    }
+    emit(current.copyWith(endsAt: end));
+  }
+
+  /// Ends the event [length] after its start.
+  void selectDuration(Duration length) {
+    final AddEventState current = state;
+    if (current is! AddEventEditing || current.allDay) return;
+    emit(current.copyWith(endsAt: current.startsAt.add(length)));
+  }
+
+  /// Ends the event at 23:00 that evening; an event starting at or after
+  /// 22:00 gets an hour instead.
+  void selectEndOfEvening() {
+    final AddEventState current = state;
+    if (current is! AddEventEditing || current.allDay) return;
+    final DateTime s = current.startsAt;
+    final DateTime night = DateTime(s.year, s.month, s.day, 23);
+    selectDuration(
+      night.isAfter(s) && s.hour < 22
+          ? night.difference(s)
+          : const Duration(hours: 1),
     );
+  }
+
+  /// Drops the end (an event with only a start time).
+  void clearEnd() {
+    final AddEventState current = state;
+    if (current is! AddEventEditing) return;
+    emit(current.copyWith(endsAt: null));
   }
 
   void selectRepeat(RepeatRule rule) {
@@ -169,21 +201,32 @@ class AddEventCubit extends Cubit<AddEventState> {
   }
 
   /// Toggling all-day on normalises `startsAt` (and an end, if set) to
-  /// local midnight, so the event has no time-of-day component; toggling it
-  /// off gives a set end back its one-hour default.
+  /// local midnight, remembering the time slot; toggling it off restores
+  /// that slot (9:00 for one hour when there is none).
   void toggleAllDay(bool allDay) {
     final AddEventState current = state;
-    if (current is! AddEventEditing) return;
+    if (current is! AddEventEditing || current.allDay == allDay) return;
+    final DateTime s = current.startsAt;
     final DateTime? end = current.endsAt;
+    if (allDay) {
+      _clockBeforeAllDay = (s.hour, s.minute);
+      _lengthBeforeAllDay = end?.difference(s);
+      emit(
+        current.copyWith(
+          allDay: true,
+          startsAt: _midnight(s),
+          endsAt: end == null ? null : _midnight(end),
+        ),
+      );
+      return;
+    }
+    final (int, int) clock = _clockBeforeAllDay ?? (9, 0);
+    final DateTime start = DateTime(s.year, s.month, s.day, clock.$1, clock.$2);
     emit(
       current.copyWith(
-        allDay: allDay,
-        startsAt: allDay ? _midnight(current.startsAt) : current.startsAt,
-        endsAt: end == null
-            ? null
-            : allDay
-            ? _midnight(end)
-            : current.startsAt.add(const Duration(hours: 1)),
+        allDay: false,
+        startsAt: start,
+        endsAt: start.add(_lengthBeforeAllDay ?? const Duration(hours: 1)),
       ),
     );
   }
@@ -208,6 +251,22 @@ class AddEventCubit extends Cubit<AddEventState> {
     final AddEventState current = state;
     if (current is! AddEventEditing) return;
     emit(current.copyWith(isPinned: isPinned));
+  }
+
+  /// Deletes [editing] (the whole series for a repeating event). Returns
+  /// whether it worked.
+  Future<bool> delete() async {
+    final Event? existing = editing;
+    final AddEventState current = state;
+    if (existing == null || current is! AddEventEditing) return false;
+    emit(current.copyWith(submitting: true));
+    try {
+      await _deleteEvent(existing.id);
+      return true;
+    } catch (_) {
+      emit(current.copyWith(submitting: false));
+      return false;
+    }
   }
 
   /// Validates, then either updates [editing] or creates a new event.

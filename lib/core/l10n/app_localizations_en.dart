@@ -1108,6 +1108,102 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eventWhatsHappening => 'What\'s happening?';
+
+  @override
+  String get addEvent => 'Add event';
+
+  @override
+  String get eventChipDate => 'Date';
+
+  @override
+  String get eventChipTime => 'Time';
+
+  @override
+  String get eventChipMore => 'More';
+
+  @override
+  String get eventMoreTitle => 'More';
+
+  @override
+  String get eventPinned => 'Pinned';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get thisWeekend => 'This weekend';
+
+  @override
+  String get nextWeek => 'Next week';
+
+  @override
+  String get eventStarts => 'Starts';
+
+  @override
+  String get eventLastDay => 'Last day';
+
+  @override
+  String get durationHalfHour => '30 min';
+
+  @override
+  String get durationOneHour => '1 hour';
+
+  @override
+  String get durationTwoHours => '2 hours';
+
+  @override
+  String get durationEvening => 'All evening';
+
+  @override
+  String get durationNoEnd => 'No end';
+
+  @override
+  String get repeatEveryDay => 'Every day';
+
+  @override
+  String get repeatEveryWeek => 'Every week';
+
+  @override
+  String get repeatEveryTwoWeeksPhrase => 'Every 2 weeks';
+
+  @override
+  String get repeatEveryMonth => 'Every month';
+
+  @override
+  String get repeatEveryYear => 'Every year';
+
+  @override
+  String eventSummaryRepeat(String rule, String when) {
+    return '$rule · from $when';
+  }
+
+  @override
+  String eventSummaryUntil(String summary, String date) {
+    return '$summary · until $date';
+  }
+
+  @override
+  String eventSummaryJoin(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String eventSummaryRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String eventWhenSemantics(String summary) {
+    return 'When: $summary. Tap to change the date.';
+  }
+
+  @override
+  String reminderChipValue(String label) {
+    return '$label before';
+  }
+
+  @override
   String get calendarWeek => 'Week';
 
   @override

@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/calendar_cubit.dart';
+import '../selected_calendar_day.dart';
 import '../widgets/add_event_sheet.dart';
 import '../widgets/calendar_body.dart';
 
@@ -40,7 +41,12 @@ class _CalendarScaffold extends StatelessWidget {
           IconButton(
             onPressed: () {
               AppHaptics.tap();
-              showAddEventSheet(context);
+              showAddEventSheet(
+                context,
+                initialDay: selectedCalendarDay(
+                  context.read<CalendarCubit>().state,
+                ),
+              );
             },
             icon: const Icon(Icons.add),
           ),

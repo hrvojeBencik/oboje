@@ -173,6 +173,24 @@ A typical expense is three taps after the amount: type it, optionally change the
 **States:** filled in, ready to save.
 **Motion:** sheet on a spring. Turning on All day collapses the time values (`duration-base`). Chip changes take `duration-fast`. Saving drops the new row into the agenda, with the selected day's dots updating.
 
+### Event entry layout (implemented, title-first)
+The add / edit event sheet (`add_event_sheet.dart`) supersedes the long form of screen 22 above. It follows the expense layout: one big input, one chip row of small pickers, sensible defaults, a fixed primary button.
+
+From top to bottom:
+1. **Header.** Close (×) on the left; in edit mode a delete action on the right (confirm dialog first, with the "whole series" wording for a repeating event).
+2. **Title.** Large, borderless, "What's happening?". Focused with the keyboard up when creating; not focused when editing.
+3. **When line.** One tappable line under the title that reads the whole schedule back: "Today · 19:00 – 20:00", "Sat 21 Nov · All day", "Every week · from Mon 23 Nov · 19:00 – 20:00 · until Thu 31 Dec". Tapping it opens the Date picker. Its screen-reader label is "When: ..., tap to change the date".
+4. **Chip row** (scrolls sideways, never wraps), each chip shows its value or a muted label and opens a picker sheet with one decision:
+   - **Date**: quick picks (Today, Tomorrow, This weekend, Next week) over an inline calendar. Any choice applies and closes.
+   - **Time**: an All day switch; for a timed event the duration quick picks (30 min, 1 hour, 2 hours, All evening, No end) and an iOS-style 24-hour wheel that edits the start or the end (a two-segment control picks which). Moving the start keeps the length; an end time before the start rolls to the next day. For an all-day event a "Last day" row sets a multi-day span.
+   - **Repeat**: Never, Daily, Weekly, Every 2 weeks, Monthly, Yearly. Never closes the sheet; any other rule stays open for the optional Until switch and date, with a Done button.
+   - **Reminder**: None, 15 min, 1 hour, 1 day, 1 week before; choosing one applies and closes. A set reminder shows as "1 hour before".
+   - **More**: location and the Pin countdown on Home switch. The chip shows the location, or "Pinned".
+   Chips with a non-default value (Repeat, Reminder, More) are filled with the accent.
+5. **Primary button.** Full width, fixed at the bottom above the keyboard or safe area: "Add event" / "Save changes". Disabled until the title is not empty.
+
+Defaults: the day selected in the calendar (today when none), the next full hour, one hour long, not all-day, no repeat, no reminder. Swipe-to-dismiss is off so a drag cannot discard a typed title; the close button is the way out. At 2x text on a 360 by 640 screen the title scrolls horizontally, the chips scroll and the pickers scroll; nothing overflows.
+
 ---
 
 ## Settings

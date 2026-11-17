@@ -678,6 +678,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factoryParam<_i132.AddEventCubit, _i839.Event?, DateTime?>(
+      (editing, initialDay) => _i132.AddEventCubit(
+        editing,
+        initialDay,
+        gh<_i630.AddEventUseCase>(),
+        gh<_i2.UpdateEventUseCase>(),
+        gh<_i379.DeleteEventUseCase>(),
+        gh<_i841.Clock>(),
+      ),
+    );
     gh.factory<_i484.QuickAddItemCubit>(
       () => _i484.QuickAddItemCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -690,14 +700,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i1050.AttachmentStorage>(),
         gh<_i715.CurrentPartnership>(),
-        gh<_i841.Clock>(),
-      ),
-    );
-    gh.factoryParam<_i132.AddEventCubit, _i839.Event?, dynamic>(
-      (editing, _) => _i132.AddEventCubit(
-        editing,
-        gh<_i630.AddEventUseCase>(),
-        gh<_i2.UpdateEventUseCase>(),
         gh<_i841.Clock>(),
       ),
     );
