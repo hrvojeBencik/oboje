@@ -1,11 +1,11 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
-import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -124,7 +124,7 @@ class _NewListSheetState extends State<NewListSheet> {
             label: l10n.budgetOptional,
             clearLabel: l10n.budgetRemove,
             estimatedCost: _budget,
-            currency: getIt<CurrentPartnership>().currency ?? 'EUR',
+            currency: context.partnershipCurrency,
             onChanged: (int v) => setState(() => _budget = v),
             onCleared: () => setState(() => _budget = null),
           ),

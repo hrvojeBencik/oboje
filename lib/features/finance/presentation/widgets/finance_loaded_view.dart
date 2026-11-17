@@ -1,9 +1,9 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../bloc/finance_cubit.dart';
@@ -23,7 +23,7 @@ class FinanceLoadedView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final FinanceCubit cubit = context.read<FinanceCubit>();
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
 
     return SliverMainAxisGroup(
       slivers: [

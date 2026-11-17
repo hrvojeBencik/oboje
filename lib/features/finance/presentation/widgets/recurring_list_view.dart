@@ -1,9 +1,9 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
-import '../../../../core/di/injection.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -41,7 +41,7 @@ class RecurringListView extends StatelessWidget {
       );
     }
 
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     final Map<String, Category> categoriesById = {
       for (final Category c in state.categories) c.id: c,
     };

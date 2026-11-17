@@ -1,3 +1,5 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
@@ -5,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../bloc/fund_detail_cubit.dart';
 import '../bloc/fund_detail_state.dart';
 import '../widgets/fund_detail_content.dart';
@@ -37,7 +38,7 @@ class _FundDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     return BlocConsumer<FundDetailCubit, FundDetailState>(
       listenWhen: (FundDetailState previous, FundDetailState current) =>
           current is FundDetailMissing,

@@ -2621,6 +2621,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shopping'**
   String get onboardingShoppingListName;
+
+  /// No description provided for @settingsCurrencyChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change currency to {code}?'**
+  String settingsCurrencyChangeTitle(String code);
+
+  /// No description provided for @settingsCurrencyChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Both of you will see amounts in {name}. Existing amounts are not converted.'**
+  String settingsCurrencyChangeBody(String name);
+
+  /// No description provided for @settingsCurrencyChangeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get settingsCurrencyChangeConfirm;
+
+  /// No description provided for @settingsCurrencyOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to change the currency.'**
+  String get settingsCurrencyOffline;
 }
 
 class _AppLocalizationsDelegate

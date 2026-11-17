@@ -418,5 +418,9 @@
   "onboardingExpense": "Upiši zajednički trošak",
   "onboardingEvent": "Dodaj datum za pamćenje",
   "onboardingSkip": "Preskoči zasad",
-  "onboardingShoppingListName": "Kupovina"
+  "onboardingShoppingListName": "Kupovina",
+  "settingsCurrencyChangeTitle": "Promijeniti valutu u {code}?",
+  "settingsCurrencyChangeBody": "Oboje ćete vidjeti iznose u valuti {name}. Postojeći iznosi neće se pretvoriti.",
+  "settingsCurrencyChangeConfirm": "Promijeni",
+  "settingsCurrencyOffline": "Nisi na mreži. Poveži se s internetom da promijeniš valutu."
 }

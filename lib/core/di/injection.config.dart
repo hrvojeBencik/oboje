@@ -244,6 +244,8 @@ import 'package:twogether_app/features/pairing/domain/usecases/disconnect_partne
     as _i875;
 import 'package:twogether_app/features/pairing/domain/usecases/join_partnership_use_case.dart'
     as _i149;
+import 'package:twogether_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart'
+    as _i652;
 import 'package:twogether_app/features/pairing/presentation/bloc/pairing_cubit.dart'
     as _i991;
 import 'package:twogether_app/features/profile/data/repositories/supabase_profile_repository.dart'
@@ -254,6 +256,8 @@ import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_c
     as _i598;
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
+import 'package:twogether_app/features/settings/presentation/bloc/change_currency_cubit.dart'
+    as _i994;
 import 'package:twogether_app/features/settings/presentation/bloc/delete_account_cubit.dart'
     as _i1070;
 import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart'
@@ -751,6 +755,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factory<_i652.SetPartnershipCurrencyUseCase>(
+      () => _i652.SetPartnershipCurrencyUseCase(
+        gh<_i129.PartnershipRepository>(),
+        gh<_i715.CurrentPartnership>(),
+      ),
+    );
     gh.factory<_i991.PairingCubit>(
       () => _i991.PairingCubit(
         gh<_i734.CreatePartnershipUseCase>(),
@@ -848,6 +858,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i600.RecurringMaterializer>(),
         gh<_i563.PurchaseToExpenseBridge>(),
         gh<_i990.ReminderScheduler>(),
+      ),
+    );
+    gh.factory<_i994.ChangeCurrencyCubit>(
+      () => _i994.ChangeCurrencyCubit(
+        gh<_i652.SetPartnershipCurrencyUseCase>(),
+        gh<_i212.SessionCubit>(),
+        gh<_i715.CurrentPartnership>(),
       ),
     );
     gh.factory<_i852.SignOutCubit>(

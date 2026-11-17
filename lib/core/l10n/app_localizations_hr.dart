@@ -1480,4 +1480,21 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get onboardingShoppingListName => 'Kupovina';
+
+  @override
+  String settingsCurrencyChangeTitle(String code) {
+    return 'Promijeniti valutu u $code?';
+  }
+
+  @override
+  String settingsCurrencyChangeBody(String name) {
+    return 'Oboje ćete vidjeti iznose u valuti $name. Postojeći iznosi neće se pretvoriti.';
+  }
+
+  @override
+  String get settingsCurrencyChangeConfirm => 'Promijeni';
+
+  @override
+  String get settingsCurrencyOffline =>
+      'Nisi na mreži. Poveži se s internetom da promijeniš valutu.';
 }

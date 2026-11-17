@@ -100,6 +100,8 @@ class HomeCubit extends Cubit<HomeState> {
       _activity = activity;
       _emitBuilt();
     });
+    _current.currencyListenable.removeListener(_emitBuilt);
+    _current.currencyListenable.addListener(_emitBuilt);
     unawaited(_loadProfiles());
   }
 
@@ -178,6 +180,7 @@ class HomeCubit extends Cubit<HomeState> {
 
   @override
   Future<void> close() async {
+    _current.currencyListenable.removeListener(_emitBuilt);
     await _subscription?.cancel();
     await _activitySubscription?.cancel();
     return super.close();

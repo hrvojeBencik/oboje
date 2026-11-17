@@ -1,3 +1,5 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -196,7 +198,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   Widget _body(BuildContext context, AddTransactionEditing state) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AddTransactionCubit cubit = context.read<AddTransactionCubit>();
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     final bool isFund = state.type == AddTransactionType.fund;
     final int? amount = parseMoney(state.amountInput, currency: currency);
     final bool exceeds = _exceedsFundBalance(cubit, state);

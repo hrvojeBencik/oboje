@@ -1,3 +1,5 @@
+import '../../../../core/session/currency_scope.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -265,7 +267,7 @@ class _ChipRow extends StatelessWidget {
     final ItemDetailCubit cubit = context.read<ItemDetailCubit>();
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ListItem item = state.item;
-    final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
+    final String currency = context.partnershipCurrency;
     final String? assignee = _assigneeLabel(l10n);
     final DateTime? due = item.dueDate;
     final String? cost = item.estimatedCost == null
