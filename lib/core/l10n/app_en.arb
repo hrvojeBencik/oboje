@@ -407,6 +407,19 @@
   "fundName": "Fund name",
   "fundTarget": "Target amount",
   "fundDeadlineLabel": "Deadline",
+  "fundGoalTitle": "Goal",
+  "fundGoalOptional": "Optional",
+  "fundIconTitle": "Icon",
+  "fundByTitle": "By",
+  "fundClear": "Clear",
+  "fundSaveMonthly": "Save {amount} a month to reach it by {month}",
+  "@fundSaveMonthly": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "fundDatePassed": "The target date has passed",
   "fundDeadline": "by {date}",
   "@fundDeadline": {
     "placeholders": {

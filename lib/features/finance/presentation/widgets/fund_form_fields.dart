@@ -10,7 +10,8 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import 'amount_display.dart';
-import 'finance_icon_picker.dart';
+import '../../domain/goal_access.dart';
+import 'fund_emoji.dart';
 
 /// The stateless field layout for `FundFormSheet` (fund_form_sheet.dart),
 /// split out to keep that file within its line budget: name, icon
@@ -26,6 +27,7 @@ class FundFormFields extends StatelessWidget {
     required this.onAmountKey,
     required this.deadline,
     required this.onPickDeadline,
+    required this.onClearGoal,
     required this.canSave,
     required this.onSave,
   });
@@ -38,6 +40,7 @@ class FundFormFields extends StatelessWidget {
   final ValueChanged<String> onAmountKey;
   final DateTime? deadline;
   final VoidCallback onPickDeadline;
+  final VoidCallback onClearGoal;
   final bool canSave;
   final VoidCallback onSave;
 
@@ -55,20 +58,42 @@ class FundFormFields extends StatelessWidget {
           hint: l10n.fundName,
           autofocus: isNewFund,
         ),
-        FinanceIconPicker(selected: icon, onChanged: onIconChanged),
-        Text(l10n.fundTarget, style: context.textStyles.label),
-        AmountDisplay(amountInput: amountInput, currency: currency),
-        AppAmountNumpad(onKey: onAmountKey),
-        AppChip(
-          icon: const Icon(
-            Icons.calendar_today_outlined,
-            size: AppSizing.iconSmall,
+        Text(l10n.fundIconTitle, style: context.textStyles.label),
+        FundEmojiPicker(selected: icon, onChanged: onIconChanged),
+        if (canCreateGoal()) ...[
+          Row(
+            spacing: AppSpacing.space2,
+            children: [
+              Text(l10n.fundGoalTitle, style: context.textStyles.label),
+              Text(l10n.fundGoalOptional, style: context.textStyles.caption),
+            ],
           ),
-          label: deadline == null
-              ? l10n.fundDeadlineLabel
-              : DateFormat('d MMM yyyy').format(deadline!),
-          onTap: onPickDeadline,
-        ),
+          AmountDisplay(amountInput: amountInput, currency: currency),
+          AppAmountNumpad(onKey: onAmountKey),
+          Row(
+            spacing: AppSpacing.space2,
+            children: [
+              AppChip(
+                key: const Key('fundByChip'),
+                icon: const Icon(
+                  Icons.calendar_today_outlined,
+                  size: AppSizing.iconSmall,
+                ),
+                label: deadline == null
+                    ? l10n.fundByTitle
+                    : '${l10n.fundByTitle} '
+                          '${DateFormat('d MMM yyyy').format(deadline!)}',
+                onTap: onPickDeadline,
+              ),
+              if (amountInput.isNotEmpty || deadline != null)
+                AppChip(
+                  key: const Key('fundClearGoal'),
+                  label: l10n.fundClear,
+                  onTap: onClearGoal,
+                ),
+            ],
+          ),
+        ],
         AppButton(
           label: l10n.save,
           onPressed: canSave ? onSave : null,

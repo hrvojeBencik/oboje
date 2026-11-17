@@ -7,7 +7,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../domain/entities/fund.dart';
-import 'finance_icon_picker.dart';
+import 'fund_emoji.dart';
 import 'fund_form_actions.dart';
 import 'fund_form_fields.dart';
 
@@ -39,7 +39,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
   late final TextEditingController _nameController = TextEditingController(
     text: widget.fund?.name ?? '',
   );
-  late String _icon = widget.fund?.icon ?? financeIconKeys.first;
+  late String _icon = widget.fund?.icon ?? defaultFundEmoji;
   late String _amountInput = widget.fund?.targetAmount == null
       ? ''
       : amountInputFromMinor(widget.fund!.targetAmount!, currency: _currency);
@@ -78,6 +78,16 @@ class _FundFormSheetState extends State<FundFormSheet> {
     }
   }
 
+  int? get _targetAmount {
+    final int? parsed = parseMoney(_amountInput, currency: _currency);
+    return parsed == null || parsed <= 0 ? null : parsed;
+  }
+
+  void _clearGoal() => setState(() {
+    _amountInput = '';
+    _deadline = null;
+  });
+
   Future<void> _save() async {
     final String name = _name.trim();
     if (name.isEmpty || _saving) return;
@@ -86,7 +96,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
       existing: widget.fund,
       name: name,
       icon: _icon,
-      targetAmount: parseMoney(_amountInput, currency: _currency),
+      targetAmount: _targetAmount,
       deadline: _deadline,
     );
     if (!mounted) return;
@@ -111,6 +121,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
       ),
       deadline: _deadline,
       onPickDeadline: _pickDeadline,
+      onClearGoal: _clearGoal,
       canSave: _name.trim().isNotEmpty && !_saving,
       onSave: _save,
     );

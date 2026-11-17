@@ -8,7 +8,11 @@ import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../domain/entities/fund.dart';
+import '../../domain/fund_goal.dart';
+import 'fund_goal_hero.dart';
 
+/// A fund with a goal gets [FundGoalHero] (ring, celebration) instead.
+///
 /// The balance/progress hero at the top of `FundDetailScreen`, matching
 /// `FundDetail.dc.html`: "BALANCE" caption, the big amount, a progress
 /// bar and "€ x to go · by {date}" (or "Goal reached" once met) — only
@@ -21,6 +25,7 @@ class FundHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (hasGoal(fund)) return FundGoalHero(fund: fund, currency: currency);
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int? target = fund.targetAmount;
     final DateTime? deadline = fund.deadline;

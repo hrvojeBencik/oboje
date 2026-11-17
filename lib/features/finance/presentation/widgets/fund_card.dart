@@ -9,6 +9,10 @@ import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_progress_bar.dart';
 import '../../domain/entities/fund.dart';
+import '../../domain/fund_goal.dart';
+import 'fund_emoji.dart';
+import 'fund_goal_ring.dart';
+import 'fund_goal_text.dart';
 
 /// A savings goal (FundCard README): name in `heading` with a `caption`
 /// line (deadline and percent saved), a "Goal reached" badge once the
@@ -28,6 +32,9 @@ class FundCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (hasGoal(fund)) {
+      return _GoalFundCard(fund: fund, currency: currency, onTap: onTap);
+    }
     final AppLocalizations l10n = AppLocalizations.of(context);
     final int? target = fund.targetAmount;
     final double progress = (target == null || target <= 0)
@@ -97,6 +104,91 @@ class FundCard extends StatelessWidget {
             ],
           ),
           if (target != null) AppProgressBar(value: progress),
+        ],
+      ),
+    );
+  }
+}
+
+/// A fund with a goal: the progress ring around its emoji, "€1.240 of
+/// €3.000", and either the monthly amount needed or the "Goal reached"
+/// badge.
+class _GoalFundCard extends StatelessWidget {
+  const _GoalFundCard({
+    required this.fund,
+    required this.currency,
+    required this.onTap,
+  });
+
+  final Fund fund;
+  final String currency;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final int? target = fund.targetAmount;
+    final bool reached = goalReached(balance: fund.balance, target: target);
+    final String? plan = goalPlanLine(l10n, fund, currency: currency);
+    final String percent =
+        '${goalPercent(balance: fund.balance, target: target)}%';
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(AppSpacing.space4),
+      child: Row(
+        spacing: AppSpacing.space4,
+        children: [
+          FundGoalRing(
+            progress: goalProgressClamped(
+              balance: fund.balance,
+              target: target,
+            ),
+            size: AppSizing.avatarLarge,
+            strokeWidth: AppSpacing.space1,
+            child: FundGlyph(icon: fund.icon, size: AppSizing.icon),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.space1,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        fund.name,
+                        style: context.textStyles.heading,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (reached) ...[
+                      const SizedBox(width: AppSpacing.space2),
+                      AppBadge(
+                        label: l10n.goalReached,
+                        tone: AppBadgeTone.linked,
+                      ),
+                    ] else
+                      Text(percent, style: context.textStyles.label),
+                  ],
+                ),
+                AppTabularText(
+                  goalAmountLine(l10n, fund, currency: currency),
+                  style: context.textStyles.body,
+                ),
+                if (plan != null)
+                  Text(plan, style: context.textStyles.caption)
+                else if (fund.deadline != null)
+                  Text(
+                    l10n.fundDeadline(
+                      DateFormat('d MMM yyyy').format(fund.deadline!),
+                    ),
+                    style: context.textStyles.caption,
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

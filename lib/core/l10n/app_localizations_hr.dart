@@ -848,6 +848,29 @@ class AppLocalizationsHr extends AppLocalizations {
   String get fundDeadlineLabel => 'Rok';
 
   @override
+  String get fundGoalTitle => 'Cilj';
+
+  @override
+  String get fundGoalOptional => 'Neobavezno';
+
+  @override
+  String get fundIconTitle => 'Ikona';
+
+  @override
+  String get fundByTitle => 'Do';
+
+  @override
+  String get fundClear => 'Očisti';
+
+  @override
+  String fundSaveMonthly(String amount, String month) {
+    return 'Štedi $amount mjesečno da ga ostvariš do $month';
+  }
+
+  @override
+  String get fundDatePassed => 'Ciljani datum je prošao';
+
+  @override
   String fundDeadline(String date) {
     return 'do $date';
   }
