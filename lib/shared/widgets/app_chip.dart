@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_pressable.dart';
 
@@ -37,7 +38,12 @@ class AppChip extends StatelessWidget {
       child: SizedBox(
         height: AppSizing.tapTarget,
         child: AppPressable(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  AppHaptics.selection();
+                  onTap!();
+                },
           pressedScale: 0.96,
           builder: (BuildContext context, AppPressState state) => Center(
             child: AnimatedContainer(

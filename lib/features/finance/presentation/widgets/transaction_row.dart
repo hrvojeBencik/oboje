@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -65,7 +66,12 @@ class TransactionRow extends StatelessWidget {
     return Column(
       children: [
         AppPressable(
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  AppHaptics.tap();
+                  onTap!();
+                },
           pressedScale: 0.98,
           builder: (BuildContext context, AppPressState state) => Container(
             constraints: const BoxConstraints(minHeight: 64),

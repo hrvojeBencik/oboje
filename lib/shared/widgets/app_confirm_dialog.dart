@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_button.dart';
 import 'app_text_field.dart';
@@ -67,6 +67,14 @@ class AppConfirmDialog extends StatefulWidget {
 
 class _AppConfirmDialogState extends State<AppConfirmDialog> {
   final TextEditingController _phrase = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // The dialog asks for a destructive confirmation: one warning as it
+    // appears. The buttons stay silent, the action that follows has its own.
+    AppHaptics.warning();
+  }
 
   @override
   void dispose() {
@@ -146,7 +154,6 @@ class _AppConfirmDialogState extends State<AppConfirmDialog> {
                         expand: false,
                         onPressed: _confirmed
                             ? () {
-                                HapticFeedback.lightImpact();
                                 Navigator.of(context).pop(true);
                               }
                             : null,

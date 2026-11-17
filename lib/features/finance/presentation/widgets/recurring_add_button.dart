@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/theme/theme.dart';
 import '../bloc/recurring_cubit.dart';
 import '../bloc/recurring_state.dart';
@@ -26,12 +27,15 @@ class RecurringAddButton extends StatelessWidget {
             icon: const Icon(Icons.add),
             onPressed: loaded == null
                 ? null
-                : () => showRecurringFormSheet(
-                    context,
-                    categories: loaded.categories,
-                    funds: loaded.funds,
-                    partnerName: loaded.partnerName,
-                  ),
+                : () {
+                    AppHaptics.tap();
+                    showRecurringFormSheet(
+                      context,
+                      categories: loaded.categories,
+                      funds: loaded.funds,
+                      partnerName: loaded.partnerName,
+                    );
+                  },
           ),
         );
       },

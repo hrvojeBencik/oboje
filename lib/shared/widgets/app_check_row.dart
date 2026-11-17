@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_check_row_text.dart';
 
@@ -47,7 +47,11 @@ class AppCheckRow extends StatelessWidget {
   final VoidCallback? onTextTap;
 
   void _handleTap() {
-    HapticFeedback.lightImpact();
+    if (checked) {
+      AppHaptics.selection();
+    } else {
+      AppHaptics.toggleOn();
+    }
     onChanged(!checked);
   }
 

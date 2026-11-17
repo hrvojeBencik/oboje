@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -37,7 +38,10 @@ class _CalendarScaffold extends StatelessWidget {
         title: l10n.calendarTitle,
         actions: [
           IconButton(
-            onPressed: () => showAddEventSheet(context),
+            onPressed: () {
+              AppHaptics.tap();
+              showAddEventSheet(context);
+            },
             icon: const Icon(Icons.add),
           ),
         ],

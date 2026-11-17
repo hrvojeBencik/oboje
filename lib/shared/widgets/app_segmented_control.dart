@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 
 /// Switches between two or three views of the same thing
@@ -26,7 +26,7 @@ class AppSegmentedControl extends StatelessWidget {
   static const double _padding = AppSpacing.space1;
 
   void _tap(int index) {
-    if (index != selectedIndex) HapticFeedback.selectionClick();
+    if (index != selectedIndex) AppHaptics.selection();
     onChanged(index);
   }
 

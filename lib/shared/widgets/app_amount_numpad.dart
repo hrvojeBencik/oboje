@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_pressable.dart';
 
@@ -51,7 +51,7 @@ class AppAmountNumpad extends StatelessWidget {
         return _NumpadKey(
           value: key,
           onTap: () {
-            HapticFeedback.lightImpact();
+            AppHaptics.selection();
             onKey(key);
           },
         );

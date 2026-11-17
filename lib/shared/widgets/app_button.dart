@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_pressable.dart';
 
@@ -40,6 +40,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.expand = true,
     this.loading = false,
+    this.haptic,
   });
 
   final String label;
@@ -58,6 +59,11 @@ class AppButton extends StatelessWidget {
   /// spinner reads as progress, not as a disabled button.
   final bool loading;
 
+  /// Whether pressing gives the light `AppHaptics.tap`. Defaults to on for
+  /// the primary and finance variants. Pass `false` when the action ends in
+  /// its own `AppHaptics.success`/`error`, so one tap is one haptic.
+  final bool? haptic;
+
   AppButtonSize get _size =>
       size ?? (expand ? AppButtonSize.large : AppButtonSize.medium);
 
@@ -66,7 +72,7 @@ class AppButton extends StatelessWidget {
       variant == AppButtonVariant.finance;
 
   void _handleTap() {
-    if (_isPrimary) HapticFeedback.lightImpact();
+    if (haptic ?? _isPrimary) AppHaptics.tap();
     onPressed!();
   }
 

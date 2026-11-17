@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -38,10 +39,12 @@ class _WelcomeBody extends StatelessWidget {
       backgroundColor: context.colors.bg,
       body: BlocListener<AuthCubit, AuthState>(
         listener: (BuildContext context, AuthState state) => state.whenOrNull(
-          failure: (AuthErrorCode code, String? message) =>
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(authErrorMessage(l10n, code, message))),
-              ),
+          failure: (AuthErrorCode code, String? message) {
+            AppHaptics.error();
+            return ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(authErrorMessage(l10n, code, message))),
+            );
+          },
         ),
         child: SafeArea(
           child: Padding(

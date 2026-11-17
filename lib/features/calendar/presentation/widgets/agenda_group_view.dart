@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -78,6 +79,10 @@ class AgendaGroupView extends StatelessWidget {
                   confirmDismiss: group.events[i].repeatRule == RepeatRule.never
                       ? null
                       : (_) => _confirmDeleteSeries(context, group.events[i]),
+                  // A series asks for confirmation, whose dialog warns.
+                  onUpdate: group.events[i].repeatRule == RepeatRule.never
+                      ? AppHaptics.swipeThreshold
+                      : null,
                   onDismissed: (_) => onDelete(group.events[i].id),
                   background: const _DeleteBackground(),
                   child: AgendaEventRow(

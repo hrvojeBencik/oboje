@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/theme/theme.dart';
 import '../../domain/entities/list_item.dart';
@@ -53,6 +54,7 @@ class ListItemsSection extends StatelessWidget {
         return Dismissible(
           key: ValueKey(item.id),
           direction: DismissDirection.endToStart,
+          onUpdate: AppHaptics.swipeThreshold,
           onDismissed: (_) => onDeleteItem(item.id),
           background: const _DeleteBackground(),
           child: ListItemRow(

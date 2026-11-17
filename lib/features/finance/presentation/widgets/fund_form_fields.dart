@@ -69,7 +69,11 @@ class FundFormFields extends StatelessWidget {
               : DateFormat('d MMM yyyy').format(deadline!),
           onTap: onPickDeadline,
         ),
-        AppButton(label: l10n.save, onPressed: canSave ? onSave : null),
+        AppButton(
+          label: l10n.save,
+          onPressed: canSave ? onSave : null,
+          haptic: false,
+        ),
       ],
     );
   }

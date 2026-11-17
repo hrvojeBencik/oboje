@@ -70,7 +70,7 @@ class _FabButton extends StatelessWidget {
   final String? semanticLabel;
 
   void _handleTap() {
-    HapticFeedback.lightImpact();
+    AppHaptics.tap();
     onPressed();
   }
 

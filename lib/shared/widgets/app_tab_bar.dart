@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
 import 'app_pressable.dart';
 
@@ -75,7 +75,10 @@ class AppTabBar extends StatelessWidget {
                       _TabButton(
                         item: items[i],
                         selected: i == currentIndex,
-                        onTap: () => onTap(i),
+                        onTap: () {
+                          if (i != currentIndex) AppHaptics.selection();
+                          onTap(i);
+                        },
                       ),
                   ],
                 ),

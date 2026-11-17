@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/di/injection.dart';
@@ -60,6 +61,7 @@ class RecurringListView extends StatelessWidget {
                 Dismissible(
                   key: ValueKey(state.rules[i].id),
                   direction: DismissDirection.endToStart,
+                  onUpdate: AppHaptics.swipeThreshold,
                   onDismissed: (_) => cubit.deleteRule(state.rules[i].id),
                   background: const _DeleteBackground(),
                   child: RecurringRuleRow(

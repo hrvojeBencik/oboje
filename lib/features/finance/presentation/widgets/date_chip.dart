@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -29,7 +30,10 @@ class DateChip extends StatelessWidget {
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 5),
     );
-    if (picked != null) onChanged(picked);
+    if (picked != null) {
+      AppHaptics.selection();
+      onChanged(picked);
+    }
   }
 
   @override

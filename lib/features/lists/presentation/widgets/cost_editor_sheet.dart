@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
@@ -161,9 +162,13 @@ class _CostEditorState extends State<_CostEditor> {
         const SizedBox(height: AppSpacing.space4),
         AppButton(
           label: l10n.save,
+          haptic: false,
           onPressed: parsed == null
               ? null
-              : () => Navigator.of(context).pop(parsed),
+              : () {
+                  AppHaptics.success();
+                  Navigator.of(context).pop(parsed);
+                },
         ),
         if (widget.clearLabel != null)
           AppButton(

@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
@@ -53,7 +54,10 @@ class _ListsScaffold extends StatelessWidget {
             child: IconButton(
               padding: EdgeInsets.zero,
               icon: const Icon(Icons.add),
-              onPressed: () => showNewListSheet(context),
+              onPressed: () {
+                AppHaptics.tap();
+                showNewListSheet(context);
+              },
             ),
           ),
         ],
@@ -171,6 +175,7 @@ class _ListsReorderable extends StatelessWidget {
           child: Dismissible(
             key: ValueKey('dismiss-${list.id}'),
             direction: DismissDirection.endToStart,
+            onUpdate: AppHaptics.swipeThreshold,
             onDismissed: (_) => cubit.deleteList(list.id),
             background: const _DeleteBackground(),
             child: ListCard(

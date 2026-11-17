@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -67,7 +68,10 @@ class _FundFormSheetState extends State<FundFormSheet> {
       firstDate: DateTime(year - 1),
       lastDate: DateTime(year + 10),
     );
-    if (picked != null) setState(() => _deadline = picked);
+    if (picked != null) {
+      AppHaptics.selection();
+      setState(() => _deadline = picked);
+    }
   }
 
   Future<void> _save() async {
@@ -81,7 +85,9 @@ class _FundFormSheetState extends State<FundFormSheet> {
       targetAmount: parseMoney(_amountInput),
       deadline: _deadline,
     );
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    AppHaptics.success();
+    Navigator.of(context).pop();
   }
 
   @override

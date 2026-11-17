@@ -24,6 +24,8 @@ import 'package:twogether_app/features/finance/presentation/bloc/add_transaction
 import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 import 'package:twogether_app/shared/widgets/app_button.dart';
 
+import '../../../../support/haptics_recorder.dart';
+
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
@@ -104,6 +106,7 @@ void main() {
         );
       });
 
+      final List<String> haptics = recordHaptics(tester);
       await pumpSheetOpener(tester);
 
       for (final String key in ['6', '4', ',', '3', '0']) {
@@ -121,8 +124,12 @@ void main() {
       await tester.tap(find.text('Groceries'));
       await tester.pump();
 
+      haptics.clear();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+
+      // Saving is one haptic (success); the Save button's press is silent.
+      expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
 
       // The sheet pops itself once `AddTransactionCubit` emits `saved`.
       expect(find.text('open'), findsOneWidget);
@@ -166,7 +173,9 @@ void main() {
 
       await tester.tap(find.text('Choose from library'));
       await tester.pump();
-      for (var i = 0; i < 20; i++) {
+      // Real file IO: poll (up to 6 s) instead of a fixed 1 s wait, which
+      // was flaky on a busy machine.
+      for (var i = 0; i < 120 && find.byType(Image).evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

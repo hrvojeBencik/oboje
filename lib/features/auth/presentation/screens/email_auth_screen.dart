@@ -2,6 +2,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -40,10 +41,12 @@ class _EmailAuthBody extends StatelessWidget {
           resetEmailSent: () =>
               ScaffoldMessenger.of(context)
                   .showSnackBar(SnackBar(content: Text(l10n.resetEmailSent))),
-          failure: (AuthErrorCode code, String? message) =>
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(authErrorMessage(l10n, code, message))),
-              ),
+          failure: (AuthErrorCode code, String? message) {
+            AppHaptics.error();
+            return ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(authErrorMessage(l10n, code, message))),
+            );
+          },
         ),
         child: SafeArea(
           child: Padding(

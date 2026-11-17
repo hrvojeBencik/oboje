@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show DismissUpdateDetails;
 
 /// The app's one haptic vocabulary. Call a semantic method from the
 /// interaction that caused it, exactly once per user action; never from
@@ -52,6 +53,13 @@ abstract final class AppHaptics {
   static void error() => _fire(
     _isIos ? HapticFeedback.errorNotification : HapticFeedback.heavyImpact,
   );
+
+  /// `Dismissible.onUpdate` handler: one [warning] when a swipe-to-delete
+  /// crosses its threshold (not again while dragging back and forth is
+  /// still past it, and not on the way back).
+  static void swipeThreshold(DismissUpdateDetails details) {
+    if (details.reached && !details.previousReached) warning();
+  }
 
   static bool get _isIos => defaultTargetPlatform == TargetPlatform.iOS;
 

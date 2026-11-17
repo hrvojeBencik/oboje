@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/budget/list_budget.dart';
@@ -77,8 +78,10 @@ class ListDetailContent extends StatelessWidget {
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
                               onReorder: cubit.reorder,
-                              onOpenDetail: (item) =>
-                                  showItemDetailSheet(context, item.id),
+                              onOpenDetail: (item) {
+                                AppHaptics.tap();
+                                showItemDetailSheet(context, item.id);
+                              },
                             ),
                             DoneItemsSection(
                               items: done,
@@ -88,8 +91,10 @@ class ListDetailContent extends StatelessWidget {
                               partnerName: state.partnerName,
                               onToggle: cubit.toggle,
                               onDeleteItem: cubit.deleteItem,
-                              onOpenDetail: (item) =>
-                                  showItemDetailSheet(context, item.id),
+                              onOpenDetail: (item) {
+                                AppHaptics.tap();
+                                showItemDetailSheet(context, item.id);
+                              },
                             ),
                           ],
                         ),

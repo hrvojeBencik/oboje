@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show CategoryKind;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -131,11 +132,14 @@ class _AddCategoryFormState extends State<_AddCategoryForm> {
         ),
         AppButton(
           label: l10n.save,
+          haptic: false,
           onPressed: _name.trim().isEmpty
               ? null
-              : () =>
-                    Navigator.of(context)
-                        .pop((name: _name.trim(), icon: _icon, kind: _kind)),
+              : () {
+                  AppHaptics.success();
+                  Navigator.of(context)
+                      .pop((name: _name.trim(), icon: _icon, kind: _kind));
+                },
         ),
       ],
     );
