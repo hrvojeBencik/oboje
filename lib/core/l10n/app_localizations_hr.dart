@@ -1,0 +1,1459 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Croatian (`hr`).
+class AppLocalizationsHr extends AppLocalizations {
+  AppLocalizationsHr([String locale = 'hr']) : super(locale);
+
+  @override
+  String get appName => 'Oboje';
+
+  @override
+  String get tabHome => 'Početna';
+
+  @override
+  String get tabLists => 'Popisi';
+
+  @override
+  String get tabFinance => 'Novac';
+
+  @override
+  String get tabCalendar => 'Kalendar';
+
+  @override
+  String get emptyHomeTitle => 'Sve je spremno';
+
+  @override
+  String get emptyHomeBody => 'Dodaj popis, trošak ili datum gumbom +.';
+
+  @override
+  String get quickAddTitle => 'Dodaj';
+
+  @override
+  String get quickAddExpense => 'Trošak';
+
+  @override
+  String get quickAddExpenseHint => 'Iznos, kategorija, tko je platio';
+
+  @override
+  String get quickAddListItem => 'Stavka popisa';
+
+  @override
+  String get quickAddListItemHint => 'U bilo koji tvoj popis';
+
+  @override
+  String get quickAddEvent => 'Događaj';
+
+  @override
+  String get quickAddEventHint => 'Datum, vrijeme, po želji istaknuto';
+
+  @override
+  String get emptyListsTitle => 'Još nema popisa';
+
+  @override
+  String get emptyListsBody =>
+      'Napravi jedan i pojavit će se i na mobitelu druge osobe.';
+
+  @override
+  String get emptyListsAction => 'Novi popis';
+
+  @override
+  String get listsTitle => 'Popisi';
+
+  @override
+  String get newList => 'Novi popis';
+
+  @override
+  String get listName => 'Naziv popisa';
+
+  @override
+  String get listTypeLabel => 'Vrsta';
+
+  @override
+  String get listTypeSimple => 'Jednostavan';
+
+  @override
+  String get listTypeSimpleHint => 'Brza provjerna lista';
+
+  @override
+  String get listTypeComplex => 'Složen';
+
+  @override
+  String get listTypeComplexHint => 'Bilješke, fotografije, cijena, rokovi';
+
+  @override
+  String get create => 'Napravi';
+
+  @override
+  String itemsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Preostalo $count stavki',
+      few: 'Preostale $count stavke',
+      one: 'Preostala $count stavka',
+      zero: 'Sve gotovo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsDone(int done, int total) {
+    return '$done od $total gotovo';
+  }
+
+  @override
+  String estimatedSuffix(String amount) {
+    return '$amount procj.';
+  }
+
+  @override
+  String get listDeleted => 'Popis je izbrisan';
+
+  @override
+  String get undo => 'Poništi';
+
+  @override
+  String get addItem => 'Dodaj stavku';
+
+  @override
+  String get doneSection => 'Gotovo';
+
+  @override
+  String sharedWith(String name) {
+    return 'dijeli se s: $name';
+  }
+
+  @override
+  String get sharedWithPartner => 'dijeli se s drugom osobom';
+
+  @override
+  String get renameList => 'Preimenuj popis';
+
+  @override
+  String get deleteList => 'Izbriši popis';
+
+  @override
+  String deleteListConfirm(String name) {
+    return 'Izbrisati „$name”? Ovo se ne može poništiti.';
+  }
+
+  @override
+  String get itemDeleted => 'Stavka je izbrisana';
+
+  @override
+  String get photos => 'Fotografije';
+
+  @override
+  String get addPhoto => 'Dodaj fotografiju';
+
+  @override
+  String get takePhoto => 'Snimi fotografiju';
+
+  @override
+  String get chooseFromLibrary => 'Odaberi iz galerije';
+
+  @override
+  String get removePhoto => 'Ukloni fotografiju';
+
+  @override
+  String dueLabel(String date) {
+    return 'rok: $date';
+  }
+
+  @override
+  String get emptyFinanceTitle => 'Nema troškova ovog mjeseca';
+
+  @override
+  String get emptyFinanceBody => 'Dodirni + i dodaj trošak u tri sekunde.';
+
+  @override
+  String get emptyFinanceAction => 'Dodaj trošak';
+
+  @override
+  String get emptyCalendarTitle => 'Ništa nije planirano';
+
+  @override
+  String get emptyCalendarBody => 'Dodaj datum koji oboje trebate zapamtiti.';
+
+  @override
+  String get emptyCalendarAction => 'Novi događaj';
+
+  @override
+  String get syncWaiting => 'Čeka sinkronizaciju';
+
+  @override
+  String get syncError =>
+      'Neke promjene nisu spremljene. Nastavljamo pokušavati.';
+
+  @override
+  String get offlineBar =>
+      'Izvan mreže · promjene će se sinkronizirati kasnije';
+
+  @override
+  String get welcomeTagline => 'Popisi, novac i datumi za vas dvoje.';
+
+  @override
+  String get continueWithApple => 'Nastavi s Appleom';
+
+  @override
+  String get continueWithGoogle => 'Nastavi s Googleom';
+
+  @override
+  String get continueWithEmail => 'Nastavi s e-poštom';
+
+  @override
+  String get termsCaptionLead => 'Nastavkom prihvaćaš ';
+
+  @override
+  String get termsCaptionTerms => 'Uvjete korištenja';
+
+  @override
+  String get termsCaptionJoin => ' i ';
+
+  @override
+  String get termsCaptionPrivacy => 'Politiku privatnosti';
+
+  @override
+  String get termsCaptionEnd => '.';
+
+  @override
+  String get legalLinkFailed =>
+      'Stranicu nije moguće otvoriti. Pokušaj ponovno.';
+
+  @override
+  String get emailAuthTitle => 'E-pošta';
+
+  @override
+  String get signIn => 'Prijava';
+
+  @override
+  String get signUp => 'Registracija';
+
+  @override
+  String get createAccount => 'Izradi račun';
+
+  @override
+  String get emailHint => 'E-pošta';
+
+  @override
+  String get passwordHint => 'Lozinka';
+
+  @override
+  String get forgotPassword => 'Zaboravljena lozinka?';
+
+  @override
+  String get resetEmailSent => 'Provjeri svoj sandučić.';
+
+  @override
+  String get invalidEmail => 'Unesi ispravnu e-adresu';
+
+  @override
+  String get passwordTooShort => 'Lozinka mora imati najmanje 8 znakova';
+
+  @override
+  String get continueLabel => 'Nastavi';
+
+  @override
+  String get profileSetupTitle => 'Postavi svoj profil';
+
+  @override
+  String get profileSetupNameHint => 'Tvoje ime';
+
+  @override
+  String get avatarComingSoon => 'Fotografija uskoro';
+
+  @override
+  String get profileNameRequired => 'Unesi svoje ime';
+
+  @override
+  String get genericError => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
+
+  @override
+  String get pairingTitle => 'Povežite se';
+
+  @override
+  String get pairingChooseGenerateTitle => 'Generiraj kod';
+
+  @override
+  String get pairingChooseGenerateBody => 'Napravi kod koji druga osoba unosi';
+
+  @override
+  String get pairingChooseEnterTitle => 'Unesi kod';
+
+  @override
+  String get pairingChooseEnterBody =>
+      'Upiši kod koji ti je druga osoba poslala';
+
+  @override
+  String get pairingGenerateSubtitle =>
+      'Podijeli ovaj kod. Istječe za 24 sata.';
+
+  @override
+  String pairingExpiresCaption(String date) {
+    return 'Istječe $date';
+  }
+
+  @override
+  String get pairingShareInvite => 'Podijeli poziv';
+
+  @override
+  String get pairingCopyCode => 'Kopiraj kod';
+
+  @override
+  String pairingInviteMessage(String appName, String code) {
+    return 'Pridruži mi se na aplikaciji $appName! Instaliraj aplikaciju, odaberi „Imam kod” i unesi $code.';
+  }
+
+  @override
+  String get pairingCodeCopied => 'Kod je kopiran';
+
+  @override
+  String get pairingCurrencyLabel => 'Valuta';
+
+  @override
+  String get pairingCurrencyCaption => 'Koristi se za sve iznose';
+
+  @override
+  String get pairingCurrencyPickerTitle => 'Odaberi valutu';
+
+  @override
+  String get currencyPickerSearchHint => 'Traži po oznaci, nazivu ili simbolu';
+
+  @override
+  String get currencyPickerCommon => 'Uobičajene';
+
+  @override
+  String get currencyPickerAll => 'Sve valute';
+
+  @override
+  String get currencyPickerNoResults => 'Valuta nije pronađena';
+
+  @override
+  String get pairingWaitingLabel => 'Čekamo drugu osobu…';
+
+  @override
+  String pairingConnectedWith(String name) {
+    return 'Povezani ste: $name';
+  }
+
+  @override
+  String get pairingConnectedGeneric => 'Povezani ste';
+
+  @override
+  String get pairingHaveCodeInstead => 'Imam kod';
+
+  @override
+  String get pairingEnterSubtitle =>
+      'Unesi 6-znamenkasti kod koji ti je druga osoba poslala.';
+
+  @override
+  String get pairingConnect => 'Poveži';
+
+  @override
+  String get pairingGenerateInstead => 'Radije generiraj kod';
+
+  @override
+  String get pairingInvalidCode => 'Taj kod nije ispravan';
+
+  @override
+  String get pairingExpired => 'Taj kod je istekao';
+
+  @override
+  String get pairingOwnCode => 'To je tvoj vlastiti kod';
+
+  @override
+  String get pairingAlreadyPaired => 'Već imaš aktivnu vezu';
+
+  @override
+  String get pairingUnknownError => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
+
+  @override
+  String get archivedPartnershipNote =>
+      'Tvoja prethodna veza je arhivirana. Njezini podaci ostaju vidljivi nakon novog povezivanja.';
+
+  @override
+  String get settingsTitle => 'Postavke';
+
+  @override
+  String get settingsProfileSection => 'PROFIL';
+
+  @override
+  String get settingsPartnerSection => 'PARTNER';
+
+  @override
+  String get settingsPartnershipSection => 'VEZA';
+
+  @override
+  String get settingsAccountSection => 'RAČUN';
+
+  @override
+  String get settingsAppearanceSection => 'IZGLED';
+
+  @override
+  String get settingsLegalSection => 'PRAVNO';
+
+  @override
+  String get settingsTerms => 'Uvjeti korištenja';
+
+  @override
+  String get settingsPrivacy => 'Politika privatnosti';
+
+  @override
+  String get settingsThemeSystem => 'Sustav';
+
+  @override
+  String get settingsThemeLight => 'Svijetla';
+
+  @override
+  String get settingsThemeDark => 'Tamna';
+
+  @override
+  String get settingsHaptics => 'Haptika';
+
+  @override
+  String get settingsDisconnect => 'Prekini vezu';
+
+  @override
+  String settingsDisconnectConfirmTitle(String name) {
+    return 'Prekinuti vezu: $name?';
+  }
+
+  @override
+  String get settingsDisconnectConfirmBody =>
+      'Oboje ćete izgubiti pristup zajedničkim popisima, troškovima i događajima dok se ponovno ne povežete.';
+
+  @override
+  String get settingsCancel => 'Odustani';
+
+  @override
+  String settingsConnectedSince(String date) {
+    return 'Povezani od $date';
+  }
+
+  @override
+  String get settingsCurrencyLabel => 'Valuta';
+
+  @override
+  String get settingsSignOut => 'Odjava';
+
+  @override
+  String get settingsSignOutUnsyncedTitle =>
+      'Odjava s nesinkroniziranim promjenama?';
+
+  @override
+  String settingsSignOutUnsyncedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count promjena nije sinkronizirano i izgubit će se ako se odjaviš.',
+      few:
+          '$count promjene nisu sinkronizirane i izgubit će se ako se odjaviš.',
+      one:
+          '$count promjena nije sinkronizirana i izgubit će se ako se odjaviš.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsSignOutAnyway => 'Ipak se odjavi';
+
+  @override
+  String get settingsDeleteAccount => 'Izbriši račun';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Izbrisati svoj račun?';
+
+  @override
+  String settingsDeleteAccountBody(String appName) {
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nDruga osoba zadržava sve što je podijeljeno: popisi, troškovi, događaji i privici ostaju kod nje, a ona se vraća na zaslon za povezivanje. Tvoje ime se više ne prikazuje uz njih.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+  }
+
+  @override
+  String settingsDeleteAccountTypeHint(String phrase) {
+    return 'Upiši $phrase za potvrdu';
+  }
+
+  @override
+  String get settingsDeleteAccountPhrase => 'IZBRIŠI';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Izbriši moj račun';
+
+  @override
+  String get settingsDeleteAccountOffline =>
+      'Nisi na mreži. Poveži se s internetom da izbrišeš račun. Ništa nije izbrisano.';
+
+  @override
+  String get settingsDeleteAccountFailed =>
+      'Nismo uspjeli izbrisati tvoj račun. Ništa nije izbrisano. Pokušaj ponovno.';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Oboje $version';
+  }
+
+  @override
+  String get description => 'Opis';
+
+  @override
+  String get descriptionHint => 'Dodaj bilješke, veličinu, boju…';
+
+  @override
+  String get link => 'Poveznica';
+
+  @override
+  String get linkHint => 'Zalijepi poveznicu';
+
+  @override
+  String get copied => 'Kopirano';
+
+  @override
+  String get dueDate => 'Rok';
+
+  @override
+  String get noDueDate => 'Bez roka';
+
+  @override
+  String get estimatedCost => 'Procijenjena cijena';
+
+  @override
+  String get assignedTo => 'Zaduženo';
+
+  @override
+  String get assigneeMe => 'Ti';
+
+  @override
+  String get assigneePartner => 'Partner';
+
+  @override
+  String get formerPartner => 'Prijašnji partner';
+
+  @override
+  String get assigneeNobody => 'Nitko';
+
+  @override
+  String get markPurchased => 'Označi kao kupljeno';
+
+  @override
+  String get purchased => 'Kupljeno';
+
+  @override
+  String get undoPurchase => 'Poništi';
+
+  @override
+  String get purchasedSnack => 'Dodano u tvoje kupnje';
+
+  @override
+  String get addExpense => 'Dodaj trošak';
+
+  @override
+  String get save => 'Spremi';
+
+  @override
+  String get quickAddItemTitle => 'Dodaj stavku';
+
+  @override
+  String get add => 'Dodaj';
+
+  @override
+  String get comingSoon => 'Uskoro';
+
+  @override
+  String get createListFirst => 'Prvo napravi popis';
+
+  @override
+  String itemAddedTo(String list) {
+    return 'Dodano u: $list';
+  }
+
+  @override
+  String get addTransactionTitle => 'Dodaj transakciju';
+
+  @override
+  String get addIncome => 'Dodaj prihod';
+
+  @override
+  String get addToFund => 'Dodaj u fond';
+
+  @override
+  String get withdrawFromFund => 'Podigni';
+
+  @override
+  String get saveChanges => 'Spremi promjene';
+
+  @override
+  String get closeLabel => 'Zatvori';
+
+  @override
+  String get deleteTransactionAction => 'Izbriši transakciju';
+
+  @override
+  String get deleteTransactionConfirmTitle => 'Izbrisati ovu transakciju?';
+
+  @override
+  String get deleteTransactionConfirmBody => 'Bit će uklonjena kod vas oboje.';
+
+  @override
+  String get discardExpenseTitle => 'Odbaciti ovaj trošak?';
+
+  @override
+  String get discardEntryTitle => 'Odbaciti ovaj unos?';
+
+  @override
+  String get discardEventTitle => 'Odbaciti ovaj događaj?';
+
+  @override
+  String get discardEntryBody => 'Sve što si unio bit će izgubljeno.';
+
+  @override
+  String get discardAction => 'Odbaci';
+
+  @override
+  String get keepEditingAction => 'Nastavi uređivati';
+
+  @override
+  String get numpadDecimal => 'Decimalni separator';
+
+  @override
+  String get titleFieldHint => 'Za što?';
+
+  @override
+  String chipPaidBy(String name) {
+    return 'Plaćeno: $name';
+  }
+
+  @override
+  String get chipDateYesterday => 'Jučer';
+
+  @override
+  String get chipDatePick => 'Odaberi datum';
+
+  @override
+  String get chipDone => 'Gotovo';
+
+  @override
+  String get chipPaidByTitle => 'Tko je platio';
+
+  @override
+  String get chipDateTitle => 'Datum';
+
+  @override
+  String get chipCategoryTitle => 'Kategorija';
+
+  @override
+  String get chipFundTitle => 'Fond';
+
+  @override
+  String amountSemanticsEmpty(String currency) {
+    return 'Iznos, nula $currency';
+  }
+
+  @override
+  String amountSemanticsWhole(int whole, String currency) {
+    return 'Iznos, $whole $currency';
+  }
+
+  @override
+  String amountSemanticsFraction(
+    int whole,
+    String currency,
+    int fraction,
+    String unit,
+  ) {
+    return 'Iznos, $whole $currency i $fraction $unit';
+  }
+
+  @override
+  String get fractionUnitCents => 'centi';
+
+  @override
+  String get fractionUnitThousandths => 'tisućinki';
+
+  @override
+  String get typeExpense => 'Trošak';
+
+  @override
+  String get typeIncome => 'Prihod';
+
+  @override
+  String get typeFund => 'Fond';
+
+  @override
+  String get payerMe => 'Ti';
+
+  @override
+  String get payerShared => 'Zajedno';
+
+  @override
+  String get today => 'Danas';
+
+  @override
+  String get note => 'Bilješka';
+
+  @override
+  String get noteHint => 'Dodaj bilješku';
+
+  @override
+  String get receipt => 'Račun';
+
+  @override
+  String get addReceipt => 'Dodaj račun';
+
+  @override
+  String get hasReceipt => 'Ima račun';
+
+  @override
+  String get chooseCategory => 'Odaberi kategoriju';
+
+  @override
+  String get chooseFund => 'Odaberi fond';
+
+  @override
+  String get transactionSaved => 'Transakcija je spremljena';
+
+  @override
+  String get editTransactionTitle => 'Uredi transakciju';
+
+  @override
+  String get transactionDeleted => 'Transakcija je izbrisana';
+
+  @override
+  String get financeTitle => 'Novac';
+
+  @override
+  String monthSpend(String month) {
+    return 'POTROŠNJA, $month';
+  }
+
+  @override
+  String get segmentTransactions => 'Transakcije';
+
+  @override
+  String get segmentFunds => 'Fondovi';
+
+  @override
+  String get filterAll => 'Sve';
+
+  @override
+  String get todayLabel => 'DANAS';
+
+  @override
+  String get yesterdayLabel => 'JUČER';
+
+  @override
+  String paidBy(String name) {
+    return 'plaćeno: $name';
+  }
+
+  @override
+  String get settleUpAction => 'Podmiri';
+
+  @override
+  String settleUpOwesYou(String name, String amount) {
+    return '$name ti duguje $amount';
+  }
+
+  @override
+  String settleUpYouOwe(String name, String amount) {
+    return '$name · duguješ $amount';
+  }
+
+  @override
+  String settleUpExplain(String amount, String from, String to) {
+    return 'Time se bilježi plaćanje od $amount: $from → $to.';
+  }
+
+  @override
+  String get settleUpNote => 'Podmirenje';
+
+  @override
+  String settlementCaption(String payer, String other) {
+    return 'Plaćeno: $payer → $other';
+  }
+
+  @override
+  String balanceOwesYou(String name) {
+    return '$name ti duguje';
+  }
+
+  @override
+  String balanceYouOwe(String name) {
+    return 'Duguješ: $name';
+  }
+
+  @override
+  String get balanceAllSquare => 'Sve je podmireno';
+
+  @override
+  String balanceSince(String date) {
+    return 'Tekuće stanje od $date';
+  }
+
+  @override
+  String get settleBreakdownTitle => 'Stanje po mjesecima';
+
+  @override
+  String get settleBreakdownEarlier => 'Ranije';
+
+  @override
+  String get settleBreakdownTotal => 'Tekuće stanje';
+
+  @override
+  String settleRecordFrom(String amount, String name) {
+    return 'Zabilježi $amount · uplata od: $name';
+  }
+
+  @override
+  String settleRecordTo(String amount, String name) {
+    return 'Zabilježi $amount · uplata za: $name';
+  }
+
+  @override
+  String get newFund => 'Novi fond';
+
+  @override
+  String get editFund => 'Uredi fond';
+
+  @override
+  String get deleteFund => 'Izbriši fond';
+
+  @override
+  String get fundNotEmpty =>
+      'Podigni cijelo stanje na nulu prije brisanja ovog fonda.';
+
+  @override
+  String get fundInUse => 'Ovaj fond koristi pravilo ponavljanja';
+
+  @override
+  String get insufficientFunds => 'U ovom fondu nema dovoljno sredstava.';
+
+  @override
+  String availableBalance(String amount) {
+    return 'Dostupno: $amount';
+  }
+
+  @override
+  String get fundName => 'Naziv fonda';
+
+  @override
+  String get fundTarget => 'Ciljani iznos';
+
+  @override
+  String get fundDeadlineLabel => 'Rok';
+
+  @override
+  String fundDeadline(String date) {
+    return 'do $date';
+  }
+
+  @override
+  String fundOf(String current, String target) {
+    return '$current od $target';
+  }
+
+  @override
+  String get goalReached => 'Cilj je ostvaren';
+
+  @override
+  String toGo(String amount) {
+    return 'još $amount';
+  }
+
+  @override
+  String get fundBalanceLabel => 'STANJE';
+
+  @override
+  String get deposit => 'Uplati';
+
+  @override
+  String get withdraw => 'Podigni';
+
+  @override
+  String get history => 'Povijest';
+
+  @override
+  String get emptyFundsTitle => 'Još nema fondova';
+
+  @override
+  String get emptyFundsBody =>
+      'Napravi jedan i počnite zajedno štedjeti za nešto.';
+
+  @override
+  String get menuRecurring => 'Ponavljajuće';
+
+  @override
+  String get recurringTitle => 'Ponavljajuće';
+
+  @override
+  String get newRecurring => 'Novo ponavljanje';
+
+  @override
+  String get editRecurring => 'Uredi ponavljanje';
+
+  @override
+  String get frequencyWeekly => 'Tjedno';
+
+  @override
+  String get frequencyMonthly => 'Mjesečno';
+
+  @override
+  String get frequencyYearly => 'Godišnje';
+
+  @override
+  String nextRun(String date) {
+    return 'sljedeće: $date';
+  }
+
+  @override
+  String get firstRun => 'Prvo izvršenje';
+
+  @override
+  String get ruleDeleted => 'Pravilo je izbrisano';
+
+  @override
+  String get emptyRecurringTitle => 'Još nema pravila ponavljanja';
+
+  @override
+  String get emptyRecurringBody =>
+      'Postavi ih za račune i prijenose koji se ponavljaju svaki tjedan, mjesec ili godinu.';
+
+  @override
+  String get categoriesTitle => 'Kategorije';
+
+  @override
+  String get categoryName => 'Naziv kategorije';
+
+  @override
+  String get newCategory => 'Nova kategorija';
+
+  @override
+  String get renameCategory => 'Preimenuj kategoriju';
+
+  @override
+  String get categoryInUse =>
+      'Ovu kategoriju koristi neka transakcija pa se ne može izbrisati.';
+
+  @override
+  String get categoryDeleted => 'Kategorija je izbrisana';
+
+  @override
+  String get kindExpense => 'Trošak';
+
+  @override
+  String get kindIncome => 'Prihod';
+
+  @override
+  String get cancel => 'Odustani';
+
+  @override
+  String get calendarTitle => 'Kalendar';
+
+  @override
+  String get todayGroup => 'DANAS';
+
+  @override
+  String get thisWeekGroup => 'OVAJ TJEDAN';
+
+  @override
+  String get laterGroup => 'KASNIJE';
+
+  @override
+  String get earlier => 'Ranije';
+
+  @override
+  String get allDay => 'Cijeli dan';
+
+  @override
+  String get newEvent => 'Novi događaj';
+
+  @override
+  String get editEvent => 'Uredi događaj';
+
+  @override
+  String get eventTitleHint => 'Naziv događaja';
+
+  @override
+  String get location => 'Lokacija';
+
+  @override
+  String get locationHint => 'Lokacija';
+
+  @override
+  String get reminder => 'Podsjetnik';
+
+  @override
+  String get reminderNone => 'Nema';
+
+  @override
+  String get reminder15m => '15 min';
+
+  @override
+  String get reminder1h => '1 sat';
+
+  @override
+  String get reminder1d => '1 dan';
+
+  @override
+  String get reminder1w => '1 tjedan';
+
+  @override
+  String get noReminder => 'Bez podsjetnika';
+
+  @override
+  String remindBefore(String label) {
+    return 'Podsjeti $label prije';
+  }
+
+  @override
+  String reminderBody(String label, String time) {
+    return 'za $label · $time';
+  }
+
+  @override
+  String get pinCountdown => 'Istakni odbrojavanje na početnoj';
+
+  @override
+  String get showCountdownOnHome => 'Prikaži odbrojavanje na početnoj';
+
+  @override
+  String get deleteEvent => 'Izbriši događaj';
+
+  @override
+  String deleteEventConfirm(String title) {
+    return 'Izbrisati „$title”? Ovo se ne može poništiti.';
+  }
+
+  @override
+  String get eventDeleted => 'Događaj je izbrisan';
+
+  @override
+  String deleteRepeatingEventConfirm(String title) {
+    return 'Izbrisati „$title” i sva njegova ponavljanja? Za sada nema iznimki za pojedinačna ponavljanja, pa se briše cijela serija. Ovo se ne može poništiti.';
+  }
+
+  @override
+  String get eventEnds => 'Završava';
+
+  @override
+  String get eventEndDate => 'Datum završetka';
+
+  @override
+  String get eventEndTime => 'Vrijeme završetka';
+
+  @override
+  String get eventEndError => 'Kraj mora biti nakon početka.';
+
+  @override
+  String get repeat => 'Ponavljanje';
+
+  @override
+  String get repeatNever => 'Nikad';
+
+  @override
+  String get repeatDaily => 'Dnevno';
+
+  @override
+  String get repeatWeekly => 'Tjedno';
+
+  @override
+  String get repeatEveryTwoWeeks => 'Svaka 2 tjedna';
+
+  @override
+  String get repeatMonthly => 'Mjesečno';
+
+  @override
+  String get repeatYearly => 'Godišnje';
+
+  @override
+  String get repeatUntil => 'Do';
+
+  @override
+  String get repeatUntilDate => 'Do datuma';
+
+  @override
+  String get repeatUntilError => 'Datum završetka je prije prvog događaja.';
+
+  @override
+  String get repeatSeriesNote => 'Promjene vrijede za cijelu seriju.';
+
+  @override
+  String repeatsUntil(String rule, String date) {
+    return '$rule do $date';
+  }
+
+  @override
+  String get eventWhatsHappening => 'Što se događa?';
+
+  @override
+  String get addEvent => 'Dodaj događaj';
+
+  @override
+  String get eventChipDate => 'Datum';
+
+  @override
+  String get eventChipTime => 'Vrijeme';
+
+  @override
+  String get eventChipMore => 'Više';
+
+  @override
+  String get eventMoreTitle => 'Više';
+
+  @override
+  String get eventPinned => 'Istaknuto';
+
+  @override
+  String get tomorrow => 'Sutra';
+
+  @override
+  String get thisWeekend => 'Ovaj vikend';
+
+  @override
+  String get nextWeek => 'Sljedeći tjedan';
+
+  @override
+  String get eventStarts => 'Počinje';
+
+  @override
+  String get eventLastDay => 'Zadnji dan';
+
+  @override
+  String get durationHalfHour => '30 min';
+
+  @override
+  String get durationOneHour => '1 sat';
+
+  @override
+  String get durationTwoHours => '2 sata';
+
+  @override
+  String get durationEvening => 'Cijelu večer';
+
+  @override
+  String get durationNoEnd => 'Bez kraja';
+
+  @override
+  String get repeatEveryDay => 'Svaki dan';
+
+  @override
+  String get repeatEveryWeek => 'Svaki tjedan';
+
+  @override
+  String get repeatEveryTwoWeeksPhrase => 'Svaka 2 tjedna';
+
+  @override
+  String get repeatEveryMonth => 'Svaki mjesec';
+
+  @override
+  String get repeatEveryYear => 'Svake godine';
+
+  @override
+  String eventSummaryRepeat(String rule, String when) {
+    return '$rule · od $when';
+  }
+
+  @override
+  String eventSummaryUntil(String summary, String date) {
+    return '$summary · do $date';
+  }
+
+  @override
+  String eventSummaryJoin(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String eventSummaryRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String eventWhenSemantics(String summary) {
+    return 'Kada: $summary. Dodirni za promjenu datuma.';
+  }
+
+  @override
+  String reminderChipValue(String label) {
+    return '$label prije';
+  }
+
+  @override
+  String get calendarWeek => 'Tjedan';
+
+  @override
+  String get calendarMonth => 'Mjesec';
+
+  @override
+  String get calendarToday => 'Danas';
+
+  @override
+  String get calendarNothingThisDay => 'Ovaj dan nema ničeg planiranog';
+
+  @override
+  String calendarDayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja',
+      few: '$count događaja',
+      one: '$count događaj',
+      zero: 'nema događaja',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String calendarDayHeader(String date, int count) {
+    return '$date · $count';
+  }
+
+  @override
+  String pinnedDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dana',
+      few: '$days dana',
+      one: '$days dan',
+    );
+    return 'ISTAKNUTO · $_temp0';
+  }
+
+  @override
+  String get seeAll => 'Prikaži sve';
+
+  @override
+  String get homeActiveLists => 'Aktivni popisi';
+
+  @override
+  String get homeUpcoming => 'Nadolazeće';
+
+  @override
+  String get homeRecentActivity => 'Nedavna aktivnost';
+
+  @override
+  String activityAddedItem(String name, String item, String list) {
+    return '$name: dodano $item u popis $list';
+  }
+
+  @override
+  String activityAddedItems(String name, int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+    );
+    return '$name: dodano $_temp0 u popis $list';
+  }
+
+  @override
+  String activityCheckedItem(String name, String item, String list) {
+    return '$name: označeno $item u popisu $list';
+  }
+
+  @override
+  String activityCheckedItems(String name, int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+    );
+    return '$name: označeno $_temp0 u popisu $list';
+  }
+
+  @override
+  String checkedByCaption(String name) {
+    return 'označeno: $name';
+  }
+
+  @override
+  String activityLoggedExpense(String name, String amount) {
+    return '$name: unesen trošak $amount';
+  }
+
+  @override
+  String activityLoggedExpenseIn(String name, String amount, String category) {
+    return '$name: unesen trošak $amount · $category';
+  }
+
+  @override
+  String activityAddedEvent(String name, String title, String date) {
+    return '$name: dodan događaj $title · $date';
+  }
+
+  @override
+  String partnerActive(String name, String ago) {
+    return '$name · aktivnost $ago';
+  }
+
+  @override
+  String get pinHintTitle => 'Istakni događaj';
+
+  @override
+  String get pinHintBody =>
+      'Istakni datum u Kalendaru i ovdje će se prikazati kao odbrojavanje.';
+
+  @override
+  String get openCalendar => 'Otvori Kalendar';
+
+  @override
+  String get relativeJustNow => 'upravo sada';
+
+  @override
+  String relativeMinutesAgo(int count) {
+    return 'prije $count min';
+  }
+
+  @override
+  String relativeHoursAgo(int count) {
+    return 'prije $count h';
+  }
+
+  @override
+  String get relativeYesterday => 'jučer';
+
+  @override
+  String relativeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'prije $count dana',
+      one: 'prije $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splashOffline =>
+      'Ne možemo doći do poslužitelja. Pokušavamo ponovno…';
+
+  @override
+  String get splashRetry => 'Pokušaj ponovno';
+
+  @override
+  String countdownDaysShort(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get countdownTomorrow => 'Sutra';
+
+  @override
+  String get pinnedLabel => 'Istaknuto';
+
+  @override
+  String get syncDone => 'Sinkronizirano';
+
+  @override
+  String get budget => 'Budžet';
+
+  @override
+  String get budgetOptional => 'Budžet (neobavezno)';
+
+  @override
+  String get budgetNone => 'Bez budžeta';
+
+  @override
+  String get budgetSet => 'Postavi budžet';
+
+  @override
+  String get budgetEdit => 'Uredi budžet';
+
+  @override
+  String get budgetRemove => 'Ukloni budžet';
+
+  @override
+  String get budgetSpentSoFar => 'Potrošeno do sada';
+
+  @override
+  String budgetOf(String spent, String budget) {
+    return '$spent od $budget';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return 'preostalo: $amount';
+  }
+
+  @override
+  String budgetOverBy(String amount) {
+    return 'iznad budžeta za $amount';
+  }
+
+  @override
+  String budgetSemantics(
+    String budget,
+    String spent,
+    String planned,
+    String status,
+  ) {
+    return 'Budžet $budget. Potrošeno $spent, planirano $planned. $status';
+  }
+
+  @override
+  String get delete => 'Izbriši';
+
+  @override
+  String get doneAction => 'Gotovo';
+
+  @override
+  String get swipeDeleteHint => 'Povuci ulijevo za brisanje';
+
+  @override
+  String get deleteItemConfirmTitle => 'Izbrisati ovu stavku?';
+
+  @override
+  String get deleteItemConfirmBody => 'Bit će uklonjena kod vas oboje.';
+
+  @override
+  String get itemSaved => 'Spremljeno';
+
+  @override
+  String get itemTitleHint => 'Stavka';
+
+  @override
+  String get itemNotesHint => 'Dodaj bilješke';
+
+  @override
+  String get chipPrice => 'Cijena';
+
+  @override
+  String get chipPriceRemove => 'Ukloni cijenu';
+
+  @override
+  String get chipAssignee => 'Zaduženo';
+
+  @override
+  String get chipLink => 'Poveznica';
+
+  @override
+  String get dueTomorrow => 'Sutra';
+
+  @override
+  String get dueThisWeekend => 'Ovaj vikend';
+
+  @override
+  String get dueNextWeek => 'Sljedeći tjedan';
+
+  @override
+  String get dueCalendar => 'Odaberi datum';
+
+  @override
+  String get dueDateTitle => 'Rok';
+
+  @override
+  String get assigneeTitle => 'Zaduženo';
+
+  @override
+  String get linkTitle => 'Poveznica';
+}
