@@ -1,17 +1,20 @@
 /// Money formatting and parsing for amounts stored as integer minor units
 /// (e.g. cents). Output uses dot thousands separators and comma decimals,
-/// matching the design canvas (e.g. "€1.240,50").
+/// matching the design canvas (e.g. "€1.240,50"). Decimals, symbol and its
+/// position come from the currency catalogue (`currency_catalogue.dart`).
 library;
 
-const Map<String, String> _currencySymbols = <String, String>{
-  'EUR': '€',
-  'USD': r'$',
-};
+import 'currency_catalogue.dart';
 
-/// Symbol for an ISO currency code, e.g. EUR -> "€". Falls back to the code
-/// itself when no symbol is known (e.g. RSD -> "RSD").
-String currencySymbol(String currency) =>
-    _currencySymbols[currency] ?? currency;
+export 'currency_catalogue.dart' show currencyDigits, currencySymbol;
+
+int _pow10(int exponent) {
+  int result = 1;
+  for (int i = 0; i < exponent; i++) {
+    result *= 10;
+  }
+  return result;
+}
 
 String _groupThousands(int value) {
   final String digits = value.toString();
@@ -26,9 +29,14 @@ String _groupThousands(int value) {
   return buffer.toString();
 }
 
-/// Formats integer minor units as e.g. "€1.240,50" (symbol directly before
-/// the number, dot thousands separator, comma decimal separator). A currency
-/// without a symbol falls back to its code and keeps a space ("RSD 5,00").
+final RegExp _hasLetter = RegExp(r'\p{L}', unicode: true);
+
+/// Formats integer minor units as e.g. "€1.240,50" (dot thousands separator,
+/// comma decimal separator), driven by the currency catalogue: the number of
+/// decimals follows ISO 4217 (none for JPY, three for KWD), and the symbol
+/// sits before the amount ("€42,80", "CHF 42,80") or after it with a space
+/// ("42,80 kr", "42,80 zł"). A leading symbol containing letters keeps a
+/// space. An unknown code renders as "CODE 42,80" with two decimals.
 ///
 /// Negative [minorUnits] always render with a leading U+2212 minus sign
 /// ("−€18,00"). When [showSign] is true, non-negative amounts are prefixed
@@ -38,21 +46,25 @@ String formatMoney(
   required String currency,
   bool showSign = false,
 }) {
-  final bool isNegative = minorUnits < 0;
+  final Currency? known = currencyByCode(currency);
+  final int digits = known?.digits ?? fallbackCurrencyDigits;
   final int absUnits = minorUnits.abs();
-  final int major = absUnits ~/ 100;
-  final int minor = absUnits % 100;
-  final String grouped = _groupThousands(major);
-  final String decimals = minor.toString().padLeft(2, '0');
-  final String symbol = currencySymbol(currency);
+  final int scale = _pow10(digits);
+  final String grouped = _groupThousands(absUnits ~/ scale);
+  final String number = digits == 0
+      ? grouped
+      : '$grouped,${(absUnits % scale).toString().padLeft(digits, '0')}';
 
-  final String prefix = isNegative ? '−' : (showSign ? '+' : '');
-  final String gap = _currencySymbols.containsKey(currency) ? '' : ' ';
-
-  return '$prefix$symbol$gap$grouped,$decimals';
+  final String sign = minorUnits < 0 ? '−' : (showSign ? '+' : '');
+  if (known == null) {
+    return '$sign$currency $number';
+  }
+  if (known.symbolAfter) {
+    return '$sign$number ${known.symbol}';
+  }
+  final String gap = _hasLetter.hasMatch(known.symbol) ? ' ' : '';
+  return '$sign${known.symbol}$gap$number';
 }
-
-final RegExp _leadingSymbol = RegExp(r'^(€|\$|RSD)\s*');
 
 /// Splits [body] (already stripped of sign and currency symbol) into an
 /// integer part and a fraction part according to the separator rules, or
@@ -88,9 +100,10 @@ final RegExp _leadingSymbol = RegExp(r'^(€|\$|RSD)\s*');
   if (hasDot) {
     final List<String> segments = body.split('.');
     final RegExp threeDigits = RegExp(r'^\d{3}$');
-    final bool allGroupsAreThousands = segments
-        .sublist(1)
-        .every(threeDigits.hasMatch);
+    // A leading "0." is never a thousands group ("0.500" is a fraction).
+    final bool allGroupsAreThousands =
+        !segments[0].startsWith('0') &&
+        segments.sublist(1).every(threeDigits.hasMatch);
 
     if (segments.length > 2) {
       // Repeated dots: every occurrence must be a thousands separator.
@@ -112,27 +125,50 @@ final RegExp _leadingSymbol = RegExp(r'^(€|\$|RSD)\s*');
 
 /// Parses a human-entered amount such as "1.240,50", "1240.5" or "42" into
 /// integer minor units. Returns null when [input] is not a valid amount.
-int? parseMoney(String input) {
+///
+/// With [currency] the parser accepts exactly that currency's number of
+/// decimals (none for JPY, up to three for KWD) and strips its symbol or
+/// code, before or after the number, so `parseMoney(formatMoney(x, ...),
+/// currency: c) == x`. Without it, two decimals are assumed and a leading
+/// "€", "$" or "RSD" is tolerated.
+int? parseMoney(String input, {String? currency}) {
+  final int digits = currency == null
+      ? fallbackCurrencyDigits
+      : currencyDigits(currency);
+  final List<String> tokens = currency == null
+      ? <String>['€', r'$', 'RSD']
+      : <String>[currencySymbol(currency), currency];
+  // Longest first so "CA$" wins over "$".
+  tokens.sort((String a, String b) => b.length.compareTo(a.length));
+
   String trimmed = input.trim();
   if (trimmed.isEmpty) {
     return null;
   }
 
-  // Strip an optional leading sign and an optional leading currency
-  // symbol/code, in whichever order they appear (e.g. "− € 18,00").
+  // Strip an optional sign and an optional currency symbol/code on either
+  // side, in whichever order they appear (e.g. "− € 18,00", "18,00 kr").
   bool isNegative = false;
-  for (int i = 0; i < 2; i++) {
+  bool changed = true;
+  while (changed && trimmed.isNotEmpty) {
+    changed = false;
     if (trimmed.startsWith('-') || trimmed.startsWith('−')) {
       isNegative = true;
       trimmed = trimmed.substring(1).trim();
-      continue;
+      changed = true;
+    } else if (trimmed.startsWith('+')) {
+      trimmed = trimmed.substring(1).trim();
+      changed = true;
     }
-    final Match? symbolMatch = _leadingSymbol.matchAsPrefix(trimmed);
-    if (symbolMatch != null) {
-      trimmed = trimmed.substring(symbolMatch.end).trim();
-      continue;
+    for (final String token in tokens) {
+      if (trimmed.startsWith(token)) {
+        trimmed = trimmed.substring(token.length).trim();
+        changed = true;
+      } else if (trimmed.endsWith(token)) {
+        trimmed = trimmed.substring(0, trimmed.length - token.length).trim();
+        changed = true;
+      }
     }
-    break;
   }
 
   if (trimmed.isEmpty) {
@@ -154,36 +190,39 @@ int? parseMoney(String input) {
     return null;
   }
 
-  if (fractionPart.length > 2) {
+  if (fractionPart.length > digits) {
     return null;
   }
 
   final int majorValue = int.parse(integerPart);
-  final String fraction2 = fractionPart.padRight(2, '0');
-  final int minorValue = int.parse(fraction2);
+  final int minorValue = digits == 0
+      ? 0
+      : int.parse(fractionPart.padRight(digits, '0'));
 
-  final int magnitude = majorValue * 100 + minorValue;
+  final int magnitude = majorValue * _pow10(digits) + minorValue;
   return isNegative ? -magnitude : magnitude;
 }
 
 /// Applies one `AppAmountNumpad` key (a digit, `','` or `'backspace'`) to
 /// [input], the raw numpad-built string `parseMoney` later parses.
 /// Strips leading zeros (`'0'` then `'5'` -> `'5'`, not `'05'`), allows at
-/// most one comma, and ignores digits once two decimals have been typed.
-/// Shared by `AddTransactionCubit`
+/// most one comma, and ignores digits once [decimals] decimals have been
+/// typed (default 2; pass `currencyDigits(code)`). With `decimals == 0` the
+/// comma key is ignored. Shared by `AddTransactionCubit`
 /// (../../features/finance/presentation/bloc/add_transaction_cubit.dart)
 /// and `FundFormSheet`
 /// (../../features/finance/presentation/widgets/fund_form_sheet.dart).
-String applyNumpadKey(String input, String key) {
+String applyNumpadKey(String input, String key, {int decimals = 2}) {
   if (key == 'backspace') {
     return input.isEmpty ? input : input.substring(0, input.length - 1);
   }
   if (key == ',') {
+    if (decimals == 0) return input;
     return (input.isNotEmpty && !input.contains(',')) ? '$input,' : input;
   }
   final int commaIndex = input.indexOf(',');
-  if (commaIndex != -1 && input.length - commaIndex - 1 >= 2) {
-    return input; // Already two decimals: ignore further digits.
+  if (commaIndex != -1 && input.length - commaIndex - 1 >= decimals) {
+    return input; // Already all decimals typed: ignore further digits.
   }
   if (input == '0') {
     return key; // Leading zero stripped: replace, don't append.
@@ -193,6 +232,14 @@ String applyNumpadKey(String input, String key) {
 
 /// The numpad-built string that would produce [minor] via `parseMoney`
 /// (e.g. `1550` -> `'15,50'`), used to seed a numpad-driven amount field
-/// from an existing value.
-String amountInputFromMinor(int minor) =>
-    (minor / 100).toStringAsFixed(2).replaceAll('.', ',');
+/// from an existing value. [currency] sets the decimals (default 2).
+String amountInputFromMinor(int minor, {String? currency}) {
+  final int digits = currency == null
+      ? fallbackCurrencyDigits
+      : currencyDigits(currency);
+  final int scale = _pow10(digits);
+  final int abs = minor.abs();
+  final String sign = minor < 0 ? '-' : '';
+  if (digits == 0) return '$sign$abs';
+  return '$sign${abs ~/ scale},${(abs % scale).toString().padLeft(digits, '0')}';
+}

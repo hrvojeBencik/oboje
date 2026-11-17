@@ -63,7 +63,7 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   late AddTransactionType _type = _typeFor(widget.rule?.type);
   late String _amountInput = widget.rule == null
       ? ''
-      : amountInputFromMinor(widget.rule!.amount);
+      : amountInputFromMinor(widget.rule!.amount, currency: _currency);
   String? _categoryId;
   String? _fundId;
   late Payer _payer = widget.rule?.paidBy ?? _mePayer;
@@ -71,6 +71,8 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   late DateTime _firstRun = widget.rule?.nextRunOn ?? DateTime.now();
   late String _note = widget.rule?.note ?? '';
   bool _saving = false;
+
+  String get _currency => getIt<CurrentPartnership>().currency ?? 'EUR';
 
   Payer get _mePayer =>
       getIt<CurrentPartnership>().isUser1 ? Payer.user1 : Payer.user2;
@@ -96,7 +98,7 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   }
 
   Future<void> _save() async {
-    final int? amount = parseMoney(_amountInput);
+    final int? amount = parseMoney(_amountInput, currency: _currency);
     if (amount == null || amount <= 0 || _saving) return;
     final bool isFund = _type == AddTransactionType.fund;
     if (isFund && _fundId == null) return;
@@ -124,7 +126,7 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final int? amount = parseMoney(_amountInput);
+    final int? amount = parseMoney(_amountInput, currency: _currency);
     final bool isFund = _type == AddTransactionType.fund;
     final bool canSave =
         amount != null &&
@@ -140,8 +142,13 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
         _fundId = null;
       }),
       amountInput: _amountInput,
-      onAmountKey: (String key) =>
-          setState(() => _amountInput = applyNumpadKey(_amountInput, key)),
+      onAmountKey: (String key) => setState(
+        () => _amountInput = applyNumpadKey(
+          _amountInput,
+          key,
+          decimals: currencyDigits(_currency),
+        ),
+      ),
       categories: widget.categories,
       funds: widget.funds,
       categoryId: _categoryId,
