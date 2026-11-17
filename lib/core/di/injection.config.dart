@@ -18,6 +18,8 @@ import 'package:twogether_app/core/di/register_module.dart' as _i376;
 import 'package:twogether_app/core/events/app_event_bus.dart' as _i333;
 import 'package:twogether_app/core/haptics/haptics_cubit.dart' as _i711;
 import 'package:twogether_app/core/haptics/haptics_store.dart' as _i798;
+import 'package:twogether_app/core/l10n/locale_cubit.dart' as _i955;
+import 'package:twogether_app/core/l10n/locale_store.dart' as _i292;
 import 'package:twogether_app/core/links/link_opener.dart' as _i74;
 import 'package:twogether_app/core/notifications/local_notification_gateway.dart'
     as _i825;
@@ -44,6 +46,7 @@ import 'package:twogether_app/core/testing/fake_attachment_storage.dart'
 import 'package:twogether_app/core/testing/fake_auth_repository.dart' as _i494;
 import 'package:twogether_app/core/testing/fake_haptics_store.dart' as _i481;
 import 'package:twogether_app/core/testing/fake_hint_store.dart' as _i934;
+import 'package:twogether_app/core/testing/fake_locale_store.dart' as _i330;
 import 'package:twogether_app/core/testing/fake_notification_gateway.dart'
     as _i965;
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
@@ -320,6 +323,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i706.FakeProfileRepository(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i292.LocaleStore>(
+      () => _i330.FakeLocaleStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
@@ -410,6 +417,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i436.HintStore>(
       () => _i436.FileHintStore(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i292.LocaleStore>(
+      () => _i292.FileLocaleStore(),
       registerFor: {_prod},
     );
     gh.factory<_i532.AddCategoryUseCase>(
@@ -553,6 +564,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
       ),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i955.LocaleCubit>(
+      () => _i955.LocaleCubit(gh<_i292.LocaleStore>()),
     );
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i620.SupabasePartnershipRepository(

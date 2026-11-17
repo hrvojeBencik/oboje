@@ -13,6 +13,7 @@ import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../widgets/settings_account_section.dart';
 import '../widgets/settings_appearance_section.dart';
+import '../widgets/settings_language_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_legal_section.dart';
 import '../widgets/settings_partner_section.dart';
@@ -127,6 +128,8 @@ class _SettingsList extends StatelessWidget {
             const SizedBox(height: AppSpacing.space4),
           ],
           const SettingsAppearanceSection(),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsLanguageSection(),
           const SizedBox(height: AppSpacing.space4),
           const SettingsLegalSection(),
           const SizedBox(height: AppSpacing.space4),

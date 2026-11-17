@@ -195,7 +195,14 @@ class ReminderScheduler {
       0x7fffffff;
 
   String _body(Event event, DateTime start) {
-    final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
+    // The language the app is showing (`Intl.defaultLocale` follows it, see
+    // `TwogetherApp`); English if that language is not translated.
+    final Locale locale = Locale(
+      Intl.getCurrentLocale().split(RegExp('[_-]')).first,
+    );
+    final AppLocalizations l10n = AppLocalizations.delegate.isSupported(locale)
+        ? lookupAppLocalizations(locale)
+        : lookupAppLocalizations(const Locale('en'));
     final String label = _reminderLabel(
       l10n,
       ReminderOptionMinutes.fromMinutes(event.reminderMinutes),

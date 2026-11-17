@@ -1,0 +1,49 @@
+import 'dart:ui' show Locale;
+
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import 'app_localizations.dart';
+import 'locale_store.dart';
+
+/// The app's System / English / Hrvatski setting. State `null` means System:
+/// the app follows the phone language (Croatian on a Croatian phone,
+/// English otherwise).
+///
+/// One instance for the app: the root `MaterialApp` listens to it and the
+/// settings screen changes it.
+@lazySingleton
+class LocaleCubit extends Cubit<Locale?> {
+  LocaleCubit(this._store) : super(null);
+
+  final LocaleStore _store;
+
+  /// Restores the saved choice. Called once before the first frame.
+  Future<void> load() async {
+    final Locale? saved = await _store.read();
+    emit(_supported(saved));
+  }
+
+  /// Applies [locale] (`null` = System) immediately and saves it. A failed
+  /// save keeps the choice for this run.
+  Future<void> select(Locale? locale) async {
+    final Locale? next = _supported(locale);
+    if (next == state) return;
+    emit(next);
+    try {
+      await _store.write(next);
+    } catch (error) {
+      debugPrint('LocaleCubit: saving $next failed: $error');
+    }
+  }
+
+  /// [locale] if the app is translated into it, otherwise `null` (System).
+  static Locale? _supported(Locale? locale) {
+    if (locale == null) return null;
+    for (final Locale s in AppLocalizations.supportedLocales) {
+      if (s.languageCode == locale.languageCode) return Locale(s.languageCode);
+    }
+    return null;
+  }
+}
