@@ -208,6 +208,14 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Soft-deletes the list with [id] and enqueues the deletion.
   Future<void> softDeleteList(String id, DateTime now) async {
     await transaction(() async {
+      final items = await getItems(id);
+      for (final item in items) {
+        await db.attachmentsDao.softDeleteForParent(
+          AttachmentParent.listItem,
+          item.id,
+          now,
+        );
+      }
       await (update(lists)..where((t) => t.id.equals(id))).write(
         ListsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
       );
@@ -223,6 +231,11 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Soft-deletes the item with [id] and enqueues the deletion.
   Future<void> softDeleteItem(String id, DateTime now) async {
     await transaction(() async {
+      await db.attachmentsDao.softDeleteForParent(
+        AttachmentParent.listItem,
+        id,
+        now,
+      );
       await (update(listItems)..where((t) => t.id.equals(id))).write(
         ListItemsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
       );

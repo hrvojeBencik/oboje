@@ -261,4 +261,98 @@ void main() {
       expect(await db.outboxDao.pending(), isEmpty);
     });
   });
+
+  group('deleting items and lists removes their photos', () {
+    AttachmentsCompanion photo(String id, String itemId) {
+      return AttachmentsCompanion.insert(
+        id: id,
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: now,
+        updatedAt: now,
+        parentType: AttachmentParent.listItem,
+        parentId: itemId,
+        width: 100,
+        height: 100,
+        position: 0,
+      );
+    }
+
+    Future<List<String>> livePhotoIds(String itemId) async {
+      final rows = await db.attachmentsDao.getForParent(
+        AttachmentParent.listItem,
+        itemId,
+      );
+      return rows.map((r) => r.id).toList();
+    }
+
+    test('softDeleteItem soft-deletes its attachments and enqueues their '
+        'deletion, leaving other items photos alone', () async {
+      await insertList('l1', position: 0);
+      await insertItem('i1', position: 0, isChecked: false);
+      await insertItem('i2', position: 1, isChecked: false);
+      await db.attachmentsDao.insertLocal(photo('a1', 'i1'));
+      await db.attachmentsDao.insertLocal(photo('a2', 'i1'));
+      await db.attachmentsDao.insertLocal(photo('a3', 'i2'));
+      await clearOutbox();
+
+      await db.listsDao.softDeleteItem('i1', now);
+
+      expect(await livePhotoIds('i1'), isEmpty);
+      expect(await livePhotoIds('i2'), ['a3']);
+      expect(await db.listsDao.getItem('i1'), isNull);
+
+      final pending = await db.outboxDao.pending();
+      expect(
+        pending
+            .where((p) => p.targetTable == 'attachments')
+            .map((p) => (p.rowId, p.op))
+            .toSet(),
+        {('a1', OutboxOp.delete), ('a2', OutboxOp.delete)},
+      );
+      expect(
+        pending.where((p) => p.targetTable == 'list_items').single.op,
+        OutboxOp.delete,
+      );
+    });
+
+    test('softDeleteList soft-deletes the photos of all its items and '
+        'keeps those of items in other lists', () async {
+      await insertList('l1', position: 0);
+      await insertList('l2', position: 1);
+      await insertItem('i1', position: 0, isChecked: false);
+      await insertItem('i2', position: 1, isChecked: true);
+      await db.listsDao.upsertItem(
+        ListItemsCompanion.insert(
+          id: 'other',
+          partnershipId: 'p1',
+          createdBy: 'u1',
+          createdAt: now,
+          updatedAt: now,
+          listId: 'l2',
+          itemText: 'other text',
+          position: 0,
+        ),
+      );
+      await db.attachmentsDao.insertLocal(photo('a1', 'i1'));
+      await db.attachmentsDao.insertLocal(photo('a2', 'i2'));
+      await db.attachmentsDao.insertLocal(photo('a3', 'other'));
+      await clearOutbox();
+
+      await db.listsDao.softDeleteList('l1', now);
+
+      expect(await livePhotoIds('i1'), isEmpty);
+      expect(await livePhotoIds('i2'), isEmpty);
+      expect(await livePhotoIds('other'), ['a3']);
+
+      final pending = await db.outboxDao.pending();
+      expect(
+        pending
+            .where((p) => p.targetTable == 'attachments')
+            .map((p) => (p.rowId, p.op))
+            .toSet(),
+        {('a1', OutboxOp.delete), ('a2', OutboxOp.delete)},
+      );
+    });
+  });
 }
