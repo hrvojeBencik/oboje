@@ -93,7 +93,7 @@ void main() {
         find.byKey(const ValueKey<ThemeMode>(ThemeMode.dark)),
         100,
         scrollable: find.descendant(
-          of: find.byType(ListView),
+          of: find.byType(CustomScrollView),
           matching: find.byType(Scrollable),
         ),
       );

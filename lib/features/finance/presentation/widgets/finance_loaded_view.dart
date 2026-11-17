@@ -12,7 +12,7 @@ import 'finance_funds_view.dart';
 import 'finance_header.dart';
 import 'finance_transactions_view.dart';
 
-/// The populated screen: [FinanceHeader], the Transactions/Funds
+/// The populated screen, as slivers: [FinanceHeader], the Transactions/Funds
 /// segmented control, then whichever segment's view.
 class FinanceLoadedView extends StatelessWidget {
   const FinanceLoadedView({super.key, required this.state});
@@ -25,22 +25,28 @@ class FinanceLoadedView extends StatelessWidget {
     final FinanceCubit cubit = context.read<FinanceCubit>();
     final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FinanceHeader(state: state, currency: currency),
-        const SizedBox(height: AppSpacing.space6),
-        AppSegmentedControl(
-          segments: [l10n.segmentTransactions, l10n.segmentFunds],
-          selectedIndex: state.segment.index,
-          onChanged: (int i) => cubit.setSegment(FinanceSegment.values[i]),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FinanceHeader(state: state, currency: currency),
+              const SizedBox(height: AppSpacing.space6),
+              AppSegmentedControl(
+                segments: [l10n.segmentTransactions, l10n.segmentFunds],
+                selectedIndex: state.segment.index,
+                onChanged: (int i) =>
+                    cubit.setSegment(FinanceSegment.values[i]),
+              ),
+              const SizedBox(height: AppSpacing.space4),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.space4),
-        Expanded(
-          child: state.segment == FinanceSegment.transactions
-              ? FinanceTransactionsView(state: state, currency: currency)
-              : FinanceFundsView(state: state, currency: currency),
-        ),
+        if (state.segment == FinanceSegment.transactions)
+          FinanceTransactionsView(state: state, currency: currency)
+        else
+          FinanceFundsView(state: state, currency: currency),
       ],
     );
   }

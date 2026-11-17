@@ -47,15 +47,17 @@ class _HomeScaffold extends StatelessWidget {
             ),
           ),
         ],
-        body: const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space2,
-            AppSpacing.space4,
-            AppSpacing.space4,
+        slivers: const [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.space4,
+              AppSpacing.space2,
+              AppSpacing.space4,
+              AppSpacing.space4,
+            ),
+            sliver: HomeBody(),
           ),
-          child: HomeBody(),
-        ),
+        ],
       ),
     );
   }

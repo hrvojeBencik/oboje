@@ -37,15 +37,17 @@ class _FinanceScaffold extends StatelessWidget {
       body: AppLargeTitleScrollView(
         title: l10n.financeTitle,
         actions: const [FinanceAddButton()],
-        body: const Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space4,
-            AppSpacing.space2,
-            AppSpacing.space4,
-            AppSpacing.space4,
+        slivers: const [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.space4,
+              AppSpacing.space2,
+              AppSpacing.space4,
+              AppSpacing.space4,
+            ),
+            sliver: FinanceBody(),
           ),
-          child: FinanceBody(),
-        ),
+        ],
       ),
     );
   }

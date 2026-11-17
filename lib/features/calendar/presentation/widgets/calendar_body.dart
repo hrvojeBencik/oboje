@@ -67,8 +67,13 @@ class CalendarBody extends StatelessWidget {
         },
         builder: (BuildContext context, CalendarState state) {
           return switch (state) {
-            CalendarLoading() => const AppSkeletonList(),
-            CalendarError() => Center(child: Text(l10n.genericError)),
+            CalendarLoading() => const SliverToBoxAdapter(
+              child: AppSkeletonList(),
+            ),
+            CalendarError() => SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: Text(l10n.genericError)),
+            ),
             CalendarLoaded() => _CalendarLoadedView(state: state),
           };
         },
@@ -91,36 +96,44 @@ class _CalendarLoadedView extends StatelessWidget {
     if (state.dayFiltered) {
       agenda = _SelectedDayAgenda(state: state);
     } else if (state.groups.isEmpty) {
-      agenda = AppEmptyState(
-        title: l10n.emptyCalendarTitle,
-        body: l10n.emptyCalendarBody,
-        actionLabel: l10n.emptyCalendarAction,
-        onAction: () =>
-            showAddEventSheet(context, initialDay: selectedCalendarDay(state)),
+      agenda = SliverFillRemaining(
+        hasScrollBody: false,
+        child: AppEmptyState(
+          title: l10n.emptyCalendarTitle,
+          body: l10n.emptyCalendarBody,
+          actionLabel: l10n.emptyCalendarAction,
+          onAction: () => showAddEventSheet(
+            context,
+            initialDay: selectedCalendarDay(state),
+          ),
+        ),
       );
     } else {
-      agenda = ListView(
+      agenda = SliverPadding(
         padding: const EdgeInsets.only(bottom: AppSpacing.space4),
-        children: [
-          for (final group in state.groups) ...[
-            AgendaGroupView(
-              group: group,
-              pinnedIds: state.pinnedIds,
-              onTap: (Event event) =>
-                  context.router.push(EventDetailRoute(eventId: event.id)),
-              onDelete: cubit.deleteEvent,
-            ),
-            const SizedBox(height: AppSpacing.space4 + 4),
-          ],
-          _EarlierSection(state: state),
-        ],
+        sliver: SliverList(
+          delegate: SliverChildListDelegate([
+            for (final group in state.groups) ...[
+              AgendaGroupView(
+                group: group,
+                pinnedIds: state.pinnedIds,
+                onTap: (Event event) =>
+                    context.router.push(EventDetailRoute(eventId: event.id)),
+                onDelete: cubit.deleteEvent,
+              ),
+              const SizedBox(height: AppSpacing.space4 + 4),
+            ],
+            _EarlierSection(state: state),
+          ]),
+        ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CalendarStripSection(state: state, cubit: cubit),
-        Expanded(child: agenda),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: CalendarStripSection(state: state, cubit: cubit),
+        ),
+        agenda,
       ],
     );
   }
@@ -139,35 +152,40 @@ class _SelectedDayAgenda extends StatelessWidget {
     final CalendarCubit cubit = context.read<CalendarCubit>();
     final String locale = Localizations.localeOf(context).toString();
     if (state.dayEvents.isEmpty) {
-      return Center(
-        child: Text(
-          l10n.calendarNothingThisDay,
-          style: context.textStyles.body.copyWith(
-            color: context.colors.textMuted,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: Text(
+            l10n.calendarNothingThisDay,
+            style: context.textStyles.body.copyWith(
+              color: context.colors.textMuted,
+            ),
           ),
         ),
       );
     }
-    return ListView(
+    return SliverPadding(
       padding: const EdgeInsets.only(bottom: AppSpacing.space4),
-      children: [
-        AgendaGroupView(
-          group: AgendaGroup(
-            section: AgendaSection.today,
-            events: state.dayEvents,
+      sliver: SliverList(
+        delegate: SliverChildListDelegate([
+          AgendaGroupView(
+            group: AgendaGroup(
+              section: AgendaSection.today,
+              events: state.dayEvents,
+            ),
+            title: l10n
+                .calendarDayHeader(
+                  DateFormat('EEEE d MMMM', locale).format(state.selectedDay),
+                  state.dayEvents.length,
+                )
+                .toUpperCase(),
+            pinnedIds: state.pinnedIds,
+            onTap: (Event event) =>
+                context.router.push(EventDetailRoute(eventId: event.id)),
+            onDelete: cubit.deleteEvent,
           ),
-          title: l10n
-              .calendarDayHeader(
-                DateFormat('EEEE d MMMM', locale).format(state.selectedDay),
-                state.dayEvents.length,
-              )
-              .toUpperCase(),
-          pinnedIds: state.pinnedIds,
-          onTap: (Event event) =>
-              context.router.push(EventDetailRoute(eventId: event.id)),
-          onDelete: cubit.deleteEvent,
-        ),
-      ],
+        ]),
+      ),
     );
   }
 }

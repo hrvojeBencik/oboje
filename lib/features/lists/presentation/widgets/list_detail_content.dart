@@ -15,7 +15,7 @@ import 'item_detail_sheet.dart';
 import 'list_detail_header.dart';
 import 'list_items_section.dart';
 
-/// The `ListDetailLoaded` body: [ListDetailHeader], one `AppCard` holding
+/// The `ListDetailLoaded` body: [ListDetailHeader], one card surface holding
 /// the reorderable unchecked items ([ListItemsSection]) then the Done
 /// section ([DoneItemsSection]), and a pinned [AddItemField] floating
 /// over the scroll content — matching `ListDetailSimple.dc.html` /
@@ -54,47 +54,68 @@ class ListDetailContent extends StatelessWidget {
                   partnerName: state.partnerName,
                 ),
                 Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                    children: [
-                      if (state.list.budgetMinor != null) ...[
-                        _BudgetCard(
-                          budget: state.list.budgetMinor!,
-                          items: state.items,
-                          currency: currency,
-                        ),
-                        const SizedBox(height: AppSpacing.space3),
-                      ],
-                      AppCard(
-                        child: Column(
-                          children: [
-                            ListItemsSection(
-                              items: unchecked,
-                              listType: state.list.type,
-                              currency: currency,
-                              myName: state.myName,
-                              partnerName: state.partnerName,
-                              hasDone: done.isNotEmpty,
-                              onToggle: cubit.toggle,
-                              onDeleteItem: cubit.deleteItem,
-                              onReorder: cubit.reorder,
-                              onOpenDetail: (item) {
-                                AppHaptics.tap();
-                                showItemDetailSheet(context, item.id);
-                              },
-                            ),
-                            DoneItemsSection(
-                              items: done,
-                              listType: state.list.type,
-                              currency: currency,
-                              myName: state.myName,
-                              partnerName: state.partnerName,
-                              onToggle: cubit.toggle,
-                              onDeleteItem: cubit.deleteItem,
-                              onOpenDetail: (item) {
-                                AppHaptics.tap();
-                                showItemDetailSheet(context, item.id);
-                              },
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                        sliver: SliverMainAxisGroup(
+                          slivers: [
+                            if (state.list.budgetMinor != null)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppSpacing.space3,
+                                  ),
+                                  child: _BudgetCard(
+                                    budget: state.list.budgetMinor!,
+                                    items: state.items,
+                                    currency: currency,
+                                  ),
+                                ),
+                              ),
+                            // The card: one surface behind the reorderable
+                            // unchecked items and the Done section.
+                            DecoratedSliver(
+                              decoration: BoxDecoration(
+                                color: context.colors.surface,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.radiusMd,
+                                ),
+                              ),
+                              sliver: SliverMainAxisGroup(
+                                slivers: [
+                                  ListItemsSection(
+                                    items: unchecked,
+                                    listType: state.list.type,
+                                    currency: currency,
+                                    myName: state.myName,
+                                    partnerName: state.partnerName,
+                                    hasDone: done.isNotEmpty,
+                                    onToggle: cubit.toggle,
+                                    onDeleteItem: cubit.deleteItem,
+                                    onReorder: cubit.reorder,
+                                    onOpenDetail: (item) {
+                                      AppHaptics.tap();
+                                      showItemDetailSheet(context, item.id);
+                                    },
+                                  ),
+                                  SliverToBoxAdapter(
+                                    child: DoneItemsSection(
+                                      items: done,
+                                      listType: state.list.type,
+                                      currency: currency,
+                                      myName: state.myName,
+                                      partnerName: state.partnerName,
+                                      onToggle: cubit.toggle,
+                                      onDeleteItem: cubit.deleteItem,
+                                      onOpenDetail: (item) {
+                                        AppHaptics.tap();
+                                        showItemDetailSheet(context, item.id);
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

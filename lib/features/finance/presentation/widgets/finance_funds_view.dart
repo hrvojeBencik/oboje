@@ -26,28 +26,33 @@ class FinanceFundsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (state.funds.isEmpty) {
-      return AppEmptyState(
-        myInitial: _initial(state.myName),
-        partnerInitial: _initial(state.partnerName),
-        title: l10n.emptyFundsTitle,
-        body: l10n.emptyFundsBody,
-        actionLabel: l10n.newFund,
-        onAction: () => showFundFormSheet(context),
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: AppEmptyState(
+          myInitial: _initial(state.myName),
+          partnerInitial: _initial(state.partnerName),
+          title: l10n.emptyFundsTitle,
+          body: l10n.emptyFundsBody,
+          actionLabel: l10n.newFund,
+          onAction: () => showFundFormSheet(context),
+        ),
       );
     }
-    return ListView.separated(
+    return SliverPadding(
       padding: const EdgeInsets.only(bottom: AppSpacing.space4),
-      itemCount: state.funds.length,
-      separatorBuilder: (BuildContext _, int _) =>
-          const SizedBox(height: AppSpacing.space4),
-      itemBuilder: (BuildContext context, int i) {
-        final Fund fund = state.funds[i];
-        return FundCard(
-          fund: fund,
-          currency: currency,
-          onTap: () => context.router.push(FundDetailRoute(fundId: fund.id)),
-        );
-      },
+      sliver: SliverList.separated(
+        itemCount: state.funds.length,
+        separatorBuilder: (BuildContext _, int _) =>
+            const SizedBox(height: AppSpacing.space4),
+        itemBuilder: (BuildContext context, int i) {
+          final Fund fund = state.funds[i];
+          return FundCard(
+            fund: fund,
+            currency: currency,
+            onTap: () => context.router.push(FundDetailRoute(fundId: fund.id)),
+          );
+        },
+      ),
     );
   }
 }

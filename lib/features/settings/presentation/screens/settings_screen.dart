@@ -68,21 +68,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: AppLargeTitleScrollView(
         title: l10n.settingsTitle,
         showBack: true,
-        body: FutureBuilder<SettingsData>(
-          future: _future,
-          builder:
-              (BuildContext context, AsyncSnapshot<SettingsData> snapshot) {
-                final SettingsData? data = snapshot.data;
-                if (data == null) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                return _SettingsList(
-                  data: data,
-                  email: getIt<AuthRepository>().currentUser?.email,
-                  onDisconnected: _reload,
-                );
-              },
-        ),
+        slivers: [
+          FutureBuilder<SettingsData>(
+            future: _future,
+            builder:
+                (BuildContext context, AsyncSnapshot<SettingsData> snapshot) {
+                  final SettingsData? data = snapshot.data;
+                  if (data == null) {
+                    return const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  return _SettingsList(
+                    data: data,
+                    email: getIt<AuthRepository>().currentUser?.email,
+                    onDisconnected: _reload,
+                  );
+                },
+          ),
+        ],
       ),
     );
   }
@@ -102,36 +107,38 @@ class _SettingsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return ListView(
+    return SliverPadding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
       ),
-      children: [
-        SettingsProfileSection(profile: data.mine, email: email),
-        const SizedBox(height: AppSpacing.space4),
-        if (data.partnership != null && data.partner != null) ...[
-          SettingsPartnerSection(
-            partner: data.partner!,
-            partnership: data.partnership!,
-            onDisconnected: onDisconnected,
+      sliver: SliverList(
+        delegate: SliverChildListDelegate([
+          SettingsProfileSection(profile: data.mine, email: email),
+          const SizedBox(height: AppSpacing.space4),
+          if (data.partnership != null && data.partner != null) ...[
+            SettingsPartnerSection(
+              partner: data.partner!,
+              partnership: data.partnership!,
+              onDisconnected: onDisconnected,
+            ),
+            const SizedBox(height: AppSpacing.space4),
+            SettingsCurrencySection(currency: data.partnership!.currency),
+            const SizedBox(height: AppSpacing.space4),
+          ],
+          const SettingsAppearanceSection(),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsLegalSection(),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsAccountSection(),
+          const SizedBox(height: AppSpacing.space4),
+          Text(
+            l10n.settingsVersion(AppConfig.appVersion),
+            textAlign: TextAlign.center,
+            style: context.textStyles.caption,
           ),
-          const SizedBox(height: AppSpacing.space4),
-          SettingsCurrencySection(currency: data.partnership!.currency),
-          const SizedBox(height: AppSpacing.space4),
-        ],
-        const SettingsAppearanceSection(),
-        const SizedBox(height: AppSpacing.space4),
-        const SettingsLegalSection(),
-        const SizedBox(height: AppSpacing.space4),
-        const SettingsAccountSection(),
-        const SizedBox(height: AppSpacing.space4),
-        Text(
-          l10n.settingsVersion(AppConfig.appVersion),
-          textAlign: TextAlign.center,
-          style: context.textStyles.caption,
-        ),
-      ],
+        ]),
+      ),
     );
   }
 }

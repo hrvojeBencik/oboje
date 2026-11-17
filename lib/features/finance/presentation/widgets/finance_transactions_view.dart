@@ -40,51 +40,61 @@ class FinanceTransactionsView extends StatelessWidget {
       for (final Fund f in state.funds) f.id: f,
     };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FinanceFilterChips(
-          categories: state.categories,
-          selectedCategoryId: state.categoryFilter,
-          onSelect: cubit.setCategoryFilter,
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FinanceFilterChips(
+                categories: state.categories,
+                selectedCategoryId: state.categoryFilter,
+                onSelect: cubit.setCategoryFilter,
+              ),
+              const SizedBox(height: AppSpacing.space4),
+            ],
+          ),
         ),
-        const SizedBox(height: AppSpacing.space4),
-        Expanded(
-          child: state.groups.isEmpty
-              ? AppEmptyState(
-                  myInitial: _initial(state.myName),
-                  partnerInitial: _initial(state.partnerName),
-                  title: l10n.emptyFinanceTitle,
-                  body: l10n.emptyFinanceBody,
-                  actionLabel: l10n.emptyFinanceAction,
-                  actionVariant: AppButtonVariant.finance,
-                  onAction: () => showAddTransactionSheet(context),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.space4),
-                  itemCount: state.groups.length,
-                  separatorBuilder: (BuildContext _, int _) =>
-                      const SizedBox(height: AppSpacing.space6),
-                  itemBuilder: (BuildContext context, int i) {
-                    final TransactionDayGroup group = state.groups[i];
-                    return TransactionGroup(
-                      group: group,
-                      categoriesById: categoriesById,
-                      fundsById: fundsById,
-                      currency: currency,
-                      myName: state.myName,
-                      partnerName: state.partnerName,
-                      today: state.today,
-                      receiptIds: state.receiptIds,
-                      onTap: (t) => showAddTransactionSheet(
-                        context,
-                        prefill: AddTransactionPrefill.existing(t),
-                      ),
-                      onDelete: cubit.deleteTransaction,
-                    );
-                  },
-                ),
-        ),
+        if (state.groups.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppEmptyState(
+              myInitial: _initial(state.myName),
+              partnerInitial: _initial(state.partnerName),
+              title: l10n.emptyFinanceTitle,
+              body: l10n.emptyFinanceBody,
+              actionLabel: l10n.emptyFinanceAction,
+              actionVariant: AppButtonVariant.finance,
+              onAction: () => showAddTransactionSheet(context),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.space4),
+            sliver: SliverList.separated(
+              itemCount: state.groups.length,
+              separatorBuilder: (BuildContext _, int _) =>
+                  const SizedBox(height: AppSpacing.space6),
+              itemBuilder: (BuildContext context, int i) {
+                final TransactionDayGroup group = state.groups[i];
+                return TransactionGroup(
+                  group: group,
+                  categoriesById: categoriesById,
+                  fundsById: fundsById,
+                  currency: currency,
+                  myName: state.myName,
+                  partnerName: state.partnerName,
+                  today: state.today,
+                  receiptIds: state.receiptIds,
+                  onTap: (t) => showAddTransactionSheet(
+                    context,
+                    prefill: AddTransactionPrefill.existing(t),
+                  ),
+                  onDelete: cubit.deleteTransaction,
+                );
+              },
+            ),
+          ),
       ],
     );
   }

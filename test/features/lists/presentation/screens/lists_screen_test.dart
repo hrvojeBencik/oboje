@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
@@ -164,5 +165,126 @@ void main() {
     );
 
     await disposeTree(tester);
+  });
+
+  group('reordering', () {
+    ScrollPosition position(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    double largeOpacity(WidgetTester tester) => tester
+        .widget<Opacity>(
+          find
+              .ancestor(
+                of: find.byKey(const Key('appLargeTitle')),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+
+    Future<void> createLists(WidgetTester tester, List<String> names) async {
+      final ListsRepository repository = getIt<ListsRepository>();
+      await tester.runAsync(() async {
+        for (final String name in names) {
+          await repository.createList(name: name, type: ListType.simple);
+        }
+      });
+    }
+
+    Future<List<String>> storedOrder(WidgetTester tester) async {
+      late List<String> names;
+      await tester.runAsync(() async {
+        final lists = await getIt<ListsRepository>().watchLists().first;
+        names = [for (final l in lists) l.name];
+      });
+      return names;
+    }
+
+    testWidgets('long-press drag of the second card above the first reorders '
+        'them and never moves the page or the large title', (tester) async {
+      await createLists(tester, ['Shopping', 'Renovation']);
+      await pumpLists(tester);
+      expect(
+        tester.getTopLeft(find.text('Shopping')).dy,
+        lessThan(tester.getTopLeft(find.text('Renovation')).dy),
+      );
+      final double titleTop = tester
+          .getTopLeft(find.byKey(const Key('appLargeTitleBlock')))
+          .dy;
+
+      void expectStill() {
+        expect(position(tester).pixels, 0);
+        expect(largeOpacity(tester), 1);
+        expect(
+          tester.getTopLeft(find.byKey(const Key('appLargeTitleBlock'))).dy,
+          titleTop,
+        );
+      }
+
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.text('Renovation')),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      expectStill();
+      for (int i = 0; i < 8; i++) {
+        await gesture.moveBy(const Offset(0, -20));
+        await tester.pump(const Duration(milliseconds: 16));
+        expectStill();
+      }
+      // Held near the top of a short list: still no scroll.
+      await tester.pump(const Duration(milliseconds: 400));
+      expectStill();
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expectStill();
+
+      expect(
+        tester.getTopLeft(find.text('Renovation')).dy,
+        lessThan(tester.getTopLeft(find.text('Shopping')).dy),
+      );
+      expect(await storedOrder(tester), ['Renovation', 'Shopping']);
+      await disposeTree(tester);
+    });
+
+    testWidgets('with many cards, dragging to the bottom edge auto-scrolls '
+        'and the drop lands at the end', (tester) async {
+      final List<String> names = [
+        for (int i = 1; i <= 15; i++) 'List ${i.toString().padLeft(2, '0')}',
+      ];
+      await createLists(tester, names);
+      await pumpLists(tester);
+      expect(position(tester).maxScrollExtent, greaterThan(0));
+
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.text('List 01')),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      final double bottom =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      await gesture.moveTo(Offset(200, bottom - 8));
+      double last = position(tester).pixels;
+      bool monotonic = true;
+      for (int i = 0; i < 120; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final double now = position(tester).pixels;
+        if (now < last) monotonic = false;
+        last = now;
+      }
+      expect(monotonic, isTrue, reason: 'auto-scroll must not jump back');
+      expect(last, closeTo(position(tester).maxScrollExtent, 1));
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      final List<String> order = await storedOrder(tester);
+      expect(order.last, 'List 01');
+      expect(order.sublist(0, 14), names.sublist(1));
+      await disposeTree(tester);
+    });
   });
 }
