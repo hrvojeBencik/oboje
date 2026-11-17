@@ -1429,4 +1429,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkTitle => 'Link';
+
+  @override
+  String get onboardingTitle => 'Let\'s set up your space';
+
+  @override
+  String get onboardingShoppingList => 'Start a shopping list';
+
+  @override
+  String get onboardingExpense => 'Log a shared expense';
+
+  @override
+  String get onboardingEvent => 'Add a date to remember';
+
+  @override
+  String get onboardingSkip => 'Skip for now';
+
+  @override
+  String get onboardingShoppingListName => 'Shopping';
 }

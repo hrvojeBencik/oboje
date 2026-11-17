@@ -19,6 +19,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: EmailAuthRoute.page),
     AutoRoute(page: ProfileSetupRoute.page),
     AutoRoute(page: PairingRoute.page),
+    AutoRoute(page: OnboardingRoute.page),
     AutoRoute(page: SettingsRoute.page),
     AutoRoute(page: ListDetailRoute.page),
     AutoRoute(page: FundDetailRoute.page),

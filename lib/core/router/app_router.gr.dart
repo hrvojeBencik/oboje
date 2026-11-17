@@ -10,12 +10,12 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'package:auto_route/auto_route.dart' as _i17;
-import 'package:flutter/material.dart' as _i18;
+import 'package:auto_route/auto_route.dart' as _i18;
+import 'package:flutter/material.dart' as _i19;
 import 'package:twogether_app/features/auth/presentation/screens/email_auth_screen.dart'
     as _i3;
 import 'package:twogether_app/features/auth/presentation/screens/welcome_screen.dart'
-    as _i16;
+    as _i17;
 import 'package:twogether_app/features/calendar/presentation/screens/calendar_screen.dart'
     as _i1;
 import 'package:twogether_app/features/calendar/presentation/screens/event_detail_screen.dart'
@@ -27,7 +27,7 @@ import 'package:twogether_app/features/finance/presentation/screens/finance_scre
 import 'package:twogether_app/features/finance/presentation/screens/fund_detail_screen.dart'
     as _i6;
 import 'package:twogether_app/features/finance/presentation/screens/recurring_screen.dart'
-    as _i13;
+    as _i14;
 import 'package:twogether_app/features/home/presentation/screens/home_screen.dart'
     as _i7;
 import 'package:twogether_app/features/home/presentation/screens/home_shell_screen.dart'
@@ -36,24 +36,26 @@ import 'package:twogether_app/features/lists/presentation/screens/list_detail_sc
     as _i9;
 import 'package:twogether_app/features/lists/presentation/screens/lists_screen.dart'
     as _i10;
-import 'package:twogether_app/features/pairing/presentation/screens/pairing_screen.dart'
+import 'package:twogether_app/features/onboarding/presentation/screens/onboarding_screen.dart'
     as _i11;
-import 'package:twogether_app/features/profile/presentation/screens/profile_setup_screen.dart'
+import 'package:twogether_app/features/pairing/presentation/screens/pairing_screen.dart'
     as _i12;
+import 'package:twogether_app/features/profile/presentation/screens/profile_setup_screen.dart'
+    as _i13;
 import 'package:twogether_app/features/settings/presentation/screens/settings_screen.dart'
-    as _i14;
-import 'package:twogether_app/features/splash/presentation/screens/splash_screen.dart'
     as _i15;
+import 'package:twogether_app/features/splash/presentation/screens/splash_screen.dart'
+    as _i16;
 
 /// generated route for
 /// [_i1.CalendarScreen]
-class CalendarRoute extends _i17.PageRouteInfo<void> {
-  const CalendarRoute({List<_i17.PageRouteInfo>? children})
+class CalendarRoute extends _i18.PageRouteInfo<void> {
+  const CalendarRoute({List<_i18.PageRouteInfo>? children})
     : super(CalendarRoute.name, initialChildren: children);
 
   static const String name = 'CalendarRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i1.CalendarScreen();
@@ -63,13 +65,13 @@ class CalendarRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i2.CategoriesScreen]
-class CategoriesRoute extends _i17.PageRouteInfo<void> {
-  const CategoriesRoute({List<_i17.PageRouteInfo>? children})
+class CategoriesRoute extends _i18.PageRouteInfo<void> {
+  const CategoriesRoute({List<_i18.PageRouteInfo>? children})
     : super(CategoriesRoute.name, initialChildren: children);
 
   static const String name = 'CategoriesRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i2.CategoriesScreen();
@@ -79,13 +81,13 @@ class CategoriesRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i3.EmailAuthScreen]
-class EmailAuthRoute extends _i17.PageRouteInfo<void> {
-  const EmailAuthRoute({List<_i17.PageRouteInfo>? children})
+class EmailAuthRoute extends _i18.PageRouteInfo<void> {
+  const EmailAuthRoute({List<_i18.PageRouteInfo>? children})
     : super(EmailAuthRoute.name, initialChildren: children);
 
   static const String name = 'EmailAuthRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i3.EmailAuthScreen();
@@ -95,11 +97,11 @@ class EmailAuthRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i4.EventDetailScreen]
-class EventDetailRoute extends _i17.PageRouteInfo<EventDetailRouteArgs> {
+class EventDetailRoute extends _i18.PageRouteInfo<EventDetailRouteArgs> {
   EventDetailRoute({
-    _i18.Key? key,
+    _i19.Key? key,
     required String eventId,
-    List<_i17.PageRouteInfo>? children,
+    List<_i18.PageRouteInfo>? children,
   }) : super(
          EventDetailRoute.name,
          args: EventDetailRouteArgs(key: key, eventId: eventId),
@@ -108,7 +110,7 @@ class EventDetailRoute extends _i17.PageRouteInfo<EventDetailRouteArgs> {
 
   static const String name = 'EventDetailRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<EventDetailRouteArgs>();
@@ -120,7 +122,7 @@ class EventDetailRoute extends _i17.PageRouteInfo<EventDetailRouteArgs> {
 class EventDetailRouteArgs {
   const EventDetailRouteArgs({this.key, required this.eventId});
 
-  final _i18.Key? key;
+  final _i19.Key? key;
 
   final String eventId;
 
@@ -142,13 +144,13 @@ class EventDetailRouteArgs {
 
 /// generated route for
 /// [_i5.FinanceScreen]
-class FinanceRoute extends _i17.PageRouteInfo<void> {
-  const FinanceRoute({List<_i17.PageRouteInfo>? children})
+class FinanceRoute extends _i18.PageRouteInfo<void> {
+  const FinanceRoute({List<_i18.PageRouteInfo>? children})
     : super(FinanceRoute.name, initialChildren: children);
 
   static const String name = 'FinanceRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i5.FinanceScreen();
@@ -158,11 +160,11 @@ class FinanceRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i6.FundDetailScreen]
-class FundDetailRoute extends _i17.PageRouteInfo<FundDetailRouteArgs> {
+class FundDetailRoute extends _i18.PageRouteInfo<FundDetailRouteArgs> {
   FundDetailRoute({
-    _i18.Key? key,
+    _i19.Key? key,
     required String fundId,
-    List<_i17.PageRouteInfo>? children,
+    List<_i18.PageRouteInfo>? children,
   }) : super(
          FundDetailRoute.name,
          args: FundDetailRouteArgs(key: key, fundId: fundId),
@@ -171,7 +173,7 @@ class FundDetailRoute extends _i17.PageRouteInfo<FundDetailRouteArgs> {
 
   static const String name = 'FundDetailRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<FundDetailRouteArgs>();
@@ -183,7 +185,7 @@ class FundDetailRoute extends _i17.PageRouteInfo<FundDetailRouteArgs> {
 class FundDetailRouteArgs {
   const FundDetailRouteArgs({this.key, required this.fundId});
 
-  final _i18.Key? key;
+  final _i19.Key? key;
 
   final String fundId;
 
@@ -205,13 +207,13 @@ class FundDetailRouteArgs {
 
 /// generated route for
 /// [_i7.HomeScreen]
-class HomeRoute extends _i17.PageRouteInfo<void> {
-  const HomeRoute({List<_i17.PageRouteInfo>? children})
+class HomeRoute extends _i18.PageRouteInfo<void> {
+  const HomeRoute({List<_i18.PageRouteInfo>? children})
     : super(HomeRoute.name, initialChildren: children);
 
   static const String name = 'HomeRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i7.HomeScreen();
@@ -221,13 +223,13 @@ class HomeRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i8.HomeShellScreen]
-class HomeShellRoute extends _i17.PageRouteInfo<void> {
-  const HomeShellRoute({List<_i17.PageRouteInfo>? children})
+class HomeShellRoute extends _i18.PageRouteInfo<void> {
+  const HomeShellRoute({List<_i18.PageRouteInfo>? children})
     : super(HomeShellRoute.name, initialChildren: children);
 
   static const String name = 'HomeShellRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i8.HomeShellScreen();
@@ -237,11 +239,11 @@ class HomeShellRoute extends _i17.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i9.ListDetailScreen]
-class ListDetailRoute extends _i17.PageRouteInfo<ListDetailRouteArgs> {
+class ListDetailRoute extends _i18.PageRouteInfo<ListDetailRouteArgs> {
   ListDetailRoute({
-    _i18.Key? key,
+    _i19.Key? key,
     required String listId,
-    List<_i17.PageRouteInfo>? children,
+    List<_i18.PageRouteInfo>? children,
   }) : super(
          ListDetailRoute.name,
          args: ListDetailRouteArgs(key: key, listId: listId),
@@ -250,7 +252,7 @@ class ListDetailRoute extends _i17.PageRouteInfo<ListDetailRouteArgs> {
 
   static const String name = 'ListDetailRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       final args = data.argsAs<ListDetailRouteArgs>();
@@ -262,7 +264,7 @@ class ListDetailRoute extends _i17.PageRouteInfo<ListDetailRouteArgs> {
 class ListDetailRouteArgs {
   const ListDetailRouteArgs({this.key, required this.listId});
 
-  final _i18.Key? key;
+  final _i19.Key? key;
 
   final String listId;
 
@@ -284,13 +286,13 @@ class ListDetailRouteArgs {
 
 /// generated route for
 /// [_i10.ListsScreen]
-class ListsRoute extends _i17.PageRouteInfo<void> {
-  const ListsRoute({List<_i17.PageRouteInfo>? children})
+class ListsRoute extends _i18.PageRouteInfo<void> {
+  const ListsRoute({List<_i18.PageRouteInfo>? children})
     : super(ListsRoute.name, initialChildren: children);
 
   static const String name = 'ListsRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
       return const _i10.ListsScreen();
@@ -299,97 +301,113 @@ class ListsRoute extends _i17.PageRouteInfo<void> {
 }
 
 /// generated route for
-/// [_i11.PairingScreen]
-class PairingRoute extends _i17.PageRouteInfo<void> {
-  const PairingRoute({List<_i17.PageRouteInfo>? children})
+/// [_i11.OnboardingScreen]
+class OnboardingRoute extends _i18.PageRouteInfo<void> {
+  const OnboardingRoute({List<_i18.PageRouteInfo>? children})
+    : super(OnboardingRoute.name, initialChildren: children);
+
+  static const String name = 'OnboardingRoute';
+
+  static _i18.PageInfo page = _i18.PageInfo(
+    name,
+    builder: (data) {
+      return const _i11.OnboardingScreen();
+    },
+  );
+}
+
+/// generated route for
+/// [_i12.PairingScreen]
+class PairingRoute extends _i18.PageRouteInfo<void> {
+  const PairingRoute({List<_i18.PageRouteInfo>? children})
     : super(PairingRoute.name, initialChildren: children);
 
   static const String name = 'PairingRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i11.PairingScreen();
+      return const _i12.PairingScreen();
     },
   );
 }
 
 /// generated route for
-/// [_i12.ProfileSetupScreen]
-class ProfileSetupRoute extends _i17.PageRouteInfo<void> {
-  const ProfileSetupRoute({List<_i17.PageRouteInfo>? children})
+/// [_i13.ProfileSetupScreen]
+class ProfileSetupRoute extends _i18.PageRouteInfo<void> {
+  const ProfileSetupRoute({List<_i18.PageRouteInfo>? children})
     : super(ProfileSetupRoute.name, initialChildren: children);
 
   static const String name = 'ProfileSetupRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i12.ProfileSetupScreen();
+      return const _i13.ProfileSetupScreen();
     },
   );
 }
 
 /// generated route for
-/// [_i13.RecurringScreen]
-class RecurringRoute extends _i17.PageRouteInfo<void> {
-  const RecurringRoute({List<_i17.PageRouteInfo>? children})
+/// [_i14.RecurringScreen]
+class RecurringRoute extends _i18.PageRouteInfo<void> {
+  const RecurringRoute({List<_i18.PageRouteInfo>? children})
     : super(RecurringRoute.name, initialChildren: children);
 
   static const String name = 'RecurringRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i13.RecurringScreen();
+      return const _i14.RecurringScreen();
     },
   );
 }
 
 /// generated route for
-/// [_i14.SettingsScreen]
-class SettingsRoute extends _i17.PageRouteInfo<void> {
-  const SettingsRoute({List<_i17.PageRouteInfo>? children})
+/// [_i15.SettingsScreen]
+class SettingsRoute extends _i18.PageRouteInfo<void> {
+  const SettingsRoute({List<_i18.PageRouteInfo>? children})
     : super(SettingsRoute.name, initialChildren: children);
 
   static const String name = 'SettingsRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i14.SettingsScreen();
+      return const _i15.SettingsScreen();
     },
   );
 }
 
 /// generated route for
-/// [_i15.SplashScreen]
-class SplashRoute extends _i17.PageRouteInfo<void> {
-  const SplashRoute({List<_i17.PageRouteInfo>? children})
+/// [_i16.SplashScreen]
+class SplashRoute extends _i18.PageRouteInfo<void> {
+  const SplashRoute({List<_i18.PageRouteInfo>? children})
     : super(SplashRoute.name, initialChildren: children);
 
   static const String name = 'SplashRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i15.SplashScreen();
+      return const _i16.SplashScreen();
     },
   );
 }
 
 /// generated route for
-/// [_i16.WelcomeScreen]
-class WelcomeRoute extends _i17.PageRouteInfo<void> {
-  const WelcomeRoute({List<_i17.PageRouteInfo>? children})
+/// [_i17.WelcomeScreen]
+class WelcomeRoute extends _i18.PageRouteInfo<void> {
+  const WelcomeRoute({List<_i18.PageRouteInfo>? children})
     : super(WelcomeRoute.name, initialChildren: children);
 
   static const String name = 'WelcomeRoute';
 
-  static _i17.PageInfo page = _i17.PageInfo(
+  static _i18.PageInfo page = _i18.PageInfo(
     name,
     builder: (data) {
-      return const _i16.WelcomeScreen();
+      return const _i17.WelcomeScreen();
     },
   );
 }

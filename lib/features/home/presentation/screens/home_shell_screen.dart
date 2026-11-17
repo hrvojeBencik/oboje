@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
@@ -14,6 +16,10 @@ import '../../../../features/lists/presentation/widgets/quick_add_item_sheet.dar
 import '../../../../features/session/presentation/bloc/session_cubit.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
+import '../../../onboarding/domain/first_run_gate.dart';
+import '../../../onboarding/presentation/screens/onboarding_screen.dart';
+import '../../../lists/domain/usecases/create_list_use_case.dart';
+import '../../../../core/db/converters.dart' show ListType;
 import '../widgets/quick_add_sheet.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
 
@@ -62,6 +68,37 @@ class HomeShellScreen extends StatefulWidget {
 
 class _HomeShellScreenState extends State<HomeShellScreen> {
   final ValueNotifier<bool> _quickAddOpen = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeFirstRun());
+  }
+
+  /// Shows the first-run onboarding once per user (see [FirstRunGate]),
+  /// then performs the chosen action; skipping just stays on Home.
+  Future<void> _maybeFirstRun() async {
+    if (!await getIt<FirstRunGate>().shouldShow()) return;
+    if (!mounted) return;
+    final OnboardingChoice? choice = await context.router
+        .push<OnboardingChoice?>(const OnboardingRoute());
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case OnboardingChoice.shoppingList:
+        final String name = AppLocalizations.of(context)
+            .onboardingShoppingListName;
+        final list = await getIt<CreateListUseCase>()(
+          name: name,
+          type: ListType.simple,
+        );
+        if (!mounted) return;
+        unawaited(context.router.push(ListDetailRoute(listId: list.id)));
+      case OnboardingChoice.expense:
+        await showAddTransactionSheet(context);
+      case OnboardingChoice.event:
+        await showAddEventSheet(context);
+    }
+  }
 
   @override
   void dispose() {

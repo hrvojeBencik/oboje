@@ -22,9 +22,7 @@ void main() {
           theme: AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: PairingConnectedView(partnerName: partnerName),
-          ),
+          home: Scaffold(body: PairingConnectedView(partnerName: partnerName)),
         ),
       ),
     );

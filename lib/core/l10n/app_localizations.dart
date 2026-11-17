@@ -2569,6 +2569,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get linkTitle;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s set up your space'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingShoppingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a shopping list'**
+  String get onboardingShoppingList;
+
+  /// No description provided for @onboardingExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Log a shared expense'**
+  String get onboardingExpense;
+
+  /// No description provided for @onboardingEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date to remember'**
+  String get onboardingEvent;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingShoppingListName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get onboardingShoppingListName;
 }
 
 class _AppLocalizationsDelegate
