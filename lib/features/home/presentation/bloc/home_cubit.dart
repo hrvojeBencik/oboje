@@ -20,6 +20,7 @@ import '../../domain/home_data.dart';
 import '../../domain/partner_activity.dart';
 import '../../domain/usecases/watch_partner_activity_use_case.dart';
 import 'home_state.dart';
+import '../../../../core/util/first_name.dart';
 
 typedef _HomeStreams = ({
   List<ShoppingList> lists,
@@ -142,11 +143,9 @@ class HomeCubit extends Cubit<HomeState> {
       HomeState.loaded(
         HomeData(
           partnerName: partnerName,
-          partnerInitial: partnerName.isEmpty
-              ? '?'
-              : partnerName[0].toUpperCase(),
+          partnerInitial: nameInitial(partnerName),
           myName: myName,
-          myInitial: myName.isEmpty ? '?' : myName[0].toUpperCase(),
+          myInitial: nameInitial(myName),
           partnerLastActive: _partnerLastActive,
           countdown: countdown,
           activeLists: sortedLists.take(3).toList(),

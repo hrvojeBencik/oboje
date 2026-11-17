@@ -19,6 +19,7 @@ import '../../domain/usecases/set_list_budget_use_case.dart';
 import '../../domain/usecases/watch_items_use_case.dart';
 import '../../domain/usecases/watch_list_use_case.dart';
 import 'list_detail_state.dart';
+import '../../../../core/util/first_name.dart';
 
 /// Drives `ListDetailScreen`: the live list + items streams, add item,
 /// toggle, delete-with-undo, reorder among unchecked items, rename and
@@ -164,8 +165,8 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     final ProfileRow? partner = partnerId == null
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
-    _myName = mine?.displayName;
-    _partnerName = partner?.displayName;
+    _myName = firstNameOrNull(mine?.displayName);
+    _partnerName = firstNameOrNull(partner?.displayName);
     // Only re-emit if the list/items stream has already produced a real
     // state; otherwise the names are simply picked up whenever it does,
     // avoiding a spurious `missing` emission if this resolves first.

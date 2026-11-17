@@ -27,6 +27,7 @@ import '../../domain/usecases/watch_funds_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
 import 'add_transaction_prefill.dart';
 import 'add_transaction_state.dart';
+import '../../../../core/util/first_name.dart';
 
 typedef _CategoriesAndFunds = ({List<Category> categories, List<Fund> funds});
 typedef _SheetData = ({
@@ -454,7 +455,9 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         : await _db.partnershipDao.getProfile(partnerId);
     final AddTransactionState current = state;
     if (current is AddTransactionEditing) {
-      emit(current.copyWith(partnerName: partner?.displayName));
+      emit(
+        current.copyWith(partnerName: firstNameOrNull(partner?.displayName)),
+      );
     }
   }
 

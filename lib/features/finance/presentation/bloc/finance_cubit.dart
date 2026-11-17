@@ -22,6 +22,7 @@ import '../../domain/usecases/watch_month_summary_use_case.dart';
 import '../../domain/usecases/watch_running_balance_use_case.dart';
 import '../../domain/usecases/watch_transactions_use_case.dart';
 import 'finance_state.dart';
+import '../../../../core/util/first_name.dart';
 
 typedef _SummaryAndTxns = ({MonthSummary summary, List<Transaction> txns});
 typedef _WithCategories = ({
@@ -260,8 +261,8 @@ class FinanceCubit extends Cubit<FinanceState> {
     final ProfileRow? partner = partnerId == null
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
-    _myName = me?.displayName;
-    _partnerName = partner?.displayName;
+    _myName = firstNameOrNull(me?.displayName);
+    _partnerName = firstNameOrNull(partner?.displayName);
     _emitBuilt();
   }
 

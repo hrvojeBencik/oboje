@@ -5,6 +5,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/util/relative_time.dart';
 import '../../../../shared/widgets/app_avatar_pair.dart';
 import '../../domain/home_data.dart';
+import '../../../../core/util/first_name.dart';
 
 /// "Mia & Luka" row: overlapping avatars, the pair's names, and — once
 /// the partner's profile has loaded — a caption showing when they were
@@ -42,7 +43,7 @@ class HomePartnerStrip extends StatelessWidget {
               if (lastActive != null)
                 Text(
                   l10n.partnerActive(
-                    partnerName,
+                    firstName(partnerName),
                     relativeTime(l10n, lastActive, DateTime.now()),
                   ),
                   style: context.textStyles.caption,

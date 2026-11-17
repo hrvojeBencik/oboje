@@ -12,6 +12,7 @@ import '../../../pairing/presentation/bloc/pairing_error_message.dart';
 import '../../../profile/domain/entities/profile.dart';
 import 'settings_group.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
+import '../../../../core/util/first_name.dart';
 
 /// The PARTNER group in `Settings.dc.html`: avatar, name, "Connected
 /// since", and a danger-colored Disconnect row that confirms then calls
@@ -32,7 +33,9 @@ class SettingsPartnerSection extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool confirmed = await showAppConfirmDialog(
       context,
-      title: l10n.settingsDisconnectConfirmTitle(partner.displayName),
+      title: l10n.settingsDisconnectConfirmTitle(
+        firstName(partner.displayName),
+      ),
       body: l10n.settingsDisconnectConfirmBody,
       cancelLabel: l10n.settingsCancel,
       confirmLabel: l10n.settingsDisconnect,
@@ -68,9 +71,7 @@ class SettingsPartnerSection extends StatelessWidget {
           child: Row(
             children: [
               AppAvatar(
-                initials: partner.displayName.isEmpty
-                    ? '?'
-                    : partner.displayName[0].toUpperCase(),
+                initials: nameInitial(partner.displayName),
                 tone: AppAvatarTone.partner,
               ),
               const SizedBox(width: AppSpacing.space4),
