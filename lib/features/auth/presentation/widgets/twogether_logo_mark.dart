@@ -13,18 +13,32 @@ import '../../../../core/theme/theme.dart';
 /// the bottom right and the right arc towards the top left. Here the same
 /// proportions are scaled so the whole mark fills [width].
 class TwogetherLogoMark extends StatelessWidget {
-  const TwogetherLogoMark({super.key, this.width = 64});
+  const TwogetherLogoMark({
+    super.key,
+    this.width = 64,
+    this.color,
+    this.semanticLabel,
+  });
 
   /// Width of the mark; the height follows from its proportions.
   final double width;
 
+  /// Stroke colour; defaults to the theme accent.
+  final Color? color;
+
+  /// Read out by screen readers; the mark is decorative when null.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final Widget mark = SizedBox(
       width: width,
       height: width * _LogoPainter.extentY / _LogoPainter.extentX,
-      child: CustomPaint(painter: _LogoPainter(context.colors.accent)),
+      child: CustomPaint(painter: _LogoPainter(color ?? context.colors.accent)),
     );
+    final String? label = semanticLabel;
+    if (label == null) return ExcludeSemantics(child: mark);
+    return Semantics(label: label, image: true, child: mark);
   }
 }
 
