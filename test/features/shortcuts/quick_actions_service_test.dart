@@ -1,10 +1,8 @@
-import 'dart:async';
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/l10n/locale_cubit.dart';
 import 'package:twogether_app/core/testing/fake_locale_store.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
 import 'package:twogether_app/features/shortcuts/data/quick_actions_gateway.dart';
 import 'package:twogether_app/features/shortcuts/data/quick_actions_service.dart';

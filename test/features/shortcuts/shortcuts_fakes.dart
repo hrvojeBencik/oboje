@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:bloc/bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/converters.dart'
     show ListType, PartnershipStatus;
@@ -91,9 +91,7 @@ class DispatcherHarness {
   DispatcherHarness({
     SessionState? session,
     List<ShoppingList> lists = const <ShoppingList>[],
-  }) : this.session = FakeSessionCubit(
-         session ?? const SessionState.loading(),
-       ) {
+  }) : session = FakeSessionCubit(session ?? const SessionState.loading()) {
     final _MockWatchLists watch = _MockWatchLists();
     when(() => watch.call()).thenAnswer((_) => Stream.value(lists));
     final _MockAddItem add = _MockAddItem();
