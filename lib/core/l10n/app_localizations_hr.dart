@@ -1499,7 +1499,7 @@ class AppLocalizationsHr extends AppLocalizations {
       'Nisi na mreži. Poveži se s internetom da promijeniš valutu.';
 
   @override
-  String get oftenAdded => 'Često dodajete';
+  String get oftenAdded => 'Često dodaješ';
 
   @override
   String get startShopping => 'Kreni u kupnju';
