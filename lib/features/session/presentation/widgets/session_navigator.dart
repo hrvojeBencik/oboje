@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../pairing/presentation/bloc/pairing_cubit.dart';
 import '../bloc/session_cubit.dart';
 import '../bloc/session_state.dart';
 
@@ -19,31 +22,78 @@ import '../bloc/session_state.dart';
 /// stays on Splash instead of bouncing to a route it can't back up with
 /// data. [SessionCubit.start] is called once from `main.dart`, right after
 /// DI is configured, before [runApp].
-class SessionNavigator extends StatelessWidget {
+///
+/// One exception: when the code creator's partner joins, the move from
+/// the pairing screen to Home waits [PairingCubit.connectedHold] so the
+/// "connected" celebration on that screen can play.
+class SessionNavigator extends StatefulWidget {
   const SessionNavigator({required this.child, super.key});
 
   final Widget child;
+
+  @override
+  State<SessionNavigator> createState() => _SessionNavigatorState();
+}
+
+class _SessionNavigatorState extends State<SessionNavigator> {
+  late SessionState _previous = getIt<SessionCubit>().state;
+  Timer? _holdTimer;
+  String? _heldRouteName;
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    _holdTimer = null;
+    super.dispose();
+  }
+
+  void _onState(SessionState state) {
+    final SessionState previous = _previous;
+    _previous = state;
+
+    final PageRouteInfo? target = _targetRoute(state);
+    if (target == null) return;
+    // A repeat of the state already being held keeps the hold running.
+    if (_holdTimer != null && _heldRouteName == target.routeName) return;
+    _holdTimer?.cancel();
+    _holdTimer = null;
+
+    final AppRouter router = getIt<AppRouter>();
+    if (router.current.name == target.routeName) return;
+
+    if (_isCreatorConnected(previous, state)) {
+      _heldRouteName = target.routeName;
+      _holdTimer = Timer(PairingCubit.connectedHold, () {
+        _holdTimer = null;
+        _heldRouteName = null;
+        getIt<AppRouter>().replaceAll([target]);
+      });
+      return;
+    }
+    router.replaceAll([target]);
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SessionCubit>.value(
       value: getIt<SessionCubit>(),
       child: BlocListener<SessionCubit, SessionState>(
-        listenWhen: (previous, current) {
-          final PageRouteInfo? target = _targetRoute(current);
-          if (target == null) return false;
-          return getIt<AppRouter>().current.name != target.routeName;
-        },
-        listener: (context, state) {
-          final PageRouteInfo? target = _targetRoute(state);
-          if (target != null) {
-            getIt<AppRouter>().replaceAll([target]);
-          }
-        },
-        child: child,
+        listener: (context, state) => _onState(state),
+        child: widget.child,
       ),
     );
   }
+}
+
+/// True for the transition a code creator makes when their partner joins:
+/// they were waiting on their own pending partnership (on the pairing
+/// screen) and are now paired. A joiner never has a pending partnership,
+/// so they keep the immediate move.
+bool _isCreatorConnected(SessionState previous, SessionState current) {
+  return previous is SessionNeedsPartner &&
+      previous.pending != null &&
+      current is SessionReady &&
+      getIt<AppRouter>().current.name == PairingRoute.name;
 }
 
 PageRouteInfo? _targetRoute(SessionState state) => switch (state) {

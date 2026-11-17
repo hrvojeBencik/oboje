@@ -335,6 +335,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingWaitingLabel => 'Waiting for your partner…';
 
   @override
+  String pairingConnectedWith(String name) {
+    return 'You\'re connected with $name';
+  }
+
+  @override
+  String get pairingConnectedGeneric => 'You\'re connected';
+
+  @override
   String get pairingHaveCodeInstead => 'I have a code instead';
 
   @override

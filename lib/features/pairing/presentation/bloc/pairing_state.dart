@@ -28,6 +28,13 @@ sealed class PairingState with _$PairingState {
   /// `SessionCubit` reacting to `PartnershipRepository.watchCurrent()`).
   const factory PairingState.waiting(Partnership pending) = PairingWaiting;
 
+  /// The partner joined the code this caller generated. [partnerName] is the
+  /// partner's first name, empty when their profile is not known locally
+  /// yet. The screen shows a short celebration; `SessionNavigator` holds
+  /// the move to Home for the same duration (`PairingCubit.connectedHold`).
+  const factory PairingState.connected({@Default('') String partnerName}) =
+      PairingConnected;
+
   /// Entering a partner's code. [code] is always 0-6 uppercase
   /// alphanumeric characters. [errorCode] is a [PairingFailure.code] (or a
   /// local validation code), cleared on every edit.

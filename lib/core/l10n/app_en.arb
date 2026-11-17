@@ -141,6 +141,13 @@
   "currencyPickerAll": "All currencies",
   "currencyPickerNoResults": "No currency found",
   "pairingWaitingLabel": "Waiting for your partner…",
+  "pairingConnectedWith": "You're connected with {name}",
+  "@pairingConnectedWith": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "pairingConnectedGeneric": "You're connected",
   "pairingHaveCodeInstead": "I have a code instead",
   "pairingEnterSubtitle": "Enter the 6-character code your partner shared.",
   "pairingConnect": "Connect",

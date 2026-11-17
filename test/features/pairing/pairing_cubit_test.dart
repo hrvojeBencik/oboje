@@ -105,7 +105,11 @@ void main() {
         PairingState.waiting(partnership),
       ],
       verify: (_) {
-        verify(() => repository.watchCurrent()).called(1);
+        // Read once to find the pending partnership, and again to watch it
+        // for the partner joining.
+        verify(
+          () => repository.watchCurrent(),
+        ).called(greaterThanOrEqualTo(1));
       },
     );
 

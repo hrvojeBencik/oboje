@@ -8,6 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../bloc/pairing_cubit.dart';
 import '../bloc/pairing_state.dart';
 import '../widgets/pairing_entering_view.dart';
+import '../widgets/pairing_connected_view.dart';
 import '../widgets/pairing_failure_view.dart';
 import '../widgets/pairing_header.dart';
 import '../widgets/pairing_waiting_view.dart';
@@ -71,6 +72,8 @@ class _PairingBody extends StatelessWidget {
                       PairingWaiting(:final pending) => PairingWaitingView(
                         pending: pending,
                       ),
+                      PairingConnected(:final partnerName) =>
+                        PairingConnectedView(partnerName: partnerName),
                       PairingEntering() => const PairingEnteringView(),
                       PairingFailureState(:final code) => PairingFailureView(
                         code: code,

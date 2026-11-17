@@ -4,18 +4,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/db/converters.dart' show PartnershipStatus;
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/first_name.dart';
 import '../../domain/entities/partnership.dart';
 import '../../domain/repositories/partnership_repository.dart';
 import '../../domain/usecases/create_partnership_use_case.dart';
 import '../../domain/usecases/join_partnership_use_case.dart';
 import 'pairing_state.dart';
 
-/// Drives [PairingScreen]. Success does not emit a distinct "connected"
-/// state: [PairingCubit] never navigates, and `SessionCubit` (Task 6) reacts
-/// to [PartnershipRepository.watchCurrent] once the partnership is active.
+/// Drives [PairingScreen]. The joiner never gets a distinct state: their
+/// screen leaves through `SessionCubit`, as before. The code creator, once
+/// their pending partnership turns active while this cubit is waiting,
+/// gets [PairingState.connected] first; `SessionNavigator` holds the move
+/// to Home for [connectedHold] so the celebration can be seen.
 @injectable
 class PairingCubit extends Cubit<PairingState> {
+  /// How long the "connected" celebration stays before the app moves on.
+  /// `static` so tests can shorten it; production never overrides it.
+  static Duration connectedHold = const Duration(milliseconds: 1200);
+
   PairingCubit(
     this._create,
     this._join,
@@ -31,6 +39,9 @@ class PairingCubit extends Cubit<PairingState> {
   final PartnershipRepository _repository;
   final AppDatabase _db;
   final CurrentPartnership _current;
+
+  /// Open only while waiting on a code this caller generated.
+  StreamSubscription<Partnership?>? _connectionSub;
 
   /// Convenience accessor for `PairingChooseView`'s caption, backed by
   /// [PairingState.choose]'s own field so a change to it triggers the
@@ -56,6 +67,42 @@ class PairingCubit extends Cubit<PairingState> {
     }
   }
 
+  @override
+  Future<void> close() {
+    _connectionSub?.cancel();
+    _connectionSub = null;
+    return super.close();
+  }
+
+  /// Watches for the partner joining the code this caller generated. Only
+  /// the creator reaches this path, so the joiner never sees the
+  /// celebration.
+  void _watchForConnection() {
+    _connectionSub?.cancel();
+    _connectionSub = _repository.watchCurrent().listen((Partnership? current) {
+      if (current == null || current.status != PartnershipStatus.active) {
+        return;
+      }
+      _connectionSub?.cancel();
+      _connectionSub = null;
+      unawaited(_emitConnected(current));
+    });
+  }
+
+  Future<void> _emitConnected(Partnership active) async {
+    final String? me = _current.userId;
+    final String? partnerId = active.user1Id == me
+        ? active.user2Id
+        : active.user1Id;
+    final String name = partnerId == null
+        ? ''
+        : firstName(
+            (await _db.partnershipDao.getProfile(partnerId))?.displayName,
+          );
+    if (isClosed) return;
+    emit(PairingState.connected(partnerName: name));
+  }
+
   /// Generates a code for [currency]. On success moves to
   /// [PairingState.waiting]. If a pending partnership already exists
   /// server-side (the caller navigated back to "choose" from "waiting"
@@ -70,11 +117,13 @@ class PairingCubit extends Cubit<PairingState> {
     try {
       final Partnership partnership = await _create(currency: currency);
       emit(PairingState.waiting(partnership));
+      _watchForConnection();
     } on PairingFailure catch (e) {
       if (e.code == 'already_has_partnership') {
         final Partnership? pending = await _repository.watchCurrent().first;
         if (pending != null) {
           emit(PairingState.waiting(pending));
+          _watchForConnection();
           return;
         }
       }

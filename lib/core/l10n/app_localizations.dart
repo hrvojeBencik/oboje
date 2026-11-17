@@ -688,6 +688,18 @@ abstract class AppLocalizations {
   /// **'Waiting for your partner…'**
   String get pairingWaitingLabel;
 
+  /// No description provided for @pairingConnectedWith.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected with {name}'**
+  String pairingConnectedWith(String name);
+
+  /// No description provided for @pairingConnectedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re connected'**
+  String get pairingConnectedGeneric;
+
   /// No description provided for @pairingHaveCodeInstead.
   ///
   /// In en, this message translates to:
