@@ -403,4 +403,19 @@ void main() {
     expect(eggs, lessThan(bread));
     await disposeTree(tester);
   });
+
+  testWidgets('Start shopping shows only while something is unchecked', (
+    tester,
+  ) async {
+    await pumpDetail(tester);
+    expect(find.byKey(const Key('startShoppingButton')), findsNothing);
+
+    await addItem(tester, 'Bread');
+    expect(find.text('Start shopping'), findsOneWidget);
+
+    await tester.tap(find.text('Bread'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('startShoppingButton')), findsNothing);
+    await disposeTree(tester);
+  });
 }
