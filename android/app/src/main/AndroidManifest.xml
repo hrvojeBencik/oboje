@@ -9,6 +9,12 @@
          AndroidScheduleMode.inexactAllowWhileIdle, which needs none. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Phone calendars (Settings > Phone calendars) are read-only: the app
+         only ever reads them. READ_CALENDAR is the one that matters;
+         device_calendar_plus refuses to request calendar access unless
+         WRITE_CALENDAR is declared too, but the app never writes to them. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <application
         android:label="Oboje"
         android:name="${applicationName}"
