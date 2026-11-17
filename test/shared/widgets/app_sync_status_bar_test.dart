@@ -8,206 +8,336 @@ import 'package:twogether_app/shared/widgets/app_sync_status_bar.dart';
 
 import 'theme_harness.dart';
 
+const Key _pill = Key('appSyncStatusBar');
+const Key _content = Key('content');
+
+class _Host extends StatelessWidget {
+  const _Host({required this.status, this.offline = false, this.onTap});
+
+  final SyncStatus status;
+  final bool offline;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSyncStatusBar(
+      status: status,
+      offline: offline,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 60),
+            child: SizedBox(
+              key: _content,
+              height: 40,
+              child: TextButton(
+                onPressed: onTap ?? () {},
+                child: const Text('content button'),
+              ),
+            ),
+          ),
+          const Expanded(child: SizedBox.expand()),
+        ],
+      ),
+    );
+  }
+}
+
 void main() {
-  Future<void> pumpAt(
-    WidgetTester tester, {
-    required double width,
-    required SyncStatus status,
-    bool offline = false,
+  Future<void> pumpHost(
+    WidgetTester tester,
+    ValueNotifier<(SyncStatus, bool)> input, {
+    double width = 320,
+    double topInset = 0,
+    VoidCallback? onTap,
+    Brightness brightness = Brightness.light,
   }) async {
     tester.view.physicalSize = Size(width, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.of(brightness),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(padding: EdgeInsets.only(top: topInset)),
+          child: child!,
+        ),
         home: Scaffold(
-          body: AppSyncStatusBar(status: status, offline: offline),
+          body: ValueListenableBuilder<(SyncStatus, bool)>(
+            valueListenable: input,
+            builder: (_, (SyncStatus, bool) v, _) =>
+                _Host(status: v.$1, offline: v.$2, onTap: onTap),
+          ),
         ),
       ),
     );
     await tester.pump();
   }
 
-  testWidgets('idle status renders nothing', (tester) async {
-    await pumpAt(tester, width: 320, status: SyncStatus.idle);
+  ValueNotifier<(SyncStatus, bool)> notifier(
+    SyncStatus status, {
+    bool offline = false,
+  }) {
+    final ValueNotifier<(SyncStatus, bool)> n =
+        ValueNotifier<(SyncStatus, bool)>((status, offline));
+    addTearDown(n.dispose);
+    return n;
+  }
 
-    expect(find.byType(AppSyncStatusBar), findsOneWidget);
-    expect(find.byType(Container), findsNothing);
+  // Flushes a pending rebuild first: `pump(d)` moves the clock before it
+  // builds, so timers would otherwise fire ahead of the new input.
+  Future<void> wait(WidgetTester tester, Duration d) async {
+    await tester.pump();
+    await tester.pump(d);
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+
+  // The first frame of an animation has zero elapsed time, so pump twice.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pump(AppMotion.durationBase * 2);
+  }
+
+  Finder pill() => find.byKey(_pill);
+
+  testWidgets('idle and online shows no pill', (tester) async {
+    await pumpHost(tester, notifier(SyncStatus.idle));
+    await settle(tester);
+    expect(pill(), findsNothing);
   });
 
-  testWidgets('pending status shows the waiting-to-sync label', (tester) async {
-    await pumpAt(tester, width: 320, status: SyncStatus.pending);
-
+  testWidgets('waiting appears only after 800 ms of pending', (tester) async {
+    await pumpHost(tester, notifier(SyncStatus.pending));
+    await wait(tester, const Duration(milliseconds: 700));
+    expect(find.text('Waiting to sync'), findsNothing);
+    await wait(tester, const Duration(milliseconds: 150));
+    await settle(tester);
     expect(find.text('Waiting to sync'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'error status at a narrow 320px width shows the full error text with '
-    'no overflow',
-    (tester) async {
-      await pumpAt(tester, width: 320, status: SyncStatus.error);
-
-      expect(
-        find.text('Some changes could not be saved. We will keep trying.'),
-        findsOneWidget,
-      );
-      // A `RenderFlex overflowed` (or any other) exception during layout
-      // would be recorded here instead of thrown synchronously.
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('idle and online renders nothing', (tester) async {
-    await pumpAt(tester, width: 320, status: SyncStatus.idle, offline: false);
-
-    expect(find.byType(Container), findsNothing);
+  testWidgets('a sync that ends within 800 ms never shows anything', (
+    tester,
+  ) async {
+    final input = notifier(SyncStatus.pending);
+    await pumpHost(tester, input);
+    await wait(tester, const Duration(milliseconds: 500));
+    input.value = (SyncStatus.idle, false);
+    await wait(tester, const Duration(seconds: 3));
+    await settle(tester);
+    expect(pill(), findsNothing);
+    expect(find.text('Waiting to sync'), findsNothing);
+    expect(find.text('Synced'), findsNothing);
   });
 
-  testWidgets('idle but offline shows the muted offline label', (tester) async {
-    await pumpAt(tester, width: 320, status: SyncStatus.idle, offline: true);
+  testWidgets('once shown it stays 1.2 s, then Synced, then goes away', (
+    tester,
+  ) async {
+    final input = notifier(SyncStatus.pending);
+    await pumpHost(tester, input);
+    await wait(tester, AppSyncStatusBar.showDelay);
+    await settle(tester);
+    expect(find.text('Waiting to sync'), findsOneWidget);
 
+    // Done 300 ms later: still within the minimum, so still "waiting".
+    await wait(tester, const Duration(milliseconds: 100));
+    input.value = (SyncStatus.idle, false);
+    await wait(tester, const Duration(milliseconds: 500));
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    expect(find.text('Synced'), findsNothing);
+
+    // Past 1.2 s since it was shown: "Synced".
+    await wait(tester, const Duration(milliseconds: 1000));
+    await settle(tester);
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Waiting to sync'), findsNothing);
+
+    await wait(tester, AppSyncStatusBar.syncedHold);
+    await settle(tester);
+    expect(pill(), findsNothing);
+  });
+
+  testWidgets('pending, synced, pending again keeps one steady pill', (
+    tester,
+  ) async {
+    final input = notifier(SyncStatus.pending);
+    await pumpHost(tester, input);
+    await wait(tester, AppSyncStatusBar.showDelay);
+    await wait(tester, AppSyncStatusBar.minVisible);
+    input.value = (SyncStatus.idle, false);
+    await settle(tester);
+    expect(find.text('Synced'), findsOneWidget);
+
+    input.value = (SyncStatus.pending, false);
+    await settle(tester);
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    expect(pill(), findsOneWidget);
+    await wait(tester, const Duration(seconds: 3));
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    expect(find.text('Synced'), findsNothing);
+  });
+
+  testWidgets('offline shows at once and persists until resolved', (
+    tester,
+  ) async {
+    final input = notifier(SyncStatus.idle, offline: true);
+    await pumpHost(tester, input);
+    await settle(tester);
     expect(find.text('Offline · changes will sync later'), findsOneWidget);
+    await wait(tester, const Duration(seconds: 30));
+    expect(find.text('Offline · changes will sync later'), findsOneWidget);
+
+    input.value = (SyncStatus.idle, false);
+    await settle(tester);
+    expect(pill(), findsNothing);
+  });
+
+  testWidgets('an error persists, with its full text and no overflow', (
+    tester,
+  ) async {
+    await pumpHost(tester, notifier(SyncStatus.error));
+    await settle(tester);
+    await wait(tester, const Duration(seconds: 30));
+    expect(
+      find.text('Some changes could not be saved. We will keep trying.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'a pending status wins over offline (the more specific outcome shows)',
-    (tester) async {
-      await pumpAt(
-        tester,
-        width: 320,
-        status: SyncStatus.pending,
-        offline: true,
-      );
+  testWidgets('a pending status wins over offline', (tester) async {
+    await pumpHost(tester, notifier(SyncStatus.pending, offline: true));
+    await wait(tester, AppSyncStatusBar.showDelay);
+    await settle(tester);
+    expect(find.text('Waiting to sync'), findsOneWidget);
+    expect(find.text('Offline · changes will sync later'), findsNothing);
+  });
 
-      expect(find.text('Waiting to sync'), findsOneWidget);
-      expect(find.text('Offline · changes will sync later'), findsNothing);
-    },
-  );
+  testWidgets('the content never moves, whatever the pill does', (
+    tester,
+  ) async {
+    final input = notifier(SyncStatus.idle);
+    await pumpHost(tester, input, topInset: 59);
+    final Rect without = tester.getRect(find.byKey(_content));
+    final Size screen = tester.getSize(find.byType(Scaffold));
 
-  testBothThemes('token colours per state; Synced shows for a second', (
+    for (final (SyncStatus, bool) v in <(SyncStatus, bool)>[
+      (SyncStatus.error, false),
+      (SyncStatus.idle, true),
+      (SyncStatus.pending, false),
+    ]) {
+      input.value = v;
+      await wait(tester, const Duration(seconds: 2));
+      expect(tester.getRect(find.byKey(_content)), without);
+      expect(tester.getSize(find.byType(Scaffold)), screen);
+      // And mid-animation too.
+      input.value = (SyncStatus.idle, false);
+      await wait(tester, const Duration(milliseconds: 60));
+      expect(tester.getRect(find.byKey(_content)), without);
+      await wait(tester, const Duration(seconds: 3));
+    }
+  });
+
+  testWidgets('the pill clears the top safe-area inset', (tester) async {
+    await pumpHost(tester, notifier(SyncStatus.error), topInset: 59);
+    await settle(tester);
+    expect(tester.getTopLeft(pill()).dy, greaterThanOrEqualTo(59));
+  });
+
+  testWidgets('taps pass through everywhere except the pill', (tester) async {
+    int taps = 0;
+    await pumpHost(
+      tester,
+      notifier(SyncStatus.error),
+      onTap: () => taps++,
+      width: 400,
+    );
+    await settle(tester);
+    // The pill is centred; the content button sits lower, but a tap on the
+    // transparent strip beside the pill (same row) reaches what is beneath.
+    final Rect p = tester.getRect(pill());
+    await tester.tapAt(Offset(4, p.center.dy));
+    await tester.tap(find.text('content button'));
+    expect(taps, 1);
+  });
+
+  testWidgets('reduced motion fades the pill without a slide', (tester) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: const Scaffold(
+          body: AppSyncStatusBar(
+            status: SyncStatus.idle,
+            offline: true,
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(AppMotion.durationFast ~/ 2);
+    final double mid = tester.getTopLeft(pill()).dy;
+    await tester.pump(AppMotion.durationFast * 2);
+    expect(tester.getTopLeft(pill()).dy, mid);
+  });
+
+  testBothThemes('token colours per state', (
     WidgetTester tester,
     Brightness brightness,
   ) async {
     final ValueNotifier<SyncStatus> status = ValueNotifier<SyncStatus>(
-      SyncStatus.pending,
+      SyncStatus.error,
     );
+    addTearDown(status.dispose);
     final AppColorTokens c = await pumpThemed(
       tester,
       ValueListenableBuilder<SyncStatus>(
         valueListenable: status,
-        builder: (_, SyncStatus s, _) => AppSyncStatusBar(status: s),
+        builder: (_, SyncStatus s, _) => SizedBox(
+          width: 300,
+          height: 200,
+          child: AppSyncStatusBar(status: s, child: const SizedBox.expand()),
+        ),
       ),
       brightness: brightness,
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     BoxDecoration box() =>
-        tester
-                .widget<Container>(find.byKey(const Key('appSyncStatusBar')))
-                .decoration!
-            as BoxDecoration;
+        tester.widget<AnimatedContainer>(pill()).decoration! as BoxDecoration;
+    expect(box().color, c.negativeSoft);
+    expect(box().borderRadius, BorderRadius.circular(AppRadius.radiusPill));
+    expect(box().boxShadow, c.shadowFloat);
+
+    status.value = SyncStatus.pending;
+    await wait(tester, AppSyncStatusBar.showDelay);
+    await settle(tester);
     expect(box().color, c.surfaceAlt);
-    expect(box().borderRadius, BorderRadius.circular(AppRadius.radiusSm));
-    expect(
-      tester.getSize(find.byKey(const Key('appSyncStatusBar'))).height,
-      greaterThanOrEqualTo(40),
-    );
     expect(
       tester.widget<Text>(find.text('Waiting to sync')).style!.color,
       c.warning,
     );
 
-    status.value = SyncStatus.error;
-    await tester.pumpAndSettle();
-    expect(box().color, c.negativeSoft);
-
     status.value = SyncStatus.idle;
-    await tester.pumpAndSettle();
-    expect(find.text('Synced'), findsOneWidget);
+    await wait(tester, const Duration(milliseconds: 400));
+    await settle(tester);
     expect(tester.widget<Text>(find.text('Synced')).style!.color, c.positive);
-    await tester.pump(AppSyncStatusBar.syncedHold);
-    await tester.pumpAndSettle();
-    expect(find.text('Synced'), findsNothing);
-    expect(find.byKey(const Key('appSyncStatusBar')), findsNothing);
-  });
-
-  testWidgets('the bar content sits below the top safe-area inset', (
-    tester,
-  ) async {
-    Future<double> textTop(double inset) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(padding: EdgeInsets.only(top: inset)),
-            child: child!,
-          ),
-          home: const Scaffold(
-            body: AppSyncStatusBar(status: SyncStatus.pending),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return tester.getTopLeft(find.text('Waiting to sync')).dy;
-    }
-
-    final double flat = await textTop(0);
-    final double notched = await textTop(59);
-    expect(notched, greaterThanOrEqualTo(59));
-    expect(notched, greaterThan(flat));
-    expect(tester.getTopLeft(find.byKey(const Key('appSyncStatusBar'))).dy, 0);
-  });
-
-  testWidgets('body loses the top inset only while the bar is showing', (
-    tester,
-  ) async {
-    double? bodyTop;
-    Future<void> pump(SyncStatus status) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(padding: const EdgeInsets.only(top: 59)),
-            child: child!,
-          ),
-          home: Scaffold(
-            body: AppSyncStatusBar(
-              status: status,
-              body: Builder(
-                builder: (context) {
-                  bodyTop = MediaQuery.paddingOf(context).top;
-                  return const SizedBox.expand();
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-    }
-
-    await pump(SyncStatus.pending);
-    expect(find.byKey(const Key('appSyncStatusBar')), findsOneWidget);
-    expect(bodyTop, 0);
-
-    await pump(SyncStatus.idle); // "Synced" is held for a second first.
-    expect(bodyTop, 0);
-    await tester.pump(AppSyncStatusBar.syncedHold);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('appSyncStatusBar')), findsNothing);
-    expect(bodyTop, 59);
+    await wait(tester, AppSyncStatusBar.syncedHold);
+    await settle(tester);
+    expect(pill(), findsNothing);
   });
 }

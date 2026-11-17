@@ -114,7 +114,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
 }
 
 /// Combines `SyncEngine.status` with `SessionCubit.offline` for
-/// [AppSyncStatusBar]. Nested `StreamBuilder`s rather than a shared
+/// [AppSyncStatusBar] (a floating pill over [child]). Nested `StreamBuilder`s rather than a shared
 /// `combineLatest` helper: both streams already replay their current
 /// value to a new subscriber (see each getter's doc comment), so there is
 /// no "wait for both to have emitted once" concern a real combine-latest
@@ -139,7 +139,7 @@ class _ShellSyncStatusBar extends StatelessWidget {
             return AppSyncStatusBar(
               status: statusSnapshot.data ?? SyncStatus.idle,
               offline: offlineSnapshot.data ?? false,
-              body: child,
+              child: child,
             );
           },
         );

@@ -616,9 +616,22 @@ class _GalleryState extends State<_Gallery> {
           ),
         ]),
         section('Sync status bar', [
-          AppSyncStatusBar(status: statuses[_syncIndex]),
+          SizedBox(
+            height: 96,
+            child: AppSyncStatusBar(
+              status: statuses[_syncIndex],
+              child: const SizedBox.expand(),
+            ),
+          ),
           gap,
-          const AppSyncStatusBar(status: SyncStatus.idle, offline: true),
+          const SizedBox(
+            height: 96,
+            child: AppSyncStatusBar(
+              status: SyncStatus.idle,
+              offline: true,
+              child: SizedBox.expand(),
+            ),
+          ),
           gap,
           AppButton(
             label: 'Next sync state',

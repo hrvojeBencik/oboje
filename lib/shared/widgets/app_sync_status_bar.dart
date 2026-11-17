@@ -6,37 +6,48 @@ import '../../core/l10n/app_localizations.dart';
 import '../../core/sync/sync_status.dart';
 import '../../core/theme/theme.dart';
 
-enum _BarKind { hidden, waiting, offline, problem, synced }
+enum _PillKind { hidden, waiting, offline, problem, synced }
 
-/// Where your changes are (SyncStatusBar README): a slim `surface-alt`
-/// bar (`negative-soft` for a problem), `radius-sm`, at least 40 high,
-/// 13px weight-600 text, with the top safe-area inset added inside the
-/// bar so it never sits under the notch. Hidden when everything is synced; never blocks
-/// input.
+/// Where your changes are (SyncStatusBar README): a small `surface-alt`
+/// pill (`negative-soft` for a problem), `radius-pill`, with `shadow-float`,
+/// floating over the content just below the status bar / Dynamic Island.
+/// It is an overlay, never a layout row: showing or hiding it cannot move
+/// anything. Only the pill itself takes touches; everything around it
+/// passes them through to [child].
 ///
 /// Waiting is in `warning`, offline in `text`, a problem in `negative`.
 /// [offline] loses to a non-idle [status]: a real pending/error outcome
 /// is more specific than the generic offline notice.
 ///
-/// Motion: the bar slides down in `duration-base`; when the queue empties
-/// it shows "Synced" with a `positive` tick for one second, then slides
-/// away. With Reduce Motion it fades instead.
+/// Calm by design: "Waiting to sync" only appears when an operation is
+/// still running after [showDelay], then stays at least [minVisible]; when
+/// the queue empties it turns into "Synced" with a `positive` tick for
+/// [syncedHold] and slides away. Offline and problem show at once and stay
+/// until resolved.
+///
+/// Motion: the pill slides down and fades in `duration-base` (fade only
+/// with Reduce Motion); between states the content cross-fades while the
+/// pill's width animates.
 class AppSyncStatusBar extends StatefulWidget {
   const AppSyncStatusBar({
     super.key,
     required this.status,
     this.offline = false,
-    this.body,
+    this.child,
   });
 
   final SyncStatus status;
   final bool offline;
 
-  /// Content shown below the bar. When set, the bar becomes a column of
-  /// bar + body, and the body's `MediaQuery` loses its top padding exactly
-  /// while the bar is showing (the bar has already consumed that inset).
-  /// The bar's visibility and that decision come from the same state.
-  final Widget? body;
+  /// The content the pill floats over. Laid out exactly as if the pill did
+  /// not exist.
+  final Widget? child;
+
+  /// How long an operation must take before "Waiting to sync" shows.
+  static const Duration showDelay = Duration(milliseconds: 800);
+
+  /// How long the pill stays once "Waiting to sync" has shown.
+  static const Duration minVisible = Duration(milliseconds: 1200);
 
   /// How long "Synced" stays after the queue empties.
   static const Duration syncedHold = Duration(seconds: 1);
@@ -46,131 +57,224 @@ class AppSyncStatusBar extends StatefulWidget {
 }
 
 class _AppSyncStatusBarState extends State<AppSyncStatusBar> {
-  bool _showSynced = false;
-  Timer? _timer;
+  _PillKind _shown = _PillKind.hidden;
+  Timer? _showTimer;
+  Timer? _minTimer;
+  Timer? _syncedTimer;
+  bool _minElapsed = true;
+  bool _syncedWanted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _evaluate();
+  }
 
   @override
   void didUpdateWidget(AppSyncStatusBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final bool wasBusy = oldWidget.status != SyncStatus.idle;
-    final bool nowIdle = widget.status == SyncStatus.idle && !widget.offline;
-    if (wasBusy && nowIdle) {
-      _showSynced = true;
-      _timer?.cancel();
-      _timer = Timer(AppSyncStatusBar.syncedHold, () {
-        if (mounted) setState(() => _showSynced = false);
-      });
-    } else if (widget.status != SyncStatus.idle || widget.offline) {
-      _timer?.cancel();
-      _showSynced = false;
-    }
+    _evaluate();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _showTimer?.cancel();
+    _minTimer?.cancel();
+    _syncedTimer?.cancel();
     super.dispose();
   }
 
-  _BarKind get _kind {
-    if (widget.status == SyncStatus.error) return _BarKind.problem;
-    if (widget.status == SyncStatus.pending) return _BarKind.waiting;
-    if (widget.offline) return _BarKind.offline;
-    if (_showSynced) return _BarKind.synced;
-    return _BarKind.hidden;
+  _PillKind get _desired {
+    if (widget.status == SyncStatus.error) return _PillKind.problem;
+    if (widget.status == SyncStatus.pending) return _PillKind.waiting;
+    if (widget.offline) return _PillKind.offline;
+    return _PillKind.hidden;
+  }
+
+  void _set(_PillKind kind) {
+    if (_shown == kind || !mounted) return;
+    setState(() => _shown = kind);
+  }
+
+  void _evaluate() {
+    final _PillKind desired = _desired;
+    switch (desired) {
+      case _PillKind.problem:
+      case _PillKind.offline:
+        _cancelPending();
+        _syncedWanted = false;
+        _minElapsed = true;
+        _set(desired);
+      case _PillKind.waiting:
+        _syncedWanted = false;
+        _syncedTimer?.cancel();
+        if (_shown != _PillKind.hidden) {
+          // Already on screen (waiting, synced, offline, problem): just
+          // change what it says; no timers, so nothing flickers.
+          if (_shown != _PillKind.waiting) _startMinVisible();
+          _set(_PillKind.waiting);
+        } else if (_showTimer == null || !_showTimer!.isActive) {
+          _showTimer = Timer(AppSyncStatusBar.showDelay, () {
+            if (_desired != _PillKind.waiting) return;
+            _startMinVisible();
+            _set(_PillKind.waiting);
+          });
+        }
+      case _PillKind.hidden || _PillKind.synced:
+        _showTimer?.cancel();
+        if (_shown == _PillKind.waiting || _shown == _PillKind.problem) {
+          if (_minElapsed) {
+            _showSynced();
+          } else {
+            _syncedWanted = true;
+          }
+        } else if (_shown == _PillKind.offline) {
+          _set(_PillKind.hidden);
+        }
+    }
+  }
+
+  void _startMinVisible() {
+    _minElapsed = false;
+    _minTimer?.cancel();
+    _minTimer = Timer(AppSyncStatusBar.minVisible, () {
+      _minElapsed = true;
+      if (_syncedWanted && _desired == _PillKind.hidden) {
+        _syncedWanted = false;
+        _showSynced();
+      }
+    });
+  }
+
+  void _showSynced() {
+    _set(_PillKind.synced);
+    _syncedTimer?.cancel();
+    _syncedTimer = Timer(AppSyncStatusBar.syncedHold, () {
+      if (_desired == _PillKind.hidden) _set(_PillKind.hidden);
+    });
+  }
+
+  void _cancelPending() {
+    _showTimer?.cancel();
+    _minTimer?.cancel();
+    _syncedTimer?.cancel();
   }
 
   @override
   Widget build(BuildContext context) {
     final bool reduce = AppMotion.reduceMotion(context);
-    final _BarKind kind = _kind;
-    final Widget bar = AnimatedSwitcher(
+    final Widget pill = AnimatedSwitcher(
       duration: reduce ? AppMotion.durationFast : AppMotion.durationBase,
       switchInCurve: AppMotion.easeStandard,
       switchOutCurve: AppMotion.easeExit,
+      layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+        alignment: Alignment.topCenter,
+        children: [...previous, ?current],
+      ),
       transitionBuilder: (Widget child, Animation<double> animation) {
         final Widget faded = FadeTransition(opacity: animation, child: child);
         if (reduce) return faded;
-        return SizeTransition(
-          sizeFactor: animation,
-          alignment: Alignment.bottomCenter,
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, -1.5),
+            end: Offset.zero,
+          ).animate(animation),
           child: faded,
         );
       },
-      child: kind == _BarKind.hidden
-          ? const SizedBox(key: ValueKey<_BarKind>(_BarKind.hidden), width: 0)
-          : _Bar(key: ValueKey<_BarKind>(kind), kind: kind),
+      child: _shown == _PillKind.hidden
+          ? const SizedBox(key: ValueKey<String>('none'))
+          : _Pill(key: const ValueKey<String>('pill'), kind: _shown),
     );
-    final Widget? body = widget.body;
-    if (body == null) return bar;
-    return Column(
-      children: [
-        bar,
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: kind != _BarKind.hidden,
-            child: body,
-          ),
+    final Widget overlay = Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + AppSpacing.space2,
+          left: AppSpacing.space4,
+          right: AppSpacing.space4,
         ),
-      ],
+        child: Align(alignment: Alignment.topCenter, child: pill),
+      ),
     );
+    return Stack(fit: StackFit.passthrough, children: [?widget.child, overlay]);
   }
 }
 
-class _Bar extends StatelessWidget {
-  const _Bar({super.key, required this.kind});
+class _Pill extends StatelessWidget {
+  const _Pill({super.key, required this.kind});
 
-  final _BarKind kind;
+  final _PillKind kind;
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppColorTokens c = context.colors;
     final (Color fg, IconData icon, String text) = switch (kind) {
-      _BarKind.problem => (c.negative, Icons.error_outline, l10n.syncError),
-      _BarKind.waiting => (
+      _PillKind.problem => (c.negative, Icons.error_outline, l10n.syncError),
+      _PillKind.waiting => (
         c.warning,
         Icons.cloud_upload_outlined,
         l10n.syncWaiting,
       ),
-      _BarKind.offline => (c.text, Icons.cloud_off_outlined, l10n.offlineBar),
+      _PillKind.offline => (c.text, Icons.cloud_off_outlined, l10n.offlineBar),
       _ => (c.positive, Icons.check, l10n.syncDone),
     };
+    final bool reduce = AppMotion.reduceMotion(context);
+    final Duration d = reduce ? AppMotion.durationFast : AppMotion.durationBase;
     return Semantics(
       liveRegion: true,
-      child: Container(
-        key: const Key('appSyncStatusBar'),
-        constraints: const BoxConstraints(minHeight: 40),
-        // Clears the notch / Dynamic Island: the bar sits at the top of the
-        // shell, so the top safe-area inset goes inside its background.
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.space3,
-          AppSpacing.space2 + MediaQuery.paddingOf(context).top,
-          AppSpacing.space3,
-          AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: kind == _BarKind.problem ? c.negativeSoft : c.surfaceAlt,
-          borderRadius: BorderRadius.circular(AppRadius.radiusSm),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: AppSizing.iconSmall, color: fg),
-            const SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Text(
-                text,
-                style: context.textStyles.label.copyWith(
-                  color: fg,
-                  fontSize: 13,
-                  height: 18 / 13,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+      child: AnimatedSize(
+        duration: d,
+        curve: AppMotion.easeStandard,
+        alignment: Alignment.topCenter,
+        child: AnimatedContainer(
+          key: const Key('appSyncStatusBar'),
+          duration: d,
+          curve: AppMotion.easeStandard,
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space2,
+          ),
+          decoration: BoxDecoration(
+            color: kind == _PillKind.problem ? c.negativeSoft : c.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+            boxShadow: c.shadowFloat,
+          ),
+          child: AnimatedSwitcher(
+            duration: d,
+            switchInCurve: AppMotion.easeStandard,
+            switchOutCurve: AppMotion.easeExit,
+            layoutBuilder: (Widget? current, List<Widget> previous) => Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                for (final Widget p in previous) Positioned(left: 0, child: p),
+                ?current,
+              ],
             ),
-          ],
+            child: Row(
+              key: ValueKey<_PillKind>(kind),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: AppSizing.iconSmall, color: fg),
+                const SizedBox(width: AppSpacing.space2),
+                Flexible(
+                  child: Text(
+                    text,
+                    style: context.textStyles.label.copyWith(
+                      color: fg,
+                      fontSize: 13,
+                      height: 18 / 13,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
