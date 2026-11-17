@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -10,6 +9,7 @@ import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/transaction_day_group.dart';
 import 'transaction_row.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 
 /// One day's caption ("TODAY · THU 10 SEP" / "YESTERDAY · WED 9 SEP" /
 /// "MON 8 SEP", spec §5.2) plus an `AppCard` of swipe-to-delete
@@ -70,12 +70,15 @@ class TransactionGroup extends StatelessWidget {
           child: Column(
             children: [
               for (int i = 0; i < count; i++)
-                Dismissible(
+                AppSwipeToDelete(
                   key: ValueKey(group.transactions[i].id),
-                  direction: DismissDirection.endToStart,
-                  onUpdate: AppHaptics.swipeThreshold,
-                  onDismissed: (_) => onDelete(group.transactions[i].id),
-                  background: const _DeleteBackground(),
+                  borderRadius: AppSwipeToDelete.radiusFor(
+                    i,
+                    count,
+                    AppRadius.radiusMd,
+                  ),
+                  peekKey: i == 0 ? 'swipe:transactions' : null,
+                  onDismissed: () => onDelete(group.transactions[i].id),
                   child: TransactionRow(
                     transaction: group.transactions[i],
                     category: categoriesById[group.transactions[i].categoryId],
@@ -92,20 +95,6 @@ class TransactionGroup extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

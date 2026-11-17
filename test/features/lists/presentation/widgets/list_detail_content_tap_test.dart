@@ -106,7 +106,7 @@ void main() {
       final TextField heading = tester
           .widgetList<TextField>(
             find.descendant(
-              of: find.byType(ItemDetailFields),
+              of: find.byType(ItemDetailTitleField),
               matching: find.byType(TextField),
             ),
           )
@@ -173,7 +173,7 @@ void main() {
       final TextField heading = tester
           .widgetList<TextField>(
             find.descendant(
-              of: find.byType(ItemDetailFields),
+              of: find.byType(ItemDetailTitleField),
               matching: find.byType(TextField),
             ),
           )
@@ -264,7 +264,7 @@ void main() {
         TextField heading = tester
             .widgetList<TextField>(
               find.descendant(
-                of: find.byType(ItemDetailFields),
+                of: find.byType(ItemDetailTitleField),
                 matching: find.byType(TextField),
               ),
             )
@@ -278,7 +278,7 @@ void main() {
               '"${heading.controller!.text}" instead',
         );
 
-        Navigator.of(tester.element(find.byType(ItemDetailFields))).pop();
+        Navigator.of(tester.element(find.byType(ItemDetailTitleField))).pop();
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Tiles'));
@@ -287,7 +287,7 @@ void main() {
         heading = tester
             .widgetList<TextField>(
               find.descendant(
-                of: find.byType(ItemDetailFields),
+                of: find.byType(ItemDetailTitleField),
                 matching: find.byType(TextField),
               ),
             )

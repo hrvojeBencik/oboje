@@ -131,16 +131,38 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   /// [oldIndex]/[newIndex] index only the unchecked items (checked items
   /// are not draggable), matching `ReorderableListView.onReorderItem`
   /// semantics for the unchecked-only list.
+  ///
+  /// The new order is shown at once (optimistically) and the same order is
+  /// what the database stream later reports, so dropping an item never
+  /// flashes the old order while the write round-trips.
   Future<void> reorder(int oldIndex, int newIndex) {
     final ListDetailState current = state;
     if (current is! ListDetailLoaded) return Future<void>.value();
-    final List<String> ids = [
-      for (final ListItem item in current.items)
-        if (!item.isChecked) item.id,
+    final List<ListItem> unchecked = [
+      for (final ListItem item in _lastItems)
+        if (!item.isChecked && item.id != _pendingDelete?.id) item,
     ];
-    if (oldIndex < 0 || oldIndex >= ids.length) return Future<void>.value();
-    ids.insert(newIndex, ids.removeAt(oldIndex));
-    return _reorderItems(listId, ids);
+    if (oldIndex < 0 || oldIndex >= unchecked.length) {
+      return Future<void>.value();
+    }
+    unchecked.insert(newIndex, unchecked.removeAt(oldIndex));
+    final Iterator<ListItem> order = <ListItem>[
+      for (int i = 0; i < unchecked.length; i++)
+        unchecked[i].copyWith(position: i),
+    ].iterator;
+    // Unchecked items take the unchecked slots in the new order; checked
+    // items stay where they are.
+    _lastItems = [
+      for (final ListItem item in _lastItems)
+        if (item.isChecked || item.id == _pendingDelete?.id)
+          item
+        else if (order.moveNext())
+          order.current
+        else
+          item,
+    ];
+    emit(_buildState());
+    return _reorderItems(listId, [for (final ListItem i in unchecked) i.id]);
   }
 
   Future<void> rename(String name) {

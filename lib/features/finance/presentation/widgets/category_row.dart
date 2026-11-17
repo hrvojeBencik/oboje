@@ -9,6 +9,7 @@ import '../bloc/categories_cubit.dart';
 import 'category_dialogs.dart';
 import 'category_monogram.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 
 /// One row in `CategoriesScreen`'s Expense/Income group: a monogram,
 /// the name, tap-to-rename, and swipe-to-delete. A delete refused with
@@ -60,11 +61,9 @@ class CategoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Dismissible(
+        AppSwipeToDelete(
           key: ValueKey(category.id),
-          direction: DismissDirection.endToStart,
-          confirmDismiss: (_) => _delete(context),
-          background: const _DeleteBackground(),
+          confirmDismiss: () => _delete(context),
           child: InkWell(
             onTap: () => showRenameCategoryDialog(context, category),
             child: Padding(
@@ -92,20 +91,6 @@ class CategoryRow extends StatelessWidget {
         if (showDivider)
           Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

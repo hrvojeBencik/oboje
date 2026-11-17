@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_swipe_to_delete.dart';
 import '../../domain/entities/list_item.dart';
 import 'list_item_row.dart';
+
+/// Surface key of the item rows' one-time swipe-to-delete peek.
+const String kItemsSwipePeekKey = 'swipe:items';
 
 /// The unchecked items of a list: a `ReorderableListView` (long-press
 /// anywhere on a row to drag it; the default touch behavior needs no
@@ -44,19 +47,52 @@ class ListItemsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
+    // The default proxy wraps the lifted row in a `Material`, which swaps
+    // the ambient text style and paints its own elevation. This one keeps
+    // the row exactly as it is (the list's own text style is carried over
+    // into the overlay) and only adds a soft lift: a slight scale and the
+    // sheet shadow on a surface-coloured backdrop.
+    final TextStyle ambient = DefaultTextStyle.of(context).style;
+    final AppColorTokens colors = context.colors;
     return ReorderableListView.builder(
       shrinkWrap: true,
+      proxyDecorator: (Widget child, int index, Animation<double> animation) =>
+          AnimatedBuilder(
+            animation: animation,
+            child: DefaultTextStyle(style: ambient, child: child),
+            builder: (BuildContext context, Widget? child) {
+              final double t = Curves.easeOut.transform(animation.value);
+              return Transform.scale(
+                scale: 1 + 0.02 * t,
+                child: DecoratedBox(
+                  key: const Key('reorderProxy'),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+                    boxShadow: t > 0 ? colors.shadowSheet : null,
+                  ),
+                  child: child,
+                ),
+              );
+            },
+          ),
       physics: const NeverScrollableScrollPhysics(),
       onReorderItem: onReorder,
       itemCount: items.length,
       itemBuilder: (BuildContext context, int index) {
         final ListItem item = items[index];
-        return Dismissible(
+        return AppSwipeToDelete(
           key: ValueKey(item.id),
-          direction: DismissDirection.endToStart,
-          onUpdate: AppHaptics.swipeThreshold,
-          onDismissed: (_) => onDeleteItem(item.id),
-          background: const _DeleteBackground(),
+          // The first row is the card's top; the last is its bottom only
+          // when no Done section follows.
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(index == 0 ? AppRadius.radiusMd : 0),
+            bottom: Radius.circular(
+              !hasDone && index == items.length - 1 ? AppRadius.radiusMd : 0,
+            ),
+          ),
+          peekKey: index == 0 ? kItemsSwipePeekKey : null,
+          onDismissed: () => onDeleteItem(item.id),
           child: ListItemRow(
             item: item,
             listType: listType,
@@ -69,20 +105,6 @@ class ListItemsSection extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _DeleteBackground extends StatelessWidget {
-  const _DeleteBackground();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.centerRight,
-      padding: const EdgeInsets.only(right: AppSpacing.space6),
-      color: context.colors.negativeSoft,
-      child: Icon(Icons.delete_outline, color: context.colors.negative),
     );
   }
 }

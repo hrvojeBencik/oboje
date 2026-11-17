@@ -2473,6 +2473,120 @@ abstract class AppLocalizations {
     String planned,
     String status,
   );
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
+  /// No description provided for @swipeDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left to delete'**
+  String get swipeDeleteHint;
+
+  /// No description provided for @deleteItemConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get deleteItemConfirmTitle;
+
+  /// No description provided for @deleteItemConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed for both of you.'**
+  String get deleteItemConfirmBody;
+
+  /// No description provided for @itemSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get itemSaved;
+
+  /// No description provided for @itemTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemTitleHint;
+
+  /// No description provided for @itemNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes'**
+  String get itemNotesHint;
+
+  /// No description provided for @chipPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get chipPrice;
+
+  /// No description provided for @chipPriceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove price'**
+  String get chipPriceRemove;
+
+  /// No description provided for @chipAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get chipAssignee;
+
+  /// No description provided for @chipLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get chipLink;
+
+  /// No description provided for @dueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dueTomorrow;
+
+  /// No description provided for @dueThisWeekend.
+  ///
+  /// In en, this message translates to:
+  /// **'This weekend'**
+  String get dueThisWeekend;
+
+  /// No description provided for @dueNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get dueNextWeek;
+
+  /// No description provided for @dueCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get dueCalendar;
+
+  /// No description provided for @dueDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDateTitle;
+
+  /// No description provided for @assigneeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned to'**
+  String get assigneeTitle;
+
+  /// No description provided for @linkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get linkTitle;
 }
 
 class _AppLocalizationsDelegate

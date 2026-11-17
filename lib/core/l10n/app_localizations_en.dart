@@ -1381,4 +1381,61 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return 'Budget $budget. $spent spent, $planned planned. $status';
   }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get doneAction => 'Done';
+
+  @override
+  String get swipeDeleteHint => 'Swipe left to delete';
+
+  @override
+  String get deleteItemConfirmTitle => 'Delete this item?';
+
+  @override
+  String get deleteItemConfirmBody => 'It will be removed for both of you.';
+
+  @override
+  String get itemSaved => 'Saved';
+
+  @override
+  String get itemTitleHint => 'Item';
+
+  @override
+  String get itemNotesHint => 'Add notes';
+
+  @override
+  String get chipPrice => 'Price';
+
+  @override
+  String get chipPriceRemove => 'Remove price';
+
+  @override
+  String get chipAssignee => 'Assignee';
+
+  @override
+  String get chipLink => 'Link';
+
+  @override
+  String get dueTomorrow => 'Tomorrow';
+
+  @override
+  String get dueThisWeekend => 'This weekend';
+
+  @override
+  String get dueNextWeek => 'Next week';
+
+  @override
+  String get dueCalendar => 'Pick a date';
+
+  @override
+  String get dueDateTitle => 'Due date';
+
+  @override
+  String get assigneeTitle => 'Assigned to';
+
+  @override
+  String get linkTitle => 'Link';
 }

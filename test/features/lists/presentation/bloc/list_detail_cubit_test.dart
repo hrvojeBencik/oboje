@@ -308,5 +308,44 @@ void main() {
         verify(() => deleteList('l1')).called(1);
       },
     );
+
+    test('reorder shows the new order at once and keeps it when the stream '
+        'reports the persisted order', () async {
+      final ListDetailCubit cubit = buildCubit()..start();
+      final List<ListDetailState> seen = <ListDetailState>[];
+      final StreamSubscription<ListDetailState> sub = cubit.stream.listen(
+        seen.add,
+      );
+      listController.add(_list());
+      itemsController.add([
+        _item('a', position: 0),
+        _item('b', position: 1),
+        _item('c', position: 2),
+      ]);
+      await pumpEventQueue();
+      seen.clear();
+
+      await cubit.reorder(0, 2); // a goes after c
+      List<String> ids(ListDetailState s) => [
+        for (final ListItem i in (s as ListDetailLoaded).items) i.id,
+      ];
+      expect(ids(cubit.state), ['b', 'c', 'a']);
+      verify(() => reorderItems('l1', ['b', 'c', 'a'])).called(1);
+
+      // The database reports the same order afterwards.
+      itemsController.add([
+        _item('b', position: 0),
+        _item('c', position: 1),
+        _item('a', position: 2),
+      ]);
+      await pumpEventQueue();
+
+      // Never the old order again.
+      for (final ListDetailState s in seen) {
+        expect(ids(s), ['b', 'c', 'a']);
+      }
+      await sub.cancel();
+      await cubit.close();
+    });
   });
 }

@@ -158,4 +158,35 @@ void main() {
     await tester.pump();
     expect(haptics, <String>['HapticFeedbackType.selectionClick']);
   });
+
+  testWidgets('checkbox and text are vertically centred in the 56px row', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: AppCheckRow(
+              key: const Key('row'),
+              text: 'Kruv',
+              checked: false,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final Rect row = tester.getRect(find.byKey(const Key('row')));
+    final Rect box = tester.getRect(find.byKey(const Key('appCheckBox')));
+    final Rect text = tester.getRect(find.text('Kruv'));
+
+    expect(row.height, 56);
+    expect(box.center.dy, closeTo(row.center.dy, 0.5));
+    expect(text.center.dy, closeTo(row.center.dy, 0.5));
+    // Equal space above and below the content block.
+    expect(box.top - row.top, closeTo(row.bottom - box.bottom, 0.5));
+  });
 }
