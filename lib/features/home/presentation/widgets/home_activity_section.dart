@@ -33,6 +33,14 @@ String activitySentence(
               a.itemText ?? '',
               a.listName ?? '',
             );
+    case PartnerActivityKind.itemsChecked:
+      return a.count > 1
+          ? l10n.activityCheckedItems(partnerName, a.count, a.listName ?? '')
+          : l10n.activityCheckedItem(
+              partnerName,
+              a.itemText ?? '',
+              a.listName ?? '',
+            );
     case PartnerActivityKind.expenseLogged:
       final String amount = formatMoney(a.amount ?? 0, currency: currency);
       final String? category = a.categoryName;
@@ -121,6 +129,7 @@ class _ActivityRow extends StatelessWidget {
   void _open(BuildContext context) {
     switch (activity.kind) {
       case PartnerActivityKind.itemsAdded:
+      case PartnerActivityKind.itemsChecked:
         context.router.push(ListDetailRoute(listId: activity.targetId));
       case PartnerActivityKind.eventAdded:
         context.router.push(EventDetailRoute(eventId: activity.targetId));

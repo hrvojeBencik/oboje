@@ -1855,6 +1855,17 @@ class $ListItemsTable extends ListItems
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _checkedByMeta = const VerificationMeta(
+    'checkedBy',
+  );
+  @override
+  late final GeneratedColumn<String> checkedBy = GeneratedColumn<String>(
+    'checked_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _positionMeta = const VerificationMeta(
     'position',
   );
@@ -1957,6 +1968,7 @@ class $ListItemsTable extends ListItems
     itemText,
     isChecked,
     checkedAt,
+    checkedBy,
     position,
     description,
     url,
@@ -2050,6 +2062,12 @@ class $ListItemsTable extends ListItems
       context.handle(
         _checkedAtMeta,
         checkedAt.isAcceptableOrUnknown(data['checked_at']!, _checkedAtMeta),
+      );
+    }
+    if (data.containsKey('checked_by')) {
+      context.handle(
+        _checkedByMeta,
+        checkedBy.isAcceptableOrUnknown(data['checked_by']!, _checkedByMeta),
       );
     }
     if (data.containsKey('position')) {
@@ -2163,6 +2181,10 @@ class $ListItemsTable extends ListItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}checked_at'],
       ),
+      checkedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}checked_by'],
+      ),
       position: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}position'],
@@ -2218,6 +2240,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
   final String itemText;
   final bool isChecked;
   final DateTime? checkedAt;
+
+  /// Who ticked the item; null when unchecked or ticked before this existed.
+  final String? checkedBy;
   final int position;
   final String? description;
   final String? url;
@@ -2237,6 +2262,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     required this.itemText,
     required this.isChecked,
     this.checkedAt,
+    this.checkedBy,
     required this.position,
     this.description,
     this.url,
@@ -2262,6 +2288,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     map['is_checked'] = Variable<bool>(isChecked);
     if (!nullToAbsent || checkedAt != null) {
       map['checked_at'] = Variable<DateTime>(checkedAt);
+    }
+    if (!nullToAbsent || checkedBy != null) {
+      map['checked_by'] = Variable<String>(checkedBy);
     }
     map['position'] = Variable<int>(position);
     if (!nullToAbsent || description != null) {
@@ -2302,6 +2331,9 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       checkedAt: checkedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(checkedAt),
+      checkedBy: checkedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(checkedBy),
       position: Value(position),
       description: description == null && nullToAbsent
           ? const Value.absent()
@@ -2339,6 +2371,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       itemText: serializer.fromJson<String>(json['itemText']),
       isChecked: serializer.fromJson<bool>(json['isChecked']),
       checkedAt: serializer.fromJson<DateTime?>(json['checkedAt']),
+      checkedBy: serializer.fromJson<String?>(json['checkedBy']),
       position: serializer.fromJson<int>(json['position']),
       description: serializer.fromJson<String?>(json['description']),
       url: serializer.fromJson<String?>(json['url']),
@@ -2365,6 +2398,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       'itemText': serializer.toJson<String>(itemText),
       'isChecked': serializer.toJson<bool>(isChecked),
       'checkedAt': serializer.toJson<DateTime?>(checkedAt),
+      'checkedBy': serializer.toJson<String?>(checkedBy),
       'position': serializer.toJson<int>(position),
       'description': serializer.toJson<String?>(description),
       'url': serializer.toJson<String?>(url),
@@ -2387,6 +2421,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     String? itemText,
     bool? isChecked,
     Value<DateTime?> checkedAt = const Value.absent(),
+    Value<String?> checkedBy = const Value.absent(),
     int? position,
     Value<String?> description = const Value.absent(),
     Value<String?> url = const Value.absent(),
@@ -2406,6 +2441,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     itemText: itemText ?? this.itemText,
     isChecked: isChecked ?? this.isChecked,
     checkedAt: checkedAt.present ? checkedAt.value : this.checkedAt,
+    checkedBy: checkedBy.present ? checkedBy.value : this.checkedBy,
     position: position ?? this.position,
     description: description.present ? description.value : this.description,
     url: url.present ? url.value : this.url,
@@ -2433,6 +2469,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
       itemText: data.itemText.present ? data.itemText.value : this.itemText,
       isChecked: data.isChecked.present ? data.isChecked.value : this.isChecked,
       checkedAt: data.checkedAt.present ? data.checkedAt.value : this.checkedAt,
+      checkedBy: data.checkedBy.present ? data.checkedBy.value : this.checkedBy,
       position: data.position.present ? data.position.value : this.position,
       description: data.description.present
           ? data.description.value
@@ -2467,6 +2504,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
           ..write('itemText: $itemText, ')
           ..write('isChecked: $isChecked, ')
           ..write('checkedAt: $checkedAt, ')
+          ..write('checkedBy: $checkedBy, ')
           ..write('position: $position, ')
           ..write('description: $description, ')
           ..write('url: $url, ')
@@ -2491,6 +2529,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
     itemText,
     isChecked,
     checkedAt,
+    checkedBy,
     position,
     description,
     url,
@@ -2514,6 +2553,7 @@ class ListItemRow extends DataClass implements Insertable<ListItemRow> {
           other.itemText == this.itemText &&
           other.isChecked == this.isChecked &&
           other.checkedAt == this.checkedAt &&
+          other.checkedBy == this.checkedBy &&
           other.position == this.position &&
           other.description == this.description &&
           other.url == this.url &&
@@ -2535,6 +2575,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
   final Value<String> itemText;
   final Value<bool> isChecked;
   final Value<DateTime?> checkedAt;
+  final Value<String?> checkedBy;
   final Value<int> position;
   final Value<String?> description;
   final Value<String?> url;
@@ -2555,6 +2596,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     this.itemText = const Value.absent(),
     this.isChecked = const Value.absent(),
     this.checkedAt = const Value.absent(),
+    this.checkedBy = const Value.absent(),
     this.position = const Value.absent(),
     this.description = const Value.absent(),
     this.url = const Value.absent(),
@@ -2576,6 +2618,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     required String itemText,
     this.isChecked = const Value.absent(),
     this.checkedAt = const Value.absent(),
+    this.checkedBy = const Value.absent(),
     required int position,
     this.description = const Value.absent(),
     this.url = const Value.absent(),
@@ -2604,6 +2647,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     Expression<String>? itemText,
     Expression<bool>? isChecked,
     Expression<DateTime>? checkedAt,
+    Expression<String>? checkedBy,
     Expression<int>? position,
     Expression<String>? description,
     Expression<String>? url,
@@ -2625,6 +2669,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
       if (itemText != null) 'text': itemText,
       if (isChecked != null) 'is_checked': isChecked,
       if (checkedAt != null) 'checked_at': checkedAt,
+      if (checkedBy != null) 'checked_by': checkedBy,
       if (position != null) 'position': position,
       if (description != null) 'description': description,
       if (url != null) 'url': url,
@@ -2649,6 +2694,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     Value<String>? itemText,
     Value<bool>? isChecked,
     Value<DateTime?>? checkedAt,
+    Value<String?>? checkedBy,
     Value<int>? position,
     Value<String?>? description,
     Value<String?>? url,
@@ -2670,6 +2716,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
       itemText: itemText ?? this.itemText,
       isChecked: isChecked ?? this.isChecked,
       checkedAt: checkedAt ?? this.checkedAt,
+      checkedBy: checkedBy ?? this.checkedBy,
       position: position ?? this.position,
       description: description ?? this.description,
       url: url ?? this.url,
@@ -2714,6 +2761,9 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
     }
     if (checkedAt.present) {
       map['checked_at'] = Variable<DateTime>(checkedAt.value);
+    }
+    if (checkedBy.present) {
+      map['checked_by'] = Variable<String>(checkedBy.value);
     }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
@@ -2760,6 +2810,7 @@ class ListItemsCompanion extends UpdateCompanion<ListItemRow> {
           ..write('itemText: $itemText, ')
           ..write('isChecked: $isChecked, ')
           ..write('checkedAt: $checkedAt, ')
+          ..write('checkedBy: $checkedBy, ')
           ..write('position: $position, ')
           ..write('description: $description, ')
           ..write('url: $url, ')
@@ -9181,6 +9232,7 @@ typedef $$ListItemsTableCreateCompanionBuilder = ListItemsCompanion Function({
   required String itemText,
   Value<bool> isChecked,
   Value<DateTime?> checkedAt,
+  Value<String?> checkedBy,
   required int position,
   Value<String?> description,
   Value<String?> url,
@@ -9202,6 +9254,7 @@ typedef $$ListItemsTableUpdateCompanionBuilder = ListItemsCompanion Function({
   Value<String> itemText,
   Value<bool> isChecked,
   Value<DateTime?> checkedAt,
+  Value<String?> checkedBy,
   Value<int> position,
   Value<String?> description,
   Value<String?> url,
@@ -9269,6 +9322,11 @@ class $$ListItemsTableFilterComposer
 
   ColumnFilters<DateTime> get checkedAt => $composableBuilder(
     column: $table.checkedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get checkedBy => $composableBuilder(
+    column: $table.checkedBy,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9372,6 +9430,11 @@ class $$ListItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get checkedBy => $composableBuilder(
+    column: $table.checkedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
@@ -9454,6 +9517,9 @@ class $$ListItemsTableAnnotationComposer
   GeneratedColumn<DateTime> get checkedAt =>
       $composableBuilder(column: $table.checkedAt, builder: (column) => column);
 
+  GeneratedColumn<String> get checkedBy =>
+      $composableBuilder(column: $table.checkedBy, builder: (column) => column);
+
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 
@@ -9530,6 +9596,7 @@ class $$ListItemsTableTableManager
                 Value<String> itemText = const Value.absent(),
                 Value<bool> isChecked = const Value.absent(),
                 Value<DateTime?> checkedAt = const Value.absent(),
+                Value<String?> checkedBy = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> url = const Value.absent(),
@@ -9550,6 +9617,7 @@ class $$ListItemsTableTableManager
                 itemText: itemText,
                 isChecked: isChecked,
                 checkedAt: checkedAt,
+                checkedBy: checkedBy,
                 position: position,
                 description: description,
                 url: url,
@@ -9572,6 +9640,7 @@ class $$ListItemsTableTableManager
                 required String itemText,
                 Value<bool> isChecked = const Value.absent(),
                 Value<DateTime?> checkedAt = const Value.absent(),
+                Value<String?> checkedBy = const Value.absent(),
                 required int position,
                 Value<String?> description = const Value.absent(),
                 Value<String?> url = const Value.absent(),
@@ -9592,6 +9661,7 @@ class $$ListItemsTableTableManager
                 itemText: itemText,
                 isChecked: isChecked,
                 checkedAt: checkedAt,
+                checkedBy: checkedBy,
                 position: position,
                 description: description,
                 url: url,

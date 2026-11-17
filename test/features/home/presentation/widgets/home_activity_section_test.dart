@@ -8,6 +8,49 @@ import 'package:twogether_app/features/home/domain/partner_activity.dart';
 import 'package:twogether_app/features/home/presentation/widgets/home_activity_section.dart';
 
 void main() {
+  testWidgets('check-off rows read "Ana ticked ..." single and grouped', (
+    tester,
+  ) async {
+    final HomeData data = HomeData(
+      partnerName: 'Ana Horvat',
+      partnerInitial: 'A',
+      myName: 'Test',
+      myInitial: 'T',
+      activeLists: const [],
+      balance: RunningBalance.zero,
+      upcoming: const [],
+      currency: 'EUR',
+      activity: [
+        PartnerActivity(
+          kind: PartnerActivityKind.itemsChecked,
+          targetId: 'l1',
+          at: DateTime(2026, 9, 1, 10),
+          listName: 'Groceries',
+          itemText: 'Milk',
+        ),
+        PartnerActivity(
+          kind: PartnerActivityKind.itemsChecked,
+          targetId: 'l2',
+          at: DateTime(2026, 9, 1, 9),
+          count: 3,
+          listName: 'Hardware',
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HomeActivitySection(data: data, now: DateTime(2026, 9, 1, 11)),
+        ),
+      ),
+    );
+    expect(find.text('Ana ticked Milk in Groceries'), findsOneWidget);
+    expect(find.text('Ana ticked 3 items in Hardware'), findsOneWidget);
+  });
+
   testWidgets('activity rows name the partner by first name only', (
     tester,
   ) async {

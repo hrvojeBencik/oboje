@@ -18,9 +18,9 @@ const Duration kActivityBurstGap = Duration(minutes: 5);
 /// [kActivityMaxRows] distinct rows after grouping.
 const int kActivitySourceLimit = 50;
 
-/// Merges the three per-source streams of [PartnerActivityRepository]
+/// Merges the per-source streams of [PartnerActivityRepository]
 /// into Home's "Recent activity": newest first, bursts of item additions
-/// to the same list collapsed, at most [kActivityMaxRows] rows.
+/// or check-offs to the same list collapsed, at most [kActivityMaxRows] rows.
 @injectable
 class WatchPartnerActivityUseCase {
   const WatchPartnerActivityUseCase(this._repository, this._clock);
@@ -30,21 +30,23 @@ class WatchPartnerActivityUseCase {
 
   Stream<List<PartnerActivity>> call() {
     final DateTime since = _clock.now().subtract(kActivityWindow);
-    return combineLatest3(
+    return combineLatest4(
       _repository.watchItemsAdded(since, limit: kActivitySourceLimit),
+      _repository.watchItemsChecked(since, limit: kActivitySourceLimit),
       _repository.watchExpensesLogged(since, limit: kActivitySourceLimit),
       _repository.watchEventsAdded(since, limit: kActivitySourceLimit),
       (
         List<PartnerActivity> items,
+        List<PartnerActivity> checked,
         List<PartnerActivity> expenses,
         List<PartnerActivity> events,
-      ) => mergePartnerActivity([...items, ...expenses, ...events]),
+      ) => mergePartnerActivity([...items, ...checked, ...expenses, ...events]),
     );
   }
 }
 
-/// Sorts [all] newest first, collapses each burst of `itemsAdded` rows for
-/// one list (every item within [gap] of the previous one in the burst)
+/// Sorts [all] newest first, collapses each burst of `itemsAdded` (and, separately,
+/// `itemsChecked`) rows for one list (every item within [gap] of the previous one in the burst)
 /// into a single row counting them, and keeps the first [limit] rows.
 List<PartnerActivity> mergePartnerActivity(
   Iterable<PartnerActivity> all, {
@@ -55,22 +57,24 @@ List<PartnerActivity> mergePartnerActivity(
     ..sort((a, b) => b.at.compareTo(a.at));
 
   final List<PartnerActivity> out = <PartnerActivity>[];
-  // Per list: index of its open burst in [out] and the burst's oldest time.
-  final Map<String, ({int index, DateTime oldest})> open = {};
+  // Per kind and list: index of its open burst in [out] and the burst's oldest time.
+  final Map<(PartnerActivityKind, String), ({int index, DateTime oldest})>
+  open = {};
 
   for (final PartnerActivity a in sorted) {
-    if (a.kind != PartnerActivityKind.itemsAdded) {
+    if (a.kind != PartnerActivityKind.itemsAdded &&
+        a.kind != PartnerActivityKind.itemsChecked) {
       out.add(a);
       continue;
     }
-    final ({int index, DateTime oldest})? burst = open[a.targetId];
+    final ({int index, DateTime oldest})? burst = open[(a.kind, a.targetId)];
     if (burst != null && burst.oldest.difference(a.at) <= gap) {
       out[burst.index] = out[burst.index].copyWith(
         count: out[burst.index].count + a.count,
       );
-      open[a.targetId] = (index: burst.index, oldest: a.at);
+      open[(a.kind, a.targetId)] = (index: burst.index, oldest: a.at);
     } else {
-      open[a.targetId] = (index: out.length, oldest: a.at);
+      open[(a.kind, a.targetId)] = (index: out.length, oldest: a.at);
       out.add(a);
     }
   }

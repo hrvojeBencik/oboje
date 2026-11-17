@@ -2259,6 +2259,24 @@ abstract class AppLocalizations {
   /// **'{name} added {count} items to {list}'**
   String activityAddedItems(String name, int count, String list);
 
+  /// No description provided for @activityCheckedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ticked {item} in {list}'**
+  String activityCheckedItem(String name, String item, String list);
+
+  /// No description provided for @activityCheckedItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ticked {count} items in {list}'**
+  String activityCheckedItems(String name, int count, String list);
+
+  /// No description provided for @checkedByCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String checkedByCaption(String name);
+
   /// No description provided for @activityLoggedExpense.
   ///
   /// In en, this message translates to:

@@ -95,6 +95,36 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
     );
   }
 
+  /// Items ticked by [userId] at or after [since], newest check-off first,
+  /// at most [limit]. Items that are unchecked again (`checked_by` is
+  /// cleared), soft-deleted items and items of deleted lists are excluded.
+  Stream<List<({ListItemRow item, String listName})>> watchItemsCheckedBy(
+    String partnershipId,
+    String userId,
+    DateTime since, {
+    required int limit,
+  }) {
+    final query =
+        select(listItems)
+            .join([innerJoin(lists, lists.id.equalsExp(listItems.listId))])
+          ..where(
+            listItems.partnershipId.equals(partnershipId) &
+                listItems.isChecked.equals(true) &
+                listItems.checkedBy.equals(userId) &
+                listItems.checkedAt.isBiggerOrEqualValue(since) &
+                listItems.deletedAt.isNull() &
+                lists.deletedAt.isNull(),
+          )
+          ..orderBy([OrderingTerm.desc(listItems.checkedAt)])
+          ..limit(limit);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (item: row.readTable(listItems), listName: row.read(lists.name)!),
+      ],
+    );
+  }
+
   /// The item with [id], or `null` if it doesn't exist or is soft-deleted.
   Future<ListItemRow?> getItem(String id) {
     return (select(

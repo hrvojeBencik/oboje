@@ -14,6 +14,13 @@ abstract class PartnerActivityRepository {
     required int limit,
   });
 
+  /// One per item the partner ticked, by `checked_at`; items that are
+  /// unchecked again are not returned.
+  Stream<List<PartnerActivity>> watchItemsChecked(
+    DateTime since, {
+    required int limit,
+  });
+
   /// One per expense the partner logged by hand.
   Stream<List<PartnerActivity>> watchExpensesLogged(
     DateTime since, {

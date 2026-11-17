@@ -156,6 +156,7 @@ class DriftListsRepository implements ListsRepository {
     final updated = row.copyWith(
       isChecked: checked,
       checkedAt: Value(checked ? now : null),
+      checkedBy: Value(checked ? _current.userId : null),
       updatedAt: now,
     );
     await _dao.upsertItem(updated.toCompanion(false));
@@ -207,6 +208,7 @@ class DriftListsRepository implements ListsRepository {
       isPurchased: purchased,
       isChecked: purchased ? true : row.isChecked,
       checkedAt: purchased ? Value(now) : Value(row.checkedAt),
+      checkedBy: purchased ? Value(_current.userId) : Value(row.checkedBy),
       updatedAt: now,
     );
     await _dao.upsertItem(updated.toCompanion(false));

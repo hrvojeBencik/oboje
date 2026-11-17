@@ -46,6 +46,7 @@ extension ListItemRowMapper on ListItemRow {
     text: itemText,
     isChecked: isChecked,
     checkedAt: checkedAt,
+    checkedBy: checkedBy,
     position: position,
     createdBy: createdBy,
     updatedAt: updatedAt,

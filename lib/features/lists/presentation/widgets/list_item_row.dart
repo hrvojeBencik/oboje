@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
@@ -62,16 +65,46 @@ class ListItemRow extends StatelessWidget {
                 )
               : null,
           onTextTap: isComplex ? () => onOpenDetail(item) : null,
-          meta: isComplex
-              ? ComplexItemMeta(
-                  item: item,
-                  currency: currency,
-                  myName: myName,
-                  partnerName: partnerName,
-                )
-              : null,
+          meta: _meta(context, isComplex),
         ),
       ),
     );
+  }
+
+  /// The complex-list meta line and/or the "by Ana" caption (only for
+  /// checked items the partner ticked, never for your own).
+  Widget? _meta(BuildContext context, bool isComplex) {
+    final String? by = partnerName;
+    final bool byPartner =
+        item.isChecked &&
+        by != null &&
+        by.isNotEmpty &&
+        getIt<CurrentPartnership>().authorKind(item.checkedBy) ==
+            AuthorKind.partner;
+    if (!isComplex && !byPartner) return null;
+    final Widget? complex = isComplex
+        ? ComplexItemMeta(
+            item: item,
+            currency: currency,
+            myName: myName,
+            partnerName: partnerName,
+          )
+        : null;
+    if (!byPartner) return complex;
+    final Widget caption = Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.space1),
+      child: Text(
+        AppLocalizations.of(context).checkedByCaption(by),
+        key: const Key('checkedByCaption'),
+        style: context.textStyles.caption,
+      ),
+    );
+    return complex == null
+        ? caption
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [complex, caption],
+          );
   }
 }

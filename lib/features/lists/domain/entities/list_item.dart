@@ -13,6 +13,7 @@ abstract class ListItem with _$ListItem {
     required String text,
     required bool isChecked,
     DateTime? checkedAt,
+    String? checkedBy,
     required int position,
     required String createdBy,
     required DateTime updatedAt,

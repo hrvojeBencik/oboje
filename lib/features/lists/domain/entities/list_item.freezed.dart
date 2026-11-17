@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ListItem {
 
- String get id; String get listId; String get text; bool get isChecked; DateTime? get checkedAt; int get position; String get createdBy; DateTime get updatedAt; String? get description; String? get url; DateTime? get dueDate; int? get estimatedCost; String? get assignedTo; bool get isPurchased; String? get linkedTransactionId;
+ String get id; String get listId; String get text; bool get isChecked; DateTime? get checkedAt; String? get checkedBy; int get position; String get createdBy; DateTime get updatedAt; String? get description; String? get url; DateTime? get dueDate; int? get estimatedCost; String? get assignedTo; bool get isPurchased; String? get linkedTransactionId;
 /// Create a copy of ListItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ListItemCopyWith<ListItem> get copyWith => _$ListItemCopyWithImpl<ListItem>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as ListItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.listId, _this.listId) || other.listId == _this.listId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.isChecked, _this.isChecked) || other.isChecked == _this.isChecked)&&(identical(other.checkedAt, _this.checkedAt) || other.checkedAt == _this.checkedAt)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.estimatedCost, _this.estimatedCost) || other.estimatedCost == _this.estimatedCost)&&(identical(other.assignedTo, _this.assignedTo) || other.assignedTo == _this.assignedTo)&&(identical(other.isPurchased, _this.isPurchased) || other.isPurchased == _this.isPurchased)&&(identical(other.linkedTransactionId, _this.linkedTransactionId) || other.linkedTransactionId == _this.linkedTransactionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.listId, _this.listId) || other.listId == _this.listId)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.isChecked, _this.isChecked) || other.isChecked == _this.isChecked)&&(identical(other.checkedAt, _this.checkedAt) || other.checkedAt == _this.checkedAt)&&(identical(other.checkedBy, _this.checkedBy) || other.checkedBy == _this.checkedBy)&&(identical(other.position, _this.position) || other.position == _this.position)&&(identical(other.createdBy, _this.createdBy) || other.createdBy == _this.createdBy)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&(identical(other.estimatedCost, _this.estimatedCost) || other.estimatedCost == _this.estimatedCost)&&(identical(other.assignedTo, _this.assignedTo) || other.assignedTo == _this.assignedTo)&&(identical(other.isPurchased, _this.isPurchased) || other.isPurchased == _this.isPurchased)&&(identical(other.linkedTransactionId, _this.linkedTransactionId) || other.linkedTransactionId == _this.linkedTransactionId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ListItem;
-  return Object.hash(runtimeType,_this.id,_this.listId,_this.text,_this.isChecked,_this.checkedAt,_this.position,_this.createdBy,_this.updatedAt,_this.description,_this.url,_this.dueDate,_this.estimatedCost,_this.assignedTo,_this.isPurchased,_this.linkedTransactionId);
+  return Object.hash(runtimeType,_this.id,_this.listId,_this.text,_this.isChecked,_this.checkedAt,_this.checkedBy,_this.position,_this.createdBy,_this.updatedAt,_this.description,_this.url,_this.dueDate,_this.estimatedCost,_this.assignedTo,_this.isPurchased,_this.linkedTransactionId);
 }
 
 @override
 String toString() {
   final _this = this as ListItem;
-  return 'ListItem(id: ${_this.id}, listId: ${_this.listId}, text: ${_this.text}, isChecked: ${_this.isChecked}, checkedAt: ${_this.checkedAt}, position: ${_this.position}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt}, description: ${_this.description}, url: ${_this.url}, dueDate: ${_this.dueDate}, estimatedCost: ${_this.estimatedCost}, assignedTo: ${_this.assignedTo}, isPurchased: ${_this.isPurchased}, linkedTransactionId: ${_this.linkedTransactionId})';
+  return 'ListItem(id: ${_this.id}, listId: ${_this.listId}, text: ${_this.text}, isChecked: ${_this.isChecked}, checkedAt: ${_this.checkedAt}, checkedBy: ${_this.checkedBy}, position: ${_this.position}, createdBy: ${_this.createdBy}, updatedAt: ${_this.updatedAt}, description: ${_this.description}, url: ${_this.url}, dueDate: ${_this.dueDate}, estimatedCost: ${_this.estimatedCost}, assignedTo: ${_this.assignedTo}, isPurchased: ${_this.isPurchased}, linkedTransactionId: ${_this.linkedTransactionId})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ListItemCopyWith<$Res>  {
   factory $ListItemCopyWith(ListItem value, $Res Function(ListItem) _then) = _$ListItemCopyWithImpl;
 @useResult
 $Res call({
- String id, String listId, String text, bool isChecked, DateTime? checkedAt, int position, String createdBy, DateTime updatedAt, String? description, String? url, DateTime? dueDate, int? estimatedCost, String? assignedTo, bool isPurchased, String? linkedTransactionId
+ String id, String listId, String text, bool isChecked, DateTime? checkedAt, String? checkedBy, int position, String createdBy, DateTime updatedAt, String? description, String? url, DateTime? dueDate, int? estimatedCost, String? assignedTo, bool isPurchased, String? linkedTransactionId
 });
 
 
@@ -68,14 +68,15 @@ class _$ListItemCopyWithImpl<$Res>
 
 /// Create a copy of ListItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? listId = null,Object? text = null,Object? isChecked = null,Object? checkedAt = freezed,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? description = freezed,Object? url = freezed,Object? dueDate = freezed,Object? estimatedCost = freezed,Object? assignedTo = freezed,Object? isPurchased = null,Object? linkedTransactionId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? listId = null,Object? text = null,Object? isChecked = null,Object? checkedAt = freezed,Object? checkedBy = freezed,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? description = freezed,Object? url = freezed,Object? dueDate = freezed,Object? estimatedCost = freezed,Object? assignedTo = freezed,Object? isPurchased = null,Object? linkedTransactionId = freezed,}) {
   return _then(ListItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,isChecked: null == isChecked ? _self.isChecked : isChecked // ignore: cast_nullable_to_non_nullable
 as bool,checkedAt: freezed == checkedAt ? _self.checkedAt : checkedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as DateTime?,checkedBy: freezed == checkedBy ? _self.checkedBy : checkedBy // ignore: cast_nullable_to_non_nullable
+as String?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as int,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
@@ -170,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  String? checkedBy,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ListItem() when $default != null:
-return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
+return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.checkedBy,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
   return orElse();
 
 }
@@ -191,10 +192,10 @@ return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  String? checkedBy,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)  $default,) {final _that = this;
 switch (_that) {
 case _ListItem():
-return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
+return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.checkedBy,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +212,10 @@ return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String listId,  String text,  bool isChecked,  DateTime? checkedAt,  String? checkedBy,  int position,  String createdBy,  DateTime updatedAt,  String? description,  String? url,  DateTime? dueDate,  int? estimatedCost,  String? assignedTo,  bool isPurchased,  String? linkedTransactionId)?  $default,) {final _that = this;
 switch (_that) {
 case _ListItem() when $default != null:
-return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
+return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt,_that.checkedBy,_that.position,_that.createdBy,_that.updatedAt,_that.description,_that.url,_that.dueDate,_that.estimatedCost,_that.assignedTo,_that.isPurchased,_that.linkedTransactionId);case _:
   return null;
 
 }
@@ -226,7 +227,7 @@ return $default(_that.id,_that.listId,_that.text,_that.isChecked,_that.checkedAt
 
 
 class _ListItem implements ListItem {
-  const _ListItem({required this.id, required this.listId, required this.text, required this.isChecked, this.checkedAt, required this.position, required this.createdBy, required this.updatedAt, this.description, this.url, this.dueDate, this.estimatedCost, this.assignedTo, this.isPurchased = false, this.linkedTransactionId});
+  const _ListItem({required this.id, required this.listId, required this.text, required this.isChecked, this.checkedAt, this.checkedBy, required this.position, required this.createdBy, required this.updatedAt, this.description, this.url, this.dueDate, this.estimatedCost, this.assignedTo, this.isPurchased = false, this.linkedTransactionId});
   
 
 @override final  String id;
@@ -234,6 +235,7 @@ class _ListItem implements ListItem {
 @override final  String text;
 @override final  bool isChecked;
 @override final  DateTime? checkedAt;
+@override final  String? checkedBy;
 @override final  int position;
 @override final  String createdBy;
 @override final  DateTime updatedAt;
@@ -255,18 +257,18 @@ _$ListItemCopyWith<_ListItem> get copyWith => __$ListItemCopyWithImpl<_ListItem>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.listId, listId) || other.listId == listId)&&(identical(other.text, text) || other.text == text)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&(identical(other.position, position) || other.position == position)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.url, url) || other.url == url)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.estimatedCost, estimatedCost) || other.estimatedCost == estimatedCost)&&(identical(other.assignedTo, assignedTo) || other.assignedTo == assignedTo)&&(identical(other.isPurchased, isPurchased) || other.isPurchased == isPurchased)&&(identical(other.linkedTransactionId, linkedTransactionId) || other.linkedTransactionId == linkedTransactionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListItem&&(identical(other.id, id) || other.id == id)&&(identical(other.listId, listId) || other.listId == listId)&&(identical(other.text, text) || other.text == text)&&(identical(other.isChecked, isChecked) || other.isChecked == isChecked)&&(identical(other.checkedAt, checkedAt) || other.checkedAt == checkedAt)&&(identical(other.checkedBy, checkedBy) || other.checkedBy == checkedBy)&&(identical(other.position, position) || other.position == position)&&(identical(other.createdBy, createdBy) || other.createdBy == createdBy)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.url, url) || other.url == url)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&(identical(other.estimatedCost, estimatedCost) || other.estimatedCost == estimatedCost)&&(identical(other.assignedTo, assignedTo) || other.assignedTo == assignedTo)&&(identical(other.isPurchased, isPurchased) || other.isPurchased == isPurchased)&&(identical(other.linkedTransactionId, linkedTransactionId) || other.linkedTransactionId == linkedTransactionId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,listId,text,isChecked,checkedAt,position,createdBy,updatedAt,description,url,dueDate,estimatedCost,assignedTo,isPurchased,linkedTransactionId);
+    return Object.hash(runtimeType,id,listId,text,isChecked,checkedAt,checkedBy,position,createdBy,updatedAt,description,url,dueDate,estimatedCost,assignedTo,isPurchased,linkedTransactionId);
 }
 
 @override
 String toString() {
-    return 'ListItem(id: $id, listId: $listId, text: $text, isChecked: $isChecked, checkedAt: $checkedAt, position: $position, createdBy: $createdBy, updatedAt: $updatedAt, description: $description, url: $url, dueDate: $dueDate, estimatedCost: $estimatedCost, assignedTo: $assignedTo, isPurchased: $isPurchased, linkedTransactionId: $linkedTransactionId)';
+    return 'ListItem(id: $id, listId: $listId, text: $text, isChecked: $isChecked, checkedAt: $checkedAt, checkedBy: $checkedBy, position: $position, createdBy: $createdBy, updatedAt: $updatedAt, description: $description, url: $url, dueDate: $dueDate, estimatedCost: $estimatedCost, assignedTo: $assignedTo, isPurchased: $isPurchased, linkedTransactionId: $linkedTransactionId)';
 }
 
 
@@ -277,7 +279,7 @@ abstract mixin class _$ListItemCopyWith<$Res> implements $ListItemCopyWith<$Res>
   factory _$ListItemCopyWith(_ListItem value, $Res Function(_ListItem) _then) = __$ListItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String listId, String text, bool isChecked, DateTime? checkedAt, int position, String createdBy, DateTime updatedAt, String? description, String? url, DateTime? dueDate, int? estimatedCost, String? assignedTo, bool isPurchased, String? linkedTransactionId
+ String id, String listId, String text, bool isChecked, DateTime? checkedAt, String? checkedBy, int position, String createdBy, DateTime updatedAt, String? description, String? url, DateTime? dueDate, int? estimatedCost, String? assignedTo, bool isPurchased, String? linkedTransactionId
 });
 
 
@@ -294,14 +296,15 @@ class __$ListItemCopyWithImpl<$Res>
 
 /// Create a copy of ListItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? listId = null,Object? text = null,Object? isChecked = null,Object? checkedAt = freezed,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? description = freezed,Object? url = freezed,Object? dueDate = freezed,Object? estimatedCost = freezed,Object? assignedTo = freezed,Object? isPurchased = null,Object? linkedTransactionId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? listId = null,Object? text = null,Object? isChecked = null,Object? checkedAt = freezed,Object? checkedBy = freezed,Object? position = null,Object? createdBy = null,Object? updatedAt = null,Object? description = freezed,Object? url = freezed,Object? dueDate = freezed,Object? estimatedCost = freezed,Object? assignedTo = freezed,Object? isPurchased = null,Object? linkedTransactionId = freezed,}) {
   return _then(_ListItem(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,listId: null == listId ? _self.listId : listId // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,isChecked: null == isChecked ? _self.isChecked : isChecked // ignore: cast_nullable_to_non_nullable
 as bool,checkedAt: freezed == checkedAt ? _self.checkedAt : checkedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
+as DateTime?,checkedBy: freezed == checkedBy ? _self.checkedBy : checkedBy // ignore: cast_nullable_to_non_nullable
+as String?,position: null == position ? _self.position : position // ignore: cast_nullable_to_non_nullable
 as int,createdBy: null == createdBy ? _self.createdBy : createdBy // ignore: cast_nullable_to_non_nullable
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable

@@ -1,3 +1,5 @@
+import 'legacy_list_items.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
@@ -148,6 +150,7 @@ void main() {
                 is_pinned INTEGER NOT NULL DEFAULT 0
               )
             ''');
+          raw.execute(kListItemsV4Sql);
           raw.execute('PRAGMA user_version = 2');
         },
       ),

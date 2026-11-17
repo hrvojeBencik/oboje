@@ -1,3 +1,5 @@
+import 'legacy_list_items.dart';
+
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +104,7 @@ void main() {
                 is_pinned INTEGER NOT NULL DEFAULT 0
               )
             ''');
+            raw.execute(kListItemsV4Sql);
             raw.execute('PRAGMA user_version = 1');
           },
         ),
