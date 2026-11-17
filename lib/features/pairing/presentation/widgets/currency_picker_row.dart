@@ -2,19 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_chip.dart';
-
-/// Currencies offered for a new partnership, matching the currency row in
-/// `PairingGenerate.dc.html`.
-const List<String> pairingCurrencies = <String>[
-  'EUR',
-  'RSD',
-  'USD',
-  'GBP',
-  'CHF',
-];
+import '../../../../shared/widgets/app_currency_picker_sheet.dart';
 
 /// Row showing [currency], opening a bottom-sheet picker when [enabled]
 /// (i.e. before a code has been generated; once `PairingState.waiting` is
@@ -32,21 +22,9 @@ class CurrencyPickerRow extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   Future<void> _pick(BuildContext context) async {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String? selected = await AppBottomSheet.show<String>(
+    final String? selected = await showCurrencyPickerSheet(
       context,
-      title: l10n.pairingCurrencyPickerTitle,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final String c in pairingCurrencies)
-            ListTile(
-              title: Text(c, style: context.textStyles.body),
-              trailing: c == currency ? const Icon(Icons.check) : null,
-              onTap: () => Navigator.of(context).pop(c),
-            ),
-        ],
-      ),
+      selected: currency,
     );
     if (selected != null) onChanged(selected);
   }

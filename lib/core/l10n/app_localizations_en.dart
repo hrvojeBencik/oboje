@@ -320,6 +320,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingCurrencyPickerTitle => 'Choose currency';
 
   @override
+  String get currencyPickerSearchHint => 'Search by code, name or symbol';
+
+  @override
+  String get currencyPickerCommon => 'Common';
+
+  @override
+  String get currencyPickerAll => 'All currencies';
+
+  @override
+  String get currencyPickerNoResults => 'No currency found';
+
+  @override
   String get pairingWaitingLabel => 'Waiting for your partner…';
 
   @override

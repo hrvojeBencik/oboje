@@ -19,7 +19,7 @@ class PairingChooseView extends StatefulWidget {
 }
 
 class _PairingChooseViewState extends State<PairingChooseView> {
-  String _currency = pairingCurrencies.first;
+  String _currency = 'EUR';
 
   @override
   Widget build(BuildContext context) {
