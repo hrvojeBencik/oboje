@@ -225,7 +225,7 @@ import 'package:twogether_app/features/lists/domain/usecases/update_item_use_cas
 import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case.dart'
     as _i942;
 import 'package:twogether_app/features/lists/domain/usecases/watch_items_use_case.dart'
-    as _i510;
+    as _i513;
 import 'package:twogether_app/features/lists/domain/usecases/watch_list_use_case.dart'
     as _i797;
 import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart'
@@ -270,6 +270,18 @@ import 'package:twogether_app/features/settings/presentation/bloc/delete_account
     as _i1070;
 import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart'
     as _i852;
+import 'package:twogether_app/features/shortcuts/data/deep_link_service.dart'
+    as _i510;
+import 'package:twogether_app/features/shortcuts/data/quick_actions_gateway.dart'
+    as _i1013;
+import 'package:twogether_app/features/shortcuts/data/quick_actions_service.dart'
+    as _i28;
+import 'package:twogether_app/features/shortcuts/domain/app_action_dispatcher.dart'
+    as _i676;
+import 'package:twogether_app/features/shortcuts/domain/app_action_ui.dart'
+    as _i432;
+import 'package:twogether_app/features/shortcuts/presentation/root_app_action_ui.dart'
+    as _i13;
 
 const String _test = 'test';
 const String _prod = 'prod';
@@ -329,6 +341,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i494.FakeAuthRepository(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i1013.QuickActionsGateway>(
+      () => _i1013.PluginQuickActionsGateway(),
+    );
     gh.lazySingleton<_i436.HintStore>(
       () => _i934.FakeHintStore(),
       registerFor: {_test},
@@ -365,6 +380,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i266.SignUpWithEmailUseCase>(
       () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.lazySingleton<_i510.DeepLinkSource>(
+      () => _i510.AppLinksDeepLinkSource(),
     );
     gh.lazySingleton<_i1050.AttachmentStorage>(
       () => _i511.SupabaseAttachmentStorage(gh<_i454.SupabaseClient>()),
@@ -552,8 +570,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i942.WatchItemUseCase>(
       () => _i942.WatchItemUseCase(gh<_i895.ListsRepository>()),
     );
-    gh.factory<_i510.WatchItemsUseCase>(
-      () => _i510.WatchItemsUseCase(gh<_i895.ListsRepository>()),
+    gh.factory<_i513.WatchItemsUseCase>(
+      () => _i513.WatchItemsUseCase(gh<_i895.ListsRepository>()),
     );
     gh.factory<_i797.WatchListUseCase>(
       () => _i797.WatchListUseCase(gh<_i895.ListsRepository>()),
@@ -565,7 +583,7 @@ extension GetItInjectableX on _i174.GetIt {
       (listId, _) => _i671.ListDetailCubit(
         listId,
         gh<_i797.WatchListUseCase>(),
-        gh<_i510.WatchItemsUseCase>(),
+        gh<_i513.WatchItemsUseCase>(),
         gh<_i285.AddItemUseCase>(),
         gh<_i658.SetCheckedUseCase>(),
         gh<_i182.DeleteItemUseCase>(),
@@ -665,6 +683,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i627.FinanceRepository>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i432.AppActionUi>(
+      () => _i13.RootAppActionUi(
+        gh<_i247.RootNavigator>(),
+        gh<_i533.AppRouter>(),
       ),
     );
     gh.factory<_i135.FirstRunGate>(
@@ -909,6 +933,30 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.SyncEngine>(),
         gh<_i187.DeleteAccountUseCase>(),
         gh<_i212.SessionCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i676.AppActionDispatcher>(
+      () => _i676.AppActionDispatcher(
+        gh<_i212.SessionCubit>(),
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i285.AddItemUseCase>(),
+        gh<_i846.LastUsedList>(),
+        gh<_i432.AppActionUi>(),
+      ),
+    );
+    gh.lazySingleton<_i28.QuickActionsService>(
+      () => _i28.QuickActionsService(
+        gh<_i1013.QuickActionsGateway>(),
+        gh<_i676.AppActionDispatcher>(),
+        gh<_i212.SessionCubit>(),
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i955.LocaleCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i510.DeepLinkService>(
+      () => _i510.DeepLinkService(
+        gh<_i510.DeepLinkSource>(),
+        gh<_i676.AppActionDispatcher>(),
       ),
     );
     return this;

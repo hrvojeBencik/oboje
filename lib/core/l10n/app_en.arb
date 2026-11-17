@@ -915,5 +915,16 @@
     "placeholders": {
       "day": { "type": "int" }
     }
+  },
+  "shortcutAddToList": "Add to list",
+  "shortcutLogExpense": "Log expense",
+  "shortcutAddEvent": "Add event",
+  "shortcutStartShopping": "Start shopping",
+  "deepLinkItemAdded": "Added {item} to {list}",
+  "@deepLinkItemAdded": {
+    "placeholders": {
+      "item": { "type": "String" },
+      "list": { "type": "String" }
+    }
   }
 }

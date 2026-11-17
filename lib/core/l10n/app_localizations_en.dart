@@ -1636,4 +1636,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String overviewDailySemantics(int day) {
     return 'Daily spending, highest on day $day';
   }
+
+  @override
+  String get shortcutAddToList => 'Add to list';
+
+  @override
+  String get shortcutLogExpense => 'Log expense';
+
+  @override
+  String get shortcutAddEvent => 'Add event';
+
+  @override
+  String get shortcutStartShopping => 'Start shopping';
+
+  @override
+  String deepLinkItemAdded(String item, String list) {
+    return 'Added $item to $list';
+  }
 }

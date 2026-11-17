@@ -1665,4 +1665,21 @@ class AppLocalizationsHr extends AppLocalizations {
   String overviewDailySemantics(int day) {
     return 'Dnevna potrošnja, najviše $day. dan u mjesecu';
   }
+
+  @override
+  String get shortcutAddToList => 'Dodaj na popis';
+
+  @override
+  String get shortcutLogExpense => 'Zabilježi trošak';
+
+  @override
+  String get shortcutAddEvent => 'Dodaj događaj';
+
+  @override
+  String get shortcutStartShopping => 'Kreni u kupnju';
+
+  @override
+  String deepLinkItemAdded(String item, String list) {
+    return 'Dodano: $item u $list';
+  }
 }
