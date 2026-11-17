@@ -1470,4 +1470,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsCurrencyOffline =>
       'You are offline. Connect to the internet to change the currency.';
+
+  @override
+  String get overviewEntryTitle => 'Spending overview';
+
+  @override
+  String get overviewEntrySubtitle => 'By category and who paid';
+
+  @override
+  String get overviewTitle => 'Spending';
+
+  @override
+  String get overviewTotalCaption => 'TOTAL SPENT';
+
+  @override
+  String get overviewFirstMonth => 'First month';
+
+  @override
+  String overviewLess(String amount, String month) {
+    return '$amount less than $month';
+  }
+
+  @override
+  String overviewMore(String amount, String month) {
+    return '$amount more than $month';
+  }
+
+  @override
+  String overviewSame(String month) {
+    return 'Same as $month';
+  }
+
+  @override
+  String get overviewByCategory => 'By category';
+
+  @override
+  String get overviewUncategorized => 'No category';
+
+  @override
+  String get overviewWhoPaid => 'Who paid';
+
+  @override
+  String overviewYouPaid(String amount) {
+    return 'You paid $amount';
+  }
+
+  @override
+  String overviewPartnerPaid(String name, String amount) {
+    return '$name paid $amount';
+  }
+
+  @override
+  String overviewSharedPaid(String amount) {
+    return 'Shared $amount';
+  }
+
+  @override
+  String get overviewDaily => 'Daily rhythm';
+
+  @override
+  String overviewEmptyTitle(String month) {
+    return 'No spending in $month';
+  }
+
+  @override
+  String get overviewEmptyBody => 'Add an expense and it shows up here.';
+
+  @override
+  String get overviewPrevMonth => 'Previous month';
+
+  @override
+  String get overviewNextMonth => 'Next month';
+
+  @override
+  String overviewCategorySemantics(String name, int percent) {
+    return '$name $percent percent';
+  }
+
+  @override
+  String overviewChartSemantics(String summary) {
+    return 'Spending by category: $summary';
+  }
+
+  @override
+  String overviewDailySemantics(int day) {
+    return 'Daily spending, highest on day $day';
+  }
 }

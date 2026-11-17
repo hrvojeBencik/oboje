@@ -164,6 +164,8 @@ import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_c
     as _i1069;
 import 'package:twogether_app/features/finance/domain/usecases/watch_month_summary_use_case.dart'
     as _i205;
+import 'package:twogether_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart'
+    as _i554;
 import 'package:twogether_app/features/finance/domain/usecases/watch_rules_use_case.dart'
     as _i595;
 import 'package:twogether_app/features/finance/domain/usecases/watch_running_balance_use_case.dart'
@@ -182,6 +184,8 @@ import 'package:twogether_app/features/finance/presentation/bloc/fund_detail_cub
     as _i547;
 import 'package:twogether_app/features/finance/presentation/bloc/recurring_cubit.dart'
     as _i864;
+import 'package:twogether_app/features/finance/presentation/bloc/spending_overview_cubit.dart'
+    as _i10;
 import 'package:twogether_app/features/home/data/drift_partner_activity_repository.dart'
     as _i672;
 import 'package:twogether_app/features/home/domain/repositories/partner_activity_repository.dart'
@@ -480,6 +484,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i205.WatchMonthSummaryUseCase>(
       () => _i205.WatchMonthSummaryUseCase(gh<_i627.FinanceRepository>()),
     );
+    gh.factory<_i554.WatchMonthTransactionsUseCase>(
+      () => _i554.WatchMonthTransactionsUseCase(gh<_i627.FinanceRepository>()),
+    );
     gh.factory<_i595.WatchRulesUseCase>(
       () => _i595.WatchRulesUseCase(gh<_i627.FinanceRepository>()),
     );
@@ -570,6 +577,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
       ),
       registerFor: {_prod},
+    );
+    gh.factory<_i10.SpendingOverviewCubit>(
+      () => _i10.SpendingOverviewCubit(
+        gh<_i554.WatchMonthTransactionsUseCase>(),
+        gh<_i796.WatchCategoriesUseCase>(),
+        gh<_i841.Clock>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i590.AppDatabase>(),
+      ),
     );
     gh.lazySingleton<_i955.LocaleCubit>(
       () => _i955.LocaleCubit(gh<_i292.LocaleStore>()),

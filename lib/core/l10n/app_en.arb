@@ -796,5 +796,81 @@
     }
   },
   "settingsCurrencyChangeConfirm": "Change",
-  "settingsCurrencyOffline": "You are offline. Connect to the internet to change the currency."
+  "settingsCurrencyOffline": "You are offline. Connect to the internet to change the currency.",
+  "overviewEntryTitle": "Spending overview",
+  "overviewEntrySubtitle": "By category and who paid",
+  "overviewTitle": "Spending",
+  "overviewTotalCaption": "TOTAL SPENT",
+  "overviewFirstMonth": "First month",
+  "overviewLess": "{amount} less than {month}",
+  "@overviewLess": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "overviewMore": "{amount} more than {month}",
+  "@overviewMore": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "month": { "type": "String" }
+    }
+  },
+  "overviewSame": "Same as {month}",
+  "@overviewSame": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "overviewByCategory": "By category",
+  "overviewUncategorized": "No category",
+  "overviewWhoPaid": "Who paid",
+  "overviewYouPaid": "You paid {amount}",
+  "@overviewYouPaid": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "overviewPartnerPaid": "{name} paid {amount}",
+  "@overviewPartnerPaid": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "overviewSharedPaid": "Shared {amount}",
+  "@overviewSharedPaid": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "overviewDaily": "Daily rhythm",
+  "overviewEmptyTitle": "No spending in {month}",
+  "@overviewEmptyTitle": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "overviewEmptyBody": "Add an expense and it shows up here.",
+  "overviewPrevMonth": "Previous month",
+  "overviewNextMonth": "Next month",
+  "overviewCategorySemantics": "{name} {percent} percent",
+  "@overviewCategorySemantics": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "overviewChartSemantics": "Spending by category: {summary}",
+  "@overviewChartSemantics": {
+    "placeholders": {
+      "summary": { "type": "String" }
+    }
+  },
+  "overviewDailySemantics": "Daily spending, highest on day {day}",
+  "@overviewDailySemantics": {
+    "placeholders": {
+      "day": { "type": "int" }
+    }
+  }
 }

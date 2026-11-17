@@ -1497,4 +1497,90 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get settingsCurrencyOffline =>
       'Nisi na mreži. Poveži se s internetom da promijeniš valutu.';
+
+  @override
+  String get overviewEntryTitle => 'Pregled potrošnje';
+
+  @override
+  String get overviewEntrySubtitle => 'Po kategorijama i tko je platio';
+
+  @override
+  String get overviewTitle => 'Potrošnja';
+
+  @override
+  String get overviewTotalCaption => 'UKUPNO POTROŠENO';
+
+  @override
+  String get overviewFirstMonth => 'Prvi mjesec';
+
+  @override
+  String overviewLess(String amount, String month) {
+    return '$amount manje nego $month';
+  }
+
+  @override
+  String overviewMore(String amount, String month) {
+    return '$amount više nego $month';
+  }
+
+  @override
+  String overviewSame(String month) {
+    return 'Isto kao $month';
+  }
+
+  @override
+  String get overviewByCategory => 'Po kategorijama';
+
+  @override
+  String get overviewUncategorized => 'Bez kategorije';
+
+  @override
+  String get overviewWhoPaid => 'Tko je platio';
+
+  @override
+  String overviewYouPaid(String amount) {
+    return 'Ti: $amount';
+  }
+
+  @override
+  String overviewPartnerPaid(String name, String amount) {
+    return '$name: $amount';
+  }
+
+  @override
+  String overviewSharedPaid(String amount) {
+    return 'Zajedno $amount';
+  }
+
+  @override
+  String get overviewDaily => 'Dnevni ritam';
+
+  @override
+  String overviewEmptyTitle(String month) {
+    return 'Nema potrošnje: $month';
+  }
+
+  @override
+  String get overviewEmptyBody => 'Dodaj trošak i pojavit će se ovdje.';
+
+  @override
+  String get overviewPrevMonth => 'Prethodni mjesec';
+
+  @override
+  String get overviewNextMonth => 'Sljedeći mjesec';
+
+  @override
+  String overviewCategorySemantics(String name, int percent) {
+    return '$name $percent posto';
+  }
+
+  @override
+  String overviewChartSemantics(String summary) {
+    return 'Potrošnja po kategorijama: $summary';
+  }
+
+  @override
+  String overviewDailySemantics(int day) {
+    return 'Dnevna potrošnja, najviše $day. dan u mjesecu';
+  }
 }

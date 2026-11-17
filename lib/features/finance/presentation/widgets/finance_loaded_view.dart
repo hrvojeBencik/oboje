@@ -11,6 +11,7 @@ import '../bloc/finance_state.dart';
 import 'finance_funds_view.dart';
 import 'finance_header.dart';
 import 'finance_transactions_view.dart';
+import 'spending_overview_entry.dart';
 
 /// The populated screen, as slivers: [FinanceHeader], the Transactions/Funds
 /// segmented control, then whichever segment's view.
@@ -32,6 +33,8 @@ class FinanceLoadedView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FinanceHeader(state: state, currency: currency),
+              const SizedBox(height: AppSpacing.space4),
+              SpendingOverviewEntry(month: state.month),
               const SizedBox(height: AppSpacing.space6),
               AppSegmentedControl(
                 segments: [l10n.segmentTransactions, l10n.segmentFunds],

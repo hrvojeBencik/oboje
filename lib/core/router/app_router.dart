@@ -26,6 +26,7 @@ class AppRouter extends RootStackRouter {
     AutoRoute(page: EventDetailRoute.page),
     AutoRoute(page: RecurringRoute.page),
     AutoRoute(page: CategoriesRoute.page),
+    AutoRoute(page: SpendingOverviewRoute.page),
     AutoRoute(
       page: HomeShellRoute.page,
       children: [
