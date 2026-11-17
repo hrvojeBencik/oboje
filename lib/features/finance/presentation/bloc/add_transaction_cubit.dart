@@ -15,6 +15,7 @@ import '../../../attachments/domain/entities/attachment.dart';
 import '../../../attachments/domain/repositories/attachments_repository.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/category_hint_matcher.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/finance_failure.dart';
@@ -229,6 +230,13 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         if (c.kind == kind && !c.isSystem) c.id,
     };
     if (offered.isEmpty) return s;
+    final String? hinted = kind == CategoryKind.expense
+        ? matchCategoryByHints(<Category>[
+            for (final Category c in data.categories)
+              if (offered.contains(c.id)) c,
+          ], prefill?.categoryHints ?? const <String>[])
+        : null;
+    if (hinted != null) return s.copyWith(categoryId: hinted);
     Transaction? last;
     for (final Transaction t in data.txns) {
       if (t.type != txType || !offered.contains(t.categoryId)) continue;
