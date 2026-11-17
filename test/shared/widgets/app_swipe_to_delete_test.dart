@@ -176,7 +176,8 @@ void main() {
     visit(root);
     expect(withAction, isNotNull);
 
-    tester.binding.rootPipelineOwner.semanticsOwner!.performAction(
+    // ignore: deprecated_member_use
+    tester.binding.pipelineOwner.semanticsOwner!.performAction(
       withAction!.id,
       SemanticsAction.customAction,
       CustomSemanticsAction.getIdentifier(
