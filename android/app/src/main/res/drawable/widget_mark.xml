@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two open arcs of the app icon (tool/brand/oboje_mark.py), white;
+     tinted per widget. Icon grid: radius 213, stroke 100, 953 x 697 extent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="29.3dp"
+    android:viewportWidth="953"
+    android:viewportHeight="697">
+    <path
+        android:pathData="M263,476 A213,213 0 1 1 476,263"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="100"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M690,221 A213,213 0 1 1 477,434"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="100"
+        android:strokeLineCap="round" />
+</vector>

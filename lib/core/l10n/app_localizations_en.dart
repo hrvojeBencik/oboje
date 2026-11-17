@@ -1686,4 +1686,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String deepLinkItemAdded(String item, String list) {
     return 'Added $item to $list';
   }
+
+  @override
+  String widgetBalanceOwesYou(String name, String amount) {
+    return '$name owes you $amount';
+  }
+
+  @override
+  String widgetBalanceYouOwe(String name, String amount) {
+    return 'You owe $name $amount';
+  }
+
+  @override
+  String get widgetAllSquare => 'You\'re all square';
+
+  @override
+  String get widgetNextToday => 'today';
+
+  @override
+  String get widgetNextTomorrow => 'tomorrow';
+
+  @override
+  String widgetNextInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'in $count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get widgetNextNow => 'now';
+
+  @override
+  String widgetNextEvent(String title, String when) {
+    return '$title · $when';
+  }
+
+  @override
+  String get widgetNothingPlanned => 'Nothing planned yet';
+
+  @override
+  String get widgetNotPaired => 'Not paired yet';
+
+  @override
+  String get widgetNoLists => 'No lists yet';
+
+  @override
+  String get widgetListDone => 'Nothing left to get';
+
+  @override
+  String widgetMore(int count) {
+    return '+$count more';
+  }
 }
