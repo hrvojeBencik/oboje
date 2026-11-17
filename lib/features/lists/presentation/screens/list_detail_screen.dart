@@ -7,12 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/util/undo_snackbar.dart';
 import '../bloc/list_detail_cubit.dart';
 import '../bloc/list_detail_state.dart';
 import '../widgets/list_detail_content.dart';
-import '../../../../shared/widgets/app_snack_bar.dart';
+import '../widgets/undo_delete_snackbar.dart';
 
 /// List detail screen matching `ListDetailSimple.dc.html` /
 /// `ListDetailComplex.dc.html`. The loaded body lives in
@@ -47,7 +45,6 @@ class _ListDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
     final String currency = context.partnershipCurrency;
     return MultiBlocListener(
       listeners: [
@@ -84,25 +81,7 @@ class _ListDetailBody extends StatelessWidget {
             (p is! ListDetailLoaded ||
                 p.pendingDelete?.id != c.pendingDelete?.id),
         listener: (BuildContext context, ListDetailState state) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: AppSnackBarContent(
-                  message: l10n.itemDeleted,
-                  drain: undoSnackBarDuration(ListDetailCubit.undoDelay),
-                ),
-                // Must stay visibly shorter than `ListDetailCubit.undoDelay`
-                // (with margin) so the SnackBar can never still be showing
-                // "Undo" after the cubit's own timer has already flushed the
-                // delete to the repository — see `undoSnackBarDuration`.
-                duration: undoSnackBarDuration(ListDetailCubit.undoDelay),
-                action: SnackBarAction(
-                  label: l10n.undo,
-                  onPressed: context.read<ListDetailCubit>().undoDelete,
-                ),
-              ),
-            );
+          showUndoDeleteSnackBar(context, context.read<ListDetailCubit>());
         },
         builder: (BuildContext context, ListDetailState state) =>
             switch (state) {

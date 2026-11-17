@@ -810,6 +810,22 @@
   "shoppingAllDone": "All done",
   "shoppingAllDoneBody": "Everything is in the cart.",
   "shoppingFinish": "Finish",
+  "logAsExpense": "Log as expense",
+  "listExpenseNote": "{name} · {count, plural, =1{1 item} other{{count} items}}",
+  "@listExpenseNote": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "count": { "type": "int" }
+    }
+  },
+  "expenseLogged": "Expense logged",
+  "clearTickedItems": "Clear ticked items",
+  "itemsCleared": "{count, plural, =1{1 item removed} other{{count} items removed}}",
+  "@itemsCleared": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "shoppingEmpty": "Nothing left to buy",
   "overviewEntryTitle": "Spending overview",
   "overviewEntrySubtitle": "By category and who paid",

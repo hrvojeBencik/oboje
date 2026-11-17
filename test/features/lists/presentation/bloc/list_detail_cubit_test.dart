@@ -251,6 +251,57 @@ void main() {
       },
     );
 
+    blocTest<ListDetailCubit, ListDetailState>(
+      'clearChecked removes only ticked items behind one undo window and '
+      'commits each delete after undoDelay',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.start();
+        listController.add(_list());
+        itemsController.add([
+          _item('i1', isChecked: true),
+          _item('i2', text: 'Lemons'),
+          _item('i3', text: 'Milk', isChecked: true),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        cubit.clearChecked();
+        expect(cubit.pendingDeleteCount, 2);
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      },
+      skip: 1,
+      expect: () => [
+        ListDetailState.loaded(_list(), [
+          _item('i2', text: 'Lemons'),
+        ], pendingDelete: _item('i1', isChecked: true)),
+      ],
+      verify: (_) {
+        verify(() => deleteItem('i1')).called(1);
+        verify(() => deleteItem('i3')).called(1);
+        verifyNever(() => deleteItem('i2'));
+      },
+    );
+
+    blocTest<ListDetailCubit, ListDetailState>(
+      'undoDelete after clearChecked restores every ticked item',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.start();
+        listController.add(_list());
+        itemsController.add([
+          _item('i1', isChecked: true),
+          _item('i2', text: 'Lemons', isChecked: true),
+        ]);
+        await Future<void>.delayed(Duration.zero);
+        cubit.clearChecked();
+        cubit.undoDelete();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        expect(cubit.pendingDeleteCount, 0);
+      },
+      verify: (_) {
+        verifyNever(() => deleteItem(any()));
+      },
+    );
+
     test(
       'close() flushes a still-pending delete instead of dropping it',
       () async {

@@ -1495,6 +1495,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingFinish => 'Finish';
 
   @override
+  String get logAsExpense => 'Log as expense';
+
+  @override
+  String listExpenseNote(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get expenseLogged => 'Expense logged';
+
+  @override
+  String get clearTickedItems => 'Clear ticked items';
+
+  @override
+  String itemsCleared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items removed',
+      one: '1 item removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get shoppingEmpty => 'Nothing left to buy';
 
   @override

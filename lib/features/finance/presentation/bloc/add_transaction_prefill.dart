@@ -17,6 +17,7 @@ class AddTransactionPrefill {
     this.note,
     this.sourceItemId,
     this.categoryId,
+    this.categoryHints = const <String>[],
     this.fundId,
     this.initialType,
     this.fixedType,
@@ -29,6 +30,11 @@ class AddTransactionPrefill {
   final String? note;
   final String? sourceItemId;
   final String? categoryId;
+
+  /// Category names to look for when [categoryId] is unset (matched
+  /// case- and diacritic-insensitively against the expense categories,
+  /// first hint wins); if none matches, the sheet's usual default applies.
+  final List<String> categoryHints;
   final String? fundId;
 
   /// The sheet's initial segment selection. Independent of [fixedType]:

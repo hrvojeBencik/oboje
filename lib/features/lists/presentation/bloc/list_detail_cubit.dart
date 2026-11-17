@@ -68,7 +68,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   Timer? _undoTimer;
   ShoppingList? _lastList;
   List<ListItem> _lastItems = const <ListItem>[];
-  ListItem? _pendingDelete;
+  List<ListItem> _pendingDeletes = const <ListItem>[];
   String? _partnerName;
   String? _myName;
 
@@ -112,20 +112,44 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   void deleteItem(String id) {
     final ListItem? item = _find(id);
     if (item == null) return;
+    _scheduleDelete(<ListItem>[item]);
+  }
+
+  /// Removes every ticked item at once, with the same single Undo window
+  /// as [deleteItem] (one [undoDelete] brings them all back). Used by the
+  /// "Clear ticked items" action after logging a trip as an expense.
+  void clearChecked() {
+    final List<ListItem> checked = <ListItem>[
+      for (final ListItem i in _lastItems)
+        if (i.isChecked && !_isPending(i.id)) i,
+    ];
+    if (checked.isEmpty) return;
+    _scheduleDelete(checked);
+  }
+
+  /// How many items are currently waiting out the undo window.
+  int get pendingDeleteCount => _pendingDeletes.length;
+
+  bool _isPending(String id) => _pendingDeletes.any((ListItem i) => i.id == id);
+
+  void _scheduleDelete(List<ListItem> items) {
     unawaited(_flushPendingDelete());
-    _pendingDelete = item;
+    _pendingDeletes = items;
     emit(_buildState());
     _undoTimer = Timer(undoDelay, () {
-      _pendingDelete = null;
-      unawaited(_deleteItemUseCase(id));
+      final List<ListItem> due = _pendingDeletes;
+      _pendingDeletes = const <ListItem>[];
+      for (final ListItem i in due) {
+        unawaited(_deleteItemUseCase(i.id));
+      }
     });
   }
 
-  /// Cancels the pending delete and restores the item to view.
+  /// Cancels the pending delete and restores the item(s) to view.
   void undoDelete() {
     _undoTimer?.cancel();
     _undoTimer = null;
-    _pendingDelete = null;
+    _pendingDeletes = const <ListItem>[];
     emit(_buildState());
   }
 
@@ -141,7 +165,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     if (current is! ListDetailLoaded) return Future<void>.value();
     final List<ListItem> unchecked = [
       for (final ListItem item in _lastItems)
-        if (!item.isChecked && item.id != _pendingDelete?.id) item,
+        if (!item.isChecked && !_isPending(item.id)) item,
     ];
     if (oldIndex < 0 || oldIndex >= unchecked.length) {
       return Future<void>.value();
@@ -155,7 +179,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     // items stay where they are.
     _lastItems = [
       for (final ListItem item in _lastItems)
-        if (item.isChecked || item.id == _pendingDelete?.id)
+        if (item.isChecked || _isPending(item.id))
           item
         else if (order.moveNext())
           order.current
@@ -205,17 +229,16 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   ListDetailState _buildState() {
     final ShoppingList? list = _lastList;
     if (list == null) return const ListDetailState.missing();
-    final ListItem? pending = _pendingDelete;
-    final List<ListItem> items = pending == null
+    final List<ListItem> items = _pendingDeletes.isEmpty
         ? _lastItems
         : [
             for (final ListItem item in _lastItems)
-              if (item.id != pending.id) item,
+              if (!_isPending(item.id)) item,
           ];
     return ListDetailState.loaded(
       list,
       items,
-      pendingDelete: pending,
+      pendingDelete: _pendingDeletes.isEmpty ? null : _pendingDeletes.first,
       partnerName: _partnerName,
       myName: _myName,
     );
@@ -225,12 +248,14 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   /// when a new delete arrives, and when the cubit is closed so a pending
   /// delete is never silently lost).
   Future<void> _flushPendingDelete() async {
-    final ListItem? pending = _pendingDelete;
-    if (pending == null) return;
+    final List<ListItem> pending = _pendingDeletes;
+    if (pending.isEmpty) return;
     _undoTimer?.cancel();
     _undoTimer = null;
-    _pendingDelete = null;
-    await _deleteItemUseCase(pending.id);
+    _pendingDeletes = const <ListItem>[];
+    for (final ListItem i in pending) {
+      await _deleteItemUseCase(i.id);
+    }
   }
 
   @override
