@@ -83,3 +83,23 @@ The app signs in with native Google and Apple flows, so the new app ID needs:
   Replay samples 10% of sessions and every session with an error in prod, and error
   screenshots use the same masking.
 - **User:** events carry the Supabase user id only, no email or name.
+
+## Screenshots (store demo mode)
+
+`tool/store_screenshots.sh` captures App Store screenshots from the offline demo mode
+(`--dart-define=STORE_DEMO=true`, see `lib/features/store_demo/README.md`): a signed-in,
+paired demo couple with seeded data, no Supabase, nothing real read or written.
+
+```
+xcrun simctl list devices booted                       # find the UDID of a booted simulator
+tool/store_screenshots.sh <udid>                       # all screens, en and hr
+tool/store_screenshots.sh <udid> --locale hr           # one language
+tool/store_screenshots.sh <udid> --screen goal         # one screen
+```
+
+Screens: `home list shopping money overview expense calendar goal`. Output:
+`store/screens/<locale>/<NN>-<screen>.png`. Every capture is its own debug build (the screen
+and the language are compile-time defines), so a full run takes a while. The script sets the
+simulator status bar to the clean 9:41 style and restores it afterwards. `SETTLE=15` waits
+longer before each screenshot. Use a simulator of the size App Store Connect asks for (for
+example iPhone 6.9-inch).
