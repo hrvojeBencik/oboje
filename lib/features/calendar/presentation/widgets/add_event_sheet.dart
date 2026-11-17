@@ -64,7 +64,7 @@ class AddEventSheet extends StatelessWidget {
           AppSpacing.space6,
           AppSpacing.space3,
           AppSpacing.space6,
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
+          AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

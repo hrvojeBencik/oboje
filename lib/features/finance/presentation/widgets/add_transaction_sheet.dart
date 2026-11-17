@@ -92,9 +92,8 @@ class AddTransactionSheet extends StatelessWidget {
           AppSpacing.space6,
           AppSpacing.space3,
           AppSpacing.space6,
-          // Pushes content above the keyboard: `showModalBottomSheet`
-          // does not do this on its own (see the class doc comment).
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
+          // The keyboard inset is applied by `showAppModalSheet`.
+          AppSpacing.space6,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

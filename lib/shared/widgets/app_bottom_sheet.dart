@@ -30,8 +30,42 @@ Future<T?> showAppModalSheet<T>(
       reverseCurve: AppMotion.easeExit,
     ),
     builder: (BuildContext sheetContext) =>
-        AppSheetSurface(child: builder(sheetContext)),
+        AppKeyboardInset(child: AppSheetSurface(child: builder(sheetContext))),
   );
+}
+
+/// Lifts [child] above the on-screen keyboard.
+///
+/// `showModalBottomSheet` does not react to `MediaQuery.viewInsets`: the
+/// route anchors the sheet to the bottom of the screen, so the keyboard
+/// covers whatever input sits there. This pads the sheet by the keyboard's
+/// height (animating with it) and then strips the inset from the
+/// `MediaQuery` below, so sheet contents neither pad for it a second time
+/// nor size themselves against the full screen height. Constraints passed
+/// down shrink by the same amount, so a tall sheet scrolls its content
+/// instead of overflowing.
+class AppKeyboardInset extends StatelessWidget {
+  const AppKeyboardInset({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    final double keyboard = media.viewInsets.bottom;
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 100),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: MediaQuery(
+        data: media.copyWith(
+          viewInsets: media.viewInsets.copyWith(bottom: 0),
+          size: Size(media.size.width, media.size.height - keyboard),
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// The sheet's own surface: `surface`, `radius-xl` top corners and
