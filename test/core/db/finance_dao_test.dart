@@ -300,5 +300,35 @@ void main() {
         hasLength(1),
       );
     });
+
+    test(
+      'watchTransactions bounded by [from, toExclusive) is a half-open '
+      'month: first-day 00:00 in, next-month 00:00 out, last day in',
+      () async {
+        for (final (String id, DateTime on) in [
+          ('before', DateTime(2026, 2, 28, 23, 59)),
+          ('first', DateTime(2026, 3, 1)),
+          ('last', DateTime(2026, 3, 31)),
+          ('next', DateTime(2026, 4, 1)),
+        ]) {
+          await addTransaction(
+            id,
+            type: TransactionType.expense,
+            amount: 100,
+            paidBy: Payer.user1,
+            occurredOn: on,
+          );
+        }
+
+        final rows = await db.financeDao
+            .watchTransactions(
+              'p1',
+              from: DateTime(2026, 3),
+              toExclusive: DateTime(2026, 4),
+            )
+            .first;
+        expect(rows.map((r) => r.id).toSet(), {'first', 'last'});
+      },
+    );
   });
 }

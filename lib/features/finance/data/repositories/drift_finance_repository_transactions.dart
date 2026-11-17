@@ -29,6 +29,17 @@ mixin _TransactionsMixin {
         .map((rows) => [for (final row in rows) row.toEntity()]);
   }
 
+  Stream<List<Transaction>> watchTransactionsInMonth(DateTime month) {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchTransactions(
+          partnershipId,
+          from: DateTime(month.year, month.month),
+          toExclusive: DateTime(month.year, month.month + 1),
+        )
+        .map((rows) => [for (final row in rows) row.toEntity()]);
+  }
+
   Stream<Transaction?> watchTransaction(String transactionId) => _db.financeDao
       .watchTransaction(transactionId)
       .map((row) => row?.toEntity());
