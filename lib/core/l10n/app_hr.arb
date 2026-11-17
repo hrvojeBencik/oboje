@@ -492,9 +492,5 @@
   "widgetNotPaired": "Još niste povezani",
   "widgetNoLists": "Još nema popisa",
   "widgetListDone": "Ništa više za kupiti",
-  "widgetMore": "+{count} još",
-  "widgetBalanceName": "Stanje i sljedeći datum",
-  "widgetBalanceDescription": "Tko kome duguje i vaš sljedeći zajednički datum.",
-  "widgetShoppingName": "Popis za kupnju",
-  "widgetShoppingDescription": "Vaš najnoviji popis, otvorene stavke prve."
+  "widgetMore": "+{count} još"
 }

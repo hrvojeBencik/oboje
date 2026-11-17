@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_balance_name">Balance and next date</string>
+    <string name="widget_balance_description">Who owes whom, and your next shared date.</string>
+    <string name="widget_shopping_name">Shopping list</string>
+    <string name="widget_shopping_description">Your most recent list, open items first.</string>
+</resources>

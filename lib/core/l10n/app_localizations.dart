@@ -3065,30 +3065,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{count} more'**
   String widgetMore(int count);
-
-  /// No description provided for @widgetBalanceName.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance and next date'**
-  String get widgetBalanceName;
-
-  /// No description provided for @widgetBalanceDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Who owes whom, and your next shared date.'**
-  String get widgetBalanceDescription;
-
-  /// No description provided for @widgetShoppingName.
-  ///
-  /// In en, this message translates to:
-  /// **'Shopping list'**
-  String get widgetShoppingName;
-
-  /// No description provided for @widgetShoppingDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your most recent list, open items first.'**
-  String get widgetShoppingDescription;
 }
 
 class _AppLocalizationsDelegate

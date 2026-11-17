@@ -1770,18 +1770,4 @@ class AppLocalizationsHr extends AppLocalizations {
   String widgetMore(int count) {
     return '+$count još';
   }
-
-  @override
-  String get widgetBalanceName => 'Stanje i sljedeći datum';
-
-  @override
-  String get widgetBalanceDescription =>
-      'Tko kome duguje i vaš sljedeći zajednički datum.';
-
-  @override
-  String get widgetShoppingName => 'Popis za kupnju';
-
-  @override
-  String get widgetShoppingDescription =>
-      'Vaš najnoviji popis, otvorene stavke prve.';
 }

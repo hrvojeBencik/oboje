@@ -954,9 +954,5 @@
   "widgetNoLists": "No lists yet",
   "widgetListDone": "Nothing left to get",
   "widgetMore": "+{count} more",
-  "@widgetMore": {"placeholders": {"count": {"type": "int"}}},
-  "widgetBalanceName": "Balance and next date",
-  "widgetBalanceDescription": "Who owes whom, and your next shared date.",
-  "widgetShoppingName": "Shopping list",
-  "widgetShoppingDescription": "Your most recent list, open items first."
+  "@widgetMore": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -1741,18 +1741,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String widgetMore(int count) {
     return '+$count more';
   }
-
-  @override
-  String get widgetBalanceName => 'Balance and next date';
-
-  @override
-  String get widgetBalanceDescription =>
-      'Who owes whom, and your next shared date.';
-
-  @override
-  String get widgetShoppingName => 'Shopping list';
-
-  @override
-  String get widgetShoppingDescription =>
-      'Your most recent list, open items first.';
 }

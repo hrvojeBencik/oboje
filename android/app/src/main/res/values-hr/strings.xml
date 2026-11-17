@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_balance_name">Stanje i sljedeći datum</string>
+    <string name="widget_balance_description">Tko kome duguje i vaš sljedeći zajednički datum.</string>
+    <string name="widget_shopping_name">Popis za kupnju</string>
+    <string name="widget_shopping_description">Vaš najnoviji popis, otvorene stavke prve.</string>
+</resources>
