@@ -688,6 +688,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factoryParam<_i388.ItemDetailCubit, String, dynamic>(
+      (itemId, _) => _i388.ItemDetailCubit(
+        itemId,
+        gh<_i942.WatchItemUseCase>(),
+        gh<_i1006.UpdateItemUseCase>(),
+        gh<_i759.MarkPurchasedUseCase>(),
+        gh<_i197.AttachmentsRepository>(),
+        gh<_i590.AppDatabase>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i658.SetCheckedUseCase>(),
+        gh<_i182.DeleteItemUseCase>(),
+      ),
+    );
     gh.factory<_i484.QuickAddItemCubit>(
       () => _i484.QuickAddItemCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -747,17 +760,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i597.EventsRepository>(),
         gh<_i761.NotificationGateway>(),
         gh<_i841.Clock>(),
-      ),
-    );
-    gh.factoryParam<_i388.ItemDetailCubit, String, dynamic>(
-      (itemId, _) => _i388.ItemDetailCubit(
-        itemId,
-        gh<_i942.WatchItemUseCase>(),
-        gh<_i1006.UpdateItemUseCase>(),
-        gh<_i759.MarkPurchasedUseCase>(),
-        gh<_i197.AttachmentsRepository>(),
-        gh<_i590.AppDatabase>(),
-        gh<_i715.CurrentPartnership>(),
       ),
     );
     gh.factory<_i598.ProfileSetupCubit>(

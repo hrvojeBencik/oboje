@@ -2312,6 +2312,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get doneAction;
+
   /// No description provided for @swipeDeleteHint.
   ///
   /// In en, this message translates to:
@@ -2353,6 +2359,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Price'**
   String get chipPrice;
+
+  /// No description provided for @chipPriceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove price'**
+  String get chipPriceRemove;
 
   /// No description provided for @chipAssignee.
   ///

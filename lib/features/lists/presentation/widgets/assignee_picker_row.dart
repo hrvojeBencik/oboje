@@ -20,12 +20,17 @@ class AssigneePickerRow extends StatelessWidget {
     required this.onChanged,
     this.myName,
     this.partnerName,
+    this.showLabel = true,
   });
 
   final String? assignedTo;
   final ValueChanged<String?> onChanged;
   final String? myName;
   final String? partnerName;
+
+  /// Whether to print the "Assigned to" label above the chips (off when
+  /// the row sits in a sheet that already carries it as its title).
+  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +47,15 @@ class AssigneePickerRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.assignedTo,
-          style: context.textStyles.label.copyWith(
-            color: context.colors.textMuted,
+        if (showLabel) ...[
+          Text(
+            l10n.assignedTo,
+            style: context.textStyles.label.copyWith(
+              color: context.colors.textMuted,
+            ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.space2),
+          const SizedBox(height: AppSpacing.space2),
+        ],
         Wrap(
           spacing: AppSpacing.space2,
           runSpacing: AppSpacing.space2,

@@ -689,6 +689,7 @@
     }
   },
   "delete": "Delete",
+  "doneAction": "Done",
   "swipeDeleteHint": "Swipe left to delete",
   "deleteItemConfirmTitle": "Delete this item?",
   "deleteItemConfirmBody": "It will be removed for both of you.",
@@ -696,6 +697,7 @@
   "itemTitleHint": "Item",
   "itemNotesHint": "Add notes",
   "chipPrice": "Price",
+  "chipPriceRemove": "Remove price",
   "chipAssignee": "Assignee",
   "chipLink": "Link",
   "dueTomorrow": "Tomorrow",

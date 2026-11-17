@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -10,7 +11,9 @@ import '../../../attachments/domain/entities/attachment.dart';
 import '../../../attachments/domain/repositories/attachments_repository.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/list_item.dart';
+import '../../domain/usecases/delete_item_use_case.dart';
 import '../../domain/usecases/mark_purchased_use_case.dart';
+import '../../domain/usecases/set_checked_use_case.dart';
 import '../../domain/usecases/update_item_use_case.dart';
 import '../../domain/usecases/watch_item_use_case.dart';
 import 'item_detail_state.dart';
@@ -29,6 +32,8 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     this._attachments,
     this._db,
     this._current,
+    this._setChecked,
+    this._deleteItem,
   ) : super(const ItemDetailState.loading());
 
   final String itemId;
@@ -38,6 +43,13 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
   final AttachmentsRepository _attachments;
   final AppDatabase _db;
   final CurrentPartnership _current;
+  final SetCheckedUseCase _setChecked;
+  final DeleteItemUseCase _deleteItem;
+
+  /// Bumped after every save that reached the repository (typing is
+  /// debounced, chips save at once); the sheet fades a "Saved" caption
+  /// in on each change.
+  final ValueNotifier<int> saves = ValueNotifier<int>(0);
 
   /// Delay before a debounced text/description/url save is actually sent
   /// to the repository; the last value wins. Mutable (rather than
@@ -99,17 +111,44 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     _urlTimer = Timer(saveDelay, () => unawaited(_flushUrl()));
   }
 
-  Future<void> setDueDate(DateTime? date) => date == null
-      ? _updateItem(itemId, clearDueDate: true)
-      : _updateItem(itemId, dueDate: date);
+  Future<void> setDueDate(DateTime? date) => _save(
+    () => date == null
+        ? _updateItem(itemId, clearDueDate: true)
+        : _updateItem(itemId, dueDate: date),
+  );
 
-  Future<void> setCost(int? cost) => cost == null
-      ? _updateItem(itemId, clearEstimatedCost: true)
-      : _updateItem(itemId, estimatedCost: cost);
+  Future<void> setCost(int? cost) => _save(
+    () => cost == null
+        ? _updateItem(itemId, clearEstimatedCost: true)
+        : _updateItem(itemId, estimatedCost: cost),
+  );
 
-  Future<void> setAssignee(String? userId) => userId == null
-      ? _updateItem(itemId, clearAssignee: true)
-      : _updateItem(itemId, assignedTo: userId);
+  Future<void> setAssignee(String? userId) => _save(
+    () => userId == null
+        ? _updateItem(itemId, clearAssignee: true)
+        : _updateItem(itemId, assignedTo: userId),
+  );
+
+  /// Checks or unchecks the item.
+  Future<void> toggleChecked() async {
+    final ListItem? item = _lastItem;
+    if (item == null) return;
+    await _save(() => _setChecked(itemId, !item.isChecked));
+  }
+
+  /// Deletes the item for good (the sheet asks first).
+  Future<void> delete() async {
+    for (final Timer? t in <Timer?>[_textTimer, _descriptionTimer, _urlTimer]) {
+      t?.cancel();
+    }
+    _pendingText = _pendingDescription = _pendingUrl = null;
+    await _deleteItem(itemId);
+  }
+
+  Future<void> _save(Future<void> Function() write) async {
+    await write();
+    if (!isClosed) saves.value++;
+  }
 
   /// Flips `isPurchased`. When the item is being marked purchased (not
   /// undone) and has a non-null estimated cost, the repository itself
@@ -165,7 +204,7 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     final String? text = _pendingText;
     _pendingText = null;
     if (text == null) return;
-    await _updateItem(itemId, text: text);
+    await _save(() => _updateItem(itemId, text: text));
   }
 
   Future<void> _flushDescription() async {
@@ -174,7 +213,7 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     final String? description = _pendingDescription;
     _pendingDescription = null;
     if (description == null) return;
-    await _updateItem(itemId, description: description);
+    await _save(() => _updateItem(itemId, description: description));
   }
 
   Future<void> _flushUrl() async {
@@ -183,15 +222,20 @@ class ItemDetailCubit extends Cubit<ItemDetailState> {
     final String? url = _pendingUrl;
     _pendingUrl = null;
     if (url == null) return;
-    await _updateItem(itemId, url: url);
+    await _save(() => _updateItem(itemId, url: url));
+  }
+
+  Future<void> _flushAll() async {
+    await _flushText();
+    await _flushDescription();
+    await _flushUrl();
   }
 
   @override
   Future<void> close() async {
-    await _flushText();
-    await _flushDescription();
-    await _flushUrl();
+    await _flushAll();
     await _subscription?.cancel();
+    saves.dispose();
     return super.close();
   }
 }

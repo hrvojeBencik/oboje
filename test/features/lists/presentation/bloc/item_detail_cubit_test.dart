@@ -9,7 +9,9 @@ import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
 import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart';
 import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
+import 'package:twogether_app/features/lists/domain/usecases/delete_item_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/mark_purchased_use_case.dart';
+import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/update_item_use_case.dart';
 import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case.dart';
 import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart';
@@ -18,6 +20,10 @@ import 'package:twogether_app/features/lists/presentation/bloc/item_detail_state
 class _MockWatchItem extends Mock implements WatchItemUseCase {}
 
 class _MockUpdateItem extends Mock implements UpdateItemUseCase {}
+
+class _MockSetChecked extends Mock implements SetCheckedUseCase {}
+
+class _MockDeleteItem extends Mock implements DeleteItemUseCase {}
 
 class _MockMarkPurchased extends Mock implements MarkPurchasedUseCase {}
 
@@ -57,6 +63,8 @@ void main() {
   late _MockWatchItem watchItem;
   late _MockUpdateItem updateItem;
   late _MockMarkPurchased markPurchased;
+  late _MockSetChecked setChecked;
+  late _MockDeleteItem deleteItem;
   late _MockAttachmentsRepository attachments;
   late AppDatabase db;
   late CurrentPartnership current;
@@ -71,12 +79,18 @@ void main() {
     attachments,
     db,
     current,
+    setChecked,
+    deleteItem,
   );
 
   setUp(() {
     watchItem = _MockWatchItem();
     updateItem = _MockUpdateItem();
     markPurchased = _MockMarkPurchased();
+    setChecked = _MockSetChecked();
+    deleteItem = _MockDeleteItem();
+    when(() => setChecked(any(), any())).thenAnswer((_) async {});
+    when(() => deleteItem(any())).thenAnswer((_) async {});
     attachments = _MockAttachmentsRepository();
     db = AppDatabase.forTesting();
     current = CurrentPartnership()
@@ -274,6 +288,47 @@ void main() {
       act: (cubit) => cubit.fileFor(_attachment),
       verify: (_) {
         verify(() => attachments.fileFor(_attachment)).called(1);
+      },
+    );
+
+    blocTest<ItemDetailCubit, ItemDetailState>(
+      'a chip edit saves at once and bumps the saved counter',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.setCost(1500);
+        expect(cubit.saves.value, 1);
+      },
+      verify: (_) {
+        verify(() => updateItem('i1', estimatedCost: 1500)).called(1);
+      },
+    );
+
+    blocTest<ItemDetailCubit, ItemDetailState>(
+      'typing is debounced into one save',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.saveText('T');
+        cubit.saveText('Ti');
+        cubit.saveText('Til');
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+      },
+      verify: (_) {
+        verify(() => updateItem('i1', text: 'Til')).called(1);
+        verifyNever(() => updateItem('i1', text: 'T'));
+      },
+    );
+
+    blocTest<ItemDetailCubit, ItemDetailState>(
+      'delete drops pending typing and deletes the item',
+      build: buildCubit,
+      act: (cubit) async {
+        cubit.saveText('x');
+        await cubit.delete();
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+      },
+      verify: (_) {
+        verify(() => deleteItem('i1')).called(1);
+        verifyNever(() => updateItem('i1', text: 'x'));
       },
     );
   });

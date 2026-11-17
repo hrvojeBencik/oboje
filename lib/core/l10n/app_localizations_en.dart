@@ -1290,6 +1290,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get doneAction => 'Done';
+
+  @override
   String get swipeDeleteHint => 'Swipe left to delete';
 
   @override
@@ -1309,6 +1312,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chipPrice => 'Price';
+
+  @override
+  String get chipPriceRemove => 'Remove price';
 
   @override
   String get chipAssignee => 'Assignee';
