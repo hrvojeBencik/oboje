@@ -412,5 +412,11 @@
   "assigneeTitle": "Zaduženo",
   "linkTitle": "Poveznica",
   "settingsLanguageSection": "JEZIK",
-  "settingsLanguageSystem": "Jezik uređaja"
+  "settingsLanguageSystem": "Jezik uređaja",
+  "onboardingTitle": "Uredimo vaš zajednički prostor",
+  "onboardingShoppingList": "Započni popis za kupovinu",
+  "onboardingExpense": "Upiši zajednički trošak",
+  "onboardingEvent": "Dodaj datum za pamćenje",
+  "onboardingSkip": "Preskoči zasad",
+  "onboardingShoppingListName": "Kupovina"
 }

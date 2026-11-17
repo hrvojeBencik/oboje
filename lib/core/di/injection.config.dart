@@ -232,6 +232,8 @@ import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart'
     as _i628;
 import 'package:twogether_app/features/lists/presentation/bloc/quick_add_item_cubit.dart'
     as _i484;
+import 'package:twogether_app/features/onboarding/domain/first_run_gate.dart'
+    as _i135;
 import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
     as _i620;
 import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart'
@@ -630,6 +632,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i627.FinanceRepository>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i841.Clock>(),
+      ),
+    );
+    gh.factory<_i135.FirstRunGate>(
+      () => _i135.FirstRunGate(
+        gh<_i436.HintStore>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i215.WatchListsUseCase>(),
+        gh<_i1008.WatchAllEventsUseCase>(),
+        gh<_i124.WatchTransactionsUseCase>(),
       ),
     );
     gh.factoryParam<_i547.FundDetailCubit, String, dynamic>(

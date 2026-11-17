@@ -776,5 +776,11 @@
   "assigneeTitle": "Assigned to",
   "linkTitle": "Link",
   "settingsLanguageSection": "LANGUAGE",
-  "settingsLanguageSystem": "Device language"
+  "settingsLanguageSystem": "Device language",
+  "onboardingTitle": "Let's set up your space",
+  "onboardingShoppingList": "Start a shopping list",
+  "onboardingExpense": "Log a shared expense",
+  "onboardingEvent": "Add a date to remember",
+  "onboardingSkip": "Skip for now",
+  "onboardingShoppingListName": "Shopping"
 }

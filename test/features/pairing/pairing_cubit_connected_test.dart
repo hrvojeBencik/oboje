@@ -113,47 +113,40 @@ void main() {
       },
     );
 
-    test(
-      'the creator sees connected without a name when the partner profile '
-      'is not known locally',
-      () async {
-        when(() => create(currency: 'EUR')).thenAnswer((_) async => pending);
-        final PairingCubit cubit = buildCubit();
+    test('the creator sees connected without a name when the partner profile '
+        'is not known locally', () async {
+      when(() => create(currency: 'EUR')).thenAnswer((_) async => pending);
+      final PairingCubit cubit = buildCubit();
 
-        await cubit.startGenerate('EUR');
-        watched.add(active(user1: 'me', user2: 'bruno'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      await cubit.startGenerate('EUR');
+      watched.add(active(user1: 'me', user2: 'bruno'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(cubit.state, const PairingState.connected());
-        await cubit.close();
-      },
-    );
+      expect(cubit.state, const PairingState.connected());
+      await cubit.close();
+    });
 
-    test(
-      'the joiner never reaches connected: they leave through the session '
-      'as before',
-      () async {
-        when(
-          () => join('K7M2QX'),
-        ).thenAnswer((_) async => active(user1: 'ana', user2: 'me'));
-        final PairingCubit cubit = buildCubit();
-        cubit.startEnter();
-        cubit.codeChanged('K7M2QX');
-        final List<PairingState> emitted = <PairingState>[];
-        final StreamSubscription<PairingState> sub = cubit.stream.listen(
-          emitted.add,
-        );
+    test('the joiner never reaches connected: they leave through the session '
+        'as before', () async {
+      when(() => join('K7M2QX'))
+          .thenAnswer((_) async => active(user1: 'ana', user2: 'me'));
+      final PairingCubit cubit = buildCubit();
+      cubit.startEnter();
+      cubit.codeChanged('K7M2QX');
+      final List<PairingState> emitted = <PairingState>[];
+      final StreamSubscription<PairingState> sub = cubit.stream.listen(
+        emitted.add,
+      );
 
-        await cubit.submitCode();
-        watched.add(active(user1: 'ana', user2: 'me'));
-        await Future<void>.delayed(const Duration(milliseconds: 20));
+      await cubit.submitCode();
+      watched.add(active(user1: 'ana', user2: 'me'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
 
-        expect(emitted.whereType<PairingConnected>(), isEmpty);
-        expect(cubit.state, isA<PairingEntering>());
+      expect(emitted.whereType<PairingConnected>(), isEmpty);
+      expect(cubit.state, isA<PairingEntering>());
 
-        await sub.cancel();
-        await cubit.close();
-      },
-    );
+      await sub.cancel();
+      await cubit.close();
+    });
   });
 }

@@ -1462,4 +1462,22 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsLanguageSystem => 'Jezik uređaja';
+
+  @override
+  String get onboardingTitle => 'Uredimo vaš zajednički prostor';
+
+  @override
+  String get onboardingShoppingList => 'Započni popis za kupovinu';
+
+  @override
+  String get onboardingExpense => 'Upiši zajednički trošak';
+
+  @override
+  String get onboardingEvent => 'Dodaj datum za pamćenje';
+
+  @override
+  String get onboardingSkip => 'Preskoči zasad';
+
+  @override
+  String get onboardingShoppingListName => 'Kupovina';
 }

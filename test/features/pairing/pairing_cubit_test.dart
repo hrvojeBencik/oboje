@@ -107,9 +107,7 @@ void main() {
       verify: (_) {
         // Read once to find the pending partnership, and again to watch it
         // for the partner joining.
-        verify(
-          () => repository.watchCurrent(),
-        ).called(greaterThanOrEqualTo(1));
+        verify(() => repository.watchCurrent()).called(greaterThanOrEqualTo(1));
       },
     );
 
