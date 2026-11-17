@@ -1,17 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/theme.dart';
 
-/// The two-interlaced-arcs mark shown on [WelcomeScreen], matching the SVG
-/// in `Welcome.dc.html` (48px, accent stroke, round caps).
+/// The Oboje mark shown on [WelcomeScreen]: two open arcs, the same
+/// geometry as the app icon (`tool/brand/oboje_mark.py`), in the accent
+/// colour.
+///
+/// In the icon's 1024 grid the arcs have radius 213 and stroke 100, with
+/// centres ±(213.5, 85.5) from the middle; the left arc is open towards
+/// the bottom right and the right arc towards the top left. Here the same
+/// proportions are scaled so the whole mark fills [width].
 class TwogetherLogoMark extends StatelessWidget {
-  const TwogetherLogoMark({super.key});
+  const TwogetherLogoMark({super.key, this.width = 64});
+
+  /// Width of the mark; the height follows from its proportions.
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: AppSpacing.space12,
-      height: AppSpacing.space12,
+      width: width,
+      height: width * _LogoPainter.extentY / _LogoPainter.extentX,
       child: CustomPaint(painter: _LogoPainter(context.colors.accent)),
     );
   }
@@ -22,26 +33,43 @@ class _LogoPainter extends CustomPainter {
 
   final Color color;
 
+  static const double _radius = 213;
+  static const double _stroke = 100;
+  static const double _dx = 213.5;
+  static const double _dy = 85.5;
+
+  /// Full width and height of the mark in icon-grid units, strokes included.
+  static const double extentX = 2 * (_dx + _radius + _stroke / 2);
+  static const double extentY = 2 * (_dy + _radius + _stroke / 2);
+
   @override
   void paint(Canvas canvas, Size size) {
+    final double u = size.width / extentX;
+    final Offset c = size.center(Offset.zero);
     final Paint paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
+      ..strokeWidth = _stroke * u
       ..strokeCap = StrokeCap.round;
-    final double r = size.width * 10 / 48;
+    const double sweep = 3 * math.pi / 2;
     canvas
       ..drawArc(
-        Rect.fromCircle(center: Offset(r + 4, size.height - r - 4), radius: r),
-        0.79,
-        4.71,
+        Rect.fromCircle(
+          center: c + Offset(-_dx * u, -_dy * u),
+          radius: _radius * u,
+        ),
+        math.pi / 2,
+        sweep,
         false,
         paint,
       )
       ..drawArc(
-        Rect.fromCircle(center: Offset(size.width - r - 4, r + 4), radius: r),
-        3.93,
-        4.71,
+        Rect.fromCircle(
+          center: c + Offset(_dx * u, _dy * u),
+          radius: _radius * u,
+        ),
+        -math.pi / 2,
+        sweep,
         false,
         paint,
       );
