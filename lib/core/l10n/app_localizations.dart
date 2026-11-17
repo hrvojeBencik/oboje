@@ -2693,6 +2693,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing left to buy'**
   String get shoppingEmpty;
+
+  /// No description provided for @overviewEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending overview'**
+  String get overviewEntryTitle;
+
+  /// No description provided for @overviewEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'By category and who paid'**
+  String get overviewEntrySubtitle;
+
+  /// No description provided for @overviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending'**
+  String get overviewTitle;
+
+  /// No description provided for @overviewTotalCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL SPENT'**
+  String get overviewTotalCaption;
+
+  /// No description provided for @overviewFirstMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'First month'**
+  String get overviewFirstMonth;
+
+  /// No description provided for @overviewLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than {month}'**
+  String overviewLess(String amount, String month);
+
+  /// No description provided for @overviewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than {month}'**
+  String overviewMore(String amount, String month);
+
+  /// No description provided for @overviewSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as {month}'**
+  String overviewSame(String month);
+
+  /// No description provided for @overviewByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'By category'**
+  String get overviewByCategory;
+
+  /// No description provided for @overviewUncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get overviewUncategorized;
+
+  /// No description provided for @overviewWhoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid'**
+  String get overviewWhoPaid;
+
+  /// No description provided for @overviewYouPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid {amount}'**
+  String overviewYouPaid(String amount);
+
+  /// No description provided for @overviewPartnerPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} paid {amount}'**
+  String overviewPartnerPaid(String name, String amount);
+
+  /// No description provided for @overviewSharedPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared {amount}'**
+  String overviewSharedPaid(String amount);
+
+  /// No description provided for @overviewDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily rhythm'**
+  String get overviewDaily;
+
+  /// No description provided for @overviewEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending in {month}'**
+  String overviewEmptyTitle(String month);
+
+  /// No description provided for @overviewEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an expense and it shows up here.'**
+  String get overviewEmptyBody;
+
+  /// No description provided for @overviewPrevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get overviewPrevMonth;
+
+  /// No description provided for @overviewNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get overviewNextMonth;
+
+  /// No description provided for @overviewCategorySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {percent} percent'**
+  String overviewCategorySemantics(String name, int percent);
+
+  /// No description provided for @overviewChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category: {summary}'**
+  String overviewChartSemantics(String summary);
+
+  /// No description provided for @overviewDailySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily spending, highest on day {day}'**
+  String overviewDailySemantics(int day);
 }
 
 class _AppLocalizationsDelegate

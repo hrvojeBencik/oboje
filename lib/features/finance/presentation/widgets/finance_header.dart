@@ -66,6 +66,13 @@ class FinanceHeader extends StatelessWidget {
               ),
             ),
             _MonthArrow(icon: Icons.chevron_right, onPressed: cubit.nextMonth),
+            _MonthArrow(
+              icon: Icons.donut_large_outlined,
+              tooltip: l10n.overviewEntryTitle,
+              onPressed: () => context.router.push(
+                SpendingOverviewRoute(initialMonth: state.month),
+              ),
+            ),
             const _FinanceOverflowMenu(),
           ],
         ),
@@ -105,9 +112,14 @@ class _FinanceOverflowMenu extends StatelessWidget {
 }
 
 class _MonthArrow extends StatelessWidget {
-  const _MonthArrow({required this.icon, required this.onPressed});
+  const _MonthArrow({
+    required this.icon,
+    required this.onPressed,
+    this.tooltip,
+  });
 
   final IconData icon;
+  final String? tooltip;
   final VoidCallback onPressed;
 
   @override
@@ -117,6 +129,7 @@ class _MonthArrow extends StatelessWidget {
       height: AppSizing.tapTarget,
       child: IconButton(
         padding: EdgeInsets.zero,
+        tooltip: tooltip,
         icon: Icon(icon, color: context.colors.text),
         onPressed: onPressed,
       ),

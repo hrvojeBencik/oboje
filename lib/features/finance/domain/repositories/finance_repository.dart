@@ -77,6 +77,11 @@ abstract class FinanceRepository {
   /// doesn't exist or is soft-deleted.
   Stream<Transaction?> watchTransaction(String transactionId);
 
+  /// Every transaction of [month]'s calendar month (half-open local range
+  /// `[first of month, first of next month)`), live, newest first. One
+  /// bounded query: the source for the spending overview.
+  Stream<List<Transaction>> watchTransactionsInMonth(DateTime month);
+
   /// Records a money movement. Throws
   /// `FinanceFailure('insufficient_funds')` when [type] is
   /// `fundWithdrawal` and [amount] exceeds the fund's current balance.
