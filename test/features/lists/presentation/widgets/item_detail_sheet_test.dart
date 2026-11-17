@@ -392,8 +392,9 @@ void main() {
       // which need the real event loop rather than `testWidgets`'
       // fake-async zone to ever complete, same as the other real-IO
       // round trips in this file. Alternate short real waits with pumps
-      // so any real completions can flow back into the widget tree.
-      for (var i = 0; i < 20; i++) {
+      // so any real completions can flow back into the widget tree, until
+      // the thumbnail shows (up to 10 s: the full suite runs in parallel).
+      for (var i = 0; i < 200 && find.byType(Image).evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );

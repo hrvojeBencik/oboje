@@ -166,7 +166,10 @@ void main() {
 
       await tester.tap(find.text('Choose from library'));
       await tester.pump();
-      for (var i = 0; i < 20; i++) {
+      // The photo is copied with real file IO, which can take well over a
+      // second when the whole suite runs in parallel: wait for the
+      // thumbnail (up to 10 s) instead of a fixed number of ticks.
+      for (var i = 0; i < 200 && find.byType(Image).evaluate().isEmpty; i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
