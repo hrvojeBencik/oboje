@@ -464,5 +464,10 @@
   "overviewNextMonth": "Sljedeći mjesec",
   "overviewCategorySemantics": "{name} {percent} posto",
   "overviewChartSemantics": "Potrošnja po kategorijama: {summary}",
-  "overviewDailySemantics": "Dnevna potrošnja, najviše {day}. dan u mjesecu"
+  "overviewDailySemantics": "Dnevna potrošnja, najviše {day}. dan u mjesecu",
+  "shortcutAddToList": "Dodaj na popis",
+  "shortcutLogExpense": "Zabilježi trošak",
+  "shortcutAddEvent": "Dodaj događaj",
+  "shortcutStartShopping": "Kreni u kupnju",
+  "deepLinkItemAdded": "Dodano: {item} u {list}"
 }

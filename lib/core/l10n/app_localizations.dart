@@ -2897,6 +2897,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily spending, highest on day {day}'**
   String overviewDailySemantics(int day);
+
+  /// No description provided for @shortcutAddToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to list'**
+  String get shortcutAddToList;
+
+  /// No description provided for @shortcutLogExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Log expense'**
+  String get shortcutLogExpense;
+
+  /// No description provided for @shortcutAddEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get shortcutAddEvent;
+
+  /// No description provided for @shortcutStartShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Start shopping'**
+  String get shortcutStartShopping;
+
+  /// No description provided for @deepLinkItemAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {item} to {list}'**
+  String deepLinkItemAdded(String item, String list);
 }
 
 class _AppLocalizationsDelegate
