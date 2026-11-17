@@ -166,7 +166,10 @@ bool _exceedsFundBalance(
   AddTransactionEditing state,
 ) {
   if (!cubit.isWithdrawal || state.fundBalance == null) return false;
-  final int? amount = parseMoney(state.amountInput);
+  final int? amount = parseMoney(
+    state.amountInput,
+    currency: getIt<CurrentPartnership>().currency,
+  );
   return amount != null && amount > state.fundBalance!;
 }
 
@@ -225,7 +228,7 @@ class _AddTransactionFormState extends State<_AddTransactionForm>
     final AddTransactionEditing state = widget.state;
     final String currency = getIt<CurrentPartnership>().currency ?? 'EUR';
     final bool isFund = state.type == AddTransactionType.fund;
-    final int? amount = parseMoney(state.amountInput);
+    final int? amount = parseMoney(state.amountInput, currency: currency);
     final bool canSave =
         amount != null &&
         amount > 0 &&
@@ -386,7 +389,7 @@ class _FormTop extends StatelessWidget {
           AppSplitSelector(
             myName: l10n.payerMe,
             partnerName: state.partnerName ?? l10n.formerPartner,
-            amount: parseMoney(state.amountInput) ?? 0,
+            amount: parseMoney(state.amountInput, currency: currency) ?? 0,
             currency: currency,
             paidBy: state.payer == Payer.shared
                 ? SplitPayer.joint

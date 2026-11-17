@@ -658,6 +658,30 @@ abstract class AppLocalizations {
   /// **'Choose currency'**
   String get pairingCurrencyPickerTitle;
 
+  /// No description provided for @currencyPickerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by code, name or symbol'**
+  String get currencyPickerSearchHint;
+
+  /// No description provided for @currencyPickerCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get currencyPickerCommon;
+
+  /// No description provided for @currencyPickerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All currencies'**
+  String get currencyPickerAll;
+
+  /// No description provided for @currencyPickerNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No currency found'**
+  String get currencyPickerNoResults;
+
   /// No description provided for @pairingWaitingLabel.
   ///
   /// In en, this message translates to:

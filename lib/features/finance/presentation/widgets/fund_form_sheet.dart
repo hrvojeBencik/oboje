@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../domain/entities/fund.dart';
@@ -39,7 +41,9 @@ class _FundFormSheetState extends State<FundFormSheet> {
   late String _icon = widget.fund?.icon ?? financeIconKeys.first;
   late String _amountInput = widget.fund?.targetAmount == null
       ? ''
-      : amountInputFromMinor(widget.fund!.targetAmount!);
+      : amountInputFromMinor(widget.fund!.targetAmount!, currency: _currency);
+  String get _currency => getIt<CurrentPartnership>().currency ?? 'EUR';
+
   late DateTime? _deadline = widget.fund?.deadline;
   String _name = '';
   bool _saving = false;
@@ -78,7 +82,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
       existing: widget.fund,
       name: name,
       icon: _icon,
-      targetAmount: parseMoney(_amountInput),
+      targetAmount: parseMoney(_amountInput, currency: _currency),
       deadline: _deadline,
     );
     if (mounted) Navigator.of(context).pop();
@@ -92,8 +96,13 @@ class _FundFormSheetState extends State<FundFormSheet> {
       icon: _icon,
       onIconChanged: (String key) => setState(() => _icon = key),
       amountInput: _amountInput,
-      onAmountKey: (String key) =>
-          setState(() => _amountInput = applyNumpadKey(_amountInput, key)),
+      onAmountKey: (String key) => setState(
+        () => _amountInput = applyNumpadKey(
+          _amountInput,
+          key,
+          decimals: currencyDigits(_currency),
+        ),
+      ),
       deadline: _deadline,
       onPickDeadline: _pickDeadline,
       canSave: _name.trim().isNotEmpty && !_saving,

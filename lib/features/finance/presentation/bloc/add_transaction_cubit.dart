@@ -57,7 +57,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           type: prefill?.initialType ?? AddTransactionType.expense,
           amountInput: prefill?.amountMinor == null
               ? ''
-              : amountInputFromMinor(prefill!.amountMinor!),
+              : amountInputFromMinor(
+                  prefill!.amountMinor!,
+                  currency: _current.currency,
+                ),
           categoryId: prefill?.categoryId,
           fundId: prefill?.fundId,
           payer:
@@ -182,7 +185,13 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(
-      current.copyWith(amountInput: applyNumpadKey(current.amountInput, key)),
+      current.copyWith(
+        amountInput: applyNumpadKey(
+          current.amountInput,
+          key,
+          decimals: currencyDigits(_current.currency ?? 'EUR'),
+        ),
+      ),
     );
   }
 
@@ -268,7 +277,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   Future<void> submit() async {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    final int? amount = parseMoney(current.amountInput);
+    final int? amount = parseMoney(
+      current.amountInput,
+      currency: _current.currency,
+    );
     if (amount == null || amount <= 0) return;
     final bool isFund = current.type == AddTransactionType.fund;
     if (isFund && current.fundId == null) return;

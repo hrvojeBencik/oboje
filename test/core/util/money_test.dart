@@ -23,7 +23,7 @@ void main() {
     });
 
     test('formats unknown currency code using the code itself', () {
-      expect(formatMoney(500, currency: 'RSD'), 'RSD 5,00');
+      expect(formatMoney(500, currency: 'XXX'), 'XXX 5,00');
     });
   });
 
@@ -108,6 +108,7 @@ void main() {
 
     test('leading currency code', () {
       expect(parseMoney('RSD 5,00'), 500);
+      expect(parseMoney('XXX 5,00', currency: 'XXX'), 500);
     });
   });
 
@@ -121,7 +122,7 @@ void main() {
     });
 
     test('unknown code returns the code itself', () {
-      expect(currencySymbol('RSD'), 'RSD');
+      expect(currencySymbol('XXX'), 'XXX');
     });
   });
 }

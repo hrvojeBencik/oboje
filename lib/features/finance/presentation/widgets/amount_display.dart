@@ -20,7 +20,7 @@ class AmountDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int? minor = parseMoney(amountInput);
+    final int? minor = parseMoney(amountInput, currency: currency);
     return Center(
       // `FittedBox` (not a bare `Row`): a large seeded/typed amount (e.g.
       // withdrawing several hundred at 44px) can be wider than the

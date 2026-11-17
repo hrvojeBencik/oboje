@@ -125,26 +125,22 @@ class _CostEditor extends StatefulWidget {
 class _CostEditorState extends State<_CostEditor> {
   late String _input = widget.initial == null
       ? ''
-      : (widget.initial! / 100).toStringAsFixed(2).replaceAll('.', ',');
+      : amountInputFromMinor(widget.initial!, currency: widget.currency);
 
   void _onKey(String key) {
     setState(() {
-      if (key == 'backspace') {
-        if (_input.isNotEmpty) {
-          _input = _input.substring(0, _input.length - 1);
-        }
-      } else if (key == ',') {
-        if (_input.isNotEmpty && !_input.contains(',')) _input = '$_input,';
-      } else {
-        _input = '$_input$key';
-      }
+      _input = applyNumpadKey(
+        _input,
+        key,
+        decimals: currencyDigits(widget.currency),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final int? parsed = parseMoney(_input);
+    final int? parsed = parseMoney(_input, currency: widget.currency);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
