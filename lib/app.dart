@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'core/di/injection.dart';
 import 'core/l10n/app_localizations.dart';
@@ -31,7 +32,12 @@ class TwogetherApp extends StatelessWidget {
               // or dialog is open anywhere in the app before showing its
               // SnackBar — see `PopupRouteObserver`'s doc.
               routerConfig: getIt<AppRouter>().config(
-                navigatorObservers: () => [getIt<RootNavigator>().observer],
+                navigatorObservers: () => [
+                  getIt<RootNavigator>().observer,
+                  // Screen transactions and TTID; a no-op until
+                  // `SentryFlutter.init` has run (no DSN, tests).
+                  SentryNavigatorObserver(),
+                ],
               ),
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,

@@ -324,7 +324,7 @@ class SyncEngine {
     );
     // Table + row id only — never the row payload, which may hold list/
     // finance/calendar content.
-    AppLogger.breadcrumb(
+    AppLogger.warn(
       'sync: dropped outbox row',
       data: {'table': row.targetTable, 'rowId': row.rowId},
     );

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/config/app_logger.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
 import '../../../../core/session/current_partnership.dart';
@@ -171,6 +172,12 @@ class SessionCubit extends Cubit<SessionState> {
     _cancelRemoteTimeoutTimer();
     _cancelRetryTimer();
     _currentUser = user;
+    // Supabase user id only (no email or name); cleared on sign-out.
+    if (user == null) {
+      AppLogger.clearUser();
+    } else {
+      AppLogger.setUser(user.id);
+    }
 
     if (user == null) {
       _syncedPartnershipId = null;

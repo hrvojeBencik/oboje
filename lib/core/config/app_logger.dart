@@ -16,4 +16,41 @@ abstract class AppLogger {
       Breadcrumb(message: message, data: data, category: 'sync'),
     );
   }
+
+  /// Sends a warning as a Sentry log (and a breadcrumb). Same rule as
+  /// [breadcrumb]: never put row payload or personal content in [message]
+  /// or [data].
+  static void warn(String message, {Map<String, Object?>? data}) {
+    if (!AppConfig.sentryEnabled) return;
+    breadcrumb(message, data: data);
+    Sentry.logger.warn(message, attributes: _attributes(data));
+  }
+
+  /// Sends an error as a Sentry log (and a breadcrumb). See [warn].
+  static void error(String message, {Map<String, Object?>? data}) {
+    if (!AppConfig.sentryEnabled) return;
+    breadcrumb(message, data: data);
+    Sentry.logger.error(message, attributes: _attributes(data));
+  }
+
+  /// Identifies the signed-in user to Sentry by Supabase user id only: no
+  /// email, no name.
+  static void setUser(String id) {
+    if (!AppConfig.sentryEnabled) return;
+    Sentry.configureScope((scope) => scope.setUser(SentryUser(id: id)));
+  }
+
+  /// Clears the Sentry user on sign-out.
+  static void clearUser() {
+    if (!AppConfig.sentryEnabled) return;
+    Sentry.configureScope((scope) => scope.setUser(null));
+  }
+
+  static Map<String, SentryAttribute>? _attributes(Map<String, Object?>? data) {
+    if (data == null) return null;
+    return {
+      for (final MapEntry<String, Object?> e in data.entries)
+        e.key: SentryAttribute.string('${e.value}'),
+    };
+  }
 }
