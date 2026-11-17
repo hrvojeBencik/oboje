@@ -59,4 +59,7 @@ sealed class AddTransactionState with _$AddTransactionState {
 
   const factory AddTransactionState.saved(Transaction transaction) =
       AddTransactionSaved;
+
+  /// The transaction being edited was deleted from inside the sheet.
+  const factory AddTransactionState.deleted() = AddTransactionDeleted;
 }

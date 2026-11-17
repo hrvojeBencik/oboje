@@ -243,6 +243,55 @@
     }
   },
   "addTransactionTitle": "Add transaction",
+  "addIncome": "Add income",
+  "addToFund": "Add to fund",
+  "withdrawFromFund": "Withdraw",
+  "saveChanges": "Save changes",
+  "closeLabel": "Close",
+  "deleteTransactionAction": "Delete transaction",
+  "deleteTransactionConfirmTitle": "Delete this transaction?",
+  "deleteTransactionConfirmBody": "It will be removed for both of you.",
+  "numpadDecimal": "Decimal separator",
+  "titleFieldHint": "What for?",
+  "chipPaidBy": "Paid by {name}",
+  "@chipPaidBy": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "chipDateYesterday": "Yesterday",
+  "chipDatePick": "Pick a date",
+  "chipDone": "Done",
+  "chipPaidByTitle": "Paid by",
+  "chipDateTitle": "Date",
+  "chipCategoryTitle": "Category",
+  "chipFundTitle": "Fund",
+  "chipSplitTitle": "Split",
+  "chipSplitCustom": "Custom split",
+  "amountSemanticsEmpty": "Amount, zero {currency}",
+  "@amountSemanticsEmpty": {
+    "placeholders": {
+      "currency": { "type": "String" }
+    }
+  },
+  "amountSemanticsWhole": "Amount, {whole} {currency}",
+  "@amountSemanticsWhole": {
+    "placeholders": {
+      "whole": { "type": "int" },
+      "currency": { "type": "String" }
+    }
+  },
+  "amountSemanticsFraction": "Amount, {whole} {currency} and {fraction} {unit}",
+  "@amountSemanticsFraction": {
+    "placeholders": {
+      "whole": { "type": "int" },
+      "currency": { "type": "String" },
+      "fraction": { "type": "int" },
+      "unit": { "type": "String" }
+    }
+  },
+  "fractionUnitCents": "cents",
+  "fractionUnitThousandths": "thousandths",
   "typeExpense": "Expense",
   "typeIncome": "Income",
   "typeFund": "Fund",

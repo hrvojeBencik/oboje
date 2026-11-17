@@ -132,4 +132,24 @@ void main() {
       expect(amountInputFromMinor(5, currency: 'KWD'), '0,005');
     });
   });
+
+  group('formatAmountInput', () {
+    test('is null while nothing is typed', () {
+      expect(formatAmountInput('', currency: 'EUR'), isNull);
+    });
+
+    test('shows only the decimals typed so far, with grouped thousands', () {
+      expect(formatAmountInput('64,', currency: 'EUR'), '€64,');
+      expect(formatAmountInput('64,3', currency: 'EUR'), '€64,3');
+      expect(formatAmountInput('1234567', currency: 'EUR'), '€1.234.567');
+    });
+
+    test('puts the symbol where the catalogue says', () {
+      expect(formatAmountInput('5', currency: 'SEK'), '5 kr');
+      expect(formatAmountInput('500', currency: 'JPY'), '¥500');
+      expect(formatAmountInput('1,234', currency: 'KWD'), 'KWD 1,234');
+      expect(formatAmountPlaceholder(currency: 'SEK'), '0 kr');
+      expect(formatAmountPlaceholder(currency: 'EUR'), '€0');
+    });
+  });
 }

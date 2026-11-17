@@ -14,6 +14,7 @@ Future<T?> showAppModalSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool useSafeArea = false,
+  bool enableDrag = true,
 }) {
   final bool reduce = AppMotion.reduceMotion(context);
   return showModalBottomSheet<T>(
@@ -22,6 +23,7 @@ Future<T?> showAppModalSheet<T>(
     elevation: 0,
     isScrollControlled: true,
     useSafeArea: useSafeArea,
+    enableDrag: enableDrag,
     barrierColor: context.colors.scrim,
     sheetAnimationStyle: AnimationStyle(
       duration: reduce ? AppMotion.durationFast : AppMotion.durationSlow,

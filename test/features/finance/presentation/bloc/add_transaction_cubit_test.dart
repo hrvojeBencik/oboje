@@ -9,10 +9,12 @@ import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
 import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart';
+import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/entities/fund.dart';
 import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
 import 'package:twogether_app/features/finance/domain/finance_failure.dart';
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart';
+import 'package:twogether_app/features/finance/domain/usecases/delete_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/update_transaction_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
 import 'package:twogether_app/features/finance/domain/usecases/watch_fund_use_case.dart';
@@ -33,6 +35,8 @@ class _MockWatchTransactions extends Mock implements WatchTransactionsUseCase {}
 class _MockAddTransaction extends Mock implements AddTransactionUseCase {}
 
 class _MockUpdateTransaction extends Mock implements UpdateTransactionUseCase {}
+
+class _MockDeleteTransaction extends Mock implements DeleteTransactionUseCase {}
 
 class _MockAttachments extends Mock implements AttachmentsRepository {}
 
@@ -61,6 +65,7 @@ void main() {
   late _MockWatchTransactions watchTransactions;
   late _MockAddTransaction addTransaction;
   late _MockUpdateTransaction updateTransaction;
+  late _MockDeleteTransaction deleteTransaction;
   late _MockAttachments attachments;
   late AppDatabase db;
   late CurrentPartnership current;
@@ -76,6 +81,7 @@ void main() {
         watchTransactions,
         addTransaction,
         updateTransaction,
+        deleteTransaction,
         FixedClock(now),
         current,
         db,
@@ -89,6 +95,7 @@ void main() {
     watchTransactions = _MockWatchTransactions();
     addTransaction = _MockAddTransaction();
     updateTransaction = _MockUpdateTransaction();
+    deleteTransaction = _MockDeleteTransaction();
     attachments = _MockAttachments();
     when(() => attachments.watchForTransaction(any()))
         .thenAnswer((_) => const Stream<List<Attachment>>.empty());
@@ -894,6 +901,211 @@ void main() {
           parentType: AttachmentParent.transaction,
         ),
       ).called(1);
+      await cubit.close();
+    });
+  });
+
+  group('amount entry keys', () {
+    test("a leading ',' reads as '0,'", () async {
+      final cubit = buildCubit();
+      cubit.keyPressed(',');
+      cubit.keyPressed('5');
+      expect((cubit.state as AddTransactionEditing).amountInput, '0,5');
+      await cubit.close();
+    });
+
+    test("'clear' empties the amount", () async {
+      final cubit = buildCubit();
+      cubit.keyPressed('1');
+      cubit.keyPressed('2');
+      cubit.keyPressed('clear');
+      expect((cubit.state as AddTransactionEditing).amountInput, '');
+      await cubit.close();
+    });
+
+    test('a 0-decimal currency ignores the decimal key', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'JPY',
+        user1Id: 'u1',
+      );
+      final cubit = buildCubit();
+      cubit.keyPressed(',');
+      cubit.keyPressed('5');
+      cubit.keyPressed(',');
+      expect((cubit.state as AddTransactionEditing).amountInput, '5');
+      await cubit.close();
+    });
+  });
+
+  group('defaults', () {
+    const groceries = Category(
+      id: 'c1',
+      name: 'Groceries',
+      icon: 'cart',
+      color: '#FF8A65',
+      kind: CategoryKind.expense,
+    );
+    const rent = Category(
+      id: 'c2',
+      name: 'Rent',
+      icon: 'home',
+      color: '#FF8A65',
+      kind: CategoryKind.expense,
+    );
+    const settle = Category(
+      id: 'c3',
+      name: 'Settle up',
+      icon: 'wallet',
+      color: '#4A6B5D',
+      kind: CategoryKind.expense,
+    );
+    const salary = Category(
+      id: 'c4',
+      name: 'Salary',
+      icon: 'cash',
+      color: '#4A6B5D',
+      kind: CategoryKind.income,
+    );
+
+    Transaction used(String categoryId, DateTime at, {TransactionType? type}) =>
+        Transaction(
+          id: 't$categoryId',
+          amount: 100,
+          type: type ?? TransactionType.expense,
+          categoryId: categoryId,
+          paidBy: Payer.user1,
+          occurredOn: at,
+          createdBy: 'u1',
+          updatedAt: at,
+        );
+
+    void stub({
+      List<Category> categories = const [],
+      List<Fund> funds = const [],
+      List<Transaction> txns = const [],
+    }) {
+      when(() => watchCategories()).thenAnswer((_) => Stream.value(categories));
+      when(() => watchFunds()).thenAnswer((_) => Stream.value(funds));
+      when(() => watchTransactions(from: any(named: 'from')))
+          .thenAnswer((_) => Stream.value(txns));
+    }
+
+    Future<AddTransactionEditing> started(AddTransactionCubit cubit) async {
+      cubit.start();
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      return cubit.state as AddTransactionEditing;
+    }
+
+    test('picks the category of the most recent transaction', () async {
+      stub(
+        categories: [groceries, rent],
+        txns: [
+          used('c1', DateTime.utc(2026, 3, 1)),
+          used('c2', DateTime.utc(2026, 3, 10)),
+        ],
+      );
+      final cubit = buildCubit();
+      expect((await started(cubit)).categoryId, 'c2');
+      await cubit.close();
+    });
+
+    test('falls back to the first category, never the system one', () async {
+      stub(categories: [settle, groceries, rent]);
+      final cubit = buildCubit();
+      expect((await started(cubit)).categoryId, 'c1');
+      await cubit.close();
+    });
+
+    test('switching to income picks an income category', () async {
+      stub(categories: [groceries, salary]);
+      final cubit = buildCubit();
+      await started(cubit);
+      cubit.typeChanged(AddTransactionType.income);
+      expect((cubit.state as AddTransactionEditing).categoryId, 'c4');
+      await cubit.close();
+    });
+
+    test('a lone fund is preselected, several are not', () async {
+      const fund = Fund(id: 'f1', name: 'Holiday', icon: 'plane');
+      stub(funds: [fund]);
+      final one = buildCubit(
+        prefill: const AddTransactionPrefill(
+          initialType: AddTransactionType.fund,
+        ),
+      );
+      expect((await started(one)).fundId, 'f1');
+      await one.close();
+
+      stub(
+        funds: [
+          fund,
+          fund.copyWith(id: 'f2', name: 'Car'),
+        ],
+      );
+      final two = buildCubit(
+        prefill: const AddTransactionPrefill(
+          initialType: AddTransactionType.fund,
+        ),
+      );
+      expect((await started(two)).fundId, isNull);
+      await two.close();
+    });
+
+    test('keeps a prefilled category and never defaults an edit', () async {
+      stub(categories: [groceries, rent]);
+      final prefilled = buildCubit(
+        prefill: const AddTransactionPrefill(categoryId: 'c2'),
+      );
+      expect((await started(prefilled)).categoryId, 'c2');
+      await prefilled.close();
+
+      final editing = buildCubit(
+        prefill: AddTransactionPrefill.existing(
+          _transaction().copyWith(categoryId: null),
+        ),
+      );
+      expect((await started(editing)).categoryId, isNull);
+      await editing.close();
+    });
+  });
+
+  group('delete', () {
+    test('deletes the edited transaction and emits deleted', () async {
+      when(() => deleteTransaction('t9')).thenAnswer((_) async {});
+      final cubit = buildCubit(
+        prefill: AddTransactionPrefill.existing(_transaction(id: 't9')),
+      );
+
+      await cubit.delete();
+
+      verify(() => deleteTransaction('t9')).called(1);
+      expect(cubit.state, isA<AddTransactionDeleted>());
+      await cubit.close();
+    });
+
+    test('a failure keeps the sheet open with an error code', () async {
+      when(() => deleteTransaction(any()))
+          .thenAnswer((_) async => throw const FinanceFailure('unknown'));
+      final cubit = buildCubit(
+        prefill: AddTransactionPrefill.existing(_transaction()),
+      );
+
+      await cubit.delete();
+
+      final state = cubit.state as AddTransactionEditing;
+      expect(state.submitting, isFalse);
+      expect(state.errorCode, 'unknown');
+      await cubit.close();
+    });
+
+    test('does nothing when creating', () async {
+      final cubit = buildCubit();
+      await cubit.delete();
+      verifyNever(() => deleteTransaction(any()));
       await cubit.close();
     });
   });

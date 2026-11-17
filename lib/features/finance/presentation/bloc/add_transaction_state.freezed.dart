@@ -56,12 +56,13 @@ extension AddTransactionStatePatterns on AddTransactionState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddTransactionEditing value)?  editing,TResult Function( AddTransactionSaved value)?  saved,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AddTransactionEditing value)?  editing,TResult Function( AddTransactionSaved value)?  saved,TResult Function( AddTransactionDeleted value)?  deleted,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that);case AddTransactionSaved() when saved != null:
-return saved(_that);case _:
+return saved(_that);case AddTransactionDeleted() when deleted != null:
+return deleted(_that);case _:
   return orElse();
 
 }
@@ -79,12 +80,13 @@ return saved(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddTransactionEditing value)  editing,required TResult Function( AddTransactionSaved value)  saved,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AddTransactionEditing value)  editing,required TResult Function( AddTransactionSaved value)  saved,required TResult Function( AddTransactionDeleted value)  deleted,}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing():
 return editing(_that);case AddTransactionSaved():
-return saved(_that);}
+return saved(_that);case AddTransactionDeleted():
+return deleted(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +100,13 @@ return saved(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddTransactionEditing value)?  editing,TResult? Function( AddTransactionSaved value)?  saved,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AddTransactionEditing value)?  editing,TResult? Function( AddTransactionSaved value)?  saved,TResult? Function( AddTransactionDeleted value)?  deleted,}){
 final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that);case AddTransactionSaved() when saved != null:
-return saved(_that);case _:
+return saved(_that);case AddTransactionDeleted() when deleted != null:
+return deleted(_that);case _:
   return null;
 
 }
@@ -120,11 +123,12 @@ return saved(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)?  editing,TResult Function( Transaction transaction)?  saved,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)?  editing,TResult Function( Transaction transaction)?  saved,TResult Function()?  deleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.myShareBps,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case _:
+return saved(_that.transaction);case AddTransactionDeleted() when deleted != null:
+return deleted();case _:
   return orElse();
 
 }
@@ -142,11 +146,12 @@ return saved(_that.transaction);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)  editing,required TResult Function( Transaction transaction)  saved,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)  editing,required TResult Function( Transaction transaction)  saved,required TResult Function()  deleted,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing():
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.myShareBps,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts);case AddTransactionSaved():
-return saved(_that.transaction);}
+return saved(_that.transaction);case AddTransactionDeleted():
+return deleted();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +165,12 @@ return saved(_that.transaction);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)?  editing,TResult? Function( Transaction transaction)?  saved,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  int myShareBps,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts)?  editing,TResult? Function( Transaction transaction)?  saved,TResult? Function()?  deleted,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.myShareBps,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case _:
+return saved(_that.transaction);case AddTransactionDeleted() when deleted != null:
+return deleted();case _:
   return null;
 
 }
@@ -362,5 +368,37 @@ $TransactionCopyWith<$Res> get transaction {
   });
 }
 }
+
+/// @nodoc
+
+
+class AddTransactionDeleted implements AddTransactionState {
+  const AddTransactionDeleted();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionDeleted);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AddTransactionState.deleted()';
+}
+
+
+}
+
+
+
 
 // dart format on
