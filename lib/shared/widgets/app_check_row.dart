@@ -61,7 +61,12 @@ class AppCheckRow extends StatelessWidget {
       checked: checked,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
+        // `passthrough` hands the 56px minimum on to the padded row, so the
+        // row's centre-aligned children sit in the middle of the tile. The
+        // default (`loose`) dropped the minimum, leaving the content at the
+        // top with the spare height collected underneath.
         child: Stack(
+          fit: StackFit.passthrough,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.space2),
