@@ -73,6 +73,7 @@
 
 /* Begin PBXFileReference section */
 		0A58A23F26E0B2088B8503ED /* OFL-SchibstedGrotesk.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "OFL-SchibstedGrotesk.txt"; path = "Fonts/OFL-SchibstedGrotesk.txt"; sourceTree = "<group>"; };
+		117ECB52BEC86D4C8D6390C2 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		12EB844E045438E094FC27C8 /* ObojeWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ObojeWidgets.entitlements; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -313,6 +314,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -447,6 +449,7 @@
 			isa = PBXVariantGroup;
 			children = (
 				FAA56E52D25C4E86BF08B75C /* en */,
+				117ECB52BEC86D4C8D6390C2 /* de */,
 			);
 			name = AppShortcuts.strings;
 			sourceTree = "<group>";
