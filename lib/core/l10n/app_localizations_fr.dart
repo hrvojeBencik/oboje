@@ -1827,4 +1827,110 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get notifSystemOff =>
       'Les notifications sont désactivées pour Oboje dans les réglages de ton téléphone. Tu peux les autoriser quand tu veux.';
+
+  @override
+  String get plusHeroSubtitle => 'pour vous deux';
+
+  @override
+  String get plusBadge => 'Plus';
+
+  @override
+  String get plusBenefitsTitle => 'Ce que vous obtenez';
+
+  @override
+  String get plusBenefitPhotos => 'Photos sur les éléments et les reçus';
+
+  @override
+  String get plusBenefitBudgets => 'Budgets de liste';
+
+  @override
+  String get plusBenefitOverview => 'Aperçu mensuel des dépenses';
+
+  @override
+  String get plusBenefitGoals => 'Plus d’un objectif d’épargne';
+
+  @override
+  String get plusBenefitWidgets => 'Widgets sur l’écran d’accueil';
+
+  @override
+  String get plusBenefitPhoneCalendars => 'Calendriers du téléphone';
+
+  @override
+  String get plusBenefitAppIcons => 'Icônes d’app alternatives';
+
+  @override
+  String get plusPlanYearly => 'Annuel';
+
+  @override
+  String get plusPlanMonthly => 'Mensuel';
+
+  @override
+  String get plusSavePercent => 'Économisez 37 %';
+
+  @override
+  String plusPricePerYear(String price) {
+    return '$price/an';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price/mois';
+  }
+
+  @override
+  String get plusPlaceholderYearlyPrice => '29,99 €';
+
+  @override
+  String get plusPlaceholderMonthlyPrice => '3,99 €';
+
+  @override
+  String get plusStartTrial => 'Commencer l’essai gratuit de 7 jours';
+
+  @override
+  String get plusComingSoon => 'Bientôt disponible';
+
+  @override
+  String get plusRestore => 'Restaurer les achats';
+
+  @override
+  String get plusSmallPrint =>
+      'L’abonnement se renouvelle automatiquement jusqu’à son annulation. Vous pouvez l’annuler à tout moment dans les réglages de l’App Store ou de Google Play.';
+
+  @override
+  String get plusTerms => 'Conditions';
+
+  @override
+  String get plusPrivacy => 'Confidentialité';
+
+  @override
+  String get plusReassurance =>
+      'Un seul abonnement couvre les deux partenaires';
+
+  @override
+  String get plusNoticeUnavailable =>
+      'Les achats ne sont pas encore disponibles.';
+
+  @override
+  String get plusNoticeRestored => 'Achats restaurés.';
+
+  @override
+  String get plusNoticeNothingToRestore => 'Rien à restaurer.';
+
+  @override
+  String get plusNoticeFailed => 'Une erreur est survenue. Réessayez.';
+
+  @override
+  String plusSettingsActiveUntil(String date) {
+    return 'Actif jusqu’au $date';
+  }
+
+  @override
+  String get plusSettingsFree => 'Gratuit';
+
+  @override
+  String get plusGoalLockedHint =>
+      'Un deuxième objectif d’épargne fait partie d’Oboje Plus';
+
+  @override
+  String get widgetLocked => 'Débloquer avec Oboje Plus';
 }

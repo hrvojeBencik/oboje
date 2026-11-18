@@ -3203,6 +3203,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications are off for Oboje in your phone\'s settings. You can allow them there whenever you like.'**
   String get notifSystemOff;
+
+  /// No description provided for @plusHeroSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'for both of you'**
+  String get plusHeroSubtitle;
+
+  /// No description provided for @plusBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus'**
+  String get plusBadge;
+
+  /// No description provided for @plusBenefitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you get'**
+  String get plusBenefitsTitle;
+
+  /// No description provided for @plusBenefitPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos on items and receipts'**
+  String get plusBenefitPhotos;
+
+  /// No description provided for @plusBenefitBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'List budgets'**
+  String get plusBenefitBudgets;
+
+  /// No description provided for @plusBenefitOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly spending overview'**
+  String get plusBenefitOverview;
+
+  /// No description provided for @plusBenefitGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one savings goal'**
+  String get plusBenefitGoals;
+
+  /// No description provided for @plusBenefitWidgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Home-screen widgets'**
+  String get plusBenefitWidgets;
+
+  /// No description provided for @plusBenefitPhoneCalendars.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone calendars'**
+  String get plusBenefitPhoneCalendars;
+
+  /// No description provided for @plusBenefitAppIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternative app icons'**
+  String get plusBenefitAppIcons;
+
+  /// No description provided for @plusPlanYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get plusPlanYearly;
+
+  /// No description provided for @plusPlanMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get plusPlanMonthly;
+
+  /// No description provided for @plusSavePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save 37%'**
+  String get plusSavePercent;
+
+  /// No description provided for @plusPricePerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/year'**
+  String plusPricePerYear(String price);
+
+  /// No description provided for @plusPricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String plusPricePerMonth(String price);
+
+  /// No description provided for @plusPlaceholderYearlyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'€29.99'**
+  String get plusPlaceholderYearlyPrice;
+
+  /// No description provided for @plusPlaceholderMonthlyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'€3.99'**
+  String get plusPlaceholderMonthlyPrice;
+
+  /// No description provided for @plusStartTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Start 7-day free trial'**
+  String get plusStartTrial;
+
+  /// No description provided for @plusComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get plusComingSoon;
+
+  /// No description provided for @plusRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get plusRestore;
+
+  /// No description provided for @plusSmallPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription renews automatically until you cancel it. You can cancel any time in the App Store or Google Play settings.'**
+  String get plusSmallPrint;
+
+  /// No description provided for @plusTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms'**
+  String get plusTerms;
+
+  /// No description provided for @plusPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get plusPrivacy;
+
+  /// No description provided for @plusReassurance.
+  ///
+  /// In en, this message translates to:
+  /// **'One subscription covers both partners'**
+  String get plusReassurance;
+
+  /// No description provided for @plusNoticeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not available yet.'**
+  String get plusNoticeUnavailable;
+
+  /// No description provided for @plusNoticeRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases restored.'**
+  String get plusNoticeRestored;
+
+  /// No description provided for @plusNoticeNothingToRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to restore.'**
+  String get plusNoticeNothingToRestore;
+
+  /// No description provided for @plusNoticeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get plusNoticeFailed;
+
+  /// No description provided for @plusSettingsActiveUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String plusSettingsActiveUntil(String date);
+
+  /// No description provided for @plusSettingsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get plusSettingsFree;
+
+  /// No description provided for @plusGoalLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A second savings goal is part of Oboje Plus'**
+  String get plusGoalLockedHint;
+
+  /// No description provided for @widgetLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Oboje Plus'**
+  String get widgetLocked;
 }
 
 class _AppLocalizationsDelegate

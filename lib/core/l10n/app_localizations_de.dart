@@ -1821,4 +1821,108 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get notifSystemOff =>
       'Benachrichtigungen sind für Oboje in den Einstellungen deines Handys ausgeschaltet. Du kannst sie dort jederzeit erlauben.';
+
+  @override
+  String get plusHeroSubtitle => 'für euch beide';
+
+  @override
+  String get plusBadge => 'Plus';
+
+  @override
+  String get plusBenefitsTitle => 'Das bekommt ihr';
+
+  @override
+  String get plusBenefitPhotos => 'Fotos bei Einträgen und Belegen';
+
+  @override
+  String get plusBenefitBudgets => 'Listenbudgets';
+
+  @override
+  String get plusBenefitOverview => 'Monatliche Ausgabenübersicht';
+
+  @override
+  String get plusBenefitGoals => 'Mehr als ein Sparziel';
+
+  @override
+  String get plusBenefitWidgets => 'Widgets auf dem Home-Bildschirm';
+
+  @override
+  String get plusBenefitPhoneCalendars => 'Kalender vom Telefon';
+
+  @override
+  String get plusBenefitAppIcons => 'Alternative App-Symbole';
+
+  @override
+  String get plusPlanYearly => 'Jährlich';
+
+  @override
+  String get plusPlanMonthly => 'Monatlich';
+
+  @override
+  String get plusSavePercent => '37 % sparen';
+
+  @override
+  String plusPricePerYear(String price) {
+    return '$price/Jahr';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price/Monat';
+  }
+
+  @override
+  String get plusPlaceholderYearlyPrice => '29,99 €';
+
+  @override
+  String get plusPlaceholderMonthlyPrice => '3,99 €';
+
+  @override
+  String get plusStartTrial => '7 Tage gratis testen';
+
+  @override
+  String get plusComingSoon => 'Bald verfügbar';
+
+  @override
+  String get plusRestore => 'Käufe wiederherstellen';
+
+  @override
+  String get plusSmallPrint =>
+      'Das Abo verlängert sich automatisch, bis du es kündigst. Du kannst jederzeit in den Einstellungen von App Store oder Google Play kündigen.';
+
+  @override
+  String get plusTerms => 'Nutzungsbedingungen';
+
+  @override
+  String get plusPrivacy => 'Datenschutz';
+
+  @override
+  String get plusReassurance => 'Ein Abo gilt für beide Partner';
+
+  @override
+  String get plusNoticeUnavailable => 'Käufe sind noch nicht verfügbar.';
+
+  @override
+  String get plusNoticeRestored => 'Käufe wiederhergestellt.';
+
+  @override
+  String get plusNoticeNothingToRestore => 'Nichts wiederherzustellen.';
+
+  @override
+  String get plusNoticeFailed =>
+      'Etwas ist schiefgelaufen. Bitte versuche es erneut.';
+
+  @override
+  String plusSettingsActiveUntil(String date) {
+    return 'Aktiv bis $date';
+  }
+
+  @override
+  String get plusSettingsFree => 'Kostenlos';
+
+  @override
+  String get plusGoalLockedHint => 'Ein zweites Sparziel gehört zu Oboje Plus';
+
+  @override
+  String get widgetLocked => 'Mit Oboje Plus freischalten';
 }
