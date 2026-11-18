@@ -83,6 +83,7 @@
 		3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "SchibstedGrotesk-Variable.ttf"; path = "Fonts/SchibstedGrotesk-Variable.ttf"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		3CE19A088EE9F3396BE89D37 /* Snapshot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
+		3FC90C071CFFD9AA75152BEC /* pt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		572AB2753BB6B2FC263229DC /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OboejeAppIntents.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -313,6 +314,7 @@
 			knownRegions = (
 				en,
 				Base,
+				pt,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -447,6 +449,7 @@
 			isa = PBXVariantGroup;
 			children = (
 				FAA56E52D25C4E86BF08B75C /* en */,
+				3FC90C071CFFD9AA75152BEC /* pt */,
 			);
 			name = AppShortcuts.strings;
 			sourceTree = "<group>";

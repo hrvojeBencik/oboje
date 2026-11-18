@@ -1,0 +1,21 @@
+/* Siri / Shortcuts phrases and titles for OboejeAppIntents.swift.
+   Keys are the English source text (the application name is written
+   ${applicationName}); values are translated per language, see
+   lib/core/l10n/README.md and tool/add_siri_language.rb. */
+
+"Add to ${applicationName}" = "Adicionar ao ${applicationName}";
+"Add an item to ${applicationName}" = "Adicionar um item ao ${applicationName}";
+"Add something to my list in ${applicationName}" = "Adicionar algo à minha lista no ${applicationName}";
+"Add to list" = "Adicionar à lista";
+
+"Log an expense in ${applicationName}" = "Registrar uma despesa no ${applicationName}";
+"Add an expense to ${applicationName}" = "Adicionar uma despesa ao ${applicationName}";
+"Log expense" = "Registrar despesa";
+
+"Add an event to ${applicationName}" = "Adicionar um evento ao ${applicationName}";
+"Add an event in ${applicationName}" = "Adicionar um evento no ${applicationName}";
+"Add event" = "Adicionar evento";
+
+"Start shopping in ${applicationName}" = "Começar as compras no ${applicationName}";
+"Open shopping mode in ${applicationName}" = "Abrir o modo compras no ${applicationName}";
+"Start shopping" = "Começar compras";

@@ -21,6 +21,7 @@ import '../profile/domain/entities/profile.dart';
 import '../profile/domain/repositories/profile_repository.dart';
 import '../session/presentation/bloc/session_cubit.dart';
 import 'store_demo.dart';
+import 'demo_strings/demo_strings.dart';
 import 'store_demo_di.dart';
 import 'store_demo_ids.dart';
 import 'store_demo_launcher.dart';
@@ -72,7 +73,7 @@ void signInStoreDemoUser(DateTime now) {
       inviteCode: 'DEMO42',
       inviteExpiresAt: now.add(const Duration(days: 1)).toUtc(),
       status: PartnershipStatus.active,
-      currency: 'EUR',
+      currency: demoStringsFor(StoreDemo.contentLanguage()).currency,
       connectedAt: now.subtract(const Duration(days: 120)).toUtc(),
     ),
   );
