@@ -1773,4 +1773,60 @@ class AppLocalizationsHr extends AppLocalizations {
   String widgetMore(int count) {
     return '+$count još';
   }
+
+  @override
+  String pushPrimerTitle(String name) {
+    return 'Želiš li dobiti obavijest kad $name nešto doda?';
+  }
+
+  @override
+  String get pushPrimerTitleNoName =>
+      'Želiš li dobiti obavijest kad tvoj partner nešto doda?';
+
+  @override
+  String get pushPrimerBody =>
+      'Javit ćemo ti za zajedničke popise, troškove i planove. Ti biraš što, a možeš postaviti i sate mira.';
+
+  @override
+  String get pushPrimerAccept => 'Uključi';
+
+  @override
+  String get pushPrimerDecline => 'Ne sada';
+
+  @override
+  String get pushToastOpen => 'Otvori';
+
+  @override
+  String get settingsNotificationsSection => 'OBAVIJESTI';
+
+  @override
+  String get notifEnabled => 'Obavijesti';
+
+  @override
+  String get notifLists => 'Promjene popisa';
+
+  @override
+  String get notifExpenses => 'Troškovi';
+
+  @override
+  String get notifCalendar => 'Kalendar';
+
+  @override
+  String get notifSettle => 'Poravnanje';
+
+  @override
+  String get notifQuietHours => 'Sati mira';
+
+  @override
+  String get notifQuietFrom => 'Od';
+
+  @override
+  String get notifQuietTo => 'Do';
+
+  @override
+  String get notifQuietHint => 'Bez obavijesti između ovih sati.';
+
+  @override
+  String get notifSystemOff =>
+      'Obavijesti su za Oboje isključene u postavkama tvog telefona. Možeš ih tamo uključiti kad god želiš.';
 }

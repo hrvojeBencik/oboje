@@ -64,6 +64,10 @@
 	<string>Oboje uses the camera to add photos to list items.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Oboje uses your photos to attach them to list items.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

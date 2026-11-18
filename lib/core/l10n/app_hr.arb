@@ -492,5 +492,22 @@
   "widgetNotPaired": "Još niste povezani",
   "widgetNoLists": "Još nema popisa",
   "widgetListDone": "Ništa više za kupiti",
-  "widgetMore": "+{count} još"
+  "widgetMore": "+{count} još",
+  "pushPrimerTitle": "Želiš li dobiti obavijest kad {name} nešto doda?",
+  "pushPrimerTitleNoName": "Želiš li dobiti obavijest kad tvoj partner nešto doda?",
+  "pushPrimerBody": "Javit ćemo ti za zajedničke popise, troškove i planove. Ti biraš što, a možeš postaviti i sate mira.",
+  "pushPrimerAccept": "Uključi",
+  "pushPrimerDecline": "Ne sada",
+  "pushToastOpen": "Otvori",
+  "settingsNotificationsSection": "OBAVIJESTI",
+  "notifEnabled": "Obavijesti",
+  "notifLists": "Promjene popisa",
+  "notifExpenses": "Troškovi",
+  "notifCalendar": "Kalendar",
+  "notifSettle": "Poravnanje",
+  "notifQuietHours": "Sati mira",
+  "notifQuietFrom": "Od",
+  "notifQuietTo": "Do",
+  "notifQuietHint": "Bez obavijesti između ovih sati.",
+  "notifSystemOff": "Obavijesti su za Oboje isključene u postavkama tvog telefona. Možeš ih tamo uključiti kad god želiš."
 }

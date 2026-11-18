@@ -81,6 +81,18 @@ class RecordingUi implements AppActionUi {
   void openListsTab() => calls.add('listsTab');
 
   @override
+  void openList(String listId) => calls.add('list:$listId');
+
+  @override
+  void openFinanceTab() => calls.add('financeTab');
+
+  @override
+  void openCalendarTab() => calls.add('calendarTab');
+
+  @override
+  void openEvent(String eventId) => calls.add('event:$eventId');
+
+  @override
   void toastItemAdded({required String item, required String list}) =>
       calls.add('toast:$item:$list');
 }

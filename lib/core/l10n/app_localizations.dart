@@ -3065,6 +3065,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+{count} more'**
   String widgetMore(int count);
+
+  /// No description provided for @pushPrimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge when {name} adds something?'**
+  String pushPrimerTitle(String name);
+
+  /// No description provided for @pushPrimerTitleNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge when your partner adds something?'**
+  String get pushPrimerTitleNoName;
+
+  /// No description provided for @pushPrimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you about shared lists, expenses and plans. You pick what, and you can set quiet hours.'**
+  String get pushPrimerBody;
+
+  /// No description provided for @pushPrimerAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get pushPrimerAccept;
+
+  /// No description provided for @pushPrimerDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get pushPrimerDecline;
+
+  /// No description provided for @pushToastOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pushToastOpen;
+
+  /// No description provided for @settingsNotificationsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'NOTIFICATIONS'**
+  String get settingsNotificationsSection;
+
+  /// No description provided for @notifEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifEnabled;
+
+  /// No description provided for @notifLists.
+  ///
+  /// In en, this message translates to:
+  /// **'List changes'**
+  String get notifLists;
+
+  /// No description provided for @notifExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get notifExpenses;
+
+  /// No description provided for @notifCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get notifCalendar;
+
+  /// No description provided for @notifSettle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settle up'**
+  String get notifSettle;
+
+  /// No description provided for @notifQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notifQuietHours;
+
+  /// No description provided for @notifQuietFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get notifQuietFrom;
+
+  /// No description provided for @notifQuietTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get notifQuietTo;
+
+  /// No description provided for @notifQuietHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications between these times.'**
+  String get notifQuietHint;
+
+  /// No description provided for @notifSystemOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Oboje in your phone\'s settings. You can allow them there whenever you like.'**
+  String get notifSystemOff;
 }
 
 class _AppLocalizationsDelegate

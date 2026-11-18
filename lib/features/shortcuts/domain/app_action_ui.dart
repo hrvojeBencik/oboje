@@ -11,6 +11,18 @@ abstract class AppActionUi {
   void openShopping(String listId);
   void openListsTab();
 
+  /// Pops to the home shell and opens the list [listId].
+  void openList(String listId);
+
+  /// Pops to the home shell and shows the Money tab.
+  void openFinanceTab();
+
+  /// Pops to the home shell and shows the Calendar tab.
+  void openCalendarTab();
+
+  /// Pops to the home shell and opens the event [eventId].
+  void openEvent(String eventId);
+
   /// A small confirmation after an item was added from a link.
   void toastItemAdded({required String item, required String list});
 }

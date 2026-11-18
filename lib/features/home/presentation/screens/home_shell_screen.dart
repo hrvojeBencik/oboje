@@ -17,6 +17,7 @@ import '../../../../features/session/presentation/bloc/session_cubit.dart';
 import '../../../../shared/widgets/app_sync_status_bar.dart';
 import '../../../../shared/widgets/app_tab_bar.dart';
 import '../../../onboarding/domain/first_run_gate.dart';
+import '../../../push/presentation/widgets/push_primer.dart';
 import '../../../onboarding/presentation/screens/onboarding_screen.dart';
 import '../../../lists/domain/usecases/create_list_use_case.dart';
 import '../../../../core/db/converters.dart' show ListType;
@@ -72,7 +73,14 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeFirstRun());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onFirstFrame());
+  }
+
+  /// First-run onboarding, then (once) the notifications primer.
+  Future<void> _onFirstFrame() async {
+    await _maybeFirstRun();
+    if (!mounted) return;
+    await maybeShowPushPrimer(context);
   }
 
   /// Shows the first-run onboarding once per user (see [FirstRunGate]),
