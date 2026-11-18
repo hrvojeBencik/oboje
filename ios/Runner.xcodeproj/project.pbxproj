@@ -104,7 +104,9 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		AC78493B995EDE672DDA55AC /* Brand.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
+		B066076FD6681BD8376409D2 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingWidget.swift; sourceTree = "<group>"; };
+		F1C3F43D090AB9C81A5A13ED /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		FAA56E52D25C4E86BF08B75C /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		FD1F1E6E1B73C56CBDD61BC6 /* ObojeWidgetsBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ObojeWidgetsBundle.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -317,6 +319,8 @@
 				Base,
 				pt,
 				tr,
+				es,
+				it,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -453,6 +457,8 @@
 				FAA56E52D25C4E86BF08B75C /* en */,
 				3FC90C071CFFD9AA75152BEC /* pt */,
 				85B75D064FE5374368D741CD /* tr */,
+				F1C3F43D090AB9C81A5A13ED /* es */,
+				B066076FD6681BD8376409D2 /* it */,
 			);
 			name = AppShortcuts.strings;
 			sourceTree = "<group>";

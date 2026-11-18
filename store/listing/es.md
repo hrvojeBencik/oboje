@@ -1,0 +1,97 @@
+## Spanish
+
+### App Store
+
+| Field | Limit | Chars | Text |
+|---|---|---|---|
+| Name | 30 | 29 | Oboje: Listas y Dinero de Dos |
+| Subtitle | 30 | 28 | Calendario y gastos en común |
+| Promotional text | 170 | 163 | Listas de la compra, quién pagó qué, metas de ahorro y un solo calendario, compartidos entre dos móviles y siempre sincronizados. Sin anuncios. Hecha para parejas. |
+| Keywords | 100 | 96 | `compra,supermercado,ahorro,dividir,facturas,planificador,hogar,juntos,deseos,presupuesto,recibos` |
+
+Keywords contain no word already in the name or subtitle and no spaces after commas.
+
+**Description** (2095/4000 characters)
+
+```
+Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
+
+En lugar de malabarear con mensajes, notas y hojas de cálculo, tú y tu pareja guardan en un solo lugar las listas de la compra, los gastos, los ahorros y los planes. Añade algo en tu móvil y aparece en el suyo.
+
+LISTAS COMPARTIDAS
+Compra, tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos, añade precios y define un presupuesto para una lista, y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
+
+GASTOS, SIN INCOMODIDADES
+Registra lo que gastas, elige una categoría e indica quién pagó. Mira de un vistazo cómo van las cuentas entre los dos y salda cuentas cuando quieran. Añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo.
+
+METAS DE AHORRO
+Crea fondos para aquello que quieren lograr, unas vacaciones, un sofá, un colchón para imprevistos, y vean cómo crecen juntos.
+
+UN SOLO CALENDARIO
+Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos, solo lectura y sin subirse nunca a ningún sitio.
+
+RECORDATORIOS Y WIDGETS
+Recibe recordatorios de lo importante y ten tu saldo o tu lista de la compra en la pantalla de inicio con los widgets.
+
+FUNCIONA CUANDO NO HAY COBERTURA
+Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
+
+FÁCIL DE EMPEZAR
+Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés y croata.
+
+TUS DATOS, CON CUIDADO
+Sin anuncios, sin rastreo, sin venta de datos. Todo lo que comparten solo lo ven ustedes dos. Puedes eliminar tu cuenta en cualquier momento desde la propia app.
+
+Oboje está hecha para dos. Descárgala, invita a tu pareja y hagan más fáciles las cosas pequeñas.
+
+Oboje es para personas de 16 años o más. Algunas funciones podrían ofrecerse en el futuro como suscripción opcional.
+```
+
+**What's New in 1.0** (247/4000)
+
+```
+Te damos la bienvenida a Oboje 1.0, la primera versión. Crea listas compartidas, controla gastos y ahorros juntos, planifica con un calendario compartido y recibe recordatorios en los dos móviles. Nos encantaría saber qué opinas: support@oboje.app
+```
+
+### Google Play
+
+| Field | Limit | Chars | Text |
+|---|---|---|---|
+| Title | 30 | 29 | Oboje: Listas y Dinero de Dos |
+| Short description | 80 | 69 | Listas, gastos, ahorros y calendario para dos, siempre sincronizados. |
+
+**Full description** (2095/4000 characters; same text as the App Store description)
+
+```
+Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
+
+En lugar de malabarear con mensajes, notas y hojas de cálculo, tú y tu pareja guardan en un solo lugar las listas de la compra, los gastos, los ahorros y los planes. Añade algo en tu móvil y aparece en el suyo.
+
+LISTAS COMPARTIDAS
+Compra, tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos, añade precios y define un presupuesto para una lista, y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
+
+GASTOS, SIN INCOMODIDADES
+Registra lo que gastas, elige una categoría e indica quién pagó. Mira de un vistazo cómo van las cuentas entre los dos y salda cuentas cuando quieran. Añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo.
+
+METAS DE AHORRO
+Crea fondos para aquello que quieren lograr, unas vacaciones, un sofá, un colchón para imprevistos, y vean cómo crecen juntos.
+
+UN SOLO CALENDARIO
+Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos, solo lectura y sin subirse nunca a ningún sitio.
+
+RECORDATORIOS Y WIDGETS
+Recibe recordatorios de lo importante y ten tu saldo o tu lista de la compra en la pantalla de inicio con los widgets.
+
+FUNCIONA CUANDO NO HAY COBERTURA
+Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
+
+FÁCIL DE EMPEZAR
+Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés y croata.
+
+TUS DATOS, CON CUIDADO
+Sin anuncios, sin rastreo, sin venta de datos. Todo lo que comparten solo lo ven ustedes dos. Puedes eliminar tu cuenta en cualquier momento desde la propia app.
+
+Oboje está hecha para dos. Descárgala, invita a tu pareja y hagan más fáciles las cosas pequeñas.
+
+Oboje es para personas de 16 años o más. Algunas funciones podrían ofrecerse en el futuro como suscripción opcional.
+```
