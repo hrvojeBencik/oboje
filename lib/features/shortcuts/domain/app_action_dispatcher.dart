@@ -50,6 +50,16 @@ class AppActionDispatcher {
         _ui.showEventSheet();
       case StartShoppingAction(:final String? listId):
         await _startShopping(listId);
+      case OpenListAction(:final String listId):
+        _ui.openList(listId);
+      case OpenFinanceAction():
+        _ui.openFinanceTab();
+      case OpenCalendarAction(:final String? eventId):
+        if (eventId == null) {
+          _ui.openCalendarTab();
+        } else {
+          _ui.openEvent(eventId);
+        }
     }
     return true;
   }

@@ -4,11 +4,17 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../features/push/domain/push_gateway.dart';
+import '../../features/shortcuts/domain/app_action.dart';
+import '../../features/shortcuts/domain/app_action_dispatcher.dart';
+import '../../features/shortcuts/domain/deep_link_parser.dart';
 import '../router/app_router.dart';
 import '../router/root_navigator.dart';
 import 'notification_gateway.dart';
 
-/// Pushes `EventDetailRoute` when the user taps a reminder notification
+/// Routes notification taps.
+///
+/// Local reminders: pushes `EventDetailRoute` when the user taps a reminder notification
 /// (`ReminderScheduler`, `features/calendar/data/reminder_scheduler.dart`
 /// schedules them with the event id as payload). Started once from
 /// `main.dart`, right alongside `SessionCubit.start()` — unlike the
@@ -16,23 +22,58 @@ import 'notification_gateway.dart';
 /// (there's nothing to navigate to until a notification is tapped, so
 /// subscribing early is harmless) and must be listening before any
 /// cold-start tap payload is replayed on [NotificationGateway.taps].
+///
+/// Partner push notifications (`PushGateway.taps`) carry an `oboje://`
+/// link; it is parsed by [DeepLinkParser] and performed by
+/// [AppActionDispatcher], which waits for a signed-in, paired session and a
+/// visible home shell, so a tap that cold-starts the app still lands on
+/// the right screen. A local notification whose payload is such a link is
+/// treated the same way.
 @lazySingleton
 class NotificationTapRouter {
-  NotificationTapRouter(this._gateway, this._rootNavigator);
+  NotificationTapRouter(
+    this._gateway,
+    this._rootNavigator,
+    this._push,
+    this._dispatcher,
+  );
 
   final NotificationGateway _gateway;
   final RootNavigator _rootNavigator;
+  final PushGateway _push;
+  final AppActionDispatcher _dispatcher;
 
   StreamSubscription<String>? _sub;
+  StreamSubscription<String>? _pushSub;
 
   /// Subscribes to [NotificationGateway.taps]. Idempotent: a second call
   /// while already started does nothing.
   void start() {
     if (_sub != null) return;
     _sub = _gateway.taps.listen(_onTap);
+    _pushSub = _push.taps.listen(_onLink);
+  }
+
+  /// Stops listening (tests).
+  Future<void> stop() async {
+    await _sub?.cancel();
+    await _pushSub?.cancel();
+    _sub = null;
+    _pushSub = null;
+  }
+
+  void _onLink(String link) {
+    final Uri? uri = Uri.tryParse(link);
+    final AppAction? action = uri == null ? null : DeepLinkParser.parse(uri);
+    if (action == null) return;
+    unawaited(_dispatcher.dispatch(action));
   }
 
   void _onTap(String payload) {
+    if (payload.startsWith('${DeepLinkParser.scheme}://')) {
+      _onLink(payload);
+      return;
+    }
     if (_tryPush(payload)) return;
     // Cold-start tap: `taps` can replay the launch payload before
     // `RootNavigator.navigatorKey` is attached to a working `Navigator`

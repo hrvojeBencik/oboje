@@ -45,6 +45,18 @@ void main() {
       expect(_p('oboje://login-callback#access_token=x&type=signup'), isNull);
     });
 
+    test('parses the push notification links', () {
+      expect(_p('oboje://list?id=L1'), const OpenListAction('L1'));
+      expect(_p('oboje://list'), isNull);
+      expect(_p('oboje://expenses'), const OpenFinanceAction());
+      expect(_p('oboje://settle'), const OpenFinanceAction());
+      expect(_p('oboje://calendar'), const OpenCalendarAction());
+      expect(
+        _p('oboje://calendar?event=E1'),
+        const OpenCalendarAction(eventId: 'E1'),
+      );
+    });
+
     test('ignores other schemes and unknown actions', () {
       expect(_p('https://add-item?text=Milk'), isNull);
       expect(_p('oboje://nope'), isNull);

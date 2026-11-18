@@ -72,6 +72,55 @@ final class StartShoppingAction extends AppAction {
   String toString() => 'StartShoppingAction(listId: $listId)';
 }
 
+/// Open the list [listId] (from a push notification).
+final class OpenListAction extends AppAction {
+  const OpenListAction(this.listId);
+
+  final String listId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenListAction && other.listId == listId;
+
+  @override
+  int get hashCode => Object.hash(OpenListAction, listId);
+
+  @override
+  String toString() => 'OpenListAction($listId)';
+}
+
+/// Open the Money tab (expenses, settle up), from a push notification.
+final class OpenFinanceAction extends AppAction {
+  const OpenFinanceAction();
+
+  @override
+  bool operator ==(Object other) => other is OpenFinanceAction;
+
+  @override
+  int get hashCode => (OpenFinanceAction).hashCode;
+
+  @override
+  String toString() => 'OpenFinanceAction()';
+}
+
+/// Open the event [eventId], or the Calendar tab when it is `null`, from a
+/// push notification.
+final class OpenCalendarAction extends AppAction {
+  const OpenCalendarAction({this.eventId});
+
+  final String? eventId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenCalendarAction && other.eventId == eventId;
+
+  @override
+  int get hashCode => Object.hash(OpenCalendarAction, eventId);
+
+  @override
+  String toString() => 'OpenCalendarAction(eventId: $eventId)';
+}
+
 /// The identifiers of the home screen quick actions (`ShortcutItem.type`).
 abstract final class QuickActionType {
   static const String addItem = 'oboje.add_item';

@@ -24,6 +24,8 @@ class RootAppActionUi implements AppActionUi {
 
   /// The lists tab in `HomeShellScreen`'s `AutoTabsRouter`.
   static const int _listsTabIndex = 1;
+  static const int _financeTabIndex = 2;
+  static const int _calendarTabIndex = 3;
 
   static const Duration _pollInterval = Duration(milliseconds: 100);
   static const Duration _readyTimeout = Duration(seconds: 10);
@@ -69,6 +71,31 @@ class RootAppActionUi implements AppActionUi {
     _router
         .innerRouterOf<TabsRouter>(HomeShellRoute.name)
         ?.setActiveIndex(_listsTabIndex);
+  }
+
+  void _showTab(int index) {
+    _router.popUntilRouteWithName(HomeShellRoute.name);
+    _router
+        .innerRouterOf<TabsRouter>(HomeShellRoute.name)
+        ?.setActiveIndex(index);
+  }
+
+  @override
+  void openList(String listId) {
+    _showTab(_listsTabIndex);
+    unawaited(_router.push(ListDetailRoute(listId: listId)));
+  }
+
+  @override
+  void openFinanceTab() => _showTab(_financeTabIndex);
+
+  @override
+  void openCalendarTab() => _showTab(_calendarTabIndex);
+
+  @override
+  void openEvent(String eventId) {
+    _showTab(_calendarTabIndex);
+    unawaited(_router.push(EventDetailRoute(eventId: eventId)));
   }
 
   @override

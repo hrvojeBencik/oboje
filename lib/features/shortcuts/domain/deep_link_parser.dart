@@ -8,6 +8,11 @@ import 'app_action.dart';
 /// - `oboje://event`
 /// - `oboje://shopping[?list=<listId>]`
 ///
+/// Links carried by push notifications (`notify-partner`):
+/// - `oboje://list?id=<listId>`
+/// - `oboje://expenses` and `oboje://settle` (the Money tab)
+/// - `oboje://calendar[?event=<eventId>]`
+///
 /// Anything else returns `null`, including the auth callback
 /// (`oboje://login-callback/`), which belongs to Supabase and is never
 /// touched here.
@@ -33,6 +38,14 @@ abstract final class DeepLinkParser {
         return const AddEventAction();
       case 'shopping':
         return StartShoppingAction(listId: _param(uri, 'list'));
+      case 'list':
+        final String? id = _param(uri, 'id');
+        return id == null ? null : OpenListAction(id);
+      case 'expenses':
+      case 'settle':
+        return const OpenFinanceAction();
+      case 'calendar':
+        return OpenCalendarAction(eventId: _param(uri, 'event'));
       default:
         return null;
     }

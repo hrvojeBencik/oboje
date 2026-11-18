@@ -94,6 +94,15 @@ void main() {
       expect(h.ui.calls, ['shopping:new']);
     });
 
+    test('push links open the list, the tabs and the event', () async {
+      ready(lists: [list('a', 'A')]);
+      await h.dispatcher.dispatch(const OpenListAction('a'));
+      await h.dispatcher.dispatch(const OpenFinanceAction());
+      await h.dispatcher.dispatch(const OpenCalendarAction());
+      await h.dispatcher.dispatch(const OpenCalendarAction(eventId: 'E1'));
+      expect(h.ui.calls, ['list:a', 'financeTab', 'calendarTab', 'event:E1']);
+    });
+
     test('start shopping prefers the last used list', () async {
       ready(lists: [list('a', 'A'), list('b', 'B')]);
       h.lastUsed.set('a');
