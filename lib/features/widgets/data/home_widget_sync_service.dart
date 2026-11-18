@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
+import '../../../core/plus/plus_access.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../../core/session/last_used_list.dart';
 import '../../../core/util/clock.dart';
@@ -49,6 +50,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     this._db,
     this._locale,
     this._clock,
+    this._plus,
   );
 
   final SessionCubit _session;
@@ -62,6 +64,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   final AppDatabase _db;
   final LocaleCubit _locale;
   final Clock _clock;
+  final PlusAccess _plus;
 
   bool _started = false;
   String? _attachedPartnershipId;
@@ -86,6 +89,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     unawaited(_writer.init());
     WidgetsBinding.instance.addObserver(this);
     _localeSub = _locale.stream.listen((_) => _schedule());
+    _plus.listenable.addListener(_schedule);
     _sessionSub = _session.stream.listen(_onSession);
     _onSession(_session.state);
   }
@@ -94,6 +98,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     if (!_started) return;
     _started = false;
     WidgetsBinding.instance.removeObserver(this);
+    _plus.listenable.removeListener(_schedule);
     await _sessionSub?.cancel();
     await _localeSub?.cancel();
     await _detach();
@@ -254,6 +259,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     ]..sort((ListItem a, ListItem b) => a.position.compareTo(b.position));
     return WidgetInput(
       paired: true,
+      locked: !_plus.canUseWidgets,
       now: now,
       partnerName: _partnerName,
       balance: _balance?.amount ?? 0,

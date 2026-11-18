@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/plus/plus_feature.dart';
+import '../../../plus/presentation/plus_gate.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
+
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -26,10 +30,16 @@ class AddPhotoTile extends StatelessWidget {
         child: SizedBox(
           width: kAttachmentThumbSize,
           height: kAttachmentThumbSize,
-          child: Icon(
-            Icons.camera_alt_outlined,
-            color: context.colors.textMuted,
-            size: AppSizing.icon,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                Icons.camera_alt_outlined,
+                color: context.colors.textMuted,
+                size: AppSizing.icon,
+              ),
+              const Positioned(bottom: 4, child: PlusBadge()),
+            ],
           ),
         ),
       ),
@@ -45,6 +55,9 @@ Future<void> choosePhotoSource(
   BuildContext context,
   Future<void> Function(bool fromCamera) onPick,
 ) async {
+  // Adding photos is a Plus feature; existing ones stay viewable.
+  if (!await requirePlus(context, PlusFeature.photos)) return;
+  if (!context.mounted) return;
   final AppLocalizations l10n = AppLocalizations.of(context);
   // The action sheet's own options pop it with a `Builder`-scoped
   // context (rather than this method's outer `context`), so the pop

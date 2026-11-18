@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:twogether_app/core/db/app_database.dart';
 import 'package:twogether_app/core/l10n/locale_cubit.dart';
+import 'package:twogether_app/core/plus/plus_access.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/session/last_used_list.dart';
 import 'package:twogether_app/core/testing/fake_locale_store.dart';
@@ -70,6 +71,7 @@ void main() {
       db,
       LocaleCubit(FakeLocaleStore()),
       FixedClock(DateTime(2026, 11, 17, 10)),
+      PlusAccess(CurrentPartnership(), FixedClock(DateTime(2026, 11, 17, 10))),
     );
   });
 

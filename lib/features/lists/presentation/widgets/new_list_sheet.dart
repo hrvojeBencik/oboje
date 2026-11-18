@@ -1,6 +1,9 @@
 import '../../../../core/session/currency_scope.dart';
 
 import 'package:flutter/material.dart';
+
+import '../../../../core/plus/plus_feature.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
@@ -123,6 +126,7 @@ class _NewListSheetState extends State<NewListSheet> {
             key: const Key('newListBudgetRow'),
             label: l10n.budgetOptional,
             clearLabel: l10n.budgetRemove,
+            plusFeature: PlusFeature.budgets,
             estimatedCost: _budget,
             currency: context.partnershipCurrency,
             onChanged: (int v) => setState(() => _budget = v),

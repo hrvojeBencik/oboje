@@ -1,12 +1,19 @@
 import '../../../../core/session/currency_scope.dart';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/plus/plus_feature.dart';
+import '../../../plus/presentation/plus_gate.dart';
 import '../../domain/entities/fund.dart';
+import '../../domain/goal_access.dart';
+import '../../domain/usecases/count_goals_use_case.dart';
 import 'fund_emoji.dart';
 import 'fund_form_actions.dart';
 import 'fund_form_fields.dart';
@@ -49,9 +56,19 @@ class _FundFormSheetState extends State<FundFormSheet> {
   String _name = '';
   bool _saving = false;
 
+  /// How many other funds already have a savings goal.
+  int _otherGoals = 0;
+
+  /// The free tier's one goal is taken by another fund, and this fund has
+  /// none of its own: the goal rows lead to the paywall instead.
+  bool get _goalLocked =>
+      widget.fund?.targetAmount == null &&
+      !canCreateGoal(existingGoals: _otherGoals);
+
   @override
   void initState() {
     super.initState();
+    unawaited(_loadGoalCount());
     _name = _nameController.text;
     _nameController.addListener(
       () => setState(() => _name = _nameController.text),
@@ -62,6 +79,13 @@ class _FundFormSheetState extends State<FundFormSheet> {
   void dispose() {
     _nameController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadGoalCount() async {
+    final int others = await getIt<CountGoalsUseCase>()(
+      excludingFundId: widget.fund?.id,
+    );
+    if (mounted) setState(() => _otherGoals = others);
   }
 
   Future<void> _pickDeadline() async {
@@ -98,6 +122,7 @@ class _FundFormSheetState extends State<FundFormSheet> {
       icon: _icon,
       targetAmount: _targetAmount,
       deadline: _deadline,
+      goalAllowed: !_goalLocked,
     );
     if (!mounted) return;
     AppHaptics.success();
@@ -122,6 +147,9 @@ class _FundFormSheetState extends State<FundFormSheet> {
       deadline: _deadline,
       onPickDeadline: _pickDeadline,
       onClearGoal: _clearGoal,
+      goalLocked: _goalLocked,
+      onLockedGoalTap: () =>
+          unawaited(showPlusPaywall(context, feature: PlusFeature.goals)),
       canSave: _name.trim().isNotEmpty && !_saving,
       onSave: _save,
     );

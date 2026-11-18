@@ -1,6 +1,5 @@
 import '../../../../core/di/injection.dart';
 import '../../domain/entities/fund.dart';
-import '../../domain/goal_access.dart';
 import '../../domain/usecases/create_fund_use_case.dart';
 import '../../domain/usecases/update_fund_use_case.dart';
 
@@ -13,8 +12,12 @@ Future<void> saveFund({
   required String icon,
   required int? targetAmount,
   required DateTime? deadline,
+
+  /// False when the free tier's one goal is already used by another fund
+  /// (`canCreateGoal`).
+  bool goalAllowed = true,
 }) {
-  if (!canCreateGoal()) {
+  if (!goalAllowed) {
     // Goals are gated: keep whatever the fund already has, add nothing.
     targetAmount = existing?.targetAmount;
     deadline = existing?.deadline;

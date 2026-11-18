@@ -10,12 +10,15 @@ import 'package:twogether_app/features/calendar/data/device_calendar_prefs_store
 import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart';
 import 'package:twogether_app/features/settings/presentation/widgets/settings_phone_calendars_section.dart';
 
+import '../../support/plus_test_support.dart';
+
 void main() {
   late FakeDeviceCalendarSource source;
   late FakeDeviceCalendarPrefsStore store;
 
   setUp(() async {
     await configureDependencies(env: Environment.test);
+    usePlus(plus: true);
     source = getIt<DeviceCalendarSource>() as FakeDeviceCalendarSource;
     store = getIt<DeviceCalendarPrefsStore>() as FakeDeviceCalendarPrefsStore;
     source.phoneCalendars = const [

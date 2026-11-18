@@ -12,6 +12,8 @@ import 'package:twogether_app/features/finance/domain/entities/category.dart';
 import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:twogether_app/features/finance/presentation/screens/finance_screen.dart';
 
+import '../../../../support/plus_test_support.dart';
+
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
@@ -46,6 +48,30 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('free: the overview entry carries a Plus badge and opens the '
+      'paywall', (tester) async {
+    usePlus(plus: false);
+    await pumpFinance(tester);
+    expect(find.byKey(const Key('plusBadge')), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.donut_large_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+    final double first = tester
+        .getTopLeft(find.byKey(const Key('plusBenefit_overview')))
+        .dy;
+    expect(
+      first,
+      lessThan(
+        tester.getTopLeft(find.byKey(const Key('plusBenefit_photos'))).dy,
+      ),
+    );
+    await tester.tap(find.byKey(const Key('plusCloseButton')));
+    await tester.pumpAndSettle();
+    await disposeTree(tester);
+  });
 
   testWidgets('empty state offers Add expense', (tester) async {
     await pumpFinance(tester);
