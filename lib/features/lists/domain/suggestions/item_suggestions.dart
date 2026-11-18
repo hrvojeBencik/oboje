@@ -18,27 +18,13 @@ const int kSuggestionHistoryLimit = 500;
 /// Maximum number of suggestions shown at once.
 const int kMaxSuggestions = 5;
 
-const Map<String, String> _folds = <String, String>{
-  'č': 'c', 'ć': 'c', 'š': 's', 'ž': 'z', 'đ': 'd', //
-  'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a',
-  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
-  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
-  'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o',
-  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',
-  'ñ': 'n', 'ç': 'c', 'ß': 's',
-};
-
 final RegExp _whitespace = RegExp(r'\s+');
 
 /// Trimmed, whitespace-collapsed, lower-cased and diacritic-folded [text]:
 /// the key suggestions are matched and de-duplicated on.
 String normalizeItemText(String text) {
   final String collapsed = text.trim().replaceAll(_whitespace, ' ');
-  final StringBuffer out = StringBuffer();
-  for (final String ch in foldCase(collapsed).split('')) {
-    out.write(_folds[ch] ?? ch);
-  }
-  return out.toString();
+  return foldAccents(collapsed);
 }
 
 class _Bucket {

@@ -13,467 +13,469 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appName => 'Oboje';
 
   @override
-  String get tabHome => 'Home';
+  String get tabHome => 'Ana sayfa';
 
   @override
-  String get tabLists => 'Lists';
+  String get tabLists => 'Listeler';
 
   @override
-  String get tabFinance => 'Money';
+  String get tabFinance => 'Para';
 
   @override
-  String get tabCalendar => 'Calendar';
+  String get tabCalendar => 'Takvim';
 
   @override
-  String get emptyHomeTitle => 'You\'re all set';
+  String get emptyHomeTitle => 'Hazırsın';
 
   @override
   String get emptyHomeBody =>
-      'Add a list, an expense or a date with the + button.';
+      '+ düğmesiyle bir liste, harcama veya tarih ekle.';
 
   @override
-  String get quickAddTitle => 'Add';
+  String get quickAddTitle => 'Ekle';
 
   @override
-  String get quickAddExpense => 'Expense';
+  String get quickAddExpense => 'Harcama';
 
   @override
-  String get quickAddExpenseHint => 'Amount, category, who paid';
+  String get quickAddExpenseHint => 'Tutar, kategori, kim ödedi';
 
   @override
-  String get quickAddListItem => 'List item';
+  String get quickAddListItem => 'Liste öğesi';
 
   @override
-  String get quickAddListItemHint => 'Into any of your lists';
+  String get quickAddListItemHint => 'Listelerinden herhangi birine';
 
   @override
-  String get quickAddEvent => 'Event';
+  String get quickAddEvent => 'Etkinlik';
 
   @override
-  String get quickAddEventHint => 'Date, time, optional pin';
+  String get quickAddEventHint => 'Tarih, saat, isteğe bağlı sabitleme';
 
   @override
-  String get emptyListsTitle => 'No lists yet';
+  String get emptyListsTitle => 'Henüz liste yok';
 
   @override
   String get emptyListsBody =>
-      'Create one and it shows up on your partner\'s phone too.';
+      'Bir tane oluştur, partnerinin telefonunda da görünsün.';
 
   @override
-  String get emptyListsAction => 'New list';
+  String get emptyListsAction => 'Yeni liste';
 
   @override
-  String get listsTitle => 'Lists';
+  String get listsTitle => 'Listeler';
 
   @override
-  String get newList => 'New list';
+  String get newList => 'Yeni liste';
 
   @override
-  String get listName => 'List name';
+  String get listName => 'Liste adı';
 
   @override
-  String get listTypeLabel => 'Type';
+  String get listTypeLabel => 'Tür';
 
   @override
-  String get listTypeSimple => 'Simple';
+  String get listTypeSimple => 'Basit';
 
   @override
-  String get listTypeSimpleHint => 'Quick checklist';
+  String get listTypeSimpleHint => 'Hızlı kontrol listesi';
 
   @override
-  String get listTypeComplex => 'Complex';
+  String get listTypeComplex => 'Gelişmiş';
 
   @override
-  String get listTypeComplexHint => 'Notes, photos, cost, due dates';
+  String get listTypeComplexHint => 'Not, fotoğraf, maliyet, son tarih';
 
   @override
-  String get create => 'Create';
+  String get create => 'Oluştur';
 
   @override
   String itemsLeft(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count left',
-      one: '1 left',
-      zero: 'All done',
+      other: '$count kaldı',
+      one: '1 kaldı',
+      zero: 'Hepsi tamam',
     );
     return '$_temp0';
   }
 
   @override
   String itemsDone(int done, int total) {
-    return '$done of $total done';
+    return '$done/$total tamamlandı';
   }
 
   @override
   String estimatedSuffix(String amount) {
-    return '$amount est.';
+    return 'tah. $amount';
   }
 
   @override
-  String get listDeleted => 'List deleted';
+  String get listDeleted => 'Liste silindi';
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'Geri al';
 
   @override
-  String get addItem => 'Add item';
+  String get addItem => 'Öğe ekle';
 
   @override
-  String get doneSection => 'Done';
+  String get doneSection => 'Tamamlananlar';
 
   @override
   String sharedWith(String name) {
-    return 'shared with $name';
+    return '$name ile paylaşıldı';
   }
 
   @override
-  String get sharedWithPartner => 'shared with your partner';
+  String get sharedWithPartner => 'partnerinle paylaşıldı';
 
   @override
-  String get renameList => 'Rename list';
+  String get renameList => 'Listeyi yeniden adlandır';
 
   @override
-  String get deleteList => 'Delete list';
+  String get deleteList => 'Listeyi sil';
 
   @override
   String deleteListConfirm(String name) {
-    return 'Delete \"$name\"? This can\'t be undone.';
+    return '\"$name\" silinsin mi? Bu işlem geri alınamaz.';
   }
 
   @override
-  String get itemDeleted => 'Item deleted';
+  String get itemDeleted => 'Öğe silindi';
 
   @override
-  String get photos => 'Photos';
+  String get photos => 'Fotoğraflar';
 
   @override
-  String get addPhoto => 'Add photo';
+  String get addPhoto => 'Fotoğraf ekle';
 
   @override
-  String get takePhoto => 'Take photo';
+  String get takePhoto => 'Fotoğraf çek';
 
   @override
-  String get chooseFromLibrary => 'Choose from library';
+  String get chooseFromLibrary => 'Kitaplıktan seç';
 
   @override
-  String get removePhoto => 'Remove photo';
+  String get removePhoto => 'Fotoğrafı kaldır';
 
   @override
   String dueLabel(String date) {
-    return 'due $date';
+    return 'son tarih $date';
   }
 
   @override
-  String get emptyFinanceTitle => 'No expenses this month';
+  String get emptyFinanceTitle => 'Bu ay harcama yok';
 
   @override
-  String get emptyFinanceBody => 'Tap + to add one in three seconds.';
+  String get emptyFinanceBody => 'Üç saniyede eklemek için + düğmesine dokun.';
 
   @override
-  String get emptyFinanceAction => 'Add expense';
+  String get emptyFinanceAction => 'Harcama ekle';
 
   @override
-  String get emptyCalendarTitle => 'Nothing planned';
+  String get emptyCalendarTitle => 'Plan yok';
 
   @override
-  String get emptyCalendarBody => 'Add a date you both should remember.';
+  String get emptyCalendarBody =>
+      'İkinizin de hatırlaması gereken bir tarih ekle.';
 
   @override
-  String get emptyCalendarAction => 'New event';
+  String get emptyCalendarAction => 'Yeni etkinlik';
 
   @override
-  String get syncWaiting => 'Waiting to sync';
+  String get syncWaiting => 'Senkronize olması bekleniyor';
 
   @override
   String get syncError =>
-      'Some changes could not be saved. We will keep trying.';
+      'Bazı değişiklikler kaydedilemedi. Denemeye devam edeceğiz.';
 
   @override
-  String get offlineBar => 'Offline · changes will sync later';
+  String get offlineBar => 'Çevrimdışı · değişiklikler sonra senkronize edilir';
 
   @override
-  String get welcomeTagline => 'Lists, money and dates for the two of you.';
+  String get welcomeTagline => 'İkiniz için listeler, para ve tarihler.';
 
   @override
-  String get continueWithApple => 'Continue with Apple';
+  String get continueWithApple => 'Apple ile devam et';
 
   @override
-  String get continueWithGoogle => 'Continue with Google';
+  String get continueWithGoogle => 'Google ile devam et';
 
   @override
-  String get continueWithEmail => 'Continue with email';
+  String get continueWithEmail => 'E-posta ile devam et';
 
   @override
-  String get termsCaptionLead => 'By continuing you agree to the ';
+  String get termsCaptionLead => 'Devam ederek ';
 
   @override
-  String get termsCaptionTerms => 'Terms';
+  String get termsCaptionTerms => 'Kullanım Koşulları';
 
   @override
-  String get termsCaptionJoin => ' and ';
+  String get termsCaptionJoin => ' ve ';
 
   @override
-  String get termsCaptionPrivacy => 'Privacy Policy';
+  String get termsCaptionPrivacy => 'Gizlilik Politikası';
 
   @override
-  String get termsCaptionEnd => '.';
+  String get termsCaptionEnd => '’nı kabul etmiş olursun.';
 
   @override
-  String get legalLinkFailed => 'Could not open the page. Please try again.';
+  String get legalLinkFailed => 'Sayfa açılamadı. Lütfen tekrar dene.';
 
   @override
-  String get emailAuthTitle => 'Email';
+  String get emailAuthTitle => 'E-posta';
 
   @override
-  String get signIn => 'Sign in';
+  String get signIn => 'Giriş yap';
 
   @override
-  String get signUp => 'Sign up';
+  String get signUp => 'Kaydol';
 
   @override
-  String get createAccount => 'Create account';
+  String get createAccount => 'Hesap oluştur';
 
   @override
-  String get emailHint => 'Email';
+  String get emailHint => 'E-posta';
 
   @override
-  String get passwordHint => 'Password';
+  String get passwordHint => 'Şifre';
 
   @override
-  String get forgotPassword => 'Forgot password?';
+  String get forgotPassword => 'Şifreni mi unuttun?';
 
   @override
-  String get resetEmailSent => 'Check your inbox.';
+  String get resetEmailSent => 'Gelen kutunu kontrol et.';
 
   @override
-  String get invalidEmail => 'Enter a valid email';
+  String get invalidEmail => 'Geçerli bir e-posta gir';
 
   @override
-  String get passwordTooShort => 'Password must be at least 8 characters';
+  String get passwordTooShort => 'Şifre en az 8 karakter olmalı';
 
   @override
-  String get continueLabel => 'Continue';
+  String get continueLabel => 'Devam';
 
   @override
-  String get profileSetupTitle => 'Set up your profile';
+  String get profileSetupTitle => 'Profilini oluştur';
 
   @override
-  String get profileSetupNameHint => 'Your name';
+  String get profileSetupNameHint => 'Adın';
 
   @override
-  String get avatarComingSoon => 'Photo coming soon';
+  String get avatarComingSoon => 'Fotoğraf yakında';
 
   @override
-  String get profileNameRequired => 'Please enter your name';
+  String get profileNameRequired => 'Lütfen adını gir';
 
   @override
-  String get genericError => 'Something went wrong. Please try again.';
+  String get genericError => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
 
   @override
-  String get pairingTitle => 'Pair up';
+  String get pairingTitle => 'Eşleş';
 
   @override
-  String get pairingChooseGenerateTitle => 'Generate a code';
+  String get pairingChooseGenerateTitle => 'Kod oluştur';
 
   @override
   String get pairingChooseGenerateBody =>
-      'Create a code for your partner to enter';
+      'Partnerinin girmesi için bir kod oluştur';
 
   @override
-  String get pairingChooseEnterTitle => 'Enter a code';
+  String get pairingChooseEnterTitle => 'Kod gir';
 
   @override
-  String get pairingChooseEnterBody => 'Type the code your partner shared';
+  String get pairingChooseEnterBody => 'Partnerinin paylaştığı kodu yaz';
 
   @override
   String get pairingGenerateSubtitle =>
-      'Share this code. It expires in 24 hours.';
+      'Bu kodu paylaş. 24 saat içinde geçerliliğini yitirir.';
 
   @override
   String pairingExpiresCaption(String date) {
-    return 'Expires $date';
+    return 'Son geçerlilik: $date';
   }
 
   @override
-  String get pairingShareInvite => 'Share invite';
+  String get pairingShareInvite => 'Daveti paylaş';
 
   @override
-  String get pairingCopyCode => 'Copy code';
+  String get pairingCopyCode => 'Kodu kopyala';
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return 'Join me on $appName! Install the app, choose \"I have a code\" and enter $code.';
+    return '$appName uygulamasında bana katıl! Uygulamayı yükle, \"Kodum var\" seçeneğini seç ve şu kodu gir: $code';
   }
 
   @override
-  String get pairingCodeCopied => 'Code copied';
+  String get pairingCodeCopied => 'Kod kopyalandı';
 
   @override
-  String get pairingCurrencyLabel => 'Currency';
+  String get pairingCurrencyLabel => 'Para birimi';
 
   @override
-  String get pairingCurrencyCaption => 'Used for all amounts';
+  String get pairingCurrencyCaption => 'Tüm tutarlar için kullanılır';
 
   @override
-  String get pairingCurrencyPickerTitle => 'Choose currency';
+  String get pairingCurrencyPickerTitle => 'Para birimi seç';
 
   @override
-  String get currencyPickerSearchHint => 'Search by code, name or symbol';
+  String get currencyPickerSearchHint => 'Koda, ada veya simgeye göre ara';
 
   @override
-  String get currencyPickerCommon => 'Common';
+  String get currencyPickerCommon => 'Yaygın';
 
   @override
-  String get currencyPickerAll => 'All currencies';
+  String get currencyPickerAll => 'Tüm para birimleri';
 
   @override
-  String get currencyPickerNoResults => 'No currency found';
+  String get currencyPickerNoResults => 'Para birimi bulunamadı';
 
   @override
-  String get pairingWaitingLabel => 'Waiting for your partner…';
+  String get pairingWaitingLabel => 'Partnerin bekleniyor…';
 
   @override
   String pairingConnectedWith(String name) {
-    return 'You\'re connected with $name';
+    return '$name ile bağlandın';
   }
 
   @override
-  String get pairingConnectedGeneric => 'You\'re connected';
+  String get pairingConnectedGeneric => 'Bağlandın';
 
   @override
-  String get pairingHaveCodeInstead => 'I have a code instead';
+  String get pairingHaveCodeInstead => 'Bunun yerine kodum var';
 
   @override
   String get pairingEnterSubtitle =>
-      'Enter the 6-character code your partner shared.';
+      'Partnerinin paylaştığı 6 karakterlik kodu gir.';
 
   @override
-  String get pairingConnect => 'Connect';
+  String get pairingConnect => 'Bağlan';
 
   @override
-  String get pairingGenerateInstead => 'Generate a code instead';
+  String get pairingGenerateInstead => 'Bunun yerine kod oluştur';
 
   @override
-  String get pairingInvalidCode => 'That code is not valid';
+  String get pairingInvalidCode => 'Bu kod geçerli değil';
 
   @override
-  String get pairingExpired => 'That code has expired';
+  String get pairingExpired => 'Bu kodun süresi dolmuş';
 
   @override
-  String get pairingOwnCode => 'That is your own code';
+  String get pairingOwnCode => 'Bu senin kendi kodun';
 
   @override
-  String get pairingAlreadyPaired => 'You are already connected';
+  String get pairingAlreadyPaired => 'Zaten bağlısın';
 
   @override
-  String get pairingUnknownError => 'Something went wrong. Try again.';
+  String get pairingUnknownError => 'Bir şeyler ters gitti. Tekrar dene.';
 
   @override
   String get archivedPartnershipNote =>
-      'Your previous partnership is archived. Its data stays readable after you pair again.';
+      'Önceki partnerliğin arşivlendi. Yeniden eşleştiğinde verileri okunabilir kalır.';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Ayarlar';
 
   @override
-  String get settingsProfileSection => 'PROFILE';
+  String get settingsProfileSection => 'PROFİL';
 
   @override
   String get settingsPartnerSection => 'PARTNER';
 
   @override
-  String get settingsPartnershipSection => 'PARTNERSHIP';
+  String get settingsPartnershipSection => 'PARTNERLİK';
 
   @override
-  String get settingsAccountSection => 'ACCOUNT';
+  String get settingsAccountSection => 'HESAP';
 
   @override
-  String get settingsAppearanceSection => 'APPEARANCE';
+  String get settingsAppearanceSection => 'GÖRÜNÜM';
 
   @override
-  String get settingsLegalSection => 'LEGAL';
+  String get settingsLegalSection => 'YASAL';
 
   @override
-  String get settingsTerms => 'Terms of use';
+  String get settingsTerms => 'Kullanım koşulları';
 
   @override
-  String get settingsPrivacy => 'Privacy policy';
+  String get settingsPrivacy => 'Gizlilik politikası';
 
   @override
-  String get settingsThemeSystem => 'System';
+  String get settingsThemeSystem => 'Sistem';
 
   @override
-  String get settingsThemeLight => 'Light';
+  String get settingsThemeLight => 'Açık';
 
   @override
-  String get settingsThemeDark => 'Dark';
+  String get settingsThemeDark => 'Koyu';
 
   @override
-  String get settingsHaptics => 'Haptics';
+  String get settingsHaptics => 'Titreşimli geri bildirim';
 
   @override
-  String get settingsPhoneCalendars => 'Phone calendars';
+  String get settingsPhoneCalendars => 'Telefon takvimleri';
 
   @override
   String get settingsPhoneCalendarsHint =>
-      'Show events from your phone\'s calendars next to your shared ones. They stay on this phone and are never shared.';
+      'Telefonundaki takvimlerin etkinliklerini ortak etkinliklerinin yanında göster. Bu telefonda kalır ve asla paylaşılmaz.';
 
   @override
   String get settingsPhoneCalendarsDenied =>
-      'Oboje can\'t see your calendars. You can allow it in your phone\'s settings whenever you like.';
+      'Oboje takvimlerini göremiyor. İstediğin zaman telefonunun ayarlarından izin verebilirsin.';
 
   @override
-  String get settingsPhoneCalendarsOpenSettings => 'Open settings';
+  String get settingsPhoneCalendarsOpenSettings => 'Ayarları aç';
 
   @override
-  String get settingsPhoneCalendarsPick => 'Calendars to show';
+  String get settingsPhoneCalendarsPick => 'Gösterilecek takvimler';
 
   @override
-  String get settingsPhoneCalendarsNone => 'No calendars found on this phone.';
+  String get settingsPhoneCalendarsNone => 'Bu telefonda takvim bulunamadı.';
 
   @override
-  String get fromYourPhone => 'From your phone';
+  String get fromYourPhone => 'Telefonundan';
 
   @override
-  String get deviceEventOpen => 'Open in Calendar';
+  String get deviceEventOpen => 'Takvim’de aç';
 
   @override
-  String get deviceEventNoTitle => '(No title)';
+  String get deviceEventNoTitle => '(Başlıksız)';
 
   @override
   String get deviceEventReadOnlyNote =>
-      'Only you can see this. Edit it in your Calendar app.';
+      'Bunu yalnızca sen görebilirsin. Takvim uygulamanda düzenle.';
 
   @override
-  String get settingsDisconnect => 'Disconnect';
+  String get settingsDisconnect => 'Bağlantıyı kes';
 
   @override
   String settingsDisconnectConfirmTitle(String name) {
-    return 'Disconnect from $name?';
+    return '$name ile bağlantı kesilsin mi?';
   }
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'You will both lose access to shared lists, expenses and events until you pair again.';
+      'Yeniden eşleşene kadar ikiniz de ortak listelere, harcamalara ve etkinliklere erişimi kaybedersiniz.';
 
   @override
-  String get settingsCancel => 'Cancel';
+  String get settingsCancel => 'Vazgeç';
 
   @override
   String settingsConnectedSince(String date) {
-    return 'Connected since $date';
+    return 'Bağlantı tarihi: $date';
   }
 
   @override
-  String get settingsCurrencyLabel => 'Currency';
+  String get settingsCurrencyLabel => 'Para birimi';
 
   @override
-  String get settingsSignOut => 'Sign out';
+  String get settingsSignOut => 'Çıkış yap';
 
   @override
-  String get settingsSignOutUnsyncedTitle => 'Sign out with unsynced changes?';
+  String get settingsSignOutUnsyncedTitle =>
+      'Senkronize edilmemiş değişikliklerle çıkış yapılsın mı?';
 
   @override
   String settingsSignOutUnsyncedBody(int count) {
@@ -481,44 +483,44 @@ class AppLocalizationsTr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count changes have not been synced and will be lost if you sign out.',
-      one: '1 change has not been synced and will be lost if you sign out.',
+          '$count değişiklik senkronize edilmedi ve çıkış yaparsan kaybolacak.',
+      one: '1 değişiklik senkronize edilmedi ve çıkış yaparsan kaybolacak.',
     );
     return '$_temp0';
   }
 
   @override
-  String get settingsSignOutAnyway => 'Sign out anyway';
+  String get settingsSignOutAnyway => 'Yine de çıkış yap';
 
   @override
-  String get settingsDeleteAccount => 'Delete account';
+  String get settingsDeleteAccount => 'Hesabı sil';
 
   @override
-  String get settingsDeleteAccountTitle => 'Delete your account?';
+  String get settingsDeleteAccountTitle => 'Hesabın silinsin mi?';
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.';
+    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin paylaştığın her şeyi korur: listeler, harcamalar, etkinlikler ve ekler onda kalır, o da eşleşme ekranına döner. Adın artık bunlarda gösterilmez.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
   }
 
   @override
   String settingsDeleteAccountTypeHint(String phrase) {
-    return 'Type $phrase to confirm';
+    return 'Onaylamak için $phrase yaz';
   }
 
   @override
-  String get settingsDeleteAccountPhrase => 'DELETE';
+  String get settingsDeleteAccountPhrase => 'SİL';
 
   @override
-  String get settingsDeleteAccountConfirm => 'Delete my account';
+  String get settingsDeleteAccountConfirm => 'Hesabımı sil';
 
   @override
   String get settingsDeleteAccountOffline =>
-      'You are offline. Connect to the internet to delete your account. Nothing was deleted.';
+      'Çevrimdışısın. Hesabını silmek için internete bağlan. Hiçbir şey silinmedi.';
 
   @override
   String get settingsDeleteAccountFailed =>
-      'We could not delete your account. Nothing was deleted. Please try again.';
+      'Hesabın silinemedi. Hiçbir şey silinmedi. Lütfen tekrar dene.';
 
   @override
   String settingsVersion(String version) {
@@ -526,165 +528,164 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get description => 'Description';
+  String get description => 'Açıklama';
 
   @override
-  String get descriptionHint => 'Add notes, size, color…';
+  String get descriptionHint => 'Not, beden, renk ekle…';
 
   @override
-  String get link => 'Link';
+  String get link => 'Bağlantı';
 
   @override
-  String get linkHint => 'Paste a link';
+  String get linkHint => 'Bir bağlantı yapıştır';
 
   @override
-  String get copied => 'Copied';
+  String get copied => 'Kopyalandı';
 
   @override
-  String get dueDate => 'Due date';
+  String get dueDate => 'Son tarih';
 
   @override
-  String get noDueDate => 'No due date';
+  String get noDueDate => 'Son tarih yok';
 
   @override
-  String get estimatedCost => 'Estimated cost';
+  String get estimatedCost => 'Tahmini maliyet';
 
   @override
-  String get assignedTo => 'Assigned to';
+  String get assignedTo => 'Atanan kişi';
 
   @override
-  String get assigneeMe => 'You';
+  String get assigneeMe => 'Sen';
 
   @override
   String get assigneePartner => 'Partner';
 
   @override
-  String get formerPartner => 'Former partner';
+  String get formerPartner => 'Eski partner';
 
   @override
-  String get assigneeNobody => 'Nobody';
+  String get assigneeNobody => 'Kimse';
 
   @override
-  String get markPurchased => 'Mark as purchased';
+  String get markPurchased => 'Satın alındı olarak işaretle';
 
   @override
-  String get purchased => 'Purchased';
+  String get purchased => 'Satın alındı';
 
   @override
-  String get undoPurchase => 'Undo';
+  String get undoPurchase => 'Geri al';
 
   @override
-  String get purchasedSnack => 'Added to your purchases';
+  String get purchasedSnack => 'Satın alımlarına eklendi';
 
   @override
-  String get addExpense => 'Add expense';
+  String get addExpense => 'Harcama ekle';
 
   @override
-  String get save => 'Save';
+  String get save => 'Kaydet';
 
   @override
-  String get quickAddItemTitle => 'Add item';
+  String get quickAddItemTitle => 'Öğe ekle';
 
   @override
-  String get add => 'Add';
+  String get add => 'Ekle';
 
   @override
-  String get comingSoon => 'Coming soon';
+  String get comingSoon => 'Yakında';
 
   @override
-  String get createListFirst => 'Create a list first';
+  String get createListFirst => 'Önce bir liste oluştur';
 
   @override
   String itemAddedTo(String list) {
-    return 'Added to $list';
+    return 'Eklendi: $list';
   }
 
   @override
-  String get addTransactionTitle => 'Add transaction';
+  String get addTransactionTitle => 'İşlem ekle';
 
   @override
-  String get addIncome => 'Add income';
+  String get addIncome => 'Gelir ekle';
 
   @override
-  String get addToFund => 'Add to fund';
+  String get addToFund => 'Birikime ekle';
 
   @override
-  String get withdrawFromFund => 'Withdraw';
+  String get withdrawFromFund => 'Çek';
 
   @override
-  String get saveChanges => 'Save changes';
+  String get saveChanges => 'Değişiklikleri kaydet';
 
   @override
-  String get closeLabel => 'Close';
+  String get closeLabel => 'Kapat';
 
   @override
-  String get deleteTransactionAction => 'Delete transaction';
+  String get deleteTransactionAction => 'İşlemi sil';
 
   @override
-  String get deleteTransactionConfirmTitle => 'Delete this transaction?';
+  String get deleteTransactionConfirmTitle => 'Bu işlem silinsin mi?';
 
   @override
-  String get deleteTransactionConfirmBody =>
-      'It will be removed for both of you.';
+  String get deleteTransactionConfirmBody => 'İkiniz için de kaldırılır.';
 
   @override
-  String get discardExpenseTitle => 'Discard this expense?';
+  String get discardExpenseTitle => 'Bu harcamadan vazgeçilsin mi?';
 
   @override
-  String get discardEntryTitle => 'Discard this entry?';
+  String get discardEntryTitle => 'Bu kayıttan vazgeçilsin mi?';
 
   @override
-  String get discardEventTitle => 'Discard this event?';
+  String get discardEventTitle => 'Bu etkinlikten vazgeçilsin mi?';
 
   @override
-  String get discardEntryBody => 'What you entered will be lost.';
+  String get discardEntryBody => 'Girdiklerin kaybolacak.';
 
   @override
-  String get discardAction => 'Discard';
+  String get discardAction => 'At';
 
   @override
-  String get keepEditingAction => 'Keep editing';
+  String get keepEditingAction => 'Düzenlemeye devam et';
 
   @override
-  String get numpadDecimal => 'Decimal separator';
+  String get numpadDecimal => 'Ondalık ayırıcı';
 
   @override
-  String get titleFieldHint => 'What for?';
+  String get titleFieldHint => 'Ne için?';
 
   @override
   String chipPaidBy(String name) {
-    return 'Paid by $name';
+    return 'Ödeyen: $name';
   }
 
   @override
-  String get chipDateYesterday => 'Yesterday';
+  String get chipDateYesterday => 'Dün';
 
   @override
-  String get chipDatePick => 'Pick a date';
+  String get chipDatePick => 'Tarih seç';
 
   @override
-  String get chipDone => 'Done';
+  String get chipDone => 'Tamam';
 
   @override
-  String get chipPaidByTitle => 'Paid by';
+  String get chipPaidByTitle => 'Ödeyen';
 
   @override
-  String get chipDateTitle => 'Date';
+  String get chipDateTitle => 'Tarih';
 
   @override
-  String get chipCategoryTitle => 'Category';
+  String get chipCategoryTitle => 'Kategori';
 
   @override
-  String get chipFundTitle => 'Fund';
+  String get chipFundTitle => 'Birikim';
 
   @override
   String amountSemanticsEmpty(String currency) {
-    return 'Amount, zero $currency';
+    return 'Tutar, sıfır $currency';
   }
 
   @override
   String amountSemanticsWhole(int whole, String currency) {
-    return 'Amount, $whole $currency';
+    return 'Tutar, $whole $currency';
   }
 
   @override
@@ -694,525 +695,524 @@ class AppLocalizationsTr extends AppLocalizations {
     int fraction,
     String unit,
   ) {
-    return 'Amount, $whole $currency and $fraction $unit';
+    return 'Tutar, $whole $currency ve $fraction $unit';
   }
 
   @override
-  String get fractionUnitCents => 'cents';
+  String get fractionUnitCents => 'kuruş';
 
   @override
-  String get fractionUnitThousandths => 'thousandths';
+  String get fractionUnitThousandths => 'binde';
 
   @override
-  String get typeExpense => 'Expense';
+  String get typeExpense => 'Harcama';
 
   @override
-  String get typeIncome => 'Income';
+  String get typeIncome => 'Gelir';
 
   @override
-  String get typeFund => 'Fund';
+  String get typeFund => 'Birikim';
 
   @override
-  String get payerMe => 'You';
+  String get payerMe => 'Sen';
 
   @override
-  String get payerShared => 'Shared';
+  String get payerShared => 'Ortak';
 
   @override
-  String get today => 'Today';
+  String get today => 'Bugün';
 
   @override
-  String get note => 'Note';
+  String get note => 'Not';
 
   @override
-  String get noteHint => 'Add a note';
+  String get noteHint => 'Not ekle';
 
   @override
-  String get receipt => 'Receipt';
+  String get receipt => 'Fiş';
 
   @override
-  String get addReceipt => 'Add receipt';
+  String get addReceipt => 'Fiş ekle';
 
   @override
-  String get hasReceipt => 'Has a receipt';
+  String get hasReceipt => 'Fişi var';
 
   @override
-  String get chooseCategory => 'Choose a category';
+  String get chooseCategory => 'Kategori seç';
 
   @override
-  String get chooseFund => 'Choose a fund';
+  String get chooseFund => 'Birikim seç';
 
   @override
-  String get transactionSaved => 'Transaction saved';
+  String get transactionSaved => 'İşlem kaydedildi';
 
   @override
-  String get editTransactionTitle => 'Edit transaction';
+  String get editTransactionTitle => 'İşlemi düzenle';
 
   @override
-  String get transactionDeleted => 'Transaction deleted';
+  String get transactionDeleted => 'İşlem silindi';
 
   @override
-  String get financeTitle => 'Money';
+  String get financeTitle => 'Para';
 
   @override
   String monthSpend(String month) {
-    return '$month SPEND';
+    return '$month HARCAMASI';
   }
 
   @override
-  String get segmentTransactions => 'Transactions';
+  String get segmentTransactions => 'İşlemler';
 
   @override
-  String get segmentFunds => 'Funds';
+  String get segmentFunds => 'Birikimler';
 
   @override
-  String get filterAll => 'All';
+  String get filterAll => 'Tümü';
 
   @override
-  String get todayLabel => 'TODAY';
+  String get todayLabel => 'BUGÜN';
 
   @override
-  String get yesterdayLabel => 'YESTERDAY';
+  String get yesterdayLabel => 'DÜN';
 
   @override
   String paidBy(String name) {
-    return 'paid by $name';
+    return 'ödeyen: $name';
   }
 
   @override
-  String get settleUpAction => 'Settle up';
+  String get settleUpAction => 'Hesaplaş';
 
   @override
   String settleUpOwesYou(String name, String amount) {
-    return '$name owes you $amount';
+    return '$name sana $amount borçlu';
   }
 
   @override
   String settleUpYouOwe(String name, String amount) {
-    return 'You owe $name $amount';
+    return '$name kişisine $amount borcun var';
   }
 
   @override
   String settleUpExplain(String amount, String from, String to) {
-    return 'This records a payment of $amount from $from to $to.';
+    return 'Bu işlem, $from tarafından $to kişisine yapılan $amount tutarında bir ödemeyi kaydeder.';
   }
 
   @override
-  String get settleUpNote => 'Settle up';
+  String get settleUpNote => 'Hesaplaşma';
 
   @override
   String settlementCaption(String payer, String other) {
-    return '$payer paid $other';
+    return '$payer ödedi: $other';
   }
 
   @override
   String balanceOwesYou(String name) {
-    return '$name owes you';
+    return '$name sana borçlu';
   }
 
   @override
   String balanceYouOwe(String name) {
-    return 'You owe $name';
+    return '$name kişisine borcun var';
   }
 
   @override
-  String get balanceAllSquare => 'All square';
+  String get balanceAllSquare => 'Hesap denk';
 
   @override
   String balanceSince(String date) {
-    return 'Running balance since $date';
+    return 'Güncel bakiye · başlangıç $date';
   }
 
   @override
-  String get settleBreakdownTitle => 'Balance by month';
+  String get settleBreakdownTitle => 'Aylara göre bakiye';
 
   @override
-  String get settleBreakdownEarlier => 'Earlier';
+  String get settleBreakdownEarlier => 'Öncesi';
 
   @override
-  String get settleBreakdownTotal => 'Running balance';
+  String get settleBreakdownTotal => 'Güncel bakiye';
 
   @override
   String settleRecordFrom(String amount, String name) {
-    return 'Record $amount from $name';
+    return '$name kişisinden $amount kaydet';
   }
 
   @override
   String settleRecordTo(String amount, String name) {
-    return 'Record $amount to $name';
+    return '$name kişisine $amount kaydet';
   }
 
   @override
-  String get newFund => 'New fund';
+  String get newFund => 'Yeni birikim';
 
   @override
-  String get editFund => 'Edit fund';
+  String get editFund => 'Birikimi düzenle';
 
   @override
-  String get deleteFund => 'Delete fund';
+  String get deleteFund => 'Birikimi sil';
 
   @override
   String get fundNotEmpty =>
-      'Withdraw the balance to zero before deleting this fund.';
+      'Bu birikimi silmeden önce bakiyeyi sıfıra kadar çek.';
 
   @override
-  String get fundInUse => 'This fund is used by a recurring rule';
+  String get fundInUse => 'Bu birikim yinelenen bir kuralda kullanılıyor';
 
   @override
-  String get insufficientFunds => 'Not enough in this fund.';
+  String get insufficientFunds => 'Bu birikimde yeterli para yok.';
 
   @override
   String availableBalance(String amount) {
-    return 'Available: $amount';
+    return 'Kullanılabilir: $amount';
   }
 
   @override
-  String get fundName => 'Fund name';
+  String get fundName => 'Birikim adı';
 
   @override
-  String get fundTarget => 'Target amount';
+  String get fundTarget => 'Hedef tutar';
 
   @override
-  String get fundDeadlineLabel => 'Deadline';
+  String get fundDeadlineLabel => 'Son tarih';
 
   @override
-  String get fundGoalTitle => 'Goal';
+  String get fundGoalTitle => 'Hedef';
 
   @override
-  String get fundGoalOptional => 'Optional';
+  String get fundGoalOptional => 'İsteğe bağlı';
 
   @override
-  String get fundIconTitle => 'Icon';
+  String get fundIconTitle => 'Simge';
 
   @override
-  String get fundByTitle => 'By';
+  String get fundByTitle => 'Tarih';
 
   @override
-  String get fundClear => 'Clear';
+  String get fundClear => 'Temizle';
 
   @override
   String fundSaveMonthly(String amount, String month) {
-    return 'Save $amount a month to reach it by $month';
+    return 'Ayda $amount biriktir, hedef: $month';
   }
 
   @override
-  String get fundDatePassed => 'The target date has passed';
+  String get fundDatePassed => 'Hedef tarih geçti';
 
   @override
   String fundDeadline(String date) {
-    return 'by $date';
+    return 'hedef $date';
   }
 
   @override
   String fundOf(String current, String target) {
-    return '$current of $target';
+    return '$current / $target';
   }
 
   @override
-  String get goalReached => 'Goal reached';
+  String get goalReached => 'Hedefe ulaşıldı';
 
   @override
   String toGo(String amount) {
-    return '$amount to go';
+    return '$amount kaldı';
   }
 
   @override
-  String get fundBalanceLabel => 'BALANCE';
+  String get fundBalanceLabel => 'BAKİYE';
 
   @override
-  String get deposit => 'Deposit';
+  String get deposit => 'Yatır';
 
   @override
-  String get withdraw => 'Withdraw';
+  String get withdraw => 'Çek';
 
   @override
-  String get history => 'History';
+  String get history => 'Geçmiş';
 
   @override
-  String get emptyFundsTitle => 'No funds yet';
+  String get emptyFundsTitle => 'Henüz birikim yok';
 
   @override
   String get emptyFundsBody =>
-      'Create one to start saving toward something together.';
+      'Birlikte bir şey için biriktirmeye başlamak üzere bir tane oluştur.';
 
   @override
-  String get menuRecurring => 'Recurring';
+  String get menuRecurring => 'Yinelenenler';
 
   @override
-  String get recurringTitle => 'Recurring';
+  String get recurringTitle => 'Yinelenenler';
 
   @override
-  String get newRecurring => 'New recurring';
+  String get newRecurring => 'Yeni yinelenen';
 
   @override
-  String get editRecurring => 'Edit recurring';
+  String get editRecurring => 'Yineleneni düzenle';
 
   @override
-  String get frequencyWeekly => 'Weekly';
+  String get frequencyWeekly => 'Haftalık';
 
   @override
-  String get frequencyMonthly => 'Monthly';
+  String get frequencyMonthly => 'Aylık';
 
   @override
-  String get frequencyYearly => 'Yearly';
+  String get frequencyYearly => 'Yıllık';
 
   @override
   String nextRun(String date) {
-    return 'next $date';
+    return 'sonraki: $date';
   }
 
   @override
-  String get firstRun => 'First run';
+  String get firstRun => 'İlk tarih';
 
   @override
-  String get ruleDeleted => 'Rule deleted';
+  String get ruleDeleted => 'Kural silindi';
 
   @override
-  String get emptyRecurringTitle => 'No recurring rules yet';
+  String get emptyRecurringTitle => 'Henüz yinelenen kural yok';
 
   @override
   String get emptyRecurringBody =>
-      'Set one up for the bills and transfers that repeat every week, month or year.';
+      'Her hafta, ay veya yıl tekrarlanan fatura ve transferler için bir tane ekle.';
 
   @override
-  String get categoriesTitle => 'Categories';
+  String get categoriesTitle => 'Kategoriler';
 
   @override
-  String get categoryName => 'Category name';
+  String get categoryName => 'Kategori adı';
 
   @override
-  String get newCategory => 'New category';
+  String get newCategory => 'Yeni kategori';
 
   @override
-  String get renameCategory => 'Rename category';
+  String get renameCategory => 'Kategoriyi yeniden adlandır';
 
   @override
   String get categoryInUse =>
-      'This category is used by a transaction and can\'t be deleted.';
+      'Bu kategori bir işlemde kullanılıyor ve silinemez.';
 
   @override
-  String get categoryDeleted => 'Category deleted';
+  String get categoryDeleted => 'Kategori silindi';
 
   @override
-  String get kindExpense => 'Expense';
+  String get kindExpense => 'Harcama';
 
   @override
-  String get kindIncome => 'Income';
+  String get kindIncome => 'Gelir';
 
   @override
-  String get cancel => 'Cancel';
+  String get cancel => 'Vazgeç';
 
   @override
-  String get calendarTitle => 'Calendar';
+  String get calendarTitle => 'Takvim';
 
   @override
-  String get todayGroup => 'TODAY';
+  String get todayGroup => 'BUGÜN';
 
   @override
-  String get thisWeekGroup => 'THIS WEEK';
+  String get thisWeekGroup => 'BU HAFTA';
 
   @override
-  String get laterGroup => 'LATER';
+  String get laterGroup => 'DAHA SONRA';
 
   @override
-  String get earlier => 'Earlier';
+  String get earlier => 'Öncesi';
 
   @override
-  String get allDay => 'All day';
+  String get allDay => 'Tüm gün';
 
   @override
-  String get newEvent => 'New event';
+  String get newEvent => 'Yeni etkinlik';
 
   @override
-  String get editEvent => 'Edit event';
+  String get editEvent => 'Etkinliği düzenle';
 
   @override
-  String get eventTitleHint => 'Event title';
+  String get eventTitleHint => 'Etkinlik başlığı';
 
   @override
-  String get location => 'Location';
+  String get location => 'Konum';
 
   @override
-  String get locationHint => 'Location';
+  String get locationHint => 'Konum';
 
   @override
-  String get reminder => 'Reminder';
+  String get reminder => 'Hatırlatıcı';
 
   @override
-  String get reminderNone => 'None';
+  String get reminderNone => 'Yok';
 
   @override
-  String get reminder15m => '15 min';
+  String get reminder15m => '15 dk';
 
   @override
-  String get reminder1h => '1 hour';
+  String get reminder1h => '1 saat';
 
   @override
-  String get reminder1d => '1 day';
+  String get reminder1d => '1 gün';
 
   @override
-  String get reminder1w => '1 week';
+  String get reminder1w => '1 hafta';
 
   @override
-  String get noReminder => 'No reminder';
+  String get noReminder => 'Hatırlatıcı yok';
 
   @override
   String remindBefore(String label) {
-    return 'Remind $label before';
+    return '$label önce hatırlat';
   }
 
   @override
   String reminderBody(String label, String time) {
-    return 'in $label · $time';
+    return '$label sonra · $time';
   }
 
   @override
-  String get pinCountdown => 'Pin countdown on Home';
+  String get pinCountdown => 'Geri sayımı Ana sayfada sabitle';
 
   @override
-  String get showCountdownOnHome => 'Show countdown on Home';
+  String get showCountdownOnHome => 'Geri sayımı Ana sayfada göster';
 
   @override
-  String get deleteEvent => 'Delete event';
+  String get deleteEvent => 'Etkinliği sil';
 
   @override
   String deleteEventConfirm(String title) {
-    return 'Delete \"$title\"? This can\'t be undone.';
+    return '\"$title\" silinsin mi? Bu işlem geri alınamaz.';
   }
 
   @override
-  String get eventDeleted => 'Event deleted';
+  String get eventDeleted => 'Etkinlik silindi';
 
   @override
   String deleteRepeatingEventConfirm(String title) {
-    return 'Delete \"$title\" and all of its repeats? There are no single-occurrence exceptions yet, so the whole series goes. This can\'t be undone.';
+    return '\"$title\" ve tüm tekrarları silinsin mi? Henüz tek tek istisna yok, bu yüzden tüm seri silinir. Bu işlem geri alınamaz.';
   }
 
   @override
-  String get eventEnds => 'Ends';
+  String get eventEnds => 'Bitiş';
 
   @override
-  String get eventEndDate => 'End date';
+  String get eventEndDate => 'Bitiş tarihi';
 
   @override
-  String get eventEndTime => 'End time';
+  String get eventEndTime => 'Bitiş saati';
 
   @override
-  String get eventEndError => 'The end must be after the start.';
+  String get eventEndError => 'Bitiş, başlangıçtan sonra olmalı.';
 
   @override
-  String get repeat => 'Repeat';
+  String get repeat => 'Tekrar';
 
   @override
-  String get repeatNever => 'Never';
+  String get repeatNever => 'Asla';
 
   @override
-  String get repeatDaily => 'Daily';
+  String get repeatDaily => 'Günlük';
 
   @override
-  String get repeatWeekly => 'Weekly';
+  String get repeatWeekly => 'Haftalık';
 
   @override
-  String get repeatEveryTwoWeeks => 'Every 2 weeks';
+  String get repeatEveryTwoWeeks => '2 haftada bir';
 
   @override
-  String get repeatMonthly => 'Monthly';
+  String get repeatMonthly => 'Aylık';
 
   @override
-  String get repeatYearly => 'Yearly';
+  String get repeatYearly => 'Yıllık';
 
   @override
-  String get repeatUntil => 'Until';
+  String get repeatUntil => 'Bitiş';
 
   @override
-  String get repeatUntilDate => 'Until date';
+  String get repeatUntilDate => 'Bitiş tarihi';
 
   @override
-  String get repeatUntilError =>
-      'The until date is before the first occurrence.';
+  String get repeatUntilError => 'Bitiş tarihi ilk tekrardan önce.';
 
   @override
-  String get repeatSeriesNote => 'Changes apply to the whole series.';
+  String get repeatSeriesNote => 'Değişiklikler tüm seriye uygulanır.';
 
   @override
   String repeatsUntil(String rule, String date) {
-    return '$rule until $date';
+    return '$rule · bitiş $date';
   }
 
   @override
-  String get eventWhatsHappening => 'What\'s happening?';
+  String get eventWhatsHappening => 'Ne planlıyorsun?';
 
   @override
-  String get addEvent => 'Add event';
+  String get addEvent => 'Etkinlik ekle';
 
   @override
-  String get eventChipDate => 'Date';
+  String get eventChipDate => 'Tarih';
 
   @override
-  String get eventChipTime => 'Time';
+  String get eventChipTime => 'Saat';
 
   @override
-  String get eventChipMore => 'More';
+  String get eventChipMore => 'Daha fazla';
 
   @override
-  String get eventMoreTitle => 'More';
+  String get eventMoreTitle => 'Daha fazla';
 
   @override
-  String get eventPinned => 'Pinned';
+  String get eventPinned => 'Sabitlendi';
 
   @override
-  String get tomorrow => 'Tomorrow';
+  String get tomorrow => 'Yarın';
 
   @override
-  String get thisWeekend => 'This weekend';
+  String get thisWeekend => 'Bu hafta sonu';
 
   @override
-  String get nextWeek => 'Next week';
+  String get nextWeek => 'Gelecek hafta';
 
   @override
-  String get eventStarts => 'Starts';
+  String get eventStarts => 'Başlangıç';
 
   @override
-  String get eventLastDay => 'Last day';
+  String get eventLastDay => 'Son gün';
 
   @override
-  String get durationHalfHour => '30 min';
+  String get durationHalfHour => '30 dk';
 
   @override
-  String get durationOneHour => '1 hour';
+  String get durationOneHour => '1 saat';
 
   @override
-  String get durationTwoHours => '2 hours';
+  String get durationTwoHours => '2 saat';
 
   @override
-  String get durationEvening => 'All evening';
+  String get durationEvening => 'Tüm akşam';
 
   @override
-  String get durationNoEnd => 'No end';
+  String get durationNoEnd => 'Bitiş yok';
 
   @override
-  String get repeatEveryDay => 'Every day';
+  String get repeatEveryDay => 'Her gün';
 
   @override
-  String get repeatEveryWeek => 'Every week';
+  String get repeatEveryWeek => 'Her hafta';
 
   @override
-  String get repeatEveryTwoWeeksPhrase => 'Every 2 weeks';
+  String get repeatEveryTwoWeeksPhrase => '2 haftada bir';
 
   @override
-  String get repeatEveryMonth => 'Every month';
+  String get repeatEveryMonth => 'Her ay';
 
   @override
-  String get repeatEveryYear => 'Every year';
+  String get repeatEveryYear => 'Her yıl';
 
   @override
   String eventSummaryRepeat(String rule, String when) {
-    return '$rule · from $when';
+    return '$rule · başlangıç $when';
   }
 
   @override
   String eventSummaryUntil(String summary, String date) {
-    return '$summary · until $date';
+    return '$summary · bitiş $date';
   }
 
   @override
@@ -1227,34 +1227,34 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String eventWhenSemantics(String summary) {
-    return 'When: $summary. Tap to change the date.';
+    return 'Zaman: $summary. Tarihi değiştirmek için dokun.';
   }
 
   @override
   String reminderChipValue(String label) {
-    return '$label before';
+    return '$label önce';
   }
 
   @override
-  String get calendarWeek => 'Week';
+  String get calendarWeek => 'Hafta';
 
   @override
-  String get calendarMonth => 'Month';
+  String get calendarMonth => 'Ay';
 
   @override
-  String get calendarToday => 'Today';
+  String get calendarToday => 'Bugün';
 
   @override
-  String get calendarNothingThisDay => 'Nothing planned this day';
+  String get calendarNothingThisDay => 'Bu gün için plan yok';
 
   @override
   String calendarDayLabel(String date, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count events',
-      one: '1 event',
-      zero: 'no events',
+      other: '$count etkinlik',
+      one: '1 etkinlik',
+      zero: 'etkinlik yok',
     );
     return '$date, $_temp0';
   }
@@ -1269,154 +1269,154 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: '$days days',
-      one: '$days day',
+      other: '$days gün',
+      one: '$days gün',
     );
-    return 'PINNED · $_temp0';
+    return 'SABİTLENDİ · $_temp0';
   }
 
   @override
-  String get seeAll => 'See all';
+  String get seeAll => 'Tümünü gör';
 
   @override
-  String get homeActiveLists => 'Active lists';
+  String get homeActiveLists => 'Aktif listeler';
 
   @override
-  String get homeUpcoming => 'Upcoming';
+  String get homeUpcoming => 'Yaklaşanlar';
 
   @override
-  String get homeRecentActivity => 'Recent activity';
+  String get homeRecentActivity => 'Son hareketler';
 
   @override
   String activityAddedItem(String name, String item, String list) {
-    return '$name added $item to $list';
+    return '$name ekledi: $item · $list';
   }
 
   @override
   String activityAddedItems(String name, int count, String list) {
-    return '$name added $count items to $list';
+    return '$name ekledi: $count öğe · $list';
   }
 
   @override
   String activityCheckedItem(String name, String item, String list) {
-    return '$name ticked $item in $list';
+    return '$name işaretledi: $item · $list';
   }
 
   @override
   String activityCheckedItems(String name, int count, String list) {
-    return '$name ticked $count items in $list';
+    return '$name işaretledi: $count öğe · $list';
   }
 
   @override
   String checkedByCaption(String name) {
-    return 'by $name';
+    return 'işaretleyen: $name';
   }
 
   @override
   String activityLoggedExpense(String name, String amount) {
-    return '$name logged $amount';
+    return '$name $amount harcama ekledi';
   }
 
   @override
   String activityLoggedExpenseIn(String name, String amount, String category) {
-    return '$name logged $amount · $category';
+    return '$name $amount harcama ekledi · $category';
   }
 
   @override
   String activityAddedEvent(String name, String title, String date) {
-    return '$name added $title on $date';
+    return '$name etkinlik ekledi: $title · $date';
   }
 
   @override
   String partnerActive(String name, String ago) {
-    return '$name active $ago';
+    return '$name aktif · $ago';
   }
 
   @override
-  String get pinHintTitle => 'Pin an event';
+  String get pinHintTitle => 'Bir etkinliği sabitle';
 
   @override
   String get pinHintBody =>
-      'Pin a date on Calendar and it shows up here as a countdown.';
+      'Takvim’de bir tarihi sabitle, burada geri sayım olarak görünsün.';
 
   @override
-  String get openCalendar => 'Open Calendar';
+  String get openCalendar => 'Takvim’i aç';
 
   @override
-  String get relativeJustNow => 'just now';
+  String get relativeJustNow => 'az önce';
 
   @override
   String relativeMinutesAgo(int count) {
-    return '$count min ago';
+    return '$count dk önce';
   }
 
   @override
   String relativeHoursAgo(int count) {
-    return '$count h ago';
+    return '$count sa önce';
   }
 
   @override
-  String get relativeYesterday => 'yesterday';
+  String get relativeYesterday => 'dün';
 
   @override
   String relativeDaysAgo(int count) {
-    return '$count days ago';
+    return '$count gün önce';
   }
 
   @override
-  String get splashOffline => 'Can\'t reach the server. Retrying…';
+  String get splashOffline => 'Sunucuya ulaşılamıyor. Yeniden deneniyor…';
 
   @override
-  String get splashRetry => 'Retry';
+  String get splashRetry => 'Yeniden dene';
 
   @override
   String countdownDaysShort(int days) {
-    return '$days d';
+    return '$days g';
   }
 
   @override
-  String get countdownTomorrow => 'Tomorrow';
+  String get countdownTomorrow => 'Yarın';
 
   @override
-  String get pinnedLabel => 'Pinned';
+  String get pinnedLabel => 'Sabitlendi';
 
   @override
-  String get syncDone => 'Synced';
+  String get syncDone => 'Senkronize edildi';
 
   @override
-  String get budget => 'Budget';
+  String get budget => 'Bütçe';
 
   @override
-  String get budgetOptional => 'Budget (optional)';
+  String get budgetOptional => 'Bütçe (isteğe bağlı)';
 
   @override
-  String get budgetNone => 'No budget';
+  String get budgetNone => 'Bütçe yok';
 
   @override
-  String get budgetSet => 'Set budget';
+  String get budgetSet => 'Bütçe belirle';
 
   @override
-  String get budgetEdit => 'Edit budget';
+  String get budgetEdit => 'Bütçeyi düzenle';
 
   @override
-  String get budgetRemove => 'Remove budget';
+  String get budgetRemove => 'Bütçeyi kaldır';
 
   @override
-  String get budgetSpentSoFar => 'Spent so far';
+  String get budgetSpentSoFar => 'Şimdiye kadar harcanan';
 
   @override
   String budgetOf(String spent, String budget) {
-    return '$spent of $budget';
+    return '$spent / $budget';
   }
 
   @override
   String budgetRemaining(String amount) {
-    return '$amount left';
+    return '$amount kaldı';
   }
 
   @override
   String budgetOverBy(String amount) {
-    return '$amount over budget';
+    return '$amount bütçe aşımı';
   }
 
   @override
@@ -1426,299 +1426,299 @@ class AppLocalizationsTr extends AppLocalizations {
     String planned,
     String status,
   ) {
-    return 'Budget $budget. $spent spent, $planned planned. $status';
+    return 'Bütçe $budget. $spent harcandı, $planned planlandı. $status';
   }
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'Sil';
 
   @override
-  String get doneAction => 'Done';
+  String get doneAction => 'Tamam';
 
   @override
-  String get swipeDeleteHint => 'Swipe left to delete';
+  String get swipeDeleteHint => 'Silmek için sola kaydır';
 
   @override
-  String get deleteItemConfirmTitle => 'Delete this item?';
+  String get deleteItemConfirmTitle => 'Bu öğe silinsin mi?';
 
   @override
-  String get deleteItemConfirmBody => 'It will be removed for both of you.';
+  String get deleteItemConfirmBody => 'İkiniz için de kaldırılır.';
 
   @override
-  String get itemSaved => 'Saved';
+  String get itemSaved => 'Kaydedildi';
 
   @override
-  String get itemTitleHint => 'Item';
+  String get itemTitleHint => 'Öğe';
 
   @override
-  String get itemNotesHint => 'Add notes';
+  String get itemNotesHint => 'Not ekle';
 
   @override
-  String get chipPrice => 'Price';
+  String get chipPrice => 'Fiyat';
 
   @override
-  String get chipPriceRemove => 'Remove price';
+  String get chipPriceRemove => 'Fiyatı kaldır';
 
   @override
-  String get chipAssignee => 'Assignee';
+  String get chipAssignee => 'Atanan';
 
   @override
-  String get chipLink => 'Link';
+  String get chipLink => 'Bağlantı';
 
   @override
-  String get dueTomorrow => 'Tomorrow';
+  String get dueTomorrow => 'Yarın';
 
   @override
-  String get dueThisWeekend => 'This weekend';
+  String get dueThisWeekend => 'Bu hafta sonu';
 
   @override
-  String get dueNextWeek => 'Next week';
+  String get dueNextWeek => 'Gelecek hafta';
 
   @override
-  String get dueCalendar => 'Pick a date';
+  String get dueCalendar => 'Tarih seç';
 
   @override
-  String get dueDateTitle => 'Due date';
+  String get dueDateTitle => 'Son tarih';
 
   @override
-  String get assigneeTitle => 'Assigned to';
+  String get assigneeTitle => 'Atanan kişi';
 
   @override
-  String get linkTitle => 'Link';
+  String get linkTitle => 'Bağlantı';
 
   @override
-  String get settingsLanguageSection => 'LANGUAGE';
+  String get settingsLanguageSection => 'DİL';
 
   @override
-  String get settingsLanguageSystem => 'Device language';
+  String get settingsLanguageSystem => 'Cihaz dili';
 
   @override
-  String get onboardingTitle => 'Let\'s set up your space';
+  String get onboardingTitle => 'Alanını birlikte kuralım';
 
   @override
-  String get onboardingShoppingList => 'Start a shopping list';
+  String get onboardingShoppingList => 'Bir alışveriş listesi başlat';
 
   @override
-  String get onboardingExpense => 'Log a shared expense';
+  String get onboardingExpense => 'Ortak bir harcama ekle';
 
   @override
-  String get onboardingEvent => 'Add a date to remember';
+  String get onboardingEvent => 'Hatırlanacak bir tarih ekle';
 
   @override
-  String get onboardingSkip => 'Skip for now';
+  String get onboardingSkip => 'Şimdilik geç';
 
   @override
-  String get onboardingShoppingListName => 'Shopping';
+  String get onboardingShoppingListName => 'Alışveriş';
 
   @override
   String settingsCurrencyChangeTitle(String code) {
-    return 'Change currency to $code?';
+    return 'Para birimi $code olarak değiştirilsin mi?';
   }
 
   @override
   String settingsCurrencyChangeBody(String name) {
-    return 'Both of you will see amounts in $name. Existing amounts are not converted.';
+    return 'İkiniz de tutarları $name cinsinden göreceksiniz. Mevcut tutarlar dönüştürülmez.';
   }
 
   @override
-  String get settingsCurrencyChangeConfirm => 'Change';
+  String get settingsCurrencyChangeConfirm => 'Değiştir';
 
   @override
   String get settingsCurrencyOffline =>
-      'You are offline. Connect to the internet to change the currency.';
+      'Çevrimdışısın. Para birimini değiştirmek için internete bağlan.';
 
   @override
-  String get oftenAdded => 'Often added';
+  String get oftenAdded => 'Sık eklenenler';
 
   @override
-  String get startShopping => 'Start shopping';
+  String get startShopping => 'Alışverişe başla';
 
   @override
   String shoppingProgress(int done, int total) {
-    return '$done of $total';
+    return '$done / $total';
   }
 
   @override
-  String get shoppingInCart => 'In the cart';
+  String get shoppingInCart => 'Sepette';
 
   @override
-  String get shoppingAllDone => 'All done';
+  String get shoppingAllDone => 'Hepsi tamam';
 
   @override
-  String get shoppingAllDoneBody => 'Everything is in the cart.';
+  String get shoppingAllDoneBody => 'Her şey sepette.';
 
   @override
-  String get shoppingFinish => 'Finish';
+  String get shoppingFinish => 'Bitir';
 
   @override
-  String get logAsExpense => 'Log as expense';
+  String get logAsExpense => 'Harcama olarak kaydet';
 
   @override
   String listExpenseNote(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count öğe',
+      one: '1 öğe',
     );
     return '$name · $_temp0';
   }
 
   @override
-  String get expenseLogged => 'Expense logged';
+  String get expenseLogged => 'Harcama kaydedildi';
 
   @override
-  String get clearTickedItems => 'Clear ticked items';
+  String get clearTickedItems => 'İşaretlenenleri temizle';
 
   @override
   String itemsCleared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items removed',
-      one: '1 item removed',
+      other: '$count öğe kaldırıldı',
+      one: '1 öğe kaldırıldı',
     );
     return '$_temp0';
   }
 
   @override
-  String get shoppingEmpty => 'Nothing left to buy';
+  String get shoppingEmpty => 'Alınacak bir şey kalmadı';
 
   @override
-  String get overviewEntryTitle => 'Spending overview';
+  String get overviewEntryTitle => 'Harcama özeti';
 
   @override
-  String get overviewEntrySubtitle => 'By category and who paid';
+  String get overviewEntrySubtitle => 'Kategoriye ve ödeyene göre';
 
   @override
-  String get overviewTitle => 'Spending';
+  String get overviewTitle => 'Harcamalar';
 
   @override
-  String get overviewTotalCaption => 'TOTAL SPENT';
+  String get overviewTotalCaption => 'TOPLAM HARCAMA';
 
   @override
-  String get overviewFirstMonth => 'First month';
+  String get overviewFirstMonth => 'İlk ay';
 
   @override
   String overviewLess(String amount, String month) {
-    return '$amount less than $month';
+    return '$month ayına göre $amount az';
   }
 
   @override
   String overviewMore(String amount, String month) {
-    return '$amount more than $month';
+    return '$month ayına göre $amount fazla';
   }
 
   @override
   String overviewSame(String month) {
-    return 'Same as $month';
+    return '$month ayı ile aynı';
   }
 
   @override
-  String get overviewByCategory => 'By category';
+  String get overviewByCategory => 'Kategoriye göre';
 
   @override
-  String get overviewUncategorized => 'No category';
+  String get overviewUncategorized => 'Kategorisiz';
 
   @override
-  String get overviewWhoPaid => 'Who paid';
+  String get overviewWhoPaid => 'Kim ödedi';
 
   @override
   String overviewYouPaid(String amount) {
-    return 'You paid $amount';
+    return 'Sen $amount ödedin';
   }
 
   @override
   String overviewPartnerPaid(String name, String amount) {
-    return '$name paid $amount';
+    return '$name $amount ödedi';
   }
 
   @override
   String overviewSharedPaid(String amount) {
-    return 'Shared $amount';
+    return 'Ortak $amount';
   }
 
   @override
-  String get overviewDaily => 'Daily rhythm';
+  String get overviewDaily => 'Günlük ritim';
 
   @override
   String overviewEmptyTitle(String month) {
-    return 'No spending in $month';
+    return '$month ayında harcama yok';
   }
 
   @override
-  String get overviewEmptyBody => 'Add an expense and it shows up here.';
+  String get overviewEmptyBody => 'Bir harcama ekle, burada görünsün.';
 
   @override
-  String get overviewPrevMonth => 'Previous month';
+  String get overviewPrevMonth => 'Önceki ay';
 
   @override
-  String get overviewNextMonth => 'Next month';
+  String get overviewNextMonth => 'Sonraki ay';
 
   @override
   String overviewCategorySemantics(String name, int percent) {
-    return '$name $percent percent';
+    return '$name yüzde $percent';
   }
 
   @override
   String overviewChartSemantics(String summary) {
-    return 'Spending by category: $summary';
+    return 'Kategoriye göre harcama: $summary';
   }
 
   @override
   String overviewDailySemantics(int day) {
-    return 'Daily spending, highest on day $day';
+    return 'Günlük harcama, en yüksek $day. gün';
   }
 
   @override
-  String get shortcutAddToList => 'Add to list';
+  String get shortcutAddToList => 'Listeye ekle';
 
   @override
-  String get shortcutLogExpense => 'Log expense';
+  String get shortcutLogExpense => 'Harcama gir';
 
   @override
-  String get shortcutAddEvent => 'Add event';
+  String get shortcutAddEvent => 'Etkinlik ekle';
 
   @override
-  String get shortcutStartShopping => 'Start shopping';
+  String get shortcutStartShopping => 'Alışverişe başla';
 
   @override
   String deepLinkItemAdded(String item, String list) {
-    return 'Added $item to $list';
+    return '$item eklendi · $list';
   }
 
   @override
   String widgetBalanceOwesYou(String name, String amount) {
-    return '$name owes you $amount';
+    return '$name sana $amount borçlu';
   }
 
   @override
   String widgetBalanceYouOwe(String name, String amount) {
-    return 'You owe $name $amount';
+    return '$name kişisine $amount borcun var';
   }
 
   @override
-  String get widgetAllSquare => 'You\'re all square';
+  String get widgetAllSquare => 'Hesabınız denk';
 
   @override
-  String get widgetNextToday => 'today';
+  String get widgetNextToday => 'bugün';
 
   @override
-  String get widgetNextTomorrow => 'tomorrow';
+  String get widgetNextTomorrow => 'yarın';
 
   @override
   String widgetNextInDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'in $count days',
-      one: 'in $count day',
+      other: '$count gün sonra',
+      one: '$count gün sonra',
     );
     return '$_temp0';
   }
 
   @override
-  String get widgetNextNow => 'now';
+  String get widgetNextNow => 'şimdi';
 
   @override
   String widgetNextEvent(String title, String when) {
@@ -1726,75 +1726,75 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get widgetNothingPlanned => 'Nothing planned yet';
+  String get widgetNothingPlanned => 'Henüz plan yok';
 
   @override
-  String get widgetNotPaired => 'Not paired yet';
+  String get widgetNotPaired => 'Henüz eşleşmedin';
 
   @override
-  String get widgetNoLists => 'No lists yet';
+  String get widgetNoLists => 'Henüz liste yok';
 
   @override
-  String get widgetListDone => 'Nothing left to get';
+  String get widgetListDone => 'Alınacak bir şey yok';
 
   @override
   String widgetMore(int count) {
-    return '+$count more';
+    return '+$count daha';
   }
 
   @override
   String pushPrimerTitle(String name) {
-    return 'Get a nudge when $name adds something?';
+    return '$name bir şey eklediğinde haber verelim mi?';
   }
 
   @override
   String get pushPrimerTitleNoName =>
-      'Get a nudge when your partner adds something?';
+      'Partnerin bir şey eklediğinde haber verelim mi?';
 
   @override
   String get pushPrimerBody =>
-      'We\'ll tell you about shared lists, expenses and plans. You pick what, and you can set quiet hours.';
+      'Ortak listeler, harcamalar ve planlar hakkında haber veririz. Neyi istediğini sen seçersin, sessiz saatler de ayarlayabilirsin.';
 
   @override
-  String get pushPrimerAccept => 'Turn on';
+  String get pushPrimerAccept => 'Aç';
 
   @override
-  String get pushPrimerDecline => 'Not now';
+  String get pushPrimerDecline => 'Şimdi değil';
 
   @override
-  String get pushToastOpen => 'Open';
+  String get pushToastOpen => 'Aç';
 
   @override
-  String get settingsNotificationsSection => 'NOTIFICATIONS';
+  String get settingsNotificationsSection => 'BİLDİRİMLER';
 
   @override
-  String get notifEnabled => 'Notifications';
+  String get notifEnabled => 'Bildirimler';
 
   @override
-  String get notifLists => 'List changes';
+  String get notifLists => 'Liste değişiklikleri';
 
   @override
-  String get notifExpenses => 'Expenses';
+  String get notifExpenses => 'Harcamalar';
 
   @override
-  String get notifCalendar => 'Calendar';
+  String get notifCalendar => 'Takvim';
 
   @override
-  String get notifSettle => 'Settle up';
+  String get notifSettle => 'Hesaplaşma';
 
   @override
-  String get notifQuietHours => 'Quiet hours';
+  String get notifQuietHours => 'Sessiz saatler';
 
   @override
-  String get notifQuietFrom => 'From';
+  String get notifQuietFrom => 'Başlangıç';
 
   @override
-  String get notifQuietTo => 'To';
+  String get notifQuietTo => 'Bitiş';
 
   @override
-  String get notifQuietHint => 'No notifications between these times.';
+  String get notifQuietHint => 'Bu saatler arasında bildirim gelmez.';
 
   @override
   String get notifSystemOff =>
-      'Notifications are off for Oboje in your phone\'s settings. You can allow them there whenever you like.';
+      'Oboje için bildirimler telefonunun ayarlarında kapalı. İstediğin zaman oradan açabilirsin.';
 }

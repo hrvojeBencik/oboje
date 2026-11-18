@@ -41,3 +41,25 @@ String foldCase(String text) => text
     .toLowerCase()
     // `İ`.toLowerCase() may leave a combining dot above behind.
     .replaceAll('̇', '');
+
+const Map<String, String> _accentFolds = <String, String>{
+  'č': 'c', 'ć': 'c', 'š': 's', 'ž': 'z', 'đ': 'd', //
+  'á': 'a', 'à': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
+  'ó': 'o', 'ò': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o',
+  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',
+  'ñ': 'n', 'ç': 'c', 'ß': 's', 'ş': 's', 'ğ': 'g', 'œ': 'oe', 'æ': 'ae',
+};
+
+/// [text] case- and accent-folded (after [foldCase]): `IZBRIŠI`, `izbrisi`
+/// and `Izbriši` all give `izbrisi`; `SİL` and `sil` both give `sil`. Used
+/// where people type something to match, so the letters on their keyboard
+/// never stand in the way.
+String foldAccents(String text) {
+  final StringBuffer out = StringBuffer();
+  for (final String ch in foldCase(text).split('')) {
+    out.write(_accentFolds[ch] ?? ch);
+  }
+  return out.toString();
+}

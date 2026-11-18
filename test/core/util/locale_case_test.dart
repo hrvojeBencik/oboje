@@ -51,4 +51,12 @@ void main() {
       expect(demoStringsFor('en').currency, 'EUR');
     });
   });
+
+  test('foldAccents matches typed confirmations across keyboards', () {
+    expect(foldAccents('izbrisi'), foldAccents('IZBRIŠI'));
+    expect(foldAccents('sil'), foldAccents('SİL'));
+    expect(foldAccents('SIL'), foldAccents('SİL'));
+    expect(foldAccents('loschen'), foldAccents('LÖSCHEN'));
+    expect(foldAccents('delete'), isNot(foldAccents('DELETED')));
+  });
 }

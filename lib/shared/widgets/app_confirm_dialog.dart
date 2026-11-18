@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/haptics/app_haptics.dart';
 import '../../core/theme/theme.dart';
+import '../../core/util/locale_case.dart';
 import 'app_button.dart';
 import 'app_text_field.dart';
 
@@ -84,7 +85,7 @@ class _AppConfirmDialogState extends State<AppConfirmDialog> {
 
   bool get _confirmed =>
       widget.confirmPhrase == null ||
-      _phrase.text.trim() == widget.confirmPhrase;
+      foldAccents(_phrase.text.trim()) == foldAccents(widget.confirmPhrase!);
 
   @override
   Widget build(BuildContext context) {
