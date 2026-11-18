@@ -40,7 +40,8 @@ class PushHarness {
     );
   }
 
-  final FakePushGateway gateway = FakePushGateway();
+  final FakePushGateway gateway = FakePushGateway()
+    ..permissionState = PushPermission.notDetermined;
   final FakeDeviceTokenRepository tokens = FakeDeviceTokenRepository();
   final FakeNotificationPrefsRepository prefs =
       FakeNotificationPrefsRepository();

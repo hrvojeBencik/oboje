@@ -10,7 +10,10 @@ import '../../features/push/domain/push_message.dart';
 /// through the `simulate*` methods. `prod` uses `FirebasePushGateway`.
 @LazySingleton(as: PushGateway, env: [Environment.test])
 class FakePushGateway implements PushGateway {
-  PushPermission permissionState = PushPermission.notDetermined;
+  /// `granted` by default, so screens that show the notifications primer to
+  /// a user who was not asked yet (`notDetermined`) stay out of the way of
+  /// unrelated widget tests; push tests set the state they need.
+  PushPermission permissionState = PushPermission.granted;
 
   /// What [requestPermission] turns [permissionState] into.
   PushPermission requestResult = PushPermission.granted;
