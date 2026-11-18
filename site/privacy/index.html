@@ -17,7 +17,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
-<a class="brand" href="//" aria-label="Oboje"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
+<a class="brand" href="/" aria-label="Oboje"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
 <nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/" aria-current="page">Privacy</a></li><li><a href="/support/">Support</a></li><li><a href="/hr/privacy/" hreflang="hr" lang="hr">Hrvatski</a></li></ul></nav>
 </div></header>
 <main id="main"><div class="wrap">
@@ -26,7 +26,13 @@
 <p class="lead">Oboje is built for two people. We collect only what is needed to run it, we do not show ads and we do not sell data. This page explains what we handle, why, and what control you have.</p>
 
 <h2>1. Who is responsible (controller)</h2>
-<p>Hrvoje Bencik, an individual developer based in Croatia, EU, is the controller of your personal data. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a>. Postal address: [to be added].</p>
+<p>Hrvoje Bencik, an individual developer, is the controller of your personal data.</p>
+<p><strong>Controller:</strong> Hrvoje Bencik, Ive Lole Ribara 27, 24214 Donji Tavankut, Subotica, Serbia. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a>.</p>
+<p>The controller is established in Serbia, outside the EU/EEA. Our processing is subject to the Serbian Law on Personal Data Protection (<em>Zakon o zaštiti podataka o ličnosti</em>, "Službeni glasnik RS" no. 87/2018) and, for users in the EU/EEA, to the GDPR, which applies because we offer the service to people in the EU (Art. 3(2) GDPR).</p>
+
+<h2 id="eu-rep">EU representative (GDPR Art. 27)</h2>
+<!-- OWNER: appoint an EU representative (GDPR Art. 27) or confirm an exemption with a lawyer -->
+<p>The contact details of our representative in the EU will be published here. <strong>[EU representative: to be appointed]</strong></p>
 
 <h2>2. What data we process</h2>
 <div class="tablewrap"><table>
@@ -44,7 +50,7 @@
 </tbody></table></div>
 <p>We do not use advertising or analytics SDKs, do not track you across apps or websites, and do not sell or rent your data. We do not intentionally collect special-category data, but shared content is free text and photos that you choose; please keep sensitive information out of it.</p>
 
-<h2>3. Why we use it and on what legal basis (GDPR)</h2>
+<h2>3. Why we use it and on what legal basis (GDPR and Serbian law)</h2>
 <div class="tablewrap"><table>
 <thead><tr><th>Purpose</th><th>Legal basis</th></tr></thead>
 <tbody>
@@ -72,25 +78,26 @@
 </tbody></table></div>
 <p>These providers process data on our instructions under data processing agreements, except Apple and Google, which act under their own terms for sign-in, payments and distribution. We do not give your data to anyone else, except if the law requires it.</p>
 
-<h2>6. Transfers outside the EU/EEA</h2>
-<p>Some providers above may process data in the United States or other countries. Where they do, the transfer relies on an EU adequacy decision (such as the EU-US Data Privacy Framework for certified companies) or on the European Commission's Standard Contractual Clauses, together with additional measures such as encryption in transit. You can ask us for a copy of the relevant safeguards.</p>
+<h2>6. International transfers</h2>
+<p><strong>From the EU/EEA to Serbia.</strong> Serbia has no European Commission adequacy decision. Transfers of EU/EEA users' data to us as controller therefore rely on the GDPR mechanisms applicable to the controller (to be confirmed by legal review).</p>
+<p><strong>To our processors.</strong> Some providers above may process data in the United States or other countries. Where they do, the transfer relies on an EU adequacy decision (such as the EU-US Data Privacy Framework for certified companies) or on the European Commission's Standard Contractual Clauses (SCCs), as applicable to each provider (Google, Apple and RevenueCat), together with additional measures such as encryption in transit. You can ask us for a copy of the relevant safeguards.</p>
 
 <h2>7. How long we keep data</h2>
 <ul>
 <li><strong>Account and profile:</strong> until you delete your account. Deletion removes your profile, name, avatar, sign-in identities and sessions immediately.</li>
-<li><strong>Shared data:</strong> kept as long as the partnership exists and afterwards for the remaining partner, with your authorship removed when you delete your account. If both partners delete their accounts, the orphaned shared data is to be erased [retention period to confirm].</li>
+<li><strong>Shared data:</strong> kept as long as the partnership exists and afterwards for the remaining partner, with your authorship removed when you delete your account. If both partners delete their accounts, the orphaned shared data is erased within 30 days.</li>
 <li><strong>Invite codes:</strong> expire after 24 hours and stop working when a partnership is archived.</li>
-<li><strong>Diagnostics (Sentry):</strong> kept for the period set in our Sentry project, typically up to 90 days [to confirm].</li>
-<li><strong>Backups:</strong> deleted data may remain in provider backups for a limited time [period to confirm].</li>
+<li><strong>Diagnostics (Sentry):</strong> error and performance data up to 90 days; session replays (all text and images masked) up to 30 days. They are then deleted automatically.</li>
+<li><strong>Backups:</strong> deleted data can remain in our database provider's encrypted backups for up to 30 days, after which it is overwritten.</li>
 <li><strong>Purchase and accounting records:</strong> as long as tax law requires.</li>
 </ul>
 
 <h2>8. Account deletion</h2>
-<p>You can delete your account yourself in the app: Settings, then delete account. This ends your partnership (archives it), erases your profile and sign-in data, and removes the link between you and the content you created. Your partner keeps the shared data. Subscriptions are managed by Apple or Google and are not cancelled automatically, so cancel those in your store account.</p>
+<p>You can delete your account yourself in the app: Settings, then Account, then Delete account. You can also request deletion by email without the app. See <a href="/delete-account/">how to delete your Oboje account</a> for all steps. This ends your partnership (archives it), erases your profile and sign-in data, and removes the link between you and the content you created. Your partner keeps the shared data. Subscriptions are managed by Apple or Google and are not cancelled automatically, so cancel those in your store account.</p>
 
 <h2>9. Your rights</h2>
-<p>Under the GDPR you have the right to: access your data; correct it; have it erased; restrict processing; receive it in a portable format; and object to processing based on legitimate interest. Where processing relies on consent you can withdraw it at any time without affecting earlier processing. Many of these you can do in the app (edit your profile, delete content, delete your account). For anything else, or for an export, email <a href="mailto:support@oboje.app">support@oboje.app</a>; we will answer within one month. We may need to confirm your identity first.</p>
-<p>You have the right to complain to a supervisory authority. In Croatia this is the <strong>Croatian Personal Data Protection Agency (AZOP)</strong>, Selska cesta 136, 10000 Zagreb, <a href="https://azop.hr">azop.hr</a>. You may also contact the authority in the EU country where you live or work.</p>
+<p>Under the GDPR and the Serbian Law on Personal Data Protection you have the right to: access your data; correct it; have it erased; restrict processing; receive it in a portable format; and object to processing based on legitimate interest. Where processing relies on consent you can withdraw it at any time without affecting earlier processing. Many of these you can do in the app (edit your profile, delete content, delete your account). For anything else, or for an export, email <a href="mailto:support@oboje.app">support@oboje.app</a>; we will answer within one month. We may need to confirm your identity first.</p>
+<p>You have the right to complain to a supervisory authority. In Serbia this is the <strong>Commissioner for Information of Public Importance and Personal Data Protection</strong> (<em>Poverenik za informacije od javnog značaja i zaštitu podataka o ličnosti</em>), <a href="https://www.poverenik.rs">poverenik.rs</a>. If you are in the EU/EEA, you may also complain to the supervisory authority in your country of residence; see the <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">list of EDPB members</a>. For users in Croatia this is the Croatian Personal Data Protection Agency (AZOP), <a href="https://azop.hr">azop.hr</a>.</p>
 
 <h2>10. Children</h2>
 <p>Oboje is not for anyone under 16. We do not knowingly collect data from children under 16. If you believe a child has an account, email us and we will delete it.</p>
@@ -105,11 +112,11 @@
 <p>If we change this policy we will update the date above and, for material changes, tell you in the app or by email.</p>
 
 <h2>14. Contact</h2>
-<p>Hrvoje Bencik, Croatia. <a href="mailto:support@oboje.app">support@oboje.app</a></p>
+<p>Hrvoje Bencik, Ive Lole Ribara 27, 24214 Donji Tavankut, Subotica, Serbia. <a href="mailto:support@oboje.app">support@oboje.app</a></p>
 </div></main>
 <footer class="site"><div class="wrap">
-<ul><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/support/">Support</a></li></ul>
-<p>Oboje is made by Hrvoje Bencik, Croatia. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a></p>
+<ul><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/support/">Support</a></li><li><a href="/delete-account/">Delete account</a></li></ul>
+<p>Oboje is made by Hrvoje Bencik, Serbia. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a></p>
 </div></footer>
 </body>
 </html>

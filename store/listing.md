@@ -229,13 +229,15 @@ Data types to declare as **collected, linked to the user's identity**, none used
 
 Not collected: location, contacts, browsing/search history, health, sensitive info, usage data/product interaction (no analytics SDK), advertising data. Device calendar events are read on the device and not transmitted, so they are not "collected".
 
-Privacy Policy URL: `https://oboje.app/privacy`. Account deletion: available in-app (Settings).
+Privacy Policy URL: `https://oboje.app/privacy`. Account deletion: available in-app (Settings, Account, Delete account) and on the web at `https://oboje.app/delete-account`.
+
+Developer / seller details (Apple and Google Play developer address, country): Hrvoje Bencik, Ive Lole Ribara 27, 24214 Donji Tavankut, Subotica, Serbia. Support email `support@oboje.app`. The controller is established outside the EU/EEA, so the EU trader/representative fields (DSA trader status, GDPR Art. 27 representative) need review before submission.
 
 ## Google Play: Data safety
 
 - Does the app collect or share data? **Collects: yes. Shares: no** (processors acting for us, such as Supabase and Sentry, are service providers and are not counted as "sharing"; the partner is another user, not a third party).
 - Encrypted in transit: **Yes** (HTTPS).
-- Users can request deletion: **Yes**, in-app, plus the web page `https://oboje.app/support` (Play requires a web URL for account deletion; the FAQ explains the steps, consider a dedicated page before submission).
+- Users can request deletion: **Yes**, in-app, plus the web page. **Account deletion URL (Play Console): `https://oboje.app/delete-account`** (Play requires a web URL; the page explains the in-app steps, what is deleted and kept, and email deletion requests).
 
 | Play category / type | Collected | Shared | Required or optional | Purpose |
 |---|---|---|---|---|
