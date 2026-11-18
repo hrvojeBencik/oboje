@@ -663,6 +663,22 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get chipPaidByYou => 'Pago por você';
+
+  @override
+  String get paidByYou => 'pago por você';
+
+  @override
+  String settlementCaptionYouPaid(String other) {
+    return 'Você pagou $other';
+  }
+
+  @override
+  String settlementCaptionPaidYou(String payer) {
+    return '$payer pagou você';
+  }
+
+  @override
   String get chipDateYesterday => 'Ontem';
 
   @override
@@ -1608,12 +1624,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String overviewLess(String amount, String month) {
-    return '$amount a menos que $month';
+    return '$amount a menos que em $month';
   }
 
   @override
   String overviewMore(String amount, String month) {
-    return '$amount a mais que $month';
+    return '$amount a mais que em $month';
   }
 
   @override

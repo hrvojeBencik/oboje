@@ -25,6 +25,20 @@ extension TransactionRowStyle on Transaction {
     return monogramName(category, fund);
   }
 
+  /// Whether [payer] is the signed-in user shown by the self word (no
+  /// display name known), which needs its own grammatical form.
+  bool _isSelf(Payer payer, String? myName) {
+    if (myName != null || payer == Payer.shared) return false;
+    final bool isUser1 = getIt<CurrentPartnership>().isUser1;
+    return (payer == Payer.user1) == isUser1;
+  }
+
+  Payer get _otherPayer => switch (paidBy) {
+    Payer.user1 => Payer.user2,
+    Payer.user2 => Payer.user1,
+    Payer.shared => Payer.shared,
+  };
+
   String _labelFor(
     Payer payer,
     AppLocalizations l10n,
@@ -81,6 +95,18 @@ extension TransactionRowStyle on Transaction {
       case TransactionType.fundWithdrawal:
         return '← ${fund?.name ?? ''}';
       case TransactionType.settlement:
+        final bool payerIsMe = _isSelf(paidBy, myName);
+        final bool otherIsMe = _isSelf(_otherPayer, myName);
+        if (payerIsMe) {
+          return l10n.settlementCaptionYouPaid(
+            _otherLabel(l10n, myName, partnerName),
+          );
+        }
+        if (otherIsMe) {
+          return l10n.settlementCaptionPaidYou(
+            _payerLabel(l10n, myName, partnerName),
+          );
+        }
         return l10n.settlementCaption(
           _payerLabel(l10n, myName, partnerName),
           _otherLabel(l10n, myName, partnerName),
@@ -88,6 +114,7 @@ extension TransactionRowStyle on Transaction {
       case TransactionType.expense:
         final String name = category?.name ?? '';
         if (paidBy == Payer.shared) return '$name · ${l10n.payerShared}';
+        if (_isSelf(paidBy, myName)) return '$name · ${l10n.paidByYou}';
         return '$name · ${l10n.paidBy(_payerLabel(l10n, myName, partnerName))}';
     }
   }

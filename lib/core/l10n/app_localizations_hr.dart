@@ -662,6 +662,22 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get chipPaidByYou => 'Plaćeno: ti';
+
+  @override
+  String get paidByYou => 'plaćeno: ti';
+
+  @override
+  String settlementCaptionYouPaid(String other) {
+    return 'Plaćeno: ti → $other';
+  }
+
+  @override
+  String settlementCaptionPaidYou(String payer) {
+    return 'Plaćeno: $payer → ti';
+  }
+
+  @override
   String get chipDateYesterday => 'Jučer';
 
   @override

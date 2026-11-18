@@ -37,7 +37,15 @@ Set<String> _placeholders(String message) =>
 /// template must be there. Translators append their code when done; a locale
 /// not listed (placeholder or work in progress) falls back to English for
 /// missing keys and is only checked for what it does contain.
-const List<String> completeLocales = <String>['hr', 'pt', 'tr', 'es', 'it', 'de', 'fr'];
+const List<String> completeLocales = <String>[
+  'hr',
+  'pt',
+  'tr',
+  'es',
+  'it',
+  'de',
+  'fr',
+];
 
 void main() {
   final Map<String, dynamic> en = _arb('app_en.arb');

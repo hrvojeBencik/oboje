@@ -657,6 +657,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get chipPaidByYou => 'Paid by you';
+
+  @override
+  String get paidByYou => 'paid by you';
+
+  @override
+  String settlementCaptionYouPaid(String other) {
+    return 'You paid $other';
+  }
+
+  @override
+  String settlementCaptionPaidYou(String payer) {
+    return '$payer paid you';
+  }
+
+  @override
   String get chipDateYesterday => 'Yesterday';
 
   @override

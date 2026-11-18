@@ -60,9 +60,9 @@ class TransactionChipRow extends StatelessWidget {
               icon: const Icon(Icons.person_outline),
               label: state.payer == Payer.shared
                   ? l10n.payerShared
-                  : l10n.chipPaidBy(
-                      state.payer == cubit.mePayer ? l10n.payerMe : partner,
-                    ),
+                  : state.payer == cubit.mePayer
+                  ? l10n.chipPaidByYou
+                  : l10n.chipPaidBy(partner),
               onTap: () => showPaidByPicker(context, cubit, state),
             ),
           AppChip(
