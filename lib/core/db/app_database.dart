@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,6 +82,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         // Who ticked a list item.
         await m.addColumn(listItems, listItems.checkedBy);
+      }
+      if (from < 6) {
+        // Oboje Plus entitlement, mirrored from the partnership.
+        await m.addColumn(partnerships, partnerships.plusUntil);
+        await m.addColumn(partnerships, partnerships.plusSource);
       }
     },
   );

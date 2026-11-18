@@ -36,6 +36,10 @@ abstract class FinanceRepository {
   /// from their transactions.
   Stream<List<Fund>> watchFunds();
 
+  /// How many funds have a savings goal, not counting [excludingFundId].
+  /// The free tier allows one (`canCreateGoal`).
+  Future<int> countGoals({String? excludingFundId});
+
   /// The fund with [fundId], live, or `null` once it doesn't exist or is
   /// soft-deleted.
   Stream<Fund?> watchFund(String fundId);

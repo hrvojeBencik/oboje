@@ -24,6 +24,7 @@ class WidgetInput {
     this.currency = 'EUR',
     this.nextEvent,
     this.list,
+    this.locked = false,
   });
 
   /// Whether there is an active partnership. When false, every other
@@ -38,6 +39,10 @@ class WidgetInput {
   final String currency;
   final WidgetEventInput? nextEvent;
   final WidgetListInput? list;
+
+  /// The partnership does not have Oboje Plus: widgets show a calm
+  /// "Unlock with Oboje Plus" instead of data.
+  final bool locked;
 }
 
 /// The privacy-minimal snapshot the native widgets read (one JSON string
@@ -59,6 +64,23 @@ abstract final class WidgetSnapshot {
       'nothingPlanned': l10n.widgetNothingPlanned,
       'listDone': l10n.widgetListDone,
     };
+    if (input.paired && input.locked) {
+      // The native widgets already render `strings.notPaired` as their one
+      // calm line when there is no data, so the locked state reuses that
+      // slot for the unlock message; `locked` is there for newer widgets.
+      return <String, Object?>{
+        'v': version,
+        'paired': false,
+        'locked': true,
+        'balance': null,
+        'next': null,
+        'list': null,
+        'strings': <String, Object?>{
+          ...strings,
+          'notPaired': l10n.widgetLocked,
+        },
+      };
+    }
     if (!input.paired) {
       return <String, Object?>{
         'v': version,

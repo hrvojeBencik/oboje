@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/plus/plus_feature.dart';
+import '../../../plus/presentation/plus_gate.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
+
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -46,6 +50,7 @@ class EstimatedCostRow extends StatelessWidget {
     this.label,
     this.onCleared,
     this.clearLabel,
+    this.plusFeature,
   });
 
   final int? estimatedCost;
@@ -55,7 +60,15 @@ class EstimatedCostRow extends StatelessWidget {
   final VoidCallback? onCleared;
   final String? clearLabel;
 
+  /// When set, editing is a Plus feature: free users see a Plus badge and
+  /// the tap opens the paywall for it instead.
+  final PlusFeature? plusFeature;
+
   Future<void> _open(BuildContext context) async {
+    if (plusFeature != null && !await requirePlus(context, plusFeature!)) {
+      return;
+    }
+    if (!context.mounted) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ({int? amount})? result = await showAmountEditorSheet(
       context,
@@ -84,11 +97,17 @@ class EstimatedCostRow extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label ?? l10n.estimatedCost,
-              style: context.textStyles.label.copyWith(
-                color: context.colors.textMuted,
-              ),
+            Row(
+              spacing: AppSpacing.space2,
+              children: [
+                Text(
+                  label ?? l10n.estimatedCost,
+                  style: context.textStyles.label.copyWith(
+                    color: context.colors.textMuted,
+                  ),
+                ),
+                if (plusFeature != null) const PlusBadge(),
+              ],
             ),
             Text(
               estimatedCost == null

@@ -1813,4 +1813,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notifSystemOff =>
       'Notifications are off for Oboje in your phone\'s settings. You can allow them there whenever you like.';
+
+  @override
+  String get plusHeroSubtitle => 'for both of you';
+
+  @override
+  String get plusBadge => 'Plus';
+
+  @override
+  String get plusBenefitsTitle => 'What you get';
+
+  @override
+  String get plusBenefitPhotos => 'Photos on items and receipts';
+
+  @override
+  String get plusBenefitBudgets => 'List budgets';
+
+  @override
+  String get plusBenefitOverview => 'Monthly spending overview';
+
+  @override
+  String get plusBenefitGoals => 'More than one savings goal';
+
+  @override
+  String get plusBenefitWidgets => 'Home-screen widgets';
+
+  @override
+  String get plusBenefitPhoneCalendars => 'Phone calendars';
+
+  @override
+  String get plusBenefitAppIcons => 'Alternative app icons';
+
+  @override
+  String get plusPlanYearly => 'Yearly';
+
+  @override
+  String get plusPlanMonthly => 'Monthly';
+
+  @override
+  String get plusSavePercent => 'Save 37%';
+
+  @override
+  String plusPricePerYear(String price) {
+    return '$price/year';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price/month';
+  }
+
+  @override
+  String get plusPlaceholderYearlyPrice => '€29.99';
+
+  @override
+  String get plusPlaceholderMonthlyPrice => '€3.99';
+
+  @override
+  String get plusStartTrial => 'Start 7-day free trial';
+
+  @override
+  String get plusComingSoon => 'Coming soon';
+
+  @override
+  String get plusRestore => 'Restore purchases';
+
+  @override
+  String get plusSmallPrint =>
+      'The subscription renews automatically until you cancel it. You can cancel any time in the App Store or Google Play settings.';
+
+  @override
+  String get plusTerms => 'Terms';
+
+  @override
+  String get plusPrivacy => 'Privacy';
+
+  @override
+  String get plusReassurance => 'One subscription covers both partners';
+
+  @override
+  String get plusNoticeUnavailable => 'Purchases are not available yet.';
+
+  @override
+  String get plusNoticeRestored => 'Purchases restored.';
+
+  @override
+  String get plusNoticeNothingToRestore => 'Nothing to restore.';
+
+  @override
+  String get plusNoticeFailed => 'Something went wrong. Please try again.';
+
+  @override
+  String plusSettingsActiveUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String get plusSettingsFree => 'Free';
+
+  @override
+  String get plusGoalLockedHint =>
+      'A second savings goal is part of Oboje Plus';
+
+  @override
+  String get widgetLocked => 'Unlock with Oboje Plus';
 }

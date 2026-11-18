@@ -8,7 +8,11 @@ import 'package:twogether_app/features/attachments/presentation/widgets/add_phot
 import 'package:twogether_app/features/attachments/presentation/widgets/attachment_gallery.dart';
 import 'package:twogether_app/features/attachments/presentation/widgets/attachment_thumb.dart';
 
+import '../../../../support/plus_test_support.dart';
+
 void main() {
+  setUp(() => usePlus(plus: true));
+
   Attachment attachment(String id, int position) => Attachment(
     id: id,
     parentType: AttachmentParent.listItem,

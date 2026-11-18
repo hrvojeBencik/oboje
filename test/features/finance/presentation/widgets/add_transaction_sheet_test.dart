@@ -29,6 +29,7 @@ import 'package:twogether_app/shared/widgets/app_button.dart';
 import 'package:twogether_app/shared/widgets/app_picker_row.dart';
 
 import '../../../../support/haptics_recorder.dart';
+import '../../../../support/plus_test_support.dart';
 
 void main() {
   setUp(() async {
@@ -435,6 +436,7 @@ void main() {
     '"Add receipt" opens the source chooser and a picked photo shows as a '
     'thumbnail',
     (tester) async {
+      usePlus(plus: true);
       await tester.runAsync(() async {
         final Directory tempDir = await Directory.systemTemp.createTemp(
           'add_transaction_sheet_receipts_',

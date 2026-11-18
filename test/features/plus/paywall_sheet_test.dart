@@ -1,0 +1,237 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/core/l10n/app_localizations.dart';
+import 'package:twogether_app/core/links/link_opener.dart';
+import 'package:twogether_app/core/plus/noop_purchase_service.dart';
+import 'package:twogether_app/core/plus/plus_feature.dart';
+import 'package:twogether_app/core/plus/purchase_service.dart';
+import 'package:twogether_app/core/theme/app_theme.dart';
+import 'package:twogether_app/features/plus/presentation/bloc/paywall_cubit.dart';
+import 'package:twogether_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
+
+class _FakeStore implements PurchaseService {
+  _FakeStore({this.restoreOutcome = PurchaseOutcome.success});
+
+  final PurchaseOutcome restoreOutcome;
+  final List<String> purchases = <String>[];
+  int restores = 0;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<List<PlusOffering>> offerings() async => const <PlusOffering>[
+    PlusOffering(productId: PlusProducts.yearly, price: '€27.49'),
+    PlusOffering(productId: PlusProducts.monthly, price: '€3.49'),
+  ];
+
+  @override
+  Future<PurchaseOutcome> purchase(String productId) async {
+    purchases.add(productId);
+    return PurchaseOutcome.success;
+  }
+
+  @override
+  Future<PurchaseOutcome> restore() async {
+    restores++;
+    return restoreOutcome;
+  }
+}
+
+class _FakeOpener implements LinkOpener {
+  final List<Uri> opened = <Uri>[];
+
+  @override
+  Future<bool> open(Uri url) async {
+    opened.add(url);
+    return true;
+  }
+}
+
+void main() {
+  Future<PaywallCubit> pumpPaywall(
+    WidgetTester tester, {
+    required PurchaseService service,
+    PlusFeature? feature,
+    LinkOpener? opener,
+    bool disableAnimations = false,
+  }) async {
+    tester.view.physicalSize = const Size(393 * 2, 1000 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final PaywallCubit cubit = PaywallCubit(service);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? app) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: disableAnimations),
+          child: app!,
+        ),
+        home: Scaffold(
+          body: BlocProvider<PaywallCubit>.value(
+            value: cubit,
+            child: PlusPaywallSheet(feature: feature, linkOpener: opener),
+          ),
+        ),
+      ),
+    );
+    return cubit;
+  }
+
+  double top(WidgetTester tester, PlusFeature f) =>
+      tester.getTopLeft(find.byKey(Key('plusBenefit_${f.name}'))).dy;
+
+  testWidgets('without a store: placeholders, "Coming soon", honest notice', (
+    tester,
+  ) async {
+    await pumpPaywall(tester, service: NoopPurchaseService());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oboje Plus'), findsOneWidget);
+    expect(find.text('for both of you'), findsOneWidget);
+    expect(find.text('€29.99/year'), findsOneWidget);
+    expect(find.text('€3.99/month'), findsOneWidget);
+    expect(find.text('Save 37%'), findsOneWidget);
+    expect(find.text('One subscription covers both partners'), findsOneWidget);
+    for (final PlusFeature f in PlusFeature.values) {
+      expect(find.byKey(Key('plusBenefit_${f.name}')), findsOneWidget);
+    }
+
+    final AppButtonFinder start = AppButtonFinder(
+      tester,
+      'plusStartTrialButton',
+    );
+    expect(find.text('Start 7-day free trial'), findsNothing);
+    expect(find.text('Coming soon'), findsOneWidget);
+    expect(start.enabled, isFalse);
+
+    await tester.tap(find.byKey(const Key('plusRestoreButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Purchases are not available yet.'), findsOneWidget);
+  });
+
+  testWidgets('the triggering feature is listed first', (tester) async {
+    await pumpPaywall(
+      tester,
+      service: NoopPurchaseService(),
+      feature: PlusFeature.widgets,
+    );
+    await tester.pumpAndSettle();
+
+    final double first = top(tester, PlusFeature.widgets);
+    for (final PlusFeature f in PlusFeature.values.where(
+      (PlusFeature f) => f != PlusFeature.widgets,
+    )) {
+      expect(first, lessThan(top(tester, f)), reason: f.name);
+    }
+  });
+
+  testWidgets('with a store: its prices, yearly preselected, purchase of the '
+      'chosen plan closes the sheet', (tester) async {
+    final _FakeStore store = _FakeStore();
+    final PaywallCubit cubit = await pumpPaywall(tester, service: store);
+    await tester.pumpAndSettle();
+
+    expect(find.text('€27.49/year'), findsOneWidget);
+    expect(find.text('€3.49/month'), findsOneWidget);
+    expect(cubit.state.selected, PlusProducts.yearly);
+    expect(find.text('Start 7-day free trial'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('plusPlanMonthly')));
+    await tester.pumpAndSettle();
+    expect(cubit.state.selected, PlusProducts.monthly);
+
+    await tester.tap(find.byKey(const Key('plusStartTrialButton')));
+    await tester.pumpAndSettle();
+    expect(store.purchases, <String>[PlusProducts.monthly]);
+    expect(cubit.state.purchased, isTrue);
+  });
+
+  testWidgets('restore reports success and nothing-to-restore', (tester) async {
+    final _FakeStore store = _FakeStore();
+    await pumpPaywall(tester, service: store);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plusRestoreButton')));
+    await tester.pumpAndSettle();
+    expect(store.restores, 1);
+    expect(find.text('Purchases restored.'), findsOneWidget);
+
+    final _FakeStore empty = _FakeStore(
+      restoreOutcome: PurchaseOutcome.nothingToRestore,
+    );
+    await pumpPaywall(tester, service: empty);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('plusRestoreButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing to restore.'), findsOneWidget);
+  });
+
+  testWidgets('terms and privacy open through the link opener', (tester) async {
+    final _FakeOpener opener = _FakeOpener();
+    await pumpPaywall(tester, service: NoopPurchaseService(), opener: opener);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('renews automatically until you cancel'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('plusTermsLink')));
+    await tester.tap(find.byKey(const Key('plusPrivacyLink')));
+    await tester.pump();
+    expect(opener.opened.map((Uri u) => u.path), <String>[
+      '/terms',
+      '/privacy',
+    ]);
+  });
+
+  testWidgets('entrance is staggered, and instant with reduced motion', (
+    tester,
+  ) async {
+    await pumpPaywall(tester, service: NoopPurchaseService());
+    await tester.pump(const Duration(milliseconds: 16));
+    double opacityOf(Key key) {
+      final Finder fade = find.ancestor(
+        of: find.byKey(key),
+        matching: find.byType(FadeTransition),
+      );
+      return tester.widget<FadeTransition>(fade.first).opacity.value;
+    }
+
+    final double early = opacityOf(const Key('plusReassurance'));
+    expect(early, lessThan(1));
+    await tester.pumpAndSettle();
+    expect(opacityOf(const Key('plusReassurance')), 1);
+
+    await pumpPaywall(
+      tester,
+      service: NoopPurchaseService(),
+      disableAnimations: true,
+    );
+    await tester.pump();
+    expect(opacityOf(const Key('plusReassurance')), 1);
+    expect(opacityOf(const Key('plusBenefit_photos')), 1);
+  });
+}
+
+/// Reads whether the [AppButton] under [key] has a tap handler.
+class AppButtonFinder {
+  AppButtonFinder(this.tester, String key) : _key = Key(key);
+
+  final WidgetTester tester;
+  final Key _key;
+
+  bool get enabled {
+    final Semantics s = tester.widget<Semantics>(
+      find
+          .descendant(of: find.byKey(_key), matching: find.byType(Semantics))
+          .first,
+    );
+    return s.properties.enabled ?? false;
+  }
+}

@@ -159,6 +159,26 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
         .watch();
   }
 
+  /// How many funds of [partnershipId] have a savings goal (a target
+  /// amount), excluding soft-deleted ones and [excludingFundId].
+  Future<int> countGoals(
+    String partnershipId, {
+    String? excludingFundId,
+  }) async {
+    final rows =
+        await (select(funds)..where(
+              (t) =>
+                  t.partnershipId.equals(partnershipId) &
+                  t.deletedAt.isNull() &
+                  t.targetAmount.isNotNull() &
+                  (excludingFundId == null
+                      ? const Constant(true)
+                      : t.id.equals(excludingFundId).not()),
+            ))
+            .get();
+    return rows.length;
+  }
+
   /// The fund with [id], or `null` if it doesn't exist or is soft-deleted.
   Future<FundRow?> getFund(String id) {
     return (select(

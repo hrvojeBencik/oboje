@@ -24,6 +24,8 @@ import 'package:twogether_app/features/lists/presentation/widgets/item_property_
     show DueDatePresets, isSameDate;
 import 'package:twogether_app/shared/widgets/app_amount_numpad.dart';
 
+import '../../../../support/plus_test_support.dart';
+
 /// A minimal valid 1x1 transparent PNG, small enough to embed inline (same
 /// fixture `FakePhotoPicker` uses).
 final List<int> _tinyPng = base64Decode(
@@ -34,6 +36,7 @@ final List<int> _tinyPng = base64Decode(
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
+    usePlus(plus: true);
     getIt<CurrentPartnership>().set(
       partnershipId: 'p1',
       userId: 'u1',

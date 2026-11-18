@@ -1816,4 +1816,108 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get notifSystemOff =>
       'Oboje için bildirimler telefonunun ayarlarında kapalı. İstediğin zaman oradan açabilirsin.';
+
+  @override
+  String get plusHeroSubtitle => 'ikiniz için';
+
+  @override
+  String get plusBadge => 'Plus';
+
+  @override
+  String get plusBenefitsTitle => 'Neler kazanırsınız';
+
+  @override
+  String get plusBenefitPhotos => 'Öğelere fotoğraf ve fişler';
+
+  @override
+  String get plusBenefitBudgets => 'Liste bütçeleri';
+
+  @override
+  String get plusBenefitOverview => 'Aylık harcama özeti';
+
+  @override
+  String get plusBenefitGoals => 'Birden fazla birikim hedefi';
+
+  @override
+  String get plusBenefitWidgets => 'Ana ekran widget’ları';
+
+  @override
+  String get plusBenefitPhoneCalendars => 'Telefon takvimleri';
+
+  @override
+  String get plusBenefitAppIcons => 'Alternatif uygulama simgeleri';
+
+  @override
+  String get plusPlanYearly => 'Yıllık';
+
+  @override
+  String get plusPlanMonthly => 'Aylık';
+
+  @override
+  String get plusSavePercent => '%37 tasarruf et';
+
+  @override
+  String plusPricePerYear(String price) {
+    return '$price/yıl';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price/ay';
+  }
+
+  @override
+  String get plusPlaceholderYearlyPrice => '€29,99';
+
+  @override
+  String get plusPlaceholderMonthlyPrice => '€3,99';
+
+  @override
+  String get plusStartTrial => '7 günlük ücretsiz denemeyi başlat';
+
+  @override
+  String get plusComingSoon => 'Yakında';
+
+  @override
+  String get plusRestore => 'Satın alımları geri yükle';
+
+  @override
+  String get plusSmallPrint =>
+      'Abonelik, iptal edene kadar otomatik olarak yenilenir. App Store veya Google Play ayarlarından istediğin zaman iptal edebilirsin.';
+
+  @override
+  String get plusTerms => 'Koşullar';
+
+  @override
+  String get plusPrivacy => 'Gizlilik';
+
+  @override
+  String get plusReassurance => 'Tek abonelik iki partneri de kapsar';
+
+  @override
+  String get plusNoticeUnavailable => 'Satın alma henüz kullanılamıyor.';
+
+  @override
+  String get plusNoticeRestored => 'Satın alımlar geri yüklendi.';
+
+  @override
+  String get plusNoticeNothingToRestore => 'Geri yüklenecek bir şey yok.';
+
+  @override
+  String get plusNoticeFailed => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
+
+  @override
+  String plusSettingsActiveUntil(String date) {
+    return '$date tarihine kadar aktif';
+  }
+
+  @override
+  String get plusSettingsFree => 'Ücretsiz';
+
+  @override
+  String get plusGoalLockedHint =>
+      'İkinci bir birikim hedefi Oboje Plus ile gelir';
+
+  @override
+  String get widgetLocked => 'Oboje Plus ile aç';
 }

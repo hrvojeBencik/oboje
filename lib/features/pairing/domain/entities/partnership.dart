@@ -18,5 +18,6 @@ abstract class Partnership with _$Partnership {
     required String currency,
     DateTime? connectedAt,
     DateTime? archivedAt,
+    DateTime? plusUntil,
   }) = _Partnership;
 }

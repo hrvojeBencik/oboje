@@ -81,3 +81,21 @@ cd supabase/functions/notify-partner && deno test
 
 Manual run: `curl -X POST -H "Authorization: Bearer $PUSH_CRON_SECRET" https://<project-ref>.supabase.co/functions/v1/notify-partner`
 returns counts (`sent`, `dropped`, `held`, `removedTokens`, `errors`).
+
+## TODO: revenuecat-webhook (Oboje Plus entitlement)
+
+Not built yet. The client only reads `partnerships.plus_until` and
+`partnerships.plus_source` (migration `20260926000100_plus.sql`); nothing in
+the app writes them. The webhook should:
+
+1. Verify RevenueCat's `Authorization` header against a shared secret.
+2. Map the event's `app_user_id` to a partnership. Identify the buyer with
+   their Supabase user id, then look up their current active partnership.
+3. On INITIAL_PURCHASE, RENEWAL, PRODUCT_CHANGE, UNCANCELLATION: set
+   `plus_until = expiration_at_ms` and `plus_source` (`app_store` for
+   APP_STORE, `play_store` for PLAY_STORE). On EXPIRATION: leave `plus_until`
+   in the past. Use the service role (bypasses RLS).
+4. Bump `updated_at` so the row syncs to both partners through the existing
+   `partnerships` realtime stream / pull (the app applies remote rows
+   last-write-wins on `updated_at`).
+5. Promo grants: set `plus_source = 'promo'` and a `plus_until` by hand.

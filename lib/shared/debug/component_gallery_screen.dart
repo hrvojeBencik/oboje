@@ -1,14 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import '../../core/db/converters.dart'
     show CategoryKind, ListType, Payer, TransactionType;
+import '../../core/di/injection.dart';
+import '../../core/plus/debug_purchase_service.dart';
+import '../../core/plus/plus_access.dart';
+import '../../core/plus/plus_feature.dart';
+import '../../core/plus/plus_status.dart';
 import '../../core/sync/sync_status.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme.dart';
 import '../../features/calendar/domain/entities/event.dart';
 import '../../features/calendar/presentation/widgets/agenda_event_row.dart';
 import '../../features/finance/domain/entities/category.dart';
+import '../../features/plus/presentation/plus_gate.dart';
 import '../../features/finance/domain/entities/fund.dart';
 import '../../features/finance/domain/entities/transaction.dart';
 import '../../features/finance/presentation/widgets/fund_card.dart';
@@ -720,7 +728,67 @@ class _GalleryState extends State<_Gallery> {
             ],
           ),
         ]),
+        if (getIt.isRegistered<PlusAccess>())
+          section('Oboje Plus (debug)', [
+            _PlusDebug(access: getIt<PlusAccess>()),
+          ]),
       ],
+    );
+  }
+}
+
+/// Debug-only controls for Oboje Plus: a switch that grants Plus locally
+/// (never sent anywhere, gone on restart), and buttons that open the
+/// paywall against the real (not available yet) store and against a fake
+/// store whose purchase grants Plus.
+class _PlusDebug extends StatelessWidget {
+  const _PlusDebug({required this.access});
+
+  final PlusAccess access;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<PlusStatus>(
+      valueListenable: access.listenable,
+      builder: (BuildContext context, PlusStatus status, Widget? _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            key: const Key('galleryPlusSwitch'),
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Grant Plus locally'),
+            subtitle: Text(status.isActive ? 'Plus is active' : 'Free tier'),
+            value: access.debugGrant,
+            onChanged: (bool v) => access.debugGrant = v,
+          ),
+          Wrap(
+            spacing: AppSpacing.space2,
+            runSpacing: AppSpacing.space2,
+            children: [
+              AppButton(
+                key: const Key('galleryPaywallButton'),
+                label: 'Paywall (store unavailable)',
+                variant: AppButtonVariant.secondary,
+                expand: false,
+                onPressed: () => unawaited(showPlusPaywall(context)),
+              ),
+              AppButton(
+                key: const Key('galleryPaywallFakeButton'),
+                label: 'Paywall (fake store)',
+                variant: AppButtonVariant.secondary,
+                expand: false,
+                onPressed: () => unawaited(
+                  showPlusPaywall(
+                    context,
+                    feature: PlusFeature.photos,
+                    purchaseService: DebugPurchaseService(access),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

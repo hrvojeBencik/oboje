@@ -15,6 +15,13 @@ class Partnerships extends Table {
   TextColumn get currency => text()();
   DateTimeColumn get connectedAt => dateTime().nullable()();
   DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  /// Oboje Plus entitlement end, set server-side only (never by the client).
+  DateTimeColumn get plusUntil => dateTime().nullable()();
+
+  /// `app_store`, `play_store` or `promo`.
+  TextColumn get plusSource => text().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

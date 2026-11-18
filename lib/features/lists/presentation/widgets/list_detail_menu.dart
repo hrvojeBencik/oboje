@@ -4,6 +4,11 @@ import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/plus/plus_feature.dart';
+import '../../../plus/presentation/plus_gate.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
@@ -52,6 +57,9 @@ class ListDetailMenu extends StatelessWidget {
   }
 
   Future<void> _editBudget(BuildContext context) async {
+    // Existing budgets stay visible; changing one is a Plus feature.
+    if (!await requirePlus(context, PlusFeature.budgets)) return;
+    if (!context.mounted) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ListDetailCubit cubit = context.read<ListDetailCubit>();
     final ({int? amount})? result = await showAmountEditorSheet(
@@ -107,8 +115,14 @@ class ListDetailMenu extends StatelessWidget {
         if (list.type == ListType.complex)
           PopupMenuItem(
             value: 'budget',
-            child: Text(
-              list.budgetMinor == null ? l10n.budgetSet : l10n.budgetEdit,
+            child: Row(
+              spacing: AppSpacing.space2,
+              children: [
+                Text(
+                  list.budgetMinor == null ? l10n.budgetSet : l10n.budgetEdit,
+                ),
+                const PlusBadge(),
+              ],
             ),
           ),
         PopupMenuItem(

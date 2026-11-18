@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/plus/plus_feature.dart';
+import '../../../plus/presentation/plus_gate.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
@@ -68,9 +73,16 @@ class FinanceHeader extends StatelessWidget {
             _MonthArrow(
               icon: Icons.donut_large_outlined,
               tooltip: l10n.overviewEntryTitle,
-              onPressed: () => context.router.push(
-                SpendingOverviewRoute(initialMonth: state.month),
-              ),
+              plusGated: true,
+              onPressed: () async {
+                if (!await requirePlus(context, PlusFeature.overview)) return;
+                if (!context.mounted) return;
+                unawaited(
+                  context.router.push(
+                    SpendingOverviewRoute(initialMonth: state.month),
+                  ),
+                );
+              },
             ),
             const _FinanceOverflowMenu(),
           ],
@@ -115,7 +127,11 @@ class _MonthArrow extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.tooltip,
+    this.plusGated = false,
   });
+
+  /// Shows the small Plus badge on the corner (a gated entry point).
+  final bool plusGated;
 
   final IconData icon;
   final String? tooltip;
@@ -126,11 +142,23 @@ class _MonthArrow extends StatelessWidget {
     return SizedBox(
       width: AppSizing.tapTarget,
       height: AppSizing.tapTarget,
-      child: IconButton(
-        padding: EdgeInsets.zero,
-        tooltip: tooltip,
-        icon: Icon(icon, color: context.colors.text),
-        onPressed: onPressed,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: tooltip,
+            icon: Icon(icon, color: context.colors.text),
+            onPressed: onPressed,
+          ),
+          if (plusGated)
+            const Positioned(
+              right: -2,
+              bottom: 0,
+              child: IgnorePointer(child: PlusBadge()),
+            ),
+        ],
       ),
     );
   }

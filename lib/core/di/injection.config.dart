@@ -27,6 +27,9 @@ import 'package:twogether_app/core/notifications/notification_gateway.dart'
     as _i761;
 import 'package:twogether_app/core/notifications/notification_tap_router.dart'
     as _i374;
+import 'package:twogether_app/core/plus/noop_purchase_service.dart' as _i878;
+import 'package:twogether_app/core/plus/plus_access.dart' as _i340;
+import 'package:twogether_app/core/plus/purchase_service.dart' as _i1046;
 import 'package:twogether_app/core/prefs/hint_store.dart' as _i436;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
@@ -90,7 +93,7 @@ import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_u
 import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart'
     as _i14;
 import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart'
-    as _i638;
+    as _i639;
 import 'package:twogether_app/features/auth/domain/usecases/sign_out_use_case.dart'
     as _i127;
 import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart'
@@ -151,6 +154,8 @@ import 'package:twogether_app/features/finance/domain/usecases/add_rule_use_case
     as _i512;
 import 'package:twogether_app/features/finance/domain/usecases/add_transaction_use_case.dart'
     as _i935;
+import 'package:twogether_app/features/finance/domain/usecases/count_goals_use_case.dart'
+    as _i638;
 import 'package:twogether_app/features/finance/domain/usecases/create_fund_use_case.dart'
     as _i178;
 import 'package:twogether_app/features/finance/domain/usecases/delete_category_use_case.dart'
@@ -424,6 +429,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i1046.PurchaseService>(() => _i878.NoopPurchaseService());
     gh.lazySingleton<_i510.DeepLinkSource>(
       () => _i510.AppLinksDeepLinkSource(),
     );
@@ -481,6 +487,9 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i277.ImagePickerPhotoPicker(),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i340.PlusAccess>(
+      () => _i340.PlusAccess(gh<_i715.CurrentPartnership>(), gh<_i841.Clock>()),
+    );
     gh.lazySingleton<_i597.EventsRepository>(
       () => _i1015.DriftEventsRepository(
         gh<_i590.AppDatabase>(),
@@ -512,6 +521,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i935.AddTransactionUseCase>(
       () => _i935.AddTransactionUseCase(gh<_i627.FinanceRepository>()),
+    );
+    gh.factory<_i638.CountGoalsUseCase>(
+      () => _i638.CountGoalsUseCase(gh<_i627.FinanceRepository>()),
     );
     gh.factory<_i178.CreateFundUseCase>(
       () => _i178.CreateFundUseCase(gh<_i627.FinanceRepository>()),
@@ -957,8 +969,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i14.SignInWithEmailUseCase>(
       () => _i14.SignInWithEmailUseCase(gh<_i99.AuthRepository>()),
     );
-    gh.factory<_i638.SignInWithGoogleUseCase>(
-      () => _i638.SignInWithGoogleUseCase(gh<_i99.AuthRepository>()),
+    gh.factory<_i639.SignInWithGoogleUseCase>(
+      () => _i639.SignInWithGoogleUseCase(gh<_i99.AuthRepository>()),
     );
     gh.factory<_i127.SignOutUseCase>(
       () => _i127.SignOutUseCase(gh<_i99.AuthRepository>()),
@@ -994,7 +1006,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i829.AuthCubit>(
       () => _i829.AuthCubit(
         gh<_i299.SignInWithAppleUseCase>(),
-        gh<_i638.SignInWithGoogleUseCase>(),
+        gh<_i639.SignInWithGoogleUseCase>(),
         gh<_i14.SignInWithEmailUseCase>(),
         gh<_i266.SignUpWithEmailUseCase>(),
         gh<_i48.SendPasswordResetUseCase>(),
@@ -1031,13 +1043,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i212.SessionCubit>(),
       ),
     );
-    gh.factory<_i1070.DeleteAccountCubit>(
-      () => _i1070.DeleteAccountCubit(
-        gh<_i996.SyncEngine>(),
-        gh<_i187.DeleteAccountUseCase>(),
-        gh<_i212.SessionCubit>(),
-      ),
-    );
     gh.lazySingleton<_i304.HomeWidgetSyncService>(
       () => _i304.HomeWidgetSyncService(
         gh<_i212.SessionCubit>(),
@@ -1051,6 +1056,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i590.AppDatabase>(),
         gh<_i955.LocaleCubit>(),
         gh<_i841.Clock>(),
+        gh<_i340.PlusAccess>(),
+      ),
+    );
+    gh.factory<_i1070.DeleteAccountCubit>(
+      () => _i1070.DeleteAccountCubit(
+        gh<_i996.SyncEngine>(),
+        gh<_i187.DeleteAccountUseCase>(),
+        gh<_i212.SessionCubit>(),
       ),
     );
     gh.lazySingleton<_i676.AppActionDispatcher>(

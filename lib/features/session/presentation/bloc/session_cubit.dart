@@ -332,6 +332,7 @@ class SessionCubit extends Cubit<SessionState> {
       partnerId: partnerId,
       currency: partnership.currency,
       user1Id: partnership.user1Id,
+      plusUntil: partnership.plusUntil,
     );
     if (_syncedPartnershipId != partnership.id) {
       _syncedPartnershipId = partnership.id;

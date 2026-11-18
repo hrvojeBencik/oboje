@@ -15,6 +15,40 @@ Map<String, Object?> _build(WidgetInput input, [AppLocalizations? l10n]) =>
 Map<String, Object?> _map(Object? value) => value! as Map<String, Object?>;
 
 void main() {
+  group('locked (no Oboje Plus)', () {
+    test('shows the unlock message and carries no data', () {
+      final Map<String, Object?> s = _build(
+        WidgetInput(
+          paired: true,
+          locked: true,
+          now: _now,
+          partnerName: 'Ana',
+          balance: 150000,
+          nextEvent: (title: 'Dinner', startsAt: _now, allDay: false),
+          list: (id: 'l1', name: 'Groceries', openItems: const ['Milk']),
+        ),
+      );
+      expect(s['locked'], true);
+      expect(s['paired'], false);
+      expect(s['balance'], isNull);
+      expect(s['next'], isNull);
+      expect(s['list'], isNull);
+      expect(_map(s['strings'])['notPaired'], 'Unlock with Oboje Plus');
+      final String json = jsonEncode(s);
+      expect(json, isNot(contains('Ana')));
+      expect(json, isNot(contains('Milk')));
+    });
+
+    test('not locked keeps the data', () {
+      final Map<String, Object?> s = _build(
+        WidgetInput(paired: true, now: _now, partnerName: 'Ana', balance: 100),
+      );
+      expect(s['paired'], true);
+      expect(s.containsKey('locked'), isFalse);
+      expect(s['balance'], isNotNull);
+    });
+  });
+
   group('balance sentence', () {
     test('partner owes the user, first name only', () {
       final Map<String, Object?> s = _build(

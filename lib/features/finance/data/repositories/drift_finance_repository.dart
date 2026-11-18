@@ -111,6 +111,13 @@ class DriftFinanceRepository
   }
 
   @override
+  Future<int> countGoals({String? excludingFundId}) =>
+      _db.financeDao.countGoals(
+        _current.requirePartnershipId(),
+        excludingFundId: excludingFundId,
+      );
+
+  @override
   Stream<Fund?> watchFund(String fundId) {
     final partnershipId = _current.requirePartnershipId();
     return combineLatest(

@@ -10,7 +10,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import 'amount_display.dart';
-import '../../domain/goal_access.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
 import 'fund_emoji.dart';
 
 /// The stateless field layout for `FundFormSheet` (fund_form_sheet.dart),
@@ -28,6 +28,8 @@ class FundFormFields extends StatelessWidget {
     required this.deadline,
     required this.onPickDeadline,
     required this.onClearGoal,
+    this.goalLocked = false,
+    this.onLockedGoalTap,
     required this.canSave,
     required this.onSave,
   });
@@ -41,6 +43,11 @@ class FundFormFields extends StatelessWidget {
   final DateTime? deadline;
   final VoidCallback onPickDeadline;
   final VoidCallback onClearGoal;
+
+  /// True when this fund cannot get a goal on the free tier: the goal
+  /// rows become a Plus entry point that opens the paywall.
+  final bool goalLocked;
+  final VoidCallback? onLockedGoalTap;
   final bool canSave;
   final VoidCallback onSave;
 
@@ -60,7 +67,30 @@ class FundFormFields extends StatelessWidget {
         ),
         Text(l10n.fundIconTitle, style: context.textStyles.label),
         FundEmojiPicker(selected: icon, onChanged: onIconChanged),
-        if (canCreateGoal()) ...[
+        if (goalLocked)
+          GestureDetector(
+            key: const Key('fundGoalLocked'),
+            behavior: HitTestBehavior.opaque,
+            onTap: onLockedGoalTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: AppSizing.tapTarget),
+              child: Row(
+                spacing: AppSpacing.space2,
+                children: [
+                  Text(l10n.fundGoalTitle, style: context.textStyles.label),
+                  const PlusBadge(),
+                  Expanded(
+                    child: Text(
+                      l10n.plusGoalLockedHint,
+                      textAlign: TextAlign.end,
+                      style: context.textStyles.caption,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else ...[
           Row(
             spacing: AppSpacing.space2,
             children: [

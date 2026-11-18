@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../plus/presentation/widgets/plus_badge.dart';
+
 import 'package:intl/intl.dart';
 
 import '../../../../core/db/converters.dart' show Payer;
@@ -75,12 +78,18 @@ class TransactionChipRow extends StatelessWidget {
                 : DateFormat('d MMM').format(state.date),
             onTap: () => showDatePickerSheet(context, cubit, state.date),
           ),
-          AppChip(
-            key: const Key('addReceiptChip'),
-            icon: const Icon(Icons.attach_file),
-            label: state.receipts.isEmpty ? l10n.addReceipt : l10n.receipt,
-            selected: state.receipts.isNotEmpty,
-            onTap: onReceiptTap,
+          Row(
+            spacing: AppSpacing.space1,
+            children: [
+              AppChip(
+                key: const Key('addReceiptChip'),
+                icon: const Icon(Icons.attach_file),
+                label: state.receipts.isEmpty ? l10n.addReceipt : l10n.receipt,
+                selected: state.receipts.isNotEmpty,
+                onTap: onReceiptTap,
+              ),
+              const PlusBadge(),
+            ],
           ),
         ],
       ),

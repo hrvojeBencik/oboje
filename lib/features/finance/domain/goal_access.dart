@@ -1,7 +1,10 @@
-/// The single place that decides whether a fund may get a savings goal.
-///
-/// Always true today. The free tier will later allow one goal: gate it here
-/// (e.g. take the number of funds that already have one and compare it with
-/// the plan's limit). `FundFormSheet` hides its goal rows, and `saveFund`
-/// drops the goal fields, whenever this returns false.
-bool canCreateGoal() => true;
+import '../../../core/di/injection.dart';
+import '../../../core/plus/plus_access.dart';
+
+/// Whether a fund may get a savings goal, decided by `PlusAccess`: Plus
+/// has no limit, the free tier allows one. [existingGoals] is how many
+/// goals the other funds already have. `FundFormSheet` shows its goal rows
+/// as a Plus entry point (opening the paywall) and `saveFund` keeps a
+/// fund's goal fields unchanged whenever this returns false.
+bool canCreateGoal({int existingGoals = 0}) =>
+    getIt<PlusAccess>().canCreateGoal(existingGoals);

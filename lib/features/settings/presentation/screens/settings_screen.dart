@@ -19,6 +19,7 @@ import '../widgets/settings_legal_section.dart';
 import '../widgets/settings_notifications_section.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_phone_calendars_section.dart';
+import '../widgets/settings_plus_section.dart';
 import '../widgets/settings_profile_section.dart';
 
 /// M1 subset of `Settings.dc.html`: profile, partner (with disconnect),
@@ -118,6 +119,8 @@ class _SettingsList extends StatelessWidget {
       sliver: SliverList(
         delegate: SliverChildListDelegate([
           SettingsProfileSection(profile: data.mine, email: email),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsPlusSection(),
           const SizedBox(height: AppSpacing.space4),
           if (data.partnership != null && data.partner != null) ...[
             SettingsPartnerSection(

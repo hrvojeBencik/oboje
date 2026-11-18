@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Partnership {
 
- String get id; String get user1Id; String? get user2Id; String get inviteCode; DateTime get inviteExpiresAt; PartnershipStatus get status; String get currency; DateTime? get connectedAt; DateTime? get archivedAt;
+ String get id; String get user1Id; String? get user2Id; String get inviteCode; DateTime get inviteExpiresAt; PartnershipStatus get status; String get currency; DateTime? get connectedAt; DateTime? get archivedAt; DateTime? get plusUntil;
 /// Create a copy of Partnership
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PartnershipCopyWith<Partnership> get copyWith => _$PartnershipCopyWithImpl<Part
 @override
 bool operator ==(Object other) {
   final _this = this as Partnership;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Partnership&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.user1Id, _this.user1Id) || other.user1Id == _this.user1Id)&&(identical(other.user2Id, _this.user2Id) || other.user2Id == _this.user2Id)&&(identical(other.inviteCode, _this.inviteCode) || other.inviteCode == _this.inviteCode)&&(identical(other.inviteExpiresAt, _this.inviteExpiresAt) || other.inviteExpiresAt == _this.inviteExpiresAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.connectedAt, _this.connectedAt) || other.connectedAt == _this.connectedAt)&&(identical(other.archivedAt, _this.archivedAt) || other.archivedAt == _this.archivedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Partnership&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.user1Id, _this.user1Id) || other.user1Id == _this.user1Id)&&(identical(other.user2Id, _this.user2Id) || other.user2Id == _this.user2Id)&&(identical(other.inviteCode, _this.inviteCode) || other.inviteCode == _this.inviteCode)&&(identical(other.inviteExpiresAt, _this.inviteExpiresAt) || other.inviteExpiresAt == _this.inviteExpiresAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.connectedAt, _this.connectedAt) || other.connectedAt == _this.connectedAt)&&(identical(other.archivedAt, _this.archivedAt) || other.archivedAt == _this.archivedAt)&&(identical(other.plusUntil, _this.plusUntil) || other.plusUntil == _this.plusUntil));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Partnership;
-  return Object.hash(runtimeType,_this.id,_this.user1Id,_this.user2Id,_this.inviteCode,_this.inviteExpiresAt,_this.status,_this.currency,_this.connectedAt,_this.archivedAt);
+  return Object.hash(runtimeType,_this.id,_this.user1Id,_this.user2Id,_this.inviteCode,_this.inviteExpiresAt,_this.status,_this.currency,_this.connectedAt,_this.archivedAt,_this.plusUntil);
 }
 
 @override
 String toString() {
   final _this = this as Partnership;
-  return 'Partnership(id: ${_this.id}, user1Id: ${_this.user1Id}, user2Id: ${_this.user2Id}, inviteCode: ${_this.inviteCode}, inviteExpiresAt: ${_this.inviteExpiresAt}, status: ${_this.status}, currency: ${_this.currency}, connectedAt: ${_this.connectedAt}, archivedAt: ${_this.archivedAt})';
+  return 'Partnership(id: ${_this.id}, user1Id: ${_this.user1Id}, user2Id: ${_this.user2Id}, inviteCode: ${_this.inviteCode}, inviteExpiresAt: ${_this.inviteExpiresAt}, status: ${_this.status}, currency: ${_this.currency}, connectedAt: ${_this.connectedAt}, archivedAt: ${_this.archivedAt}, plusUntil: ${_this.plusUntil})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PartnershipCopyWith<$Res>  {
   factory $PartnershipCopyWith(Partnership value, $Res Function(Partnership) _then) = _$PartnershipCopyWithImpl;
 @useResult
 $Res call({
- String id, String user1Id, String? user2Id, String inviteCode, DateTime inviteExpiresAt, PartnershipStatus status, String currency, DateTime? connectedAt, DateTime? archivedAt
+ String id, String user1Id, String? user2Id, String inviteCode, DateTime inviteExpiresAt, PartnershipStatus status, String currency, DateTime? connectedAt, DateTime? archivedAt, DateTime? plusUntil
 });
 
 
@@ -68,7 +68,7 @@ class _$PartnershipCopyWithImpl<$Res>
 
 /// Create a copy of Partnership
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? user1Id = null,Object? user2Id = freezed,Object? inviteCode = null,Object? inviteExpiresAt = null,Object? status = null,Object? currency = null,Object? connectedAt = freezed,Object? archivedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? user1Id = null,Object? user2Id = freezed,Object? inviteCode = null,Object? inviteExpiresAt = null,Object? status = null,Object? currency = null,Object? connectedAt = freezed,Object? archivedAt = freezed,Object? plusUntil = freezed,}) {
   return _then(Partnership(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,user1Id: null == user1Id ? _self.user1Id : user1Id // ignore: cast_nullable_to_non_nullable
@@ -79,6 +79,7 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as PartnershipStatus,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,connectedAt: freezed == connectedAt ? _self.connectedAt : connectedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,plusUntil: freezed == plusUntil ? _self.plusUntil : plusUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -164,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt,  DateTime? plusUntil)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Partnership() when $default != null:
-return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt);case _:
+return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt,_that.plusUntil);case _:
   return orElse();
 
 }
@@ -185,10 +186,10 @@ return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.invi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt,  DateTime? plusUntil)  $default,) {final _that = this;
 switch (_that) {
 case _Partnership():
-return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt);case _:
+return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt,_that.plusUntil);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +206,10 @@ return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.invi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String user1Id,  String? user2Id,  String inviteCode,  DateTime inviteExpiresAt,  PartnershipStatus status,  String currency,  DateTime? connectedAt,  DateTime? archivedAt,  DateTime? plusUntil)?  $default,) {final _that = this;
 switch (_that) {
 case _Partnership() when $default != null:
-return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt);case _:
+return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.inviteExpiresAt,_that.status,_that.currency,_that.connectedAt,_that.archivedAt,_that.plusUntil);case _:
   return null;
 
 }
@@ -220,7 +221,7 @@ return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.invi
 
 
 class _Partnership implements Partnership {
-  const _Partnership({required this.id, required this.user1Id, this.user2Id, required this.inviteCode, required this.inviteExpiresAt, required this.status, required this.currency, this.connectedAt, this.archivedAt});
+  const _Partnership({required this.id, required this.user1Id, this.user2Id, required this.inviteCode, required this.inviteExpiresAt, required this.status, required this.currency, this.connectedAt, this.archivedAt, this.plusUntil});
   
 
 @override final  String id;
@@ -232,6 +233,7 @@ class _Partnership implements Partnership {
 @override final  String currency;
 @override final  DateTime? connectedAt;
 @override final  DateTime? archivedAt;
+@override final  DateTime? plusUntil;
 
 /// Create a copy of Partnership
 /// with the given fields replaced by the non-null parameter values.
@@ -243,18 +245,18 @@ _$PartnershipCopyWith<_Partnership> get copyWith => __$PartnershipCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Partnership&&(identical(other.id, id) || other.id == id)&&(identical(other.user1Id, user1Id) || other.user1Id == user1Id)&&(identical(other.user2Id, user2Id) || other.user2Id == user2Id)&&(identical(other.inviteCode, inviteCode) || other.inviteCode == inviteCode)&&(identical(other.inviteExpiresAt, inviteExpiresAt) || other.inviteExpiresAt == inviteExpiresAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.connectedAt, connectedAt) || other.connectedAt == connectedAt)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Partnership&&(identical(other.id, id) || other.id == id)&&(identical(other.user1Id, user1Id) || other.user1Id == user1Id)&&(identical(other.user2Id, user2Id) || other.user2Id == user2Id)&&(identical(other.inviteCode, inviteCode) || other.inviteCode == inviteCode)&&(identical(other.inviteExpiresAt, inviteExpiresAt) || other.inviteExpiresAt == inviteExpiresAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.connectedAt, connectedAt) || other.connectedAt == connectedAt)&&(identical(other.archivedAt, archivedAt) || other.archivedAt == archivedAt)&&(identical(other.plusUntil, plusUntil) || other.plusUntil == plusUntil));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,user1Id,user2Id,inviteCode,inviteExpiresAt,status,currency,connectedAt,archivedAt);
+    return Object.hash(runtimeType,id,user1Id,user2Id,inviteCode,inviteExpiresAt,status,currency,connectedAt,archivedAt,plusUntil);
 }
 
 @override
 String toString() {
-    return 'Partnership(id: $id, user1Id: $user1Id, user2Id: $user2Id, inviteCode: $inviteCode, inviteExpiresAt: $inviteExpiresAt, status: $status, currency: $currency, connectedAt: $connectedAt, archivedAt: $archivedAt)';
+    return 'Partnership(id: $id, user1Id: $user1Id, user2Id: $user2Id, inviteCode: $inviteCode, inviteExpiresAt: $inviteExpiresAt, status: $status, currency: $currency, connectedAt: $connectedAt, archivedAt: $archivedAt, plusUntil: $plusUntil)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$PartnershipCopyWith<$Res> implements $PartnershipCopyWith
   factory _$PartnershipCopyWith(_Partnership value, $Res Function(_Partnership) _then) = __$PartnershipCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String user1Id, String? user2Id, String inviteCode, DateTime inviteExpiresAt, PartnershipStatus status, String currency, DateTime? connectedAt, DateTime? archivedAt
+ String id, String user1Id, String? user2Id, String inviteCode, DateTime inviteExpiresAt, PartnershipStatus status, String currency, DateTime? connectedAt, DateTime? archivedAt, DateTime? plusUntil
 });
 
 
@@ -282,7 +284,7 @@ class __$PartnershipCopyWithImpl<$Res>
 
 /// Create a copy of Partnership
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? user1Id = null,Object? user2Id = freezed,Object? inviteCode = null,Object? inviteExpiresAt = null,Object? status = null,Object? currency = null,Object? connectedAt = freezed,Object? archivedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? user1Id = null,Object? user2Id = freezed,Object? inviteCode = null,Object? inviteExpiresAt = null,Object? status = null,Object? currency = null,Object? connectedAt = freezed,Object? archivedAt = freezed,Object? plusUntil = freezed,}) {
   return _then(_Partnership(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,user1Id: null == user1Id ? _self.user1Id : user1Id // ignore: cast_nullable_to_non_nullable
@@ -293,6 +295,7 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as PartnershipStatus,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,connectedAt: freezed == connectedAt ? _self.connectedAt : connectedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,archivedAt: freezed == archivedAt ? _self.archivedAt : archivedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,plusUntil: freezed == plusUntil ? _self.plusUntil : plusUntil // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

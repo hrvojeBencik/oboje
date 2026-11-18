@@ -1845,4 +1845,107 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get notifSystemOff =>
       'Obavijesti su za Oboje isključene u postavkama tvog telefona. Možeš ih tamo uključiti kad god želiš.';
+
+  @override
+  String get plusHeroSubtitle => 'za vas oboje';
+
+  @override
+  String get plusBadge => 'Plus';
+
+  @override
+  String get plusBenefitsTitle => 'Što dobivaš';
+
+  @override
+  String get plusBenefitPhotos => 'Fotografije uz stavke i računi';
+
+  @override
+  String get plusBenefitBudgets => 'Budžeti lista';
+
+  @override
+  String get plusBenefitOverview => 'Mjesečni pregled potrošnje';
+
+  @override
+  String get plusBenefitGoals => 'Više od jednog cilja štednje';
+
+  @override
+  String get plusBenefitWidgets => 'Widgeti na početnom zaslonu';
+
+  @override
+  String get plusBenefitPhoneCalendars => 'Kalendari s telefona';
+
+  @override
+  String get plusBenefitAppIcons => 'Alternativne ikone aplikacije';
+
+  @override
+  String get plusPlanYearly => 'Godišnje';
+
+  @override
+  String get plusPlanMonthly => 'Mjesečno';
+
+  @override
+  String get plusSavePercent => 'Uštedi 37%';
+
+  @override
+  String plusPricePerYear(String price) {
+    return '$price/godišnje';
+  }
+
+  @override
+  String plusPricePerMonth(String price) {
+    return '$price/mjesečno';
+  }
+
+  @override
+  String get plusPlaceholderYearlyPrice => '29,99 €';
+
+  @override
+  String get plusPlaceholderMonthlyPrice => '3,99 €';
+
+  @override
+  String get plusStartTrial => 'Započni 7 dana besplatno';
+
+  @override
+  String get plusComingSoon => 'Uskoro';
+
+  @override
+  String get plusRestore => 'Vrati kupnje';
+
+  @override
+  String get plusSmallPrint =>
+      'Pretplata se automatski obnavlja dok je ne otkažeš. Možeš je otkazati bilo kada u postavkama App Storea ili Google Playa.';
+
+  @override
+  String get plusTerms => 'Uvjeti';
+
+  @override
+  String get plusPrivacy => 'Privatnost';
+
+  @override
+  String get plusReassurance => 'Jedna pretplata pokriva oboje partnera';
+
+  @override
+  String get plusNoticeUnavailable => 'Kupnje još nisu dostupne.';
+
+  @override
+  String get plusNoticeRestored => 'Kupnje su vraćene.';
+
+  @override
+  String get plusNoticeNothingToRestore => 'Nema što vratiti.';
+
+  @override
+  String get plusNoticeFailed => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
+
+  @override
+  String plusSettingsActiveUntil(String date) {
+    return 'Aktivno do $date';
+  }
+
+  @override
+  String get plusSettingsFree => 'Besplatno';
+
+  @override
+  String get plusGoalLockedHint => 'Drugi cilj štednje dio je Oboje Plusa';
+
+  @override
+  String get widgetLocked => 'Otključaj uz Oboje Plus';
 }

@@ -15,6 +15,8 @@ import 'package:twogether_app/features/lists/domain/repositories/lists_repositor
 import 'package:twogether_app/features/lists/presentation/bloc/list_detail_cubit.dart';
 import 'package:twogether_app/features/lists/presentation/screens/list_detail_screen.dart';
 
+import '../../../../support/plus_test_support.dart';
+
 /// A minimal two-route stack (Lists → Detail) used only by the
 /// disappearing-list test below, so it can push/pop through the real
 /// `context.router` without booting `AppRouter`'s splash/session/shell
@@ -344,6 +346,55 @@ void main() {
     expect(find.byKey(const Key('listDetailBudgetBar')), findsOneWidget);
     expect(find.text('€300,00'), findsWidgets); // spent
     expect(find.text('€500,00 left'), findsOneWidget); // 1000 - 500 planned
+    await disposeTree(tester);
+  });
+
+  testWidgets(
+    'free: an existing budget stays visible, editing it opens the paywall '
+    'on the budgets benefit',
+    (tester) async {
+      usePlus(plus: false);
+      await pumpDetail(tester, type: ListType.complex, budgetMinor: 100000);
+      expect(find.byKey(const Key('listDetailBudgetBar')), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plusBadge')), findsOneWidget);
+      await tester.tap(find.text('Edit budget'));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      final double budgets = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_budgets')))
+          .dy;
+      final double photos = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_photos')))
+          .dy;
+      expect(budgets, lessThan(photos));
+      // No amount editor was opened, the budget is untouched.
+      expect(find.text('Remove budget'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('plusCloseButton')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('listDetailBudgetBar')), findsOneWidget);
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets('plus: editing the budget opens the amount editor', (
+    tester,
+  ) async {
+    usePlus(plus: true);
+    await pumpDetail(tester, type: ListType.complex, budgetMinor: 100000);
+
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('plusBadge')), findsNothing);
+    await tester.tap(find.text('Edit budget'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('plusHeroTitle')), findsNothing);
+    expect(find.text('Remove budget'), findsOneWidget);
     await disposeTree(tester);
   });
 

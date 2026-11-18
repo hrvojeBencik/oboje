@@ -6,10 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../calendar/domain/device_calendar_source.dart';
 import '../../../calendar/presentation/bloc/device_calendar_cubit.dart';
+import '../../../plus/presentation/plus_gate.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
 import 'settings_group.dart';
 
 /// The PHONE CALENDARS group: a switch (off by default) that, when turned
@@ -35,7 +38,10 @@ class _SettingsPhoneCalendarsSectionState
     unawaited(_cubit.load());
   }
 
-  void _setEnabled(bool on) {
+  Future<void> _setEnabled(bool on) async {
+    // Turning the phone's calendars on is a Plus feature; turning them
+    // off is always allowed.
+    if (on && !await requirePlus(context, PlusFeature.phoneCalendars)) return;
     AppHaptics.selection();
     unawaited(_cubit.setEnabled(on));
   }
@@ -58,9 +64,15 @@ class _SettingsPhoneCalendarsSectionState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l10n.settingsPhoneCalendars,
-                          style: context.textStyles.label,
+                        Row(
+                          spacing: AppSpacing.space2,
+                          children: [
+                            Text(
+                              l10n.settingsPhoneCalendars,
+                              style: context.textStyles.label,
+                            ),
+                            const PlusBadge(),
+                          ],
                         ),
                         const SizedBox(height: AppSpacing.space1),
                         Text(
