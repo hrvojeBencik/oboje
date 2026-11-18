@@ -1913,6 +1913,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Etwas ist schiefgelaufen. Bitte versuche es erneut.';
 
   @override
+  String get plusSubscribe => 'Abonnieren';
+
+  @override
+  String get plusNoticeNetwork =>
+      'Keine Verbindung. Prüfe dein Internet und versuche es erneut.';
+
+  @override
+  String get plusNoticeNotAllowed =>
+      'Käufe sind auf diesem Gerät oder Konto nicht erlaubt.';
+
+  @override
+  String get plusNoticePending => 'Dein Kauf wartet auf Genehmigung.';
+
+  @override
   String plusSettingsActiveUntil(String date) {
     return 'Aktiv bis $date';
   }

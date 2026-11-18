@@ -62,9 +62,8 @@ class PaywallCubit extends Cubit<PaywallState> {
         purchased: outcome == PurchaseOutcome.success,
         notice: switch (outcome) {
           PurchaseOutcome.success || PurchaseOutcome.cancelled => null,
-          PurchaseOutcome.unavailable => PaywallNotice.unavailable,
-          PurchaseOutcome.nothingToRestore ||
-          PurchaseOutcome.failed => PaywallNotice.failed,
+          PurchaseOutcome.nothingToRestore => PaywallNotice.failed,
+          _ => _errorNotice(outcome),
         },
       ),
     );
@@ -81,12 +80,28 @@ class PaywallCubit extends Cubit<PaywallState> {
         notice: switch (outcome) {
           PurchaseOutcome.success => PaywallNotice.restored,
           PurchaseOutcome.nothingToRestore => PaywallNotice.nothingToRestore,
-          PurchaseOutcome.unavailable => PaywallNotice.unavailable,
           PurchaseOutcome.cancelled => null,
-          PurchaseOutcome.failed => PaywallNotice.failed,
+          _ => _errorNotice(outcome),
         },
       ),
     );
+  }
+
+  PaywallNotice _errorNotice(PurchaseOutcome outcome) => switch (outcome) {
+    PurchaseOutcome.unavailable => PaywallNotice.unavailable,
+    PurchaseOutcome.network => PaywallNotice.network,
+    PurchaseOutcome.notAllowed => PaywallNotice.notAllowed,
+    PurchaseOutcome.pending => PaywallNotice.pending,
+    _ => PaywallNotice.failed,
+  };
+
+  /// Whether the selected plan starts with a free trial for this buyer
+  /// (false before the store answered).
+  bool get selectedHasTrial {
+    for (final PlusOffering o in state.offerings) {
+      if (o.productId == state.selected) return o.trialEligible;
+    }
+    return false;
   }
 
   Future<PurchaseOutcome> _run(

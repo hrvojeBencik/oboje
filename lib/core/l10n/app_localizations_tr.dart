@@ -1907,6 +1907,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusNoticeFailed => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
 
   @override
+  String get plusSubscribe => 'Abone ol';
+
+  @override
+  String get plusNoticeNetwork =>
+      'Bağlantı yok. İnternetini kontrol edip tekrar dene.';
+
+  @override
+  String get plusNoticeNotAllowed =>
+      'Bu cihazda veya hesapta satın alma izni yok.';
+
+  @override
+  String get plusNoticePending => 'Satın alman onay bekliyor.';
+
+  @override
   String plusSettingsActiveUntil(String date) {
     return '$date tarihine kadar aktif';
   }

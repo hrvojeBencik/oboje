@@ -28,8 +28,13 @@ import 'package:twogether_app/core/notifications/notification_gateway.dart'
 import 'package:twogether_app/core/notifications/notification_tap_router.dart'
     as _i374;
 import 'package:twogether_app/core/plus/noop_purchase_service.dart' as _i878;
+import 'package:twogether_app/core/plus/plugin_revenuecat_client.dart' as _i947;
 import 'package:twogether_app/core/plus/plus_access.dart' as _i340;
 import 'package:twogether_app/core/plus/purchase_service.dart' as _i1046;
+import 'package:twogether_app/core/plus/revenuecat_client.dart' as _i644;
+import 'package:twogether_app/core/plus/revenuecat_purchase_service.dart'
+    as _i959;
+import 'package:twogether_app/core/plus/store_entitlement.dart' as _i410;
 import 'package:twogether_app/core/prefs/hint_store.dart' as _i436;
 import 'package:twogether_app/core/router/app_router.dart' as _i533;
 import 'package:twogether_app/core/router/root_navigator.dart' as _i247;
@@ -346,6 +351,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i454.SupabaseClient>(() => registerModule.supabase);
     gh.lazySingleton<_i333.AppEventBus>(() => _i333.AppEventBus());
+    gh.lazySingleton<_i410.StoreEntitlement>(() => _i410.StoreEntitlement());
     gh.lazySingleton<_i247.RootNavigator>(() => _i247.RootNavigator());
     gh.lazySingleton<_i715.CurrentPartnership>(
       () => _i715.CurrentPartnership(),
@@ -379,6 +385,17 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i761.NotificationGateway>(
       () => _i965.FakeNotificationGateway(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i340.PlusAccess>(
+      () => _i340.PlusAccess(
+        gh<_i715.CurrentPartnership>(),
+        gh<_i841.Clock>(),
+        gh<_i410.StoreEntitlement>(),
+      ),
+    );
+    gh.lazySingleton<_i1046.PurchaseService>(
+      () => _i878.NoopPurchaseService(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i60.RemoteStore>(
@@ -434,7 +451,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
     );
-    gh.lazySingleton<_i1046.PurchaseService>(() => _i878.NoopPurchaseService());
     gh.lazySingleton<_i833.AppleAuthApi>(
       () => _i833.SupabaseAppleAuthApi(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
@@ -473,6 +489,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i111.FileDeviceCalendarPrefsStore(),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i644.RevenueCatClient>(
+      () => _i947.PluginRevenueCatClient(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.db,
       registerFor: {_prod},
@@ -495,9 +515,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i277.ImagePickerPhotoPicker(),
       registerFor: {_prod},
-    );
-    gh.lazySingleton<_i340.PlusAccess>(
-      () => _i340.PlusAccess(gh<_i715.CurrentPartnership>(), gh<_i841.Clock>()),
     );
     gh.lazySingleton<_i597.EventsRepository>(
       () => _i1015.DriftEventsRepository(
@@ -990,6 +1007,16 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i266.SignUpWithEmailUseCase>(
       () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.lazySingleton<_i1046.PurchaseService>(
+      () => _i959.RevenueCatPurchaseService(
+        gh<_i644.RevenueCatClient>(),
+        gh<_i410.StoreEntitlement>(),
+        gh<_i715.CurrentPartnership>(),
+        gh<_i99.AuthRepository>(),
+        gh<_i841.Clock>(),
+      ),
+      registerFor: {_prod},
     );
     gh.factory<_i864.RecurringCubit>(
       () => _i864.RecurringCubit(

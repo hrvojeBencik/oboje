@@ -36,6 +36,10 @@ fi
 # PLUS_ENFORCED=true for the launch build.
 PLUS_DEFINE=(--dart-define=PLUS_ENFORCED="${PLUS_ENFORCED:-false}")
 
+# RevenueCat: true uses the Test Store key (simulated purchases). Set
+# RC_TEST_STORE=false once the App Store / Play subscription products are live.
+PLUS_DEFINE+=(--dart-define=RC_TEST_STORE="${RC_TEST_STORE:-true}")
+
 # Same release/dist the SDK computes at runtime: <bundle id>@<version>+<build>.
 VERSION_LINE="$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')"
 export SENTRY_RELEASE="dev.hrvojebencik.oboje@${VERSION_LINE}"

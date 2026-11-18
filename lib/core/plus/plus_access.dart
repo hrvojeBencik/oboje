@@ -7,6 +7,7 @@ import '../session/current_partnership.dart';
 import '../util/clock.dart';
 import 'plus_feature.dart';
 import 'plus_status.dart';
+import 'store_entitlement.dart';
 
 /// How many savings goals the free tier allows.
 const int kFreeGoalLimit = 1;
@@ -28,16 +29,21 @@ const bool kPlusEnforced = bool.fromEnvironment(
 ///
 /// The status comes from the active partnership (`CurrentPartnership
 /// .plusUntil`, mirrored from the server), so both partners share it.
+/// The store's own view of the buyer (`StoreEntitlement`) is a second
+/// input: it unlocks the buyer's phone right after a purchase or restore,
+/// until `plus_until` arrives through sync. The later of the two wins.
 /// Debug builds can also grant Plus locally with [debugGrant].
 @lazySingleton
 class PlusAccess {
-  PlusAccess(this._partnership, this._clock) {
+  PlusAccess(this._partnership, this._clock, this._store) {
     _partnership.plusUntilListenable.addListener(_refresh);
+    _store.listenable.addListener(_refresh);
     _status = ValueNotifier<PlusStatus>(_compute());
   }
 
   final CurrentPartnership _partnership;
   final Clock _clock;
+  final StoreEntitlement _store;
   late final ValueNotifier<PlusStatus> _status;
   bool _debugGrant = false;
 
@@ -46,7 +52,12 @@ class PlusAccess {
     if (kDebugMode && _debugGrant) {
       return PlusStatus.active(now.add(const Duration(days: 30)));
     }
-    return PlusStatus.fromPlusUntil(_partnership.plusUntil, now);
+    DateTime? until = _partnership.plusUntil;
+    final DateTime? fromStore = _store.until;
+    if (fromStore != null && (until == null || fromStore.isAfter(until))) {
+      until = fromStore;
+    }
+    return PlusStatus.fromPlusUntil(until, now);
   }
 
   void _refresh() {

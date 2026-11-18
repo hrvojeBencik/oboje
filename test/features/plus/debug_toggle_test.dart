@@ -5,6 +5,7 @@ import 'package:twogether_app/core/di/injection.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/plus/debug_purchase_service.dart';
 import 'package:twogether_app/core/plus/plus_access.dart';
+import 'package:twogether_app/core/plus/store_entitlement.dart';
 import 'package:twogether_app/core/plus/purchase_service.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/theme/app_theme.dart';
@@ -55,7 +56,11 @@ void main() {
   });
 
   test('the debug store grants Plus on purchase and restore', () async {
-    final PlusAccess access = PlusAccess(CurrentPartnership(), SystemClock());
+    final PlusAccess access = PlusAccess(
+      CurrentPartnership(),
+      SystemClock(),
+      StoreEntitlement(),
+    );
     final DebugPurchaseService store = DebugPurchaseService(access);
     expect(store.isAvailable, isTrue);
     expect(

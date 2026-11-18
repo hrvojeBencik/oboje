@@ -1918,6 +1918,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plusNoticeFailed => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
+  String get plusSubscribe => 'Suscribirse';
+
+  @override
+  String get plusNoticeNetwork =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get plusNoticeNotAllowed =>
+      'Las compras no están permitidas en este dispositivo o cuenta.';
+
+  @override
+  String get plusNoticePending => 'Tu compra está pendiente de aprobación.';
+
+  @override
   String plusSettingsActiveUntil(String date) {
     return 'Activo hasta el $date';
   }

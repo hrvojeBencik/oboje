@@ -1936,6 +1936,20 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusNoticeFailed => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
 
   @override
+  String get plusSubscribe => 'Pretplati se';
+
+  @override
+  String get plusNoticeNetwork =>
+      'Nema veze. Provjeri internet i pokušaj ponovno.';
+
+  @override
+  String get plusNoticeNotAllowed =>
+      'Kupnje nisu dopuštene na ovom uređaju ili računu.';
+
+  @override
+  String get plusNoticePending => 'Tvoja kupnja čeka odobrenje.';
+
+  @override
   String plusSettingsActiveUntil(String date) {
     return 'Aktivno do $date';
   }

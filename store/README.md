@@ -89,6 +89,32 @@ The app signs in with native Google and Apple flows, so the new app ID needs:
   screenshots use the same masking.
 - **User:** events carry the Supabase user id only, no email or name.
 
+## Oboje Plus: going live
+
+The app and the server are wired to RevenueCat (entitlement `plus`, offering
+`default` with `$rc_monthly` and `$rc_annual`). Builds default to the RevenueCat
+Test Store (simulated purchases, no store involved). What remains:
+
+1. **App Store Connect:** create an auto-renewable subscription group with
+   `oboje_plus_monthly` and `oboje_plus_yearly` (yearly with a 7-day free trial
+   introductory offer), prices and localizations, and submit them with the app.
+2. **Google Play Console:** create the subscription `oboje_plus` with base plans
+   `monthly` and `yearly` (7-day free trial offer on yearly), activate them.
+3. **RevenueCat, iOS app:** upload the App Store Connect in-app purchase key
+   (Users and Access, Integrations, In-App Purchase) and the issuer id.
+4. **RevenueCat, Android app:** create a Google Cloud service account with Play
+   Console access (finance and app permissions), upload its JSON key.
+5. **RevenueCat products:** attach the store products to the `plus` entitlement and
+   to the packages `$rc_monthly` and `$rc_annual` of the `default` offering.
+6. **Webhook:** deploy `revenuecat-webhook` and register it (see
+   `supabase/functions/README.md`).
+7. **Build** with the Test Store off and the gates on:
+   `RC_TEST_STORE=false PLUS_ENFORCED=true ENV_FILE=env/prod.json tool/build_store.sh ios --upload`
+   (the script passes both as dart defines; `RC_TEST_STORE` defaults to `true`).
+   Never ship a store build with `RC_TEST_STORE=true`: RevenueCat can refuse its Test
+   Store key in release builds.
+8. Test with a sandbox tester (iOS) and a license tester (Android) before release.
+
 ## Screenshots (store demo mode)
 
 `tool/store_screenshots.sh` captures App Store screenshots from the offline demo mode
