@@ -1630,17 +1630,20 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String overviewLess(String amount, String month) {
-    return '$amount manje nego $month';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return '$amount manje nego prošli mjesec$_temp0';
   }
 
   @override
   String overviewMore(String amount, String month) {
-    return '$amount više nego $month';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return '$amount više nego prošli mjesec$_temp0';
   }
 
   @override
   String overviewSame(String month) {
-    return 'Isto kao $month';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return 'Isto kao prošli mjesec$_temp0';
   }
 
   @override
