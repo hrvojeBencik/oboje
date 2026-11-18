@@ -1920,6 +1920,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plusNoticeFailed => 'Une erreur est survenue. Réessayez.';
 
   @override
+  String get plusSubscribe => 'S’abonner';
+
+  @override
+  String get plusNoticeNetwork =>
+      'Pas de connexion. Vérifiez votre internet et réessayez.';
+
+  @override
+  String get plusNoticeNotAllowed =>
+      'Les achats ne sont pas autorisés sur cet appareil ou ce compte.';
+
+  @override
+  String get plusNoticePending => 'Votre achat attend une approbation.';
+
+  @override
   String plusSettingsActiveUntil(String date) {
     return 'Actif jusqu’au $date';
   }

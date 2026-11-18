@@ -13,7 +13,7 @@ enum AuthorKind { me, partner, former }
 /// through every constructor.
 @lazySingleton
 class CurrentPartnership {
-  String? _partnershipId;
+  final ValueNotifier<String?> _partnershipId = ValueNotifier<String?>(null);
   String? _userId;
   String? _partnerId;
   final ValueNotifier<String?> _currency = ValueNotifier<String?>(null);
@@ -28,7 +28,10 @@ class CurrentPartnership {
   DateTime? get plusUntil => _plusUntil.value;
 
   /// The id of the active partnership, or `null` if there isn't one.
-  String? get partnershipId => _partnershipId;
+  String? get partnershipId => _partnershipId.value;
+
+  /// Notifies when [partnershipId] changes (paired, switched, cleared).
+  ValueListenable<String?> get partnershipIdListenable => _partnershipId;
 
   /// The signed-in user's id, or `null` if there isn't one.
   String? get userId => _userId;
@@ -56,7 +59,7 @@ class CurrentPartnership {
   }
 
   /// Whether a partnership is currently active.
-  bool get isActive => _partnershipId != null;
+  bool get isActive => _partnershipId.value != null;
 
   /// Whether the signed-in user is `user1` of the active partnership
   /// (false when there isn't one, or when [user1Id] wasn't supplied to
@@ -74,7 +77,7 @@ class CurrentPartnership {
     String? user1Id,
     DateTime? plusUntil,
   }) {
-    _partnershipId = partnershipId;
+    _partnershipId.value = partnershipId;
     _userId = userId;
     _partnerId = partnerId;
     _currency.value = currency;
@@ -84,7 +87,7 @@ class CurrentPartnership {
 
   /// Resets every field to `null`.
   void clear() {
-    _partnershipId = null;
+    _partnershipId.value = null;
     _userId = null;
     _partnerId = null;
     _currency.value = null;
@@ -95,7 +98,7 @@ class CurrentPartnership {
   /// [partnershipId], or throws a [StateError] if there is no active
   /// partnership.
   String requirePartnershipId() {
-    final id = _partnershipId;
+    final id = _partnershipId.value;
     if (id == null) {
       throw StateError('no active partnership');
     }

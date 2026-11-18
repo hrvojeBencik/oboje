@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/plus/plus_access.dart';
 import 'package:twogether_app/core/plus/plus_feature.dart';
 import 'package:twogether_app/core/plus/plus_status.dart';
+import 'package:twogether_app/core/plus/store_entitlement.dart';
 import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
 
@@ -17,6 +18,7 @@ void main() {
   late CurrentPartnership partnership;
   late _MutableClock clock;
   late PlusAccess access;
+  late StoreEntitlement store;
 
   void pair({DateTime? plusUntil}) => partnership.set(
     partnershipId: 'p1',
@@ -29,7 +31,8 @@ void main() {
   setUp(() {
     partnership = CurrentPartnership();
     clock = _MutableClock(now);
-    access = PlusAccess(partnership, clock);
+    store = StoreEntitlement();
+    access = PlusAccess(partnership, clock, store);
   });
 
   test('free by default: only the first goal is allowed', () {
@@ -103,5 +106,38 @@ void main() {
     expect(access.canAddPhotos, isTrue);
     access.debugGrant = false;
     expect(access.isPlus, isFalse);
+  });
+
+  group('store entitlement (buyer, before sync)', () {
+    test('unlocks at once, then the partnership row takes over', () {
+      pair();
+      expect(access.isPlus, isFalse);
+      final List<bool> seen = <bool>[];
+      access.listenable.addListener(() => seen.add(access.isPlus));
+
+      store.until = now.add(const Duration(days: 7));
+      expect(access.isPlus, isTrue);
+      expect(access.canUseBudgets, isTrue);
+      expect(seen, <bool>[true]);
+
+      // plus_until arrives later than the store's date: the later wins.
+      final DateTime later = now.add(const Duration(days: 365));
+      pair(plusUntil: later);
+      expect(access.status, PlusStatus.active(later));
+    });
+
+    test('clearing it (sign-out) locks again', () {
+      pair();
+      store.until = now.add(const Duration(days: 7));
+      expect(access.isPlus, isTrue);
+      store.until = null;
+      expect(access.isPlus, isFalse);
+    });
+
+    test('an expired store date does not unlock', () {
+      pair();
+      store.until = now.subtract(const Duration(days: 1));
+      expect(access.isPlus, isFalse);
+    });
   });
 }

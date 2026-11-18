@@ -3372,6 +3372,30 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Please try again.'**
   String get plusNoticeFailed;
 
+  /// No description provided for @plusSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plusSubscribe;
+
+  /// No description provided for @plusNoticeNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get plusNoticeNetwork;
+
+  /// No description provided for @plusNoticeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases are not allowed on this device or account.'**
+  String get plusNoticeNotAllowed;
+
+  /// No description provided for @plusNoticePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is waiting for approval.'**
+  String get plusNoticePending;
+
   /// No description provided for @plusSettingsActiveUntil.
   ///
   /// In en, this message translates to:

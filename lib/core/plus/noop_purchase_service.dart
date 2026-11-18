@@ -2,8 +2,8 @@ import 'package:injectable/injectable.dart';
 
 import 'purchase_service.dart';
 
-/// Used until a store is connected: nothing is for sale yet.
-@LazySingleton(as: PurchaseService)
+/// Used in tests, where no store exists: nothing is for sale.
+@LazySingleton(as: PurchaseService, env: [Environment.test])
 class NoopPurchaseService implements PurchaseService {
   @override
   bool get isAvailable => false;

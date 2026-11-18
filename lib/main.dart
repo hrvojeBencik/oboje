@@ -8,6 +8,8 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
+import 'core/plus/purchase_service.dart';
+import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
 import 'core/theme/theme_mode_cubit.dart';
@@ -108,6 +110,10 @@ Future<void> _runApp({bool wrap = false}) async {
   await getIt<LocaleCubit>().load();
   await getIt<HapticsCubit>().load();
   getIt<SessionCubit>().start();
+  // Connects the store (RevenueCat) and follows the session: log in/out and
+  // the partnership attribute. Does nothing without a store (tests, web).
+  final PurchaseService purchases = getIt<PurchaseService>();
+  if (purchases is RevenueCatPurchaseService) purchases.start();
   // Subscribed before `runApp` so a cold-start notification tap's replayed
   // payload (`NotificationGateway.taps`) is never missed — see
   // `NotificationTapRouter`'s doc for how it still reaches the router once

@@ -5,7 +5,15 @@ import '../../../../core/plus/purchase_service.dart';
 part 'paywall_state.freezed.dart';
 
 /// A calm one-line message under the plans.
-enum PaywallNotice { unavailable, restored, nothingToRestore, failed }
+enum PaywallNotice {
+  unavailable,
+  restored,
+  nothingToRestore,
+  network,
+  notAllowed,
+  pending,
+  failed,
+}
 
 /// UI state for `PaywallCubit`.
 @freezed

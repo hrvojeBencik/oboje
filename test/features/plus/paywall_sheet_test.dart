@@ -11,9 +11,13 @@ import 'package:twogether_app/features/plus/presentation/bloc/paywall_cubit.dart
 import 'package:twogether_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
 
 class _FakeStore implements PurchaseService {
-  _FakeStore({this.restoreOutcome = PurchaseOutcome.success});
+  _FakeStore({
+    this.restoreOutcome = PurchaseOutcome.success,
+    this.purchaseOutcome = PurchaseOutcome.success,
+  });
 
   final PurchaseOutcome restoreOutcome;
+  final PurchaseOutcome purchaseOutcome;
   final List<String> purchases = <String>[];
   int restores = 0;
 
@@ -22,14 +26,18 @@ class _FakeStore implements PurchaseService {
 
   @override
   Future<List<PlusOffering>> offerings() async => const <PlusOffering>[
-    PlusOffering(productId: PlusProducts.yearly, price: '€27.49'),
+    PlusOffering(
+      productId: PlusProducts.yearly,
+      price: '€27.49',
+      trialEligible: true,
+    ),
     PlusOffering(productId: PlusProducts.monthly, price: '€3.49'),
   ];
 
   @override
   Future<PurchaseOutcome> purchase(String productId) async {
     purchases.add(productId);
-    return PurchaseOutcome.success;
+    return purchaseOutcome;
   }
 
   @override
@@ -146,11 +154,45 @@ void main() {
     await tester.tap(find.byKey(const Key('plusPlanMonthly')));
     await tester.pumpAndSettle();
     expect(cubit.state.selected, PlusProducts.monthly);
+    // No trial for the monthly plan for this buyer: plain "Subscribe".
+    expect(find.text('Start 7-day free trial'), findsNothing);
+    expect(find.text('Subscribe'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing);
 
     await tester.tap(find.byKey(const Key('plusStartTrialButton')));
     await tester.pumpAndSettle();
     expect(store.purchases, <String>[PlusProducts.monthly]);
     expect(cubit.state.purchased, isTrue);
+  });
+
+  testWidgets('purchase errors show a calm notice; cancelled is silent', (
+    tester,
+  ) async {
+    const Map<PurchaseOutcome, String?> expected = <PurchaseOutcome, String?>{
+      PurchaseOutcome.network:
+          'No connection. Check your internet and try '
+          'again.',
+      PurchaseOutcome.notAllowed:
+          'Purchases are not allowed on this device or account.',
+      PurchaseOutcome.pending: 'Your purchase is waiting for approval.',
+      PurchaseOutcome.failed: 'Something went wrong. Please try again.',
+      PurchaseOutcome.cancelled: null,
+    };
+    for (final MapEntry<PurchaseOutcome, String?> e in expected.entries) {
+      final PaywallCubit cubit = await pumpPaywall(
+        tester,
+        service: _FakeStore(purchaseOutcome: e.key),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('plusStartTrialButton')));
+      await tester.pumpAndSettle();
+      expect(cubit.state.purchased, isFalse, reason: e.key.name);
+      if (e.value == null) {
+        expect(find.byKey(const Key('plusNotice')), findsNothing);
+      } else {
+        expect(find.text(e.value!), findsOneWidget, reason: e.key.name);
+      }
+    }
   });
 
   testWidgets('restore reports success and nothing-to-restore', (tester) async {

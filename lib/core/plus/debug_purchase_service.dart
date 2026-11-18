@@ -19,8 +19,16 @@ class DebugPurchaseService implements PurchaseService {
   Future<List<PlusOffering>> offerings() async => !kDebugMode
       ? const <PlusOffering>[]
       : const <PlusOffering>[
-          PlusOffering(productId: PlusProducts.yearly, price: '€29.99'),
-          PlusOffering(productId: PlusProducts.monthly, price: '€3.99'),
+          PlusOffering(
+            productId: PlusProducts.yearly,
+            price: '€29.99',
+            trialEligible: true,
+          ),
+          PlusOffering(
+            productId: PlusProducts.monthly,
+            price: '€3.99',
+            trialEligible: true,
+          ),
         ];
 
   @override

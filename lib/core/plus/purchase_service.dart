@@ -6,12 +6,20 @@ abstract final class PlusProducts {
 }
 
 /// One purchasable plan, with the store's localized price (for example
-/// "€29.99") exactly as the store formats it.
+/// "€29.99") exactly as the store formats it. [trialEligible] is true only
+/// when this buyer would really get a free trial (the paywall button says
+/// "Start 7-day free trial" then, "Subscribe" otherwise).
 class PlusOffering {
-  const PlusOffering({required this.productId, required this.price});
+  const PlusOffering({
+    required this.productId,
+    required this.price,
+    this.trialEligible = false,
+  });
 
+  /// One of [PlusProducts] (the plan), not necessarily the store's id.
   final String productId;
   final String price;
+  final bool trialEligible;
 }
 
 /// How a purchase or restore ended.
@@ -28,11 +36,20 @@ enum PurchaseOutcome {
   /// No store is connected in this build yet.
   unavailable,
 
+  /// No connection to the store.
+  network,
+
+  /// This device or account may not make purchases.
+  notAllowed,
+
+  /// The purchase waits for approval (for example Ask to Buy).
+  pending,
+
   /// The store reported an error.
   failed,
 }
 
-/// The seam to the store (RevenueCat later). The entitlement itself still
+/// The seam to the store (RevenueCat). The entitlement itself still
 /// arrives through the partnership row, never from this service.
 abstract class PurchaseService {
   /// Whether purchasing works in this build.

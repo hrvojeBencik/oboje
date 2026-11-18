@@ -263,6 +263,9 @@ class _Footer extends StatelessWidget {
     PaywallNotice.unavailable => l10n.plusNoticeUnavailable,
     PaywallNotice.restored => l10n.plusNoticeRestored,
     PaywallNotice.nothingToRestore => l10n.plusNoticeNothingToRestore,
+    PaywallNotice.network => l10n.plusNoticeNetwork,
+    PaywallNotice.notAllowed => l10n.plusNoticeNotAllowed,
+    PaywallNotice.pending => l10n.plusNoticePending,
     PaywallNotice.failed => l10n.plusNoticeFailed,
     null => null,
   };
@@ -301,9 +304,13 @@ class _Footer extends StatelessWidget {
             const SizedBox(height: AppSpacing.space3),
             AppButton(
               key: const Key('plusStartTrialButton'),
-              label: canBuy || state.loading
+              label: state.loading
                   ? l10n.plusStartTrial
-                  : l10n.plusComingSoon,
+                  : !canBuy
+                  ? l10n.plusComingSoon
+                  : cubit.selectedHasTrial
+                  ? l10n.plusStartTrial
+                  : l10n.plusSubscribe,
               loading: state.busy,
               onPressed: canBuy ? cubit.purchase : null,
             ),
