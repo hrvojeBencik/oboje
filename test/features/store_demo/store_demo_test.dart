@@ -232,6 +232,7 @@ void main() {
         'expense',
         'calendar',
         'goal',
+        'paywall',
       ]);
       expect(StoreDemoScreen.parse(''), isNull);
       expect(StoreDemoScreen.parse('nope'), isNull);
