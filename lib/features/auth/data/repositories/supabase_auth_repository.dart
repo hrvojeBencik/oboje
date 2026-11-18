@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -13,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import '../../../../core/config/app_config.dart';
 import '../../../push/data/push_registrar.dart';
+import '../apple_auth_api.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -34,9 +36,10 @@ String _generateNonce([int length = 32]) {
 /// `FakeAuthRepository` instead (see `core/testing/fake_auth_repository.dart`).
 @LazySingleton(as: AuthRepository, env: [Environment.prod])
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._client, this._push);
+  SupabaseAuthRepository(this._client, this._push, this._apple);
 
   final SupabaseClient _client;
+  final AppleAuthApi _apple;
   final PushRegistrar _push;
   bool _googleInitialized = false;
 
@@ -81,6 +84,11 @@ class SupabaseAuthRepository implements AuthRepository {
         provider: OAuthProvider.apple,
         idToken: idToken,
         nonce: rawNonce,
+      );
+      // Fire-and-forget: the server keeps Apple's refresh token so deleting
+      // the account can revoke it. Never fails or delays sign-in.
+      unawaited(
+        storeAppleAuthorizationCode(_apple, credential.authorizationCode),
       );
       await _saveAppleDisplayName(credential);
     } on SignInWithAppleAuthorizationException catch (e) {
