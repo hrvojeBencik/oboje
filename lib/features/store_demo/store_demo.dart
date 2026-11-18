@@ -12,16 +12,16 @@ abstract class StoreDemo {
   /// the normal Home tab.
   static const String screen = String.fromEnvironment('STORE_DEMO_SCREEN');
 
-  /// Language override (`en` or `hr`) honoured only in demo mode; empty
+  /// Language override (any supported language code, e.g. `de`) honoured only in demo mode; empty
   /// follows the device.
   static const String forceLocale = String.fromEnvironment('FORCE_LOCALE');
 
   /// The language the seeded content is written in: the forced one, else
-  /// the device's, `hr` or `en`.
+  /// the device's. `demoStringsFor` falls back to English for a language
+  /// without its own demo texts.
   static String contentLanguage() {
-    final String code = forceLocale.isNotEmpty
+    return forceLocale.isNotEmpty
         ? forceLocale
         : PlatformDispatcher.instance.locale.languageCode;
-    return code == 'hr' ? 'hr' : 'en';
   }
 }
