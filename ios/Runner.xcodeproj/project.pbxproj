@@ -7,10 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A1B2C3D4E5F60718293A4B5C /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		2E6D95E0C5FBA116C5B58E3E /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E1AFE4CC6B3A96A7DCA9B20 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		3967D549BB501679CD85C492 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 467293302B6119B81C6CEBC6 /* AppShortcuts.strings */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		4803E61DAA7D791B47D9D290 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC78493B995EDE672DDA55AC /* Brand.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -19,6 +19,7 @@
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		A1B2C3D4E5F60718293A4B5C /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */; };
 		A8645055E9ABFB9BB6C34051 /* ObojeWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD1F1E6E1B73C56CBDD61BC6 /* ObojeWidgetsBundle.swift */; };
 		A9AA0DE305F557C9EAA68D1A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 572AB2753BB6B2FC263229DC /* Foundation.framework */; };
 		B5AB9106B76DFA98075FC1DD /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE19A088EE9F3396BE89D37 /* Snapshot.swift */; };
@@ -71,7 +72,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		0A58A23F26E0B2088B8503ED /* OFL-SchibstedGrotesk.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "OFL-SchibstedGrotesk.txt"; path = "Fonts/OFL-SchibstedGrotesk.txt"; sourceTree = "<group>"; };
 		12EB844E045438E094FC27C8 /* ObojeWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = ObojeWidgets.entitlements; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
@@ -100,8 +100,10 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		AC78493B995EDE672DDA55AC /* Brand.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
 		DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShoppingWidget.swift; sourceTree = "<group>"; };
+		FAA56E52D25C4E86BF08B75C /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		FD1F1E6E1B73C56CBDD61BC6 /* ObojeWidgetsBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ObojeWidgetsBundle.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -208,6 +210,7 @@
 				7884E8672EC3CC0400C636F3 /* Runner.entitlements */,
 				A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */,
 				689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */,
+				467293302B6119B81C6CEBC6 /* AppShortcuts.strings */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -351,6 +354,7 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A1B2C3D4E5F60718293A4B5C /* GoogleService-Info.plist in Resources */,
+				3967D549BB501679CD85C492 /* AppShortcuts.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -439,6 +443,14 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		467293302B6119B81C6CEBC6 /* AppShortcuts.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				FAA56E52D25C4E86BF08B75C /* en */,
+			);
+			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (

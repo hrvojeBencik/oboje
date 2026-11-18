@@ -18,6 +18,7 @@ import 'spending_format.dart';
 import 'spending_month_switcher.dart';
 import 'spending_total_block.dart';
 import 'spending_who_paid.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// The overview body: the month switcher, then (swiping sideways changes the
 /// month) either the loaded content, an empty month, a skeleton or an error.
@@ -142,4 +143,4 @@ class _Loaded extends StatelessWidget {
 }
 
 String? _initial(String? name) =>
-    name == null || name.isEmpty ? null : name.characters.first.toUpperCase();
+    name == null || name.isEmpty ? null : upperCase(name.characters.first);

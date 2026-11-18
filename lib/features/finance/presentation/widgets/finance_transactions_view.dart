@@ -14,6 +14,7 @@ import '../bloc/finance_state.dart';
 import 'add_transaction_sheet.dart';
 import 'finance_filter_chips.dart';
 import 'transaction_group.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// The Transactions segment: filter chips + day groups, or
 /// `EmptyFinance.dc.html`'s empty state when there is nothing to show
@@ -101,4 +102,4 @@ class FinanceTransactionsView extends StatelessWidget {
 }
 
 String? _initial(String? name) =>
-    name == null || name.isEmpty ? null : name.characters.first.toUpperCase();
+    name == null || name.isEmpty ? null : upperCase(name.characters.first);

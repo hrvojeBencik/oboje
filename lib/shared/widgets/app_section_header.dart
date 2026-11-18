@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
+import '../../core/util/locale_case.dart';
 
 /// SectionHeader README variants.
 enum AppSectionHeaderStyle {
@@ -46,7 +47,7 @@ class AppSectionHeader extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              overline ? title.toUpperCase() : title,
+              overline ? upperCase(title) : title,
               style: overline
                   ? context.textStyles.overline
                   : context.textStyles.heading,

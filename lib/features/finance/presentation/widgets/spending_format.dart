@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// The standalone month name for [month] in the app's locale ("November",
 /// "studeni"), first letter upper-cased.
@@ -9,7 +10,7 @@ String spendingMonthName(BuildContext context, DateTime month) {
   final String locale = Localizations.localeOf(context).toString();
   final String name = DateFormat('LLLL', locale).format(month);
   if (name.isEmpty) return name;
-  return name[0].toUpperCase() + name.substring(1);
+  return upperCase(name[0]) + name.substring(1);
 }
 
 /// The month title of the switcher: the month name, plus the year when it

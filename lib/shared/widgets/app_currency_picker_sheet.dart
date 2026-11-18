@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
 import '../../core/util/currency_catalogue.dart';
+import '../../core/util/locale_case.dart';
 import 'app_bottom_sheet.dart';
 import 'app_text_field.dart';
 
@@ -72,13 +73,13 @@ class _CurrencyPickerSheetState extends State<CurrencyPickerSheet> {
   }
 
   List<Currency> _matches() {
-    final String q = _query.trim().toLowerCase();
+    final String q = foldCase(_query.trim());
     if (q.isEmpty) return currencyCatalogue;
     return <Currency>[
       for (final Currency c in currencyCatalogue)
-        if (c.code.toLowerCase().contains(q) ||
-            c.name.toLowerCase().contains(q) ||
-            c.symbol.toLowerCase().contains(q))
+        if (foldCase(c.code).contains(q) ||
+            foldCase(c.name).contains(q) ||
+            foldCase(c.symbol).contains(q))
           c,
     ];
   }

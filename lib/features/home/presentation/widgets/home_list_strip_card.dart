@@ -8,6 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../../lists/domain/entities/shopping_list.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// Two-letter monogram from [name], mirroring `ListCard`'s private
 /// `_monogram` (../../../lists/presentation/widgets/list_card.dart) —
@@ -22,9 +23,9 @@ String _monogram(String name) {
   if (words.isEmpty) return '';
   if (words.length == 1) {
     final String w = words.first;
-    return (w.length >= 2 ? w.substring(0, 2) : w).toUpperCase();
+    return upperCase(w.length >= 2 ? w.substring(0, 2) : w);
   }
-  return (words[0][0] + words[1][0]).toUpperCase();
+  return upperCase(words[0][0] + words[1][0]);
 }
 
 String _subtitle(AppLocalizations l10n, ShoppingList list) {

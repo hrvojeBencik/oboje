@@ -2,9 +2,11 @@
 # Captures the App Store screenshots from the offline store demo mode
 # (lib/features/store_demo/README.md) on a booted iOS simulator.
 #
-#   tool/store_screenshots.sh <simulator-udid> [--locale en|hr] [--screen name]
+#   tool/store_screenshots.sh <simulator-udid> [--locale <code>] [--screen name]
 #
-# Without --locale both `en` and `hr` are captured, without --screen all of
+# Without --locale every supported language is captured (read from
+# lib/core/l10n/app_<code>.arb), with --locale <code> just that one;
+# without --screen all of
 # home list shopping money overview expense calendar goal. Each capture is a
 # fresh debug build with STORE_DEMO=true (the screen and the language are
 # compile-time defines), installed, launched, left to settle and saved to
@@ -24,10 +26,15 @@ APP="build/ios/iphonesimulator/Runner.app"
 SETTLE="${SETTLE:-10}"
 ENV_FILE="${ENV_FILE:-env/dev.example.json}"
 ALL_SCREENS=(home list shopping money overview expense calendar goal)
-ALL_LOCALES=(en hr)
+# Every app_<code>.arb is a supported language (the template is app_en.arb).
+ALL_LOCALES=()
+for arb in lib/core/l10n/app_*.arb; do
+  code="${arb##*/app_}"
+  ALL_LOCALES+=("${code%.arb}")
+done
 
 usage() {
-  echo "usage: tool/store_screenshots.sh <simulator-udid> [--locale en|hr] [--screen name]" >&2
+  echo "usage: tool/store_screenshots.sh <simulator-udid> [--locale <code>] [--screen name]" >&2
   exit 2
 }
 

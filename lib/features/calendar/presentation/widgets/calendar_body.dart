@@ -22,6 +22,7 @@ import 'agenda_event_row.dart';
 import 'agenda_group_view.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// Loading/error/loaded switch plus the "Event deleted" undo SnackBar,
 /// matching the pattern in `FinanceBody`
@@ -186,12 +187,12 @@ class _SelectedDayAgenda extends StatelessWidget {
               section: AgendaSection.today,
               events: state.dayEvents,
             ),
-            title: l10n
-                .calendarDayHeader(
-                  DateFormat('EEEE d MMMM', locale).format(state.selectedDay),
-                  state.dayEvents.length,
-                )
-                .toUpperCase(),
+            title: upperCase(
+              l10n.calendarDayHeader(
+                DateFormat('EEEE d MMMM', locale).format(state.selectedDay),
+                state.dayEvents.length,
+              ),
+            ),
             pinnedIds: state.pinnedIds,
             deviceById: state.deviceById,
             onTap: (Event event) => _openEvent(context, state, event),

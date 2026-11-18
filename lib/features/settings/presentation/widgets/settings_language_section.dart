@@ -7,8 +7,21 @@ import '../../../../core/l10n/locale_cubit.dart';
 import '../../../../core/theme/theme.dart';
 import 'settings_group.dart';
 
-/// The LANGUAGE group: System / English / Hrvatski, one row each, with a
-/// tick on the current choice. System is the default and follows the
+/// Each language's own name, shown in the picker whatever language the app
+/// is in. A language without an entry shows its code until one is added.
+const Map<String, String> kLanguageNativeNames = <String, String>{
+  'en': 'English',
+  'hr': 'Hrvatski',
+  'de': 'Deutsch',
+  'fr': 'Français',
+  'es': 'Español',
+  'it': 'Italiano',
+  'tr': 'Türkçe',
+  'pt': 'Português (Brasil)',
+};
+
+/// The LANGUAGE group: Device language first, then one row per entry of
+/// `AppLocalizations.supportedLocales`, with a tick on the current choice. System is the default and follows the
 /// phone. Language names are shown in their own language on purpose, so
 /// they stay findable whatever language the app is currently in.
 class SettingsLanguageSection extends StatelessWidget {
@@ -20,8 +33,11 @@ class SettingsLanguageSection extends StatelessWidget {
     final LocaleCubit cubit = getIt<LocaleCubit>();
     final Map<String, (Locale?, String)> options = <String, (Locale?, String)>{
       'system': (null, l10n.settingsLanguageSystem),
-      'en': (const Locale('en'), 'English'),
-      'hr': (const Locale('hr'), 'Hrvatski'),
+      for (final Locale locale in AppLocalizations.supportedLocales)
+        locale.languageCode: (
+          Locale(locale.languageCode),
+          kLanguageNativeNames[locale.languageCode] ?? locale.languageCode,
+        ),
     };
     return BlocBuilder<LocaleCubit, Locale?>(
       bloc: cubit,

@@ -10,6 +10,12 @@
 	<array>
 		<string>en</string>
 		<string>hr</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>es</string>
+		<string>it</string>
+		<string>tr</string>
+		<string>pt</string>
 	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Oboje</string>

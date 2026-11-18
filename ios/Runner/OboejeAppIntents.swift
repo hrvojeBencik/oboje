@@ -91,6 +91,19 @@ struct StartShoppingIntent: AppIntent {
   }
 }
 
+// Siri phrases and short titles are translated through
+// ios/Runner/<code>.lproj/AppShortcuts.strings (Runner target). An
+// AppShortcuts.xcstrings catalog would be the modern form, but Xcode only
+// accepts it for iOS 17+ and Runner deploys to iOS 15, so the legacy
+// .strings files are used. The English text in the phrases below is the
+// KEY, with `\(.applicationName)` written as `${applicationName}`. Add a
+// language with `ruby tool/add_siri_language.rb <code>`, then translate the
+// values (keys stay English; every phrase must keep the application name).
+//
+// Siri supports de, fr, es, it, tr and pt (Brazil) among the app's languages;
+// it does NOT support hr (Croatian), so a Croatian entry would never be used.
+// Intent titles/parameters ("Add to list", "Item", ...) live in
+// Localizable.strings when they are translated; not set up yet.
 @available(iOS 16.0, *)
 struct OboejeShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {

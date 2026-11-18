@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../core/db/app_database.dart';
 import '../../core/db/converters.dart';
+import 'demo_strings/demo_strings.dart';
 import 'store_demo_ids.dart';
 
 /// Writes the believable demo couple's data (Ana and Luka) through the
@@ -18,19 +19,17 @@ class StoreDemoSeeder {
 
   late DateTime _now;
   late DateTime _today;
-  late bool _hr;
+  late DemoStrings _s;
 
-  String _t(String en, String hr) => _hr ? hr : en;
-
-  /// Seeds everything. [languageCode] is `hr` for Croatian content, any
-  /// other value for English.
+  /// Seeds everything in the language of [languageCode] (see
+  /// `demoStringsFor`; English when it has no demo texts).
   Future<void> seed({
     required DateTime now,
     required String languageCode,
   }) async {
     _now = now;
     _today = DateTime(now.year, now.month, now.day);
-    _hr = languageCode == 'hr';
+    _s = demoStringsFor(languageCode);
     await _people();
     await _categories();
     await _groceries();
@@ -49,7 +48,7 @@ class StoreDemoSeeder {
     await _db.partnershipDao.applyRemoteProfile(
       ProfileRow(
         userId: StoreDemoIds.ana,
-        displayName: 'Ana',
+        displayName: _s.anaName,
         updatedAt: _now,
         currentPartnershipId: StoreDemoIds.partnership,
       ),
@@ -57,7 +56,7 @@ class StoreDemoSeeder {
     await _db.partnershipDao.applyRemoteProfile(
       ProfileRow(
         userId: StoreDemoIds.luka,
-        displayName: 'Luka',
+        displayName: _s.lukaName,
         updatedAt: _ago(const Duration(minutes: 12)),
         currentPartnershipId: StoreDemoIds.partnership,
       ),
@@ -71,7 +70,7 @@ class StoreDemoSeeder {
         inviteCode: 'DEMO42',
         inviteExpiresAt: _now.add(const Duration(days: 1)),
         status: PartnershipStatus.active,
-        currency: 'EUR',
+        currency: _s.currency,
         connectedAt: connected,
         createdAt: connected,
         updatedAt: connected,
@@ -80,17 +79,16 @@ class StoreDemoSeeder {
   }
 
   Future<void> _categories() async {
-    final List<(String, String, String, String, String)> rows = [
-      (StoreDemoIds.catGroceries, 'Groceries', 'Namirnice', 'cart', '#4A6B5D'),
-      (StoreDemoIds.catEatingOut, 'Eating out', 'Restorani', 'cup', '#B5513F'),
-      (StoreDemoIds.catHome, 'Home', 'Dom', 'home', '#D89A88'),
-      (StoreDemoIds.catTransport, 'Transport', 'Prijevoz', 'car', '#2C221E'),
-      (StoreDemoIds.catGifts, 'Gifts', 'Pokloni', 'gift', '#9C5A46'),
-      (StoreDemoIds.catFun, 'Fun', 'Zabava', 'party', '#7A6F68'),
+    final List<(String, String, String, String)> rows = [
+      (StoreDemoIds.catGroceries, _s.catGroceries, 'cart', '#4A6B5D'),
+      (StoreDemoIds.catEatingOut, _s.catEatingOut, 'cup', '#B5513F'),
+      (StoreDemoIds.catHome, _s.catHome, 'home', '#D89A88'),
+      (StoreDemoIds.catTransport, _s.catTransport, 'car', '#2C221E'),
+      (StoreDemoIds.catGifts, _s.catGifts, 'gift', '#9C5A46'),
+      (StoreDemoIds.catFun, _s.catFun, 'party', '#7A6F68'),
     ];
     final DateTime at = _ago(const Duration(days: 120));
-    for (final (String id, String en, String hr, String icon, String color)
-        in rows) {
+    for (final (String id, String name, String icon, String color) in rows) {
       await _db.financeDao.upsertCategory(
         CategoriesCompanion.insert(
           id: id,
@@ -98,7 +96,7 @@ class StoreDemoSeeder {
           createdBy: StoreDemoIds.ana,
           createdAt: at,
           updatedAt: at,
-          name: _t(en, hr),
+          name: name,
           icon: icon,
           color: color,
           kind: CategoryKind.expense,
@@ -170,7 +168,7 @@ class StoreDemoSeeder {
     const String l = StoreDemoIds.groceriesList;
     await _list(
       id: l,
-      name: _t('Groceries', 'Namirnice'),
+      name: _s.groceriesList,
       icon: '🛒',
       type: ListType.simple,
       position: 0,
@@ -180,7 +178,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 0,
-      text: _t('Milk', 'Mlijeko'),
+      text: _s.milk,
       cost: 129,
       checkedBy: luka,
       checkedAgo: const Duration(minutes: 20),
@@ -188,7 +186,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 1,
-      text: _t('Eggs', 'Jaja'),
+      text: _s.eggs,
       cost: 299,
       checkedBy: luka,
       checkedAgo: const Duration(minutes: 45),
@@ -196,24 +194,17 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 2,
-      text: _t('Bananas', 'Banane'),
+      text: _s.bananas,
       checkedBy: luka,
       checkedAgo: const Duration(hours: 2),
     );
-    final List<(String, String, int?)> open = [
-      ('Sourdough bread', 'Kruh na kvascu', 350),
-      ('Tomatoes', 'Rajčice', null),
-      ('Pasta', 'Tjestenina', 189),
-      ('Parmesan', 'Parmezan', 690),
-      ('Olive oil', 'Maslinovo ulje', 749),
-      ('Coffee beans', 'Kava u zrnu', 899),
-    ];
-    for (int i = 0; i < open.length; i++) {
+    final List<int?> openCosts = [350, null, 189, 690, 749, 899];
+    for (int i = 0; i < openCosts.length; i++) {
       await _item(
         list: l,
         position: 3 + i,
-        text: _t(open[i].$1, open[i].$2),
-        cost: open[i].$3,
+        text: _s.openGroceries[i],
+        cost: openCosts[i],
       );
     }
   }
@@ -222,7 +213,7 @@ class StoreDemoSeeder {
     const String l = StoreDemoIds.renovationList;
     await _list(
       id: l,
-      name: _t('Home renovation', 'Uređenje doma'),
+      name: _s.renovationList,
       icon: '🔨',
       type: ListType.complex,
       position: 1,
@@ -233,14 +224,14 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 0,
-      text: _t('Get three quotes', 'Pet ponuda majstora'),
+      text: _s.threeQuotes,
       checkedBy: ana,
       checkedAgo: const Duration(days: 3),
     );
     await _item(
       list: l,
       position: 1,
-      text: _t('Paint for the living room', 'Boja za dnevni boravak'),
+      text: _s.livingRoomPaint,
       cost: 18500,
       dueInDays: 10,
       assignedTo: ana,
@@ -248,7 +239,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 2,
-      text: _t('Kitchen tiles', 'Pločice za kuhinju'),
+      text: _s.kitchenTiles,
       cost: 62000,
       dueInDays: 21,
       assignedTo: luka,
@@ -256,20 +247,16 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 3,
-      text: _t('New oven', 'Nova pećnica'),
+      text: _s.newOven,
       cost: 54900,
       dueInDays: 35,
       assignedTo: luka,
-      note: _t(
-        'Built-in, 60 cm. Luka found a good offer, check the energy label.',
-        'Ugradbena, 60 cm. Luka je našao dobru ponudu, provjeri energetski '
-            'razred.',
-      ),
+      note: _s.newOvenNote,
     );
     await _item(
       list: l,
       position: 4,
-      text: _t('Bathroom faucet', 'Slavina za kupaonicu'),
+      text: _s.bathroomFaucet,
       cost: 8990,
       dueInDays: 14,
       assignedTo: ana,
@@ -277,7 +264,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 5,
-      text: _t('Pendant lights', 'Viseće svjetiljke'),
+      text: _s.pendantLights,
       cost: 24000,
       dueInDays: 28,
       assignedTo: ana,
@@ -285,7 +272,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 6,
-      text: _t('Book the electrician', 'Naručiti električara'),
+      text: _s.bookElectrician,
       dueInDays: 7,
       assignedTo: luka,
     );
@@ -295,7 +282,7 @@ class StoreDemoSeeder {
     const String l = StoreDemoIds.romeList;
     await _list(
       id: l,
-      name: _t('Trip to Rome', 'Put u Rim'),
+      name: _s.romeList,
       icon: '✈️',
       type: ListType.complex,
       position: 2,
@@ -303,7 +290,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 0,
-      text: _t('Book the flights', 'Rezervirati letove'),
+      text: _s.bookFlights,
       cost: 21400,
       checkedBy: StoreDemoIds.ana,
       checkedAgo: const Duration(days: 5),
@@ -311,7 +298,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 1,
-      text: _t('Book the hotel', 'Rezervirati hotel'),
+      text: _s.bookHotel,
       cost: 48000,
       dueInDays: 14,
       assignedTo: StoreDemoIds.luka,
@@ -319,7 +306,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 2,
-      text: _t('Colosseum tickets', 'Ulaznice za Koloseum'),
+      text: _s.colosseumTickets,
       cost: 3200,
       dueInDays: 30,
       assignedTo: StoreDemoIds.ana,
@@ -327,7 +314,7 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 3,
-      text: _t('Vatican museums tour', 'Obilazak Vatikanskih muzeja'),
+      text: _s.vaticanTour,
       cost: 5600,
       dueInDays: 30,
       assignedTo: StoreDemoIds.ana,
@@ -335,14 +322,14 @@ class StoreDemoSeeder {
     await _item(
       list: l,
       position: 4,
-      text: _t('Dinner in Trastevere', 'Večera u Trastevereu'),
+      text: _s.trastevereDinner,
       dueInDays: 38,
       assignedTo: StoreDemoIds.luka,
     );
     await _item(
       list: l,
       position: 5,
-      text: _t('Travel adapters', 'Putni adapteri'),
+      text: _s.travelAdapters,
       cost: 1200,
       dueInDays: 35,
     );
@@ -418,7 +405,7 @@ class StoreDemoSeeder {
       paidBy: Payer.user2,
       on: _today,
       category: StoreDemoIds.catEatingOut,
-      note: _t('Lunch', 'Ručak'),
+      note: _s.lunchNote,
       createdAt: _ago(const Duration(minutes: 90)),
     );
 
@@ -463,7 +450,7 @@ class StoreDemoSeeder {
         createdBy: StoreDemoIds.ana,
         createdAt: made,
         updatedAt: made,
-        name: _t('Rome trip', 'Put u Rim'),
+        name: _s.romeFund,
         icon: '✈️',
         targetAmount: const Value(150000),
         deadline: Value(DateTime(_today.year, _today.month + 4, _today.day)),
@@ -476,7 +463,7 @@ class StoreDemoSeeder {
         createdBy: StoreDemoIds.luka,
         createdAt: made,
         updatedAt: made,
-        name: _t('New sofa', 'Nova sofa'),
+        name: _s.sofaFund,
         icon: '🛋️',
       ),
     );
@@ -546,17 +533,17 @@ class StoreDemoSeeder {
     // Luka added the dinner a few hours ago.
     await _event(
       id: 'demo-event-dinner',
-      title: _t('Dinner with parents', 'Večera kod roditelja'),
+      title: _s.dinnerEvent,
       starts: DateTime(_today.year, _today.month, _today.day + 2, 19),
       ends: DateTime(_today.year, _today.month, _today.day + 2, 21),
-      location: _t("Ana's parents", 'Kod Aninih roditelja'),
+      location: _s.dinnerLocation,
       createdBy: StoreDemoIds.luka,
       createdAt: _ago(const Duration(hours: 3)),
     );
     // Three all-day days, ~6 weeks out; the end is exclusive.
     await _event(
       id: 'demo-event-rome',
-      title: _t('Rome', 'Rim'),
+      title: _s.romeEvent,
       starts: _day(42),
       ends: _day(45),
       allDay: true,
@@ -566,7 +553,7 @@ class StoreDemoSeeder {
     final DateTime next = _day(20);
     await _event(
       id: 'demo-event-anniversary',
-      title: _t('Anniversary', 'Godišnjica'),
+      title: _s.anniversaryEvent,
       starts: DateTime(2022, next.month, next.day),
       ends: DateTime(2022, next.month, next.day + 1),
       allDay: true,
@@ -576,7 +563,7 @@ class StoreDemoSeeder {
     final DateTime gym = _day(-27);
     await _event(
       id: 'demo-event-gym',
-      title: _t('Gym', 'Teretana'),
+      title: _s.gymEvent,
       starts: DateTime(gym.year, gym.month, gym.day, 18, 30),
       ends: DateTime(gym.year, gym.month, gym.day, 19, 30),
       repeat: RepeatRule.weekly,
