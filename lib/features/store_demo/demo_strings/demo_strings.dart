@@ -1,5 +1,6 @@
 import 'demo_strings_en.dart';
 import 'demo_strings_hr.dart';
+import 'demo_strings_tr.dart';
 
 /// Every user-visible text the store demo seeds (list, item, category,
 /// fund and event names, notes, partner names) plus the demo currency, for
@@ -110,6 +111,8 @@ DemoStrings demoStringsFor(String languageCode) {
   switch (languageCode) {
     case 'hr':
       return demoStringsHr;
+    case 'tr':
+      return demoStringsTr;
     default:
       return demoStringsEn;
   }
