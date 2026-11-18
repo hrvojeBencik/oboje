@@ -71,12 +71,17 @@ The app signs in with native Google and Apple flows, so the new app ID needs:
   env file as `SENTRY_DSN` (`env/dev.json` or `env/prod.json`, both git-ignored; the
   `*.example.json` files show the keys). Set `APP_ENV` to `prod` for store builds. With no
   DSN, Sentry is never initialised.
-- **Debug symbols:** store builds are obfuscated, so uploading the symbols is what makes
-  stack traces readable. Export `SENTRY_AUTH_TOKEN` (an organization auth token with
-  `project:releases` and `org:read` scopes) in the shell before running
-  `tool/build_store.sh`; the script then runs `dart run sentry_dart_plugin` after a
-  successful build. Without the token it prints a note and skips the upload. Never put the
-  token in the repo.
+- **Debug symbols:** without a Sentry auth token, store builds are not obfuscated and
+  stack traces are readable as they are. To get smaller, obfuscated builds with symbol
+  upload, create the token once in your own terminal (it opens the browser to
+  re-authorize the CLI) and store it in the keychain, never in the repo:
+
+  ```
+  sentry token create lootique/oboje-store-builds --json \
+    | python3 -c "import json,sys,subprocess; t=json.load(sys.stdin)['token']; subprocess.run(['security','add-generic-password','-U','-a','oboje','-s','oboje-sentry-auth-token','-w',t])"
+  ```
+
+  `tool/build_store.sh` reads it from the keychain (or from `SENTRY_AUTH_TOKEN`).
 - **Production build:** `ENV_FILE=env/prod.json tool/build_store.sh ios --upload`.
 - **Session Replay masks all text and images** (including asset images), because the app
   shows lists, money amounts, names and calendar events. Do not add unmask rules.

@@ -57,3 +57,7 @@ android/key.properties
 
 # Supabase CLI local cache (never commit)
 supabase/.temp/
+
+# Firebase client config (keep out of the public repo; see store/README.md)
+ios/Runner/GoogleService-Info.plist
+android/app/google-services.json

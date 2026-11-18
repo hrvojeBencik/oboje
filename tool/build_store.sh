@@ -9,15 +9,28 @@
 # Needs env/dev.json, android/key.properties (see key.properties.example)
 # and Xcode signed in to team W8S6KJRW8C.
 #
-# Release builds are obfuscated; the symbols land in build/debug-info and
-# build/app/obfuscation.map.json. When SENTRY_AUTH_TOKEN is set, they are
-# uploaded to Sentry after a successful build (sentry_dart_plugin, config in
-# pubspec.yaml). Keep the token in the environment, never in the repo.
+# Sentry: with a Sentry auth token (SENTRY_AUTH_TOKEN in the environment, or
+# stored once in the macOS keychain as service "oboje-sentry-auth-token", see
+# store/README.md), release builds are obfuscated and their symbols
+# (build/debug-info, build/app/obfuscation.map.json) are uploaded with
+# sentry_dart_plugin (config in pubspec.yaml). Without a token the build is
+# not obfuscated, so crash reports stay readable without an upload. Never put
+# the token in the repo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ENV_FILE="${ENV_FILE:-env/dev.json}"
-OBFUSCATE=(--obfuscate --split-debug-info=build/debug-info
-  --extra-gen-snapshot-options=--save-obfuscation-map=build/app/obfuscation.map.json)
+if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
+  SENTRY_AUTH_TOKEN="$(security find-generic-password -a oboje \
+    -s oboje-sentry-auth-token -w 2>/dev/null || true)"
+fi
+export SENTRY_AUTH_TOKEN
+if [ -n "$SENTRY_AUTH_TOKEN" ]; then
+  OBFUSCATE=(--obfuscate --split-debug-info=build/debug-info
+    --extra-gen-snapshot-options=--save-obfuscation-map=build/app/obfuscation.map.json)
+else
+  echo "Note: no Sentry auth token; building without obfuscation (readable traces, no symbol upload)."
+  OBFUSCATE=()
+fi
 
 # Same release/dist the SDK computes at runtime: <bundle id>@<version>+<build>.
 VERSION_LINE="$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')"
@@ -28,12 +41,12 @@ upload_symbols() {
   if [ -n "${SENTRY_AUTH_TOKEN:-}" ]; then
     dart run sentry_dart_plugin
   else
-    echo "Note: SENTRY_AUTH_TOKEN not set, skipping Sentry debug symbol upload."
+    : # unobfuscated build, nothing to upload
   fi
 }
 case "${1:-}" in
   android)
-    flutter build appbundle --release "${OBFUSCATE[@]}" --dart-define-from-file="$ENV_FILE"
+    flutter build appbundle --release ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE"
     jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tail -1
     upload_symbols
     ;;
@@ -59,7 +72,7 @@ PLIST
     # Flutter builds the archive and an IPA; uploading is a separate export
     # from the same archive (flutter build ipa crashes after an upload
     # export because it expects build/ios/ipa to exist).
-    flutter build ipa --release "${OBFUSCATE[@]}" --dart-define-from-file="$ENV_FILE" \
+    flutter build ipa --release ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE" \
       --export-options-plist="$OPTS_DIR/export.plist"
     if [ "${2:-}" = "--upload" ]; then
       write_opts upload
