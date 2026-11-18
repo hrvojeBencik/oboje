@@ -1,5 +1,7 @@
 import 'demo_strings_en.dart';
 import 'demo_strings_es.dart';
+import 'demo_strings_de.dart';
+import 'demo_strings_fr.dart';
 import 'demo_strings_hr.dart';
 import 'demo_strings_pt.dart';
 import 'demo_strings_tr.dart';
@@ -114,6 +116,10 @@ DemoStrings demoStringsFor(String languageCode) {
   switch (languageCode) {
     case 'es':
       return demoStringsEs;
+    case 'de':
+      return demoStringsDe;
+    case 'fr':
+      return demoStringsFr;
     case 'hr':
       return demoStringsHr;
     case 'pt':

@@ -54,6 +54,7 @@ class TwogetherApp extends StatelessWidget {
                     localizationsDelegates:
                         AppLocalizations.localizationsDelegates,
                     supportedLocales: AppLocalizations.supportedLocales,
+                    localeListResolutionCallback: resolveAppLocale,
                     // null follows the phone language (hr on a Croatian phone,
                     // en otherwise); a choice from Settings overrides it.
                     locale: locale,

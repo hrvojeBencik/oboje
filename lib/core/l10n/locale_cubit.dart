@@ -47,3 +47,16 @@ class LocaleCubit extends Cubit<Locale?> {
     return null;
   }
 }
+
+/// Which supported locale the app shows for the phone's language list: the
+/// first preferred language that is translated, English otherwise. Flutter's
+/// default would pick the alphabetically first supported locale (German) for
+/// an untranslated phone language such as Japanese.
+Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
+  for (final Locale p in preferred ?? const <Locale>[]) {
+    for (final Locale s in supported) {
+      if (s.languageCode == p.languageCode) return Locale(s.languageCode);
+    }
+  }
+  return const Locale('en');
+}
