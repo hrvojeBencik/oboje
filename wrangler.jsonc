@@ -1,0 +1,18 @@
+// The public website (site/): legal pages, support and account deletion,
+// served as static assets by a Cloudflare Worker at oboje.app.
+// Deploy: npx wrangler@4 deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oboje-site",
+  "compatibility_date": "2026-11-17",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "oboje.app", "custom_domain": true },
+    { "pattern": "www.oboje.app", "custom_domain": true }
+  ]
+}

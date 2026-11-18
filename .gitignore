@@ -61,3 +61,10 @@ supabase/.temp/
 # Firebase client config (keep out of the public repo; see store/README.md)
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
