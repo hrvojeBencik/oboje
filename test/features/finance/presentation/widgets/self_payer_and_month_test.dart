@@ -111,7 +111,7 @@ void main() {
       'es': '€21,20 más que en octubre',
       'pt': '€21,20 a mais que em outubro',
       'it': '€21,20 in più rispetto a ottobre',
-      'tr': 'ekim ayına göre €21,20 fazla',
+      'tr': 'Geçen aya göre €21,20 fazla',
       'en': '€21,20 more than October',
       'de': '€21,20 mehr als Oktober',
     };

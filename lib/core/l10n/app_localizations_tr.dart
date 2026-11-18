@@ -1617,17 +1617,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String overviewLess(String amount, String month) {
-    return '$month ayına göre $amount az';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return 'Geçen aya göre $amount az$_temp0';
   }
 
   @override
   String overviewMore(String amount, String month) {
-    return '$month ayına göre $amount fazla';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return 'Geçen aya göre $amount fazla$_temp0';
   }
 
   @override
   String overviewSame(String month) {
-    return '$month ayı ile aynı';
+    String _temp0 = intl.Intl.selectLogic(month, {'other': ''});
+    return 'Geçen ayla aynı$_temp0';
   }
 
   @override
