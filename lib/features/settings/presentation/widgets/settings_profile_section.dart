@@ -5,6 +5,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../profile/domain/entities/profile.dart';
 import 'settings_group.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// The PROFILE group in `Settings.dc.html`: avatar, display name, email.
 class SettingsProfileSection extends StatelessWidget {
@@ -17,7 +18,7 @@ class SettingsProfileSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String name = profile?.displayName ?? '';
-    final String initials = name.isEmpty ? '?' : name[0].toUpperCase();
+    final String initials = name.isEmpty ? '?' : upperCase(name[0]);
     return SettingsGroup(
       caption: l10n.settingsProfileSection,
       rows: [

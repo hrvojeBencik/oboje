@@ -7,9 +7,9 @@ import 'package:injectable/injectable.dart';
 import 'app_localizations.dart';
 import 'locale_store.dart';
 
-/// The app's System / English / Hrvatski setting. State `null` means System:
-/// the app follows the phone language (Croatian on a Croatian phone,
-/// English otherwise).
+/// The app's language setting. State `null` means System: the app follows
+/// the phone language if it is translated, English otherwise. Otherwise it
+/// is one of `AppLocalizations.supportedLocales`.
 ///
 /// One instance for the app: the root `MaterialApp` listens to it and the
 /// settings screen changes it.

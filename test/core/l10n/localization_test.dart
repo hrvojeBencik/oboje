@@ -33,53 +33,92 @@ Set<String> _placeholders(String message) =>
         .map((RegExpMatch m) => m.group(1)!)
         .toSet();
 
+/// Locale files whose translation is finished: every key of the English
+/// template must be there. Translators append their code when done; a locale
+/// not listed (placeholder or work in progress) falls back to English for
+/// missing keys and is only checked for what it does contain.
+const List<String> completeLocales = <String>['hr'];
+
 void main() {
-  group('app_hr.arb', () {
-    final Map<String, dynamic> en = _arb('app_en.arb');
-    final Map<String, dynamic> hr = _arb('app_hr.arb');
-    final List<String> keys = en.keys
-        .where((String k) => !k.startsWith('@'))
-        .toList();
+  final Map<String, dynamic> en = _arb('app_en.arb');
+  final List<String> keys = en.keys
+      .where((String k) => !k.startsWith('@'))
+      .toList();
+  final List<String> localeFiles =
+      Directory('lib/core/l10n')
+          .listSync()
+          .map((FileSystemEntity e) => e.path.split('/').last)
+          .where((String n) => RegExp(r'^app_[a-z]{2}\.arb$').hasMatch(n))
+          .where((String n) => n != 'app_en.arb')
+          .toList()
+        ..sort();
 
-    test('translates every key of the English template', () {
-      final List<String> missing = keys
-          .where((String k) => !hr.containsKey(k))
-          .toList();
-      expect(missing, isEmpty);
-    });
-
-    test('has no keys the template does not have', () {
-      final List<String> extra = hr.keys
-          .where((String k) => !k.startsWith('@@') && !en.containsKey(k))
-          .toList();
-      expect(extra, isEmpty);
-    });
-
-    test('is a plain translation file: locale and strings only', () {
-      expect(hr['@@locale'], 'hr');
-      expect(hr.keys.where((String k) => k.startsWith('@@')), ['@@locale']);
-      expect(
-        hr.keys.where((String k) => k.startsWith('@') && k != '@@locale'),
-        isEmpty,
-      );
-    });
-
-    test('uses the same placeholders as English for every key', () {
-      for (final String k in keys) {
-        expect(
-          _placeholders(hr[k] as String),
-          _placeholders(en[k] as String),
-          reason: 'placeholders of "$k" differ',
-        );
-      }
-    });
-
-    test('has no empty translations', () {
-      for (final String k in keys) {
-        expect((hr[k] as String).isNotEmpty, isTrue, reason: k);
-      }
-    });
+  test('every complete locale has its file', () {
+    expect(localeFiles, isNotEmpty);
+    for (final String code in completeLocales) {
+      expect(localeFiles, contains('app_$code.arb'));
+    }
   });
+
+  for (final String file in localeFiles) {
+    final String code = file.substring(4, 6);
+    final bool complete = completeLocales.contains(code);
+    group('$file (${complete ? 'complete' : 'partial'})', () {
+      final Map<String, dynamic> arb = _arb(file);
+      final List<String> present = keys
+          .where((String k) => arb.containsKey(k))
+          .toList();
+
+      test('translates every key of the English template', () {
+        final List<String> missing = keys
+            .where((String k) => !arb.containsKey(k))
+            .toList();
+        expect(missing, isEmpty);
+      }, skip: complete ? false : 'not marked complete in completeLocales');
+
+      test('has no keys the template does not have', () {
+        final List<String> extra = arb.keys
+            .where((String k) => !k.startsWith('@@') && !en.containsKey(k))
+            .toList();
+        expect(extra, isEmpty);
+      });
+
+      test('is a plain translation file: locale and strings only', () {
+        expect(arb['@@locale'], code);
+        expect(arb.keys.where((String k) => k.startsWith('@@')), ['@@locale']);
+        expect(
+          arb.keys.where((String k) => k.startsWith('@') && k != '@@locale'),
+          isEmpty,
+        );
+      });
+
+      test('uses the same placeholders as English for every key it has', () {
+        for (final String k in present) {
+          expect(
+            _placeholders(arb[k] as String),
+            _placeholders(en[k] as String),
+            reason: 'placeholders of "$k" differ',
+          );
+        }
+      });
+
+      test('has no empty translations', () {
+        for (final String k in present) {
+          expect((arb[k] as String).isNotEmpty, isTrue, reason: k);
+        }
+      });
+
+      test('falls back to the English text for a key it lacks', () {
+        final AppLocalizations l = lookupAppLocalizations(Locale(code));
+        final AppLocalizations english = lookupAppLocalizations(
+          const Locale('en'),
+        );
+        if (!arb.containsKey('addExpense')) {
+          expect(l.addExpense, english.addExpense);
+        }
+      });
+    });
+  }
 
   group('Croatian plurals', () {
     final AppLocalizations hr = lookupAppLocalizations(const Locale('hr'));
@@ -174,7 +213,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          locale: const Locale('de'),
+          locale: const Locale('ja'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
@@ -267,7 +306,7 @@ void main() {
 
     test('ignores a saved language the app is not translated into', () async {
       final LocaleCubit cubit = LocaleCubit(
-        FakeLocaleStore()..saved = const Locale('de'),
+        FakeLocaleStore()..saved = const Locale('ja'),
       );
       await cubit.load();
       expect(cubit.state, isNull);
