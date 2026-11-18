@@ -154,6 +154,8 @@ class ListDetailContent extends StatelessWidget {
                 color: context.colors.bg,
                 child: AddItemField(
                   existing: [for (final ListItem i in unchecked) i.text],
+                  listId: state.list.id,
+                  listType: state.list.type,
                 ),
               ),
             ),

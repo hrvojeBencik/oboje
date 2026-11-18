@@ -282,6 +282,20 @@
       "name": { "type": "String" }
     }
   },
+  "chipPaidByYou": "Paid by you",
+  "paidByYou": "paid by you",
+  "settlementCaptionYouPaid": "You paid {other}",
+  "@settlementCaptionYouPaid": {
+    "placeholders": {
+      "other": { "type": "String" }
+    }
+  },
+  "settlementCaptionPaidYou": "{payer} paid you",
+  "@settlementCaptionPaidYou": {
+    "placeholders": {
+      "payer": { "type": "String" }
+    }
+  },
   "chipDateYesterday": "Yesterday",
   "chipDatePick": "Pick a date",
   "chipDone": "Done",

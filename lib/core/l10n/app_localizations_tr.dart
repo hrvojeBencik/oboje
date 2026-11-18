@@ -658,6 +658,22 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get chipPaidByYou => 'Ödeyen: Sen';
+
+  @override
+  String get paidByYou => 'ödeyen: sen';
+
+  @override
+  String settlementCaptionYouPaid(String other) {
+    return 'Sen ödedin: $other';
+  }
+
+  @override
+  String settlementCaptionPaidYou(String payer) {
+    return '$payer sana ödedi';
+  }
+
+  @override
   String get chipDateYesterday => 'Dün';
 
   @override

@@ -1280,6 +1280,30 @@ abstract class AppLocalizations {
   /// **'Paid by {name}'**
   String chipPaidBy(String name);
 
+  /// No description provided for @chipPaidByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by you'**
+  String get chipPaidByYou;
+
+  /// No description provided for @paidByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'paid by you'**
+  String get paidByYou;
+
+  /// No description provided for @settlementCaptionYouPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid {other}'**
+  String settlementCaptionYouPaid(String other);
+
+  /// No description provided for @settlementCaptionPaidYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{payer} paid you'**
+  String settlementCaptionPaidYou(String payer);
+
   /// No description provided for @chipDateYesterday.
   ///
   /// In en, this message translates to:

@@ -189,7 +189,12 @@ class _Loaded extends StatelessWidget {
               ),
             ColoredBox(
               color: context.colors.bg,
-              child: ItemAddBar(onAdd: cubit.addItem, existing: open),
+              child: ItemAddBar(
+                onAdd: cubit.addItem,
+                existing: open,
+                listId: state.list.id,
+                listType: state.list.type,
+              ),
             ),
           ],
         ),

@@ -128,20 +128,30 @@ class ListsDao extends DatabaseAccessor<AppDatabase> with _$ListsDaoMixin {
   /// Items created in [partnershipId] since [since], newest first, capped
   /// at [limit] in SQL. Deliberately includes checked and soft-deleted
   /// items: it is the couple's history, used to suggest item texts.
-  Future<List<ListItemRow>> getItemHistory(
+  /// Each row carries the type of its list (null when the list row is
+  /// unknown locally), so suggestions can favour lists like the current one.
+  Future<List<({ListItemRow item, ListType? listType})>> getItemHistory(
     String partnershipId,
     DateTime since, {
     required int limit,
-  }) {
-    return (select(listItems)
+  }) async {
+    final query =
+        select(listItems)
+            .join([leftOuterJoin(lists, lists.id.equalsExp(listItems.listId))])
           ..where(
-            (t) =>
-                t.partnershipId.equals(partnershipId) &
-                t.createdAt.isBiggerOrEqualValue(since),
+            listItems.partnershipId.equals(partnershipId) &
+                listItems.createdAt.isBiggerOrEqualValue(since),
           )
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
-          ..limit(limit))
-        .get();
+          ..orderBy([OrderingTerm.desc(listItems.createdAt)])
+          ..limit(limit);
+    final rows = await query.get();
+    return [
+      for (final row in rows)
+        (
+          item: row.readTable(listItems),
+          listType: row.readTableOrNull(lists)?.type,
+        ),
+    ];
   }
 
   /// The item with [id], or `null` if it doesn't exist or is soft-deleted.

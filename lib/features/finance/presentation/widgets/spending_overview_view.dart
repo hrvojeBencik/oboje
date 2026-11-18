@@ -88,7 +88,9 @@ class _Loaded extends StatelessWidget {
       return AppEmptyState(
         myInitial: _initial(state.myName),
         partnerInitial: _initial(state.partnerName),
-        title: l10n.overviewEmptyTitle(spendingMonthName(context, state.month)),
+        title: l10n.overviewEmptyTitle(
+          spendingMonthInSentence(context, state.month),
+        ),
         body: l10n.overviewEmptyBody,
         actionLabel: l10n.emptyFinanceAction,
         actionVariant: AppButtonVariant.finance,

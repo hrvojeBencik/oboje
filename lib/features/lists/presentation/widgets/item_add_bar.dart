@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -19,10 +20,20 @@ import '../bloc/item_suggestions_state.dart';
 /// Sits above the keyboard via the surrounding `Scaffold`'s default
 /// `resizeToAvoidBottomInset`, like the list detail field always did.
 class ItemAddBar extends StatefulWidget {
-  const ItemAddBar({super.key, required this.onAdd, required this.existing});
+  const ItemAddBar({
+    super.key,
+    required this.onAdd,
+    required this.existing,
+    this.listId,
+    this.listType,
+  });
 
   final ValueChanged<String> onAdd;
   final List<String> existing;
+
+  /// The list being added to and its type, which steer the suggestions.
+  final String? listId;
+  final ListType? listType;
 
   @override
   State<ItemAddBar> createState() => _ItemAddBarState();
@@ -44,7 +55,11 @@ class _ItemAddBarState extends State<ItemAddBar> {
   @override
   void didUpdateWidget(ItemAddBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!listEquals(oldWidget.existing, widget.existing)) _refresh();
+    if (!listEquals(oldWidget.existing, widget.existing) ||
+        oldWidget.listId != widget.listId ||
+        oldWidget.listType != widget.listType) {
+      _refresh();
+    }
   }
 
   @override
@@ -56,8 +71,12 @@ class _ItemAddBarState extends State<ItemAddBar> {
     super.dispose();
   }
 
-  void _refresh() =>
-      _suggestions.update(query: _controller.text, existing: widget.existing);
+  void _refresh() => _suggestions.update(
+    query: _controller.text,
+    existing: widget.existing,
+    listId: widget.listId,
+    listType: widget.listType,
+  );
 
   void _add(String value) {
     final String trimmed = value.trim();

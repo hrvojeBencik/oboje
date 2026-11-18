@@ -227,7 +227,7 @@ void main() {
       findsOneWidget,
       reason: 'Rent was used last, even though Groceries sorts first',
     );
-    expect(find.text('Paid by You'), findsOneWidget);
+    expect(find.text('Paid by you'), findsOneWidget);
     expect(find.byKey(const Key('splitChip')), findsNothing);
     expect(find.text('Today'), findsOneWidget);
     expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);

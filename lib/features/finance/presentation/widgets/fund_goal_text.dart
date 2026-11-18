@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/util/locale_case.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/fund_goal.dart';
@@ -27,7 +28,7 @@ String? goalPlanLine(
     GoalPlanMonthly(:final int monthly, :final DateTime by) =>
       l10n.fundSaveMonthly(
         formatMoney(monthly, currency: currency),
-        DateFormat('MMMM yyyy').format(by),
+        _goalMonth(l10n.localeName, by),
       ),
   };
 }
@@ -41,3 +42,12 @@ String goalAmountLine(
   formatMoney(fund.balance, currency: currency),
   formatMoney(fund.targetAmount ?? 0, currency: currency),
 );
+
+/// "June 2027" in [locale]; lower-case in the languages that write month
+/// names that way, as it sits inside a sentence.
+String _goalMonth(String locale, DateTime by) {
+  final String text = DateFormat('LLLL yyyy', locale).format(by);
+  final String language = locale.split(RegExp('[_-]')).first;
+  if (language == 'en' || language == 'de') return text;
+  return lowerCase(text, languageCode: language);
+}

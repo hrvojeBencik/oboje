@@ -66,7 +66,7 @@ class _ComparisonChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppColorTokens c = context.colors;
-    final String previous = spendingMonthName(context, previousMonth);
+    final String previous = spendingMonthInSentence(context, previousMonth);
     final (String text, Color bg, Color fg) = switch (comparison) {
       FirstMonth() => (l10n.overviewFirstMonth, c.surfaceAlt, c.textMuted),
       SpendSame() => (l10n.overviewSame(previous), c.surfaceAlt, c.textMuted),
