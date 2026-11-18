@@ -80,6 +80,7 @@ import 'package:twogether_app/features/attachments/data/repositories/drift_attac
     as _i201;
 import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart'
     as _i197;
+import 'package:twogether_app/features/auth/data/apple_auth_api.dart' as _i833;
 import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
     as _i895;
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
@@ -368,6 +369,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i716.FakeDeviceCalendarPrefsStore(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i833.AppleAuthApi>(
+      () => _i833.NoopAppleAuthApi(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i810.ThemeModeStore>(
       () => _i739.FakeThemeModeStore(),
       registerFor: {_test},
@@ -430,6 +435,10 @@ extension GetItInjectableX on _i174.GetIt {
       registerFor: {_test},
     );
     gh.lazySingleton<_i1046.PurchaseService>(() => _i878.NoopPurchaseService());
+    gh.lazySingleton<_i833.AppleAuthApi>(
+      () => _i833.SupabaseAppleAuthApi(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i510.DeepLinkSource>(
       () => _i510.AppLinksDeepLinkSource(),
     );
@@ -824,13 +833,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
-    gh.lazySingleton<_i99.AuthRepository>(
-      () => _i895.SupabaseAuthRepository(
-        gh<_i454.SupabaseClient>(),
-        gh<_i51.PushRegistrar>(),
-      ),
-      registerFor: {_prod},
-    );
     gh.lazySingleton<_i365.PartnerActivityRepository>(
       () => _i672.DriftPartnerActivityRepository(
         gh<_i590.AppDatabase>(),
@@ -931,6 +933,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i598.ProfileSetupCubit>(
       () => _i598.ProfileSetupCubit(gh<_i118.ProfileRepository>()),
     );
+    gh.lazySingleton<_i99.AuthRepository>(
+      () => _i895.SupabaseAuthRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i51.PushRegistrar>(),
+        gh<_i833.AppleAuthApi>(),
+      ),
+      registerFor: {_prod},
+    );
     gh.factory<_i851.WatchPartnerActivityUseCase>(
       () => _i851.WatchPartnerActivityUseCase(
         gh<_i365.PartnerActivityRepository>(),
@@ -946,6 +956,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i142.LifecycleSync>(
       () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
     );
+    gh.factory<_i187.DeleteAccountUseCase>(
+      () => _i187.DeleteAccountUseCase(
+        gh<_i99.AuthRepository>(),
+        gh<_i833.AppleAuthApi>(),
+      ),
+    );
     gh.factory<_i351.CalendarCubit>(
       () => _i351.CalendarCubit(
         gh<_i1008.WatchAllEventsUseCase>(),
@@ -956,9 +972,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i422.DeviceCalendarCubit>(),
         gh<_i322.DeviceCalendarSource>(),
       ),
-    );
-    gh.factory<_i187.DeleteAccountUseCase>(
-      () => _i187.DeleteAccountUseCase(gh<_i99.AuthRepository>()),
     );
     gh.factory<_i48.SendPasswordResetUseCase>(
       () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),

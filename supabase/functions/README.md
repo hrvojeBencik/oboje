@@ -82,6 +82,38 @@ cd supabase/functions/notify-partner && deno test
 Manual run: `curl -X POST -H "Authorization: Bearer $PUSH_CRON_SECRET" https://<project-ref>.supabase.co/functions/v1/notify-partner`
 returns counts (`sent`, `dropped`, `held`, `removedTokens`, `errors`).
 
+## apple-auth (revoke Sign in with Apple on account deletion)
+
+App Store guideline 5.1.1(v) requires revoking the Apple token when an
+account is deleted. Verify JWT stays ON: the caller is the signed-in user.
+
+- `POST {action: "store", authorizationCode}`: the app sends the
+  authorization code from the native Apple sign-in. The function signs a
+  client secret (ES256 JWT: `kid` = key id, `iss` = team id, `sub` = client
+  id, `aud` = `https://appleid.apple.com`, 5 minute lifetime) with the `.p8`,
+  exchanges the code at `/auth/token`, and upserts the refresh token into
+  `apple_tokens` (service role only, RLS without policies).
+- `POST {action: "revoke"}`: revokes the stored refresh token at
+  `/auth/revoke` and deletes the row. Returns ok when there is no row.
+
+The migration `20260927000100_apple_tokens.sql` creates the table and
+replaces `delete_account()` so it also deletes the row.
+
+Deploy (owner):
+
+1. `supabase db push`
+2. Apple Developer, Keys: create a key with Sign in with Apple enabled for
+   the app id, download the `.p8` (once) and note its key id.
+3. `tool/setup_apple_revoke.sh path/to/AuthKey_XXXX.p8 KEY_ID` sets
+   `APPLE_SIWA_KEY`, `APPLE_SIWA_KEY_ID`, `APPLE_TEAM_ID` and
+   `APPLE_CLIENT_ID`.
+4. `supabase functions deploy apple-auth`
+
+Users who signed in with Apple before this shipped have no stored token
+until their next Apple sign-in; their deletion simply skips the revoke.
+
+Test: `cd supabase/functions/apple-auth && deno test`.
+
 ## TODO: revenuecat-webhook (Oboje Plus entitlement)
 
 Not built yet. The client only reads `partnerships.plus_until` and
