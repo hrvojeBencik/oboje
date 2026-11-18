@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -62,8 +63,19 @@ class TwogetherApp extends StatelessWidget {
                       // switch in Settings.
                       Intl.defaultLocale = Localizations.localeOf(context)
                           .toString();
-                      return CurrencyScope(
-                        child: child ?? const SizedBox.shrink(),
+                      // Status bar icons follow the theme on every screen
+                      // (no AppBars set them); the splash screen's own
+                      // AnnotatedRegion (white on cobalt) overrides this
+                      // only while it is shown.
+                      final bool dark =
+                          Theme.of(context).brightness == Brightness.dark;
+                      return AnnotatedRegion<SystemUiOverlayStyle>(
+                        value: dark
+                            ? SystemUiOverlayStyle.light
+                            : SystemUiOverlayStyle.dark,
+                        child: CurrencyScope(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       );
                     },
                     debugShowCheckedModeBanner: false,
