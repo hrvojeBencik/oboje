@@ -26,6 +26,9 @@ APP="build/ios/iphonesimulator/Runner.app"
 SETTLE="${SETTLE:-10}"
 ENV_FILE="${ENV_FILE:-env/dev.example.json}"
 ALL_SCREENS=(home list shopping money overview expense calendar goal)
+# Captured only when asked with --screen, outside the numbered set:
+# paywall is the App Store subscription review screenshot.
+EXTRA_SCREENS=(paywall)
 # Every app_<code>.arb is a supported language (the template is app_en.arb).
 ALL_LOCALES=()
 for arb in lib/core/l10n/app_*.arb; do
@@ -73,7 +76,7 @@ for locale in "${LOCALES[@]}"; do
   contains "$locale" "${ALL_LOCALES[@]}" || { echo "Unknown locale: $locale" >&2; usage; }
 done
 for screen in "${SCREENS[@]}"; do
-  contains "$screen" "${ALL_SCREENS[@]}" || { echo "Unknown screen: $screen" >&2; usage; }
+  contains "$screen" "${ALL_SCREENS[@]}" "${EXTRA_SCREENS[@]}" || { echo "Unknown screen: $screen" >&2; usage; }
 done
 
 if ! xcrun simctl list devices booted | grep -q "$UDID"; then
@@ -97,6 +100,9 @@ for locale in "${LOCALES[@]}"; do
       [ "$s" = "$screen" ] && break
     done
     out="$(printf 'store/screens/%s/%02d-%s.png' "$locale" "$index" "$screen")"
+    if contains "$screen" "${EXTRA_SCREENS[@]}"; then
+      out="store/screens/$locale/review-$screen.png"
+    fi
 
     echo "==> $locale / $screen"
     flutter build ios --simulator --debug \

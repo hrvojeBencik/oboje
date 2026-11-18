@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../core/di/injection.dart';
+import '../../core/plus/debug_purchase_service.dart';
+import '../../core/plus/plus_access.dart';
 import '../../core/router/app_router.dart';
 import '../../core/router/root_navigator.dart';
 import '../finance/presentation/bloc/add_transaction_prefill.dart';
 import '../finance/presentation/widgets/add_transaction_sheet.dart';
+import '../plus/presentation/plus_gate.dart';
 import '../session/presentation/bloc/session_cubit.dart';
 import '../session/presentation/bloc/session_state.dart';
 import 'store_demo_ids.dart';
@@ -24,10 +27,20 @@ Future<void> launchStoreDemoScreen(
   }
   await Future<void>.delayed(settle);
   await getIt<AppRouter>().replaceAll(screen.routes);
-  if (!screen.opensExpenseSheet) return;
+  if (!screen.opensExpenseSheet && !screen.opensPaywall) return;
   await Future<void>.delayed(const Duration(milliseconds: 900));
   final BuildContext? context = getIt<RootNavigator>().overlayContext;
   if (context == null || !context.mounted) return;
+  if (screen.opensPaywall) {
+    // The demo's fixed prices (debug builds only, as the demo itself).
+    unawaited(
+      showPlusPaywall(
+        context,
+        purchaseService: DebugPurchaseService(getIt<PlusAccess>()),
+      ),
+    );
+    return;
+  }
   unawaited(
     showAddTransactionSheet(
       context,
