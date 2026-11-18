@@ -114,20 +114,50 @@ until their next Apple sign-in; their deletion simply skips the revoke.
 
 Test: `cd supabase/functions/apple-auth && deno test`.
 
-## TODO: revenuecat-webhook (Oboje Plus entitlement)
+## revenuecat-webhook (Oboje Plus entitlement)
 
-Not built yet. The client only reads `partnerships.plus_until` and
-`partnerships.plus_source` (migration `20260926000100_plus.sql`); nothing in
-the app writes them. The webhook should:
+RevenueCat posts every subscription event here and the function writes
+`partnerships.plus_until` / `plus_source` (migration `20260926000100_plus.sql`)
+with the service role, so no new migration is needed. The `updated_at`
+bump syncs the change to both phones.
 
-1. Verify RevenueCat's `Authorization` header against a shared secret.
-2. Map the event's `app_user_id` to a partnership. Identify the buyer with
-   their Supabase user id, then look up their current active partnership.
-3. On INITIAL_PURCHASE, RENEWAL, PRODUCT_CHANGE, UNCANCELLATION: set
-   `plus_until = expiration_at_ms` and `plus_source` (`app_store` for
-   APP_STORE, `play_store` for PLAY_STORE). On EXPIRATION: leave `plus_until`
-   in the past. Use the service role (bypasses RLS).
-4. Bump `updated_at` so the row syncs to both partners through the existing
-   `partnerships` realtime stream / pull (the app applies remote rows
-   last-write-wins on `updated_at`).
-5. Promo grants: set `plus_source = 'promo'` and a `plus_until` by hand.
+- Auth: `Authorization: Bearer <RC_WEBHOOK_SECRET>` (compared in constant
+  time). Deployed with `--no-verify-jwt`.
+- Partnership: the `partnership_id` subscriber attribute the app sets
+  (checked to be an active partnership), else the buyer's active partnership
+  through `app_user_id` (the Supabase user id).
+- Idempotent: a redelivered event that changes nothing does not touch the
+  row. Returns 200 for events it ignores or cannot place (RevenueCat would
+  retry otherwise), 500 only on a database error. Logs only the event type
+  and outcome, never ids or attributes.
+
+| Event | Effect |
+|---|---|
+| INITIAL_PURCHASE, RENEWAL, PRODUCT_CHANGE, UNCANCELLATION, NON_RENEWING_PURCHASE, SUBSCRIPTION_EXTENDED | `plus_until = expiration_at_ms` |
+| CANCELLATION | same: Plus runs to the expiration (a refund sets it to now) |
+| EXPIRATION | `plus_until` and `plus_source` set to null (skipped if a later renewal already moved the date) |
+| BILLING_ISSUE | ignored: grace period keeps the current `plus_until` |
+| TRANSFER, TEST, anything else | acknowledged, no change |
+
+`plus_source` from `event.store`: APP_STORE, MAC_APP_STORE: `app_store`;
+PLAY_STORE: `play_store`; TEST_STORE, PROMOTIONAL: `promo`. Other stores are
+ignored.
+
+Deploy (owner):
+
+1. Pick a secret and set it:
+
+   ```sh
+   supabase secrets set RC_WEBHOOK_SECRET="$(openssl rand -hex 32)"
+   ```
+
+2. `supabase functions deploy revenuecat-webhook --no-verify-jwt`
+3. RevenueCat, Project settings, Integrations, Webhooks, add:
+   URL `https://<ref>.supabase.co/functions/v1/revenuecat-webhook`,
+   Authorization header value `Bearer <the RC_WEBHOOK_SECRET value>`,
+   all events, production and sandbox.
+4. Press "Send test event": the function answers 200 (`ignored: test`).
+
+Test: `cd supabase/functions/revenuecat-webhook && deno test`.
+
+Promo grants: set `plus_source = 'promo'` and a `plus_until` by hand.
