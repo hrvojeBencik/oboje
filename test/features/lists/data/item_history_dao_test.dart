@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twogether_app/core/db/app_database.dart';
+import 'package:twogether_app/core/db/converters.dart' show ListType;
 
 void main() {
   final DateTime now = DateTime.utc(2026, 6, 1);
@@ -43,23 +44,18 @@ void main() {
     await insert(db, 'other', 'Theirs', partnership: 'p2');
 
     final DateTime since = now.subtract(const Duration(days: 180));
-    final List<ListItemRow> all = await db.listsDao.getItemHistory(
-      'p1',
-      since,
-      limit: 100,
-    );
-    final List<String> ids = all.map((ListItemRow r) => r.id).toList();
+    final List<({ListItemRow item, ListType? listType})> all = await db.listsDao
+        .getItemHistory('p1', since, limit: 100);
+    final List<String> ids = all.map((r) => r.item.id).toList();
     expect(ids, isNot(contains('old')));
     expect(ids, isNot(contains('other')));
     expect(ids, containsAll(['checked', 'gone']));
     expect(all, hasLength(12));
     expect(ids.first, 'i0');
 
-    final List<ListItemRow> bounded = await db.listsDao.getItemHistory(
-      'p1',
-      since,
-      limit: 4,
-    );
-    expect(bounded.map((ListItemRow r) => r.id), ['i0', 'i1', 'i2', 'i3']);
+    final List<({ListItemRow item, ListType? listType})> bounded = await db
+        .listsDao
+        .getItemHistory('p1', since, limit: 4);
+    expect(bounded.map((r) => r.item.id), ['i0', 'i1', 'i2', 'i3']);
   });
 }

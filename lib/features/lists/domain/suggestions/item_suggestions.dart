@@ -1,13 +1,29 @@
+import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/util/locale_case.dart';
 
 /// One past item text from the couple's history (any list, checked or
 /// soft-deleted included), with when it was added.
 class ItemHistoryEntry {
-  const ItemHistoryEntry({required this.text, required this.at});
+  const ItemHistoryEntry({
+    required this.text,
+    required this.at,
+    this.listId,
+    this.listType,
+  });
 
   final String text;
   final DateTime at;
+
+  /// The list the item was added to, when known.
+  final String? listId;
+
+  /// That list's type, when known.
+  final ListType? listType;
 }
+
+/// Score added to a text that was seen in the current list: large enough
+/// to put it above anything that only appeared in other lists.
+const double kCurrentListBoost = 1000;
 
 /// How far back history counts, in days.
 const int kSuggestionWindowDays = 180;
@@ -34,6 +50,9 @@ class _Bucket {
   DateTime latest;
   int count = 0;
   double boost = 0;
+  bool inCurrent = false;
+
+  double get score => count + boost + (inCurrent ? kCurrentListBoost : 0);
 }
 
 /// Up to [limit] item texts to suggest, best first.
@@ -42,7 +61,9 @@ class _Bucket {
 /// `count + recency`, where every occurrence adds a recency boost of up to
 /// 1 that fades linearly to 0 over [kSuggestionWindowDays]. Groups equal to
 /// an item in [existing] (the list's unchecked items) are dropped, as are
-/// entries older than the window. A non-empty [query] keeps only groups
+/// entries older than the window. Texts seen in [currentListId] get
+/// [kCurrentListBoost], so they come first; with an empty query, texts seen
+/// only in lists of another type than [currentListType] are left out. A non-empty [query] keeps only groups
 /// that contain it (diacritic and case-insensitive), prefix matches first.
 /// The shown text is the most recent spelling.
 List<String> rankItemSuggestions({
@@ -51,6 +72,8 @@ List<String> rankItemSuggestions({
   required DateTime now,
   String query = '',
   int limit = kMaxSuggestions,
+  String? currentListId,
+  ListType? currentListType,
 }) {
   final Set<String> excluded = <String>{
     for (final String e in existing) normalizeItemText(e),
@@ -61,6 +84,17 @@ List<String> rankItemSuggestions({
     final String key = normalizeItemText(entry.text);
     if (key.isEmpty || excluded.contains(key)) continue;
     if (q.isNotEmpty && !key.contains(q)) continue;
+    final bool inCurrent =
+        currentListId != null && entry.listId == currentListId;
+    // With an empty field, only lists of the current list's type feed the
+    // "Often added" chips; typing may still match any list.
+    if (q.isEmpty &&
+        !inCurrent &&
+        currentListType != null &&
+        entry.listType != null &&
+        entry.listType != currentListType) {
+      continue;
+    }
     final double ageDays = now.difference(entry.at).inHours / 24;
     if (ageDays > kSuggestionWindowDays) continue;
     final double boost = (1 - ageDays / kSuggestionWindowDays).clamp(0.0, 1.0);
@@ -68,6 +102,7 @@ List<String> rankItemSuggestions({
     final _Bucket b = buckets.putIfAbsent(key, () => _Bucket(shown, entry.at));
     b.count++;
     b.boost += boost;
+    if (inCurrent) b.inCurrent = true;
     if (entry.at.isAfter(b.latest)) {
       b.latest = entry.at;
       b.display = shown;
@@ -80,9 +115,7 @@ List<String> rankItemSuggestions({
         final bool bp = b.key.startsWith(q);
         if (ap != bp) return ap ? -1 : 1;
       }
-      final int byScore = (b.value.count + b.value.boost).compareTo(
-        a.value.count + a.value.boost,
-      );
+      final int byScore = b.value.score.compareTo(a.value.score);
       if (byScore != 0) return byScore;
       final int byRecent = b.value.latest.compareTo(a.value.latest);
       return byRecent != 0 ? byRecent : a.key.compareTo(b.key);

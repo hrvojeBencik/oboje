@@ -140,7 +140,12 @@ class DriftListsRepository implements ListsRepository {
     );
     return [
       for (final row in rows)
-        ItemHistoryEntry(text: row.itemText, at: row.createdAt),
+        ItemHistoryEntry(
+          text: row.item.itemText,
+          at: row.item.createdAt,
+          listId: row.item.listId,
+          listType: row.listType,
+        ),
     ];
   }
 

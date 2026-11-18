@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/core/db/converters.dart' show ListType;
 import 'package:twogether_app/features/lists/domain/suggestions/item_suggestions.dart';
 
 void main() {
@@ -86,5 +87,65 @@ void main() {
 
   test('blank texts are skipped', () {
     expect(rank([e('   '), e('')]), isEmpty);
+  });
+
+  group('list-aware ranking', () {
+    ItemHistoryEntry le(
+      String text,
+      String listId,
+      ListType type, {
+      int daysAgo = 1,
+    }) => ItemHistoryEntry(
+      text: text,
+      at: now.subtract(Duration(days: daysAgo)),
+      listId: listId,
+      listType: type,
+    );
+    List<String> rankIn(
+      List<ItemHistoryEntry> h, {
+      String query = '',
+      String listId = 'groceries',
+      ListType type = ListType.simple,
+    }) => rankItemSuggestions(
+      history: h,
+      existing: const <String>[],
+      now: now,
+      query: query,
+      currentListId: listId,
+      currentListType: type,
+    );
+
+    final List<ItemHistoryEntry> h = [
+      le('Travel adapters', 'trip', ListType.complex),
+      le('Travel adapters', 'trip', ListType.complex),
+      le('Travel adapters', 'trip', ListType.complex),
+      le('Bread', 'weekly', ListType.simple),
+      le('Bread', 'weekly', ListType.simple),
+      le('Milk', 'groceries', ListType.simple, daysAgo: 60),
+    ];
+
+    test('the current list first, then same-type lists; other type out', () {
+      expect(rankIn(h), ['Milk', 'Bread']);
+    });
+
+    test('typing still matches items from a different type', () {
+      expect(rankIn(h, query: 'trav'), ['Travel adapters']);
+    });
+
+    test('a complex list sees complex history only when empty', () {
+      expect(rankIn(h, listId: 'trip', type: ListType.complex), [
+        'Travel adapters',
+      ]);
+    });
+
+    test('diacritic folding still groups across lists', () {
+      expect(
+        rankIn([
+          le('Čokolada', 'groceries', ListType.simple),
+          le('cokolada', 'weekly', ListType.simple),
+        ]),
+        ['Čokolada'],
+      );
+    });
   });
 }
