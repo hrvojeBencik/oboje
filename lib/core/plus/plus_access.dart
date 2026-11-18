@@ -11,6 +11,16 @@ import 'plus_status.dart';
 /// How many savings goals the free tier allows.
 const int kFreeGoalLimit = 1;
 
+/// Whether the Plus gates are enforced. Until real purchases exist, test
+/// builds are built with `--dart-define=PLUS_ENFORCED=false`
+/// (tool/build_store.sh does this by default) so testers keep every
+/// feature; the launch build sets it to true. Tests and other builds
+/// enforce the gates.
+const bool kPlusEnforced = bool.fromEnvironment(
+  'PLUS_ENFORCED',
+  defaultValue: true,
+);
+
 /// The single place that decides what Oboje Plus unlocks. Every gated
 /// entry point asks one of the `can...` members here (the UI turns a
 /// `false` into the paywall, see `requirePlus`); nothing else looks at the
@@ -57,6 +67,10 @@ class PlusAccess {
 
   bool get isPlus => status.isActive;
 
+  /// Whether a gated feature is usable: Plus, or gates not enforced in this
+  /// build (see [kPlusEnforced]).
+  bool get _unlocked => !kPlusEnforced || isPlus;
+
   /// Notifies when the status changes; for widgets.
   ValueListenable<PlusStatus> get listenable => _status;
 
@@ -87,27 +101,27 @@ class PlusAccess {
 
   /// Adding photos to items and receipts to expenses. Existing ones stay
   /// viewable either way.
-  bool get canAddPhotos => isPlus;
+  bool get canAddPhotos => _unlocked;
 
   /// Setting or editing a list budget. Existing budgets stay visible.
-  bool get canUseBudgets => isPlus;
+  bool get canUseBudgets => _unlocked;
 
   /// The monthly spending overview screen.
-  bool get canSeeOverview => isPlus;
+  bool get canSeeOverview => _unlocked;
 
   /// A savings goal: the free tier allows [kFreeGoalLimit], where
   /// [existingGoals] is how many already exist.
   bool canCreateGoal(int existingGoals) =>
-      isPlus || existingGoals < kFreeGoalLimit;
+      _unlocked || existingGoals < kFreeGoalLimit;
 
   /// Home-screen widgets showing data.
-  bool get canUseWidgets => isPlus;
+  bool get canUseWidgets => _unlocked;
 
   /// Showing the phone's calendars next to Oboje's.
-  bool get canUsePhoneCalendars => isPlus;
+  bool get canUsePhoneCalendars => _unlocked;
 
   /// Alternative app icons (not built yet).
-  bool get canChangeAppIcon => isPlus;
+  bool get canChangeAppIcon => _unlocked;
 
   /// The gate for [feature]. Goals need a count, so they pass
   /// [existingGoals].

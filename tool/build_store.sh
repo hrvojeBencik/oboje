@@ -32,6 +32,10 @@ else
   OBFUSCATE=()
 fi
 
+# Oboje Plus gates stay off in test builds until real purchases exist; set
+# PLUS_ENFORCED=true for the launch build.
+PLUS_DEFINE=(--dart-define=PLUS_ENFORCED="${PLUS_ENFORCED:-false}")
+
 # Same release/dist the SDK computes at runtime: <bundle id>@<version>+<build>.
 VERSION_LINE="$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')"
 export SENTRY_RELEASE="dev.hrvojebencik.oboje@${VERSION_LINE}"
@@ -46,7 +50,7 @@ upload_symbols() {
 }
 case "${1:-}" in
   android)
-    flutter build appbundle --release ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE"
+    flutter build appbundle --release "${PLUS_DEFINE[@]}" ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE"
     jarsigner -verify build/app/outputs/bundle/release/app-release.aab | tail -1
     upload_symbols
     ;;
@@ -72,7 +76,7 @@ PLIST
     # Flutter builds the archive and an IPA; uploading is a separate export
     # from the same archive (flutter build ipa crashes after an upload
     # export because it expects build/ios/ipa to exist).
-    flutter build ipa --release ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE" \
+    flutter build ipa --release "${PLUS_DEFINE[@]}" ${OBFUSCATE[@]+"${OBFUSCATE[@]}"} --dart-define-from-file="$ENV_FILE" \
       --export-options-plist="$OPTS_DIR/export.plist"
     if [ "${2:-}" = "--upload" ]; then
       write_opts upload
