@@ -495,6 +495,28 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _plusUntilMeta = const VerificationMeta(
+    'plusUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> plusUntil = GeneratedColumn<DateTime>(
+    'plus_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _plusSourceMeta = const VerificationMeta(
+    'plusSource',
+  );
+  @override
+  late final GeneratedColumn<String> plusSource = GeneratedColumn<String>(
+    'plus_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -528,6 +550,8 @@ class $PartnershipsTable extends Partnerships
     currency,
     connectedAt,
     archivedAt,
+    plusUntil,
+    plusSource,
     createdAt,
     updatedAt,
   ];
@@ -604,6 +628,18 @@ class $PartnershipsTable extends Partnerships
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
       );
     }
+    if (data.containsKey('plus_until')) {
+      context.handle(
+        _plusUntilMeta,
+        plusUntil.isAcceptableOrUnknown(data['plus_until']!, _plusUntilMeta),
+      );
+    }
+    if (data.containsKey('plus_source')) {
+      context.handle(
+        _plusSourceMeta,
+        plusSource.isAcceptableOrUnknown(data['plus_source']!, _plusSourceMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -667,6 +703,14 @@ class $PartnershipsTable extends Partnerships
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      plusUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}plus_until'],
+      ),
+      plusSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plus_source'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -697,6 +741,12 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
   final String currency;
   final DateTime? connectedAt;
   final DateTime? archivedAt;
+
+  /// Oboje Plus entitlement end, set server-side only (never by the client).
+  final DateTime? plusUntil;
+
+  /// `app_store`, `play_store` or `promo`.
+  final String? plusSource;
   final DateTime createdAt;
   final DateTime updatedAt;
   const PartnershipRow({
@@ -709,6 +759,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     required this.currency,
     this.connectedAt,
     this.archivedAt,
+    this.plusUntil,
+    this.plusSource,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -734,6 +786,12 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
+    if (!nullToAbsent || plusUntil != null) {
+      map['plus_until'] = Variable<DateTime>(plusUntil);
+    }
+    if (!nullToAbsent || plusSource != null) {
+      map['plus_source'] = Variable<String>(plusSource);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -756,6 +814,12 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      plusUntil: plusUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plusUntil),
+      plusSource: plusSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plusSource),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -778,6 +842,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       currency: serializer.fromJson<String>(json['currency']),
       connectedAt: serializer.fromJson<DateTime?>(json['connectedAt']),
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      plusUntil: serializer.fromJson<DateTime?>(json['plusUntil']),
+      plusSource: serializer.fromJson<String?>(json['plusSource']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -797,6 +863,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       'currency': serializer.toJson<String>(currency),
       'connectedAt': serializer.toJson<DateTime?>(connectedAt),
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'plusUntil': serializer.toJson<DateTime?>(plusUntil),
+      'plusSource': serializer.toJson<String?>(plusSource),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -812,6 +880,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     String? currency,
     Value<DateTime?> connectedAt = const Value.absent(),
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<DateTime?> plusUntil = const Value.absent(),
+    Value<String?> plusSource = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => PartnershipRow(
@@ -824,6 +894,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     currency: currency ?? this.currency,
     connectedAt: connectedAt.present ? connectedAt.value : this.connectedAt,
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    plusUntil: plusUntil.present ? plusUntil.value : this.plusUntil,
+    plusSource: plusSource.present ? plusSource.value : this.plusSource,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -846,6 +918,10 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      plusUntil: data.plusUntil.present ? data.plusUntil.value : this.plusUntil,
+      plusSource: data.plusSource.present
+          ? data.plusSource.value
+          : this.plusSource,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -863,6 +939,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           ..write('currency: $currency, ')
           ..write('connectedAt: $connectedAt, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('plusUntil: $plusUntil, ')
+          ..write('plusSource: $plusSource, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -880,6 +958,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     currency,
     connectedAt,
     archivedAt,
+    plusUntil,
+    plusSource,
     createdAt,
     updatedAt,
   );
@@ -896,6 +976,8 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           other.currency == this.currency &&
           other.connectedAt == this.connectedAt &&
           other.archivedAt == this.archivedAt &&
+          other.plusUntil == this.plusUntil &&
+          other.plusSource == this.plusSource &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -910,6 +992,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
   final Value<String> currency;
   final Value<DateTime?> connectedAt;
   final Value<DateTime?> archivedAt;
+  final Value<DateTime?> plusUntil;
+  final Value<String?> plusSource;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -923,6 +1007,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     this.currency = const Value.absent(),
     this.connectedAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.plusUntil = const Value.absent(),
+    this.plusSource = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -937,6 +1023,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     required String currency,
     this.connectedAt = const Value.absent(),
     this.archivedAt = const Value.absent(),
+    this.plusUntil = const Value.absent(),
+    this.plusSource = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -958,6 +1046,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Expression<String>? currency,
     Expression<DateTime>? connectedAt,
     Expression<DateTime>? archivedAt,
+    Expression<DateTime>? plusUntil,
+    Expression<String>? plusSource,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -972,6 +1062,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       if (currency != null) 'currency': currency,
       if (connectedAt != null) 'connected_at': connectedAt,
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (plusUntil != null) 'plus_until': plusUntil,
+      if (plusSource != null) 'plus_source': plusSource,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -988,6 +1080,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Value<String>? currency,
     Value<DateTime?>? connectedAt,
     Value<DateTime?>? archivedAt,
+    Value<DateTime?>? plusUntil,
+    Value<String?>? plusSource,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1002,6 +1096,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       currency: currency ?? this.currency,
       connectedAt: connectedAt ?? this.connectedAt,
       archivedAt: archivedAt ?? this.archivedAt,
+      plusUntil: plusUntil ?? this.plusUntil,
+      plusSource: plusSource ?? this.plusSource,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1040,6 +1136,12 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
     }
+    if (plusUntil.present) {
+      map['plus_until'] = Variable<DateTime>(plusUntil.value);
+    }
+    if (plusSource.present) {
+      map['plus_source'] = Variable<String>(plusSource.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1064,6 +1166,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
           ..write('currency: $currency, ')
           ..write('connectedAt: $connectedAt, ')
           ..write('archivedAt: $archivedAt, ')
+          ..write('plusUntil: $plusUntil, ')
+          ..write('plusSource: $plusSource, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -8581,6 +8685,8 @@ typedef $$PartnershipsTableCreateCompanionBuilder =
       required String currency,
       Value<DateTime?> connectedAt,
       Value<DateTime?> archivedAt,
+      Value<DateTime?> plusUntil,
+      Value<String?> plusSource,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -8596,6 +8702,8 @@ typedef $$PartnershipsTableUpdateCompanionBuilder =
       Value<String> currency,
       Value<DateTime?> connectedAt,
       Value<DateTime?> archivedAt,
+      Value<DateTime?> plusUntil,
+      Value<String?> plusSource,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -8653,6 +8761,16 @@ class $$PartnershipsTableFilterComposer
 
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get plusUntil => $composableBuilder(
+    column: $table.plusUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plusSource => $composableBuilder(
+    column: $table.plusSource,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8721,6 +8839,16 @@ class $$PartnershipsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get plusUntil => $composableBuilder(
+    column: $table.plusUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plusSource => $composableBuilder(
+    column: $table.plusSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -8776,6 +8904,14 @@ class $$PartnershipsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get plusUntil =>
+      $composableBuilder(column: $table.plusUntil, builder: (column) => column);
+
+  GeneratedColumn<String> get plusSource => $composableBuilder(
+    column: $table.plusSource,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -8823,6 +8959,8 @@ class $$PartnershipsTableTableManager
                 Value<String> currency = const Value.absent(),
                 Value<DateTime?> connectedAt = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<DateTime?> plusUntil = const Value.absent(),
+                Value<String?> plusSource = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8836,6 +8974,8 @@ class $$PartnershipsTableTableManager
                 currency: currency,
                 connectedAt: connectedAt,
                 archivedAt: archivedAt,
+                plusUntil: plusUntil,
+                plusSource: plusSource,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -8851,6 +8991,8 @@ class $$PartnershipsTableTableManager
                 required String currency,
                 Value<DateTime?> connectedAt = const Value.absent(),
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<DateTime?> plusUntil = const Value.absent(),
+                Value<String?> plusSource = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -8864,6 +9006,8 @@ class $$PartnershipsTableTableManager
                 currency: currency,
                 connectedAt: connectedAt,
                 archivedAt: archivedAt,
+                plusUntil: plusUntil,
+                plusSource: plusSource,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

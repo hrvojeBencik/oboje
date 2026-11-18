@@ -11,6 +11,8 @@ import 'package:twogether_app/core/session/current_partnership.dart';
 import 'package:twogether_app/core/util/clock.dart';
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart';
 
+import 'legacy_list_items.dart';
+
 void main() {
   final DateTime now = DateTime.utc(2026, 1, 1);
 
@@ -72,6 +74,7 @@ void main() {
             'created_at, updated_at, list_id, text, position) VALUES '
             "('old','p','u',1,1,'l','Old',0)",
           );
+          raw.execute(kPartnershipsV5Sql);
           raw.execute('PRAGMA user_version = 4');
         },
       ),

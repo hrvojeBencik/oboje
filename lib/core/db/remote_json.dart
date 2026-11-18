@@ -62,6 +62,8 @@ extension PartnershipRowRemoteJson on PartnershipRow {
     'currency': currency,
     'connected_at': _isoOrNull(connectedAt),
     'archived_at': _isoOrNull(archivedAt),
+    'plus_until': _isoOrNull(plusUntil),
+    'plus_source': plusSource,
     'created_at': _iso(createdAt),
     'updated_at': _iso(updatedAt),
   };
@@ -243,6 +245,8 @@ class RemoteJson {
         currency: json['currency']! as String,
         connectedAt: _parseDateOrNull(json, 'connected_at'),
         archivedAt: _parseDateOrNull(json, 'archived_at'),
+        plusUntil: _parseDateOrNull(json, 'plus_until'),
+        plusSource: json['plus_source'] as String?,
         createdAt: _parseDate(json, 'created_at'),
         updatedAt: _parseDate(json, 'updated_at'),
       );

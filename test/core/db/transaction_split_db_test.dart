@@ -105,6 +105,7 @@ void main() {
               )
             ''');
             raw.execute(kListItemsV4Sql);
+            raw.execute(kPartnershipsV5Sql);
             raw.execute('PRAGMA user_version = 1');
           },
         ),

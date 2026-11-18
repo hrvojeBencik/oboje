@@ -193,6 +193,7 @@ class SupabasePartnershipRepository implements PartnershipRepository {
     currency: row.currency,
     connectedAt: row.connectedAt,
     archivedAt: row.archivedAt,
+    plusUntil: row.plusUntil,
   );
 
   PairingFailure _mapError(PostgrestException e) {

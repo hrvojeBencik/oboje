@@ -18,6 +18,14 @@ class CurrentPartnership {
   String? _partnerId;
   final ValueNotifier<String?> _currency = ValueNotifier<String?>(null);
   String? _user1Id;
+  final ValueNotifier<DateTime?> _plusUntil = ValueNotifier<DateTime?>(null);
+
+  /// When the partnership's Oboje Plus entitlement ends (`null`: never
+  /// had it). Mirrored from the server; `PlusAccess` derives from it.
+  ValueListenable<DateTime?> get plusUntilListenable => _plusUntil;
+
+  /// See [plusUntilListenable].
+  DateTime? get plusUntil => _plusUntil.value;
 
   /// The id of the active partnership, or `null` if there isn't one.
   String? get partnershipId => _partnershipId;
@@ -64,12 +72,14 @@ class CurrentPartnership {
     required String partnerId,
     required String currency,
     String? user1Id,
+    DateTime? plusUntil,
   }) {
     _partnershipId = partnershipId;
     _userId = userId;
     _partnerId = partnerId;
     _currency.value = currency;
     _user1Id = user1Id;
+    _plusUntil.value = plusUntil;
   }
 
   /// Resets every field to `null`.
@@ -79,6 +89,7 @@ class CurrentPartnership {
     _partnerId = null;
     _currency.value = null;
     _user1Id = null;
+    _plusUntil.value = null;
   }
 
   /// [partnershipId], or throws a [StateError] if there is no active
