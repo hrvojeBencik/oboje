@@ -10,11 +10,11 @@ import '../domain/push_message.dart';
 
 /// [PushGateway] on Firebase Cloud Messaging.
 ///
-/// Uses `getToken` / `deleteToken` / `onTokenRefresh`, which firebase_messaging
-/// 17 marks deprecated in favour of `register()` / `onRegistered`. Those
-/// return a Firebase Installation ID for "direct send", not the classic FCM
-/// registration token that the HTTP v1 `message.token` field (and
-/// `notify-partner`) expects, so the classic calls stay on purpose.
+/// Pinned to firebase_messaging 16.7.1 / firebase_core 4.15.2 on purpose:
+/// the 17.x line pins firebase-ios-sdk 13.1.1, which cannot be resolved
+/// together with google_sign_in_ios (GoogleSignIn 9 needs GTMSessionFetcher
+/// 3.x, Firebase 13 needs 4+) under Swift Package Manager. 16.x also still
+/// has the classic `getToken` the HTTP v1 `message.token` field expects.
 ///
 /// Firebase is initialised lazily, on first use, from the native config
 /// files (`google-services.json`, `GoogleService-Info.plist`), so there is
@@ -70,7 +70,6 @@ class FirebasePushGateway implements PushGateway {
   Future<String?> getToken() async {
     if (!await _ensureInit()) return null;
     try {
-      // ignore: deprecated_member_use
       return await _messaging.getToken();
     } catch (error) {
       // iOS without an APNs token yet (simulator, no network): the refresh
@@ -84,7 +83,6 @@ class FirebasePushGateway implements PushGateway {
   Future<void> deleteToken() async {
     if (!await _ensureInit()) return;
     try {
-      // ignore: deprecated_member_use
       await _messaging.deleteToken();
     } catch (error) {
       debugPrint('FirebasePushGateway: deleteToken failed: $error');
@@ -94,7 +92,6 @@ class FirebasePushGateway implements PushGateway {
   @override
   Stream<String> get tokenRefresh async* {
     if (!await _ensureInit()) return;
-    // ignore: deprecated_member_use
     yield* _messaging.onTokenRefresh;
   }
 
