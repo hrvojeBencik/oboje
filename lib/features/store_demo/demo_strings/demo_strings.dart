@@ -1,5 +1,7 @@
 import 'demo_strings_en.dart';
+import 'demo_strings_es.dart';
 import 'demo_strings_hr.dart';
+import 'demo_strings_it.dart';
 
 /// Every user-visible text the store demo seeds (list, item, category,
 /// fund and event names, notes, partner names) plus the demo currency, for
@@ -108,8 +110,12 @@ class DemoStrings {
 /// its own file. The ONLY place that lists the demo locales.
 DemoStrings demoStringsFor(String languageCode) {
   switch (languageCode) {
+    case 'es':
+      return demoStringsEs;
     case 'hr':
       return demoStringsHr;
+    case 'it':
+      return demoStringsIt;
     default:
       return demoStringsEn;
   }
