@@ -1,3 +1,5 @@
+import '../../../../core/util/locale_case.dart';
+
 /// One past item text from the couple's history (any list, checked or
 /// soft-deleted included), with when it was added.
 class ItemHistoryEntry {
@@ -33,7 +35,7 @@ final RegExp _whitespace = RegExp(r'\s+');
 String normalizeItemText(String text) {
   final String collapsed = text.trim().replaceAll(_whitespace, ' ');
   final StringBuffer out = StringBuffer();
-  for (final String ch in collapsed.toLowerCase().split('')) {
+  for (final String ch in foldCase(collapsed).split('')) {
     out.write(_folds[ch] ?? ch);
   }
   return out.toString();

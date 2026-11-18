@@ -10,6 +10,7 @@ import '../../domain/entities/transaction.dart';
 import '../../domain/transaction_day_group.dart';
 import 'transaction_row.dart';
 import '../../../../shared/widgets/app_swipe_to_delete.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// One day's caption ("TODAY · THU 10 SEP" / "YESTERDAY · WED 9 SEP" /
 /// "MON 8 SEP", spec §5.2) plus an `AppCard` of swipe-to-delete
@@ -49,9 +50,9 @@ class TransactionGroup extends StatelessWidget {
   String _label(AppLocalizations l10n) {
     final DateTime todayDate = DateTime(today.year, today.month, today.day);
     final DateTime yesterday = todayDate.subtract(const Duration(days: 1));
-    final String formatted = DateFormat('EEE d MMM')
-        .format(group.day)
-        .toUpperCase();
+    final String formatted = upperCase(
+      DateFormat('EEE d MMM').format(group.day),
+    );
     if (group.day == todayDate) return '${l10n.todayLabel} · $formatted';
     if (group.day == yesterday) return '${l10n.yesterdayLabel} · $formatted';
     return formatted;

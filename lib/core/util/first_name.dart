@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart' show StringCharacters;
 
+import 'locale_case.dart';
+
 /// The first whitespace-separated word of [displayName], for running text
 /// ("Hrvoje logged 5.000,00 din.", "shared with Hrvoje"). A person who
 /// signed up with a full name is addressed by their first name only; the
@@ -24,5 +26,5 @@ String? firstNameOrNull(String? displayName) =>
 /// blank. Safe for emoji (takes a whole grapheme, not a UTF-16 unit).
 String nameInitial(String? name) {
   final String trimmed = (name ?? '').trim();
-  return trimmed.isEmpty ? '?' : trimmed.characters.first.toUpperCase();
+  return trimmed.isEmpty ? '?' : upperCase(trimmed.characters.first);
 }

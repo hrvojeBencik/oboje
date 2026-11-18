@@ -8,6 +8,7 @@ import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../domain/entities/shopping_list.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// One list on the Lists screen (ListCard README): an optional leading
 /// [dragHandle], a 40px `accent-soft` tile with the list's monogram, the
@@ -37,9 +38,9 @@ class ListCard extends StatelessWidget {
     if (words.isEmpty) return '';
     if (words.length == 1) {
       final String w = words.first;
-      return (w.length >= 2 ? w.substring(0, 2) : w).toUpperCase();
+      return upperCase(w.length >= 2 ? w.substring(0, 2) : w);
     }
-    return (words[0][0] + words[1][0]).toUpperCase();
+    return upperCase(words[0][0] + words[1][0]);
   }
 
   String _subtitle(AppLocalizations l10n) {

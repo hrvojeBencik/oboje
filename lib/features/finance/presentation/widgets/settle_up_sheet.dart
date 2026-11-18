@@ -13,6 +13,7 @@ import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../domain/balance.dart';
 import 'settle_up_success_mark.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// Opens the one-step settle-up confirmation (screen 18): who pays whom,
 /// the amount, how it builds up month by month, and a button that records
@@ -251,7 +252,7 @@ class _Initial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppAvatar(
-    initials: name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+    initials: name.isEmpty ? '?' : upperCase(name.characters.first),
     tone: tone,
     size: AppSizing.avatarLarge,
   );

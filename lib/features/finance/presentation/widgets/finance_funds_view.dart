@@ -9,6 +9,7 @@ import '../../domain/entities/fund.dart';
 import '../bloc/finance_state.dart';
 import 'fund_card.dart';
 import 'fund_form_sheet.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// The Funds segment: one [FundCard] per fund, or a simple empty state
 /// with a "New fund" action when there are none yet.
@@ -58,4 +59,4 @@ class FinanceFundsView extends StatelessWidget {
 }
 
 String? _initial(String? name) =>
-    name == null || name.isEmpty ? null : name.characters.first.toUpperCase();
+    name == null || name.isEmpty ? null : upperCase(name.characters.first);

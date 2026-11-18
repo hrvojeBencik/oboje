@@ -14,6 +14,7 @@ import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import 'category_monogram.dart';
 import 'transaction_row_style.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// One money movement in a day group (TransactionRow README): a 40px
 /// tile tinted by who paid, a `body-lg` title (the note, falling back to
@@ -55,7 +56,7 @@ class TransactionRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   String _initial(String? name) =>
-      name == null || name.isEmpty ? '?' : name.characters.first.toUpperCase();
+      name == null || name.isEmpty ? '?' : upperCase(name.characters.first);
 
   @override
   Widget build(BuildContext context) {

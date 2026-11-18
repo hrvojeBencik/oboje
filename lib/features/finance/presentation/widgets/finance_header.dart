@@ -12,6 +12,7 @@ import '../../../../shared/widgets/app_balance_hero.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
 import 'settle_up_sheet.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// Month caption ("SEPTEMBER SPEND", with chevrons either side to move
 /// months), the 36px spend total and an overflow menu
@@ -29,9 +30,7 @@ class FinanceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final FinanceCubit cubit = context.read<FinanceCubit>();
-    final String monthName = DateFormat('LLLL')
-        .format(state.month)
-        .toUpperCase();
+    final String monthName = upperCase(DateFormat('LLLL').format(state.month));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

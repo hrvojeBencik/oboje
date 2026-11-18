@@ -7,6 +7,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../domain/entities/list_item.dart';
+import '../../../../core/util/locale_case.dart';
 
 /// Cost, due date and assignee avatar for a complex list item, matching
 /// the caption + small-avatar meta row under the label in
@@ -49,7 +50,7 @@ class ComplexItemMeta extends StatelessWidget {
     final String? name = kind == AuthorKind.me ? myName : partnerName;
     if (name == null || name.isEmpty) return null;
     return (
-      initials: name[0].toUpperCase(),
+      initials: upperCase(name[0]),
       tone: kind == AuthorKind.me ? AppAvatarTone.me : AppAvatarTone.partner,
     );
   }
