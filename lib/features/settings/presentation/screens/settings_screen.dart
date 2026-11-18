@@ -16,6 +16,7 @@ import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_language_section.dart';
 import '../widgets/settings_currency_section.dart';
 import '../widgets/settings_legal_section.dart';
+import '../widgets/settings_notifications_section.dart';
 import '../widgets/settings_partner_section.dart';
 import '../widgets/settings_phone_calendars_section.dart';
 import '../widgets/settings_profile_section.dart';
@@ -135,6 +136,10 @@ class _SettingsList extends StatelessWidget {
           const SizedBox(height: AppSpacing.space4),
           const SettingsLanguageSection(),
           const SizedBox(height: AppSpacing.space4),
+          if (data.partnership != null) ...[
+            const SettingsNotificationsSection(),
+            const SizedBox(height: AppSpacing.space4),
+          ],
           const SettingsPhoneCalendarsSection(),
           const SizedBox(height: AppSpacing.space4),
           const SettingsLegalSection(),

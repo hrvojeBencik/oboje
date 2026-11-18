@@ -1741,4 +1741,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String widgetMore(int count) {
     return '+$count more';
   }
+
+  @override
+  String pushPrimerTitle(String name) {
+    return 'Get a nudge when $name adds something?';
+  }
+
+  @override
+  String get pushPrimerTitleNoName =>
+      'Get a nudge when your partner adds something?';
+
+  @override
+  String get pushPrimerBody =>
+      'We\'ll tell you about shared lists, expenses and plans. You pick what, and you can set quiet hours.';
+
+  @override
+  String get pushPrimerAccept => 'Turn on';
+
+  @override
+  String get pushPrimerDecline => 'Not now';
+
+  @override
+  String get pushToastOpen => 'Open';
+
+  @override
+  String get settingsNotificationsSection => 'NOTIFICATIONS';
+
+  @override
+  String get notifEnabled => 'Notifications';
+
+  @override
+  String get notifLists => 'List changes';
+
+  @override
+  String get notifExpenses => 'Expenses';
+
+  @override
+  String get notifCalendar => 'Calendar';
+
+  @override
+  String get notifSettle => 'Settle up';
+
+  @override
+  String get notifQuietHours => 'Quiet hours';
+
+  @override
+  String get notifQuietFrom => 'From';
+
+  @override
+  String get notifQuietTo => 'To';
+
+  @override
+  String get notifQuietHint => 'No notifications between these times.';
+
+  @override
+  String get notifSystemOff =>
+      'Notifications are off for Oboje in your phone\'s settings. You can allow them there whenever you like.';
 }

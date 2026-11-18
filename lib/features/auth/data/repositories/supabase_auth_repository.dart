@@ -12,6 +12,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import '../../../../core/config/app_config.dart';
+import '../../../push/data/push_registrar.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -33,9 +34,10 @@ String _generateNonce([int length = 32]) {
 /// `FakeAuthRepository` instead (see `core/testing/fake_auth_repository.dart`).
 @LazySingleton(as: AuthRepository, env: [Environment.prod])
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._client);
+  SupabaseAuthRepository(this._client, this._push);
 
   final SupabaseClient _client;
+  final PushRegistrar _push;
   bool _googleInitialized = false;
 
   @override
@@ -211,6 +213,8 @@ class SupabaseAuthRepository implements AuthRepository {
       // request never got an answer.
       throw const AccountDeletionFailure(offline: true);
     }
+    // The server erased the token rows with the account; drop the local one.
+    await _push.dropLocalToken();
     // The server has deleted the user, so a global sign-out would be
     // rejected: end the session on this device only.
     try {
@@ -227,6 +231,9 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    // While the session can still authorise it: this phone stops getting
+    // the partner's notifications for the account that is leaving.
+    await _push.unregister();
     await _client.auth.signOut();
     if (_googleInitialized) {
       try {

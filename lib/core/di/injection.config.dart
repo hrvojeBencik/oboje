@@ -48,16 +48,21 @@ import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart
     as _i716;
 import 'package:twogether_app/core/testing/fake_device_calendar_source.dart'
     as _i42;
+import 'package:twogether_app/core/testing/fake_device_token_repository.dart'
+    as _i168;
 import 'package:twogether_app/core/testing/fake_haptics_store.dart' as _i481;
 import 'package:twogether_app/core/testing/fake_hint_store.dart' as _i934;
 import 'package:twogether_app/core/testing/fake_locale_store.dart' as _i330;
 import 'package:twogether_app/core/testing/fake_notification_gateway.dart'
     as _i965;
+import 'package:twogether_app/core/testing/fake_notification_prefs_repository.dart'
+    as _i147;
 import 'package:twogether_app/core/testing/fake_partnership_repository.dart'
     as _i338;
 import 'package:twogether_app/core/testing/fake_photo_picker.dart' as _i1021;
 import 'package:twogether_app/core/testing/fake_profile_repository.dart'
     as _i706;
+import 'package:twogether_app/core/testing/fake_push_gateway.dart' as _i792;
 import 'package:twogether_app/core/testing/fake_theme_mode_store.dart' as _i739;
 import 'package:twogether_app/core/theme/theme_mode_cubit.dart' as _i237;
 import 'package:twogether_app/core/theme/theme_mode_store.dart' as _i810;
@@ -73,7 +78,7 @@ import 'package:twogether_app/features/attachments/data/repositories/drift_attac
 import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart'
     as _i197;
 import 'package:twogether_app/features/auth/data/repositories/supabase_auth_repository.dart'
-    as _i894;
+    as _i895;
 import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart'
     as _i99;
 import 'package:twogether_app/features/auth/domain/usecases/delete_account_use_case.dart'
@@ -209,7 +214,7 @@ import 'package:twogether_app/features/home/presentation/bloc/home_cubit.dart'
 import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i795;
 import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart'
-    as _i895;
+    as _i894;
 import 'package:twogether_app/features/lists/domain/usecases/add_item_use_case.dart'
     as _i285;
 import 'package:twogether_app/features/lists/domain/usecases/create_list_use_case.dart'
@@ -274,6 +279,25 @@ import 'package:twogether_app/features/profile/domain/repositories/profile_repos
     as _i118;
 import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_cubit.dart'
     as _i598;
+import 'package:twogether_app/features/push/data/firebase_push_gateway.dart'
+    as _i439;
+import 'package:twogether_app/features/push/data/push_coordinator.dart'
+    as _i522;
+import 'package:twogether_app/features/push/data/push_registrar.dart' as _i51;
+import 'package:twogether_app/features/push/data/supabase_device_token_repository.dart'
+    as _i692;
+import 'package:twogether_app/features/push/data/supabase_notification_prefs_repository.dart'
+    as _i76;
+import 'package:twogether_app/features/push/domain/device_token_repository.dart'
+    as _i133;
+import 'package:twogether_app/features/push/domain/notification_prefs_repository.dart'
+    as _i1022;
+import 'package:twogether_app/features/push/domain/push_gateway.dart' as _i964;
+import 'package:twogether_app/features/push/domain/push_ui.dart' as _i7;
+import 'package:twogether_app/features/push/presentation/bloc/notification_prefs_cubit.dart'
+    as _i298;
+import 'package:twogether_app/features/push/presentation/root_push_ui.dart'
+    as _i448;
 import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart'
     as _i212;
 import 'package:twogether_app/features/settings/presentation/bloc/change_currency_cubit.dart'
@@ -323,6 +347,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i846.LastUsedList>(() => _i846.LastUsedList());
     gh.lazySingleton<_i470.AttachmentFiles>(() => _i470.AttachmentFiles());
     gh.lazySingleton<_i74.LinkOpener>(() => _i74.UrlLauncherLinkOpener());
+    gh.lazySingleton<_i133.DeviceTokenRepository>(
+      () => _i168.FakeDeviceTokenRepository(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i277.PhotoPicker>(
       () => _i1021.FakePhotoPicker(),
       registerFor: {_test},
@@ -338,10 +366,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i810.ThemeModeStore>(
       () => _i739.FakeThemeModeStore(),
       registerFor: {_test},
-    );
-    gh.lazySingleton<_i99.AuthRepository>(
-      () => _i894.SupabaseAuthRepository(gh<_i454.SupabaseClient>()),
-      registerFor: {_prod},
     );
     gh.lazySingleton<_i761.NotificationGateway>(
       () => _i965.FakeNotificationGateway(),
@@ -367,12 +391,29 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1013.QuickActionsGateway>(
       () => _i1013.PluginQuickActionsGateway(),
     );
+    gh.lazySingleton<_i964.PushGateway>(
+      () => _i792.FakePushGateway(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i436.HintStore>(
       () => _i934.FakeHintStore(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i1022.NotificationPrefsRepository>(
+      () =>
+          _i76.SupabaseNotificationPrefsRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i133.DeviceTokenRepository>(
+      () => _i692.SupabaseDeviceTokenRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i118.ProfileRepository>(
       () => _i706.FakeProfileRepository(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i1022.NotificationPrefsRepository>(
+      () => _i147.FakeNotificationPrefsRepository(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i292.LocaleStore>(
@@ -382,27 +423,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i129.PartnershipRepository>(
       () => _i338.FakePartnershipRepository(),
       registerFor: {_test},
-    );
-    gh.factory<_i187.DeleteAccountUseCase>(
-      () => _i187.DeleteAccountUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i48.SendPasswordResetUseCase>(
-      () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i299.SignInWithAppleUseCase>(
-      () => _i299.SignInWithAppleUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i14.SignInWithEmailUseCase>(
-      () => _i14.SignInWithEmailUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i638.SignInWithGoogleUseCase>(
-      () => _i638.SignInWithGoogleUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i127.SignOutUseCase>(
-      () => _i127.SignOutUseCase(gh<_i99.AuthRepository>()),
-    );
-    gh.factory<_i266.SignUpWithEmailUseCase>(
-      () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
     );
     gh.lazySingleton<_i510.DeepLinkSource>(
       () => _i510.AppLinksDeepLinkSource(),
@@ -422,6 +442,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.testDb,
       registerFor: {_test},
     );
+    gh.lazySingleton<_i964.PushGateway>(
+      () => _i439.FirebasePushGateway(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i322.DeviceCalendarSource>(
       () => _i353.PluginDeviceCalendarSource(),
       registerFor: {_prod},
@@ -434,16 +458,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i111.FileDeviceCalendarPrefsStore(),
       registerFor: {_prod},
     );
-    gh.factory<_i829.AuthCubit>(
-      () => _i829.AuthCubit(
-        gh<_i299.SignInWithAppleUseCase>(),
-        gh<_i638.SignInWithGoogleUseCase>(),
-        gh<_i14.SignInWithEmailUseCase>(),
-        gh<_i266.SignUpWithEmailUseCase>(),
-        gh<_i48.SendPasswordResetUseCase>(),
-        gh<_i127.SignOutUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i590.AppDatabase>(
       () => registerModule.db,
       registerFor: {_prod},
@@ -455,7 +469,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
-    gh.lazySingleton<_i895.ListsRepository>(
+    gh.lazySingleton<_i894.ListsRepository>(
       () => _i795.DriftListsRepository(
         gh<_i590.AppDatabase>(),
         gh<_i715.CurrentPartnership>(),
@@ -567,52 +581,52 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i285.AddItemUseCase>(
-      () => _i285.AddItemUseCase(gh<_i895.ListsRepository>()),
+      () => _i285.AddItemUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i516.CreateListUseCase>(
-      () => _i516.CreateListUseCase(gh<_i895.ListsRepository>()),
+      () => _i516.CreateListUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i182.DeleteItemUseCase>(
-      () => _i182.DeleteItemUseCase(gh<_i895.ListsRepository>()),
+      () => _i182.DeleteItemUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i430.DeleteListUseCase>(
-      () => _i430.DeleteListUseCase(gh<_i895.ListsRepository>()),
+      () => _i430.DeleteListUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i95.GetItemHistoryUseCase>(
-      () => _i95.GetItemHistoryUseCase(gh<_i895.ListsRepository>()),
+      () => _i95.GetItemHistoryUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i759.MarkPurchasedUseCase>(
-      () => _i759.MarkPurchasedUseCase(gh<_i895.ListsRepository>()),
+      () => _i759.MarkPurchasedUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i472.RenameListUseCase>(
-      () => _i472.RenameListUseCase(gh<_i895.ListsRepository>()),
+      () => _i472.RenameListUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i872.ReorderItemsUseCase>(
-      () => _i872.ReorderItemsUseCase(gh<_i895.ListsRepository>()),
+      () => _i872.ReorderItemsUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i923.ReorderListsUseCase>(
-      () => _i923.ReorderListsUseCase(gh<_i895.ListsRepository>()),
+      () => _i923.ReorderListsUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i658.SetCheckedUseCase>(
-      () => _i658.SetCheckedUseCase(gh<_i895.ListsRepository>()),
+      () => _i658.SetCheckedUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i1004.SetListBudgetUseCase>(
-      () => _i1004.SetListBudgetUseCase(gh<_i895.ListsRepository>()),
+      () => _i1004.SetListBudgetUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i1006.UpdateItemUseCase>(
-      () => _i1006.UpdateItemUseCase(gh<_i895.ListsRepository>()),
+      () => _i1006.UpdateItemUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i942.WatchItemUseCase>(
-      () => _i942.WatchItemUseCase(gh<_i895.ListsRepository>()),
+      () => _i942.WatchItemUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i513.WatchItemsUseCase>(
-      () => _i513.WatchItemsUseCase(gh<_i895.ListsRepository>()),
+      () => _i513.WatchItemsUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i797.WatchListUseCase>(
-      () => _i797.WatchListUseCase(gh<_i895.ListsRepository>()),
+      () => _i797.WatchListUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factory<_i215.WatchListsUseCase>(
-      () => _i215.WatchListsUseCase(gh<_i895.ListsRepository>()),
+      () => _i215.WatchListsUseCase(gh<_i894.ListsRepository>()),
     );
     gh.factoryParam<_i671.ListDetailCubit, String, dynamic>(
       (listId, _) => _i671.ListDetailCubit(
@@ -663,12 +677,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.lazySingleton<_i374.NotificationTapRouter>(
-      () => _i374.NotificationTapRouter(
-        gh<_i761.NotificationGateway>(),
-        gh<_i247.RootNavigator>(),
-      ),
-    );
     gh.factory<_i630.AddEventUseCase>(
       () => _i630.AddEventUseCase(gh<_i597.EventsRepository>()),
     );
@@ -700,7 +708,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i563.PurchaseToExpenseBridge(
         gh<_i333.AppEventBus>(),
         gh<_i247.RootNavigator>(),
-        gh<_i895.ListsRepository>(),
+        gh<_i894.ListsRepository>(),
       ),
     );
     gh.factory<_i734.CreatePartnershipUseCase>(
@@ -780,6 +788,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i197.AttachmentsRepository>(),
       ),
     );
+    gh.lazySingleton<_i51.PushRegistrar>(
+      () => _i51.PushRegistrar(
+        gh<_i964.PushGateway>(),
+        gh<_i133.DeviceTokenRepository>(),
+        gh<_i1022.NotificationPrefsRepository>(),
+        gh<_i955.LocaleCubit>(),
+      ),
+    );
     gh.factory<_i628.ListsCubit>(
       () => _i628.ListsCubit(
         gh<_i215.WatchListsUseCase>(),
@@ -795,6 +811,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i60.RemoteStore>(),
         gh<_i841.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i99.AuthRepository>(
+      () => _i895.SupabaseAuthRepository(
+        gh<_i454.SupabaseClient>(),
+        gh<_i51.PushRegistrar>(),
+      ),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i365.PartnerActivityRepository>(
       () => _i672.DriftPartnerActivityRepository(
@@ -902,6 +925,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
       ),
     );
+    gh.factory<_i298.NotificationPrefsCubit>(
+      () => _i298.NotificationPrefsCubit(
+        gh<_i1022.NotificationPrefsRepository>(),
+        gh<_i51.PushRegistrar>(),
+      ),
+    );
     gh.lazySingleton<_i142.LifecycleSync>(
       () => _i142.LifecycleSync(gh<_i996.SyncEngine>(), gh<_i60.RemoteStore>()),
     );
@@ -915,6 +944,27 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i422.DeviceCalendarCubit>(),
         gh<_i322.DeviceCalendarSource>(),
       ),
+    );
+    gh.factory<_i187.DeleteAccountUseCase>(
+      () => _i187.DeleteAccountUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i48.SendPasswordResetUseCase>(
+      () => _i48.SendPasswordResetUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i299.SignInWithAppleUseCase>(
+      () => _i299.SignInWithAppleUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i14.SignInWithEmailUseCase>(
+      () => _i14.SignInWithEmailUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i638.SignInWithGoogleUseCase>(
+      () => _i638.SignInWithGoogleUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i127.SignOutUseCase>(
+      () => _i127.SignOutUseCase(gh<_i99.AuthRepository>()),
+    );
+    gh.factory<_i266.SignUpWithEmailUseCase>(
+      () => _i266.SignUpWithEmailUseCase(gh<_i99.AuthRepository>()),
     );
     gh.factory<_i864.RecurringCubit>(
       () => _i864.RecurringCubit(
@@ -939,6 +989,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i841.Clock>(),
         gh<_i715.CurrentPartnership>(),
         gh<_i590.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i829.AuthCubit>(
+      () => _i829.AuthCubit(
+        gh<_i299.SignInWithAppleUseCase>(),
+        gh<_i638.SignInWithGoogleUseCase>(),
+        gh<_i14.SignInWithEmailUseCase>(),
+        gh<_i266.SignUpWithEmailUseCase>(),
+        gh<_i48.SendPasswordResetUseCase>(),
+        gh<_i127.SignOutUseCase>(),
       ),
     );
     gh.lazySingleton<_i212.SessionCubit>(
@@ -1002,6 +1062,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i432.AppActionUi>(),
       ),
     );
+    gh.lazySingleton<_i7.PushUi>(
+      () => _i448.RootPushUi(
+        gh<_i247.RootNavigator>(),
+        gh<_i533.AppRouter>(),
+        gh<_i676.AppActionDispatcher>(),
+      ),
+    );
+    gh.lazySingleton<_i374.NotificationTapRouter>(
+      () => _i374.NotificationTapRouter(
+        gh<_i761.NotificationGateway>(),
+        gh<_i247.RootNavigator>(),
+        gh<_i964.PushGateway>(),
+        gh<_i676.AppActionDispatcher>(),
+      ),
+    );
     gh.lazySingleton<_i28.QuickActionsService>(
       () => _i28.QuickActionsService(
         gh<_i1013.QuickActionsGateway>(),
@@ -1015,6 +1090,16 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i510.DeepLinkService(
         gh<_i510.DeepLinkSource>(),
         gh<_i676.AppActionDispatcher>(),
+      ),
+    );
+    gh.lazySingleton<_i522.PushCoordinator>(
+      () => _i522.PushCoordinator(
+        gh<_i964.PushGateway>(),
+        gh<_i51.PushRegistrar>(),
+        gh<_i212.SessionCubit>(),
+        gh<_i7.PushUi>(),
+        gh<_i955.LocaleCubit>(),
+        gh<_i436.HintStore>(),
       ),
     );
     return this;
