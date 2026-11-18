@@ -37,8 +37,9 @@ fi
 PLUS_DEFINE=(--dart-define=PLUS_ENFORCED="${PLUS_ENFORCED:-false}")
 
 # RevenueCat: true uses the Test Store key (simulated purchases). Set
-# RC_TEST_STORE=false once the App Store / Play subscription products are live.
-PLUS_DEFINE+=(--dart-define=RC_TEST_STORE="${RC_TEST_STORE:-true}")
+# Store builds use the real App Store / Play keys (RC_TEST_STORE=false): RevenueCat
+# may reject its Test Store key in release builds. Debug runs use the Test Store.
+PLUS_DEFINE+=(--dart-define=RC_TEST_STORE="${RC_TEST_STORE:-false}")
 
 # Same release/dist the SDK computes at runtime: <bundle id>@<version>+<build>.
 VERSION_LINE="$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')"
