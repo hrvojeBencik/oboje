@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (1886/4000 characters)
+**Description** (2244/4000 characters)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -44,7 +44,10 @@ Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo v
 
 Oboje je napravljen za dvoje. Preuzmite ga, pozovite partnera i olakšajte sitnice.
 
-Oboje je za osobe od 16 godina nadalje. Neke značajke mogu se u budućnosti nuditi kao neobvezna pretplata.
+Oboje je za osobe od 16 godina nadalje. Oboje Plus je neobvezna pretplata s automatskom obnovom (mjesečna ili godišnja) koja otključava dodatne značajke. Naplata se tereti na vaš Apple ID račun i automatski se obnavlja osim ako je otkažete najmanje 24 sata prije kraja trenutnog razdoblja. Pretplatom upravljate ili je otkazujete u postavkama Apple ID računa.
+
+Uvjeti korištenja (EULA): https://oboje.app/hr/terms
+Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
 **What's New in 1.0** (218/4000)
@@ -60,7 +63,7 @@ Dobro došli u Oboje 1.0, prvo izdanje. Izradite zajedničke liste, zajedno prat
 | Title | 30 | 29 | Oboje: popisi i novac u dvoje |
 | Short description | 80 | 74 | Zajedničke liste, troškovi, štednja i kalendar za dvoje, uvijek usklađeni. |
 
-**Full description** (1886/4000 characters; same text as the App Store description)
+**Full description** (2244/4000 characters; same text as the App Store description)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -93,7 +96,10 @@ Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo v
 
 Oboje je napravljen za dvoje. Preuzmite ga, pozovite partnera i olakšajte sitnice.
 
-Oboje je za osobe od 16 godina nadalje. Neke značajke mogu se u budućnosti nuditi kao neobvezna pretplata.
+Oboje je za osobe od 16 godina nadalje. Oboje Plus je neobvezna pretplata s automatskom obnovom (mjesečna ili godišnja) koja otključava dodatne značajke. Naplata se tereti na vaš Apple ID račun i automatski se obnavlja osim ako je otkažete najmanje 24 sata prije kraja trenutnog razdoblja. Pretplatom upravljate ili je otkazujete u postavkama Apple ID računa.
+
+Uvjeti korištenja (EULA): https://oboje.app/hr/terms
+Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
 

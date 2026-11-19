@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2020/4000 characters)
+**Description** (2413/4000 characters)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -44,7 +44,10 @@ Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur
 
 Oboje ist für zwei gemacht. Lade es herunter, lade deinen Partner ein und mach die kleinen Dinge leichter.
 
-Oboje ist für Personen ab 16 Jahren. Einige Funktionen werden künftig möglicherweise als optionales Abo angeboten.
+Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Apple-ID-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deiner Apple-ID.
+
+Nutzungsbedingungen (EULA): https://oboje.app/terms
+Datenschutzerklärung: https://oboje.app/privacy
 ```
 
 **What's New in 1.0** (248/4000)
@@ -60,7 +63,7 @@ Willkommen bei Oboje 1.0, dem ersten Release. Erstellt gemeinsame Listen, behalt
 | Title | 30 | 30 | Oboje: Listen & Geld für Paare |
 | Short description | 80 | 77 | Gemeinsame Listen, Ausgaben, Sparziele und Kalender für zwei, immer synchron. |
 
-**Full description** (2020/4000 characters; same text as the App Store description)
+**Full description** (2413/4000 characters; same text as the App Store description)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -93,5 +96,8 @@ Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur
 
 Oboje ist für zwei gemacht. Lade es herunter, lade deinen Partner ein und mach die kleinen Dinge leichter.
 
-Oboje ist für Personen ab 16 Jahren. Einige Funktionen werden künftig möglicherweise als optionales Abo angeboten.
+Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Apple-ID-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deiner Apple-ID.
+
+Nutzungsbedingungen (EULA): https://oboje.app/terms
+Datenschutzerklärung: https://oboje.app/privacy
 ```

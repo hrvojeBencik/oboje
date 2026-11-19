@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2140/4000 characters)
+**Description** (2518/4000 characters)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -44,7 +44,10 @@ Niente pubblicità, niente tracciamento, nessuna vendita di dati. Tutto ciò che
 
 Oboje è fatta per due. Scaricala, invita il tuo partner e rendete più facili le piccole cose.
 
-Oboje è per persone dai 16 anni in su. In futuro alcune funzioni potrebbero essere offerte come abbonamento facoltativo.
+Oboje è per persone dai 16 anni in su. Oboje Plus è un abbonamento facoltativo con rinnovo automatico (mensile o annuale) che sblocca funzioni aggiuntive. Il pagamento viene addebitato sul tuo account Apple ID e si rinnova automaticamente, a meno che non venga annullato almeno 24 ore prima della fine del periodo in corso. Puoi gestirlo o annullarlo nelle impostazioni del tuo account Apple ID.
+
+Condizioni d’uso (EULA): https://oboje.app/terms
+Informativa sulla privacy: https://oboje.app/privacy
 ```
 
 **What's New in 1.0** (248/4000)
@@ -60,7 +63,7 @@ Benvenuto in Oboje 1.0, la prima versione. Crea liste condivise, tieni traccia d
 | Title | 30 | 30 | Oboje: Liste e Soldi di Coppia |
 | Short description | 80 | 66 | Liste, spese, risparmi e calendario per due, sempre sincronizzati. |
 
-**Full description** (2140/4000 characters; same text as the App Store description)
+**Full description** (2518/4000 characters; same text as the App Store description)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -93,5 +96,8 @@ Niente pubblicità, niente tracciamento, nessuna vendita di dati. Tutto ciò che
 
 Oboje è fatta per due. Scaricala, invita il tuo partner e rendete più facili le piccole cose.
 
-Oboje è per persone dai 16 anni in su. In futuro alcune funzioni potrebbero essere offerte come abbonamento facoltativo.
+Oboje è per persone dai 16 anni in su. Oboje Plus è un abbonamento facoltativo con rinnovo automatico (mensile o annuale) che sblocca funzioni aggiuntive. Il pagamento viene addebitato sul tuo account Apple ID e si rinnova automaticamente, a meno che non venga annullato almeno 24 ore prima della fine del periodo in corso. Puoi gestirlo o annullarlo nelle impostazioni del tuo account Apple ID.
+
+Condizioni d’uso (EULA): https://oboje.app/terms
+Informativa sulla privacy: https://oboje.app/privacy
 ```

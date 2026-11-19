@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2050/4000 characters)
+**Description** (2386/4000 characters)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -44,7 +44,10 @@ Sem anúncios, sem rastreamento, sem venda de dados. Tudo o que vocês compartil
 
 O Oboje foi feito para dois. Baixe, convide a outra pessoa e deixe o dia a dia mais leve.
 
-O Oboje é para maiores de 16 anos. Alguns recursos poderão ser oferecidos como assinatura opcional no futuro.
+O Oboje é para maiores de 16 anos. O Oboje Plus é uma assinatura opcional com renovação automática (mensal ou anual) que libera recursos extras. O pagamento é cobrado na sua conta Apple ID e renova automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nos ajustes da sua conta Apple ID.
+
+Termos de Uso (EULA): https://oboje.app/terms
+Política de Privacidade: https://oboje.app/privacy
 ```
 
 **What's New in 1.0** (237/4000)
@@ -60,7 +63,7 @@ Boas-vindas ao Oboje 1.0, a primeira versão. Criem listas compartilhadas, acomp
 | Title | 30 | 29 | Oboje: listas e contas a dois |
 | Short description | 80 | 69 | Listas, despesas, economias e agenda para dois, sempre sincronizadas. |
 
-**Full description** (2050/4000 characters; same text as the App Store description)
+**Full description** (2386/4000 characters; same text as the App Store description)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -93,5 +96,8 @@ Sem anúncios, sem rastreamento, sem venda de dados. Tudo o que vocês compartil
 
 O Oboje foi feito para dois. Baixe, convide a outra pessoa e deixe o dia a dia mais leve.
 
-O Oboje é para maiores de 16 anos. Alguns recursos poderão ser oferecidos como assinatura opcional no futuro.
+O Oboje é para maiores de 16 anos. O Oboje Plus é uma assinatura opcional com renovação automática (mensal ou anual) que libera recursos extras. O pagamento é cobrado na sua conta Apple ID e renova automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nos ajustes da sua conta Apple ID.
+
+Termos de Uso (EULA): https://oboje.app/terms
+Política de Privacidade: https://oboje.app/privacy
 ```

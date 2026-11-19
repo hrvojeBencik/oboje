@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (1891/4000 characters)
+**Description** (2206/4000 characters)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -44,7 +44,10 @@ No ads, no tracking, no selling of data. Everything you share is visible only to
 
 Oboje is made for two. Download it, invite your partner and make the small stuff easier.
 
-Oboje is for people aged 16 and over. Some features may be offered as an optional subscription in the future.
+Oboje is for people aged 16 and over. Oboje Plus is an optional auto-renewing subscription (monthly or yearly) that unlocks extra features. Payment is charged to your Apple ID account and renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID account settings.
+
+Terms of Use (EULA): https://oboje.app/terms
+Privacy Policy: https://oboje.app/privacy
 ```
 
 **What's New in 1.0** (217/4000)
@@ -60,7 +63,7 @@ Welcome to Oboje 1.0, the first release. Create shared lists, track expenses and
 | Title | 30 | 28 | Oboje: Couples Lists & Money |
 | Short description | 80 | 71 | Shared lists, expenses, savings and a calendar for two, always in sync. |
 
-**Full description** (1891/4000 characters; same text as the App Store description)
+**Full description** (2206/4000 characters; same text as the App Store description)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -93,7 +96,10 @@ No ads, no tracking, no selling of data. Everything you share is visible only to
 
 Oboje is made for two. Download it, invite your partner and make the small stuff easier.
 
-Oboje is for people aged 16 and over. Some features may be offered as an optional subscription in the future.
+Oboje is for people aged 16 and over. Oboje Plus is an optional auto-renewing subscription (monthly or yearly) that unlocks extra features. Payment is charged to your Apple ID account and renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel it in your Apple ID account settings.
+
+Terms of Use (EULA): https://oboje.app/terms
+Privacy Policy: https://oboje.app/privacy
 ```
 
 

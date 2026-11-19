@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (1862/4000 characters)
+**Description** (2227/4000 characters)
 
 ```
 Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
@@ -44,7 +44,10 @@ Reklam yok, takip yok, veri satışı yok. Paylaştığın her şeyi yalnızca i
 
 Oboje iki kişi için yapıldı. İndir, partnerini davet et ve küçük işleri kolaylaştır.
 
-Oboje 16 yaş ve üzeri kişiler içindir. Bazı özellikler ileride isteğe bağlı abonelik olarak sunulabilir.
+Oboje 16 yaş ve üzeri kişiler içindir. Oboje Plus, ek özelliklerin kilidini açan, otomatik yenilenen isteğe bağlı bir aboneliktir (aylık veya yıllık). Ödeme Apple ID hesabınızdan tahsil edilir ve mevcut dönemin bitmesinden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Aboneliği Apple ID hesap ayarlarınızdan yönetebilir veya iptal edebilirsiniz.
+
+Kullanım Koşulları (EULA): https://oboje.app/terms
+Gizlilik Politikası: https://oboje.app/privacy
 ```
 
 **What's New in 1.0** (209/4000)
@@ -60,7 +63,7 @@ Oboje 1.0’a hoş geldin, ilk sürüm. Ortak listeler oluştur, harcamaları ve
 | Title | 30 | 29 | Oboje: Çift Listeleri ve Para |
 | Short description | 80 | 68 | İkiniz için ortak liste, harcama, birikim ve takvim; hep senkronize. |
 
-**Full description** (1862/4000 characters; same text as the App Store description)
+**Full description** (2227/4000 characters; same text as the App Store description)
 
 ```
 Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
@@ -93,5 +96,8 @@ Reklam yok, takip yok, veri satışı yok. Paylaştığın her şeyi yalnızca i
 
 Oboje iki kişi için yapıldı. İndir, partnerini davet et ve küçük işleri kolaylaştır.
 
-Oboje 16 yaş ve üzeri kişiler içindir. Bazı özellikler ileride isteğe bağlı abonelik olarak sunulabilir.
+Oboje 16 yaş ve üzeri kişiler içindir. Oboje Plus, ek özelliklerin kilidini açan, otomatik yenilenen isteğe bağlı bir aboneliktir (aylık veya yıllık). Ödeme Apple ID hesabınızdan tahsil edilir ve mevcut dönemin bitmesinden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Aboneliği Apple ID hesap ayarlarınızdan yönetebilir veya iptal edebilirsiniz.
+
+Kullanım Koşulları (EULA): https://oboje.app/terms
+Gizlilik Politikası: https://oboje.app/privacy
 ```
