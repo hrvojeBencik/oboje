@@ -134,3 +134,18 @@ and the language are compile-time defines), so a full run takes a while. The scr
 simulator status bar to the clean 9:41 style and restores it afterwards. `SETTLE=15` waits
 longer before each screenshot. Use a simulator of the size App Store Connect asks for (for
 example iPhone 6.9-inch).
+
+## Composed store screenshots
+
+`python3 tool/store/compose_screens.py [locale ...]` (run from the repo root, needs Pillow) turns the
+raw captures in `store/screens/<locale>/` into marketing screenshots: cobalt background, a headline
+and benefit line, and the real screen in a phone frame. Copy and store order live in
+`store/screenshots/captions.json` (8 languages: en hr de fr es it tr pt).
+
+Output, per locale:
+- `store/screenshots/appstore/<locale>/NN-<screen>.png`, 1320x2868 (6.9"), RGB
+- `store/screenshots/play/<locale>/NN-<screen>.png`, 1080x1920, RGB
+- `store/screenshots/play/<locale>/feature-graphic.png`, 1024x500, RGB
+
+NN is the store order (home, money, list, calendar, shopping, goal, overview, expense), not the
+capture number. Edit `captions.json` and re-run to change text.
