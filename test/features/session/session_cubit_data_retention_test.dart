@@ -3,23 +3,23 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/sync/lifecycle_sync.dart';
-import 'package:twogether_app/core/sync/sync_engine.dart';
-import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
-import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart';
-import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart';
-import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
-import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/profile/domain/entities/profile.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/sync/lifecycle_sync.dart';
+import 'package:oboje_app/core/sync/sync_engine.dart';
+import 'package:oboje_app/features/attachments/data/attachment_uploader.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart';
+import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart';
+import 'package:oboje_app/features/finance/data/recurring_materializer.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -62,8 +62,8 @@ void main() {
   late StreamController<AuthUser?> authController;
   late SessionCubit cubit;
 
-  const userA = AuthUser(id: 'a', email: 'a@twogether.test');
-  const userB = AuthUser(id: 'b', email: 'b@twogether.test');
+  const userA = AuthUser(id: 'a', email: 'a@oboje.test');
+  const userB = AuthUser(id: 'b', email: 'b@oboje.test');
 
   setUp(() {
     authRepository = _MockAuthRepository();

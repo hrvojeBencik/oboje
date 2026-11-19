@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/util/money.dart';
+import 'package:oboje_app/core/util/money.dart';
 
 void main() {
   group('formatMoney', () {

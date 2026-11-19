@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show RealtimeSubscribeStatus;
-import 'package:twogether_app/core/sync/realtime_channel_manager.dart';
+import 'package:oboje_app/core/sync/realtime_channel_manager.dart';
 
 /// A fake channel is just an id; the manager never inspects it, only
 /// passes it back to [subscribe] / [removeChannel].

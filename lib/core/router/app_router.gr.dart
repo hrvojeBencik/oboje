@@ -12,43 +12,43 @@
 
 import 'package:auto_route/auto_route.dart' as _i20;
 import 'package:flutter/material.dart' as _i21;
-import 'package:twogether_app/features/auth/presentation/screens/email_auth_screen.dart'
+import 'package:oboje_app/features/auth/presentation/screens/email_auth_screen.dart'
     as _i3;
-import 'package:twogether_app/features/auth/presentation/screens/welcome_screen.dart'
+import 'package:oboje_app/features/auth/presentation/screens/welcome_screen.dart'
     as _i19;
-import 'package:twogether_app/features/calendar/presentation/screens/calendar_screen.dart'
+import 'package:oboje_app/features/calendar/presentation/screens/calendar_screen.dart'
     as _i1;
-import 'package:twogether_app/features/calendar/presentation/screens/event_detail_screen.dart'
+import 'package:oboje_app/features/calendar/presentation/screens/event_detail_screen.dart'
     as _i4;
-import 'package:twogether_app/features/finance/presentation/screens/categories_screen.dart'
+import 'package:oboje_app/features/finance/presentation/screens/categories_screen.dart'
     as _i2;
-import 'package:twogether_app/features/finance/presentation/screens/finance_screen.dart'
+import 'package:oboje_app/features/finance/presentation/screens/finance_screen.dart'
     as _i5;
-import 'package:twogether_app/features/finance/presentation/screens/fund_detail_screen.dart'
+import 'package:oboje_app/features/finance/presentation/screens/fund_detail_screen.dart'
     as _i6;
-import 'package:twogether_app/features/finance/presentation/screens/recurring_screen.dart'
+import 'package:oboje_app/features/finance/presentation/screens/recurring_screen.dart'
     as _i14;
-import 'package:twogether_app/features/finance/presentation/screens/spending_overview_screen.dart'
+import 'package:oboje_app/features/finance/presentation/screens/spending_overview_screen.dart'
     as _i17;
-import 'package:twogether_app/features/home/presentation/screens/home_screen.dart'
+import 'package:oboje_app/features/home/presentation/screens/home_screen.dart'
     as _i7;
-import 'package:twogether_app/features/home/presentation/screens/home_shell_screen.dart'
+import 'package:oboje_app/features/home/presentation/screens/home_shell_screen.dart'
     as _i8;
-import 'package:twogether_app/features/lists/presentation/screens/list_detail_screen.dart'
+import 'package:oboje_app/features/lists/presentation/screens/list_detail_screen.dart'
     as _i9;
-import 'package:twogether_app/features/lists/presentation/screens/lists_screen.dart'
+import 'package:oboje_app/features/lists/presentation/screens/lists_screen.dart'
     as _i10;
-import 'package:twogether_app/features/lists/presentation/screens/shopping_mode_screen.dart'
+import 'package:oboje_app/features/lists/presentation/screens/shopping_mode_screen.dart'
     as _i16;
-import 'package:twogether_app/features/onboarding/presentation/screens/onboarding_screen.dart'
+import 'package:oboje_app/features/onboarding/presentation/screens/onboarding_screen.dart'
     as _i11;
-import 'package:twogether_app/features/pairing/presentation/screens/pairing_screen.dart'
+import 'package:oboje_app/features/pairing/presentation/screens/pairing_screen.dart'
     as _i12;
-import 'package:twogether_app/features/profile/presentation/screens/profile_setup_screen.dart'
+import 'package:oboje_app/features/profile/presentation/screens/profile_setup_screen.dart'
     as _i13;
-import 'package:twogether_app/features/settings/presentation/screens/settings_screen.dart'
+import 'package:oboje_app/features/settings/presentation/screens/settings_screen.dart'
     as _i15;
-import 'package:twogether_app/features/splash/presentation/screens/splash_screen.dart'
+import 'package:oboje_app/features/splash/presentation/screens/splash_screen.dart'
     as _i18;
 
 /// generated route for

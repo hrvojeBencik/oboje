@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/features/finance/domain/entities/fund.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/fund_goal_hero.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/fund_goal_ring.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/features/finance/domain/entities/fund.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/fund_goal_hero.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/fund_goal_ring.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 import '../../../../support/haptics_recorder.dart';

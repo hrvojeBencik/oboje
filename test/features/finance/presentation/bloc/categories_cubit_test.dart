@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/converters.dart' show CategoryKind;
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/finance_failure.dart';
-import 'package:twogether_app/features/finance/domain/usecases/add_category_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/delete_category_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/rename_category_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/categories_cubit.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/categories_state.dart';
+import 'package:oboje_app/core/db/converters.dart' show CategoryKind;
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/finance_failure.dart';
+import 'package:oboje_app/features/finance/domain/usecases/add_category_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/delete_category_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/rename_category_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/categories_cubit.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/categories_state.dart';
 
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 

@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/reminder_option.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/add_event_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/update_event_use_case.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/add_event_cubit.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/add_event_state.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/reminder_option.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/add_event_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/update_event_use_case.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/add_event_cubit.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/add_event_state.dart';
 
 class _MockAddEvent extends Mock implements AddEventUseCase {}
 

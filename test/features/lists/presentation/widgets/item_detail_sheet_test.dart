@@ -6,23 +6,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart' show Environment;
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_photo_picker.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/attachments/data/attachment_files.dart';
-import 'package:twogether_app/features/attachments/data/photo_picker.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart';
-import 'package:twogether_app/features/lists/presentation/widgets/item_detail_sheet.dart';
-import 'package:twogether_app/features/lists/presentation/widgets/item_property_pickers.dart'
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/attachments/data/attachment_files.dart';
+import 'package:oboje_app/features/attachments/data/photo_picker.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/item_detail_cubit.dart';
+import 'package:oboje_app/features/lists/presentation/widgets/item_detail_sheet.dart';
+import 'package:oboje_app/features/lists/presentation/widgets/item_property_pickers.dart'
     show DueDatePresets, isSameDate;
-import 'package:twogether_app/shared/widgets/app_amount_numpad.dart';
+import 'package:oboje_app/shared/widgets/app_amount_numpad.dart';
 
 import '../../../../support/plus_test_support.dart';
 

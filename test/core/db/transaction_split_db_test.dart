@@ -3,9 +3,9 @@ import 'legacy_list_items.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/db/remote_json.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/db/remote_json.dart';
 
 void main() {
   final DateTime stamp = DateTime.utc(2026, 3, 1, 12);

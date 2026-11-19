@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/push/domain/notification_prefs.dart';
-import 'package:twogether_app/features/push/domain/push_message.dart';
-import 'package:twogether_app/features/push/presentation/bloc/notification_prefs_cubit.dart';
+import 'package:oboje_app/features/push/domain/notification_prefs.dart';
+import 'package:oboje_app/features/push/domain/push_message.dart';
+import 'package:oboje_app/features/push/presentation/bloc/notification_prefs_cubit.dart';
 
 import 'push_fakes.dart';
 

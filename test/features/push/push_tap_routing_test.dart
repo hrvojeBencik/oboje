@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/notifications/notification_tap_router.dart';
-import 'package:twogether_app/core/router/root_navigator.dart';
-import 'package:twogether_app/core/testing/fake_notification_gateway.dart';
-import 'package:twogether_app/core/testing/fake_push_gateway.dart';
+import 'package:oboje_app/core/notifications/notification_tap_router.dart';
+import 'package:oboje_app/core/router/root_navigator.dart';
+import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
+import 'package:oboje_app/core/testing/fake_push_gateway.dart';
 
 import '../shortcuts/shortcuts_fakes.dart';
 

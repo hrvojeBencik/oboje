@@ -20,7 +20,7 @@ class RootNavigator {
   /// are on top of it — see [PopupRouteObserver]'s own doc for why a
   /// SnackBar shown from [overlayContext] while one is open would
   /// otherwise render underneath it. Registered on every `Navigator`
-  /// (root and nested) via `TwogetherApp`'s
+  /// (root and nested) via `ObojeApp`'s
   /// `AppRouter.config(navigatorObservers: () => [rootNavigator.observer])`
   /// — auto_route calls that builder again for each nested
   /// `AutoRouter`/`AutoTabsRouter`, and re-registering this single

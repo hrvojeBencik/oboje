@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/shared/widgets/app_amount_text.dart';
+import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
-import 'package:twogether_app/features/home/presentation/screens/home_screen.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:oboje_app/features/home/presentation/screens/home_screen.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 
 void main() {
   setUp(() async {

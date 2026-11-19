@@ -2,14 +2,14 @@ import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/lists_cubit.dart';
-import 'package:twogether_app/features/lists/presentation/screens/lists_screen.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/lists_cubit.dart';
+import 'package:oboje_app/features/lists/presentation/screens/lists_screen.dart';
 
 void main() {
   setUp(() async {

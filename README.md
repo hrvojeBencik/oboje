@@ -1,4 +1,4 @@
-# Twogether
+# Oboje
 
 A local-first Flutter app for exactly two people (a couple) to run their
 shared life: shared lists (simple and complex, with images), shared money

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/push/presentation/widgets/push_primer.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/push/presentation/widgets/push_primer.dart';
 
 /// The primer's content; when it may appear at all (once, paired, never at
 /// startup) is covered in push_coordinator_test.dart.

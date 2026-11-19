@@ -2,7 +2,7 @@
 
 `oboje_mark.py` draws the mark (two open arcs) used for the app icon, the
 Android adaptive foreground, the store icon and the launch screens. The
-in-app version is `TwogetherLogoMark`, which uses the same geometry.
+in-app version is `ObojeLogoMark`, which uses the same geometry.
 
 Final settings: stroke 100, scale 0.78, cobalt `#1F4BFF`, white mark.
 

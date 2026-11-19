@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/finance/data/repositories/drift_finance_repository.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/finance_failure.dart';
-import 'package:twogether_app/features/finance/domain/usecases/settle_up_use_case.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/finance/data/repositories/drift_finance_repository.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/finance_failure.dart';
+import 'package:oboje_app/features/finance/domain/usecases/settle_up_use_case.dart';
 
 void main() {
   late AppDatabase db;

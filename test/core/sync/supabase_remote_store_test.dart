@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/sync/supabase_remote_store.dart';
+import 'package:oboje_app/core/sync/supabase_remote_store.dart';
 
 void main() {
   group('remoteChangeFromRow', () {

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/features/widgets/domain/widget_snapshot.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/features/widgets/domain/widget_snapshot.dart';
 
 final AppLocalizations _en = lookupAppLocalizations(const Locale('en'));
 final AppLocalizations _hr = lookupAppLocalizations(const Locale('hr'));

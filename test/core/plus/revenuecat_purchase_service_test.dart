@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:purchases_flutter/purchases_flutter.dart'
     show PurchasesErrorCode;
-import 'package:twogether_app/core/plus/plugin_revenuecat_client.dart';
-import 'package:twogether_app/core/plus/plus_access.dart';
-import 'package:twogether_app/core/plus/purchase_service.dart';
-import 'package:twogether_app/core/plus/revenuecat_client.dart';
-import 'package:twogether_app/core/plus/revenuecat_purchase_service.dart';
-import 'package:twogether_app/core/plus/store_entitlement.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_auth_repository.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/core/plus/plugin_revenuecat_client.dart';
+import 'package:oboje_app/core/plus/plus_access.dart';
+import 'package:oboje_app/core/plus/purchase_service.dart';
+import 'package:oboje_app/core/plus/revenuecat_client.dart';
+import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart';
+import 'package:oboje_app/core/plus/store_entitlement.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_auth_repository.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
 
 class _FakeClient implements RevenueCatClient {
   final List<String> calls = <String>[];

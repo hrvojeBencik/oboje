@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/features/pairing/presentation/widgets/enter_code_cells.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/features/pairing/presentation/widgets/enter_code_cells.dart';
 
 import '../../../shared/widgets/theme_harness.dart';
 

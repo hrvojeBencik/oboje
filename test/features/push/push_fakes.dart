@@ -1,14 +1,14 @@
-import 'package:twogether_app/core/l10n/locale_cubit.dart';
-import 'package:twogether_app/core/prefs/hint_store.dart';
-import 'package:twogether_app/core/testing/fake_device_token_repository.dart';
-import 'package:twogether_app/core/testing/fake_locale_store.dart';
-import 'package:twogether_app/core/testing/fake_notification_prefs_repository.dart';
-import 'package:twogether_app/core/testing/fake_push_gateway.dart';
-import 'package:twogether_app/features/push/data/push_coordinator.dart';
-import 'package:twogether_app/features/push/data/push_registrar.dart';
-import 'package:twogether_app/features/push/domain/push_message.dart';
-import 'package:twogether_app/features/push/domain/push_ui.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/testing/fake_device_token_repository.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
+import 'package:oboje_app/core/testing/fake_notification_prefs_repository.dart';
+import 'package:oboje_app/core/testing/fake_push_gateway.dart';
+import 'package:oboje_app/features/push/data/push_coordinator.dart';
+import 'package:oboje_app/features/push/data/push_registrar.dart';
+import 'package:oboje_app/features/push/domain/push_message.dart';
+import 'package:oboje_app/features/push/domain/push_ui.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 
 import '../shortcuts/shortcuts_fakes.dart';
 

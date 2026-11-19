@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
-import 'package:twogether_app/features/shortcuts/data/deep_link_service.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action_dispatcher.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
+import 'package:oboje_app/features/shortcuts/data/deep_link_service.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action_dispatcher.dart';
 
 import 'shortcuts_fakes.dart';
 

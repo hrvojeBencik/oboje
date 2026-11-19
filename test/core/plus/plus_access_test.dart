@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/plus/plus_access.dart';
-import 'package:twogether_app/core/plus/plus_feature.dart';
-import 'package:twogether_app/core/plus/plus_status.dart';
-import 'package:twogether_app/core/plus/store_entitlement.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
+import 'package:oboje_app/core/plus/plus_access.dart';
+import 'package:oboje_app/core/plus/plus_feature.dart';
+import 'package:oboje_app/core/plus/plus_status.dart';
+import 'package:oboje_app/core/plus/store_entitlement.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
 
 class _MutableClock implements Clock {
   _MutableClock(this.value);

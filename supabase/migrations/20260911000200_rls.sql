@@ -1,4 +1,4 @@
--- Twogether M1 row-level security.
+-- Oboje M1 row-level security.
 --
 -- Helper functions run as security definer so they can read the
 -- partnerships table for the current user regardless of the RLS

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart' hide test;
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/recurring_form_actions.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/recurring_form_actions.dart';
 
 /// Reproduces "recurring rule materialises only after relaunch": before
 /// the fix, `saveRule` only wrote the `RecurringRule` row — a rule whose

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/sync/sync_status.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/shared/widgets/app_sync_status_bar.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/sync/sync_status.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/shared/widgets/app_sync_status_bar.dart';
 
 import 'theme_harness.dart';
 

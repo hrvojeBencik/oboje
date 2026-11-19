@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/theme/theme.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/theme/theme.dart';
 
 /// Pumps [child] inside a [MaterialApp] themed for [brightness], with the
 /// app's localizations, and returns the colour tokens of that theme.

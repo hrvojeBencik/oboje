@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/lists/domain/budget/list_budget.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/budget/list_budget.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 
 ListItem _item({int? cost, bool checked = false}) => ListItem(
   id: 'i$cost$checked',

@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/pairing/domain/usecases/create_partnership_use_case.dart';
-import 'package:twogether_app/features/pairing/domain/usecases/join_partnership_use_case.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_cubit.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/pairing/domain/usecases/create_partnership_use_case.dart';
+import 'package:oboje_app/features/pairing/domain/usecases/join_partnership_use_case.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_state.dart';
 
 class _MockCreatePartnership extends Mock implements CreatePartnershipUseCase {}
 

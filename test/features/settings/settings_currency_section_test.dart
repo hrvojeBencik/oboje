@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/session/currency_scope.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/util/money.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/settings/presentation/widgets/settings_currency_section.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/currency_scope.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/util/money.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/settings/presentation/widgets/settings_currency_section.dart';
 
 import '../../support/haptics_recorder.dart';
 

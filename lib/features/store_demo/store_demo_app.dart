@@ -49,7 +49,7 @@ Future<void> runStoreDemoApp() async {
   }
   await getIt<HapticsCubit>().load();
   getIt<SessionCubit>().start();
-  runApp(const TwogetherApp());
+  runApp(const ObojeApp());
 
   final StoreDemoScreen? screen = StoreDemoScreen.parse(StoreDemo.screen);
   if (screen != null) unawaited(launchStoreDemoScreen(screen));

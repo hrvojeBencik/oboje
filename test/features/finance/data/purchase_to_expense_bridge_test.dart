@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
-import 'package:twogether_app/shared/widgets/app_button.dart';
-import 'package:twogether_app/shared/widgets/app_amount_text.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
+import 'package:oboje_app/shared/widgets/app_button.dart';
+import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/db/converters.dart'
-    show CategoryKind, ListType;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/events/app_event_bus.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/router/root_navigator.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/finance/data/purchase_to_expense_bridge.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/repositories/finance_repository.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/events/item_purchased.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/core/db/converters.dart' show CategoryKind, ListType;
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/events/app_event_bus.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/router/root_navigator.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/events/item_purchased.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 
 void main() {
   setUp(() async {
@@ -82,7 +81,7 @@ void main() {
 
       // A minimal `MaterialApp` keyed by the real `RootNavigator` is
       // enough for the bridge to find a `BuildContext` — booting the
-      // whole `TwogetherApp` (router, `SessionCubit`, `SyncEngine`, the
+      // whole `ObojeApp` (router, `SessionCubit`, `SyncEngine`, the
       // pairing/auth fakes) isn't needed to exercise the bridge itself
       // and only adds fragile, unrelated moving parts.
       final RootNavigator rootNavigator = getIt<RootNavigator>();
@@ -202,7 +201,7 @@ void main() {
       itemId = item.id;
     });
 
-    // `navigatorObservers` here is what `TwogetherApp` wires up for real
+    // `navigatorObservers` here is what `ObojeApp` wires up for real
     // via `AppRouter.config(navigatorObservers: () =>
     // [rootNavigator.observer])`; registering the same instance
     // directly on this bare `MaterialApp`'s own (only) `Navigator` is

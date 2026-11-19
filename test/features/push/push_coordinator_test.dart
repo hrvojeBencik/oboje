@@ -2,9 +2,9 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/push/data/push_registrar.dart';
-import 'package:twogether_app/features/push/domain/push_message.dart';
-import 'package:twogether_app/features/push/domain/push_viewing.dart';
+import 'package:oboje_app/features/push/data/push_registrar.dart';
+import 'package:oboje_app/features/push/domain/push_message.dart';
+import 'package:oboje_app/features/push/domain/push_viewing.dart';
 
 import 'push_fakes.dart';
 

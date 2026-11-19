@@ -132,6 +132,6 @@ Future<void> _runApp({bool wrap = false}) async {
   // Keeps the home-screen widgets' snapshot current (and clears it on
   // sign-out).
   getIt<HomeWidgetSyncService>().start();
-  const Widget app = TwogetherApp();
+  const Widget app = ObojeApp();
   runApp(wrap ? SentryWidget(child: app) : app);
 }

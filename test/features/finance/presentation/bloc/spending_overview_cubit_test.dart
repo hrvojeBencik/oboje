@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/spending_overview.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/spending_overview_cubit.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/spending_overview_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/spending_overview.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/spending_overview_cubit.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/spending_overview_state.dart';
 
 class _MockWatchMonth extends Mock implements WatchMonthTransactionsUseCase {}
 

@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/auth/data/apple_auth_api.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
-import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:twogether_app/features/auth/domain/usecases/delete_account_use_case.dart';
+import 'package:oboje_app/features/auth/data/apple_auth_api.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/auth/domain/usecases/delete_account_use_case.dart';
 
 class _FakeApple implements AppleAuthApi {
   _FakeApple(this.log);

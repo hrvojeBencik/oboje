@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/share/invite_sharer.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_cubit.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_state.dart';
-import 'package:twogether_app/features/pairing/presentation/widgets/pairing_waiting_view.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/share/invite_sharer.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_state.dart';
+import 'package:oboje_app/features/pairing/presentation/widgets/pairing_waiting_view.dart';
 
 class _MockPairingCubit extends MockCubit<PairingState>
     implements PairingCubit {}

@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/db/remote_json.dart';
-import 'package:twogether_app/core/events/app_event_bus.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/db/remote_json.dart';
+import 'package:oboje_app/core/events/app_event_bus.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/lists/data/repositories/drift_lists_repository.dart';
 
 import 'legacy_list_items.dart';
 

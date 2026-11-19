@@ -1,18 +1,18 @@
 import 'package:flutter/foundation.dart';
-import 'package:twogether_app/features/lists/presentation/widgets/list_item_row.dart';
+import 'package:oboje_app/features/lists/presentation/widgets/list_item_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
-import 'package:twogether_app/features/lists/presentation/screens/list_detail_screen.dart';
-import 'package:twogether_app/features/lists/presentation/widgets/item_detail_fields.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/features/lists/presentation/screens/list_detail_screen.dart';
+import 'package:oboje_app/features/lists/presentation/widgets/item_detail_fields.dart';
 
 /// Regression test for the bug where tapping a *pending* (unchecked) complex
 /// item's text opened the wrong item's detail sheet (reproducibly the last

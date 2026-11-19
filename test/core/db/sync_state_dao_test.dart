@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 
 void main() {
   late AppDatabase db;

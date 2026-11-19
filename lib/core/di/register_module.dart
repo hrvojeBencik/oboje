@@ -25,6 +25,9 @@ abstract class RegisterModule {
   AppRouter router(RootNavigator rootNavigator) =>
       AppRouter(navigatorKey: rootNavigator.navigatorKey);
 
+  // The on-disk file name predates the Oboje rename. Do not change it without
+  // migrating: a new name opens an empty database and strands the local data
+  // (including unsynced outbox rows) of every installed device.
   @LazySingleton(env: [Environment.prod])
   AppDatabase get db => AppDatabase(driftDatabase(name: 'twogether'));
 

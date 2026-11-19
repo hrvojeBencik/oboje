@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show CategoryKind;
-import 'package:twogether_app/features/finance/domain/category_hint_matcher.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/lists/domain/list_expense_draft.dart';
+import 'package:oboje_app/core/db/converters.dart' show CategoryKind;
+import 'package:oboje_app/features/finance/domain/category_hint_matcher.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/lists/domain/list_expense_draft.dart';
 
 Category _c(String id, String name) => Category(
   id: id,

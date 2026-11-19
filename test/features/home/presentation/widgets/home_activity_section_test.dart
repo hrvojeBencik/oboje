@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/finance/domain/balance.dart';
-import 'package:twogether_app/features/home/domain/home_data.dart';
-import 'package:twogether_app/features/home/domain/partner_activity.dart';
-import 'package:twogether_app/features/home/presentation/widgets/home_activity_section.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/finance/domain/balance.dart';
+import 'package:oboje_app/features/home/domain/home_data.dart';
+import 'package:oboje_app/features/home/domain/partner_activity.dart';
+import 'package:oboje_app/features/home/presentation/widgets/home_activity_section.dart';
 
 void main() {
   testWidgets('check-off rows read "Ana ticked ..." single and grouped', (

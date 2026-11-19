@@ -18,7 +18,7 @@ class FakeAuthRepository implements AuthRepository {
   /// The user any of the sign-in methods below settles on.
   static const AuthUser defaultUser = AuthUser(
     id: 'test-user',
-    email: 'test@twogether.test',
+    email: 'test@oboje.test',
   );
 
   /// Sets the signed-in user (or `null` to sign out) and notifies

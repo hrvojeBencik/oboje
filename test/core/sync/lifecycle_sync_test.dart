@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/sync/fake_remote_store.dart';
-import 'package:twogether_app/core/sync/lifecycle_sync.dart';
-import 'package:twogether_app/core/sync/sync_engine.dart';
-import 'package:twogether_app/core/util/clock.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/sync/fake_remote_store.dart';
+import 'package:oboje_app/core/sync/lifecycle_sync.dart';
+import 'package:oboje_app/core/sync/sync_engine.dart';
+import 'package:oboje_app/core/util/clock.dart';
 
 /// Exercises [LifecycleSync] against a real [SyncEngine] + [FakeRemoteStore]
 /// rather than mocks: `SyncEngine.pullAll` is an extension method (see

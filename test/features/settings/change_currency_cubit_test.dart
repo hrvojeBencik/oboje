@@ -1,11 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
-import 'package:twogether_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
-import 'package:twogether_app/features/settings/presentation/bloc/change_currency_cubit.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/settings/presentation/bloc/change_currency_cubit.dart';
 
 class _MockSession extends Mock implements SessionCubit {}
 

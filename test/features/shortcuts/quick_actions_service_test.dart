@@ -1,13 +1,13 @@
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/locale_cubit.dart';
-import 'package:twogether_app/core/testing/fake_locale_store.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
-import 'package:twogether_app/features/shortcuts/data/quick_actions_gateway.dart';
-import 'package:twogether_app/features/shortcuts/data/quick_actions_service.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action_dispatcher.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
+import 'package:oboje_app/features/shortcuts/data/quick_actions_gateway.dart';
+import 'package:oboje_app/features/shortcuts/data/quick_actions_service.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action_dispatcher.dart';
 
 import 'shortcuts_fakes.dart';
 

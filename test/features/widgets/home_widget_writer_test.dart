@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/widgets/data/home_widget_writer.dart';
-import 'package:twogether_app/features/widgets/domain/widget_snapshot.dart';
+import 'package:oboje_app/features/widgets/data/home_widget_writer.dart';
+import 'package:oboje_app/features/widgets/domain/widget_snapshot.dart';
 
 const MethodChannel _channel = MethodChannel('home_widget');
 

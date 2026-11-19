@@ -2,10 +2,10 @@
 // ignore_for_file: deprecated_member_use_from_same_package
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/app_colors.dart';
-import 'package:twogether_app/core/theme/app_sizes.dart';
-import 'package:twogether_app/core/theme/app_text_styles.dart';
-import 'package:twogether_app/core/theme/theme.dart';
+import 'package:oboje_app/core/theme/app_colors.dart';
+import 'package:oboje_app/core/theme/app_sizes.dart';
+import 'package:oboje_app/core/theme/app_text_styles.dart';
+import 'package:oboje_app/core/theme/theme.dart';
 
 void main() {
   test('old colour names hold the light value of their new token', () {

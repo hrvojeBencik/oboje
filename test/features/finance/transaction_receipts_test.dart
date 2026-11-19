@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/db/remote_json.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_attachment_storage.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/attachments/data/attachment_uploader.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/db/remote_json.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_attachment_storage.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/attachments/data/attachment_uploader.dart';
 
 void main() {
   late AppDatabase db;

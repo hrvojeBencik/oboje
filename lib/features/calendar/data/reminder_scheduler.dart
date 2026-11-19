@@ -196,7 +196,7 @@ class ReminderScheduler {
 
   String _body(Event event, DateTime start) {
     // The language the app is showing (`Intl.defaultLocale` follows it, see
-    // `TwogetherApp`); English if that language is not translated.
+    // `ObojeApp`); English if that language is not translated.
     final Locale locale = Locale(
       Intl.getCurrentLocale().split(RegExp('[_-]')).first,
     );

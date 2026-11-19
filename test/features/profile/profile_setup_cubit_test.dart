@@ -1,9 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_cubit.dart';
-import 'package:twogether_app/features/profile/presentation/bloc/profile_setup_state.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/profile/presentation/bloc/profile_setup_cubit.dart';
+import 'package:oboje_app/features/profile/presentation/bloc/profile_setup_state.dart';
 
 class _MockProfileRepository extends Mock implements ProfileRepository {}
 

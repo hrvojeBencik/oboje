@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/last_used_list.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/usecases/add_item_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/quick_add_item_cubit.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/quick_add_item_state.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/last_used_list.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/usecases/add_item_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/watch_lists_use_case.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/quick_add_item_cubit.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/quick_add_item_state.dart';
 
 class _MockWatchLists extends Mock implements WatchListsUseCase {}
 

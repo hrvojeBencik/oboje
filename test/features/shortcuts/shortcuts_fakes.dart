@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/converters.dart'
+import 'package:oboje_app/core/db/converters.dart'
     show ListType, PartnershipStatus;
-import 'package:twogether_app/core/session/last_used_list.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/usecases/add_item_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart';
-import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_state.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action_dispatcher.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action_ui.dart';
+import 'package:oboje_app/core/session/last_used_list.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/usecases/add_item_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/watch_lists_use_case.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action_dispatcher.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action_ui.dart';
 
 const AuthUser testUser = AuthUser(id: 'u1', email: 'a@b.test');
 

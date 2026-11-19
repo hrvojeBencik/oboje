@@ -3,17 +3,17 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/finance/domain/entities/fund.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/finance_failure.dart';
-import 'package:twogether_app/features/finance/domain/usecases/delete_fund_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_fund_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/fund_detail_cubit.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/fund_detail_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/finance/domain/entities/fund.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/finance_failure.dart';
+import 'package:oboje_app/features/finance/domain/usecases/delete_fund_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_fund_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/fund_detail_cubit.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/fund_detail_state.dart';
 
 class _MockWatchFund extends Mock implements WatchFundUseCase {}
 

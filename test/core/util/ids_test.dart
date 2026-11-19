@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/util/ids.dart';
+import 'package:oboje_app/core/util/ids.dart';
 
 void main() {
   group('deterministicId', () {

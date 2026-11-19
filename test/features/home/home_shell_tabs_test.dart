@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/app.dart';
-import 'package:twogether_app/core/db/converters.dart'
+import 'package:oboje_app/app.dart';
+import 'package:oboje_app/core/db/converters.dart'
     show ListType, PartnershipStatus;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_auth_repository.dart';
-import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
-import 'package:twogether_app/core/testing/fake_profile_repository.dart';
-import 'package:twogether_app/core/testing/test_services.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
-import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:twogether_app/features/lists/domain/repositories/lists_repository.dart';
-import 'package:twogether_app/features/pairing/domain/entities/partnership.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/profile/domain/entities/profile.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_auth_repository.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/core/testing/fake_profile_repository.dart';
+import 'package:oboje_app/core/testing/test_services.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
 
 void main() {
   setUp(() async {
@@ -70,10 +70,10 @@ void main() {
         getIt<CurrentPartnership>().clear();
       });
 
-      await tester.pumpWidget(const TwogetherApp());
+      await tester.pumpWidget(const ObojeApp());
 
       (getIt<AuthRepository>() as FakeAuthRepository).setUser(
-        const AuthUser(id: 'test-user', email: 'test@twogether.test'),
+        const AuthUser(id: 'test-user', email: 'test@oboje.test'),
       );
       (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
         const Profile(userId: 'test-user', displayName: 'Mia'),

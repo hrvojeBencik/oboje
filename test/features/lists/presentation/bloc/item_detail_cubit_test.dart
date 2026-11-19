@@ -3,19 +3,19 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
-import 'package:twogether_app/features/attachments/domain/repositories/attachments_repository.dart';
-import 'package:twogether_app/features/lists/domain/entities/list_item.dart';
-import 'package:twogether_app/features/lists/domain/usecases/delete_item_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/mark_purchased_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/set_checked_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/update_item_use_case.dart';
-import 'package:twogether_app/features/lists/domain/usecases/watch_item_use_case.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/item_detail_cubit.dart';
-import 'package:twogether_app/features/lists/presentation/bloc/item_detail_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
+import 'package:oboje_app/features/attachments/domain/repositories/attachments_repository.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
+import 'package:oboje_app/features/lists/domain/usecases/delete_item_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/mark_purchased_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/set_checked_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/update_item_use_case.dart';
+import 'package:oboje_app/features/lists/domain/usecases/watch_item_use_case.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/item_detail_cubit.dart';
+import 'package:oboje_app/features/lists/presentation/bloc/item_detail_state.dart';
 
 class _MockWatchItem extends Mock implements WatchItemUseCase {}
 

@@ -12,8 +12,8 @@ import '../../../../core/theme/theme.dart';
 /// centres ±(213.5, 85.5) from the middle; the left arc is open towards
 /// the bottom right and the right arc towards the top left. Here the same
 /// proportions are scaled so the whole mark fills [width].
-class TwogetherLogoMark extends StatelessWidget {
-  const TwogetherLogoMark({
+class ObojeLogoMark extends StatelessWidget {
+  const ObojeLogoMark({
     super.key,
     this.width = 64,
     this.color,

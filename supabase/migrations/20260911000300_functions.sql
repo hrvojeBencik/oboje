@@ -1,4 +1,4 @@
--- Twogether M1 pairing RPCs. All are security definer so they can
+-- Oboje M1 pairing RPCs. All are security definer so they can
 -- read/write partnerships and profiles rows that the caller's own RLS
 -- policies would not otherwise allow (e.g. the joiner needs to update
 -- the creator's partnership row), while still validating the caller's

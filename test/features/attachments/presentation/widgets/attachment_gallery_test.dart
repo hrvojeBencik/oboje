@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
-import 'package:twogether_app/features/attachments/presentation/widgets/add_photo_tile.dart';
-import 'package:twogether_app/features/attachments/presentation/widgets/attachment_gallery.dart';
-import 'package:twogether_app/features/attachments/presentation/widgets/attachment_thumb.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
+import 'package:oboje_app/features/attachments/presentation/widgets/add_photo_tile.dart';
+import 'package:oboje_app/features/attachments/presentation/widgets/attachment_gallery.dart';
+import 'package:oboje_app/features/attachments/presentation/widgets/attachment_thumb.dart';
 
 import '../../../../support/plus_test_support.dart';
 

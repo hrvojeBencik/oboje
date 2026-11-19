@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show ListType;
-import 'package:twogether_app/features/lists/domain/suggestions/item_suggestions.dart';
+import 'package:oboje_app/core/db/converters.dart' show ListType;
+import 'package:oboje_app/features/lists/domain/suggestions/item_suggestions.dart';
 
 void main() {
   final DateTime now = DateTime.utc(2026, 6, 1);

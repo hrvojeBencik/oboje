@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/theme.dart';
+import 'package:oboje_app/core/theme/theme.dart';
 
 void main() {
   test('the bundled font files and their licence exist', () {

@@ -19,8 +19,8 @@ import 'features/session/presentation/widgets/session_navigator.dart';
 /// Settings ([ThemeModeCubit]); likewise the language ([LocaleCubit]).
 /// [SessionNavigator] is the single place that reacts to `SessionCubit`
 /// and redirects the router accordingly.
-class TwogetherApp extends StatelessWidget {
-  const TwogetherApp({super.key});
+class ObojeApp extends StatelessWidget {
+  const ObojeApp({super.key});
 
   @override
   Widget build(BuildContext context) {

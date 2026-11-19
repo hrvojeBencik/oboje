@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/spending_format.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/spending_format.dart';
 
 /// Pumps a [MaterialApp] in [locale] and returns what [read] builds from a
 /// context below it.

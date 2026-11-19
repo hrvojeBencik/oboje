@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/auth/domain/usecases/send_password_reset_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_out_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart';
-import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart';
-import 'package:twogether_app/features/auth/presentation/widgets/email_auth_form.dart';
-import 'package:twogether_app/shared/widgets/app_button.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/auth/domain/usecases/send_password_reset_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_out_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart';
+import 'package:oboje_app/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:oboje_app/features/auth/presentation/widgets/email_auth_form.dart';
+import 'package:oboje_app/shared/widgets/app_button.dart';
 
 class _MockSignInWithApple extends Mock implements SignInWithAppleUseCase {}
 

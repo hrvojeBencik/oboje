@@ -3,20 +3,20 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/finance/data/recurring_materializer.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/entities/fund.dart';
-import 'package:twogether_app/features/finance/domain/entities/recurring_rule.dart';
-import 'package:twogether_app/features/finance/domain/usecases/delete_rule_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/set_rule_active_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_categories_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_funds_use_case.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_rules_use_case.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/recurring_cubit.dart';
-import 'package:twogether_app/features/finance/presentation/bloc/recurring_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/finance/data/recurring_materializer.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/entities/fund.dart';
+import 'package:oboje_app/features/finance/domain/entities/recurring_rule.dart';
+import 'package:oboje_app/features/finance/domain/usecases/delete_rule_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/set_rule_active_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_funds_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_rules_use_case.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/recurring_cubit.dart';
+import 'package:oboje_app/features/finance/presentation/bloc/recurring_state.dart';
 
 class _MockWatchRules extends Mock implements WatchRulesUseCase {}
 

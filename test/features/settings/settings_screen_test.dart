@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:twogether_app/core/haptics/app_haptics.dart';
-import 'package:twogether_app/core/haptics/haptics_cubit.dart';
-import 'package:twogether_app/core/haptics/haptics_store.dart';
-import 'package:twogether_app/core/testing/fake_haptics_store.dart';
+import 'package:oboje_app/core/haptics/app_haptics.dart';
+import 'package:oboje_app/core/haptics/haptics_cubit.dart';
+import 'package:oboje_app/core/haptics/haptics_store.dart';
+import 'package:oboje_app/core/testing/fake_haptics_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
-import 'package:twogether_app/core/testing/fake_profile_repository.dart';
-import 'package:twogether_app/core/testing/fake_theme_mode_store.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/theme/theme_mode_cubit.dart';
-import 'package:twogether_app/core/theme/theme_mode_store.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/profile/domain/entities/profile.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/settings/presentation/screens/settings_screen.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/core/testing/fake_profile_repository.dart';
+import 'package:oboje_app/core/testing/fake_theme_mode_store.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/theme/theme_mode_cubit.dart';
+import 'package:oboje_app/core/theme/theme_mode_store.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/settings/presentation/screens/settings_screen.dart';
 
 void main() {
   setUp(() async {

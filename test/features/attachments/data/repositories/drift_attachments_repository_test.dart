@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/testing/fake_attachment_storage.dart';
-import 'package:twogether_app/core/testing/fake_photo_picker.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/attachments/data/attachment_files.dart';
-import 'package:twogether_app/features/attachments/data/mappers/attachment_mappers.dart';
-import 'package:twogether_app/features/attachments/data/repositories/drift_attachments_repository.dart';
-import 'package:twogether_app/features/attachments/domain/entities/attachment.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_attachment_storage.dart';
+import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/attachments/data/attachment_files.dart';
+import 'package:oboje_app/features/attachments/data/mappers/attachment_mappers.dart';
+import 'package:oboje_app/features/attachments/data/repositories/drift_attachments_repository.dart';
+import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
 
 void main() {
   // `addFromPicker` calls `decodeImageFromList` (`dart:ui` via

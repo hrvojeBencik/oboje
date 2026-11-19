@@ -12,7 +12,7 @@ import '../bloc/auth_cubit.dart';
 import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
 import '../widgets/social_sign_in_buttons.dart';
-import '../widgets/twogether_logo_mark.dart';
+import '../widgets/oboje_logo_mark.dart';
 
 /// Landing screen for signed-out users. Matches `Welcome.dc.html`: logo
 /// mark, title, tagline, then the three sign-in entry points.
@@ -58,7 +58,7 @@ class _WelcomeBody extends StatelessWidget {
                   onLongPress: kDebugMode
                       ? () => openComponentGallery(context)
                       : null,
-                  child: const TwogetherLogoMark(),
+                  child: const ObojeLogoMark(),
                 ),
                 const SizedBox(height: AppSpacing.space4),
                 Text(l10n.appName, style: context.textStyles.display),

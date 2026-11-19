@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/l10n/app_localizations_en.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/add_event_state.dart';
-import 'package:twogether_app/features/calendar/presentation/event_when_summary.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/l10n/app_localizations_en.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/add_event_state.dart';
+import 'package:oboje_app/features/calendar/presentation/event_when_summary.dart';
 
 void main() {
   final AppLocalizationsEn l10n = AppLocalizationsEn();

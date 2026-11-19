@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/theme.dart';
+import 'package:oboje_app/core/theme/theme.dart';
 
 /// Keeps the Dart tokens and `design-system/tokens.json` from drifting
 /// apart: every value in the JSON must have an equal Dart counterpart,

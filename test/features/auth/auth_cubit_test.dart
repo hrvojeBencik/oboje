@@ -1,15 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:twogether_app/features/auth/domain/usecases/send_password_reset_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_out_use_case.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart';
-import 'package:twogether_app/features/auth/presentation/bloc/auth_cubit.dart';
-import 'package:twogether_app/features/auth/presentation/bloc/auth_state.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/auth/domain/usecases/send_password_reset_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_email_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_out_use_case.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart';
+import 'package:oboje_app/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:oboje_app/features/auth/presentation/bloc/auth_state.dart';
 
 class _MockSignInWithApple extends Mock implements SignInWithAppleUseCase {}
 

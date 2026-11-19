@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart'
+import 'package:oboje_app/core/db/converters.dart'
     show CategoryKind, Payer, TransactionType;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/features/finance/domain/entities/category.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/transaction_row.dart';
-import 'package:twogether_app/shared/widgets/app_avatar.dart';
-import 'package:twogether_app/shared/widgets/app_list_tile_icon.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/transaction_row.dart';
+import 'package:oboje_app/shared/widgets/app_avatar.dart';
+import 'package:oboje_app/shared/widgets/app_list_tile_icon.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 

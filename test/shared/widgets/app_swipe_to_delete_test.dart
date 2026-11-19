@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/prefs/hint_store.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/shared/widgets/app_swipe_to_delete.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/shared/widgets/app_swipe_to_delete.dart';
 
 Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
   theme: AppTheme.light,

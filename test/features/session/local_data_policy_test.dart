@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/session/domain/local_data_policy.dart';
+import 'package:oboje_app/features/session/domain/local_data_policy.dart';
 
 void main() {
   group('shouldWipeOnSessionEnd', () {

@@ -10,7 +10,7 @@ import '../../features/calendar/data/reminder_scheduler.dart';
 /// [AttachmentUploader] and [ReminderScheduler].
 ///
 /// A widget test that drives `SessionCubit` to `ready` (directly, or via
-/// pumping `TwogetherApp` and calling `getIt<SessionCubit>().start()`)
+/// pumping `ObojeApp` and calling `getIt<SessionCubit>().start()`)
 /// leaves these running: the test framework tears down the widget tree,
 /// but nothing tells the singletons living in [getIt] to stop, so their
 /// timers/subscriptions outlive the test.

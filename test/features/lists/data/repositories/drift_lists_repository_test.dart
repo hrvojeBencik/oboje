@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/events/app_event_bus.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/lists/data/repositories/drift_lists_repository.dart';
-import 'package:twogether_app/features/lists/domain/events/item_purchased.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/events/app_event_bus.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/lists/data/repositories/drift_lists_repository.dart';
+import 'package:oboje_app/features/lists/domain/events/item_purchased.dart';
 
 void main() {
   late AppDatabase db;

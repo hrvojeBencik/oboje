@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/calendar/data/repositories/drift_events_repository.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/calendar/data/repositories/drift_events_repository.dart';
 
 void main() {
   late AppDatabase db;

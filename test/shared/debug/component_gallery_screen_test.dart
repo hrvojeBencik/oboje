@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/shared/debug/component_gallery_screen.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/shared/debug/component_gallery_screen.dart';
 
 import '../widgets/theme_harness.dart';
 

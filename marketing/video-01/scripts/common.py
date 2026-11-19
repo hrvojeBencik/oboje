@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]          # marketing/video-01
-REPO = ROOT.parents[1]                              # twogether_app
+REPO = ROOT.parents[1]                              # oboje_app
 FONT = REPO / "assets/fonts/SchibstedGrotesk-Variable.ttf"
 SCREENS = REPO / "store/screens/en"
 BUILD = ROOT / "build"

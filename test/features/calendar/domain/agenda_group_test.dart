@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/calendar/domain/agenda_group.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/agenda_group.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
 
 Event _event(String id, DateTime startsAt) => Event(
   id: id,

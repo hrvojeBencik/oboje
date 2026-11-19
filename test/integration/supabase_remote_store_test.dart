@@ -3,9 +3,9 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:twogether_app/core/config/app_config.dart';
-import 'package:twogether_app/core/sync/remote_store.dart';
-import 'package:twogether_app/core/sync/supabase_remote_store.dart';
+import 'package:oboje_app/core/config/app_config.dart';
+import 'package:oboje_app/core/sync/remote_store.dart';
+import 'package:oboje_app/core/sync/supabase_remote_store.dart';
 
 /// Runs `SupabaseRemoteStore.pullSince` against the real Supabase project,
 /// as a signed-in user, to catch anything a unit test can't: wrong table

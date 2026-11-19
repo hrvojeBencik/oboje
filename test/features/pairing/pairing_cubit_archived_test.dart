@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart' hide test;
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_cubit.dart';
-import 'package:twogether_app/features/pairing/presentation/bloc/pairing_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart';
+import 'package:oboje_app/features/pairing/presentation/bloc/pairing_state.dart';
 
 /// `PairingCubit`'s one-shot archived-partnership check
 /// (`_loadHasArchived`) against a real (in-memory) database, rather than

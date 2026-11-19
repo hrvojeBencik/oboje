@@ -4,9 +4,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/features/pairing/data/repositories/supabase_partnership_repository.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/features/pairing/data/repositories/supabase_partnership_repository.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
 
 class _MockClient extends Mock implements SupabaseClient {}
 

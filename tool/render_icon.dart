@@ -1,4 +1,4 @@
-// Renders the Twogether logo mark (two interlaced arcs) to PNG files for
+// Renders the Oboje logo mark (two interlaced arcs) to PNG files for
 // the app icon, Android adaptive icon foreground, and launch screen assets.
 //
 // Pure Dart — run with `dart run tool/render_icon.dart` (no Flutter needed).

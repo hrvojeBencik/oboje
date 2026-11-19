@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_source.dart';
-import 'package:twogether_app/features/calendar/data/device_calendar_prefs_store.dart';
-import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
+import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

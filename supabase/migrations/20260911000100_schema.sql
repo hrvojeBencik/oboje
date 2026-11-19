@@ -1,4 +1,4 @@
--- Twogether M1 schema: profiles, partnerships, and the eight
+-- Oboje M1 schema: profiles, partnerships, and the eight
 -- partnership-scoped, synced tables (lists, list_items, attachments,
 -- categories, funds, transactions, recurring_rules, events).
 --

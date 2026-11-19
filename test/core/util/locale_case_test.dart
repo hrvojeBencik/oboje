@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
-import 'package:twogether_app/core/util/locale_case.dart';
-import 'package:twogether_app/features/lists/domain/suggestions/item_suggestions.dart';
-import 'package:twogether_app/features/store_demo/demo_strings/demo_strings.dart';
+import 'package:oboje_app/core/util/locale_case.dart';
+import 'package:oboje_app/features/lists/domain/suggestions/item_suggestions.dart';
+import 'package:oboje_app/features/store_demo/demo_strings/demo_strings.dart';
 
 void main() {
   tearDown(() => Intl.defaultLocale = null);

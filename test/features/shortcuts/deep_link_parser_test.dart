@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/shortcuts/domain/app_action.dart';
-import 'package:twogether_app/features/shortcuts/domain/deep_link_parser.dart';
+import 'package:oboje_app/features/shortcuts/domain/app_action.dart';
+import 'package:oboje_app/features/shortcuts/domain/deep_link_parser.dart';
 
 AppAction? _p(String url) => DeepLinkParser.parse(Uri.parse(url));
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/util/first_name.dart';
+import 'package:oboje_app/core/util/first_name.dart';
 
 void main() {
   group('firstName', () {

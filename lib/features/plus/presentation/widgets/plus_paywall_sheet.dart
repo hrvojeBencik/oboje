@@ -12,7 +12,7 @@ import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/plus/purchase_service.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
-import '../../../auth/presentation/widgets/twogether_logo_mark.dart';
+import '../../../auth/presentation/widgets/oboje_logo_mark.dart';
 import '../bloc/paywall_cubit.dart';
 import '../bloc/paywall_state.dart';
 import 'plus_benefit_list.dart';
@@ -178,7 +178,7 @@ class _Hero extends StatelessWidget {
             color: c.accentSoft,
             borderRadius: BorderRadius.circular(AppRadius.radiusLg),
           ),
-          child: TwogetherLogoMark(width: 40, color: c.accentText),
+          child: ObojeLogoMark(width: 40, color: c.accentText),
         ),
         const SizedBox(height: AppSpacing.space4),
         Text(

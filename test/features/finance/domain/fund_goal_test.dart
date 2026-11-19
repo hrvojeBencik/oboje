@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/finance/domain/entities/fund.dart';
-import 'package:twogether_app/features/finance/domain/fund_goal.dart';
+import 'package:oboje_app/features/finance/domain/entities/fund.dart';
+import 'package:oboje_app/features/finance/domain/fund_goal.dart';
 
 void main() {
   group('progress', () {

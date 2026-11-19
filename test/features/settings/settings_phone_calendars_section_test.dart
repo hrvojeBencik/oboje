@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_source.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/calendar/data/device_calendar_prefs_store.dart';
-import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart';
-import 'package:twogether_app/features/settings/presentation/widgets/settings_phone_calendars_section.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
+import 'package:oboje_app/features/settings/presentation/widgets/settings_phone_calendars_section.dart';
 
 import '../../support/plus_test_support.dart';
 

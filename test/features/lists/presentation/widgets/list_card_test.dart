@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show ListType;
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/presentation/widgets/list_card.dart';
-import 'package:twogether_app/shared/widgets/app_card.dart';
-import 'package:twogether_app/shared/widgets/app_list_tile_icon.dart';
+import 'package:oboje_app/core/db/converters.dart' show ListType;
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/presentation/widgets/list_card.dart';
+import 'package:oboje_app/shared/widgets/app_card.dart';
+import 'package:oboje_app/shared/widgets/app_list_tile_icon.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 

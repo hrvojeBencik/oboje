@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/finance/domain/balance.dart';
-import 'package:twogether_app/features/finance/presentation/widgets/settle_up_sheet.dart';
-import 'package:twogether_app/shared/widgets/app_amount_text.dart';
-import 'package:twogether_app/shared/widgets/app_button.dart';
+import 'package:oboje_app/features/finance/domain/balance.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/settle_up_sheet.dart';
+import 'package:oboje_app/shared/widgets/app_amount_text.dart';
+import 'package:oboje_app/shared/widgets/app_button.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 

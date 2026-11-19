@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/event_occurrences.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/event_occurrences.dart';
 
 Event _event(
   DateTime startsAt, {

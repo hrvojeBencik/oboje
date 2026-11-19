@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/watch_event_use_case.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/event_detail_cubit.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/event_detail_state.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/watch_event_use_case.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_state.dart';
 
 class _MockWatchEvent extends Mock implements WatchEventUseCase {}
 

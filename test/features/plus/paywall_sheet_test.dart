@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/features/plus/presentation/widgets/plus_benefit_list.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/links/link_opener.dart';
-import 'package:twogether_app/core/plus/noop_purchase_service.dart';
-import 'package:twogether_app/core/plus/plus_feature.dart';
-import 'package:twogether_app/core/plus/purchase_service.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/features/plus/presentation/bloc/paywall_cubit.dart';
-import 'package:twogether_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
+import 'package:oboje_app/features/plus/presentation/widgets/plus_benefit_list.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/links/link_opener.dart';
+import 'package:oboje_app/core/plus/noop_purchase_service.dart';
+import 'package:oboje_app/core/plus/plus_feature.dart';
+import 'package:oboje_app/core/plus/purchase_service.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/plus/presentation/bloc/paywall_cubit.dart';
+import 'package:oboje_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
 
 class _FakeStore implements PurchaseService {
   _FakeStore({

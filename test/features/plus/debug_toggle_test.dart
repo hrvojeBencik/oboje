@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart' show Environment;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/plus/debug_purchase_service.dart';
-import 'package:twogether_app/core/plus/plus_access.dart';
-import 'package:twogether_app/core/plus/store_entitlement.dart';
-import 'package:twogether_app/core/plus/purchase_service.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/shared/debug/component_gallery_screen.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/plus/debug_purchase_service.dart';
+import 'package:oboje_app/core/plus/plus_access.dart';
+import 'package:oboje_app/core/plus/store_entitlement.dart';
+import 'package:oboje_app/core/plus/purchase_service.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/shared/debug/component_gallery_screen.dart';
 
 import '../../support/plus_test_support.dart';
 

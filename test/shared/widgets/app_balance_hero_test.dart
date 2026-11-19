@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/shared/widgets/app_amount_text.dart';
-import 'package:twogether_app/shared/widgets/app_balance_hero.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/shared/widgets/app_amount_text.dart';
+import 'package:oboje_app/shared/widgets/app_balance_hero.dart';
 
 import 'theme_harness.dart';
 

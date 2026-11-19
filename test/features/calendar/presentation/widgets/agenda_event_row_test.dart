@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/theme/theme.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/presentation/widgets/agenda_event_row.dart';
-import 'package:twogether_app/shared/widgets/app_amount_text.dart';
-import 'package:twogether_app/shared/widgets/app_countdown_card.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/theme/theme.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/presentation/widgets/agenda_event_row.dart';
+import 'package:oboje_app/shared/widgets/app_amount_text.dart';
+import 'package:oboje_app/shared/widgets/app_countdown_card.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 

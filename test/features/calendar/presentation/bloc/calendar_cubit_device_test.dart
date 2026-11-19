@@ -2,20 +2,20 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_prefs_store.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_source.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/calendar/data/device_calendar_prefs_store.dart';
-import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart';
-import 'package:twogether_app/features/calendar/domain/device_events.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/delete_event_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/watch_past_events_use_case.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/calendar_cubit.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/calendar_state.dart';
-import 'package:twogether_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
+import 'package:oboje_app/features/calendar/domain/device_events.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_use_case.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/calendar_cubit.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/calendar_state.dart';
+import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
 
 class _MockWatchAll extends Mock implements WatchAllEventsUseCase {}
 

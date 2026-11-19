@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/plus/plus_access.dart';
-import 'package:twogether_app/core/plus/store_entitlement.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/core/util/clock.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/plus/plus_access.dart';
+import 'package:oboje_app/core/plus/store_entitlement.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
 
 /// Makes `getIt<PlusAccess>()` available in a widget test and sets whether
 /// the partnership has Plus. Works with or without `configureDependencies`

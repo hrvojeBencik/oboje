@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/testing/fake_device_calendar_source.dart';
-import 'package:twogether_app/features/calendar/domain/device_calendar_selection.dart';
-import 'package:twogether_app/features/calendar/domain/device_calendar_source.dart';
-import 'package:twogether_app/features/calendar/domain/device_events.dart';
+import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
+import 'package:oboje_app/features/calendar/domain/device_calendar_selection.dart';
+import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
+import 'package:oboje_app/features/calendar/domain/device_events.dart';
 
 DeviceEvent _event(
   String id,

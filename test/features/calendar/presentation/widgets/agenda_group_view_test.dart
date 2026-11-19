@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/calendar/domain/agenda_group.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/presentation/widgets/agenda_group_view.dart';
-import 'package:twogether_app/shared/widgets/app_button.dart';
-import 'package:twogether_app/shared/widgets/app_confirm_dialog.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/calendar/domain/agenda_group.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/presentation/widgets/agenda_group_view.dart';
+import 'package:oboje_app/shared/widgets/app_button.dart';
+import 'package:oboje_app/shared/widgets/app_confirm_dialog.dart';
 
 import '../../../../shared/widgets/theme_harness.dart';
 

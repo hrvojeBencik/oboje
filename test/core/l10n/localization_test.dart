@@ -7,19 +7,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart' show Environment;
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/l10n/app_localizations.dart';
-import 'package:twogether_app/core/l10n/locale_cubit.dart';
-import 'package:twogether_app/core/l10n/locale_store.dart';
-import 'package:twogether_app/core/testing/fake_locale_store.dart';
-import 'package:twogether_app/core/testing/fake_partnership_repository.dart';
-import 'package:twogether_app/core/testing/fake_profile_repository.dart';
-import 'package:twogether_app/core/theme/app_theme.dart';
-import 'package:twogether_app/core/util/relative_time.dart';
-import 'package:twogether_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:twogether_app/features/profile/domain/entities/profile.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/settings/presentation/screens/settings_screen.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/l10n/locale_store.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/core/testing/fake_profile_repository.dart';
+import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/util/relative_time.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/settings/presentation/screens/settings_screen.dart';
 
 Map<String, dynamic> _arb(String name) =>
     jsonDecode(File('lib/core/l10n/$name').readAsStringSync())

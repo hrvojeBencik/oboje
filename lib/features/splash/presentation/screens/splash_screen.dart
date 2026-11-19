@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
-import '../../../auth/presentation/widgets/twogether_logo_mark.dart';
+import '../../../auth/presentation/widgets/oboje_logo_mark.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
 import '../../../session/presentation/bloc/session_state.dart';
 
@@ -44,7 +44,7 @@ class SplashScreen extends StatelessWidget {
         body: Stack(
           alignment: Alignment.center,
           children: [
-            TwogetherLogoMark(
+            ObojeLogoMark(
               width: launchMarkWidth,
               color: Colors.white,
               semanticLabel: l10n.appName,

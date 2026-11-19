@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/testing/fake_theme_mode_store.dart';
-import 'package:twogether_app/core/theme/theme_mode_cubit.dart';
+import 'package:oboje_app/core/testing/fake_theme_mode_store.dart';
+import 'package:oboje_app/core/theme/theme_mode_cubit.dart';
 
 void main() {
   test('starts on system, so the app follows the device', () {

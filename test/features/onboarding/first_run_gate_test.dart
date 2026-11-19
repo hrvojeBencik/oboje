@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/prefs/hint_store.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
-import 'package:twogether_app/features/finance/domain/entities/transaction.dart';
-import 'package:twogether_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
-import 'package:twogether_app/features/lists/domain/entities/shopping_list.dart';
-import 'package:twogether_app/features/lists/domain/usecases/watch_lists_use_case.dart';
-import 'package:twogether_app/features/onboarding/domain/first_run_gate.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_use_case.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/lists/domain/usecases/watch_lists_use_case.dart';
+import 'package:oboje_app/features/onboarding/domain/first_run_gate.dart';
 
 class _MockLists extends Mock implements WatchListsUseCase {}
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
 
 void main() {
   late CurrentPartnership current;

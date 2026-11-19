@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/app_database.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/core/sync/sync_engine.dart';
-import 'package:twogether_app/features/auth/domain/usecases/sign_out_use_case.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
-import 'package:twogether_app/features/settings/presentation/bloc/sign_out_cubit.dart';
-import 'package:twogether_app/features/settings/presentation/bloc/sign_out_state.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/sync/sync_engine.dart';
+import 'package:oboje_app/features/auth/domain/usecases/sign_out_use_case.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/settings/presentation/bloc/sign_out_cubit.dart';
+import 'package:oboje_app/features/settings/presentation/bloc/sign_out_state.dart';
 
 class _MockSyncEngine extends Mock implements SyncEngine {}
 

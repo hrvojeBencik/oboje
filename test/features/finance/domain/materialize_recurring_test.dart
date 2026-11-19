@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/db/converters.dart';
-import 'package:twogether_app/features/finance/domain/entities/recurring_rule.dart';
-import 'package:twogether_app/features/finance/domain/materialize_recurring.dart';
+import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/features/finance/domain/entities/recurring_rule.dart';
+import 'package:oboje_app/features/finance/domain/materialize_recurring.dart';
 
 RecurringRule _rule({
   String id = 'r1',

@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
-import 'package:twogether_app/app.dart';
-import 'package:twogether_app/core/di/injection.dart';
-import 'package:twogether_app/core/testing/fake_auth_repository.dart';
-import 'package:twogether_app/core/testing/fake_profile_repository.dart';
-import 'package:twogether_app/features/auth/domain/entities/auth_user.dart';
-import 'package:twogether_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:twogether_app/features/pairing/presentation/screens/pairing_screen.dart';
-import 'package:twogether_app/features/profile/domain/entities/profile.dart';
-import 'package:twogether_app/features/profile/domain/repositories/profile_repository.dart';
-import 'package:twogether_app/features/session/presentation/bloc/session_cubit.dart';
-import 'package:twogether_app/features/settings/presentation/screens/settings_screen.dart';
+import 'package:oboje_app/app.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/testing/fake_auth_repository.dart';
+import 'package:oboje_app/core/testing/fake_profile_repository.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/pairing/presentation/screens/pairing_screen.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/settings/presentation/screens/settings_screen.dart';
 
-const AuthUser _user = AuthUser(id: 'test-user', email: 'test@twogether.test');
+const AuthUser _user = AuthUser(id: 'test-user', email: 'test@oboje.test');
 
 void main() {
   late FakeAuthRepository authRepo;
@@ -32,7 +32,7 @@ void main() {
   /// Drives SessionCubit to `needsPartner` (signed in, named, unpaired) so
   /// SessionNavigator lands on the real PairingScreen via the real router.
   Future<void> pumpUnpaired(WidgetTester tester) async {
-    await tester.pumpWidget(const TwogetherApp());
+    await tester.pumpWidget(const ObojeApp());
 
     authRepo.setUser(_user);
     profileRepo.setProfile(

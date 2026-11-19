@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/events/app_event_bus.dart';
+import 'package:oboje_app/core/events/app_event_bus.dart';
 
 class Foo {
   const Foo(this.value);

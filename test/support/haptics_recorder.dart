@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/haptics/app_haptics.dart';
+import 'package:oboje_app/core/haptics/app_haptics.dart';
 
 /// Records every `HapticFeedback` call made while [tester] runs, as the
 /// platform channel argument ("HapticFeedbackType.mediumImpact", ...).

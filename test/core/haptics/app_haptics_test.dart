@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:twogether_app/core/haptics/app_haptics.dart';
-import 'package:twogether_app/core/haptics/haptics_cubit.dart';
-import 'package:twogether_app/core/testing/fake_haptics_store.dart';
+import 'package:oboje_app/core/haptics/app_haptics.dart';
+import 'package:oboje_app/core/haptics/haptics_cubit.dart';
+import 'package:oboje_app/core/testing/fake_haptics_store.dart';
 
 import '../../support/haptics_recorder.dart';
 

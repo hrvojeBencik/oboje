@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:twogether_app/core/db/converters.dart' show RepeatRule;
-import 'package:twogether_app/core/testing/fake_notification_gateway.dart';
-import 'package:twogether_app/core/util/clock.dart';
-import 'package:twogether_app/features/calendar/data/reminder_scheduler.dart';
-import 'package:twogether_app/features/calendar/domain/entities/event.dart';
-import 'package:twogether_app/features/calendar/domain/repositories/events_repository.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
+import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart';
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
 
 class _MockEventsRepository extends Mock implements EventsRepository {}
 
