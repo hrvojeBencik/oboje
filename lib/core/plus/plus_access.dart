@@ -12,11 +12,10 @@ import 'store_entitlement.dart';
 /// How many savings goals the free tier allows.
 const int kFreeGoalLimit = 1;
 
-/// Whether the Plus gates are enforced. Until real purchases exist, test
-/// builds are built with `--dart-define=PLUS_ENFORCED=false`
-/// (tool/build_store.sh does this by default) so testers keep every
-/// feature; the launch build sets it to true. Tests and other builds
-/// enforce the gates.
+/// Whether the Plus gates are enforced. On by default everywhere, including
+/// store builds from tool/build_store.sh. A tester build can turn them off
+/// with `--dart-define=PLUS_ENFORCED=false` (`PLUS_ENFORCED=false
+/// tool/build_store.sh ...`) so every feature is free; never ship one.
 const bool kPlusEnforced = bool.fromEnvironment(
   'PLUS_ENFORCED',
   defaultValue: true,

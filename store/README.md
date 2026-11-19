@@ -109,8 +109,8 @@ Test Store (simulated purchases, no store involved). What remains:
 6. **Webhook:** deploy `revenuecat-webhook` and register it (see
    `supabase/functions/README.md`).
 7. **Build** with the Test Store off and the gates on:
-   `RC_TEST_STORE=false PLUS_ENFORCED=true ENV_FILE=env/prod.json tool/build_store.sh ios --upload`
-   (the script passes both as dart defines; `RC_TEST_STORE` defaults to `true`).
+   `ENV_FILE=env/prod.json tool/build_store.sh ios --upload` (both are the script's
+   defaults; `PLUS_ENFORCED=false` only for a tester build with every feature free).
    Never ship a store build with `RC_TEST_STORE=true`: RevenueCat can refuse its Test
    Store key in release builds.
 8. Test with a sandbox tester (iOS) and a license tester (Android) before release.

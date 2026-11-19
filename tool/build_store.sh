@@ -32,9 +32,9 @@ else
   OBFUSCATE=()
 fi
 
-# Oboje Plus gates stay off in test builds until real purchases exist; set
-# PLUS_ENFORCED=true for the launch build.
-PLUS_DEFINE=(--dart-define=PLUS_ENFORCED="${PLUS_ENFORCED:-false}")
+# Oboje Plus gates are on in store builds. PLUS_ENFORCED=false makes a tester
+# build where every Plus feature is free; never ship one to production.
+PLUS_DEFINE=(--dart-define=PLUS_ENFORCED="${PLUS_ENFORCED:-true}")
 
 # RevenueCat: true uses the Test Store key (simulated purchases). Set
 # Store builds use the real App Store / Play keys (RC_TEST_STORE=false): RevenueCat
