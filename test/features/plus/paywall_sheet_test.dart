@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/features/plus/presentation/widgets/plus_benefit_list.dart';
 import 'package:twogether_app/core/l10n/app_localizations.dart';
 import 'package:twogether_app/core/links/link_opener.dart';
 import 'package:twogether_app/core/plus/noop_purchase_service.dart';
@@ -108,7 +109,10 @@ void main() {
     expect(find.text('Save 37%'), findsOneWidget);
     expect(find.text('One subscription covers both partners'), findsOneWidget);
     for (final PlusFeature f in PlusFeature.values) {
-      expect(find.byKey(Key('plusBenefit_${f.name}')), findsOneWidget);
+      expect(
+        find.byKey(Key('plusBenefit_${f.name}')),
+        kUnreleasedPlusFeatures.contains(f) ? findsNothing : findsOneWidget,
+      );
     }
 
     final AppButtonFinder start = AppButtonFinder(
@@ -134,7 +138,8 @@ void main() {
 
     final double first = top(tester, PlusFeature.widgets);
     for (final PlusFeature f in PlusFeature.values.where(
-      (PlusFeature f) => f != PlusFeature.widgets,
+      (PlusFeature f) =>
+          f != PlusFeature.widgets && !kUnreleasedPlusFeatures.contains(f),
     )) {
       expect(first, lessThan(top(tester, f)), reason: f.name);
     }

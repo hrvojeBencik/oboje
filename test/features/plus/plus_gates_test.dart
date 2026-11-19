@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:twogether_app/features/plus/presentation/widgets/plus_benefit_list.dart';
 import 'package:injectable/injectable.dart';
 import 'package:twogether_app/core/db/converters.dart' show AttachmentParent;
 import 'package:twogether_app/core/di/injection.dart';
@@ -36,7 +37,7 @@ void _expectHighlighted(WidgetTester tester, PlusFeature feature) {
   expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
   final double first = _top(tester, feature);
   for (final PlusFeature f in PlusFeature.values.where(
-    (PlusFeature f) => f != feature,
+    (PlusFeature f) => f != feature && !kUnreleasedPlusFeatures.contains(f),
   )) {
     expect(first, lessThan(_top(tester, f)), reason: f.name);
   }
@@ -59,9 +60,11 @@ void main() {
   });
 
   group('requirePlus', () {
-    // Goals need a count and are covered under "savings goals" below.
+    // Goals need a count and are covered under "savings goals" below;
+    // unreleased features are not on the paywall.
     for (final PlusFeature feature in PlusFeature.values.where(
-      (PlusFeature f) => f != PlusFeature.goals,
+      (PlusFeature f) =>
+          f != PlusFeature.goals && !kUnreleasedPlusFeatures.contains(f),
     )) {
       testWidgets('${feature.name}: free opens the paywall with it first', (
         tester,

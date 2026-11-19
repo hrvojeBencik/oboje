@@ -39,11 +39,17 @@ import '../../../../core/theme/theme.dart';
   ),
 };
 
-/// [PlusFeature.values] with [first] moved to the front.
+/// Features not built yet: gated already, but not advertised on the
+/// paywall (App Review rejects a paywall promising what the app lacks).
+const Set<PlusFeature> kUnreleasedPlusFeatures = <PlusFeature>{
+  PlusFeature.appIcons,
+};
+
+/// The advertised [PlusFeature.values] with [first] moved to the front.
 List<PlusFeature> plusBenefitOrder(PlusFeature? first) => <PlusFeature>[
-  ?first,
+  if (first != null && !kUnreleasedPlusFeatures.contains(first)) first,
   for (final PlusFeature f in PlusFeature.values)
-    if (f != first) f,
+    if (f != first && !kUnreleasedPlusFeatures.contains(f)) f,
 ];
 
 /// The benefit rows. The feature that opened the paywall comes first and
