@@ -13,18 +13,15 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
-import '../../../../shared/widgets/app_balance_hero.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
-import 'settle_up_sheet.dart';
 import '../../../../core/util/locale_case.dart';
 
 /// Month caption ("SEPTEMBER SPEND", with chevrons either side to move
 /// months), the 36px spend total and an overflow menu
 /// (currently just "Recurring", pushing `RecurringRoute`), matching
-/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`, under the
-/// running-balance hero (`AppBalanceHero`), which does not depend on the
-/// month.
+/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`. The spend
+/// total leads the Money tab.
 class FinanceHeader extends StatelessWidget {
   const FinanceHeader({super.key, required this.state, required this.currency});
 
@@ -41,21 +38,6 @@ class FinanceHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.space2,
       children: [
-        AppBalanceHero(
-          balance: state.balance.amount,
-          partnerName: state.partnerName ?? l10n.formerPartner,
-          currency: currency,
-          since: state.balance.since,
-          onSettle: () => showSettleUpSheet(
-            context,
-            balance: state.balance,
-            myName: state.myName ?? l10n.payerMe,
-            partnerName: state.partnerName ?? l10n.formerPartner,
-            currency: currency,
-            onConfirm: () => cubit.settleUp(note: l10n.settleUpNote),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.space2),
         Row(
           children: [
             _MonthArrow(

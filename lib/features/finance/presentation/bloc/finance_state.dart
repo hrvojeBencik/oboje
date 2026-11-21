@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../../core/db/converters.dart' show Payer;
-import '../../domain/balance.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/month_summary.dart';
@@ -19,8 +18,7 @@ enum FinanceSegment { transactions, funds }
 sealed class FinanceState with _$FinanceState {
   const factory FinanceState.loading() = FinanceLoading;
 
-  /// [month] is the first of the calendar month currently shown; [balance]
-  /// is the running balance over all months, independent of [month]; [groups]
+  /// [month] is the first of the calendar month currently shown; [groups]
   /// are [transactions] (already filtered by [categoryFilter]/
   /// [payerFilter], excluding [pendingDelete]) bucketed by day. [funds]
   /// backs the Funds segment. [partnerName] is `null` until the one-shot
@@ -31,7 +29,6 @@ sealed class FinanceState with _$FinanceState {
   const factory FinanceState.loaded({
     required DateTime month,
     required MonthSummary summary,
-    required RunningBalance balance,
     required FinanceSegment segment,
     required List<TransactionDayGroup> groups,
     required List<Category> categories,

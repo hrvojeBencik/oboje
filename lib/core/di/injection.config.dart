@@ -851,6 +851,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i229.FinanceCubit>(
+      () => _i229.FinanceCubit(
+        gh<_i762.WatchMonthSummaryUseCase>(),
+        gh<_i127.WatchTransactionsUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i31.WatchFundsUseCase>(),
+        gh<_i758.DeleteTransactionUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+      ),
+    );
     gh.lazySingleton<_i161.AuthRepository>(
       () => _i591.SupabaseAuthRepository(
         gh<_i454.SupabaseClient>(),
@@ -994,20 +1006,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i541.WatchPartnerActivityUseCase(
         gh<_i946.PartnerActivityRepository>(),
         gh<_i34.Clock>(),
-      ),
-    );
-    gh.factory<_i229.FinanceCubit>(
-      () => _i229.FinanceCubit(
-        gh<_i762.WatchMonthSummaryUseCase>(),
-        gh<_i127.WatchTransactionsUseCase>(),
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i31.WatchFundsUseCase>(),
-        gh<_i929.WatchRunningBalanceUseCase>(),
-        gh<_i758.DeleteTransactionUseCase>(),
-        gh<_i958.SettleUpUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
       ),
     );
     gh.factory<_i1050.NotificationPrefsCubit>(

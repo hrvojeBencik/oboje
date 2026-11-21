@@ -120,9 +120,8 @@ void main() {
     },
   );
 
-  testWidgets('settle-up shows "owes you" when the signed-in user paid more', (
-    tester,
-  ) async {
+  testWidgets('shows the month spend with no balance or Settle up, even '
+      'when one partner paid more', (tester) async {
     final FinanceRepository repository = getIt<FinanceRepository>();
     await tester.runAsync(() async {
       final Category category = await repository.addCategory(
@@ -131,9 +130,7 @@ void main() {
         color: '#4A6B5D',
         kind: CategoryKind.expense,
       );
-      // u1 (the signed-in user, CurrentPartnership.user1Id) pays 100, u2
-      // pays nothing: diff = 100 - 0 = 100, settleUp = diff / 2 = 50 —
-      // signed positive, meaning the partner (u2) owes the current user.
+      // u1 pays everything: 1.0 showed "Ana owes you €50,00" here.
       await repository.addTransaction(
         amount: 10000,
         type: TransactionType.expense,
@@ -145,8 +142,14 @@ void main() {
 
     await pumpFinance(tester);
 
-    expect(find.textContaining('owes you'), findsOneWidget);
-    expect(find.text('Settle up'), findsOneWidget);
+    expect(find.textContaining('owe'), findsNothing);
+    expect(find.text('Settle up'), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is AppAmountText && w.text == '€100,00',
+      ),
+      findsWidgets,
+    );
 
     await disposeTree(tester);
   });
