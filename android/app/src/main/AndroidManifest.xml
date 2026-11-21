@@ -37,6 +37,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- oboje:// links (widgets, quick actions, auth callback) are
+                 handled by app_links (DeepLinkService). Flutter's own deep
+                 linking would also push them to the router as a route,
+                 which resets the app to Splash. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
