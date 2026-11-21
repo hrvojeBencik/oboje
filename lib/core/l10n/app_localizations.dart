@@ -3036,23 +3036,11 @@ abstract class AppLocalizations {
   /// **'Added {item} to {list}'**
   String deepLinkItemAdded(String item, String list);
 
-  /// Home-screen widget balance line.
+  /// Home-screen widget line. monthNumber is 1-12; each language spells the month in the case its sentence needs.
   ///
   /// In en, this message translates to:
-  /// **'{name} owes you {amount}'**
-  String widgetBalanceOwesYou(String name, String amount);
-
-  /// No description provided for @widgetBalanceYouOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'You owe {name} {amount}'**
-  String widgetBalanceYouOwe(String name, String amount);
-
-  /// No description provided for @widgetAllSquare.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re all square'**
-  String get widgetAllSquare;
+  /// **'{amount} spent together in {monthNumber, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} 12{December} other{this month}}'**
+  String widgetSpentTogether(String amount, String monthNumber);
 
   /// No description provided for @widgetNextToday.
   ///

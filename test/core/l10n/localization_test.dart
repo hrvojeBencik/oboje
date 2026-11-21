@@ -26,11 +26,13 @@ Map<String, dynamic> _arb(String name) =>
         as Map<String, dynamic>;
 
 /// The `{placeholder}` names a message uses, including those inside ICU
-/// plural/select branches, ignoring the plural keywords themselves.
+/// plural/select branches, ignoring the plural keywords themselves and
+/// the literal text of a case body (`11{November}`, which each language
+/// words differently).
 Set<String> _placeholders(String message) =>
-    RegExp(r'\{\s*(\w+)\s*(?=[},])')
+    RegExp(r'\{\s*(\w+)\s*(?=,)|(?<![\w=])\{\s*(\w+)\s*(?=\})')
         .allMatches(message)
-        .map((RegExpMatch m) => m.group(1)!)
+        .map((RegExpMatch m) => m.group(1) ?? m.group(2)!)
         .toSet();
 
 /// Locale files whose translation is finished: every key of the English

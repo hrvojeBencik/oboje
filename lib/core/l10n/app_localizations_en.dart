@@ -1720,17 +1720,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String widgetBalanceOwesYou(String name, String amount) {
-    return '$name owes you $amount';
+  String widgetSpentTogether(String amount, String monthNumber) {
+    String _temp0 = intl.Intl.selectLogic(monthNumber, {
+      '1': 'January',
+      '2': 'February',
+      '3': 'March',
+      '4': 'April',
+      '5': 'May',
+      '6': 'June',
+      '7': 'July',
+      '8': 'August',
+      '9': 'September',
+      '10': 'October',
+      '11': 'November',
+      '12': 'December',
+      'other': 'this month',
+    });
+    return '$amount spent together in $_temp0';
   }
-
-  @override
-  String widgetBalanceYouOwe(String name, String amount) {
-    return 'You owe $name $amount';
-  }
-
-  @override
-  String get widgetAllSquare => 'You\'re all square';
 
   @override
   String get widgetNextToday => 'today';

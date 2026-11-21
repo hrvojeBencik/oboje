@@ -1753,17 +1753,24 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String widgetBalanceOwesYou(String name, String amount) {
-    return '$name ti duguje $amount';
+  String widgetSpentTogether(String amount, String monthNumber) {
+    String _temp0 = intl.Intl.selectLogic(monthNumber, {
+      '1': 'siječnju',
+      '2': 'veljači',
+      '3': 'ožujku',
+      '4': 'travnju',
+      '5': 'svibnju',
+      '6': 'lipnju',
+      '7': 'srpnju',
+      '8': 'kolovozu',
+      '9': 'rujnu',
+      '10': 'listopadu',
+      '11': 'studenom',
+      '12': 'prosincu',
+      'other': 'ovom mjesecu',
+    });
+    return '$amount zajedno potrošeno u $_temp0';
   }
-
-  @override
-  String widgetBalanceYouOwe(String name, String amount) {
-    return 'Duguješ $name $amount';
-  }
-
-  @override
-  String get widgetAllSquare => 'Kvit ste';
 
   @override
   String get widgetNextToday => 'danas';

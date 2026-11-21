@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Widget-picker preview of widget_balance.xml with sample text.
-     Balance sentence and the next shared date (BalanceWidgetProvider).
+     This month's spend and the next shared date (BalanceWidgetProvider).
      Only RemoteViews-safe classes: FrameLayout, LinearLayout, TextView,
      ImageView. @android:id/background lets the launcher animate the
      widget into the app on tap (Android 12+). -->

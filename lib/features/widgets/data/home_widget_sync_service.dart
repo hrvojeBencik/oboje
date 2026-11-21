@@ -4,7 +4,6 @@ import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../core/db/app_database.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/plus/plus_access.dart';
@@ -14,8 +13,8 @@ import '../../../core/util/clock.dart';
 import '../../calendar/domain/entities/event.dart';
 import '../../calendar/domain/event_occurrences.dart';
 import '../../calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import '../../finance/domain/balance.dart';
-import '../../finance/domain/usecases/watch_running_balance_use_case.dart';
+import '../../finance/domain/entities/month_summary.dart';
+import '../../finance/domain/usecases/watch_month_summary_use_case.dart';
 import '../../lists/domain/entities/list_item.dart';
 import '../../lists/domain/entities/shopping_list.dart';
 import '../../lists/domain/usecases/watch_items_use_case.dart';
@@ -27,7 +26,7 @@ import 'home_widget_writer.dart';
 
 /// Keeps the home-screen widgets' snapshot (see [WidgetSnapshot]) current.
 ///
-/// While a partnership is active it watches the running balance, the
+/// While a partnership is active it watches this month's spend, the
 /// upcoming events, the lists and the open items of the list the widget
 /// shows (the most recently used one, else the most recently updated),
 /// and hands a rebuilt snapshot to [HomeWidgetWriter], which debounces.
@@ -41,13 +40,12 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   HomeWidgetSyncService(
     this._session,
     this._writer,
-    this._watchBalance,
+    this._watchMonthSummary,
     this._watchUpcoming,
     this._watchLists,
     this._watchItems,
     this._lastUsedList,
     this._current,
-    this._db,
     this._locale,
     this._clock,
     this._plus,
@@ -55,13 +53,12 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
 
   final SessionCubit _session;
   final HomeWidgetWriter _writer;
-  final WatchRunningBalanceUseCase _watchBalance;
+  final WatchMonthSummaryUseCase _watchMonthSummary;
   final WatchUpcomingEventsUseCase _watchUpcoming;
   final WatchListsUseCase _watchLists;
   final WatchItemsUseCase _watchItems;
   final LastUsedList _lastUsedList;
   final CurrentPartnership _current;
-  final AppDatabase _db;
   final LocaleCubit _locale;
   final Clock _clock;
   final PlusAccess _plus;
@@ -69,19 +66,18 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   bool _started = false;
   String? _attachedPartnershipId;
   StreamSubscription<SessionState>? _sessionSub;
-  StreamSubscription<RunningBalance>? _balanceSub;
+  StreamSubscription<MonthSummary>? _spendSub;
   StreamSubscription<List<Event>>? _eventsSub;
   StreamSubscription<List<ShoppingList>>? _listsSub;
   StreamSubscription<List<ListItem>>? _itemsSub;
   StreamSubscription<Locale?>? _localeSub;
-  StreamSubscription<ProfileRow?>? _partnerSub;
 
-  RunningBalance? _balance;
+  MonthSummary? _spend;
+  DateTime? _spendMonth;
   List<Event>? _events;
   List<ShoppingList>? _lists;
   String? _itemsListId;
   List<ListItem>? _items;
-  String? _partnerName;
 
   /// Subscribes to the session. Idempotent.
   void start() {
@@ -130,10 +126,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     }
     await _detach();
     _attachedPartnershipId = partnershipId;
-    _balanceSub = _watchBalance().listen((RunningBalance b) {
-      _balance = b;
-      _schedule();
-    }, onError: _onError);
+    _watchSpend();
     final DateTime now = _clock.now();
     _eventsSub = _watchUpcoming(DateTime(now.year, now.month, now.day))
         .listen((List<Event> events) {
@@ -146,38 +139,39 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     }, onError: _onError);
     _lastUsedList.listenable.addListener(_followList);
     _current.currencyListenable.addListener(_schedule);
-    // Watched, not read once: right after pairing the partner's profile
-    // is still being mirrored into Drift (see `SessionCubit`).
-    final String? partnerId = _current.partnerId;
-    if (partnerId != null) {
-      _partnerSub = _db.partnershipDao.watchProfile(partnerId).listen((
-        ProfileRow? partner,
-      ) {
-        if (_attachedPartnershipId != partnershipId) return;
-        if (partner?.displayName == _partnerName) return;
-        _partnerName = partner?.displayName;
-        _schedule();
-      }, onError: _onError);
-    }
+  }
+
+  /// (Re)subscribes to the current month's summary. Called on attach and
+  /// whenever the app comes back with the calendar month changed.
+  void _watchSpend() {
+    final DateTime now = _clock.now();
+    final DateTime month = DateTime(now.year, now.month);
+    if (_spendSub != null && _spendMonth == month) return;
+    unawaited(_spendSub?.cancel());
+    _spendMonth = month;
+    _spend = null;
+    _spendSub = _watchMonthSummary(month).listen((MonthSummary summary) {
+      _spend = summary;
+      _schedule();
+    }, onError: _onError);
   }
 
   Future<void> _detach() async {
     _attachedPartnershipId = null;
     _lastUsedList.listenable.removeListener(_followList);
     _current.currencyListenable.removeListener(_schedule);
-    await _balanceSub?.cancel();
+    await _spendSub?.cancel();
     await _eventsSub?.cancel();
     await _listsSub?.cancel();
     await _itemsSub?.cancel();
-    await _partnerSub?.cancel();
-    _balanceSub = _eventsSub = _listsSub = _itemsSub = null;
-    _partnerSub = null;
-    _balance = null;
+    _spendSub = null;
+    _spendMonth = null;
+    _eventsSub = _listsSub = _itemsSub = null;
+    _spend = null;
     _events = null;
     _lists = null;
     _itemsListId = null;
     _items = null;
-    _partnerName = null;
   }
 
   void _onError(Object error, StackTrace stackTrace) {
@@ -221,8 +215,8 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   void _schedule() {
     if (_attachedPartnershipId == null) return;
     // Wait until everything the snapshot needs has arrived at least once,
-    // so a half-loaded state never reads as "all square" or "no lists".
-    if (_balance == null || _events == null || _lists == null) return;
+    // so a half-loaded state never reads as "€0,00 spent" or "no lists".
+    if (_spend == null || _events == null || _lists == null) return;
     if (_itemsListId != null && _items == null) return;
     _writer.schedule(() => _encode(_Paired(this)));
   }
@@ -236,6 +230,10 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
         state == AppLifecycleState.inactive) {
       _schedule();
       unawaited(_writer.flush());
+    } else if (state == AppLifecycleState.resumed &&
+        _attachedPartnershipId != null) {
+      // A new calendar month since the app was last open.
+      _watchSpend();
     }
   }
 
@@ -268,8 +266,8 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
       paired: true,
       locked: !_plus.canUseWidgets,
       now: now,
-      partnerName: _partnerName,
-      balance: _balance?.amount ?? 0,
+      monthSpend: _spend?.spend ?? 0,
+      month: _spend?.month,
       currency: _current.currency ?? 'EUR',
       nextEvent: next,
       list: list == null

@@ -22,7 +22,12 @@ import java.util.Locale
 class WidgetSnapshot(private val json: JSONObject?) {
     val paired: Boolean get() = json?.optBoolean("paired", false) ?: false
 
-    val balanceText: String? get() = json?.optJSONObject("balance")?.optString("text")?.ifEmpty { null }
+    /**
+     * This month's "€… spent together in …" line. `null` for a 1.0
+     * snapshot (it wrote `balance` instead) until the app rewrites it: the
+     * widget then shows only the next date, never a stale "owes you".
+     */
+    val spendText: String? get() = json?.optJSONObject("spend")?.optString("text")?.ifEmpty { null }
 
     /**
      * The next-date sentence as it reads on [today] (`yyyy-MM-dd`): the

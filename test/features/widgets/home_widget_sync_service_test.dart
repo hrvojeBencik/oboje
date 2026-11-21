@@ -15,7 +15,12 @@ import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import 'package:oboje_app/features/finance/domain/usecases/watch_running_balance_use_case.dart';
+import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
+import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/finance/domain/entities/month_summary.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_month_summary_use_case.dart';
+import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
 import 'package:oboje_app/features/lists/domain/usecases/watch_items_use_case.dart';
 import 'package:oboje_app/features/lists/domain/usecases/watch_lists_use_case.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
@@ -26,7 +31,7 @@ import 'package:oboje_app/features/widgets/domain/widget_snapshot.dart';
 
 class _MockSession extends MockCubit<SessionState> implements SessionCubit {}
 
-class _MockBalance extends Mock implements WatchRunningBalanceUseCase {}
+class _MockSummary extends Mock implements WatchMonthSummaryUseCase {}
 
 class _MockUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
 
@@ -44,6 +49,11 @@ void main() {
   late StreamController<SessionState> states;
   late AppDatabase db;
   late HomeWidgetSyncService service;
+  late _MockSummary summary;
+  late _MockUpcoming upcoming;
+  late _MockLists lists;
+  late CurrentPartnership current;
+  late PlusAccess plus;
 
   setUp(() {
     calls = <MethodCall>[];
@@ -60,23 +70,27 @@ void main() {
       initialState: const SessionState.loading(),
     );
     db = AppDatabase.forTesting();
+    summary = _MockSummary();
+    upcoming = _MockUpcoming();
+    lists = _MockLists();
+    current = CurrentPartnership();
+    plus = PlusAccess(
+      current,
+      FixedClock(DateTime(2026, 11, 17, 10)),
+      StoreEntitlement(),
+    );
     service = HomeWidgetSyncService(
       session,
       HomeWidgetWriter(debounce: const Duration(milliseconds: 10)),
-      _MockBalance(),
-      _MockUpcoming(),
-      _MockLists(),
+      summary,
+      upcoming,
+      lists,
       _MockItems(),
       LastUsedList(),
-      CurrentPartnership(),
-      db,
+      current,
       LocaleCubit(FakeLocaleStore()),
       FixedClock(DateTime(2026, 11, 17, 10)),
-      PlusAccess(
-        CurrentPartnership(),
-        FixedClock(DateTime(2026, 11, 17, 10)),
-        StoreEntitlement(),
-      ),
+      plus,
     );
   });
 
@@ -126,7 +140,65 @@ void main() {
       saves().single.arguments['data'] as String,
     ) as Map<String, Object?>;
     expect(json['paired'], false);
-    expect(json['balance'], isNull);
+    expect(json['spend'], isNull);
     expect(json.toString(), isNot(contains('a@b.c')));
   });
+
+  test('a paired snapshot waits for the month summary, events and lists, '
+      'then shows this month\'s spend', () async {
+    final StreamController<MonthSummary> summaries =
+        StreamController<MonthSummary>.broadcast();
+    addTearDown(summaries.close);
+    when(() => summary(any())).thenAnswer((_) => summaries.stream);
+    when(() => upcoming(any()))
+        .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+    when(() => lists())
+        .thenAnswer((_) => Stream<List<ShoppingList>>.value(const []));
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    plus.debugGrant = true;
+
+    service.start();
+    states.add(SessionState.ready(_user, _partnership));
+    await settle();
+    expect(saves(), isEmpty, reason: 'the month summary has not arrived');
+
+    summaries.add(
+      MonthSummary(
+        month: DateTime(2026, 11),
+        spend: 124050,
+        income: 0,
+        expenseCount: 4,
+      ),
+    );
+    await settle();
+
+    verify(() => summary(DateTime(2026, 11))).called(1);
+    expect(saves(), hasLength(1));
+    final Map<String, Object?> json = jsonDecode(
+      saves().single.arguments['data'] as String,
+    ) as Map<String, Object?>;
+    expect(json['paired'], true);
+    expect(
+      (json['spend']! as Map<String, Object?>)['text'],
+      '€1.240,50 spent together in November',
+    );
+    expect(json.containsKey('balance'), isFalse);
+  });
 }
+
+const AuthUser _user = AuthUser(id: 'u1', email: 'a@b.c');
+final Partnership _partnership = Partnership(
+  id: 'p1',
+  user1Id: 'u1',
+  user2Id: 'u2',
+  inviteCode: 'ABC123',
+  inviteExpiresAt: DateTime(2026, 11, 18),
+  status: PartnershipStatus.active,
+  currency: 'EUR',
+);

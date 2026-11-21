@@ -963,11 +963,8 @@
       "list": { "type": "String" }
     }
   },
-  "widgetBalanceOwesYou": "{name} owes you {amount}",
-  "@widgetBalanceOwesYou": {"description": "Home-screen widget balance line.", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
-  "widgetBalanceYouOwe": "You owe {name} {amount}",
-  "@widgetBalanceYouOwe": {"placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
-  "widgetAllSquare": "You're all square",
+  "widgetSpentTogether": "{amount} spent together in {monthNumber, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} 12{December} other{this month}}",
+  "@widgetSpentTogether": {"description": "Home-screen widget line. monthNumber is 1-12; each language spells the month in the case its sentence needs.", "placeholders": {"amount": {"type": "String"}, "monthNumber": {"type": "String"}}},
   "widgetNextToday": "today",
   "widgetNextTomorrow": "tomorrow",
   "widgetNextInDays": "{count, plural, one{in {count} day} other{in {count} days}}",

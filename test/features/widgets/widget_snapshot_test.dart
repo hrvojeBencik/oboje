@@ -22,87 +22,99 @@ void main() {
           paired: true,
           locked: true,
           now: _now,
-          partnerName: 'Ana',
-          balance: 150000,
+          monthSpend: 150000,
           nextEvent: (title: 'Dinner', startsAt: _now, allDay: false),
           list: (id: 'l1', name: 'Groceries', openItems: const ['Milk']),
         ),
       );
       expect(s['locked'], true);
       expect(s['paired'], false);
-      expect(s['balance'], isNull);
+      expect(s['spend'], isNull);
       expect(s['next'], isNull);
       expect(s['list'], isNull);
       expect(_map(s['strings'])['notPaired'], 'Unlock with Oboje Plus');
       final String json = jsonEncode(s);
-      expect(json, isNot(contains('Ana')));
+      expect(json, isNot(contains('1.500')));
       expect(json, isNot(contains('Milk')));
     });
 
     test('not locked keeps the data', () {
       final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, partnerName: 'Ana', balance: 100),
+        WidgetInput(paired: true, now: _now, monthSpend: 100),
       );
       expect(s['paired'], true);
       expect(s.containsKey('locked'), isFalse);
-      expect(s['balance'], isNotNull);
+      expect(s['spend'], isNotNull);
     });
   });
 
-  group('balance sentence', () {
-    test('partner owes the user, first name only', () {
+  group('month spend', () {
+    test('names the total and the month it belongs to', () {
       final Map<String, Object?> s = _build(
         WidgetInput(
           paired: true,
           now: _now,
-          partnerName: 'Ana Horvat',
-          balance: 4280,
+          monthSpend: 124050,
+          month: DateTime(2026, 11),
         ),
       );
-      expect(_map(s['balance'])['text'], 'Ana owes you €42,80');
-      expect(_map(s['balance'])['state'], 'owed');
+      expect(
+        _map(s['spend'])['text'],
+        '€1.240,50 spent together in November',
+      );
+      expect(s.containsKey('balance'), isFalse);
     });
 
-    test('the user owes the partner', () {
+    test('nothing spent reads zero', () {
+      final Map<String, Object?> s = _build(
+        WidgetInput(paired: true, now: _now, month: DateTime(2026, 11)),
+      );
+      expect(_map(s['spend'])['text'], '€0,00 spent together in November');
+    });
+
+    test('the month comes from the total, not the clock (written on the '
+        '30th, still shown on the 1st)', () {
       final Map<String, Object?> s = _build(
         WidgetInput(
           paired: true,
-          now: _now,
-          partnerName: 'Ana',
-          balance: -1250,
+          now: DateTime(2026, 12, 1, 0, 5),
+          monthSpend: 500,
+          month: DateTime(2026, 11),
         ),
       );
-      expect(_map(s['balance'])['text'], 'You owe Ana €12,50');
-      expect(_map(s['balance'])['state'], 'owe');
+      expect(_map(s['spend'])['text'], '€5,00 spent together in November');
     });
 
-    test('all square', () {
+    test('defaults to the month of now', () {
       final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, partnerName: 'Ana'),
+        WidgetInput(paired: true, now: _now, monthSpend: 500),
       );
-      expect(_map(s['balance'])['text'], "You're all square");
-      expect(_map(s['balance'])['state'], 'square');
+      expect(_map(s['spend'])['text'], '€5,00 spent together in November');
     });
 
-    test('a missing partner name falls back to the former-partner label', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, balance: 100),
-      );
-      expect(_map(s['balance'])['text'], '${_en.formerPartner} owes you €1,00');
-    });
-
-    test('Croatian text and currency formatting', () {
+    test('Croatian uses the locative month', () {
       final Map<String, Object?> s = _build(
         WidgetInput(
           paired: true,
           now: _now,
-          partnerName: 'Ana',
-          balance: 150000,
-          currency: 'EUR',
+          monthSpend: 124050,
+          month: DateTime(2026, 11),
         ),
         _hr,
       );
-      expect(_map(s['balance'])['text'], 'Ana ti duguje €1.500,00');
+      expect(
+        _map(s['spend'])['text'],
+        '€1.240,50 zajedno potrošeno u studenom',
+      );
+    });
+
+    test('no text anywhere says owe or square', () {
+      final String json = WidgetSnapshot.encode(
+        WidgetInput(paired: true, now: _now, monthSpend: 100),
+        _en,
+      );
+      expect(json.toLowerCase(), isNot(contains('owe')));
+      expect(json.toLowerCase(), isNot(contains('square')));
     });
   });
 
@@ -236,30 +248,23 @@ void main() {
         WidgetInput(
           paired: false,
           now: _now,
-          partnerName: 'Ana',
-          balance: 500,
+          monthSpend: 500,
           list: (id: 'x', name: 'Secret', openItems: <String>['y']),
         ),
       );
       expect(s['paired'], false);
-      expect(s['balance'], isNull);
+      expect(s['spend'], isNull);
       expect(s['next'], isNull);
       expect(s['list'], isNull);
       expect(_map(s['strings'])['notPaired'], 'Not paired yet');
       expect(_map(s['strings'])['noLists'], 'No lists yet');
     });
 
-    test('the encoded JSON holds no full name or email', () {
+    test('the encoded JSON holds no names or email', () {
       final String json = WidgetSnapshot.encode(
-        WidgetInput(
-          paired: true,
-          now: _now,
-          partnerName: 'Ana Horvat',
-          balance: 100,
-        ),
+        WidgetInput(paired: true, now: _now, monthSpend: 100),
         _en,
       );
-      expect(json, isNot(contains('Horvat')));
       expect(json, isNot(contains('@')));
       expect((jsonDecode(json) as Map<String, Object?>)['v'], 1);
     });

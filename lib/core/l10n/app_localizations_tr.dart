@@ -1722,17 +1722,24 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String widgetBalanceOwesYou(String name, String amount) {
-    return '$name sana $amount borçlu';
+  String widgetSpentTogether(String amount, String monthNumber) {
+    String _temp0 = intl.Intl.selectLogic(monthNumber, {
+      '1': 'Ocak ayında',
+      '2': 'Şubat ayında',
+      '3': 'Mart ayında',
+      '4': 'Nisan ayında',
+      '5': 'Mayıs ayında',
+      '6': 'Haziran ayında',
+      '7': 'Temmuz ayında',
+      '8': 'Ağustos ayında',
+      '9': 'Eylül ayında',
+      '10': 'Ekim ayında',
+      '11': 'Kasım ayında',
+      '12': 'Aralık ayında',
+      'other': 'bu ay',
+    });
+    return '$_temp0 birlikte $amount harcandı';
   }
-
-  @override
-  String widgetBalanceYouOwe(String name, String amount) {
-    return '$name kişisine $amount borcun var';
-  }
-
-  @override
-  String get widgetAllSquare => 'Hesabınız denk';
 
   @override
   String get widgetNextToday => 'bugün';

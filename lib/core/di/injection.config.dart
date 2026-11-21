@@ -986,22 +986,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i330.SetListBudgetUseCase>(),
       ),
     );
-    gh.lazySingleton<_i514.HomeWidgetSyncService>(
-      () => _i514.HomeWidgetSyncService(
-        gh<_i350.SessionCubit>(),
-        gh<_i888.HomeWidgetWriter>(),
-        gh<_i929.WatchRunningBalanceUseCase>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i216.WatchItemsUseCase>(),
-        gh<_i365.LastUsedList>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i303.LocaleCubit>(),
-        gh<_i34.Clock>(),
-        gh<_i926.PlusAccess>(),
-      ),
-    );
     gh.factory<_i541.WatchPartnerActivityUseCase>(
       () => _i541.WatchPartnerActivityUseCase(
         gh<_i946.PartnerActivityRepository>(),
@@ -1064,6 +1048,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
         gh<_i1069.SignOutUseCase>(),
         gh<_i350.SessionCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i514.HomeWidgetSyncService>(
+      () => _i514.HomeWidgetSyncService(
+        gh<_i350.SessionCubit>(),
+        gh<_i888.HomeWidgetWriter>(),
+        gh<_i762.WatchMonthSummaryUseCase>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i216.WatchItemsUseCase>(),
+        gh<_i365.LastUsedList>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i926.PlusAccess>(),
       ),
     );
     gh.factory<_i119.AuthCubit>(

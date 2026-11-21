@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/util/first_name.dart';
 import '../../../core/util/money.dart';
 
 /// How many unchecked items the shopping widget lists before "+N more".
@@ -11,7 +10,7 @@ const int widgetMaxItems = 5;
 /// (`next.days`), so the widgets roll over at midnight on their own.
 const int widgetCountdownDays = 7;
 
-/// The upcoming event the balance widget names.
+/// The upcoming event the "This month and next date" widget names.
 typedef WidgetEventInput = ({String title, DateTime startsAt, bool allDay});
 
 /// The list the shopping widget shows. [openItems] are the unchecked
@@ -23,8 +22,8 @@ class WidgetInput {
   const WidgetInput({
     required this.paired,
     required this.now,
-    this.partnerName,
-    this.balance = 0,
+    this.monthSpend = 0,
+    this.month,
     this.currency = 'EUR',
     this.nextEvent,
     this.list,
@@ -35,11 +34,14 @@ class WidgetInput {
   /// field is ignored and the widgets show "Not paired yet".
   final bool paired;
   final DateTime now;
-  final String? partnerName;
 
-  /// Running balance in minor units from the signed-in user's view:
-  /// positive means the partner owes them.
-  final int balance;
+  /// What was spent together in [month], in minor units.
+  final int monthSpend;
+
+  /// The month [monthSpend] belongs to; `null` means the month of [now].
+  /// Carried separately so a total written on the 30th is never labelled
+  /// with the next month.
+  final DateTime? month;
   final String currency;
   final WidgetEventInput? nextEvent;
   final WidgetListInput? list;
@@ -52,9 +54,9 @@ class WidgetInput {
 /// The privacy-minimal snapshot the native widgets read (one JSON string
 /// under [storageKey] in the shared App Group / SharedPreferences).
 ///
-/// It carries only ready-to-show, already localized text: first names, a
-/// formatted balance, an event title with its countdown, list item texts.
-/// No emails, user ids or full names. The only id is the list id, needed
+/// It carries only ready-to-show, already localized text: the month's
+/// spend, an event title with its countdown, list item texts. No names,
+/// emails or user ids. The only id is the list id, needed
 /// for the `oboje://shopping?list=<id>` tap target.
 abstract final class WidgetSnapshot {
   static const String storageKey = 'oboje_widget_snapshot';
@@ -76,7 +78,7 @@ abstract final class WidgetSnapshot {
         'v': version,
         'paired': false,
         'locked': true,
-        'balance': null,
+        'spend': null,
         'next': null,
         'list': null,
         'strings': <String, Object?>{
@@ -89,7 +91,7 @@ abstract final class WidgetSnapshot {
       return <String, Object?>{
         'v': version,
         'paired': false,
-        'balance': null,
+        'spend': null,
         'next': null,
         'list': null,
         'strings': strings,
@@ -98,7 +100,7 @@ abstract final class WidgetSnapshot {
     return <String, Object?>{
       'v': version,
       'paired': true,
-      'balance': _balance(input, l10n),
+      'spend': _spend(input, l10n),
       'next': _next(input, l10n),
       'list': _list(input.list, l10n),
       'strings': strings,
@@ -109,29 +111,14 @@ abstract final class WidgetSnapshot {
   static String encode(WidgetInput input, AppLocalizations l10n) =>
       jsonEncode(build(input, l10n));
 
-  static Map<String, Object?> _balance(
-    WidgetInput input,
-    AppLocalizations l10n,
-  ) {
-    final String name = (input.partnerName ?? '').trim().isEmpty
-        ? l10n.formerPartner
-        : firstName(input.partnerName);
-    if (input.balance == 0) {
-      return <String, Object?>{'state': 'square', 'text': l10n.widgetAllSquare};
-    }
-    final String amount = formatMoney(
-      input.balance.abs(),
-      currency: input.currency,
-    );
-    return input.balance > 0
-        ? <String, Object?>{
-            'state': 'owed',
-            'text': l10n.widgetBalanceOwesYou(name, amount),
-          }
-        : <String, Object?>{
-            'state': 'owe',
-            'text': l10n.widgetBalanceYouOwe(name, amount),
-          };
+  static Map<String, Object?> _spend(WidgetInput input, AppLocalizations l10n) {
+    final DateTime month = input.month ?? input.now;
+    return <String, Object?>{
+      'text': l10n.widgetSpentTogether(
+        formatMoney(input.monthSpend, currency: input.currency),
+        '${month.month}',
+      ),
+    };
   }
 
   static Map<String, Object?>? _next(WidgetInput input, AppLocalizations l10n) {

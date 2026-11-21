@@ -11,8 +11,8 @@ private let snapshotKey = "oboje_widget_snapshot"
 /// The privacy-minimal snapshot the app writes: ready-to-show, already
 /// localized text. Mirrors `WidgetSnapshot.build` on the Dart side.
 struct Snapshot: Codable {
-    struct Balance: Codable {
-        let state: String  // "owed" | "owe" | "square"
+    /// This month's "€… spent together in …" line.
+    struct Spend: Codable {
         let text: String
     }
 
@@ -64,14 +64,16 @@ struct Snapshot: Codable {
     }
 
     let paired: Bool
-    let balance: Balance?
+    /// `nil` in a 1.0 snapshot (it wrote `balance`, now ignored) until the
+    /// app rewrites it.
+    let spend: Spend?
     let next: Next?
     let list: ShoppingList?
     let strings: Strings
 
     /// Shown before the app has ever written (or after sign-out).
     static let placeholder = Snapshot(
-        paired: false, balance: nil, next: nil, list: nil,
+        paired: false, spend: nil, next: nil, list: nil,
         strings: Strings(
             notPaired: "Not paired yet", noLists: "No lists yet",
             nothingPlanned: "Nothing planned yet", listDone: "Nothing left to get"))

@@ -1,7 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-/// Balance sentence and the next shared date. Tap opens the app.
+/// "This month and next date": this month's spend and the next shared
+/// date. Tap opens the app. (The kind keeps its 1.0 name so widgets
+/// already placed keep working.)
 struct BalanceWidgetView: View {
     let entry: SnapshotEntry
     @Environment(\.widgetFamily) private var family
@@ -16,9 +18,9 @@ struct BalanceWidgetView: View {
                     Spacer(minLength: 0)
                     Text(s.strings.notPaired)
                         .font(Brand.font(small ? 15 : 17, .semibold))
-                } else {
+                } else if let spend = s.spend {
                     Spacer(minLength: 0)
-                    Text(s.balance?.text ?? "")
+                    Text(spend.text)
                         .font(Brand.font(small ? 17 : 22, .bold))
                         .minimumScaleFactor(0.7)
                         .lineLimit(small ? 3 : 2)
@@ -27,6 +29,13 @@ struct BalanceWidgetView: View {
                         .font(Brand.font(small ? 12 : 14, .medium))
                         .foregroundStyle(.white.opacity(0.85))
                         .lineLimit(2)
+                } else {
+                    // A 1.0 snapshot: just the next date until the app
+                    // rewrites it.
+                    Spacer(minLength: 0)
+                    Text(s.next?.text(on: entry.date) ?? s.strings.nothingPlanned)
+                        .font(Brand.font(small ? 15 : 17, .semibold))
+                        .lineLimit(3)
                 }
             }
             .foregroundStyle(.white)
@@ -45,8 +54,8 @@ struct ObojeBalanceWidget: Widget {
         StaticConfiguration(kind: kind, provider: SnapshotProvider()) { entry in
             BalanceWidgetView(entry: entry)
         }
-        .configurationDisplayName("Balance and next date")
-        .description("Who owes whom, and your next shared date.")
+        .configurationDisplayName("This month and next date")
+        .description("What you spent together, and your next shared date.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
