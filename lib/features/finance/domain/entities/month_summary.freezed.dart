@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MonthSummary {
 
- DateTime get month; int get spend; int get income;
+ DateTime get month; int get spend; int get income; int get expenseCount;
 /// Create a copy of MonthSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $MonthSummaryCopyWith<MonthSummary> get copyWith => _$MonthSummaryCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as MonthSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthSummary&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.spend, _this.spend) || other.spend == _this.spend)&&(identical(other.income, _this.income) || other.income == _this.income));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthSummary&&(identical(other.month, _this.month) || other.month == _this.month)&&(identical(other.spend, _this.spend) || other.spend == _this.spend)&&(identical(other.income, _this.income) || other.income == _this.income)&&(identical(other.expenseCount, _this.expenseCount) || other.expenseCount == _this.expenseCount));
 }
 
 
 @override
 int get hashCode {
   final _this = this as MonthSummary;
-  return Object.hash(runtimeType,_this.month,_this.spend,_this.income);
+  return Object.hash(runtimeType,_this.month,_this.spend,_this.income,_this.expenseCount);
 }
 
 @override
 String toString() {
   final _this = this as MonthSummary;
-  return 'MonthSummary(month: ${_this.month}, spend: ${_this.spend}, income: ${_this.income})';
+  return 'MonthSummary(month: ${_this.month}, spend: ${_this.spend}, income: ${_this.income}, expenseCount: ${_this.expenseCount})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $MonthSummaryCopyWith<$Res>  {
   factory $MonthSummaryCopyWith(MonthSummary value, $Res Function(MonthSummary) _then) = _$MonthSummaryCopyWithImpl;
 @useResult
 $Res call({
- DateTime month, int spend, int income
+ DateTime month, int spend, int income, int expenseCount
 });
 
 
@@ -68,11 +68,12 @@ class _$MonthSummaryCopyWithImpl<$Res>
 
 /// Create a copy of MonthSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? month = null,Object? spend = null,Object? income = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? month = null,Object? spend = null,Object? income = null,Object? expenseCount = null,}) {
   return _then(MonthSummary(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as DateTime,spend: null == spend ? _self.spend : spend // ignore: cast_nullable_to_non_nullable
 as int,income: null == income ? _self.income : income // ignore: cast_nullable_to_non_nullable
+as int,expenseCount: null == expenseCount ? _self.expenseCount : expenseCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime month,  int spend,  int income)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime month,  int spend,  int income,  int expenseCount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MonthSummary() when $default != null:
-return $default(_that.month,_that.spend,_that.income);case _:
+return $default(_that.month,_that.spend,_that.income,_that.expenseCount);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.month,_that.spend,_that.income);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime month,  int spend,  int income)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime month,  int spend,  int income,  int expenseCount)  $default,) {final _that = this;
 switch (_that) {
 case _MonthSummary():
-return $default(_that.month,_that.spend,_that.income);case _:
+return $default(_that.month,_that.spend,_that.income,_that.expenseCount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.month,_that.spend,_that.income);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime month,  int spend,  int income)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime month,  int spend,  int income,  int expenseCount)?  $default,) {final _that = this;
 switch (_that) {
 case _MonthSummary() when $default != null:
-return $default(_that.month,_that.spend,_that.income);case _:
+return $default(_that.month,_that.spend,_that.income,_that.expenseCount);case _:
   return null;
 
 }
@@ -214,12 +215,13 @@ return $default(_that.month,_that.spend,_that.income);case _:
 
 
 class _MonthSummary implements MonthSummary {
-  const _MonthSummary({required this.month, required this.spend, required this.income});
+  const _MonthSummary({required this.month, required this.spend, required this.income, required this.expenseCount});
   
 
 @override final  DateTime month;
 @override final  int spend;
 @override final  int income;
+@override final  int expenseCount;
 
 /// Create a copy of MonthSummary
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +233,18 @@ _$MonthSummaryCopyWith<_MonthSummary> get copyWith => __$MonthSummaryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MonthSummary&&(identical(other.month, month) || other.month == month)&&(identical(other.spend, spend) || other.spend == spend)&&(identical(other.income, income) || other.income == income));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MonthSummary&&(identical(other.month, month) || other.month == month)&&(identical(other.spend, spend) || other.spend == spend)&&(identical(other.income, income) || other.income == income)&&(identical(other.expenseCount, expenseCount) || other.expenseCount == expenseCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,month,spend,income);
+    return Object.hash(runtimeType,month,spend,income,expenseCount);
 }
 
 @override
 String toString() {
-    return 'MonthSummary(month: $month, spend: $spend, income: $income)';
+    return 'MonthSummary(month: $month, spend: $spend, income: $income, expenseCount: $expenseCount)';
 }
 
 
@@ -253,7 +255,7 @@ abstract mixin class _$MonthSummaryCopyWith<$Res> implements $MonthSummaryCopyWi
   factory _$MonthSummaryCopyWith(_MonthSummary value, $Res Function(_MonthSummary) _then) = __$MonthSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime month, int spend, int income
+ DateTime month, int spend, int income, int expenseCount
 });
 
 
@@ -270,11 +272,12 @@ class __$MonthSummaryCopyWithImpl<$Res>
 
 /// Create a copy of MonthSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? month = null,Object? spend = null,Object? income = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? month = null,Object? spend = null,Object? income = null,Object? expenseCount = null,}) {
   return _then(_MonthSummary(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as DateTime,spend: null == spend ? _self.spend : spend // ignore: cast_nullable_to_non_nullable
 as int,income: null == income ? _self.income : income // ignore: cast_nullable_to_non_nullable
+as int,expenseCount: null == expenseCount ? _self.expenseCount : expenseCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

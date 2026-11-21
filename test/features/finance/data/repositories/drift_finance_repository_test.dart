@@ -411,6 +411,53 @@ void main() {
 
       expect(summary.spend, 8000);
       expect(summary.income, 50000);
+      expect(summary.expenseCount, 2);
+    });
+
+    test('a month with only income counts zero expenses', () async {
+      await repository.addTransaction(
+        amount: 50000,
+        type: TransactionType.income,
+        paidBy: Payer.shared,
+        occurredOn: DateTime.utc(2026, 3, 1),
+      );
+
+      final summary = await repository
+          .watchMonthSummary(DateTime.utc(2026, 3))
+          .first;
+
+      expect(summary.spend, 0);
+      expect(summary.expenseCount, 0);
+    });
+  });
+
+  group('settlements are hidden', () {
+    test('watchTransactions and watchTransactionsInMonth never return a '
+        'settlement', () async {
+      final expense = await repository.addTransaction(
+        amount: 1200,
+        type: TransactionType.expense,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.utc(2026, 3, 5),
+      );
+      await repository.addTransaction(
+        amount: 600,
+        type: TransactionType.settlement,
+        paidBy: Payer.user2,
+        occurredOn: DateTime.utc(2026, 3, 6),
+      );
+
+      final all = await repository.watchTransactions().first;
+      final month = await repository
+          .watchTransactionsInMonth(DateTime.utc(2026, 3))
+          .first;
+      final byPayer = await repository
+          .watchTransactions(paidBy: Payer.user2)
+          .first;
+
+      expect(all.map((t) => t.id), [expense.id]);
+      expect(month.map((t) => t.id), [expense.id]);
+      expect(byPayer, isEmpty);
     });
   });
 

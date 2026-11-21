@@ -26,7 +26,7 @@ mixin _TransactionsMixin {
           fundId: fundId,
           paidBy: paidBy,
         )
-        .map((rows) => [for (final row in rows) row.toEntity()]);
+        .map(_visible);
   }
 
   Stream<List<Transaction>> watchTransactionsInMonth(DateTime month) {
@@ -37,8 +37,15 @@ mixin _TransactionsMixin {
           from: DateTime(month.year, month.month),
           toExclusive: DateTime(month.year, month.month + 1),
         )
-        .map((rows) => [for (final row in rows) row.toEntity()]);
+        .map(_visible);
   }
+
+  /// Settlements (1.0's "Settle up" transfers) still sync and stay in the
+  /// database, but the app no longer shows them anywhere.
+  static List<Transaction> _visible(List<TransactionRow> rows) => [
+    for (final row in rows)
+      if (row.type != TransactionType.settlement) row.toEntity(),
+  ];
 
   Stream<Transaction?> watchTransaction(String transactionId) => _db.financeDao
       .watchTransaction(transactionId)

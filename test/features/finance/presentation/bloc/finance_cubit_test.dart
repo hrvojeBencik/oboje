@@ -57,7 +57,7 @@ Transaction _txn(
 );
 
 MonthSummary _summary() =>
-    MonthSummary(month: DateTime.utc(2026, 3), spend: 0, income: 0);
+    MonthSummary(month: DateTime.utc(2026, 3), spend: 0, income: 0, expenseCount: 0);
 
 void main() {
   setUpAll(() {
@@ -406,10 +406,8 @@ void main() {
           for (final Transaction t in group.transactions)
             if (t.type == TransactionType.settlement) t,
       ];
-      expect(settlements, hasLength(1));
-      expect(settlements.single.amount, 5400);
-      expect(settlements.single.paidBy, Payer.user2);
-      expect(settlements.single.occurredOn, DateTime(2026, 3, 15));
+      // Settlements are recorded but never listed.
+      expect(settlements, isEmpty);
     }
 
     test('isUser1 true: one settlement brings the balance to zero', () async {

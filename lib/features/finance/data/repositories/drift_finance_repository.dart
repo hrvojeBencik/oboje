@@ -203,16 +203,17 @@ class DriftFinanceRepository
   }
 
   /// [rows] already come from `watchTransactions`, scoped to the month.
-  /// `settlement` rows are a transfer, not spend, so they are excluded
-  /// from [MonthSummary.spend]/`income`. Who owes whom is not a monthly
-  /// figure: see [watchRunningBalance].
+  /// `settlement` rows (written by 1.0's "Settle up") are a transfer, not
+  /// spend, so they are excluded from every figure.
   static MonthSummary _summarize(List<TransactionRow> rows, DateTime month) {
     var spend = 0;
     var income = 0;
+    var expenseCount = 0;
     for (final row in rows) {
       switch (row.type) {
         case TransactionType.expense:
           spend += row.amount;
+          expenseCount++;
         case TransactionType.income:
           income += row.amount;
         case TransactionType.settlement:
@@ -221,7 +222,12 @@ class DriftFinanceRepository
           break;
       }
     }
-    return MonthSummary(month: month, spend: spend, income: income);
+    return MonthSummary(
+      month: month,
+      spend: spend,
+      income: income,
+      expenseCount: expenseCount,
+    );
   }
 
   // -- Running balance -----------------------------------------------------
