@@ -2,7 +2,7 @@
 
 Draft copy for the 1.0 public release. Character counts are computed from the text below (Unicode characters, including spaces). Primary language English (U.S.), localisation Croatian. Contact and URLs use placeholders until the domain is live: `support@oboje.app`, `https://oboje.app/privacy`, `https://oboje.app/support`.
 
-Claims were checked against the code: lists with prices, budgets and photos; expenses with categories, payer, recurring rules and receipt photos; funds/goals; shared calendar with optional read-only device calendar; local reminders; home-screen widgets (balance, shopping); offline copy via a local database; Apple, Google and email sign-in; in-app account deletion; EN and HR localisation. Nothing is claimed about end-to-end encryption, Android/iOS tablets, subscriptions being live, or push notifications (still being added).
+Claims were checked against the code: lists with prices, budgets and photos; expenses with categories, payer, recurring rules and receipt photos; funds/goals; shared calendar with optional read-only device calendar; local reminders; home-screen widgets (month spend and next date, shopping); offline copy via a local database; Apple, Google and email sign-in; in-app account deletion; EN and HR localisation. Nothing is claimed about end-to-end encryption, Android/iOS tablets, subscriptions being live, or push notifications (still being added).
 
 ## Category
 

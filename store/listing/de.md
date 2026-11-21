@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2413/4000 characters)
+**Description** (2385/4000 characters)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -21,8 +21,8 @@ Statt Chatnachrichten, Notizen und Tabellen zu jonglieren, habt ihr Einkaufslist
 GEMEINSAME LISTEN
 Einkauf, Aufgaben, Wunschlisten, Reisegepäck. Hakt Dinge gemeinsam ab, ergänzt Preise, legt ein Budget für eine Liste fest und hängt Fotos an. Niemand muss mehr fragen: „Haben wir das schon gekauft?“
 
-AUSGABEN, OHNE KOMISCHES GEFÜHL
-Erfasse, was du ausgibst, wähle eine Kategorie und sag, wer bezahlt hat. Du siehst auf einen Blick, wie es zwischen euch steht, und gleichst aus, wenn ihr bereit seid. Lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
+AUSGABEN, GEMEINSAM
+Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
 
 SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen.
@@ -31,7 +31,7 @@ EIN KALENDER
 Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys an, nur lesbar und ohne Upload.
 
 ERINNERUNGEN UND WIDGETS
-Lass dich an Wichtiges erinnern und behalte Saldo oder Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
+Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
 
 FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.
@@ -63,7 +63,7 @@ Willkommen bei Oboje 1.0, dem ersten Release. Erstellt gemeinsame Listen, behalt
 | Title | 30 | 30 | Oboje: Listen & Geld für Paare |
 | Short description | 80 | 77 | Gemeinsame Listen, Ausgaben, Sparziele und Kalender für zwei, immer synchron. |
 
-**Full description** (2413/4000 characters; same text as the App Store description)
+**Full description** (2385/4000 characters; same text as the App Store description)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -73,8 +73,8 @@ Statt Chatnachrichten, Notizen und Tabellen zu jonglieren, habt ihr Einkaufslist
 GEMEINSAME LISTEN
 Einkauf, Aufgaben, Wunschlisten, Reisegepäck. Hakt Dinge gemeinsam ab, ergänzt Preise, legt ein Budget für eine Liste fest und hängt Fotos an. Niemand muss mehr fragen: „Haben wir das schon gekauft?“
 
-AUSGABEN, OHNE KOMISCHES GEFÜHL
-Erfasse, was du ausgibst, wähle eine Kategorie und sag, wer bezahlt hat. Du siehst auf einen Blick, wie es zwischen euch steht, und gleichst aus, wenn ihr bereit seid. Lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
+AUSGABEN, GEMEINSAM
+Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
 
 SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen.
@@ -83,7 +83,7 @@ EIN KALENDER
 Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys an, nur lesbar und ohne Upload.
 
 ERINNERUNGEN UND WIDGETS
-Lass dich an Wichtiges erinnern und behalte Saldo oder Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
+Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
 
 FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.

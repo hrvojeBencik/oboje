@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2512/4000 characters)
+**Description** (2454/4000 characters)
 
 ```
 Oboje est un endroit calme et simple pour tout ce que deux personnes partagent.
@@ -21,8 +21,8 @@ Fini les messages, les notes et les tableurs à jongler : vous gardez vos list
 LISTES PARTAGÉES
 Courses, tâches, listes d’envies, valise de voyage. Cochez ensemble, ajoutez des prix, fixez un budget pour une liste et joignez des photos. Plus besoin de demander « on l’a déjà acheté ? ».
 
-DES DÉPENSES SANS PRISE DE TÊTE
-Note ce que tu dépenses, choisis une catégorie et indique qui a payé. Vois d’un coup d’œil où vous en êtes l’un envers l’autre, et réglez vos comptes quand vous le souhaitez. Ajoute des dépenses récurrentes comme le loyer ou les abonnements, et joins une photo du reçu.
+VOS DÉPENSES À DEUX
+Note ce que vous dépensez ensemble, choisis une catégorie et indique qui a payé. Vois chaque mois où va votre argent, ajoute des dépenses récurrentes comme le loyer ou les abonnements, et joins une photo du reçu.
 
 OBJECTIFS D’ÉPARGNE
 Créez un objectif pour tout ce que vous mettez de côté : des vacances, un canapé, un coussin de sécurité. Et regardez-le grandir ensemble.
@@ -31,7 +31,7 @@ UN SEUL AGENDA
 Planifiez rendez-vous, sorties et corvées dans un agenda partagé. Si tu l’autorises, Oboje peut aussi afficher les événements de l’agenda de ton téléphone, en lecture seule et sans jamais les envoyer.
 
 RAPPELS ET WIDGETS
-Reçois des rappels pour ce qui compte, et garde ton solde ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
+Reçois des rappels pour ce qui compte, et garde les dépenses du mois ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
 
 ÇA MARCHE MÊME SANS RÉSEAU
 Oboje garde une copie sur ton téléphone : utilise-le au sous-sol du supermarché ou en avion, il se synchronise dès que tu retrouves du réseau.
@@ -63,7 +63,7 @@ Bienvenue dans Oboje 1.0, la toute première version. Créez des listes partagé
 | Title | 30 | 30 | Oboje : listes & argent à deux |
 | Short description | 80 | 75 | Listes, dépenses, épargne et agenda partagés à deux, toujours synchronisés. |
 
-**Full description** (2512/4000 characters; same text as the App Store description)
+**Full description** (2454/4000 characters; same text as the App Store description)
 
 ```
 Oboje est un endroit calme et simple pour tout ce que deux personnes partagent.
@@ -73,8 +73,8 @@ Fini les messages, les notes et les tableurs à jongler : vous gardez vos list
 LISTES PARTAGÉES
 Courses, tâches, listes d’envies, valise de voyage. Cochez ensemble, ajoutez des prix, fixez un budget pour une liste et joignez des photos. Plus besoin de demander « on l’a déjà acheté ? ».
 
-DES DÉPENSES SANS PRISE DE TÊTE
-Note ce que tu dépenses, choisis une catégorie et indique qui a payé. Vois d’un coup d’œil où vous en êtes l’un envers l’autre, et réglez vos comptes quand vous le souhaitez. Ajoute des dépenses récurrentes comme le loyer ou les abonnements, et joins une photo du reçu.
+VOS DÉPENSES À DEUX
+Note ce que vous dépensez ensemble, choisis une catégorie et indique qui a payé. Vois chaque mois où va votre argent, ajoute des dépenses récurrentes comme le loyer ou les abonnements, et joins une photo du reçu.
 
 OBJECTIFS D’ÉPARGNE
 Créez un objectif pour tout ce que vous mettez de côté : des vacances, un canapé, un coussin de sécurité. Et regardez-le grandir ensemble.
@@ -83,7 +83,7 @@ UN SEUL AGENDA
 Planifiez rendez-vous, sorties et corvées dans un agenda partagé. Si tu l’autorises, Oboje peut aussi afficher les événements de l’agenda de ton téléphone, en lecture seule et sans jamais les envoyer.
 
 RAPPELS ET WIDGETS
-Reçois des rappels pour ce qui compte, et garde ton solde ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
+Reçois des rappels pour ce qui compte, et garde les dépenses du mois ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
 
 ÇA MARCHE MÊME SANS RÉSEAU
 Oboje garde une copie sur ton téléphone : utilise-le au sous-sol du supermarché ou en avion, il se synchronise dès que tu retrouves du réseau.

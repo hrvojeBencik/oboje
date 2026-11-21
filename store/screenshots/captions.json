@@ -6,7 +6,7 @@
     "en": {
       "tagline": "For both of you",
       "home": ["Run life together", "Lists, money and plans in one place"],
-      "money": ["Split costs fairly", "See who owes what, settle in a tap"],
+      "money": ["Spend together", "Every expense in one place"],
       "list": ["Share every list", "Changes sync instantly for both"],
       "calendar": ["Plan it together", "One calendar for both of you"],
       "shopping": ["Shop in sync", "See what is already in the cart"],
@@ -17,7 +17,7 @@
     "hr": {
       "tagline": "Za oboje",
       "home": ["Život u dvoje", "Popisi, novac i planovi na jednom mjestu"],
-      "money": ["Podijelite troškove", "Tko kome duguje, namirite jednim dodirom"],
+      "money": ["Trošite zajedno", "Svi troškovi na jednom mjestu"],
       "list": ["Dijelite popise", "Promjene se odmah vide kod oboje"],
       "calendar": ["Planirajte zajedno", "Jedan kalendar za oboje"],
       "shopping": ["Kupujte usklađeno", "Oboje vidite što je već u košari"],
@@ -28,7 +28,7 @@
     "de": {
       "tagline": "Für euch beide",
       "home": ["Zu zweit organisiert", "Listen, Geld und Pläne an einem Ort"],
-      "money": ["Kosten fair teilen", "Wer was schuldet, mit einem Tipp beglichen"],
+      "money": ["Gemeinsam ausgeben", "Alle Ausgaben an einem Ort"],
       "list": ["Listen teilen", "Änderungen sehen beide sofort"],
       "calendar": ["Gemeinsam planen", "Ein Kalender für euch beide"],
       "shopping": ["Einkaufen im Takt", "Ihr seht, was schon im Wagen liegt"],
@@ -39,7 +39,7 @@
     "fr": {
       "tagline": "Pour vous deux",
       "home": ["La vie à deux", "Listes, argent et projets au même endroit"],
-      "money": ["Partagez les frais", "Qui doit quoi, soldé en un geste"],
+      "money": ["Dépensez à deux", "Toutes vos dépenses au même endroit"],
       "list": ["Listes partagées", "Mises à jour instantanées pour vous deux"],
       "calendar": ["Planifiez ensemble", "Un seul agenda pour vous deux"],
       "shopping": ["Courses en duo", "Voyez ce qui est déjà dans le panier"],
@@ -50,7 +50,7 @@
     "es": {
       "tagline": "Para los dos",
       "home": ["La vida en pareja", "Listas, dinero y planes en un solo sitio"],
-      "money": ["Divide los gastos", "Quién debe qué, saldado con un toque"],
+      "money": ["Gastos en pareja", "Todos los gastos en un solo sitio"],
       "list": ["Listas compartidas", "Los cambios llegan al instante a los dos"],
       "calendar": ["Planifica en pareja", "Un calendario para los dos"],
       "shopping": ["Compra sincronizada", "Los dos ven qué ya está en el carrito"],
@@ -61,7 +61,7 @@
     "it": {
       "tagline": "Per voi due",
       "home": ["La vita in due", "Liste, soldi e piani in un unico posto"],
-      "money": ["Dividete le spese", "Chi deve cosa? Saldate con un tocco"],
+      "money": ["Spese di coppia", "Tutte le spese in un unico posto"],
       "list": ["Liste condivise", "Le modifiche arrivano subito a entrambi"],
       "calendar": ["Pianificate insieme", "Un solo calendario per voi due"],
       "shopping": ["Spesa in sintonia", "Vedete cosa è già nel carrello"],
@@ -72,7 +72,7 @@
     "tr": {
       "tagline": "İkiniz için",
       "home": ["İkiniz için hayat", "Listeler, para ve planlar tek yerde"],
-      "money": ["Masrafları bölüşün", "Kim kime borçlu, tek dokunuşla kapatın"],
+      "money": ["Birlikte harcayın", "Tüm harcamalar tek yerde"],
       "list": ["Listeleri paylaşın", "Değişiklikler ikinize de anında yansır"],
       "calendar": ["Birlikte planlayın", "İkiniz için tek takvim"],
       "shopping": ["Alışveriş senkron", "Sepette neler var, ikiniz de görün"],
@@ -83,7 +83,7 @@
     "pt": {
       "tagline": "Para vocês dois",
       "home": ["A vida a dois", "Listas, dinheiro e planos em um só lugar"],
-      "money": ["Dividam os gastos", "Quem deve o quê, acertado em um toque"],
+      "money": ["Gastos do casal", "Todas as despesas em um só lugar"],
       "list": ["Listas compartilhadas", "Mudanças aparecem na hora para os dois"],
       "calendar": ["Planejem juntos", "Uma agenda para vocês dois"],
       "shopping": ["Compras em sintonia", "Vejam o que já está no carrinho"],

@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2244/4000 characters)
+**Description** (2219/4000 characters)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -21,8 +21,8 @@ Umjesto poruka, bilješki i tablica, vi i partner držite popise za kupnju, tro�
 ZAJEDNIČKE LISTE
 Namirnice, obveze, popisi želja, pakiranje za put. Označavajte stavke zajedno, dodajte cijene, postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
-TROŠKOVI BEZ NELAGODE
-Bilježite što trošite, odaberite kategoriju i recite tko je platio. Na prvi pogled vidite kako stojite jedno prema drugome i poravnajte račune kad budete spremni. Dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
+ZAJEDNIČKI TROŠKOVI
+Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
 
 CILJEVI ŠTEDNJE
 Izradite fondove za ono za što štedite, godišnji odmor, kauč, rezervu za crne dane, i zajedno gledajte kako rastu.
@@ -31,7 +31,7 @@ JEDAN KALENDAR
 Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu, samo za čitanje i bez slanja na poslužitelj.
 
 PODSJETNICI I WIDGETI
-Primajte podsjetnike za ono što je važno, a stanje ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
+Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
 
 RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
@@ -63,7 +63,7 @@ Dobro došli u Oboje 1.0, prvo izdanje. Izradite zajedničke liste, zajedno prat
 | Title | 30 | 29 | Oboje: popisi i novac u dvoje |
 | Short description | 80 | 74 | Zajedničke liste, troškovi, štednja i kalendar za dvoje, uvijek usklađeni. |
 
-**Full description** (2244/4000 characters; same text as the App Store description)
+**Full description** (2219/4000 characters; same text as the App Store description)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -73,8 +73,8 @@ Umjesto poruka, bilješki i tablica, vi i partner držite popise za kupnju, tro�
 ZAJEDNIČKE LISTE
 Namirnice, obveze, popisi želja, pakiranje za put. Označavajte stavke zajedno, dodajte cijene, postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
-TROŠKOVI BEZ NELAGODE
-Bilježite što trošite, odaberite kategoriju i recite tko je platio. Na prvi pogled vidite kako stojite jedno prema drugome i poravnajte račune kad budete spremni. Dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
+ZAJEDNIČKI TROŠKOVI
+Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
 
 CILJEVI ŠTEDNJE
 Izradite fondove za ono za što štedite, godišnji odmor, kauč, rezervu za crne dane, i zajedno gledajte kako rastu.
@@ -83,7 +83,7 @@ JEDAN KALENDAR
 Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu, samo za čitanje i bez slanja na poslužitelj.
 
 PODSJETNICI I WIDGETI
-Primajte podsjetnike za ono što je važno, a stanje ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
+Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
 
 RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.

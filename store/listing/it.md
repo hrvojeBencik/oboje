@@ -7,11 +7,11 @@
 | Name | 30 | 30 | Oboje: Liste e Soldi di Coppia |
 | Subtitle | 30 | 28 | Calendario e spese condivise |
 | Promotional text | 170 | 165 | Liste della spesa, chi ha pagato cosa, obiettivi di risparmio e un unico calendario, condivisi tra due telefoni e sempre sincronizzati. Senza pubblicità. Per coppie. |
-| Keywords | 100 | 95 | `partner,supermercato,risparmio,dividere,bollette,planner,casa,insieme,desideri,budget,scontrini` |
+| Keywords | 100 | 92 | `partner,supermercato,risparmio,conti,bollette,planner,casa,insieme,desideri,budget,scontrini` |
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2518/4000 characters)
+**Description** (2495/4000 characters)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -21,8 +21,8 @@ Invece di destreggiarvi tra messaggi, note e fogli di calcolo, tu e il tuo partn
 LISTE CONDIVISE
 Spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme, aggiungi prezzi e imposta un budget per una lista, e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
-SPESE, SENZA IMBARAZZI
-Registra quello che spendi, scegli una categoria e indica chi ha pagato. Guarda a colpo d’occhio come siete messi tra voi e salda i conti quando vi va. Aggiungi spese ricorrenti come l’affitto o gli abbonamenti, e allega la foto della ricevuta.
+SPESE DI COPPIA
+Registra quello che spendete insieme, scegli una categoria e indica chi ha pagato. Guarda ogni mese dove vanno i vostri soldi, aggiungi spese ricorrenti come l’affitto o gli abbonamenti, e allega la foto della ricevuta.
 
 OBIETTIVI DI RISPARMIO
 Crea fondi per le cose per cui state risparmiando, una vacanza, un divano, un salvadanaio per gli imprevisti, e guardateli crescere insieme.
@@ -31,7 +31,7 @@ UN UNICO CALENDARIO
 Organizzate appuntamenti, eventi e commissioni su un calendario condiviso. Se lo consenti, Oboje può mostrare anche gli eventi del calendario del tuo telefono accanto ai vostri, in sola lettura e senza caricarli mai da nessuna parte.
 
 PROMEMORIA E WIDGET
-Ricevi promemoria per ciò che conta e tieni il saldo o la lista della spesa nella schermata Home con i widget.
+Ricevi promemoria per ciò che conta e tieni le spese del mese o la lista della spesa nella schermata Home con i widget.
 
 FUNZIONA ANCHE SENZA SEGNALE
 Oboje conserva una copia sul tuo telefono, quindi puoi usarlo nel seminterrato del supermercato o in aereo, e si sincronizza quando torni online.
@@ -63,7 +63,7 @@ Benvenuto in Oboje 1.0, la prima versione. Crea liste condivise, tieni traccia d
 | Title | 30 | 30 | Oboje: Liste e Soldi di Coppia |
 | Short description | 80 | 66 | Liste, spese, risparmi e calendario per due, sempre sincronizzati. |
 
-**Full description** (2518/4000 characters; same text as the App Store description)
+**Full description** (2495/4000 characters; same text as the App Store description)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -73,8 +73,8 @@ Invece di destreggiarvi tra messaggi, note e fogli di calcolo, tu e il tuo partn
 LISTE CONDIVISE
 Spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme, aggiungi prezzi e imposta un budget per una lista, e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
-SPESE, SENZA IMBARAZZI
-Registra quello che spendi, scegli una categoria e indica chi ha pagato. Guarda a colpo d’occhio come siete messi tra voi e salda i conti quando vi va. Aggiungi spese ricorrenti come l’affitto o gli abbonamenti, e allega la foto della ricevuta.
+SPESE DI COPPIA
+Registra quello che spendete insieme, scegli una categoria e indica chi ha pagato. Guarda ogni mese dove vanno i vostri soldi, aggiungi spese ricorrenti come l’affitto o gli abbonamenti, e allega la foto della ricevuta.
 
 OBIETTIVI DI RISPARMIO
 Crea fondi per le cose per cui state risparmiando, una vacanza, un divano, un salvadanaio per gli imprevisti, e guardateli crescere insieme.
@@ -83,7 +83,7 @@ UN UNICO CALENDARIO
 Organizzate appuntamenti, eventi e commissioni su un calendario condiviso. Se lo consenti, Oboje può mostrare anche gli eventi del calendario del tuo telefono accanto ai vostri, in sola lettura e senza caricarli mai da nessuna parte.
 
 PROMEMORIA E WIDGET
-Ricevi promemoria per ciò che conta e tieni il saldo o la lista della spesa nella schermata Home con i widget.
+Ricevi promemoria per ciò che conta e tieni le spese del mese o la lista della spesa nella schermata Home con i widget.
 
 FUNZIONA ANCHE SENZA SEGNALE
 Oboje conserva una copia sul tuo telefono, quindi puoi usarlo nel seminterrato del supermercato o in aereo, e si sincronizza quando torni online.
