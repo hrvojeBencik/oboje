@@ -9,8 +9,9 @@ abstract class RevenueCatClient {
   /// Configures the SDK once, anonymously. Throws when it cannot.
   Future<void> configure();
 
-  /// Signs [appUserId] (the Supabase user id) in.
-  Future<void> logIn(String appUserId);
+  /// Signs [appUserId] (the Supabase user id) in and returns what the store
+  /// knows about them, so an existing subscription counts from launch.
+  Future<RcCustomerInfo> logIn(String appUserId);
 
   /// Signs out; a no-op when RevenueCat is anonymous.
   Future<void> logOut();

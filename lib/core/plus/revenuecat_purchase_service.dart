@@ -104,7 +104,13 @@ class RevenueCatPurchaseService implements PurchaseService {
       if (_loggedInId == user.id) return;
       _loggedInId = user.id;
       _sentPartnershipId = null;
-      await _client.logIn(user.id);
+      // The SDK replays its cached info when the listener is set, which is
+      // before this login has run, so [_onInfo] drops it; and logging in as
+      // the user the SDK already knows sends no update. Without applying
+      // the login's own info, a subscription (bought or restored earlier)
+      // was missing after every restart until the server's plus_until
+      // arrived, if it ever did.
+      _apply(await _client.logIn(user.id));
       await _syncPartnership();
     });
   }

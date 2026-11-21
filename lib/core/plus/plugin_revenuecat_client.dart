@@ -38,8 +38,9 @@ class PluginRevenueCatClient implements RevenueCatClient {
   }
 
   @override
-  Future<void> logIn(String appUserId) async {
-    await _guard(() => Purchases.logIn(appUserId));
+  Future<RcCustomerInfo> logIn(String appUserId) async {
+    final LogInResult result = await _guard(() => Purchases.logIn(appUserId));
+    return _map(result.customerInfo);
   }
 
   @override

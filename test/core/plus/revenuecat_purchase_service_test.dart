@@ -34,6 +34,7 @@ class _FakeClient implements RevenueCatClient {
     plusExpiresAt: DateTime.utc(2026, 11, 25),
   );
   RcCustomerInfo restoreInfo = const RcCustomerInfo(plusActive: false);
+  RcCustomerInfo loginInfo = const RcCustomerInfo(plusActive: false);
   RcException? purchaseError;
   List<RcException> restoreErrors = <RcException>[];
 
@@ -47,7 +48,10 @@ class _FakeClient implements RevenueCatClient {
   }
 
   @override
-  Future<void> logIn(String appUserId) async => calls.add('logIn:$appUserId');
+  Future<RcCustomerInfo> logIn(String appUserId) async {
+    calls.add('logIn:$appUserId');
+    return loginInfo;
+  }
 
   @override
   Future<void> logOut() async => calls.add('logOut');
@@ -148,6 +152,17 @@ void main() {
         expect(client.calls.where((String c) => c == 'logOut'), hasLength(1));
       },
     );
+
+    test('a subscription the store already knows unlocks Plus at launch, '
+        'without a purchase or restore', () async {
+      client.loginInfo = RcCustomerInfo(
+        plusActive: true,
+        plusExpiresAt: DateTime.utc(2027, 1, 5),
+      );
+      await signInAndStart();
+      expect(entitlement.until, DateTime.utc(2027, 1, 5));
+      expect(access.isPlus, isTrue);
+    });
 
     test('a different user logs in again', () async {
       await signInAndStart();
