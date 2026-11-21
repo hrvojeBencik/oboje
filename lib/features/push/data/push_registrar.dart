@@ -68,6 +68,7 @@ class PushRegistrar {
       );
       _registeredToken = token;
       await _prefs.saveTimeZone(formatOffset(DateTime.now().timeZoneOffset));
+      await _prefs.turnOffSettlePush();
     } catch (error) {
       debugPrint('PushRegistrar: registering the token failed: $error');
     }

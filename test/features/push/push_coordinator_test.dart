@@ -36,6 +36,16 @@ void main() {
       },
     );
 
+    test('turns off the settle-up push (only a 1.0 partner can still send '
+        'one, and 1.1 has no switch for it)', () async {
+      h.gateway.permissionState = PushPermission.granted;
+      h.coordinator.start();
+      h.ready();
+      await h.settle();
+
+      expect(h.prefs.settlePushOff, isTrue);
+    });
+
     test('reports iOS as ios', () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);

@@ -20,7 +20,7 @@ void main() {
     final NotificationPrefs prefs = cubit.state.prefs;
     expect(cubit.state.loaded, isTrue);
     expect(prefs.enabled && prefs.lists && prefs.expenses, isTrue);
-    expect(prefs.calendar && prefs.settle, isTrue);
+    expect(prefs.calendar, isTrue);
     expect(NotificationPrefs.formatTime(prefs.quietStartMinutes), '22:00');
     expect(NotificationPrefs.formatTime(prefs.quietEndMinutes), '07:00');
   });

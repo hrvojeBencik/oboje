@@ -28,7 +28,6 @@ class SupabaseNotificationPrefsRepository
       lists: row['lists'] as bool? ?? true,
       expenses: row['expenses'] as bool? ?? true,
       calendar: row['calendar'] as bool? ?? true,
-      settle: row['settle'] as bool? ?? true,
       quietStartMinutes: NotificationPrefs.parseTime(
         row['quiet_start'] as String? ?? '22:00',
       ),
@@ -48,9 +47,18 @@ class SupabaseNotificationPrefsRepository
       'lists': prefs.lists,
       'expenses': prefs.expenses,
       'calendar': prefs.calendar,
-      'settle': prefs.settle,
+      // Settling up is gone since 1.1: never switch its push back on.
+      'settle': false,
       'quiet_start': NotificationPrefs.formatTime(prefs.quietStartMinutes),
       'quiet_end': NotificationPrefs.formatTime(prefs.quietEndMinutes),
+    }, onConflict: 'user_id');
+  }
+
+  @override
+  Future<void> turnOffSettlePush() async {
+    await _client.from('notification_prefs').upsert(<String, dynamic>{
+      'user_id': _uid,
+      'settle': false,
     }, onConflict: 'user_id');
   }
 

@@ -9,6 +9,7 @@ import '../../features/push/domain/notification_prefs_repository.dart';
 class FakeNotificationPrefsRepository implements NotificationPrefsRepository {
   NotificationPrefs stored = const NotificationPrefs();
   String? timeZone;
+  bool settlePushOff = false;
   int saveCount = 0;
 
   /// When set, [save] throws it (simulates being offline).
@@ -26,4 +27,7 @@ class FakeNotificationPrefsRepository implements NotificationPrefsRepository {
 
   @override
   Future<void> saveTimeZone(String offset) async => timeZone = offset;
+
+  @override
+  Future<void> turnOffSettlePush() async => settlePushOff = true;
 }

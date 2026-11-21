@@ -6,7 +6,6 @@ class NotificationPrefs {
     this.lists = true,
     this.expenses = true,
     this.calendar = true,
-    this.settle = true,
     this.quietStartMinutes = 22 * 60,
     this.quietEndMinutes = 7 * 60,
   });
@@ -15,7 +14,6 @@ class NotificationPrefs {
   final bool lists;
   final bool expenses;
   final bool calendar;
-  final bool settle;
 
   /// Quiet hours as minutes after midnight (local time of the user); the
   /// window may wrap midnight (22:00 to 07:00). Equal values mean none.
@@ -27,7 +25,6 @@ class NotificationPrefs {
     bool? lists,
     bool? expenses,
     bool? calendar,
-    bool? settle,
     int? quietStartMinutes,
     int? quietEndMinutes,
   }) => NotificationPrefs(
@@ -35,7 +32,6 @@ class NotificationPrefs {
     lists: lists ?? this.lists,
     expenses: expenses ?? this.expenses,
     calendar: calendar ?? this.calendar,
-    settle: settle ?? this.settle,
     quietStartMinutes: quietStartMinutes ?? this.quietStartMinutes,
     quietEndMinutes: quietEndMinutes ?? this.quietEndMinutes,
   );
@@ -60,7 +56,6 @@ class NotificationPrefs {
       other.lists == lists &&
       other.expenses == expenses &&
       other.calendar == calendar &&
-      other.settle == settle &&
       other.quietStartMinutes == quietStartMinutes &&
       other.quietEndMinutes == quietEndMinutes;
 
@@ -70,7 +65,6 @@ class NotificationPrefs {
     lists,
     expenses,
     calendar,
-    settle,
     quietStartMinutes,
     quietEndMinutes,
   );
