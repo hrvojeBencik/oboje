@@ -80,6 +80,8 @@ void main() {
 
     when(() => authRepository.authState)
         .thenAnswer((_) => authController.stream);
+    when(() => profileRepository.watchUser(any()))
+        .thenAnswer((_) => const Stream<Profile?>.empty());
     when(() => profileRepository.watchMine())
         .thenAnswer((_) => StreamController<Profile?>().stream);
     when(() => partnershipRepository.watchCurrent())

@@ -97,6 +97,10 @@ class SessionCubit extends Cubit<SessionState> {
   StreamSubscription<AuthUser?>? _authSub;
   StreamSubscription<Profile?>? _profileSub;
   StreamSubscription<Partnership?>? _partnershipSub;
+
+  /// Live partner profile (see [_watchPartnerProfile]), and whose it is.
+  StreamSubscription<Profile?>? _partnerProfileSub;
+  String? _watchedPartnerId;
   Timer? _remoteTimeoutTimer;
   Timer? _retryTimer;
 
@@ -169,6 +173,7 @@ class SessionCubit extends Cubit<SessionState> {
     _profileSub = null;
     await _partnershipSub?.cancel();
     _partnershipSub = null;
+    _unwatchPartnerProfile();
     _cancelRemoteTimeoutTimer();
     _cancelRetryTimer();
     _currentUser = user;
@@ -313,6 +318,7 @@ class SessionCubit extends Cubit<SessionState> {
     final bool isActive =
         partnership != null && partnership.status == PartnershipStatus.active;
     if (!isActive) {
+      _unwatchPartnerProfile();
       unawaited(_stopSync());
       _currentPartnership.clear();
       final Partnership? pending =
@@ -334,6 +340,7 @@ class SessionCubit extends Cubit<SessionState> {
       user1Id: partnership.user1Id,
       plusUntil: partnership.plusUntil,
     );
+    _watchPartnerProfile(partnerId);
     if (_syncedPartnershipId != partnership.id) {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
@@ -351,6 +358,31 @@ class SessionCubit extends Cubit<SessionState> {
     }
     unawaited(_recurringMaterializer.run());
     _safeEmit(SessionState.ready(user, partnership));
+  }
+
+  /// Keeps [partnerId]'s profile mirrored into Drift for as long as the
+  /// partnership is active. `profiles` is not part of `SyncEngine`, so
+  /// without this the partner's name only reached the local database when
+  /// Settings happened to fetch it, and Home, Finance and the widgets
+  /// showed "Former partner" right after pairing until a restart.
+  void _watchPartnerProfile(String partnerId) {
+    if (_watchedPartnerId == partnerId && _partnerProfileSub != null) return;
+    _unwatchPartnerProfile();
+    _watchedPartnerId = partnerId;
+    _partnerProfileSub = _profileRepository
+        .watchUser(partnerId)
+        .listen(
+          null,
+          onError: (Object error, StackTrace stackTrace) {
+            debugPrint('SessionCubit: partner profile stream error: $error');
+          },
+        );
+  }
+
+  void _unwatchPartnerProfile() {
+    unawaited(_partnerProfileSub?.cancel());
+    _partnerProfileSub = null;
+    _watchedPartnerId = null;
   }
 
   Future<void> _stopSync() async {
@@ -440,6 +472,7 @@ class SessionCubit extends Cubit<SessionState> {
     await _authSub?.cancel();
     await _profileSub?.cancel();
     await _partnershipSub?.cancel();
+    await _partnerProfileSub?.cancel();
     await _purchaseToExpenseBridge.close();
     await _offlineController.close();
     return super.close();

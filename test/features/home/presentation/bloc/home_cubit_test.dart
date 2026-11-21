@@ -345,4 +345,29 @@ void main() {
       expect(state.data.balance, _balance());
     },
   );
+
+  test('shows the partner name once their profile is mirrored after Home '
+      'started (right after pairing)', () async {
+    final HomeCubit cubit = buildCubit()..start();
+    listsController.add(const <ShoppingList>[]);
+    summaryController.add(_balance());
+    upcomingController.add(const <Event>[]);
+    pinnedController.add(const <Event>[]);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect((cubit.state as HomeLoaded).data.partnerName, '');
+
+    await db.partnershipDao.applyRemoteProfile(
+      ProfileRow(
+        userId: 'u2',
+        displayName: 'Ana Horvat',
+        avatarUrl: null,
+        currentPartnershipId: 'p1',
+        updatedAt: now,
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect((cubit.state as HomeLoaded).data.partnerName, 'Ana Horvat');
+    await cubit.close();
+  });
 }

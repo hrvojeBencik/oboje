@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -96,12 +97,33 @@ class PairingCubit extends Cubit<PairingState> {
         : active.user1Id;
     final String name = partnerId == null
         ? ''
-        : firstName(
-            (await _db.partnershipDao.getProfile(partnerId))?.displayName,
-          );
+        : firstName(await _partnerDisplayName(partnerId));
     if (isClosed) return;
     emit(PairingState.connected(partnerName: name));
   }
+
+  /// The partner's name once `SessionCubit` has mirrored their profile
+  /// into Drift, which happens just after the partnership turns active.
+  /// Gives up after [partnerNameWait] so the success screen never hangs;
+  /// it then greets without a name.
+  Future<String?> _partnerDisplayName(String partnerId) async {
+    try {
+      final ProfileRow? row = await _db.partnershipDao
+          .watchProfile(partnerId)
+          .firstWhere((ProfileRow? r) => r != null && r.displayName.isNotEmpty)
+          .timeout(partnerNameWait);
+      return row?.displayName;
+    } on TimeoutException {
+      return null;
+    } on StateError {
+      return null;
+    }
+  }
+
+  /// How long [_partnerDisplayName] waits for the partner's profile.
+  /// Mutable only so tests can shorten it.
+  @visibleForTesting
+  static Duration partnerNameWait = const Duration(seconds: 4);
 
   /// Generates a code for [currency]. On success moves to
   /// [PairingState.waiting]. If a pending partnership already exists

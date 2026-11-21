@@ -31,9 +31,11 @@ typedef _HomeStreams = ({
 
 /// Drives `HomeScreen`: composes the live lists / month-summary / events
 /// streams (`ListsRepository`, `FinanceRepository`, `EventsRepository`)
-/// via `combineLatest4` with a one-shot partner/my-profile lookup
-/// (`PartnershipDao.getProfile`, same pattern as `FinanceCubit`) into a
-/// single [HomeData] snapshot.
+/// via `combineLatest4` with live partner/my-profile rows
+/// (`PartnershipDao.watchProfile`) into a single [HomeData] snapshot. The
+/// profiles are watched, not read once: right after pairing the partner's
+/// row is still on its way into Drift (`SessionCubit` mirrors it), and a
+/// one-shot read showed "Former partner" until the next app start.
 @injectable
 class HomeCubit extends Cubit<HomeState> {
   HomeCubit(
@@ -60,15 +62,17 @@ class HomeCubit extends Cubit<HomeState> {
 
   StreamSubscription<_HomeStreams>? _subscription;
   StreamSubscription<List<PartnerActivity>>? _activitySubscription;
+  StreamSubscription<ProfileRow?>? _myProfileSubscription;
+  StreamSubscription<ProfileRow?>? _partnerProfileSubscription;
   List<PartnerActivity> _activity = const <PartnerActivity>[];
   _HomeStreams? _lastStreams;
   String? _myName;
   String? _partnerName;
   DateTime? _partnerLastActive;
 
-  /// Subscribes to the live streams for the current month/"now" and
-  /// kicks off the one-shot profile lookup. Safe to call again; the
-  /// previous subscription is cancelled first.
+  /// Subscribes to the live streams for the current month/"now" and the
+  /// two profile rows. Safe to call again; the previous subscriptions are
+  /// cancelled first.
   void start() {
     unawaited(_subscription?.cancel());
     unawaited(_activitySubscription?.cancel());
@@ -102,22 +106,38 @@ class HomeCubit extends Cubit<HomeState> {
     });
     _current.currencyListenable.removeListener(_emitBuilt);
     _current.currencyListenable.addListener(_emitBuilt);
-    unawaited(_loadProfiles());
+    _watchProfiles();
   }
 
-  Future<void> _loadProfiles() async {
+  void _watchProfiles() {
+    unawaited(_myProfileSubscription?.cancel());
+    unawaited(_partnerProfileSubscription?.cancel());
+    _myProfileSubscription = null;
+    _partnerProfileSubscription = null;
     final String? myId = _current.userId;
     final String? partnerId = _current.partnerId;
-    final ProfileRow? mine = myId == null
-        ? null
-        : await _db.partnershipDao.getProfile(myId);
-    final ProfileRow? partner = partnerId == null
-        ? null
-        : await _db.partnershipDao.getProfile(partnerId);
-    _myName = mine?.displayName;
-    _partnerName = partner?.displayName;
-    _partnerLastActive = partner?.updatedAt;
-    _emitBuilt();
+    if (myId != null) {
+      _myProfileSubscription = _db.partnershipDao.watchProfile(myId).listen((
+        ProfileRow? mine,
+      ) {
+        if (mine?.displayName == _myName) return;
+        _myName = mine?.displayName;
+        _emitBuilt();
+      });
+    }
+    if (partnerId != null) {
+      _partnerProfileSubscription = _db.partnershipDao
+          .watchProfile(partnerId)
+          .listen((ProfileRow? partner) {
+            if (partner?.displayName == _partnerName &&
+                partner?.updatedAt == _partnerLastActive) {
+              return;
+            }
+            _partnerName = partner?.displayName;
+            _partnerLastActive = partner?.updatedAt;
+            _emitBuilt();
+          });
+    }
   }
 
   void _emitBuilt() {
@@ -183,6 +203,8 @@ class HomeCubit extends Cubit<HomeState> {
     _current.currencyListenable.removeListener(_emitBuilt);
     await _subscription?.cancel();
     await _activitySubscription?.cancel();
+    await _myProfileSubscription?.cancel();
+    await _partnerProfileSubscription?.cancel();
     return super.close();
   }
 }

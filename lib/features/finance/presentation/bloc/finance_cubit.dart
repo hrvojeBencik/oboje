@@ -78,6 +78,8 @@ class FinanceCubit extends Cubit<FinanceState> {
 
   StreamSubscription<_AllData>? _subscription;
   StreamSubscription<Set<String>>? _receiptsSubscription;
+  StreamSubscription<ProfileRow?>? _myProfileSubscription;
+  StreamSubscription<ProfileRow?>? _partnerProfileSubscription;
   Set<String> _receiptIds = const <String>{};
   DateTime _month = DateTime(0);
   FinanceSegment _segment = FinanceSegment.transactions;
@@ -107,7 +109,7 @@ class FinanceCubit extends Cubit<FinanceState> {
             _emitBuilt();
           });
     }
-    unawaited(_loadPartnerName());
+    _watchNames();
   }
 
   void setSegment(FinanceSegment segment) {
@@ -252,18 +254,35 @@ class FinanceCubit extends Cubit<FinanceState> {
     );
   }
 
-  Future<void> _loadPartnerName() async {
+  /// Watches both profile rows rather than reading them once: right after
+  /// pairing the partner's row is still being mirrored into Drift.
+  void _watchNames() {
+    unawaited(_myProfileSubscription?.cancel());
+    unawaited(_partnerProfileSubscription?.cancel());
+    _myProfileSubscription = null;
+    _partnerProfileSubscription = null;
     final String? userId = _current.userId;
     final String? partnerId = _current.partnerId;
-    final ProfileRow? me = userId == null
-        ? null
-        : await _db.partnershipDao.getProfile(userId);
-    final ProfileRow? partner = partnerId == null
-        ? null
-        : await _db.partnershipDao.getProfile(partnerId);
-    _myName = firstNameOrNull(me?.displayName);
-    _partnerName = firstNameOrNull(partner?.displayName);
-    _emitBuilt();
+    if (userId != null) {
+      _myProfileSubscription = _db.partnershipDao.watchProfile(userId).listen((
+        ProfileRow? me,
+      ) {
+        final String? name = firstNameOrNull(me?.displayName);
+        if (name == _myName) return;
+        _myName = name;
+        _emitBuilt();
+      });
+    }
+    if (partnerId != null) {
+      _partnerProfileSubscription = _db.partnershipDao
+          .watchProfile(partnerId)
+          .listen((ProfileRow? partner) {
+            final String? name = firstNameOrNull(partner?.displayName);
+            if (name == _partnerName) return;
+            _partnerName = name;
+            _emitBuilt();
+          });
+    }
   }
 
   Future<void> _flushPendingDelete() async {
@@ -282,6 +301,8 @@ class FinanceCubit extends Cubit<FinanceState> {
     await _flushPendingDelete();
     await _subscription?.cancel();
     await _receiptsSubscription?.cancel();
+    await _myProfileSubscription?.cancel();
+    await _partnerProfileSubscription?.cancel();
     return super.close();
   }
 }

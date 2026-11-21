@@ -46,6 +46,9 @@ class _HangingProfileRepository implements ProfileRepository {
 
   @override
   Future<Profile?> getPartner(String partnershipId) async => null;
+
+  @override
+  Stream<Profile?> watchUser(String userId) => const Stream<Profile?>.empty();
 }
 
 void main() {

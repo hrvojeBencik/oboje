@@ -74,6 +74,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   StreamSubscription<List<ShoppingList>>? _listsSub;
   StreamSubscription<List<ListItem>>? _itemsSub;
   StreamSubscription<Locale?>? _localeSub;
+  StreamSubscription<ProfileRow?>? _partnerSub;
 
   RunningBalance? _balance;
   List<Event>? _events;
@@ -145,14 +146,18 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     }, onError: _onError);
     _lastUsedList.listenable.addListener(_followList);
     _current.currencyListenable.addListener(_schedule);
+    // Watched, not read once: right after pairing the partner's profile
+    // is still being mirrored into Drift (see `SessionCubit`).
     final String? partnerId = _current.partnerId;
     if (partnerId != null) {
-      final ProfileRow? partner = await _db.partnershipDao.getProfile(
-        partnerId,
-      );
-      if (_attachedPartnershipId != partnershipId) return;
-      _partnerName = partner?.displayName;
-      _schedule();
+      _partnerSub = _db.partnershipDao.watchProfile(partnerId).listen((
+        ProfileRow? partner,
+      ) {
+        if (_attachedPartnershipId != partnershipId) return;
+        if (partner?.displayName == _partnerName) return;
+        _partnerName = partner?.displayName;
+        _schedule();
+      }, onError: _onError);
     }
   }
 
@@ -164,7 +169,9 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     await _eventsSub?.cancel();
     await _listsSub?.cancel();
     await _itemsSub?.cancel();
+    await _partnerSub?.cancel();
     _balanceSub = _eventsSub = _listsSub = _itemsSub = null;
+    _partnerSub = null;
     _balance = null;
     _events = null;
     _lists = null;

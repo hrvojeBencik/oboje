@@ -112,6 +112,24 @@ class SupabaseProfileRepository implements ProfileRepository {
     return row == null ? null : _mirror(row);
   }
 
+  @override
+  Stream<Profile?> watchUser(String userId) {
+    final StreamController<Profile?> controller =
+        StreamController<Profile?>.broadcast();
+    final _ResilientRealtimeSub sub = _ResilientRealtimeSub(
+      label: 'profiles(user_id=$userId)',
+      open: () => _client
+          .from('profiles')
+          .stream(primaryKey: <String>['user_id'])
+          .eq('user_id', userId),
+      onRows: (rows) {
+        controller.add(rows.isEmpty ? null : _mirror(rows.first));
+      },
+    )..start();
+    controller.onCancel = sub.cancel;
+    return controller.stream;
+  }
+
   Profile _fromJson(Map<String, dynamic> json) => Profile(
     userId: json['user_id']! as String,
     displayName: json['display_name']! as String,

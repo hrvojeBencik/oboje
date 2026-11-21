@@ -16,4 +16,9 @@ abstract class ProfileRepository {
 
   /// The other user on [partnershipId], if any.
   Future<Profile?> getPartner(String partnershipId);
+
+  /// Emits [userId]'s profile (the partner's), live, mirroring every row
+  /// into Drift so screens that read names locally see it right after
+  /// pairing and after a rename. `null` when the row is not visible.
+  Stream<Profile?> watchUser(String userId);
 }

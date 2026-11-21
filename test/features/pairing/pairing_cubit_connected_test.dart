@@ -54,6 +54,7 @@ void main() {
       PairingCubit(create, join, repository, db, current);
 
   setUp(() async {
+    PairingCubit.partnerNameWait = const Duration(milliseconds: 100);
     db = AppDatabase.forTesting();
     create = _MockCreatePartnership();
     join = _MockJoinPartnership();
@@ -120,9 +121,33 @@ void main() {
 
       await cubit.startGenerate('EUR');
       watched.add(active(user1: 'me', user2: 'bruno'));
-      await Future<void>.delayed(const Duration(milliseconds: 150));
+      await Future<void>.delayed(const Duration(milliseconds: 250));
 
       expect(cubit.state, const PairingState.connected());
+      await cubit.close();
+    });
+
+    test('the creator sees the partner name when their profile is mirrored '
+        'just after the partnership turns active', () async {
+      PairingCubit.partnerNameWait = const Duration(seconds: 2);
+      when(() => create(currency: 'EUR')).thenAnswer((_) async => pending);
+      final PairingCubit cubit = buildCubit();
+
+      await cubit.startGenerate('EUR');
+      watched.add(active(user1: 'me', user2: 'bruno'));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await db.partnershipDao.applyRemoteProfile(
+        ProfileRow(
+          userId: 'bruno',
+          displayName: 'Bruno Kovač',
+          avatarUrl: null,
+          currentPartnershipId: 'p1',
+          updatedAt: now,
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+
+      expect(cubit.state, const PairingState.connected(partnerName: 'Bruno'));
       await cubit.close();
     });
 
