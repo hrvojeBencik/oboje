@@ -925,6 +925,65 @@ class AppLocalizationsDe extends AppLocalizations {
       'Richte eine ein für Rechnungen und Überweisungen, die sich jede Woche, jeden Monat oder jedes Jahr wiederholen.';
 
   @override
+  String get recurringSubscription => 'Abo';
+
+  @override
+  String get recurringSubscriptionHint => 'Streaming, Apps, Mitgliedschaften';
+
+  @override
+  String get recurringSectionSubscriptions => 'Abos';
+
+  @override
+  String get recurringSectionBills => 'Rechnungen';
+
+  @override
+  String get recurringSectionIncome => 'Einnahmen und Sparen';
+
+  @override
+  String get recurringEveryMonth => 'Geht jeden Monat raus';
+
+  @override
+  String recurringPerMonth(String amount) {
+    return '$amount im Monat';
+  }
+
+  @override
+  String recurringPerYear(String amount) {
+    return '$amount im Jahr';
+  }
+
+  @override
+  String recurringSubscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Abos',
+      one: '1 Abo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringDueToday => 'heute';
+
+  @override
+  String get recurringDueTomorrow => 'morgen';
+
+  @override
+  String recurringDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count Tagen',
+      one: 'in 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringPaused => 'Pausiert';
+
+  @override
   String get categoriesTitle => 'Kategorien';
 
   @override

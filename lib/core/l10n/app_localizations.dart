@@ -1747,6 +1747,84 @@ abstract class AppLocalizations {
   /// **'Set one up for the bills and transfers that repeat every week, month or year.'**
   String get emptyRecurringBody;
 
+  /// No description provided for @recurringSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get recurringSubscription;
+
+  /// No description provided for @recurringSubscriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming, apps, memberships'**
+  String get recurringSubscriptionHint;
+
+  /// No description provided for @recurringSectionSubscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get recurringSectionSubscriptions;
+
+  /// No description provided for @recurringSectionBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get recurringSectionBills;
+
+  /// No description provided for @recurringSectionIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income and savings'**
+  String get recurringSectionIncome;
+
+  /// No description provided for @recurringEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes out every month'**
+  String get recurringEveryMonth;
+
+  /// No description provided for @recurringPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String recurringPerMonth(String amount);
+
+  /// No description provided for @recurringPerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a year'**
+  String recurringPerYear(String amount);
+
+  /// No description provided for @recurringSubscriptionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 subscription} other{{count} subscriptions}}'**
+  String recurringSubscriptionCount(int count);
+
+  /// No description provided for @recurringDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get recurringDueToday;
+
+  /// No description provided for @recurringDueTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow'**
+  String get recurringDueTomorrow;
+
+  /// No description provided for @recurringDueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{in 1 day} other{in {count} days}}'**
+  String recurringDueInDays(int count);
+
+  /// No description provided for @recurringPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recurringPaused;
+
   /// No description provided for @categoriesTitle.
   ///
   /// In en, this message translates to:

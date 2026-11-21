@@ -25,6 +25,7 @@ mixin _RecurringMixin {
     String? note,
     required Frequency frequency,
     required DateTime nextRunOn,
+    bool isSubscription = false,
   }) async {
     final partnershipId = _current.requirePartnershipId();
     final now = _clock.now();
@@ -44,6 +45,7 @@ mixin _RecurringMixin {
         note: Value(note),
         frequency: frequency,
         nextRunOn: dateOnly(nextRunOn),
+        isSubscription: Value(isSubscription),
       ),
     );
     return (await _db.recurringRulesDao.getRule(id))!.toEntity();
@@ -62,6 +64,7 @@ mixin _RecurringMixin {
     bool clearNote = false,
     Frequency? frequency,
     DateTime? nextRunOn,
+    bool? isSubscription,
   }) async {
     final row = await _db.recurringRulesDao.requireRule(ruleId);
     final updated = row.copyWith(
@@ -73,6 +76,7 @@ mixin _RecurringMixin {
       note: clearNote ? const Value(null) : optionalValue(note),
       frequency: frequency ?? row.frequency,
       nextRunOn: nextRunOn == null ? row.nextRunOn : dateOnly(nextRunOn),
+      isSubscription: isSubscription ?? row.isSubscription,
       updatedAt: _clock.now(),
     );
     await _db.recurringRulesDao.upsertRule(updated.toCompanion(false));

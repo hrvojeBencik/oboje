@@ -6035,6 +6035,21 @@ class $RecurringRulesTable extends RecurringRules
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _isSubscriptionMeta = const VerificationMeta(
+    'isSubscription',
+  );
+  @override
+  late final GeneratedColumn<bool> isSubscription = GeneratedColumn<bool>(
+    'is_subscription',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_subscription" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6052,6 +6067,7 @@ class $RecurringRulesTable extends RecurringRules
     frequency,
     nextRunOn,
     isActive,
+    isSubscription,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6151,6 +6167,15 @@ class $RecurringRulesTable extends RecurringRules
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('is_subscription')) {
+      context.handle(
+        _isSubscriptionMeta,
+        isSubscription.isAcceptableOrUnknown(
+          data['is_subscription']!,
+          _isSubscriptionMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6226,6 +6251,10 @@ class $RecurringRulesTable extends RecurringRules
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      isSubscription: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_subscription'],
+      )!,
     );
   }
 
@@ -6259,6 +6288,11 @@ class RecurringRuleRow extends DataClass
   final Frequency frequency;
   final DateTime nextRunOn;
   final bool isActive;
+
+  /// Shown in the Subscriptions view (streaming, gym, phone plan) rather
+  /// than as an ordinary bill. Only a label: it changes nothing about how
+  /// the rule materializes.
+  final bool isSubscription;
   const RecurringRuleRow({
     required this.id,
     required this.partnershipId,
@@ -6275,6 +6309,7 @@ class RecurringRuleRow extends DataClass
     required this.frequency,
     required this.nextRunOn,
     required this.isActive,
+    required this.isSubscription,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6314,6 +6349,7 @@ class RecurringRuleRow extends DataClass
     }
     map['next_run_on'] = Variable<DateTime>(nextRunOn);
     map['is_active'] = Variable<bool>(isActive);
+    map['is_subscription'] = Variable<bool>(isSubscription);
     return map;
   }
 
@@ -6340,6 +6376,7 @@ class RecurringRuleRow extends DataClass
       frequency: Value(frequency),
       nextRunOn: Value(nextRunOn),
       isActive: Value(isActive),
+      isSubscription: Value(isSubscription),
     );
   }
 
@@ -6370,6 +6407,7 @@ class RecurringRuleRow extends DataClass
       ),
       nextRunOn: serializer.fromJson<DateTime>(json['nextRunOn']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      isSubscription: serializer.fromJson<bool>(json['isSubscription']),
     );
   }
   @override
@@ -6397,6 +6435,7 @@ class RecurringRuleRow extends DataClass
       ),
       'nextRunOn': serializer.toJson<DateTime>(nextRunOn),
       'isActive': serializer.toJson<bool>(isActive),
+      'isSubscription': serializer.toJson<bool>(isSubscription),
     };
   }
 
@@ -6416,6 +6455,7 @@ class RecurringRuleRow extends DataClass
     Frequency? frequency,
     DateTime? nextRunOn,
     bool? isActive,
+    bool? isSubscription,
   }) => RecurringRuleRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -6432,6 +6472,7 @@ class RecurringRuleRow extends DataClass
     frequency: frequency ?? this.frequency,
     nextRunOn: nextRunOn ?? this.nextRunOn,
     isActive: isActive ?? this.isActive,
+    isSubscription: isSubscription ?? this.isSubscription,
   );
   RecurringRuleRow copyWithCompanion(RecurringRulesCompanion data) {
     return RecurringRuleRow(
@@ -6454,6 +6495,9 @@ class RecurringRuleRow extends DataClass
       frequency: data.frequency.present ? data.frequency.value : this.frequency,
       nextRunOn: data.nextRunOn.present ? data.nextRunOn.value : this.nextRunOn,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      isSubscription: data.isSubscription.present
+          ? data.isSubscription.value
+          : this.isSubscription,
     );
   }
 
@@ -6474,7 +6518,8 @@ class RecurringRuleRow extends DataClass
           ..write('note: $note, ')
           ..write('frequency: $frequency, ')
           ..write('nextRunOn: $nextRunOn, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('isSubscription: $isSubscription')
           ..write(')'))
         .toString();
   }
@@ -6496,6 +6541,7 @@ class RecurringRuleRow extends DataClass
     frequency,
     nextRunOn,
     isActive,
+    isSubscription,
   );
   @override
   bool operator ==(Object other) =>
@@ -6515,7 +6561,8 @@ class RecurringRuleRow extends DataClass
           other.note == this.note &&
           other.frequency == this.frequency &&
           other.nextRunOn == this.nextRunOn &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.isSubscription == this.isSubscription);
 }
 
 class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
@@ -6534,6 +6581,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
   final Value<Frequency> frequency;
   final Value<DateTime> nextRunOn;
   final Value<bool> isActive;
+  final Value<bool> isSubscription;
   final Value<int> rowid;
   const RecurringRulesCompanion({
     this.id = const Value.absent(),
@@ -6551,6 +6599,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     this.frequency = const Value.absent(),
     this.nextRunOn = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.isSubscription = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RecurringRulesCompanion.insert({
@@ -6569,6 +6618,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     required Frequency frequency,
     required DateTime nextRunOn,
     this.isActive = const Value.absent(),
+    this.isSubscription = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -6596,6 +6646,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Expression<String>? frequency,
     Expression<DateTime>? nextRunOn,
     Expression<bool>? isActive,
+    Expression<bool>? isSubscription,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6614,6 +6665,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       if (frequency != null) 'frequency': frequency,
       if (nextRunOn != null) 'next_run_on': nextRunOn,
       if (isActive != null) 'is_active': isActive,
+      if (isSubscription != null) 'is_subscription': isSubscription,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6634,6 +6686,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     Value<Frequency>? frequency,
     Value<DateTime>? nextRunOn,
     Value<bool>? isActive,
+    Value<bool>? isSubscription,
     Value<int>? rowid,
   }) {
     return RecurringRulesCompanion(
@@ -6652,6 +6705,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
       frequency: frequency ?? this.frequency,
       nextRunOn: nextRunOn ?? this.nextRunOn,
       isActive: isActive ?? this.isActive,
+      isSubscription: isSubscription ?? this.isSubscription,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6710,6 +6764,9 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (isSubscription.present) {
+      map['is_subscription'] = Variable<bool>(isSubscription.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6734,6 +6791,7 @@ class RecurringRulesCompanion extends UpdateCompanion<RecurringRuleRow> {
           ..write('frequency: $frequency, ')
           ..write('nextRunOn: $nextRunOn, ')
           ..write('isActive: $isActive, ')
+          ..write('isSubscription: $isSubscription, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -11272,6 +11330,7 @@ typedef $$RecurringRulesTableCreateCompanionBuilder =
       required Frequency frequency,
       required DateTime nextRunOn,
       Value<bool> isActive,
+      Value<bool> isSubscription,
       Value<int> rowid,
     });
 typedef $$RecurringRulesTableUpdateCompanionBuilder =
@@ -11291,6 +11350,7 @@ typedef $$RecurringRulesTableUpdateCompanionBuilder =
       Value<Frequency> frequency,
       Value<DateTime> nextRunOn,
       Value<bool> isActive,
+      Value<bool> isSubscription,
       Value<int> rowid,
     });
 
@@ -11380,6 +11440,11 @@ class $$RecurringRulesTableFilterComposer
     column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isSubscription => $composableBuilder(
+    column: $table.isSubscription,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$RecurringRulesTableOrderingComposer
@@ -11465,6 +11530,11 @@ class $$RecurringRulesTableOrderingComposer
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isSubscription => $composableBuilder(
+    column: $table.isSubscription,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RecurringRulesTableAnnotationComposer
@@ -11524,6 +11594,11 @@ class $$RecurringRulesTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSubscription => $composableBuilder(
+    column: $table.isSubscription,
+    builder: (column) => column,
+  );
 }
 
 class $$RecurringRulesTableTableManager
@@ -11578,6 +11653,7 @@ class $$RecurringRulesTableTableManager
                 Value<Frequency> frequency = const Value.absent(),
                 Value<DateTime> nextRunOn = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<bool> isSubscription = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringRulesCompanion(
                 id: id,
@@ -11595,6 +11671,7 @@ class $$RecurringRulesTableTableManager
                 frequency: frequency,
                 nextRunOn: nextRunOn,
                 isActive: isActive,
+                isSubscription: isSubscription,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11614,6 +11691,7 @@ class $$RecurringRulesTableTableManager
                 required Frequency frequency,
                 required DateTime nextRunOn,
                 Value<bool> isActive = const Value.absent(),
+                Value<bool> isSubscription = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RecurringRulesCompanion.insert(
                 id: id,
@@ -11631,6 +11709,7 @@ class $$RecurringRulesTableTableManager
                 frequency: frequency,
                 nextRunOn: nextRunOn,
                 isActive: isActive,
+                isSubscription: isSubscription,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

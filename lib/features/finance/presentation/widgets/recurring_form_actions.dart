@@ -27,6 +27,7 @@ Future<void> saveRule({
   String? note,
   required Frequency frequency,
   required DateTime nextRunOn,
+  bool isSubscription = false,
 }) async {
   if (existing == null) {
     await getIt<AddRuleUseCase>()(
@@ -38,6 +39,7 @@ Future<void> saveRule({
       note: note,
       frequency: frequency,
       nextRunOn: nextRunOn,
+      isSubscription: isSubscription,
     );
   } else {
     await getIt<UpdateRuleUseCase>()(
@@ -53,6 +55,7 @@ Future<void> saveRule({
       clearNote: note == null,
       frequency: frequency,
       nextRunOn: nextRunOn,
+      isSubscription: isSubscription,
     );
   }
   await getIt<RecurringMaterializer>().run();

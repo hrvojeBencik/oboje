@@ -133,6 +133,7 @@ abstract class FinanceRepository {
     String? note,
     required Frequency frequency,
     required DateTime nextRunOn,
+    bool isSubscription = false,
   });
 
   Future<void> updateRule(
@@ -148,6 +149,7 @@ abstract class FinanceRepository {
     bool clearNote = false,
     Frequency? frequency,
     DateTime? nextRunOn,
+    bool? isSubscription,
   });
 
   Future<void> setRuleActive(String ruleId, bool isActive);

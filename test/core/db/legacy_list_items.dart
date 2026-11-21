@@ -40,3 +40,25 @@ const String kListItemsV4Sql = '''
     linked_transaction_id TEXT NULL
   )
 ''';
+
+/// `recurring_rules` as it was at schema version 6 (before
+/// `is_subscription`).
+const String kRecurringRulesV6Sql = '''
+  CREATE TABLE recurring_rules (
+    id TEXT NOT NULL PRIMARY KEY,
+    partnership_id TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER NULL,
+    amount INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    category_id TEXT NULL,
+    fund_id TEXT NULL,
+    paid_by TEXT NOT NULL,
+    note TEXT NULL,
+    frequency TEXT NOT NULL,
+    next_run_on INTEGER NOT NULL,
+    is_active INTEGER NOT NULL DEFAULT 1
+  )
+''';

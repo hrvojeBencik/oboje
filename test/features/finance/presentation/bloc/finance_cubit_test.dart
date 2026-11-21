@@ -48,8 +48,12 @@ Transaction _txn(
   updatedAt: occurredOn ?? DateTime.utc(2026, 3, 15),
 );
 
-MonthSummary _summary() =>
-    MonthSummary(month: DateTime.utc(2026, 3), spend: 0, income: 0, expenseCount: 0);
+MonthSummary _summary() => MonthSummary(
+  month: DateTime.utc(2026, 3),
+  spend: 0,
+  income: 0,
+  expenseCount: 0,
+);
 
 void main() {
   setUpAll(() {

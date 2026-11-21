@@ -9,12 +9,15 @@ import '../../../../core/util/money.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/recurring_rule.dart';
+import '../../domain/recurring_overview.dart';
 import 'category_monogram.dart';
 import 'recurring_rule_style.dart';
 
 /// One row in `RecurringScreen`'s list: a category/fund monogram, a
 /// title (the rule's note, falling back to the category/fund name) and
-/// caption ("Monthly · next 1 Oct"), the amount, and an active `Switch`.
+/// caption ("Monthly · in 3 days" within two weeks, else "Monthly · next
+/// 1 Oct"; "Paused" when off), the amount, and an active `Switch`. A
+/// paused row fades back so the active ones lead.
 class RecurringRuleRow extends StatelessWidget {
   const RecurringRuleRow({
     super.key,
@@ -22,6 +25,7 @@ class RecurringRuleRow extends StatelessWidget {
     required this.category,
     required this.fund,
     required this.currency,
+    required this.now,
     this.showDivider = true,
     this.onTap,
     required this.onActiveChanged,
@@ -31,6 +35,9 @@ class RecurringRuleRow extends StatelessWidget {
   final Category? category;
   final Fund? fund;
   final String currency;
+
+  /// Today, for the countdown.
+  final DateTime now;
   final bool showDivider;
   final VoidCallback? onTap;
   final ValueChanged<bool> onActiveChanged;
@@ -41,12 +48,25 @@ class RecurringRuleRow extends StatelessWidget {
     Frequency.yearly => l10n.frequencyYearly,
   };
 
+  /// Within two weeks a countdown reads better than a date.
+  String _when(AppLocalizations l10n, BuildContext context) {
+    if (!rule.isActive) return l10n.recurringPaused;
+    final int days = daysUntil(rule.nextRunOn, now);
+    if (days == 0) return l10n.recurringDueToday;
+    if (days == 1) return l10n.recurringDueTomorrow;
+    if (days <= 14) return l10n.recurringDueInDays(days);
+    return l10n.nextRun(
+      DateFormat(
+        'd MMM',
+        Localizations.localeOf(context).toString(),
+      ).format(rule.nextRunOn),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String caption =
-        '${_frequencyLabel(l10n)} · '
-        '${l10n.nextRun(DateFormat('d MMM').format(rule.nextRunOn))}';
+    final String caption = '${_frequencyLabel(l10n)} · ${_when(l10n, context)}';
 
     return Column(
       children: [
@@ -64,7 +84,14 @@ class RecurringRuleRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CategoryMonogram(name: rule.monogramName(category, fund)),
+                AnimatedOpacity(
+                  opacity: rule.isActive ? 1 : 0.45,
+                  duration: AppMotion.durationBase,
+                  curve: AppMotion.easeStandard,
+                  child: CategoryMonogram(
+                    name: rule.monogramName(category, fund),
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.space3),
                 Expanded(
                   child: Column(
@@ -80,13 +107,21 @@ class RecurringRuleRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.space3),
-                Text(
-                  formatMoney(
-                    rule.signedAmount,
-                    currency: currency,
-                    showSign: rule.showSign,
+                AnimatedDefaultTextStyle(
+                  duration: AppMotion.durationBase,
+                  curve: AppMotion.easeStandard,
+                  style: context.textStyles.label.copyWith(
+                    color: rule.isActive
+                        ? context.colors.text
+                        : context.colors.textMuted,
                   ),
-                  style: context.textStyles.label,
+                  child: Text(
+                    formatMoney(
+                      rule.signedAmount,
+                      currency: currency,
+                      showSign: rule.showSign,
+                    ),
+                  ),
                 ),
                 Switch(
                   value: rule.isActive,

@@ -66,31 +66,23 @@ void main() {
       expect(text, 'Bezahlt von Mia');
     });
 
-    testWidgets('the caption has a self case', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('the caption has a self case', (WidgetTester tester) async {
       final List<String> de = await inLocale(
         tester,
         'de',
-        (_, AppLocalizations l) => [
-          l.paidByYou,
-        ],
+        (_, AppLocalizations l) => [l.paidByYou],
       );
       expect(de, ['von dir bezahlt']);
       final List<String> hr = await inLocale(
         tester,
         'hr',
-        (_, AppLocalizations l) => [
-          l.paidByYou,
-        ],
+        (_, AppLocalizations l) => [l.paidByYou],
       );
       expect(hr, ['plaćeno: ti']);
       final List<String> fr = await inLocale(
         tester,
         'fr',
-        (_, AppLocalizations l) => [
-          l.paidByYou,
-        ],
+        (_, AppLocalizations l) => [l.paidByYou],
       );
       expect(fr, ['payé par toi']);
     });

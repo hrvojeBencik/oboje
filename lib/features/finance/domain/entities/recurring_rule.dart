@@ -20,5 +20,6 @@ abstract class RecurringRule with _$RecurringRule {
     required Frequency frequency,
     required DateTime nextRunOn,
     required bool isActive,
+    @Default(false) bool isSubscription,
   }) = _RecurringRule;
 }

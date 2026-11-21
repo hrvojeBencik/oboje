@@ -75,6 +75,7 @@ void main() {
             "('old','p','u',1,1,'l','Old',0)",
           );
           raw.execute(kPartnershipsV5Sql);
+          raw.execute(kRecurringRulesV6Sql);
           raw.execute('PRAGMA user_version = 4');
         },
       ),

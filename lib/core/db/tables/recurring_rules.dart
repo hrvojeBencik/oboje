@@ -15,4 +15,10 @@ class RecurringRules extends Table with SyncedColumns {
   TextColumn get frequency => text().map(frequencyConverter)();
   DateTimeColumn get nextRunOn => dateTime()();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+
+  /// Shown in the Subscriptions view (streaming, gym, phone plan) rather
+  /// than as an ordinary bill. Only a label: it changes nothing about how
+  /// the rule materializes.
+  BoolColumn get isSubscription =>
+      boolean().withDefault(const Constant(false))();
 }

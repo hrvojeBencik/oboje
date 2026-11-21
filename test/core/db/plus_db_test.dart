@@ -1,3 +1,5 @@
+import 'legacy_list_items.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/db/app_database.dart';
@@ -82,6 +84,7 @@ void main() {
             'invite_expires_at, status, currency, created_at, updated_at) '
             "VALUES ('old','a','b','X',1,'active','EUR',1,1)",
           );
+          raw.execute(kRecurringRulesV6Sql);
           raw.execute('PRAGMA user_version = 5');
         },
       ),

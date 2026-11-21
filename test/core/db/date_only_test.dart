@@ -88,6 +88,7 @@ void main() {
         frequency: Frequency.monthly,
         nextRunOn: DateTime(2026, 4, 1),
         isActive: true,
+        isSubscription: false,
       );
       final ruleJson = rule.toRemoteJson();
       expect(ruleJson['next_run_on'], '2026-04-01');

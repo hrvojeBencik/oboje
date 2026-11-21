@@ -202,6 +202,7 @@ extension RecurringRuleRowRemoteJson on RecurringRuleRow {
     'frequency': enumNameToSnakeCase(frequency.name),
     'next_run_on': dateOnlyToJson(nextRunOn),
     'is_active': isActive,
+    'is_subscription': isSubscription,
   };
 }
 
@@ -371,6 +372,8 @@ class RemoteJson {
         frequency: _parseEnum(Frequency.values, json, 'frequency'),
         nextRunOn: dateOnlyFromJson(json['next_run_on']! as String),
         isActive: json['is_active']! as bool,
+        // Absent on rows a 1.0 client created before the column existed.
+        isSubscription: json['is_subscription'] as bool? ?? false,
       );
 
   static EventRow toEventRow(Map<String, Object?> json) => EventRow(

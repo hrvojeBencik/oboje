@@ -919,6 +919,63 @@ class AppLocalizationsTr extends AppLocalizations {
       'Her hafta, ay veya yıl tekrarlanan fatura ve transferler için bir tane ekle.';
 
   @override
+  String get recurringSubscription => 'Abonelik';
+
+  @override
+  String get recurringSubscriptionHint => 'Yayın, uygulama, üyelik';
+
+  @override
+  String get recurringSectionSubscriptions => 'Abonelikler';
+
+  @override
+  String get recurringSectionBills => 'Faturalar';
+
+  @override
+  String get recurringSectionIncome => 'Gelir ve birikim';
+
+  @override
+  String get recurringEveryMonth => 'Her ay çıkan';
+
+  @override
+  String recurringPerMonth(String amount) {
+    return 'Ayda $amount';
+  }
+
+  @override
+  String recurringPerYear(String amount) {
+    return 'Yılda $amount';
+  }
+
+  @override
+  String recurringSubscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count abonelik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringDueToday => 'bugün';
+
+  @override
+  String get recurringDueTomorrow => 'yarın';
+
+  @override
+  String recurringDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün sonra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringPaused => 'Duraklatıldı';
+
+  @override
   String get categoriesTitle => 'Kategoriler';
 
   @override

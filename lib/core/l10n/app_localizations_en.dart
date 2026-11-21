@@ -918,6 +918,65 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set one up for the bills and transfers that repeat every week, month or year.';
 
   @override
+  String get recurringSubscription => 'Subscription';
+
+  @override
+  String get recurringSubscriptionHint => 'Streaming, apps, memberships';
+
+  @override
+  String get recurringSectionSubscriptions => 'Subscriptions';
+
+  @override
+  String get recurringSectionBills => 'Bills';
+
+  @override
+  String get recurringSectionIncome => 'Income and savings';
+
+  @override
+  String get recurringEveryMonth => 'Goes out every month';
+
+  @override
+  String recurringPerMonth(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String recurringPerYear(String amount) {
+    return '$amount a year';
+  }
+
+  @override
+  String recurringSubscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subscriptions',
+      one: '1 subscription',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringDueToday => 'today';
+
+  @override
+  String get recurringDueTomorrow => 'tomorrow';
+
+  @override
+  String recurringDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'in $count days',
+      one: 'in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringPaused => 'Paused';
+
+  @override
   String get categoriesTitle => 'Categories';
 
   @override

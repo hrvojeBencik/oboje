@@ -73,6 +73,7 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   late Frequency _frequency = widget.rule?.frequency ?? Frequency.monthly;
   late DateTime _firstRun = widget.rule?.nextRunOn ?? DateTime.now();
   late String _note = widget.rule?.note ?? '';
+  late bool _isSubscription = widget.rule?.isSubscription ?? false;
   bool _saving = false;
 
   String get _currency => context.partnershipCurrency;
@@ -123,6 +124,8 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       note: _note.trim().isEmpty ? null : _note.trim(),
       frequency: _frequency,
       nextRunOn: _firstRun,
+      // Only an expense can be a subscription.
+      isSubscription: _type == AddTransactionType.expense && _isSubscription,
     );
     if (!mounted) return;
     AppHaptics.success();
@@ -172,6 +175,8 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       onFirstRunChanged: (DateTime d) => setState(() => _firstRun = d),
       note: _note,
       onNoteChanged: (String n) => setState(() => _note = n),
+      isSubscription: _isSubscription,
+      onSubscriptionChanged: (bool v) => setState(() => _isSubscription = v),
       canSave: canSave,
       onSave: _save,
     );

@@ -22,6 +22,7 @@ class AddRuleUseCase {
     String? note,
     required Frequency frequency,
     required DateTime nextRunOn,
+    bool isSubscription = false,
   }) => _repository.addRule(
     amount: amount,
     type: type,
@@ -31,5 +32,6 @@ class AddRuleUseCase {
     note: note,
     frequency: frequency,
     nextRunOn: nextRunOn,
+    isSubscription: isSubscription,
   );
 }

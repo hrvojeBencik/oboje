@@ -23,6 +23,7 @@ class UpdateRuleUseCase {
     bool clearNote = false,
     Frequency? frequency,
     DateTime? nextRunOn,
+    bool? isSubscription,
   }) => _repository.updateRule(
     ruleId,
     amount: amount,
@@ -36,5 +37,6 @@ class UpdateRuleUseCase {
     clearNote: clearNote,
     frequency: frequency,
     nextRunOn: nextRunOn,
+    isSubscription: isSubscription,
   );
 }

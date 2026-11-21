@@ -61,5 +61,6 @@ extension RecurringRuleRowMapper on RecurringRuleRow {
     frequency: frequency,
     nextRunOn: nextRunOn,
     isActive: isActive,
+    isSubscription: isSubscription,
   );
 }

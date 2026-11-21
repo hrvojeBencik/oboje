@@ -923,6 +923,67 @@ class AppLocalizationsHr extends AppLocalizations {
       'Postavi ih za račune i prijenose koji se ponavljaju svaki tjedan, mjesec ili godinu.';
 
   @override
+  String get recurringSubscription => 'Pretplata';
+
+  @override
+  String get recurringSubscriptionHint => 'Streaming, aplikacije, članarine';
+
+  @override
+  String get recurringSectionSubscriptions => 'Pretplate';
+
+  @override
+  String get recurringSectionBills => 'Računi';
+
+  @override
+  String get recurringSectionIncome => 'Prihodi i štednja';
+
+  @override
+  String get recurringEveryMonth => 'Svaki mjesec odlazi';
+
+  @override
+  String recurringPerMonth(String amount) {
+    return '$amount mjesečno';
+  }
+
+  @override
+  String recurringPerYear(String amount) {
+    return '$amount godišnje';
+  }
+
+  @override
+  String recurringSubscriptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pretplata',
+      few: '$count pretplate',
+      one: '$count pretplata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringDueToday => 'danas';
+
+  @override
+  String get recurringDueTomorrow => 'sutra';
+
+  @override
+  String recurringDueInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'za $count dana',
+      few: 'za $count dana',
+      one: 'za $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringPaused => 'Pauzirano';
+
+  @override
   String get categoriesTitle => 'Kategorije';
 
   @override
