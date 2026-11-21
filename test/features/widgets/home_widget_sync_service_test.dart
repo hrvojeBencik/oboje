@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
@@ -54,6 +55,7 @@ void main() {
   late _MockLists lists;
   late CurrentPartnership current;
   late PlusAccess plus;
+  late _MutableClock clock;
 
   setUp(() {
     calls = <MethodCall>[];
@@ -73,6 +75,7 @@ void main() {
     summary = _MockSummary();
     upcoming = _MockUpcoming();
     lists = _MockLists();
+    clock = _MutableClock(DateTime(2026, 11, 17, 10));
     current = CurrentPartnership();
     plus = PlusAccess(
       current,
@@ -89,7 +92,7 @@ void main() {
       LastUsedList(),
       current,
       LocaleCubit(FakeLocaleStore()),
-      FixedClock(DateTime(2026, 11, 17, 10)),
+      clock,
       plus,
     );
   });
@@ -190,6 +193,68 @@ void main() {
     );
     expect(json.containsKey('balance'), isFalse);
   });
+
+  test('coming back in a new month follows it: the December summary is '
+      'watched and nothing is written until it arrives', () async {
+    final StreamController<MonthSummary> november =
+        StreamController<MonthSummary>.broadcast();
+    final StreamController<MonthSummary> december =
+        StreamController<MonthSummary>.broadcast();
+    addTearDown(november.close);
+    addTearDown(december.close);
+    when(() => summary(DateTime(2026, 11)))
+        .thenAnswer((_) => november.stream);
+    when(() => summary(DateTime(2026, 12)))
+        .thenAnswer((_) => december.stream);
+    when(() => upcoming(any()))
+        .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+    when(() => lists())
+        .thenAnswer((_) => Stream<List<ShoppingList>>.value(const []));
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    plus.debugGrant = true;
+    service.start();
+    states.add(SessionState.ready(_user, _partnership));
+    await settle();
+    november.add(
+      MonthSummary(
+        month: DateTime(2026, 11),
+        spend: 5000,
+        income: 0,
+        expenseCount: 1,
+      ),
+    );
+    await settle();
+    expect(saves(), hasLength(1));
+
+    clock.value = DateTime(2026, 12, 1, 9);
+    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await settle();
+    verify(() => summary(DateTime(2026, 12))).called(1);
+    expect(saves(), hasLength(1), reason: 'December has not arrived yet');
+
+    december.add(
+      MonthSummary(
+        month: DateTime(2026, 12),
+        spend: 1200,
+        income: 0,
+        expenseCount: 1,
+      ),
+    );
+    await settle();
+    final Map<String, Object?> json = jsonDecode(
+      saves().last.arguments['data'] as String,
+    ) as Map<String, Object?>;
+    expect(
+      (json['spend']! as Map<String, Object?>)['text'],
+      '€12,00 spent together in December',
+    );
+  });
 }
 
 const AuthUser _user = AuthUser(id: 'u1', email: 'a@b.c');
@@ -202,3 +267,10 @@ final Partnership _partnership = Partnership(
   status: PartnershipStatus.active,
   currency: 'EUR',
 );
+
+class _MutableClock implements Clock {
+  _MutableClock(this.value);
+  DateTime value;
+  @override
+  DateTime now() => value;
+}

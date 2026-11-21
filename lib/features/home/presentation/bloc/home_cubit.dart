@@ -66,6 +66,7 @@ class HomeCubit extends Cubit<HomeState> {
   String? _myName;
   String? _partnerName;
   DateTime? _partnerLastActive;
+  DateTime? _startedMonth;
 
   /// Subscribes to the live streams for the current month/"now" and the
   /// two profile rows. Safe to call again; the previous subscriptions are
@@ -74,6 +75,7 @@ class HomeCubit extends Cubit<HomeState> {
     unawaited(_subscription?.cancel());
     unawaited(_activitySubscription?.cancel());
     final DateTime now = _clock.now();
+    _startedMonth = DateTime(now.year, now.month);
     _subscription =
         combineLatest4(
           _watchLists(),
@@ -104,6 +106,17 @@ class HomeCubit extends Cubit<HomeState> {
     _current.currencyListenable.removeListener(_emitBuilt);
     _current.currencyListenable.addListener(_emitBuilt);
     _watchProfiles();
+  }
+
+  /// Restarts the live streams when the calendar month changed since
+  /// [start] (the app came back after the 1st), so the hero shows the new
+  /// month's spend. `HomeScreen` calls this on app resume.
+  void refreshMonth() {
+    final DateTime? started = _startedMonth;
+    if (started == null || isClosed) return;
+    final DateTime now = _clock.now();
+    if (DateTime(now.year, now.month) == started) return;
+    start();
   }
 
   void _watchProfiles() {

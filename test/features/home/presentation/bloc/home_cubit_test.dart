@@ -367,4 +367,35 @@ void main() {
     expect((cubit.state as HomeLoaded).data.partnerName, 'Ana Horvat');
     await cubit.close();
   });
+
+  test('refreshMonth follows the calendar into a new month (app resumed '
+      'after the 1st)', () async {
+    final _MutableClock clock = _MutableClock(DateTime(2026, 3, 31, 22));
+    final HomeCubit cubit = HomeCubit(
+      watchLists,
+      watchSummary,
+      watchUpcoming,
+      watchPinned,
+      watchActivity,
+      clock,
+      current,
+      db,
+    )..start();
+    addTearDown(cubit.close);
+    verify(() => watchSummary(DateTime(2026, 3))).called(1);
+
+    cubit.refreshMonth();
+    verifyNever(() => watchSummary(any()));
+
+    clock.value = DateTime(2026, 4, 1, 8);
+    cubit.refreshMonth();
+    verify(() => watchSummary(DateTime(2026, 4))).called(1);
+  });
+}
+
+class _MutableClock implements Clock {
+  _MutableClock(this.value);
+  DateTime value;
+  @override
+  DateTime now() => value;
 }

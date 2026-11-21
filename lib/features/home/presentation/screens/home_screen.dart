@@ -22,9 +22,41 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<HomeCubit>(
       create: (_) => getIt<HomeCubit>()..start(),
-      child: const _HomeScaffold(),
+      child: const _MonthRefresher(child: _HomeScaffold()),
     );
   }
+}
+
+/// Tells [HomeCubit] when the app comes back, so a new calendar month
+/// replaces last month's spend on the hero.
+class _MonthRefresher extends StatefulWidget {
+  const _MonthRefresher({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_MonthRefresher> createState() => _MonthRefresherState();
+}
+
+class _MonthRefresherState extends State<_MonthRefresher> {
+  late final AppLifecycleListener _listener;
+
+  @override
+  void initState() {
+    super.initState();
+    _listener = AppLifecycleListener(
+      onResume: () => context.read<HomeCubit>().refreshMonth(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _listener.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _HomeScaffold extends StatelessWidget {
