@@ -41,6 +41,31 @@ class _SessionNavigatorState extends State<SessionNavigator> {
   String? _heldRouteName;
 
   @override
+  void initState() {
+    super.initState();
+    // The listener below only sees changes. `SessionCubit.start` runs
+    // before `runApp`, and on a fast launch with local data the session
+    // can already be settled by the first frame; without this the app
+    // would stay on Splash with nothing left to trigger the move.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyCurrentState(0));
+  }
+
+  /// Applies the session state that was already there when this widget
+  /// mounted, once the router has pushed its initial route (it has not on
+  /// the very first frame). Gives up after a few frames.
+  void _applyCurrentState(int attempt) {
+    if (!mounted) return;
+    if (getIt<AppRouter>().stack.isEmpty) {
+      if (attempt >= 10) return;
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _applyCurrentState(attempt + 1))
+        ..scheduleFrame();
+      return;
+    }
+    _onState(getIt<SessionCubit>().state);
+  }
+
+  @override
   void dispose() {
     _holdTimer?.cancel();
     _holdTimer = null;

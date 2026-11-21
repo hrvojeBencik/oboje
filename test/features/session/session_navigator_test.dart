@@ -80,6 +80,27 @@ void main() {
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 
+  testWidgets('a session that settled before the app first built still '
+      'leaves Splash', (tester) async {
+    authRepo.setUser(_user);
+    profileRepo.setProfile(
+      const Profile(userId: 'test-user', displayName: 'Mia'),
+    );
+    getIt<SessionCubit>().start();
+    // Let the session settle completely before the app is mounted, as a
+    // fast launch with local data can: no state change is left for the
+    // navigator's listener to see.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    expect(getIt<SessionCubit>().state, isA<SessionNeedsPartner>());
+
+    await tester.pumpWidget(const ObojeApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PairingScreen), findsOneWidget);
+  });
+
   testWidgets('signed-in user without a display name sees Profile setup', (
     tester,
   ) async {
