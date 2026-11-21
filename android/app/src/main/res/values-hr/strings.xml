@@ -4,4 +4,12 @@
     <string name="widget_balance_description">Tko kome duguje i vaš sljedeći zajednički datum.</string>
     <string name="widget_shopping_name">Popis za kupnju</string>
     <string name="widget_shopping_description">Vaš najnoviji popis, otvorene stavke prve.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_balance">Ana ti duguje 42,80 €</string>
+    <string name="widget_preview_next">Večera kod bake · sutra</string>
+    <string name="widget_preview_list">Namirnice</string>
+    <string name="widget_preview_item1">Kruh</string>
+    <string name="widget_preview_item2">Rajčice</string>
+    <string name="widget_preview_item3">Maslinovo ulje</string>
+    <string name="widget_preview_item4">Parmezan</string>
 </resources>

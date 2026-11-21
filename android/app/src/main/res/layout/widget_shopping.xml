@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The most recently used list with its first open items
+     (ShoppingWidgetProvider). RemoteViews-safe classes only. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_shopping"
+    android:clipToOutline="true"
     android:padding="16dp">
 
     <ImageView
@@ -38,39 +41,75 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginEnd="28dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="8dp"
             android:ellipsize="end"
             android:fontFamily="@font/schibsted_grotesk"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="@color/widget_accent"
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <TextView
+        <LinearLayout
             android:id="@+id/row1"
-            style="@style/WidgetRow" />
+            style="@style/WidgetRow">
 
-        <TextView
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:id="@+id/row1_text"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/row2"
-            style="@style/WidgetRow" />
+            style="@style/WidgetRow">
 
-        <TextView
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:id="@+id/row2_text"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/row3"
-            style="@style/WidgetRow" />
+            style="@style/WidgetRow">
 
-        <TextView
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:id="@+id/row3_text"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/row4"
-            style="@style/WidgetRow" />
+            style="@style/WidgetRow">
 
-        <TextView
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:id="@+id/row4_text"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/row5"
-            style="@style/WidgetRow" />
+            style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:id="@+id/row5_text"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/more_text"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
+            android:layout_marginTop="4dp"
             android:fontFamily="@font/schibsted_grotesk"
             android:textColor="@color/widget_text_muted"
             android:textSize="12sp" />

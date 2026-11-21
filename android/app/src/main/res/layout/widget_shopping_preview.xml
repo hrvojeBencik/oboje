@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget-picker preview of widget_shopping.xml with sample text.
+     The most recently used list with its first open items
+     (ShoppingWidgetProvider). RemoteViews-safe classes only. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_shopping"
+    android:clipToOutline="true"
+    android:padding="16dp">
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:adjustViewBounds="true"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_mark"
+        android:tint="@color/widget_accent" />
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:text="@string/widget_preview_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="28dp"
+            android:layout_marginBottom="8dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/schibsted_grotesk"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/widget_accent"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:text="@string/widget_preview_item1"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:text="@string/widget_preview_item2"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:text="@string/widget_preview_item3"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/WidgetRow">
+
+            <ImageView style="@style/WidgetRowDot" />
+
+            <TextView
+                android:text="@string/widget_preview_item4"
+                style="@style/WidgetRowText" />
+        </LinearLayout>
+
+
+    </LinearLayout>
+</FrameLayout>

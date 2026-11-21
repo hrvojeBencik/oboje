@@ -17,16 +17,43 @@ struct Snapshot: Codable {
     }
 
     struct Next: Codable {
+        struct Day: Codable {
+            let day: String  // yyyy-MM-dd, device-local
+            let text: String
+        }
+
         let title: String
         let when: String
         let text: String
+        /// The sentence as it reads on each coming day, up to the event's
+        /// own day (older snapshots have none).
+        let days: [Day]?
+
+        /// The text for [date]'s calendar day; `nil` once the event's day
+        /// has passed.
+        func text(on date: Date) -> String? {
+            guard let days, !days.isEmpty else { return text }
+            let key = Next.dayKey(date)
+            if let match = days.first(where: { $0.day == key }) { return match.text }
+            if let last = days.last?.day, key > last { return nil }
+            return text
+        }
+
+        static func dayKey(_ date: Date) -> String {
+            let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+            return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        }
     }
 
     struct ShoppingList: Codable {
         let id: String
         let name: String
         let items: [String]
+        /// All open items (older snapshots: unknown, so `items.count`).
+        let total: Int?
         let more: String?
+
+        var openCount: Int { max(total ?? items.count, items.count) }
     }
 
     struct Strings: Codable {
@@ -64,8 +91,9 @@ struct SnapshotEntry: TimelineEntry {
     let snapshot: Snapshot
 }
 
-/// One entry, re-read at the next midnight at the latest. The app also
-/// asks WidgetKit to reload whenever it writes a new snapshot.
+/// One entry now plus one at the start of each coming day the snapshot has
+/// a countdown text for, so "tomorrow" turns into "today" on its own. The
+/// app also asks WidgetKit to reload whenever it writes a new snapshot.
 struct SnapshotProvider: TimelineProvider {
     func placeholder(in context: Context) -> SnapshotEntry {
         SnapshotEntry(date: Date(), snapshot: .placeholder)
@@ -77,10 +105,17 @@ struct SnapshotProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let now = Date()
-        let midnight = Calendar.current.nextDate(
-            after: now, matching: DateComponents(hour: 0, minute: 5), matchingPolicy: .nextTime
-        ) ?? now.addingTimeInterval(6 * 3600)
-        let entry = SnapshotEntry(date: now, snapshot: Snapshot.load())
-        completion(Timeline(entries: [entry], policy: .after(midnight)))
+        let snapshot = Snapshot.load()
+        let calendar = Calendar.current
+        var entries = [SnapshotEntry(date: now, snapshot: snapshot)]
+        let extraDays = max(0, (snapshot.next?.days?.count ?? 0))
+        var day = calendar.startOfDay(for: now)
+        for _ in 0..<extraDays {
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+            entries.append(SnapshotEntry(date: day, snapshot: snapshot))
+        }
+        let refresh = calendar.date(byAdding: .day, value: 1, to: day) ?? now.addingTimeInterval(6 * 3600)
+        completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 }

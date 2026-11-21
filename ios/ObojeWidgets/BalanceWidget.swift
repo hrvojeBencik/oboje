@@ -23,7 +23,7 @@ struct BalanceWidgetView: View {
                         .minimumScaleFactor(0.7)
                         .lineLimit(small ? 3 : 2)
                     Rectangle().fill(.white.opacity(0.25)).frame(height: 1)
-                    Text(s.next?.text ?? s.strings.nothingPlanned)
+                    Text(s.next?.text(on: entry.date) ?? s.strings.nothingPlanned)
                         .font(Brand.font(small ? 12 : 14, .medium))
                         .foregroundStyle(.white.opacity(0.85))
                         .lineLimit(2)

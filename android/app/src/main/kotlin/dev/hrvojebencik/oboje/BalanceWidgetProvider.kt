@@ -16,6 +16,7 @@ class BalanceWidgetProvider : HomeWidgetProvider() {
         widgetData: SharedPreferences,
     ) {
         val snapshot = WidgetSnapshot.read(widgetData)
+        val next = snapshot.nextText(WidgetSnapshot.today())
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_balance)
             if (!snapshot.paired) {
@@ -24,12 +25,18 @@ class BalanceWidgetProvider : HomeWidgetProvider() {
                 views.setViewVisibility(R.id.next_text, View.GONE)
             } else {
                 views.setTextViewText(R.id.balance_text, snapshot.balanceText ?: "")
-                views.setTextViewText(R.id.next_text, snapshot.nextText ?: snapshot.nothingPlanned)
+                views.setTextViewText(R.id.next_text, next ?: snapshot.nothingPlanned)
                 views.setViewVisibility(R.id.balance_divider, View.VISIBLE)
                 views.setViewVisibility(R.id.next_text, View.VISIBLE)
             }
-            views.setOnClickPendingIntent(R.id.widget_root, WidgetSnapshot.openApp(context, 1))
+            views.setOnClickPendingIntent(android.R.id.background, WidgetSnapshot.openApp(context, 1))
             appWidgetManager.updateAppWidget(id, views)
         }
+        WidgetSnapshot.scheduleMidnightRefresh(context, BalanceWidgetProvider::class.java)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetSnapshot.scheduleMidnightRefresh(context, BalanceWidgetProvider::class.java)
     }
 }

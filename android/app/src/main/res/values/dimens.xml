@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget corner radius; Android 12+ uses the launcher's
+         own radius (values-v31) so the widgets sit flush with the system's. -->
+    <dimen name="widget_radius">22dp</dimen>
+</resources>

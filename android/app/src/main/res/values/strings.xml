@@ -4,4 +4,12 @@
     <string name="widget_balance_description">Who owes whom, and your next shared date.</string>
     <string name="widget_shopping_name">Shopping list</string>
     <string name="widget_shopping_description">Your most recent list, open items first.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_balance">Ana owes you €42.80</string>
+    <string name="widget_preview_next">Dinner at Nonna’s · tomorrow</string>
+    <string name="widget_preview_list">Groceries</string>
+    <string name="widget_preview_item1">Sourdough bread</string>
+    <string name="widget_preview_item2">Tomatoes</string>
+    <string name="widget_preview_item3">Olive oil</string>
+    <string name="widget_preview_item4">Parmesan</string>
 </resources>

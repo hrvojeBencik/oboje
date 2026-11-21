@@ -54,10 +54,12 @@ struct ShoppingWidgetView: View {
                             .foregroundStyle(text).lineLimit(1)
                     }
                 }
-                if let more = list.more, !small || list.items.count <= 4 {
+                if !small, let more = list.more {
                     Text(more).font(Brand.font(12, .medium)).foregroundStyle(muted)
-                } else if small, list.items.count > 4 {
-                    Text("+\(list.items.count - 4)").font(Brand.font(12, .medium)).foregroundStyle(muted)
+                } else if list.openCount > rows.count {
+                    // The small size shows fewer rows than the snapshot
+                    // carries, so it counts the rest itself.
+                    Text("+\(list.openCount - rows.count)").font(Brand.font(12, .medium)).foregroundStyle(muted)
                 }
                 Spacer(minLength: 0)
             }

@@ -143,6 +143,31 @@ void main() {
       );
     });
 
+    test('carries the text for each day until the event, so the widgets '
+        'stay right after midnight without the app running', () {
+      final Map<String, Object?> s = _build(
+        withEvent(DateTime(2026, 11, 19, 18)),
+      );
+      final List<Object?> days = _map(s['next'])['days']! as List<Object?>;
+      expect(days.map((Object? d) => _map(d)['day']).toList(), <String>[
+        '2026-11-17',
+        '2026-11-18',
+        '2026-11-19',
+      ]);
+      expect(days.map((Object? d) => _map(d)['text']).toList(), <String>[
+        'Trip to Rome · in 2 days',
+        'Trip to Rome · tomorrow',
+        'Trip to Rome · today',
+      ]);
+    });
+
+    test('a far event caps the per-day texts at a week', () {
+      final Map<String, Object?> s = _build(withEvent(DateTime(2026, 12, 24)));
+      final List<Object?> days = _map(s['next'])['days']! as List<Object?>;
+      expect(days, hasLength(widgetCountdownDays));
+      expect(_map(days.first)['text'], 'Trip to Rome · in 37 days');
+    });
+
     test('no event leaves next null', () {
       expect(_build(WidgetInput(paired: true, now: _now))['next'], isNull);
     });
@@ -181,6 +206,7 @@ void main() {
       expect(list['name'], 'Groceries');
       expect(list['items'], <String>['a', 'b', 'c', 'd', 'e']);
       expect(list['more'], '+3 more');
+      expect(list['total'], 8);
     });
 
     test('exactly five items has no "more"', () {

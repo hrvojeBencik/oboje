@@ -7,6 +7,10 @@ import '../../../core/util/money.dart';
 /// How many unchecked items the shopping widget lists before "+N more".
 const int widgetMaxItems = 5;
 
+/// How many days ahead the snapshot carries a ready countdown text for
+/// (`next.days`), so the widgets roll over at midnight on their own.
+const int widgetCountdownDays = 7;
+
 /// The upcoming event the balance widget names.
 typedef WidgetEventInput = ({String title, DateTime startsAt, bool allDay});
 
@@ -134,12 +138,37 @@ abstract final class WidgetSnapshot {
     final WidgetEventInput? event = input.nextEvent;
     if (event == null) return null;
     final String when = _countdown(event, input.now, l10n);
+    // The same sentence as seen on each coming day (today first), up to the
+    // event's own day. The widgets show the entry for the current date and
+    // drop the event once its day has passed, without the app running.
+    final DateTime start = event.startsAt.toLocal();
+    final DateTime eventDay = DateTime(start.year, start.month, start.day);
+    final List<Map<String, Object?>> days = <Map<String, Object?>>[];
+    for (int i = 0; i < widgetCountdownDays; i++) {
+      final DateTime day = DateTime(
+        input.now.year,
+        input.now.month,
+        input.now.day + i,
+      );
+      if (day.isAfter(eventDay)) break;
+      final String dayWhen = i == 0 ? when : _countdown(event, day, l10n);
+      days.add(<String, Object?>{
+        'day': _isoDay(day),
+        'text': l10n.widgetNextEvent(event.title, dayWhen),
+      });
+    }
     return <String, Object?>{
       'title': event.title,
       'when': when,
       'text': l10n.widgetNextEvent(event.title, when),
+      'days': days,
     };
   }
+
+  static String _isoDay(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
 
   static String _countdown(
     WidgetEventInput event,
@@ -175,6 +204,9 @@ abstract final class WidgetSnapshot {
       'id': list.id,
       'name': list.name,
       'items': shown,
+      // All open items, so a smaller widget showing fewer rows can count
+      // the rest itself.
+      'total': list.openItems.length,
       'more': hidden > 0 ? l10n.widgetMore(hidden) : null,
     };
   }

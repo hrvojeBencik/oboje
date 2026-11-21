@@ -18,6 +18,9 @@ class ShoppingWidgetProvider : HomeWidgetProvider() {
     private val rowIds = intArrayOf(
         R.id.row1, R.id.row2, R.id.row3, R.id.row4, R.id.row5,
     )
+    private val rowTextIds = intArrayOf(
+        R.id.row1_text, R.id.row2_text, R.id.row3_text, R.id.row4_text, R.id.row5_text,
+    )
 
     override fun onUpdate(
         context: Context,
@@ -43,7 +46,7 @@ class ShoppingWidgetProvider : HomeWidgetProvider() {
                 rowIds.forEachIndexed { index, rowId ->
                     val text = items.getOrNull(index)
                     views.setViewVisibility(rowId, if (text == null) View.GONE else View.VISIBLE)
-                    if (text != null) views.setTextViewText(rowId, text)
+                    if (text != null) views.setTextViewText(rowTextIds[index], text)
                 }
                 val note = when {
                     items.isEmpty() -> snapshot.listDone
@@ -56,7 +59,7 @@ class ShoppingWidgetProvider : HomeWidgetProvider() {
                 Uri.parse("oboje://shopping").buildUpon().appendQueryParameter("list", it).build()
             }
             views.setOnClickPendingIntent(
-                R.id.widget_root,
+                android.R.id.background,
                 WidgetSnapshot.openApp(context, 2, if (snapshot.paired) uri else null),
             )
             appWidgetManager.updateAppWidget(id, views)

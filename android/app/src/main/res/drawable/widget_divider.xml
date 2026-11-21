@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hairline on the cobalt balance widget. Drawn by an ImageView: a plain
+     View is not allowed in RemoteViews ("Can't load widget"). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#40FFFFFF" />
+    <size android:height="1dp" />
+</shape>
