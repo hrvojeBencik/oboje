@@ -1,3 +1,4 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,23 +11,23 @@ import '../bloc/home_state.dart';
 import 'home_activity_section.dart';
 import 'home_countdown_section.dart';
 import 'home_lists_strip.dart';
-import 'home_balance_hero.dart';
+import 'home_spend_hero.dart';
 import 'home_partner_strip.dart';
 import 'home_upcoming_card.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Nothing at all to show: no active lists, no countdown/upcoming events,
-/// and no transaction recorded yet.
+/// no partner activity and no expense this month.
 bool _isEmpty(HomeData data) =>
     data.countdown == null &&
     data.activeLists.isEmpty &&
     data.upcoming.isEmpty &&
     data.activity.isEmpty &&
-    data.balance.since == null;
+    data.monthSpend.expenseCount == 0;
 
 /// The sliver body of `HomeScreen` (inside its large-title scroll view): a loading spinner, the empty
 /// state when there is nothing at all, or every section in order
-/// (partner strip, balance hero, countdown, active lists, upcoming), each
+/// (partner strip, spend hero, countdown, active lists, upcoming), each
 /// separated by `AppSpacing.space4`, matching `Main.dc.html`.
 class HomeBody extends StatelessWidget {
   const HomeBody({super.key});
@@ -50,7 +51,12 @@ class HomeBody extends StatelessWidget {
             delegate: SliverChildListDelegate([
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
-              HomeBalanceHero(data: data),
+              HomeSpendHero(
+                summary: data.monthSpend,
+                currency: data.currency,
+                // Index 2 is Money in `HomeShellScreen`'s tabs.
+                onTap: () => AutoTabsRouter.of(context).setActiveIndex(2),
+              ),
               const SizedBox(height: AppSpacing.space4),
               HomeCountdownSection(countdown: data.countdown),
               const SizedBox(height: AppSpacing.space4),

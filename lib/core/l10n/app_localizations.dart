@@ -2389,6 +2389,18 @@ abstract class AppLocalizations {
   /// **'Recent activity'**
   String get homeRecentActivity;
 
+  /// No description provided for @homeSpentTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent together in {month}'**
+  String homeSpentTogether(String month);
+
+  /// No description provided for @homeExpenseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 expense} other{{count} expenses}}'**
+  String homeExpenseCount(int count);
+
   /// No description provided for @activityAddedItem.
   ///
   /// In en, this message translates to:

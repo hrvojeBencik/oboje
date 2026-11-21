@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
-import 'package:oboje_app/features/finance/domain/balance.dart';
+import 'package:oboje_app/features/finance/domain/entities/month_summary.dart';
 import 'package:oboje_app/features/home/domain/home_data.dart';
 import 'package:oboje_app/features/home/domain/partner_activity.dart';
 import 'package:oboje_app/features/home/presentation/widgets/home_activity_section.dart';
@@ -17,7 +17,12 @@ void main() {
       myName: 'Test',
       myInitial: 'T',
       activeLists: const [],
-      balance: RunningBalance.zero,
+      monthSpend: MonthSummary(
+        month: DateTime(2026, 9),
+        spend: 0,
+        income: 0,
+        expenseCount: 0,
+      ),
       upcoming: const [],
       currency: 'EUR',
       activity: [
@@ -60,7 +65,12 @@ void main() {
       myName: 'Test',
       myInitial: 'T',
       activeLists: const [],
-      balance: RunningBalance.zero,
+      monthSpend: MonthSummary(
+        month: DateTime(2026, 9),
+        spend: 0,
+        income: 0,
+        expenseCount: 0,
+      ),
       upcoming: const [],
       currency: 'EUR',
       activity: [

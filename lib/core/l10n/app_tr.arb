@@ -379,6 +379,8 @@
   "homeActiveLists": "Aktif listeler",
   "homeUpcoming": "Yaklaşanlar",
   "homeRecentActivity": "Son hareketler",
+  "homeSpentTogether": "{month} ayında birlikte harcanan",
+  "homeExpenseCount": "{count, plural, other{{count} harcama}}",
   "activityAddedItem": "{name} ekledi: {item} · {list}",
   "activityAddedItems": "{name} ekledi: {count} öğe · {list}",
   "activityCheckedItem": "{name} işaretledi: {item} · {list}",

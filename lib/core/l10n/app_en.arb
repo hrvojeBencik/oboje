@@ -655,6 +655,18 @@
   "homeActiveLists": "Active lists",
   "homeUpcoming": "Upcoming",
   "homeRecentActivity": "Recent activity",
+  "homeSpentTogether": "Spent together in {month}",
+  "@homeSpentTogether": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "homeExpenseCount": "{count, plural, =1{1 expense} other{{count} expenses}}",
+  "@homeExpenseCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "activityAddedItem": "{name} added {item} to {list}",
   "@activityAddedItem": {
     "placeholders": {

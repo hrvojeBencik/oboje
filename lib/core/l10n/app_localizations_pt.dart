@@ -1310,6 +1310,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get homeRecentActivity => 'Atividade recente';
 
   @override
+  String homeSpentTogether(String month) {
+    return 'Gasto juntos em $month';
+  }
+
+  @override
+  String homeExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count despesas',
+      one: '1 despesa',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String activityAddedItem(String name, String item, String list) {
     return '$name adicionou $item em $list';
   }

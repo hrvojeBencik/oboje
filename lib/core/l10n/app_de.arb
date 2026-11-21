@@ -379,6 +379,8 @@
   "homeActiveLists": "Aktive Listen",
   "homeUpcoming": "Anstehend",
   "homeRecentActivity": "Letzte Aktivität",
+  "homeSpentTogether": "Gemeinsam ausgegeben im {month}",
+  "homeExpenseCount": "{count, plural, =1{1 Ausgabe} other{{count} Ausgaben}}",
   "activityAddedItem": "{name} hat {item} zu {list} hinzugefügt",
   "activityAddedItems": "{name} hat {count} Einträge zu {list} hinzugefügt",
   "activityCheckedItem": "{name} hat {item} in {list} abgehakt",

@@ -1304,6 +1304,21 @@ class AppLocalizationsTr extends AppLocalizations {
   String get homeRecentActivity => 'Son hareketler';
 
   @override
+  String homeSpentTogether(String month) {
+    return '$month ayında birlikte harcanan';
+  }
+
+  @override
+  String homeExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count harcama',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String activityAddedItem(String name, String item, String list) {
     return '$name ekledi: $item · $list';
   }

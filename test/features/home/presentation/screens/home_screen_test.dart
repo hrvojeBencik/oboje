@@ -99,13 +99,13 @@ void main() {
 
     expect(find.text('Active lists'), findsOneWidget);
     expect(find.text('Groceries'), findsOneWidget);
-    // The balance hero: user1 paid 64,30 split in half, so the partner
-    // owes half of it (or the user owes it, whichever side they are).
-    expect(find.byKey(const Key('homeBalanceHero')), findsOneWidget);
-    expect(find.text('Settle up'), findsOneWidget);
+    // The spend hero: this month's one expense of 64,30, nothing owed.
+    expect(find.byKey(const Key('homeSpendHero')), findsOneWidget);
+    expect(find.text('Settle up'), findsNothing);
+    expect(find.text('1 expense'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (Widget w) => w is AppAmountText && w.text == '€32,15',
+        (Widget w) => w is AppAmountText && w.text == '€64,30',
       ),
       findsOneWidget,
     );

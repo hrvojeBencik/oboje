@@ -1310,6 +1310,23 @@ class AppLocalizationsHr extends AppLocalizations {
   String get homeRecentActivity => 'Nedavna aktivnost';
 
   @override
+  String homeSpentTogether(String month) {
+    return 'Zajednički troškovi · $month';
+  }
+
+  @override
+  String homeExpenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count troškova',
+      few: '$count troška',
+      one: '$count trošak',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String activityAddedItem(String name, String item, String list) {
     return '$name: dodano $item u popis $list';
   }

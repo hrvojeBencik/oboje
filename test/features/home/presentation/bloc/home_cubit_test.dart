@@ -11,9 +11,8 @@ import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_pinned_events_use_case.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import 'package:oboje_app/features/finance/domain/balance.dart';
-import 'package:oboje_app/features/finance/domain/usecases/settle_up_use_case.dart';
-import 'package:oboje_app/features/finance/domain/usecases/watch_running_balance_use_case.dart';
+import 'package:oboje_app/features/finance/domain/entities/month_summary.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_month_summary_use_case.dart';
 import 'package:oboje_app/features/home/domain/partner_activity.dart';
 import 'package:oboje_app/features/home/domain/usecases/watch_partner_activity_use_case.dart';
 import 'package:oboje_app/features/home/presentation/bloc/home_cubit.dart';
@@ -23,9 +22,7 @@ import 'package:oboje_app/features/lists/domain/usecases/watch_lists_use_case.da
 
 class _MockWatchLists extends Mock implements WatchListsUseCase {}
 
-class _MockWatchBalance extends Mock implements WatchRunningBalanceUseCase {}
-
-class _MockSettleUp extends Mock implements SettleUpUseCase {}
+class _MockWatchSummary extends Mock implements WatchMonthSummaryUseCase {}
 
 class _MockWatchUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
 
@@ -64,8 +61,12 @@ Event _event(
   updatedAt: startsAt,
 );
 
-RunningBalance _balance() =>
-    RunningBalance(amount: 100, since: DateTime(2026, 3, 1));
+MonthSummary _summary() => MonthSummary(
+  month: DateTime(2026, 3),
+  spend: 12450,
+  income: 0,
+  expenseCount: 2,
+);
 
 void main() {
   setUpAll(() {
@@ -73,25 +74,23 @@ void main() {
   });
 
   late _MockWatchLists watchLists;
-  late _MockWatchBalance watchBalance;
-  late _MockSettleUp settleUp;
+  late _MockWatchSummary watchSummary;
   late _MockWatchUpcoming watchUpcoming;
   late _MockWatchPinned watchPinned;
   late _MockWatchActivity watchActivity;
   late AppDatabase db;
   late CurrentPartnership current;
   late StreamController<List<ShoppingList>> listsController;
-  late StreamController<RunningBalance> summaryController;
+  late StreamController<MonthSummary> summaryController;
   late StreamController<List<Event>> upcomingController;
   late StreamController<List<Event>> pinnedController;
   final DateTime now = DateTime.utc(2026, 3, 15);
 
   HomeCubit buildCubit() => HomeCubit(
     watchLists,
-    watchBalance,
+    watchSummary,
     watchUpcoming,
     watchPinned,
-    settleUp,
     watchActivity,
     FixedClock(now),
     current,
@@ -100,8 +99,7 @@ void main() {
 
   setUp(() {
     watchLists = _MockWatchLists();
-    watchBalance = _MockWatchBalance();
-    settleUp = _MockSettleUp();
+    watchSummary = _MockWatchSummary();
     watchUpcoming = _MockWatchUpcoming();
     watchPinned = _MockWatchPinned();
     watchActivity = _MockWatchActivity();
@@ -118,14 +116,13 @@ void main() {
         user1Id: 'u1',
       );
     listsController = StreamController<List<ShoppingList>>.broadcast();
-    summaryController = StreamController<RunningBalance>.broadcast();
+    summaryController = StreamController<MonthSummary>.broadcast();
     upcomingController = StreamController<List<Event>>.broadcast();
     pinnedController = StreamController<List<Event>>.broadcast();
 
     when(() => watchLists()).thenAnswer((_) => listsController.stream);
-    when(() => watchBalance()).thenAnswer((_) => summaryController.stream);
-    when(() => settleUp(note: any(named: 'note')))
-        .thenAnswer((_) async => null);
+    when(() => watchSummary(any()))
+        .thenAnswer((_) => summaryController.stream);
     when(() => watchUpcoming(any()))
         .thenAnswer((_) => upcomingController.stream);
     when(() => watchPinned()).thenAnswer((_) => pinnedController.stream);
@@ -141,12 +138,12 @@ void main() {
 
   void emitAll({
     List<ShoppingList> lists = const [],
-    RunningBalance? balance,
+    MonthSummary? summary,
     List<Event> upcoming = const [],
     List<Event> pinned = const [],
   }) {
     listsController.add(lists);
-    summaryController.add(balance ?? _balance());
+    summaryController.add(summary ?? _summary());
     upcomingController.add(upcoming);
     pinnedController.add(pinned);
   }
@@ -292,11 +289,10 @@ void main() {
     'countdown moves to the following occurrence once one has passed',
     build: () => HomeCubit(
       watchLists,
-      watchBalance,
+      watchSummary,
       watchUpcoming,
       watchPinned,
-      settleUp,
-      watchActivity,
+        watchActivity,
       FixedClock(DateTime(2026, 3, 15, 13)),
       current,
       db,
@@ -334,15 +330,16 @@ void main() {
   );
 
   blocTest<HomeCubit, HomeState>(
-    'passes the running balance through unchanged',
+    'passes this month\'s spend summary through unchanged',
     build: buildCubit,
     act: (HomeCubit cubit) {
       cubit.start();
-      emitAll(balance: _balance());
+      emitAll(summary: _summary());
     },
     verify: (HomeCubit cubit) {
       final HomeLoaded state = cubit.state as HomeLoaded;
-      expect(state.data.balance, _balance());
+      expect(state.data.monthSpend, _summary());
+      verify(() => watchSummary(DateTime(2026, 3))).called(1);
     },
   );
 
@@ -350,7 +347,7 @@ void main() {
       'started (right after pairing)', () async {
     final HomeCubit cubit = buildCubit()..start();
     listsController.add(const <ShoppingList>[]);
-    summaryController.add(_balance());
+    summaryController.add(_summary());
     upcomingController.add(const <Event>[]);
     pinnedController.add(const <Event>[]);
     await Future<void>.delayed(const Duration(milliseconds: 50));

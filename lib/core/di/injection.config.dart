@@ -1035,19 +1035,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
-    gh.factory<_i73.HomeCubit>(
-      () => _i73.HomeCubit(
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i929.WatchRunningBalanceUseCase>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i26.WatchPinnedEventsUseCase>(),
-        gh<_i958.SettleUpUseCase>(),
-        gh<_i541.WatchPartnerActivityUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-      ),
-    );
     gh.factory<_i19.SendPasswordResetUseCase>(
       () => _i19.SendPasswordResetUseCase(gh<_i161.AuthRepository>()),
     );
@@ -1112,6 +1099,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i773.SetPartnershipCurrencyUseCase>(),
         gh<_i350.SessionCubit>(),
         gh<_i606.CurrentPartnership>(),
+      ),
+    );
+    gh.factory<_i73.HomeCubit>(
+      () => _i73.HomeCubit(
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i762.WatchMonthSummaryUseCase>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i26.WatchPinnedEventsUseCase>(),
+        gh<_i541.WatchPartnerActivityUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
       ),
     );
     gh.lazySingleton<_i55.NotificationTapRouter>(

@@ -379,6 +379,8 @@
   "homeActiveLists": "Aktivni popisi",
   "homeUpcoming": "Nadolazeće",
   "homeRecentActivity": "Nedavna aktivnost",
+  "homeSpentTogether": "Zajednički troškovi · {month}",
+  "homeExpenseCount": "{count, plural, one{{count} trošak} few{{count} troška} other{{count} troškova}}",
   "activityAddedItem": "{name}: dodano {item} u popis {list}",
   "activityAddedItems": "{name}: dodano {count, plural, one{{count} stavka} few{{count} stavke} other{{count} stavki}} u popis {list}",
   "activityCheckedItem": "{name}: označeno {item} u popisu {list}",
