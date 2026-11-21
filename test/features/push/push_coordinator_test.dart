@@ -2,6 +2,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/config/app_config.dart';
 import 'package:oboje_app/features/push/data/push_registrar.dart';
 import 'package:oboje_app/features/push/domain/push_message.dart';
 import 'package:oboje_app/features/push/domain/push_viewing.dart';
@@ -30,7 +31,7 @@ void main() {
         final registration = h.tokens.tokens['token-1']!;
         expect(registration.platform, 'android');
         expect(registration.locale, isNotEmpty);
-        expect(registration.appVersion, '1.0.0');
+        expect(registration.appVersion, AppConfig.appVersion);
         expect(h.prefs.timeZone, matches(RegExp(r'^[+-]\d{2}:\d{2}$')));
       },
     );
