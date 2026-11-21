@@ -18,7 +18,6 @@ extension TransactionRowStyle on Transaction {
       category?.name ?? fund?.name ?? '';
 
   String title(AppLocalizations l10n, Category? category, Fund? fund) {
-    if (type == TransactionType.settlement) return l10n.settleUpAction;
     if (note != null && note!.isNotEmpty) return note!;
     if (type == TransactionType.fundDeposit) return l10n.deposit;
     if (type == TransactionType.fundWithdrawal) return l10n.withdraw;
@@ -32,12 +31,6 @@ extension TransactionRowStyle on Transaction {
     final bool isUser1 = getIt<CurrentPartnership>().isUser1;
     return (payer == Payer.user1) == isUser1;
   }
-
-  Payer get _otherPayer => switch (paidBy) {
-    Payer.user1 => Payer.user2,
-    Payer.user2 => Payer.user1,
-    Payer.shared => Payer.shared,
-  };
 
   String _labelFor(
     Payer payer,
@@ -65,21 +58,6 @@ extension TransactionRowStyle on Transaction {
     String? partnerName,
   ) => _labelFor(paidBy, l10n, myName, partnerName);
 
-  /// The side that did not pay a `settlement` (the creditor), for
-  /// `caption`'s "{payer} paid {other}".
-  String _otherLabel(
-    AppLocalizations l10n,
-    String? myName,
-    String? partnerName,
-  ) {
-    final Payer other = switch (paidBy) {
-      Payer.user1 => Payer.user2,
-      Payer.user2 => Payer.user1,
-      Payer.shared => Payer.shared,
-    };
-    return _labelFor(other, l10n, myName, partnerName);
-  }
-
   String caption(
     AppLocalizations l10n,
     Category? category,
@@ -94,23 +72,9 @@ extension TransactionRowStyle on Transaction {
         return '→ ${fund?.name ?? ''}';
       case TransactionType.fundWithdrawal:
         return '← ${fund?.name ?? ''}';
+      // 1.0's settle-up transfers are never listed (the repository hides
+      // them); if one ever reaches a row it reads like an expense.
       case TransactionType.settlement:
-        final bool payerIsMe = _isSelf(paidBy, myName);
-        final bool otherIsMe = _isSelf(_otherPayer, myName);
-        if (payerIsMe) {
-          return l10n.settlementCaptionYouPaid(
-            _otherLabel(l10n, myName, partnerName),
-          );
-        }
-        if (otherIsMe) {
-          return l10n.settlementCaptionPaidYou(
-            _payerLabel(l10n, myName, partnerName),
-          );
-        }
-        return l10n.settlementCaption(
-          _payerLabel(l10n, myName, partnerName),
-          _otherLabel(l10n, myName, partnerName),
-        );
       case TransactionType.expense:
         final String name = category?.name ?? '';
         if (paidBy == Payer.shared) return '$name · ${l10n.payerShared}';

@@ -671,16 +671,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paidByYou => 'payé par toi';
 
   @override
-  String settlementCaptionYouPaid(String other) {
-    return 'Tu as payé $other';
-  }
-
-  @override
-  String settlementCaptionPaidYou(String payer) {
-    return '$payer t’a payé';
-  }
-
-  @override
   String get chipDateYesterday => 'Hier';
 
   @override
@@ -801,69 +791,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String paidBy(String name) {
     return 'payé par $name';
-  }
-
-  @override
-  String get settleUpAction => 'Régler';
-
-  @override
-  String settleUpOwesYou(String name, String amount) {
-    return '$name te doit $amount';
-  }
-
-  @override
-  String settleUpYouOwe(String name, String amount) {
-    return 'Tu dois $amount à $name';
-  }
-
-  @override
-  String settleUpExplain(String amount, String from, String to) {
-    return 'Cela enregistre un paiement de $amount de $from à $to.';
-  }
-
-  @override
-  String get settleUpNote => 'Règlement';
-
-  @override
-  String settlementCaption(String payer, String other) {
-    return '$payer a payé $other';
-  }
-
-  @override
-  String balanceOwesYou(String name) {
-    return '$name te doit';
-  }
-
-  @override
-  String balanceYouOwe(String name) {
-    return 'Tu dois à $name';
-  }
-
-  @override
-  String get balanceAllSquare => 'Comptes équilibrés';
-
-  @override
-  String balanceSince(String date) {
-    return 'Solde cumulé depuis le $date';
-  }
-
-  @override
-  String get settleBreakdownTitle => 'Solde par mois';
-
-  @override
-  String get settleBreakdownEarlier => 'Avant';
-
-  @override
-  String get settleBreakdownTotal => 'Solde cumulé';
-
-  @override
-  String settleRecordFrom(String amount, String name) {
-    return 'Enregistrer un paiement de $amount de $name';
-  }
-
-  @override
-  String settleRecordTo(String amount, String name) {
-    return 'Enregistrer un paiement de $amount à $name';
   }
 
   @override
@@ -1831,9 +1758,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifCalendar => 'Agenda';
-
-  @override
-  String get notifSettle => 'Règlements';
 
   @override
   String get notifQuietHours => 'Heures calmes';

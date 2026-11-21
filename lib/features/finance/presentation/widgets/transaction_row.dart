@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
-import '../../../../core/db/converters.dart' show TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_avatar.dart';
-import '../../../../shared/widgets/app_list_tile_icon.dart';
 import '../../../../shared/widgets/app_pressable.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -22,9 +20,7 @@ import '../../../../core/util/locale_case.dart';
 /// "category · shared" or "Income"), and the amount right-aligned in bold
 /// tabular figures with the payer's 18px avatar under it (none for joint
 /// payments). Income is `positive` with a plus; expenses have no sign. A fund deposit/withdrawal shows an arrow to the fund
-/// instead, muted throughout — it's a transfer, not spend. A
-/// `settlement` (also a transfer, recorded by "Mark as settled") shows a
-/// swap glyph instead of a monogram, with no sign on its amount. Display
+/// instead, muted throughout — it's a transfer, not spend. Display
 /// rules live in `TransactionRowStyle` (transaction_row_style.dart) to
 /// keep this file within its line budget. [hasReceipt] adds a paperclip
 /// after the title.
@@ -82,18 +78,11 @@ class TransactionRow extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (transaction.type == TransactionType.settlement)
-                  AppListTileIcon(
-                    icon: Icons.swap_horiz,
-                    background: tileBg,
-                    foreground: c.textMuted,
-                  )
-                else
-                  CategoryMonogram(
-                    name: transaction.monogramName(category, fund),
-                    background: tileBg,
-                    foreground: tileFg,
-                  ),
+                CategoryMonogram(
+                  name: transaction.monogramName(category, fund),
+                  background: tileBg,
+                  foreground: tileFg,
+                ),
                 const SizedBox(width: AppSpacing.space3),
                 Expanded(
                   child: Column(

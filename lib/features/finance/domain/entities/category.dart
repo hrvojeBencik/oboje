@@ -19,11 +19,10 @@ abstract class Category with _$Category {
     required CategoryKind kind,
   }) = _Category;
 
-  /// Whether this is the system "Settle up" category `FinanceCubit
-  /// .settleUp` finds-or-creates (spec §5.2) for settlement transactions,
-  /// rather than one the couple created. There's no schema column for
-  /// this — it's derived by name and icon, the same pair `settleUp` uses
-  /// to find the row — so it's excluded from the add-transaction and
+  /// Whether this is the system "Settle up" category 1.0 created for its
+  /// settlement transactions, rather than one the couple created. There's
+  /// no schema column for this — it's derived by name and icon — so it's
+  /// excluded from the add-transaction and
   /// recurring-form category chips, and from the Categories management
   /// list, without needing a migration.
   bool get isSystem => name == 'Settle up' && icon == 'wallet';

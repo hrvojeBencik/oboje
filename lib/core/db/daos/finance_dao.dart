@@ -31,12 +31,10 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   /// Transactions for [partnershipId], newest first, excluding
   /// soft-deleted, optionally restricted to `[from, to]` (inclusive), before
   /// [toExclusive] (half-open, for calendar periods) and/or
-  /// by [categoryId], [fundId] or [paidBy]. A `settlement` transaction is
-  /// only ever returned when [categoryId] is `null` ("All"): it carries
-  /// the "Settle up" system category so the balance transfer has
-  /// somewhere to live, but it isn't a browsable expense category, so
-  /// filtering to any specific category (including "Settle up" itself)
-  /// hides it.
+  /// by [categoryId], [fundId] or [paidBy]. A `settlement` (1.0's "Settle
+  /// up" transfer) is only returned when [categoryId] is `null`; the
+  /// repository hides those too, but sync and the month summary read
+  /// them here.
   Stream<List<TransactionRow>> watchTransactions(
     String partnershipId, {
     DateTime? from,
@@ -277,31 +275,6 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           t.occurredOn.isBiggerOrEqualValue(start) &
           t.occurredOn.isSmallerThanValue(end),
     );
-  }
-
-  /// `Σ expense paid by user1 − Σ expense paid by user2` for
-  /// [partnershipId] within the half-open range `[from, to)`, so pass the first day after the
-  /// period as [to]; `shared` is ignored.
-  Future<int> settleUp(String partnershipId, DateTime from, DateTime to) async {
-    final user1 = await _sumTransactions(
-      (t) =>
-          t.partnershipId.equals(partnershipId) &
-          t.type.equalsValue(TransactionType.expense) &
-          t.paidBy.equalsValue(Payer.user1) &
-          t.deletedAt.isNull() &
-          t.occurredOn.isBiggerOrEqualValue(from) &
-          t.occurredOn.isSmallerThanValue(to),
-    );
-    final user2 = await _sumTransactions(
-      (t) =>
-          t.partnershipId.equals(partnershipId) &
-          t.type.equalsValue(TransactionType.expense) &
-          t.paidBy.equalsValue(Payer.user2) &
-          t.deletedAt.isNull() &
-          t.occurredOn.isBiggerOrEqualValue(from) &
-          t.occurredOn.isSmallerThanValue(to),
-    );
-    return user1 - user2;
   }
 
   Future<int> _sumTransactions(

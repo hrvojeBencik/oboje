@@ -31,14 +31,12 @@ void main() {
     await cubit.setLists(false);
     await cubit.setExpenses(false);
     await cubit.setCalendar(false);
-    await cubit.setSettle(false);
     await cubit.setQuietStart(23 * 60 + 30);
     await cubit.setQuietEnd(6 * 60);
 
     expect(h.prefs.stored.lists, isFalse);
     expect(h.prefs.stored.expenses, isFalse);
     expect(h.prefs.stored.calendar, isFalse);
-    expect(h.prefs.stored.settle, isFalse);
     expect(h.prefs.stored.quietStartMinutes, 23 * 60 + 30);
     expect(h.prefs.stored.quietEndMinutes, 6 * 60);
 

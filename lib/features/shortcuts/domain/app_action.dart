@@ -89,7 +89,8 @@ final class OpenListAction extends AppAction {
   String toString() => 'OpenListAction($listId)';
 }
 
-/// Open the Money tab (expenses, settle up), from a push notification.
+/// Open the Money tab, from a push notification (`oboje://expenses`, or
+/// `oboje://settle` from a 1.0 partner).
 final class OpenFinanceAction extends AppAction {
   const OpenFinanceAction();
 

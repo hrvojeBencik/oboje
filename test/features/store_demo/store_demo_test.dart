@@ -11,8 +11,6 @@ import 'package:oboje_app/core/sync/remote_store.dart';
 import 'package:oboje_app/core/testing/fake_auth_repository.dart';
 import 'package:oboje_app/core/testing/test_services.dart';
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:oboje_app/features/finance/data/mappers/finance_mappers.dart';
-import 'package:oboje_app/features/finance/domain/balance.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 import 'package:oboje_app/features/store_demo/store_demo.dart';
@@ -43,8 +41,8 @@ void main() {
       expect((await db.select(db.categories).get()), hasLength(6));
       expect((await db.select(db.funds).get()), hasLength(2));
       expect((await db.select(db.events).get()), hasLength(4));
-      // 12 expenses this month, 9 last month, 1 settlement, 8 deposits.
-      expect((await db.select(db.transactions).get()), hasLength(30));
+      // 12 expenses this month, 9 last month, 8 deposits.
+      expect((await db.select(db.transactions).get()), hasLength(29));
     });
 
     test('Groceries: 9 items, 3 ticked by Luka, some with prices', () async {
@@ -100,24 +98,16 @@ void main() {
       DateTime(2026, 12, 1, 8, 0),
       DateTime(2027, 1, 31, 23, 0),
     ]) {
-      test('balance is Luka owes Ana 42,80 on $now', () async {
+      test('nothing is dated in the future and nothing is a settlement on '
+          '$now', () async {
         await seed(now, 'en');
         final List<TransactionRow> rows = await db
             .select(db.transactions)
             .get();
-        final RunningBalance balance = computeRunningBalance(
-          rows.map((TransactionRow r) => r.toEntity()),
-          isUser1: true,
-        );
-        expect(balance.amount, 4280);
-        // Nothing is dated in the future, and the settlement is last month.
         expect(rows.every((r) => !r.occurredOn.isAfter(now)), isTrue);
-        final TransactionRow settle = rows.singleWhere(
-          (r) => r.type == TransactionType.settlement,
-        );
         expect(
-          settle.occurredOn.month,
-          DateTime(now.year, now.month - 1).month,
+          rows.where((r) => r.type == TransactionType.settlement),
+          isEmpty,
         );
       });
     }

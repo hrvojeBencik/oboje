@@ -1,6 +1,5 @@
 import '../../../../core/db/converters.dart'
     show CategoryKind, Frequency, Payer, TransactionType;
-import '../balance.dart';
 import '../entities/category.dart';
 import '../entities/fund.dart';
 import '../entities/month_summary.dart';
@@ -120,11 +119,6 @@ abstract class FinanceRepository {
 
   /// Spend and income for [month]'s calendar month (spec §4.2), live.
   Stream<MonthSummary> watchMonthSummary(DateTime month);
-
-  /// Who owes whom over all live transactions of the partnership,
-  /// independent of any month, live. Signed from the signed-in user's
-  /// view; see `balance.dart`.
-  Stream<RunningBalance> watchRunningBalance();
 
   /// Recurring rules for the active partnership, live, ordered by next
   /// run date, including inactive ones.

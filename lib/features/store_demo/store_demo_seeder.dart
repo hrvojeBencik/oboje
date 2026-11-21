@@ -432,13 +432,6 @@ class StoreDemoSeeder {
         category: cat,
       );
     }
-    await _tx(
-      id: 'demo-tx-settle',
-      type: TransactionType.settlement,
-      amount: 3100,
-      paidBy: Payer.user2,
-      on: lastMonth(26),
-    );
   }
 
   Future<void> _funds() async {

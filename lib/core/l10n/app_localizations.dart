@@ -1292,18 +1292,6 @@ abstract class AppLocalizations {
   /// **'paid by you'**
   String get paidByYou;
 
-  /// No description provided for @settlementCaptionYouPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'You paid {other}'**
-  String settlementCaptionYouPaid(String other);
-
-  /// No description provided for @settlementCaptionPaidYou.
-  ///
-  /// In en, this message translates to:
-  /// **'{payer} paid you'**
-  String settlementCaptionPaidYou(String payer);
-
   /// No description provided for @chipDateYesterday.
   ///
   /// In en, this message translates to:
@@ -1524,96 +1512,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'paid by {name}'**
   String paidBy(String name);
-
-  /// No description provided for @settleUpAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Settle up'**
-  String get settleUpAction;
-
-  /// No description provided for @settleUpOwesYou.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} owes you {amount}'**
-  String settleUpOwesYou(String name, String amount);
-
-  /// No description provided for @settleUpYouOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'You owe {name} {amount}'**
-  String settleUpYouOwe(String name, String amount);
-
-  /// No description provided for @settleUpExplain.
-  ///
-  /// In en, this message translates to:
-  /// **'This records a payment of {amount} from {from} to {to}.'**
-  String settleUpExplain(String amount, String from, String to);
-
-  /// No description provided for @settleUpNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Settle up'**
-  String get settleUpNote;
-
-  /// No description provided for @settlementCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'{payer} paid {other}'**
-  String settlementCaption(String payer, String other);
-
-  /// No description provided for @balanceOwesYou.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} owes you'**
-  String balanceOwesYou(String name);
-
-  /// No description provided for @balanceYouOwe.
-  ///
-  /// In en, this message translates to:
-  /// **'You owe {name}'**
-  String balanceYouOwe(String name);
-
-  /// No description provided for @balanceAllSquare.
-  ///
-  /// In en, this message translates to:
-  /// **'All square'**
-  String get balanceAllSquare;
-
-  /// No description provided for @balanceSince.
-  ///
-  /// In en, this message translates to:
-  /// **'Running balance since {date}'**
-  String balanceSince(String date);
-
-  /// No description provided for @settleBreakdownTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance by month'**
-  String get settleBreakdownTitle;
-
-  /// No description provided for @settleBreakdownEarlier.
-  ///
-  /// In en, this message translates to:
-  /// **'Earlier'**
-  String get settleBreakdownEarlier;
-
-  /// No description provided for @settleBreakdownTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'Running balance'**
-  String get settleBreakdownTotal;
-
-  /// No description provided for @settleRecordFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Record {amount} from {name}'**
-  String settleRecordFrom(String amount, String name);
-
-  /// No description provided for @settleRecordTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Record {amount} to {name}'**
-  String settleRecordTo(String amount, String name);
 
   /// No description provided for @newFund.
   ///
@@ -3167,12 +3065,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calendar'**
   String get notifCalendar;
-
-  /// No description provided for @notifSettle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settle up'**
-  String get notifSettle;
 
   /// No description provided for @notifQuietHours.
   ///

@@ -4,9 +4,7 @@ import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/finance/data/repositories/drift_finance_repository.dart';
-import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
-import 'package:oboje_app/features/finance/domain/usecases/settle_up_use_case.dart';
 
 void main() {
   late AppDatabase db;
@@ -461,120 +459,17 @@ void main() {
     });
   });
 
-  group('running balance', () {
-    Future<int> balance() async =>
-        (await repository.watchRunningBalance().first).amount;
-
-    Future<Transaction> expense(
-      int amount,
-      Payer paidBy,
-      DateTime on, {
-      int bps = 5000,
-    }) => repository.addTransaction(
-      amount: amount,
-      type: TransactionType.expense,
-      paidBy: paidBy,
-      occurredOn: on,
-      user1ShareBps: bps,
-    );
-
-    test('carries over months, independent of the month', () async {
-      await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
-      await expense(4000, Payer.user2, DateTime.utc(2026, 2, 5));
-      await expense(6000, Payer.user1, DateTime.utc(2026, 3, 5));
-      expect(await balance(), 5000 - 2000 + 3000);
-
-      current.set(
-        partnershipId: 'p1',
-        userId: 'u2',
-        partnerId: 'u1',
-        currency: 'EUR',
-        user1Id: 'u1',
-      );
-      expect(await balance(), -6000);
-    });
-
-    test('uses each expense\'s own split', () async {
-      await expense(12000, Payer.user1, now, bps: 6000);
-      await expense(5000, Payer.user1, now, bps: 10000);
-      await expense(3000, Payer.user1, now, bps: 0);
-      expect(await balance(), 4800 + 0 + 3000);
-    });
-
-    test('editing or deleting an old expense changes it', () async {
-      final old = await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
-      await expense(2000, Payer.user1, now);
-      expect(await balance(), 6000);
-
-      await repository.updateTransaction(
-        old.id,
-        amount: 20000,
-        user1ShareBps: 7000,
-      );
-      expect(await balance(), 6000 + 1000);
-
-      await repository.deleteTransaction(old.id);
-      expect(await balance(), 1000);
-    });
-
-    test('a joint expense and income do not move it', () async {
-      await expense(9000, Payer.shared, now);
-      await repository.addTransaction(
-        amount: 50000,
-        type: TransactionType.income,
-        paidBy: Payer.user1,
+  group('payer and share', () {
+    test('the payer is kept and new rows default to an even share', () async {
+      final shared = await repository.addTransaction(
+        amount: 1000,
+        type: TransactionType.expense,
+        paidBy: Payer.user2,
         occurredOn: now,
+        user1ShareBps: 3500,
       );
-      expect(await balance(), 0);
-    });
-
-    test(
-      'settle-up records one settlement dated today and zeroes it',
-      () async {
-        await expense(10000, Payer.user1, DateTime.utc(2026, 1, 5));
-        await expense(4283, Payer.user2, DateTime.utc(2026, 2, 5), bps: 6000);
-        final before = await balance();
-        expect(before, 5000 - 2569);
-
-        final settle = SettleUpUseCase(repository, current, FixedClock(now));
-        final recorded = await settle();
-
-        expect(recorded!.type, TransactionType.settlement);
-        expect(recorded.amount, before);
-        expect(recorded.paidBy, Payer.user2);
-        expect(recorded.occurredOn, DateTime(2026, 3, 15));
-        expect(await balance(), 0);
-        expect(await settle(), isNull);
-
-        await expense(3000, Payer.user2, DateTime.utc(2026, 3, 16));
-        expect(await balance(), -1500);
-        final after = await repository.watchRunningBalance().first;
-        expect(after.since, DateTime(2026, 3, 15));
-      },
-    );
-
-    test('the settling partner is the debtor, for either viewer', () async {
-      current.set(
-        partnershipId: 'p1',
-        userId: 'u2',
-        partnerId: 'u1',
-        currency: 'EUR',
-        user1Id: 'u1',
-      );
-      await expense(10000, Payer.user1, now);
-      expect(await balance(), -5000);
-      final recorded = await SettleUpUseCase(
-        repository,
-        current,
-        FixedClock(now),
-      )();
-      expect(recorded!.paidBy, Payer.user2);
-      expect(await balance(), 0);
-    });
-
-    test('the split survives a round trip and defaults to half', () async {
-      final t = await expense(1000, Payer.user1, now, bps: 3500);
-      expect(t.user1ShareBps, 3500);
+      expect(shared.paidBy, Payer.user2);
+      expect(shared.user1ShareBps, 3500);
       final plain = await repository.addTransaction(
         amount: 1000,
         type: TransactionType.expense,

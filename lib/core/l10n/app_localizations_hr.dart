@@ -668,16 +668,6 @@ class AppLocalizationsHr extends AppLocalizations {
   String get paidByYou => 'plaćeno: ti';
 
   @override
-  String settlementCaptionYouPaid(String other) {
-    return 'Plaćeno: ti → $other';
-  }
-
-  @override
-  String settlementCaptionPaidYou(String payer) {
-    return 'Plaćeno: $payer → ti';
-  }
-
-  @override
   String get chipDateYesterday => 'Jučer';
 
   @override
@@ -798,69 +788,6 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String paidBy(String name) {
     return 'plaćeno: $name';
-  }
-
-  @override
-  String get settleUpAction => 'Podmiri';
-
-  @override
-  String settleUpOwesYou(String name, String amount) {
-    return '$name ti duguje $amount';
-  }
-
-  @override
-  String settleUpYouOwe(String name, String amount) {
-    return '$name · duguješ $amount';
-  }
-
-  @override
-  String settleUpExplain(String amount, String from, String to) {
-    return 'Time se bilježi plaćanje od $amount: $from → $to.';
-  }
-
-  @override
-  String get settleUpNote => 'Podmirenje';
-
-  @override
-  String settlementCaption(String payer, String other) {
-    return 'Plaćeno: $payer → $other';
-  }
-
-  @override
-  String balanceOwesYou(String name) {
-    return '$name ti duguje';
-  }
-
-  @override
-  String balanceYouOwe(String name) {
-    return 'Duguješ: $name';
-  }
-
-  @override
-  String get balanceAllSquare => 'Sve je podmireno';
-
-  @override
-  String balanceSince(String date) {
-    return 'Tekuće stanje od $date';
-  }
-
-  @override
-  String get settleBreakdownTitle => 'Stanje po mjesecima';
-
-  @override
-  String get settleBreakdownEarlier => 'Ranije';
-
-  @override
-  String get settleBreakdownTotal => 'Tekuće stanje';
-
-  @override
-  String settleRecordFrom(String amount, String name) {
-    return 'Zabilježi $amount · uplata od: $name';
-  }
-
-  @override
-  String settleRecordTo(String amount, String name) {
-    return 'Zabilježi $amount · uplata za: $name';
   }
 
   @override
@@ -1850,9 +1777,6 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get notifCalendar => 'Kalendar';
-
-  @override
-  String get notifSettle => 'Poravnanje';
 
   @override
   String get notifQuietHours => 'Sati mira';

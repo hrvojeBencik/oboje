@@ -63,8 +63,7 @@ class CurrentPartnership {
 
   /// Whether the signed-in user is `user1` of the active partnership
   /// (false when there isn't one, or when [user1Id] wasn't supplied to
-  /// [set]). Used to sign `MonthSummary.settleUp` from this user's
-  /// perspective (spec §4.2).
+  /// [set]). Used to tell "me" from the partner in `paid_by`.
   bool get isUser1 => _userId != null && _userId == _user1Id;
 
   /// Sets every field, marking a partnership active. [user1Id] is the

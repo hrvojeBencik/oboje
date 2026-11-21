@@ -66,7 +66,7 @@ void main() {
       expect(text, 'Bezahlt von Mia');
     });
 
-    testWidgets('caption and settlement forms have a self case', (
+    testWidgets('the caption has a self case', (
       WidgetTester tester,
     ) async {
       final List<String> de = await inLocale(
@@ -74,33 +74,25 @@ void main() {
         'de',
         (_, AppLocalizations l) => [
           l.paidByYou,
-          l.settlementCaptionYouPaid('Mia'),
-          l.settlementCaptionPaidYou('Mia'),
         ],
       );
-      expect(de, [
-        'von dir bezahlt',
-        'Du hast Mia bezahlt',
-        'Mia hat dich bezahlt',
-      ]);
+      expect(de, ['von dir bezahlt']);
       final List<String> hr = await inLocale(
         tester,
         'hr',
         (_, AppLocalizations l) => [
           l.paidByYou,
-          l.settlementCaptionPaidYou('Mia'),
         ],
       );
-      expect(hr, ['plaćeno: ti', 'Plaćeno: Mia → ti']);
+      expect(hr, ['plaćeno: ti']);
       final List<String> fr = await inLocale(
         tester,
         'fr',
         (_, AppLocalizations l) => [
           l.paidByYou,
-          l.settlementCaptionYouPaid('Léa'),
         ],
       );
-      expect(fr, ['payé par toi', 'Tu as payé Léa']);
+      expect(fr, ['payé par toi']);
     });
   });
 

@@ -113,8 +113,6 @@ class NotificationPrefsCubit extends Cubit<NotificationPrefsState> {
   Future<void> setCalendar(bool on) =>
       _update(state.prefs.copyWith(calendar: on));
 
-  Future<void> setSettle(bool on) => _update(state.prefs.copyWith(settle: on));
-
   Future<void> setQuietStart(int minutes) =>
       _update(state.prefs.copyWith(quietStartMinutes: minutes));
 

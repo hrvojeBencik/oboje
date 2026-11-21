@@ -8,7 +8,6 @@ import '../../../../core/db/date_only.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
-import '../../domain/balance.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/month_summary.dart';
@@ -228,19 +227,5 @@ class DriftFinanceRepository
       income: income,
       expenseCount: expenseCount,
     );
-  }
-
-  // -- Running balance -----------------------------------------------------
-
-  @override
-  Stream<RunningBalance> watchRunningBalance() {
-    final partnershipId = _current.requirePartnershipId();
-    return _db.financeDao
-        .watchTransactions(partnershipId)
-        .map(
-          (rows) => computeRunningBalance([
-            for (final row in rows) row.toEntity(),
-          ], isUser1: _current.isUser1),
-        );
   }
 }

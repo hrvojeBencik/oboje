@@ -669,16 +669,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paidByYou => 'pago por você';
 
   @override
-  String settlementCaptionYouPaid(String other) {
-    return 'Você pagou $other';
-  }
-
-  @override
-  String settlementCaptionPaidYou(String payer) {
-    return '$payer pagou você';
-  }
-
-  @override
   String get chipDateYesterday => 'Ontem';
 
   @override
@@ -738,7 +728,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get payerMe => 'Você';
 
   @override
-  String get payerShared => 'Dividido';
+  String get payerShared => 'Compartilhado';
 
   @override
   String get today => 'Hoje';
@@ -799,69 +789,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String paidBy(String name) {
     return 'pago por $name';
-  }
-
-  @override
-  String get settleUpAction => 'Acertar contas';
-
-  @override
-  String settleUpOwesYou(String name, String amount) {
-    return '$name te deve $amount';
-  }
-
-  @override
-  String settleUpYouOwe(String name, String amount) {
-    return 'Você deve $amount a $name';
-  }
-
-  @override
-  String settleUpExplain(String amount, String from, String to) {
-    return 'Isso registra um pagamento de $amount de $from para $to.';
-  }
-
-  @override
-  String get settleUpNote => 'Acerto de contas';
-
-  @override
-  String settlementCaption(String payer, String other) {
-    return '$payer pagou $other';
-  }
-
-  @override
-  String balanceOwesYou(String name) {
-    return '$name te deve';
-  }
-
-  @override
-  String balanceYouOwe(String name) {
-    return 'Você deve a $name';
-  }
-
-  @override
-  String get balanceAllSquare => 'Vocês estão quites';
-
-  @override
-  String balanceSince(String date) {
-    return 'Saldo acumulado desde $date';
-  }
-
-  @override
-  String get settleBreakdownTitle => 'Saldo por mês';
-
-  @override
-  String get settleBreakdownEarlier => 'Anteriores';
-
-  @override
-  String get settleBreakdownTotal => 'Saldo acumulado';
-
-  @override
-  String settleRecordFrom(String amount, String name) {
-    return 'Registrar $amount de $name';
-  }
-
-  @override
-  String settleRecordTo(String amount, String name) {
-    return 'Registrar $amount para $name';
   }
 
   @override
@@ -1674,7 +1601,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String overviewSharedPaid(String amount) {
-    return 'Dividido $amount';
+    return 'Compartilhado $amount';
   }
 
   @override
@@ -1824,9 +1751,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notifCalendar => 'Agenda';
-
-  @override
-  String get notifSettle => 'Acerto de contas';
 
   @override
   String get notifQuietHours => 'Horário de silêncio';

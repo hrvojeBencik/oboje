@@ -168,8 +168,6 @@ import 'package:oboje_app/features/finance/domain/usecases/rename_category_use_c
     as _i298;
 import 'package:oboje_app/features/finance/domain/usecases/set_rule_active_use_case.dart'
     as _i642;
-import 'package:oboje_app/features/finance/domain/usecases/settle_up_use_case.dart'
-    as _i958;
 import 'package:oboje_app/features/finance/domain/usecases/update_fund_use_case.dart'
     as _i925;
 import 'package:oboje_app/features/finance/domain/usecases/update_rule_use_case.dart'
@@ -188,8 +186,6 @@ import 'package:oboje_app/features/finance/domain/usecases/watch_month_transacti
     as _i777;
 import 'package:oboje_app/features/finance/domain/usecases/watch_rules_use_case.dart'
     as _i501;
-import 'package:oboje_app/features/finance/domain/usecases/watch_running_balance_use_case.dart'
-    as _i929;
 import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_use_case.dart'
     as _i127;
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_cubit.dart'
@@ -623,13 +619,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i680.ListsRepository>(),
       ),
     );
-    gh.factory<_i958.SettleUpUseCase>(
-      () => _i958.SettleUpUseCase(
-        gh<_i952.FinanceRepository>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i34.Clock>(),
-      ),
-    );
     gh.factory<_i145.ProfileSetupCubit>(
       () => _i145.ProfileSetupCubit(gh<_i222.ProfileRepository>()),
     );
@@ -786,9 +775,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i501.WatchRulesUseCase>(
       () => _i501.WatchRulesUseCase(gh<_i952.FinanceRepository>()),
-    );
-    gh.factory<_i929.WatchRunningBalanceUseCase>(
-      () => _i929.WatchRunningBalanceUseCase(gh<_i952.FinanceRepository>()),
     );
     gh.factory<_i127.WatchTransactionsUseCase>(
       () => _i127.WatchTransactionsUseCase(gh<_i952.FinanceRepository>()),

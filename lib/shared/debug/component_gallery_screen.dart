@@ -24,11 +24,10 @@ import '../../features/finance/presentation/widgets/transaction_row.dart';
 import '../../features/lists/domain/entities/shopping_list.dart';
 import '../../features/lists/presentation/widgets/list_card.dart';
 import '../../features/pairing/presentation/widgets/enter_code_cells.dart';
-import '../../features/finance/domain/balance.dart';
-import '../../features/finance/presentation/widgets/settle_up_sheet.dart';
+import '../../features/finance/domain/entities/month_summary.dart';
+import '../../features/home/presentation/widgets/home_spend_hero.dart';
 import '../widgets/app_amount_numpad.dart';
 import '../widgets/app_amount_text.dart';
-import '../widgets/app_balance_hero.dart';
 import '../widgets/app_avatar.dart';
 import '../widgets/app_avatar_pair.dart';
 import '../widgets/app_badge.dart';
@@ -132,7 +131,6 @@ class _GalleryState extends State<_Gallery> {
   String _amount = '42,80';
   String _code = 'K7M';
   int _syncIndex = 0;
-  int _settleDemoBalance = 8450;
   DateTime _stripDay = DateTime(2026, 11, 16);
   bool _stripMonth = false;
 
@@ -244,7 +242,7 @@ class _GalleryState extends State<_Gallery> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              AppButton(label: 'Settle up', onPressed: () {}, expand: false),
+              AppButton(label: 'Add expense', onPressed: () {}, expand: false),
               AppButton(
                 label: 'Cancel',
                 variant: AppButtonVariant.secondary,
@@ -286,59 +284,26 @@ class _GalleryState extends State<_Gallery> {
             ],
           ),
         ]),
-        section('Balance hero', [
-          AppBalanceHero(
-            balance: 8450,
-            partnerName: 'Luka',
-            currency: 'EUR',
-            since: DateTime(2026, 10, 1),
-            onSettle: () {},
-          ),
-          gap,
-          AppBalanceHero(
-            balance: -3100,
-            partnerName: 'Luka',
-            currency: 'EUR',
-            since: DateTime(2026, 10, 1),
-            onSettle: () {},
-          ),
-          gap,
-          AppBalanceHero(
-            balance: 0,
-            partnerName: 'Luka',
-            currency: 'EUR',
-            since: DateTime(2026, 11, 12),
-          ),
-        ]),
-        section('Settle up (tap to play)', [
-          AppBalanceHero(
-            balance: _settleDemoBalance,
-            partnerName: 'Luka',
-            currency: 'EUR',
-            since: DateTime(2026, 10, 1),
-            onSettle: () => showSettleUpSheet(
-              context,
-              balance: RunningBalance(
-                amount: _settleDemoBalance,
-                since: DateTime(2026, 10, 1),
-                months: [
-                  (month: DateTime(2026, 11), amount: _settleDemoBalance),
-                ],
-              ),
-              myName: 'Mia',
-              partnerName: 'Luka',
-              currency: 'EUR',
-              onConfirm: () async {
-                setState(() => _settleDemoBalance = 0);
-              },
+        section('Spend hero', [
+          HomeSpendHero(
+            summary: MonthSummary(
+              month: DateTime(2026, 11),
+              spend: 124050,
+              income: 0,
+              expenseCount: 14,
             ),
+            currency: 'EUR',
+            onTap: () {},
           ),
           gap,
-          AppButton(
-            label: 'Reset balance',
-            variant: AppButtonVariant.secondary,
-            expand: false,
-            onPressed: () => setState(() => _settleDemoBalance = 8450),
+          HomeSpendHero(
+            summary: MonthSummary(
+              month: DateTime(2026, 11),
+              spend: 0,
+              income: 0,
+              expenseCount: 0,
+            ),
+            currency: 'EUR',
           ),
         ]),
         section('Chips and segmented control', [

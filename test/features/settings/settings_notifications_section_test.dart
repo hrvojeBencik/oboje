@@ -47,7 +47,7 @@ void main() {
       )
       .value;
 
-  testWidgets('shows the master switch, the four types and quiet hours', (
+  testWidgets('shows the master switch, the three types and quiet hours', (
     tester,
   ) async {
     gateway.permissionState = PushPermission.granted;
@@ -57,7 +57,7 @@ void main() {
     expect(find.text('List changes'), findsOneWidget);
     expect(find.text('Expenses'), findsOneWidget);
     expect(find.text('Calendar'), findsOneWidget);
-    expect(find.text('Settle up'), findsOneWidget);
+    expect(find.text('Settle up'), findsNothing);
     expect(find.text('22:00'), findsOneWidget);
     expect(find.text('07:00'), findsOneWidget);
   });

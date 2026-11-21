@@ -664,16 +664,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get paidByYou => 'ödeyen: sen';
 
   @override
-  String settlementCaptionYouPaid(String other) {
-    return 'Sen ödedin: $other';
-  }
-
-  @override
-  String settlementCaptionPaidYou(String payer) {
-    return '$payer sana ödedi';
-  }
-
-  @override
   String get chipDateYesterday => 'Dün';
 
   @override
@@ -794,69 +784,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String paidBy(String name) {
     return 'ödeyen: $name';
-  }
-
-  @override
-  String get settleUpAction => 'Hesaplaş';
-
-  @override
-  String settleUpOwesYou(String name, String amount) {
-    return '$name sana $amount borçlu';
-  }
-
-  @override
-  String settleUpYouOwe(String name, String amount) {
-    return '$name kişisine $amount borcun var';
-  }
-
-  @override
-  String settleUpExplain(String amount, String from, String to) {
-    return 'Bu işlem, $from tarafından $to kişisine yapılan $amount tutarında bir ödemeyi kaydeder.';
-  }
-
-  @override
-  String get settleUpNote => 'Hesaplaşma';
-
-  @override
-  String settlementCaption(String payer, String other) {
-    return '$payer ödedi: $other';
-  }
-
-  @override
-  String balanceOwesYou(String name) {
-    return '$name sana borçlu';
-  }
-
-  @override
-  String balanceYouOwe(String name) {
-    return '$name kişisine borcun var';
-  }
-
-  @override
-  String get balanceAllSquare => 'Hesap denk';
-
-  @override
-  String balanceSince(String date) {
-    return 'Güncel bakiye · başlangıç $date';
-  }
-
-  @override
-  String get settleBreakdownTitle => 'Aylara göre bakiye';
-
-  @override
-  String get settleBreakdownEarlier => 'Öncesi';
-
-  @override
-  String get settleBreakdownTotal => 'Güncel bakiye';
-
-  @override
-  String settleRecordFrom(String amount, String name) {
-    return '$name kişisinden $amount kaydet';
-  }
-
-  @override
-  String settleRecordTo(String amount, String name) {
-    return '$name kişisine $amount kaydet';
   }
 
   @override
@@ -1819,9 +1746,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notifCalendar => 'Takvim';
-
-  @override
-  String get notifSettle => 'Hesaplaşma';
 
   @override
   String get notifQuietHours => 'Sessiz saatler';

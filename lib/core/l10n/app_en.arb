@@ -284,18 +284,6 @@
   },
   "chipPaidByYou": "Paid by you",
   "paidByYou": "paid by you",
-  "settlementCaptionYouPaid": "You paid {other}",
-  "@settlementCaptionYouPaid": {
-    "placeholders": {
-      "other": { "type": "String" }
-    }
-  },
-  "settlementCaptionPaidYou": "{payer} paid you",
-  "@settlementCaptionPaidYou": {
-    "placeholders": {
-      "payer": { "type": "String" }
-    }
-  },
   "chipDateYesterday": "Yesterday",
   "chipDatePick": "Pick a date",
   "chipDone": "Done",
@@ -358,61 +346,6 @@
   "paidBy": "paid by {name}",
   "@paidBy": {
     "placeholders": {
-      "name": { "type": "String" }
-    }
-  },
-  "settleUpAction": "Settle up",
-  "settleUpOwesYou": "{name} owes you {amount}",
-  "@settleUpOwesYou": {
-    "placeholders": {
-      "name": { "type": "String" },
-      "amount": { "type": "String" }
-    }
-  },
-  "settleUpYouOwe": "You owe {name} {amount}",
-  "@settleUpYouOwe": {
-    "placeholders": {
-      "name": { "type": "String" },
-      "amount": { "type": "String" }
-    }
-  },
-  "settleUpExplain": "This records a payment of {amount} from {from} to {to}.",
-  "@settleUpExplain": {
-    "placeholders": {
-      "amount": { "type": "String" },
-      "from": { "type": "String" },
-      "to": { "type": "String" }
-    }
-  },
-  "settleUpNote": "Settle up",
-  "settlementCaption": "{payer} paid {other}",
-  "@settlementCaption": {
-    "placeholders": {
-      "payer": { "type": "String" },
-      "other": { "type": "String" }
-    }
-  },
-  "balanceOwesYou": "{name} owes you",
-  "@balanceOwesYou": { "placeholders": { "name": { "type": "String" } } },
-  "balanceYouOwe": "You owe {name}",
-  "@balanceYouOwe": { "placeholders": { "name": { "type": "String" } } },
-  "balanceAllSquare": "All square",
-  "balanceSince": "Running balance since {date}",
-  "@balanceSince": { "placeholders": { "date": { "type": "String" } } },
-  "settleBreakdownTitle": "Balance by month",
-  "settleBreakdownEarlier": "Earlier",
-  "settleBreakdownTotal": "Running balance",
-  "settleRecordFrom": "Record {amount} from {name}",
-  "@settleRecordFrom": {
-    "placeholders": {
-      "amount": { "type": "String" },
-      "name": { "type": "String" }
-    }
-  },
-  "settleRecordTo": "Record {amount} to {name}",
-  "@settleRecordTo": {
-    "placeholders": {
-      "amount": { "type": "String" },
       "name": { "type": "String" }
     }
   },
@@ -990,7 +923,6 @@
   "notifLists": "List changes",
   "notifExpenses": "Expenses",
   "notifCalendar": "Calendar",
-  "notifSettle": "Settle up",
   "notifQuietHours": "Quiet hours",
   "notifQuietFrom": "From",
   "notifQuietTo": "To",
