@@ -5,6 +5,7 @@ import 'package:purchases_flutter/purchases_flutter.dart'
     show PurchasesErrorCode;
 import 'package:oboje_app/core/plus/plugin_revenuecat_client.dart';
 import 'package:oboje_app/core/plus/plus_access.dart';
+import 'package:oboje_app/core/plus/plus_sync_api.dart';
 import 'package:oboje_app/core/plus/purchase_service.dart';
 import 'package:oboje_app/core/plus/revenuecat_client.dart';
 import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart';
@@ -82,6 +83,13 @@ class _FakeClient implements RevenueCatClient {
   Stream<RcCustomerInfo> get customerInfo => infos.stream;
 }
 
+class _FakePlusSync implements PlusSyncApi {
+  int calls = 0;
+
+  @override
+  Future<void> sync() async => calls++;
+}
+
 class _MutableClock implements Clock {
   _MutableClock(this.value);
   DateTime value;
@@ -98,6 +106,7 @@ void main() {
   late CurrentPartnership partnership;
   late FakeAuthRepository auth;
   late PlusAccess access;
+  late _FakePlusSync plusSync;
   late RevenueCatPurchaseService service;
 
   Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -109,12 +118,14 @@ void main() {
     auth = FakeAuthRepository();
     final _MutableClock clock = _MutableClock(now);
     access = PlusAccess(partnership, clock, entitlement);
+    plusSync = _FakePlusSync();
     service = RevenueCatPurchaseService(
       client,
       entitlement,
       partnership,
       auth,
       clock,
+      plusSync,
     );
   });
 
@@ -235,6 +246,25 @@ void main() {
       pair('p1');
       await settle();
       expect(client.calls, <String>['configure']);
+    });
+
+    // Issue #2: Plus bought in an earlier partnership, or by the partner,
+    // must reach the new one. The server checks both partners' stores.
+    test('every new partnership asks the server to sync Plus', () async {
+      await signInAndStart();
+      expect(plusSync.calls, 0);
+      pair('p1');
+      await settle();
+      expect(plusSync.calls, 1);
+      pair('p1');
+      await settle();
+      expect(plusSync.calls, 1);
+      partnership.clear();
+      await settle();
+      expect(plusSync.calls, 1);
+      pair('p2');
+      await settle();
+      expect(plusSync.calls, 2);
     });
   });
 
@@ -364,6 +394,16 @@ void main() {
       await signInAndStart();
       expect(await service.restore(), PurchaseOutcome.success);
       expect(access.isPlus, isTrue);
+    });
+
+    test('a restored subscription is synced to the partnership', () async {
+      client.restoreInfo = RcCustomerInfo(
+        plusActive: true,
+        plusExpiresAt: DateTime.utc(2026, 12, 1),
+      );
+      await signInAndStart();
+      await service.restore();
+      expect(plusSync.calls, 1);
     });
 
     test('with nothing found reports it', () async {

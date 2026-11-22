@@ -161,3 +161,33 @@ Deploy (owner):
 Test: `cd supabase/functions/revenuecat-webhook && deno test`.
 
 Promo grants: set `plus_source = 'promo'` and a `plus_until` by hand.
+
+## plus-sync (Plus for the partner after pairing or a restore)
+
+The webhook only hears store events. Pairing again after buying, the
+partner opening the app and a restore send none, so a new partnership's
+`plus_until` stayed empty (issue #2). The app calls `plus-sync` whenever it
+joins a partnership (also at every launch) and after a restore. The function
+asks RevenueCat (API v2, `active_entitlements`) for both partners and moves
+`plus_until` forward to the later end. It never clears Plus; expiry and
+refunds stay with the webhook. A failed lookup counts as "nothing found".
+
+### Deploy (owner)
+
+1. RevenueCat, Project settings, API keys: a v2 secret key with
+   **Customer information: Read only** and everything else at No access.
+2. Set the secrets (the project id is in the dashboard URL after
+   `/projects/`):
+
+   ```sh
+   supabase secrets set REVENUECAT_SECRET_KEY=sk_...
+   supabase secrets set REVENUECAT_PROJECT_ID=...
+   ```
+
+3. Deploy with the platform JWT check on (the default):
+
+   ```sh
+   supabase functions deploy plus-sync
+   ```
+
+Without the secrets it answers 503 and the app carries on unchanged.

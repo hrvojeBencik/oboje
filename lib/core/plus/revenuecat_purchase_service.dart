@@ -7,6 +7,7 @@ import '../../features/auth/domain/entities/auth_user.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../session/current_partnership.dart';
 import '../util/clock.dart';
+import 'plus_sync_api.dart';
 import 'purchase_service.dart';
 import 'revenuecat_client.dart';
 import 'revenuecat_config.dart';
@@ -25,7 +26,9 @@ import 'store_entitlement.dart';
 /// * The buyer's own entitlement goes to [StoreEntitlement] (from purchase,
 ///   restore and the SDK's customer-info updates), which `PlusAccess` reads:
 ///   the phone unlocks immediately. The partner gets Plus through the
-///   partnership's `plus_until`, written by the webhook.
+///   partnership's `plus_until`, written by the webhook on store events and
+///   by [PlusSyncApi] whenever this phone joins a partnership (every launch
+///   too) or restores, which the store never reports.
 @LazySingleton(as: PurchaseService, env: [Environment.prod])
 class RevenueCatPurchaseService implements PurchaseService {
   RevenueCatPurchaseService(
@@ -34,6 +37,7 @@ class RevenueCatPurchaseService implements PurchaseService {
     this._partnership,
     this._auth,
     this._clock,
+    this._plusSync,
   );
 
   final RevenueCatClient _client;
@@ -41,6 +45,7 @@ class RevenueCatPurchaseService implements PurchaseService {
   final CurrentPartnership _partnership;
   final AuthRepository _auth;
   final Clock _clock;
+  final PlusSyncApi _plusSync;
 
   /// Paywall plan to RevenueCat package.
   static const Map<String, String> _packageOf = <String, String>{
@@ -123,6 +128,7 @@ class RevenueCatPurchaseService implements PurchaseService {
     if (id == _sentPartnershipId) return;
     _sentPartnershipId = id;
     await _client.setPartnershipId(id);
+    if (id != null) unawaited(_plusSync.sync());
   }
 
   void _onInfo(RcCustomerInfo info) {
@@ -203,6 +209,7 @@ class RevenueCatPurchaseService implements PurchaseService {
     try {
       final RcCustomerInfo info = await _client.restore();
       _apply(info);
+      if (info.plusActive) unawaited(_plusSync.sync());
       return info.plusActive
           ? PurchaseOutcome.success
           : PurchaseOutcome.nothingToRestore;

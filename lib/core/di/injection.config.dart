@@ -28,6 +28,7 @@ import 'package:oboje_app/core/notifications/notification_tap_router.dart'
 import 'package:oboje_app/core/plus/noop_purchase_service.dart' as _i450;
 import 'package:oboje_app/core/plus/plugin_revenuecat_client.dart' as _i480;
 import 'package:oboje_app/core/plus/plus_access.dart' as _i926;
+import 'package:oboje_app/core/plus/plus_sync_api.dart' as _i1059;
 import 'package:oboje_app/core/plus/purchase_service.dart' as _i574;
 import 'package:oboje_app/core/plus/revenuecat_client.dart' as _i624;
 import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart' as _i282;
@@ -369,6 +370,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i182.FakeNotificationPrefsRepository(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i1059.PlusSyncApi>(
+      () => _i1059.SupabasePlusSyncApi(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i306.AppleAuthApi>(
       () => _i306.NoopAppleAuthApi(),
       registerFor: {_test},
@@ -414,6 +419,10 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i135.SupabaseNotificationPrefsRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i1059.PlusSyncApi>(
+      () => _i1059.NoopPlusSyncApi(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i574.PurchaseService>(
       () => _i450.NoopPurchaseService(),
@@ -904,16 +913,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i365.LastUsedList>(),
       ),
     );
-    gh.lazySingleton<_i574.PurchaseService>(
-      () => _i282.RevenueCatPurchaseService(
-        gh<_i624.RevenueCatClient>(),
-        gh<_i548.StoreEntitlement>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i161.AuthRepository>(),
-        gh<_i34.Clock>(),
-      ),
-      registerFor: {_prod},
-    );
     gh.factory<_i380.DeleteAccountUseCase>(
       () => _i380.DeleteAccountUseCase(
         gh<_i161.AuthRepository>(),
@@ -996,6 +995,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i893.SetCheckedUseCase>(),
         gh<_i471.DeleteItemUseCase>(),
       ),
+    );
+    gh.lazySingleton<_i574.PurchaseService>(
+      () => _i282.RevenueCatPurchaseService(
+        gh<_i624.RevenueCatClient>(),
+        gh<_i548.StoreEntitlement>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i161.AuthRepository>(),
+        gh<_i34.Clock>(),
+        gh<_i1059.PlusSyncApi>(),
+      ),
+      registerFor: {_prod},
     );
     gh.factory<_i859.ItemSuggestionsCubit>(
       () => _i859.ItemSuggestionsCubit(
