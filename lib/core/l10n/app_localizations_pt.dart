@@ -286,6 +286,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get emailAuthTitle => 'E-mail';
 
   @override
+  String get emailAuthSubtitle => 'Entre ou crie uma conta para vocês dois.';
+
+  @override
+  String get showPassword => 'Mostrar senha';
+
+  @override
+  String get hidePassword => 'Ocultar senha';
+
+  @override
   String get signIn => 'Entrar';
 
   @override

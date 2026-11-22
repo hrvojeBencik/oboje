@@ -286,6 +286,15 @@ class AppLocalizationsHr extends AppLocalizations {
   String get emailAuthTitle => 'E-pošta';
 
   @override
+  String get emailAuthSubtitle => 'Prijavi se ili izradi račun za vas dvoje.';
+
+  @override
+  String get showPassword => 'Prikaži lozinku';
+
+  @override
+  String get hidePassword => 'Sakrij lozinku';
+
+  @override
   String get signIn => 'Prijava';
 
   @override

@@ -584,6 +584,24 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get emailAuthTitle;
 
+  /// No description provided for @emailAuthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in, or create an account for the two of you.'**
+  String get emailAuthSubtitle;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:

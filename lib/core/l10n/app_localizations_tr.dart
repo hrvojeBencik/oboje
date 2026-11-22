@@ -283,6 +283,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get emailAuthTitle => 'E-posta';
 
   @override
+  String get emailAuthSubtitle =>
+      'Giriş yap ya da ikiniz için bir hesap oluştur.';
+
+  @override
+  String get showPassword => 'Şifreyi göster';
+
+  @override
+  String get hidePassword => 'Şifreyi gizle';
+
+  @override
   String get signIn => 'Giriş yap';
 
   @override

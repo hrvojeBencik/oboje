@@ -8,10 +8,11 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_state.dart';
+import 'brand_logos.dart';
 import 'terms_caption.dart';
 
-/// Apple / Google / email entry points shown on [WelcomeScreen], matching
-/// `Welcome.dc.html`.
+/// Apple / Google / email entry points shown on [WelcomeScreen], each with
+/// its provider's mark.
 class SocialSignInButtons extends StatelessWidget {
   const SocialSignInButtons({super.key});
 
@@ -26,18 +27,21 @@ class SocialSignInButtons extends StatelessWidget {
           children: [
             AppButton(
               label: l10n.continueWithApple,
+              icon: const AppleLogo(),
               variant: AppButtonVariant.dark,
               onPressed: submitting ? null : cubit.signInWithApple,
             ),
             const SizedBox(height: AppSpacing.space3),
             AppButton(
               label: l10n.continueWithGoogle,
+              icon: const GoogleLogo(),
               variant: AppButtonVariant.secondary,
               onPressed: submitting ? null : cubit.signInWithGoogle,
             ),
             const SizedBox(height: AppSpacing.space3),
             AppButton(
               label: l10n.continueWithEmail,
+              icon: const Icon(Icons.mail_outline_rounded),
               variant: AppButtonVariant.ghost,
               onPressed: submitting
                   ? null

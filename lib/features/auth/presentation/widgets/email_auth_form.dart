@@ -22,6 +22,7 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
   final TextEditingController _password = TextEditingController();
   final FocusNode _passwordFocus = FocusNode();
   int _mode = 0;
+  bool _showPassword = false;
 
   @override
   void dispose() {
@@ -58,6 +59,7 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
             AppTextField(
               controller: _email,
               hint: l10n.emailHint,
+              leading: const _FieldIcon(Icons.mail_outline_rounded),
               keyboardType: TextInputType.emailAddress,
               textCapitalization: TextCapitalization.none,
               autocorrect: false,
@@ -70,7 +72,12 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
               controller: _password,
               focusNode: _passwordFocus,
               hint: l10n.passwordHint,
-              obscureText: true,
+              leading: const _FieldIcon(Icons.lock_outline_rounded),
+              trailing: _PasswordToggle(
+                visible: _showPassword,
+                onChanged: (bool v) => setState(() => _showPassword = v),
+              ),
+              obscureText: !_showPassword,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => submitting ? null : _submit(cubit),
             ),
@@ -95,6 +102,58 @@ class _EmailAuthFormState extends State<EmailAuthForm> {
           ],
         );
       },
+    );
+  }
+}
+
+class _FieldIcon extends StatelessWidget {
+  const _FieldIcon(this.icon);
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(icon, size: AppSizing.iconSmall, color: context.colors.textMuted);
+}
+
+/// The eye at the end of the password field; the icon cross-fades.
+class _PasswordToggle extends StatelessWidget {
+  const _PasswordToggle({required this.visible, required this.onChanged});
+
+  final bool visible;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return Semantics(
+      button: true,
+      label: visible ? l10n.hidePassword : l10n.showPassword,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('passwordToggle'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!visible),
+        child: SizedBox.square(
+          dimension: AppSizing.tapTarget,
+          child: AnimatedSwitcher(
+            duration: context.motion(AppMotion.durationFast),
+            transitionBuilder: (Widget child, Animation<double> a) =>
+                FadeTransition(
+                  opacity: a,
+                  child: ScaleTransition(scale: a, child: child),
+                ),
+            child: Icon(
+              visible
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              key: ValueKey<bool>(visible),
+              size: AppSizing.iconSmall,
+              color: context.colors.textMuted,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

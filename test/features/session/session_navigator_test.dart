@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
@@ -60,7 +62,7 @@ void main() {
     final AppRouter router = getIt<AppRouter>();
     expect(router.current.name, HomeShellRoute.name);
 
-    router.push(const SettingsRoute());
+    unawaited(router.push(const SettingsRoute()));
     await tester.pumpAndSettle();
     expect(router.current.name, SettingsRoute.name);
 

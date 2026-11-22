@@ -6,14 +6,17 @@ import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../shared/widgets/app_entrance.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
+import '../widgets/auth_backdrop.dart';
 import '../widgets/email_auth_form.dart';
 import '../widgets/email_auth_header.dart';
 
-/// Email sign-in/sign-up screen. Matches `EmailAuth.dc.html`: back chevron,
-/// heading, segmented control, then [EmailAuthForm].
+/// Email sign-in/sign-up screen: back chevron and heading over the same
+/// icon field as the welcome screen (fading out early), then
+/// [EmailAuthForm] on a raised card.
 @RoutePage()
 class EmailAuthScreen extends StatelessWidget {
   const EmailAuthScreen({super.key});
@@ -48,21 +51,43 @@ class _EmailAuthBody extends StatelessWidget {
             );
           },
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+        child: AuthBackdrop(
+          glowCenter: const Alignment(-0.6, -1.1),
+          fadeFrom: 0.02,
+          child: SafeArea(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsets.only(
-                bottom:
-                    MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space4,
+                0,
+                AppSpacing.space4,
+                MediaQuery.viewInsetsOf(context).bottom + AppSpacing.space6,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   EmailAuthHeader(title: l10n.emailAuthTitle),
-                  const SizedBox(height: AppSpacing.space2),
-                  const EmailAuthForm(),
+                  AppEntrance(
+                    child: Text(
+                      l10n.emailAuthSubtitle,
+                      style: context.textStyles.body.copyWith(
+                        color: context.colors.textMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.space6),
+                  AppEntrance(
+                    index: 1,
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.space5),
+                      decoration: BoxDecoration(
+                        color: context.colors.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.radiusLg),
+                        border: Border.all(color: context.colors.line),
+                      ),
+                      child: const EmailAuthForm(),
+                    ),
+                  ),
                 ],
               ),
             ),

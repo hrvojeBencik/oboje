@@ -117,4 +117,24 @@ void main() {
     expect(passwordField.textInputAction, TextInputAction.done);
     expect(passwordField.obscureText, isTrue);
   });
+
+  testWidgets('the eye shows and hides the password', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester);
+    TextField password() =>
+        tester.widget<TextField>(find.byType(TextField).at(1));
+
+    expect(password().obscureText, isTrue);
+    expect(find.bySemanticsLabel('Show password'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('passwordToggle')));
+    await tester.pumpAndSettle();
+    expect(password().obscureText, isFalse);
+    expect(find.bySemanticsLabel('Hide password'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('passwordToggle')));
+    await tester.pumpAndSettle();
+    expect(password().obscureText, isTrue);
+  });
 }

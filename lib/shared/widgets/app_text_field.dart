@@ -21,6 +21,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.onChanged,
     this.leading,
+    this.trailing,
     this.autofocus = false,
     this.maxLines = 1,
     this.obscureText = false,
@@ -44,6 +45,9 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final Widget? leading;
+
+  /// Shown after the text, e.g. a show-password toggle.
+  final Widget? trailing;
   final bool autofocus;
   final int maxLines;
   final bool obscureText;
@@ -155,6 +159,10 @@ class _AppTextFieldState extends State<AppTextField> {
               ),
             ),
           ),
+          if (widget.trailing != null) ...[
+            const SizedBox(width: AppSpacing.space2),
+            widget.trailing!,
+          ],
         ],
       ),
     );
