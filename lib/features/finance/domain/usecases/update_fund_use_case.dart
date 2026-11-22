@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/finance_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class UpdateFundUseCase {
@@ -16,13 +17,16 @@ class UpdateFundUseCase {
     bool clearTargetAmount = false,
     DateTime? deadline,
     bool clearDeadline = false,
-  }) => _repository.updateFund(
-    fundId,
-    name: name,
-    icon: icon,
-    targetAmount: targetAmount,
-    clearTargetAmount: clearTargetAmount,
-    deadline: deadline,
-    clearDeadline: clearDeadline,
-  );
+  }) async {
+    await _repository.updateFund(
+      fundId,
+      name: name,
+      icon: icon,
+      targetAmount: targetAmount,
+      clearTargetAmount: clearTargetAmount,
+      deadline: deadline,
+      clearDeadline: clearDeadline,
+    );
+    Analytics.track(AnalyticsEvent.fundUpdated);
+  }
 }

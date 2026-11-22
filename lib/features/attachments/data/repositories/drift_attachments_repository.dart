@@ -17,6 +17,7 @@ import '../attachment_files.dart';
 import '../attachments_dao_x.dart';
 import '../mappers/attachment_mappers.dart';
 import '../photo_picker.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// [AttachmentsRepository] backed by Drift via `AttachmentsDao`: pictures
 /// live as files under [AttachmentFiles.dir], rows track their upload
@@ -109,6 +110,13 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
         height: image.height,
         position: position,
       ),
+    );
+    Analytics.track(
+      AnalyticsEvent.photoAttached,
+      props: <String, Object?>{
+        'target': parentType.name,
+        'source': fromCamera ? 'camera' : 'library',
+      },
     );
 
     return Attachment(

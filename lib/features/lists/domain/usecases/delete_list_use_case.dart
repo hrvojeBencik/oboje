@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/lists_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class DeleteListUseCase {
@@ -8,5 +9,8 @@ class DeleteListUseCase {
 
   final ListsRepository _repository;
 
-  Future<void> call(String listId) => _repository.deleteList(listId);
+  Future<void> call(String listId) async {
+    await _repository.deleteList(listId);
+    Analytics.track(AnalyticsEvent.listDeleted);
+  }
 }

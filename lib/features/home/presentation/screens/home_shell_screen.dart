@@ -23,6 +23,7 @@ import '../../../lists/domain/usecases/create_list_use_case.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../widgets/quick_add_sheet.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Opens the quick-add sheet, then chains into `AddTransactionSheet` or
 /// `QuickAddItemSheet` depending on which shortcut was tapped.
@@ -90,6 +91,10 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     if (!mounted) return;
     final OnboardingChoice? choice = await context.router
         .push<OnboardingChoice?>(const OnboardingRoute());
+    Analytics.track(
+      AnalyticsEvent.onboardingChoice,
+      props: <String, Object?>{'choice': choice?.name ?? 'skipped'},
+    );
     if (!mounted || choice == null) return;
     switch (choice) {
       case OnboardingChoice.shoppingList:

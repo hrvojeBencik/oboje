@@ -7,6 +7,8 @@ import 'package:injectable/injectable.dart';
 import '../domain/app_action.dart';
 import '../domain/app_action_dispatcher.dart';
 import '../domain/deep_link_parser.dart';
+import '../../../core/analytics/analytics.dart';
+import '../domain/app_action_analytics.dart';
 
 /// Where incoming links come from, behind an interface for tests.
 abstract class DeepLinkSource {
@@ -84,8 +86,10 @@ class DeepLinkService {
   }
 
   void _handle(Uri uri) {
+    Analytics.deepLink(uri);
     final AppAction? action = DeepLinkParser.parse(uri);
     if (action == null) return;
+    trackAppAction(action, source: 'link');
     unawaited(_dispatcher.dispatch(action));
   }
 

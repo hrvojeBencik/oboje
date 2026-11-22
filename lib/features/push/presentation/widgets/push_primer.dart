@@ -9,6 +9,7 @@ import '../../../../core/util/first_name.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../data/push_coordinator.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Asks once, in the app's own words, whether to turn notifications on,
 /// before the system prompt: "Get a nudge when Ana adds something?". Only
@@ -29,6 +30,10 @@ Future<void> maybeShowPushPrimer(BuildContext context) async {
         ? l10n.pushPrimerTitleNoName
         : l10n.pushPrimerTitle(name),
     child: const PushPrimerBody(),
+  );
+  Analytics.track(
+    AnalyticsEvent.pushPrimerAnswered,
+    props: <String, Object?>{'accepted': accepted == true},
   );
   if (accepted == true) await coordinator.acceptPrimer();
 }

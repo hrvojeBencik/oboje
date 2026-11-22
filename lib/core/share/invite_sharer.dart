@@ -3,6 +3,8 @@ import 'dart:ui' show Rect;
 import 'package:injectable/injectable.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../analytics/analytics.dart';
+
 /// Opens the system share sheet. Behind an interface so widget tests never
 /// reach the platform.
 abstract class InviteSharer {
@@ -18,5 +20,6 @@ class SharePlusInviteSharer implements InviteSharer {
     await SharePlus.instance.share(
       ShareParams(text: text, sharePositionOrigin: origin),
     );
+    Analytics.track(AnalyticsEvent.pairingCodeShared);
   }
 }

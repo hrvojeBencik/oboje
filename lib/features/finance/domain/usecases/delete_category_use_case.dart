@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/finance_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Throws `FinanceFailure('category_in_use')` (../finance_failure.dart)
 /// when any transaction or recurring rule still references the category;
@@ -13,6 +14,8 @@ class DeleteCategoryUseCase {
 
   final FinanceRepository _repository;
 
-  Future<void> call(String categoryId) =>
-      _repository.deleteCategory(categoryId);
+  Future<void> call(String categoryId) async {
+    await _repository.deleteCategory(categoryId);
+    Analytics.track(AnalyticsEvent.categoryDeleted);
+  }
 }

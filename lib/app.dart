@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'core/analytics/analytics.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/app_localizations.dart';
 import 'core/l10n/locale_cubit.dart';
@@ -44,6 +45,9 @@ class ObojeApp extends StatelessWidget {
                         // Screen transactions and TTID; a no-op until
                         // `SentryFlutter.init` has run (no DSN, tests).
                         SentryNavigatorObserver(),
+                        // Pulse screen views (routes and home tabs); empty
+                        // when analytics is off.
+                        ...Analytics.navigatorObservers(),
                       ],
                     ),
                     theme: AppTheme.light,
@@ -75,7 +79,14 @@ class ObojeApp extends StatelessWidget {
                             ? SystemUiOverlayStyle.light
                             : SystemUiOverlayStyle.dark,
                         child: CurrencyScope(
-                          child: child ?? const SizedBox.shrink(),
+                          // Pulse App Control: a required/suggested update
+                          // or maintenance set in the Pulse portal shows
+                          // above the app. Passes [child] through when
+                          // analytics is off.
+                          child: Analytics.controlBuilder(
+                            context,
+                            child ?? const SizedBox.shrink(),
+                          ),
                         ),
                       );
                     },

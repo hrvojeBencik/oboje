@@ -4,5 +4,6 @@
   "GOOGLE_WEB_CLIENT_ID": "<web client id from Google Cloud Console, production OAuth consent screen>",
   "GOOGLE_IOS_CLIENT_ID": "<ios client id from Google Cloud Console, production OAuth consent screen>",
   "SENTRY_DSN": "<DSN from the Sentry project's Client Keys settings>",
-  "APP_ENV": "prod"
+  "APP_ENV": "prod",
+  "PULSE_APP_KEY": ""
 }

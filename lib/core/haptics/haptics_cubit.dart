@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 
 import 'app_haptics.dart';
 import 'haptics_store.dart';
+import '../analytics/analytics.dart';
 
 /// The Settings "Haptics" switch. State is whether haptics are on;
 /// every change is mirrored into [AppHaptics.enabled].
@@ -18,6 +19,10 @@ class HapticsCubit extends Cubit<bool> {
     final bool enabled = await _store.read();
     AppHaptics.enabled = enabled;
     emit(enabled);
+    Analytics.track(
+      AnalyticsEvent.hapticsToggled,
+      props: <String, Object?>{'enabled': enabled},
+    );
   }
 
   /// Applies [enabled] immediately and saves it. A failed save keeps the

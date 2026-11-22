@@ -17,6 +17,7 @@ import '../../domain/list_templates.dart';
 import '../bloc/lists_cubit.dart';
 import 'cost_editor_sheet.dart';
 import 'new_list_templates.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Opens [NewListSheet], carrying a [ListsCubit] across the modal route
 /// boundary (bottom sheets are not descendants of the calling widget
@@ -122,6 +123,13 @@ class _NewListSheetState extends State<NewListSheet> {
       budgetMinor: _type == ListType.complex ? _budget : null,
       items: _template?.items(AppLocalizations.of(context)) ?? const [],
     );
+    final ListTemplate? template = _template;
+    if (template != null) {
+      Analytics.track(
+        AnalyticsEvent.listTemplateUsed,
+        props: <String, Object?>{'template': template.name},
+      );
+    }
     AppHaptics.success();
     Navigator.of(context).pop();
   }

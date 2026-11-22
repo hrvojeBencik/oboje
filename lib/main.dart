@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -5,6 +7,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'core/analytics/analytics.dart';
+import 'core/analytics/session_analytics.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
@@ -81,6 +85,9 @@ Future<void> main() async {
 /// before.
 Future<void> _runApp({bool wrap = false}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Product analytics (MightyS Pulse). Started first so it measures launch
+  // time; not awaited, the SDK queues signals tracked while it starts.
+  unawaited(Analytics.initialize());
   // Date symbols for every locale, so the calendar can read the device's
   // first weekday (`firstWeekdayOfDevice`).
   await initializeDateFormatting();
@@ -110,6 +117,7 @@ Future<void> _runApp({bool wrap = false}) async {
   await getIt<LocaleCubit>().load();
   await getIt<HapticsCubit>().load();
   getIt<SessionCubit>().start();
+  getIt<SessionAnalytics>().start();
   // Connects the store (RevenueCat) and follows the session: log in/out and
   // the partnership attribute. Does nothing without a store (tests, web).
   final PurchaseService purchases = getIt<PurchaseService>();

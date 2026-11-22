@@ -13,6 +13,7 @@ import '../../session/presentation/bloc/session_state.dart';
 import '../domain/app_action.dart';
 import '../domain/app_action_dispatcher.dart';
 import 'quick_actions_gateway.dart';
+import '../domain/app_action_analytics.dart';
 
 /// Keeps the home screen quick actions (long-press the app icon) in sync
 /// and routes taps to [AppActionDispatcher].
@@ -68,6 +69,7 @@ class QuickActionsService {
   void _onTap(String type) {
     final AppAction? action = QuickActionType.toAction(type);
     if (action == null) return;
+    trackAppAction(action, source: 'quick_action');
     unawaited(_dispatcher.dispatch(action));
   }
 

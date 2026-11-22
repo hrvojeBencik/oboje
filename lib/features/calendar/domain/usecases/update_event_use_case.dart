@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../repositories/events_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class UpdateEventUseCase {
@@ -26,22 +27,25 @@ class UpdateEventUseCase {
     DateTime? repeatUntil,
     bool clearRepeatUntil = false,
     bool? isPinned,
-  }) => _repository.updateEvent(
-    eventId,
-    title: title,
-    startsAt: startsAt,
-    endsAt: endsAt,
-    clearEndsAt: clearEndsAt,
-    allDay: allDay,
-    location: location,
-    clearLocation: clearLocation,
-    category: category,
-    clearCategory: clearCategory,
-    reminderMinutes: reminderMinutes,
-    clearReminderMinutes: clearReminderMinutes,
-    repeatRule: repeatRule,
-    repeatUntil: repeatUntil,
-    clearRepeatUntil: clearRepeatUntil,
-    isPinned: isPinned,
-  );
+  }) async {
+    await _repository.updateEvent(
+      eventId,
+      title: title,
+      startsAt: startsAt,
+      endsAt: endsAt,
+      clearEndsAt: clearEndsAt,
+      allDay: allDay,
+      location: location,
+      clearLocation: clearLocation,
+      category: category,
+      clearCategory: clearCategory,
+      reminderMinutes: reminderMinutes,
+      clearReminderMinutes: clearReminderMinutes,
+      repeatRule: repeatRule,
+      repeatUntil: repeatUntil,
+      clearRepeatUntil: clearRepeatUntil,
+      isPinned: isPinned,
+    );
+    Analytics.track(AnalyticsEvent.eventUpdated);
+  }
 }

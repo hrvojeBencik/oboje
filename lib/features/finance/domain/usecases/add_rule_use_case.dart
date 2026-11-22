@@ -4,6 +4,7 @@ import '../../../../core/db/converters.dart'
     show Frequency, Payer, TransactionType;
 import '../entities/recurring_rule.dart';
 import '../repositories/finance_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Creates a recurring rule (spec §4.1) via `RecurringFormSheet`
 /// (../../presentation/widgets/recurring_form_sheet.dart).
@@ -23,15 +24,26 @@ class AddRuleUseCase {
     required Frequency frequency,
     required DateTime nextRunOn,
     bool isSubscription = false,
-  }) => _repository.addRule(
-    amount: amount,
-    type: type,
-    categoryId: categoryId,
-    fundId: fundId,
-    paidBy: paidBy,
-    note: note,
-    frequency: frequency,
-    nextRunOn: nextRunOn,
-    isSubscription: isSubscription,
-  );
+  }) async {
+    final RecurringRule result = await _repository.addRule(
+      amount: amount,
+      type: type,
+      categoryId: categoryId,
+      fundId: fundId,
+      paidBy: paidBy,
+      note: note,
+      frequency: frequency,
+      nextRunOn: nextRunOn,
+      isSubscription: isSubscription,
+    );
+    Analytics.track(
+      AnalyticsEvent.recurringCreated,
+      props: <String, Object?>{
+        'type': type.name,
+        'frequency': frequency.name,
+        'subscription': isSubscription,
+      },
+    );
+    return result;
+  }
 }

@@ -1,0 +1,98 @@
+/// Every product signal the app sends to Pulse, in one place so the names
+/// on the dashboard stay stable. Dot-separated `area.action`.
+///
+/// Pulse also sends its own automatic signals: `pulse.session_started`,
+/// `pulse.new_install`, `pulse.app_updated`, `pulse.app_backgrounded`,
+/// `pulse.screen_view` (from the router) and `pulse.deep_link`.
+abstract final class AnalyticsEvent {
+  // Auth: props `method` (apple | google | email), `mode` (sign_in | sign_up).
+  static const String authStarted = 'auth.started';
+  static const String authSucceeded = 'auth.succeeded';
+  static const String authCancelled = 'auth.cancelled';
+  static const String authFailed = 'auth.failed';
+  static const String authPasswordResetRequested = 'auth.password_reset';
+  static const String authSignedOut = 'auth.signed_out';
+  static const String accountDeleted = 'account.deleted';
+
+  /// The name (and optional photo) step after the first sign-in.
+  static const String profileCompleted = 'profile.completed';
+
+  /// First-run onboarding choice: prop `choice` (shoppingList | expense |
+  /// event | skipped).
+  static const String onboardingChoice = 'onboarding.choice';
+
+  /// Once per app run, when the session settles: prop `state`
+  /// (ready | needs_partner | needs_profile | signed_out | offline).
+  static const String sessionResolved = 'session.resolved';
+
+  // Pairing.
+  static const String pairingCodeCreated = 'pairing.code_created';
+  static const String pairingCodeShared = 'pairing.code_shared';
+  static const String pairingJoinFailed = 'pairing.join_failed';
+
+  /// Prop `role`: inviter (created the code) | joiner (entered it).
+  static const String pairingConnected = 'pairing.connected';
+  static const String partnerDisconnected = 'partner.disconnected';
+
+  // Lists.
+  static const String listCreated = 'list.created';
+  static const String listTemplateUsed = 'list.template_used';
+  static const String listRenamed = 'list.renamed';
+  static const String listDeleted = 'list.deleted';
+  static const String listBudgetSet = 'list.budget_set';
+  static const String listsReordered = 'lists.reordered';
+  static const String itemAdded = 'item.added';
+  static const String itemChecked = 'item.checked';
+  static const String itemPurchased = 'item.purchased';
+  static const String itemUpdated = 'item.updated';
+  static const String itemDeleted = 'item.deleted';
+  static const String itemsReordered = 'items.reordered';
+  static const String photoAttached = 'photo.attached';
+
+  // Money.
+  static const String transactionAdded = 'transaction.added';
+  static const String transactionUpdated = 'transaction.updated';
+  static const String transactionDeleted = 'transaction.deleted';
+  static const String fundCreated = 'fund.created';
+  static const String fundUpdated = 'fund.updated';
+  static const String fundDeleted = 'fund.deleted';
+  static const String recurringCreated = 'recurring.created';
+  static const String recurringUpdated = 'recurring.updated';
+  static const String recurringToggled = 'recurring.toggled';
+  static const String recurringDeleted = 'recurring.deleted';
+  static const String categoryCreated = 'category.created';
+  static const String categoryRenamed = 'category.renamed';
+  static const String categoryDeleted = 'category.deleted';
+
+  // Calendar.
+  static const String eventCreated = 'event.created';
+  static const String eventUpdated = 'event.updated';
+  static const String eventDeleted = 'event.deleted';
+  static const String eventPinned = 'event.pinned';
+  static const String deviceCalendarToggled = 'device_calendar.toggled';
+
+  // Oboje Plus: prop `feature` (the gated feature, or `none` for a general
+  // open), `product`, `outcome` (a `PurchaseOutcome` name).
+  static const String paywallViewed = 'plus.paywall_viewed';
+  static const String purchaseStarted = 'plus.purchase_started';
+  static const String purchaseResult = 'plus.purchase_result';
+  static const String restoreResult = 'plus.restore_result';
+
+  // Notifications.
+  /// The push primer sheet on Home: prop `accepted`.
+  static const String pushPrimerAnswered = 'notifications.primer_answered';
+  static const String notificationsToggled = 'notifications.toggled';
+  static const String notificationCategoryToggled =
+      'notifications.category_toggled';
+  static const String notificationOpened = 'notification.opened';
+
+  /// A home screen quick action, `oboje://` link (also widgets) or
+  /// notification link that ran an in-app action: props `source`, `action`.
+  static const String appActionUsed = 'app_action.used';
+
+  // Settings.
+  static const String themeChanged = 'settings.theme_changed';
+  static const String languageChanged = 'settings.language_changed';
+  static const String hapticsToggled = 'settings.haptics_toggled';
+  static const String currencyChanged = 'settings.currency_changed';
+}

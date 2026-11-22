@@ -11,6 +11,8 @@ import '../../features/shortcuts/domain/deep_link_parser.dart';
 import '../router/app_router.dart';
 import '../router/root_navigator.dart';
 import 'notification_gateway.dart';
+import '../analytics/analytics.dart';
+import '../../features/shortcuts/domain/app_action_analytics.dart';
 
 /// Routes notification taps.
 ///
@@ -51,7 +53,13 @@ class NotificationTapRouter {
   void start() {
     if (_sub != null) return;
     _sub = _gateway.taps.listen(_onTap);
-    _pushSub = _push.taps.listen(_onLink);
+    _pushSub = _push.taps.listen((String link) {
+      Analytics.track(
+        AnalyticsEvent.notificationOpened,
+        props: const <String, Object?>{'kind': 'push'},
+      );
+      _onLink(link);
+    });
   }
 
   /// Stops listening (tests).
@@ -66,10 +74,19 @@ class NotificationTapRouter {
     final Uri? uri = Uri.tryParse(link);
     final AppAction? action = uri == null ? null : DeepLinkParser.parse(uri);
     if (action == null) return;
+    trackAppAction(action, source: 'notification');
     unawaited(_dispatcher.dispatch(action));
   }
 
   void _onTap(String payload) {
+    Analytics.track(
+      AnalyticsEvent.notificationOpened,
+      props: <String, Object?>{
+        'kind': payload.startsWith('${DeepLinkParser.scheme}://')
+            ? 'link'
+            : 'event_reminder',
+      },
+    );
     if (payload.startsWith('${DeepLinkParser.scheme}://')) {
       _onLink(payload);
       return;

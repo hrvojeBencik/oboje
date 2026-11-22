@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../entities/shopping_list.dart';
 import '../repositories/lists_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class CreateListUseCase {
@@ -18,11 +19,22 @@ class CreateListUseCase {
     required ListType type,
     int? budgetMinor,
     List<String> items = const <String>[],
-  }) => _repository.createList(
-    name: name,
-    icon: icon,
-    type: type,
-    budgetMinor: budgetMinor,
-    items: items,
-  );
+  }) async {
+    final ShoppingList result = await _repository.createList(
+      name: name,
+      icon: icon,
+      type: type,
+      budgetMinor: budgetMinor,
+      items: items,
+    );
+    Analytics.track(
+      AnalyticsEvent.listCreated,
+      props: <String, Object?>{
+        'type': type.name,
+        'budget': budgetMinor != null,
+        'items': items.length,
+      },
+    );
+    return result;
+  }
 }

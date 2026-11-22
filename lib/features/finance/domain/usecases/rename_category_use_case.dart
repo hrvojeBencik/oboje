@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/finance_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class RenameCategoryUseCase {
@@ -8,6 +9,8 @@ class RenameCategoryUseCase {
 
   final FinanceRepository _repository;
 
-  Future<void> call(String categoryId, String name) =>
-      _repository.renameCategory(categoryId, name);
+  Future<void> call(String categoryId, String name) async {
+    await _repository.renameCategory(categoryId, name);
+    Analytics.track(AnalyticsEvent.categoryRenamed);
+  }
 }

@@ -40,6 +40,16 @@ abstract class AppConfig {
     defaultValue: 'dev',
   );
 
+  /// MightyS Pulse app key for product analytics (`Analytics`). Not a
+  /// secret: it only identifies the app and ships inside the build. One key
+  /// serves debug and release; debug builds send test signals that Pulse
+  /// keeps apart from release data. Empty unless passed via `env/*.json`,
+  /// and then analytics is never started (tests, CI, store demo).
+  static const pulseAppKey = String.fromEnvironment('PULSE_APP_KEY');
+
+  /// Whether `Analytics` should start Pulse.
+  static bool get pulseEnabled => pulseAppKey.isNotEmpty;
+
   static bool get isConfigured =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 

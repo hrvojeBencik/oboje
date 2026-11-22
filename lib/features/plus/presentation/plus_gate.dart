@@ -10,6 +10,7 @@ import '../../../core/plus/purchase_service.dart';
 import '../../../shared/widgets/app_bottom_sheet.dart';
 import 'bloc/paywall_cubit.dart';
 import 'widgets/plus_paywall_sheet.dart';
+import '../../../core/analytics/analytics.dart';
 
 /// Opens the paywall as a full-height sheet. [feature] is the one that
 /// triggered it (listed first and highlighted); null for a general open
@@ -22,6 +23,10 @@ Future<void> showPlusPaywall(
 }) {
   final PaywallCubit cubit = PaywallCubit(
     purchaseService ?? getIt<PurchaseService>(),
+  );
+  Analytics.track(
+    AnalyticsEvent.paywallViewed,
+    props: <String, Object?>{'feature': feature?.name ?? 'none'},
   );
   unawaited(cubit.load());
   return showAppModalSheet<void>(

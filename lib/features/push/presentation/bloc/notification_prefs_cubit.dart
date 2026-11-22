@@ -8,6 +8,7 @@ import '../../data/push_registrar.dart';
 import '../../domain/notification_prefs.dart';
 import '../../domain/notification_prefs_repository.dart';
 import '../../domain/push_message.dart';
+import '../../../../core/analytics/analytics.dart';
 
 class NotificationPrefsState {
   const NotificationPrefsState({
@@ -85,11 +86,19 @@ class NotificationPrefsCubit extends Cubit<NotificationPrefsState> {
       final bool allowed = await _allowedByOs();
       if (isClosed) return;
       if (!allowed) {
+        Analytics.track(
+          AnalyticsEvent.notificationsToggled,
+          props: const <String, Object?>{'enabled': true, 'osAllowed': false},
+        );
         emit(state.copyWith(systemDenied: true));
         return;
       }
       emit(state.copyWith(systemDenied: false));
     }
+    Analytics.track(
+      AnalyticsEvent.notificationsToggled,
+      props: <String, Object?>{'enabled': on, 'osAllowed': true},
+    );
     await _update(state.prefs.copyWith(enabled: on));
   }
 
@@ -105,13 +114,25 @@ class NotificationPrefsCubit extends Cubit<NotificationPrefsState> {
     }
   }
 
-  Future<void> setLists(bool on) => _update(state.prefs.copyWith(lists: on));
+  Future<void> setLists(bool on) {
+    _trackCategory('lists', on);
+    return _update(state.prefs.copyWith(lists: on));
+  }
 
-  Future<void> setExpenses(bool on) =>
-      _update(state.prefs.copyWith(expenses: on));
+  Future<void> setExpenses(bool on) {
+    _trackCategory('expenses', on);
+    return _update(state.prefs.copyWith(expenses: on));
+  }
 
-  Future<void> setCalendar(bool on) =>
-      _update(state.prefs.copyWith(calendar: on));
+  Future<void> setCalendar(bool on) {
+    _trackCategory('calendar', on);
+    return _update(state.prefs.copyWith(calendar: on));
+  }
+
+  static void _trackCategory(String category, bool on) => Analytics.track(
+    AnalyticsEvent.notificationCategoryToggled,
+    props: <String, Object?>{'category': category, 'enabled': on},
+  );
 
   Future<void> setQuietStart(int minutes) =>
       _update(state.prefs.copyWith(quietStartMinutes: minutes));

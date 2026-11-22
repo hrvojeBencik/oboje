@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../repositories/lists_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class ReorderItemsUseCase {
@@ -8,6 +9,8 @@ class ReorderItemsUseCase {
 
   final ListsRepository _repository;
 
-  Future<void> call(String listId, List<String> orderedIds) =>
-      _repository.reorderItems(listId, orderedIds);
+  Future<void> call(String listId, List<String> orderedIds) async {
+    await _repository.reorderItems(listId, orderedIds);
+    Analytics.track(AnalyticsEvent.itemsReordered);
+  }
 }

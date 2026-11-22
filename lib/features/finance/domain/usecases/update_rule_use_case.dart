@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/db/converters.dart'
     show Frequency, Payer, TransactionType;
 import '../repositories/finance_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class UpdateRuleUseCase {
@@ -24,19 +25,22 @@ class UpdateRuleUseCase {
     Frequency? frequency,
     DateTime? nextRunOn,
     bool? isSubscription,
-  }) => _repository.updateRule(
-    ruleId,
-    amount: amount,
-    type: type,
-    categoryId: categoryId,
-    clearCategory: clearCategory,
-    fundId: fundId,
-    clearFund: clearFund,
-    paidBy: paidBy,
-    note: note,
-    clearNote: clearNote,
-    frequency: frequency,
-    nextRunOn: nextRunOn,
-    isSubscription: isSubscription,
-  );
+  }) async {
+    await _repository.updateRule(
+      ruleId,
+      amount: amount,
+      type: type,
+      categoryId: categoryId,
+      clearCategory: clearCategory,
+      fundId: fundId,
+      clearFund: clearFund,
+      paidBy: paidBy,
+      note: note,
+      clearNote: clearNote,
+      frequency: frequency,
+      nextRunOn: nextRunOn,
+      isSubscription: isSubscription,
+    );
+    Analytics.track(AnalyticsEvent.recurringUpdated);
+  }
 }

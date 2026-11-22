@@ -7,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import '../../data/device_calendar_prefs_store.dart';
 import '../../domain/device_calendar_selection.dart';
 import '../../domain/device_calendar_source.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// State of the "Phone calendars" setting.
 ///
@@ -126,12 +127,20 @@ class DeviceCalendarCubit extends Cubit<DeviceCalendarState>
   Future<void> setEnabled(bool enabled) async {
     if (state.busy) return;
     if (!enabled) {
+      Analytics.track(
+        AnalyticsEvent.deviceCalendarToggled,
+        props: const <String, Object?>{'enabled': false},
+      );
       emit(state.copyWith(enabled: false, generation: state.generation + 1));
       await _save(enabled: false, selected: state.selectedIds);
       return;
     }
     emit(state.copyWith(busy: true));
     final DeviceCalendarAccess access = await _source.requestAccess();
+    Analytics.track(
+      AnalyticsEvent.deviceCalendarToggled,
+      props: <String, Object?>{'enabled': true, 'access': access.name},
+    );
     if (isClosed) return;
     if (access != DeviceCalendarAccess.granted) {
       emit(

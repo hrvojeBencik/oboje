@@ -13,6 +13,7 @@ import '../../domain/repositories/partnership_repository.dart';
 import '../../domain/usecases/create_partnership_use_case.dart';
 import '../../domain/usecases/join_partnership_use_case.dart';
 import 'pairing_state.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Drives [PairingScreen]. The joiner never gets a distinct state: their
 /// screen leaves through `SessionCubit`, as before. The code creator, once
@@ -99,6 +100,10 @@ class PairingCubit extends Cubit<PairingState> {
         ? ''
         : firstName(await _partnerDisplayName(partnerId));
     if (isClosed) return;
+    Analytics.track(
+      AnalyticsEvent.pairingConnected,
+      props: const <String, Object?>{'role': 'inviter'},
+    );
     emit(PairingState.connected(partnerName: name));
   }
 
@@ -191,7 +196,15 @@ class PairingCubit extends Cubit<PairingState> {
     emit(current.copyWith(submitting: true, errorCode: null));
     try {
       await _join(current.code);
+      Analytics.track(
+        AnalyticsEvent.pairingConnected,
+        props: const <String, Object?>{'role': 'joiner'},
+      );
     } on PairingFailure catch (e) {
+      Analytics.track(
+        AnalyticsEvent.pairingJoinFailed,
+        props: <String, Object?>{'reason': e.code},
+      );
       emit(
         PairingState.entering(
           code: current.code,

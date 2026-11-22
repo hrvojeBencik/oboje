@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../domain/repositories/profile_repository.dart';
 import 'profile_setup_state.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Drives [ProfileSetupScreen]. Never navigates itself: on [saved], the
 /// screen's `BlocListener` calls `SessionCubit.refreshProfile()`, which
@@ -24,6 +25,7 @@ class ProfileSetupCubit extends Cubit<ProfileSetupState> {
     emit(const ProfileSetupState.saving());
     try {
       await _repository.updateDisplayName(trimmed);
+      Analytics.track(AnalyticsEvent.profileCompleted);
       emit(const ProfileSetupState.saved());
     } catch (_) {
       emit(const ProfileSetupState.failure(ProfileSetupError.network));

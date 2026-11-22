@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/plus/purchase_service.dart';
 import 'paywall_state.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Drives the paywall: the plans from the [PurchaseService], which one is
 /// selected, and the outcome of a purchase or restore. It never grants
@@ -52,8 +53,17 @@ class PaywallCubit extends Cubit<PaywallState> {
   Future<void> purchase() async {
     if (!state.available || state.busy) return;
     emit(state.copyWith(busy: true, notice: null));
+    final String product = state.selected;
+    Analytics.track(
+      AnalyticsEvent.purchaseStarted,
+      props: <String, Object?>{'product': product},
+    );
     final PurchaseOutcome outcome = await _run(
-      () => _service.purchase(state.selected),
+      () => _service.purchase(product),
+    );
+    Analytics.track(
+      AnalyticsEvent.purchaseResult,
+      props: <String, Object?>{'product': product, 'outcome': outcome.name},
     );
     if (isClosed) return;
     emit(
@@ -73,6 +83,10 @@ class PaywallCubit extends Cubit<PaywallState> {
     if (state.busy) return;
     emit(state.copyWith(busy: true, notice: null));
     final PurchaseOutcome outcome = await _run(_service.restore);
+    Analytics.track(
+      AnalyticsEvent.restoreResult,
+      props: <String, Object?>{'outcome': outcome.name},
+    );
     if (isClosed) return;
     emit(
       state.copyWith(

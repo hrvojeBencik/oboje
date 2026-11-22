@@ -5,6 +5,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../pairing/domain/usecases/set_partnership_currency_use_case.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Outcome of [ChangeCurrencyCubit.change].
 enum ChangeCurrencyStatus { idle, working, changed, unchanged, offline, failed }
@@ -33,6 +34,10 @@ class ChangeCurrencyCubit extends Cubit<ChangeCurrencyStatus> {
     emit(ChangeCurrencyStatus.working);
     try {
       await _setCurrency(currency);
+      Analytics.track(
+        AnalyticsEvent.currencyChanged,
+        props: <String, Object?>{'currency': currency},
+      );
       return _finish(ChangeCurrencyStatus.changed);
     } on PairingFailure catch (failure) {
       return _finish(

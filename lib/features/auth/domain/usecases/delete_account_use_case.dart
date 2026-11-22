@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/config/app_logger.dart';
 import '../../data/apple_auth_api.dart';
 import '../repositories/auth_repository.dart';
+import '../../../../core/analytics/analytics.dart';
 
 @injectable
 class DeleteAccountUseCase {
@@ -29,5 +30,6 @@ class DeleteAccountUseCase {
       );
     }
     await _repository.deleteAccount();
+    Analytics.track(AnalyticsEvent.accountDeleted);
   }
 }

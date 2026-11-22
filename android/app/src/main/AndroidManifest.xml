@@ -7,6 +7,9 @@
          below re-arm scheduled notifications after a device reboot. No
          exact-alarm permission is requested — scheduling uses
          AndroidScheduleMode.inexactAllowWhileIdle, which needs none. -->
+    <!-- Release builds need it declared here (Flutter's template only adds it
+         for debug/profile); Pulse analytics and Supabase both use the network. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Phone calendars (Settings > Phone calendars) are read-only: the app

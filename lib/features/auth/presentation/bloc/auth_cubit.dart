@@ -9,6 +9,7 @@ import '../../domain/usecases/sign_in_with_google_use_case.dart';
 import '../../domain/usecases/sign_out_use_case.dart';
 import '../../domain/usecases/sign_up_with_email_use_case.dart';
 import 'auth_state.dart';
+import '../../../../core/analytics/analytics.dart';
 
 /// Drives the Welcome/Email auth screens. Success does not emit a distinct
 /// state: it returns to [AuthState.idle] and [SessionCubit] (Task 6) reacts
@@ -32,10 +33,10 @@ class AuthCubit extends Cubit<AuthState> {
   final SignOutUseCase _signOut;
 
   Future<void> signInWithApple() =>
-      _run(AuthMethod.apple, _signInWithApple.call);
+      _run(AuthMethod.apple, 'sign_in', _signInWithApple.call);
 
   Future<void> signInWithGoogle() =>
-      _run(AuthMethod.google, _signInWithGoogle.call);
+      _run(AuthMethod.google, 'sign_in', _signInWithGoogle.call);
 
   Future<void> signInWithEmail(String email, String password) {
     final AuthErrorCode? error = _validate(email, password);
@@ -45,6 +46,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
     return _run(
       AuthMethod.email,
+      'sign_in',
       () => _signInWithEmail(email: email, password: password),
     );
   }
@@ -57,6 +59,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
     return _run(
       AuthMethod.email,
+      'sign_up',
       () => _signUpWithEmail(email: email, password: password),
     );
   }
@@ -65,6 +68,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthState.submitting(AuthMethod.email));
     try {
       await _sendPasswordReset(email);
+      Analytics.track(AnalyticsEvent.authPasswordResetRequested);
       emit(const AuthState.resetEmailSent());
     } on AuthFailure catch (e) {
       emit(AuthState.failure(AuthErrorCode.provider, message: e.message));
@@ -75,12 +79,26 @@ class AuthCubit extends Cubit<AuthState> {
 
   Future<void> signOut() => _signOut();
 
-  Future<void> _run(AuthMethod method, Future<void> Function() action) async {
+  Future<void> _run(
+    AuthMethod method,
+    String mode,
+    Future<void> Function() action,
+  ) async {
+    final Map<String, Object?> props = <String, Object?>{
+      'method': method.name,
+      'mode': mode,
+    };
+    Analytics.track(AnalyticsEvent.authStarted, props: props);
     emit(AuthState.submitting(method));
     try {
       await action();
+      Analytics.track(AnalyticsEvent.authSucceeded, props: props);
       emit(const AuthState.idle());
     } on AuthFailure catch (e) {
+      Analytics.track(
+        e.cancelled ? AnalyticsEvent.authCancelled : AnalyticsEvent.authFailed,
+        props: props,
+      );
       emit(
         e.cancelled
             ? const AuthState.idle()
@@ -92,6 +110,7 @@ class AuthCubit extends Cubit<AuthState> {
       // the repository's own mapping) still never puts raw exception text
       // — which can contain backend details like a hostname — in front of
       // the user.
+      Analytics.track(AnalyticsEvent.authFailed, props: props);
       emit(const AuthState.failure(AuthErrorCode.provider, message: null));
     }
   }

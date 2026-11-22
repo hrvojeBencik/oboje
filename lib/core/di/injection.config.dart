@@ -12,6 +12,7 @@
 
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:oboje_app/core/analytics/session_analytics.dart' as _i992;
 import 'package:oboje_app/core/db/app_database.dart' as _i674;
 import 'package:oboje_app/core/di/register_module.dart' as _i1022;
 import 'package:oboje_app/core/events/app_event_bus.dart' as _i283;
@@ -994,6 +995,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i893.SetCheckedUseCase>(),
         gh<_i471.DeleteItemUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i992.SessionAnalytics>(
+      () => _i992.SessionAnalytics(
+        gh<_i350.SessionCubit>(),
+        gh<_i926.PlusAccess>(),
       ),
     );
     gh.lazySingleton<_i574.PurchaseService>(
