@@ -1,7 +1,7 @@
 {
-  "_note": "Store order = impact order (first 3 are what search shows). Output files are NN-<screen>.png where NN is the position in 'order'; source captures are store/screens/<locale>/0X-<screen>.png. Headline: 2-4 words, sentence case. Sub: benefit line.",
-  "order": ["home", "money", "list", "calendar", "shopping", "goal", "overview", "expense"],
-  "source": {"home": "01-home", "list": "02-list", "shopping": "03-shopping", "money": "04-money", "overview": "05-overview", "expense": "06-expense", "calendar": "07-calendar", "goal": "08-goal"},
+  "_note": "Store order = impact order (first 3 are what search shows). Output files are NN-<screen>.png where NN is the position in 'order'; source captures are store/screens/<locale>/0X-<screen>.png. Headline: 2-4 words, sentence case. Sub: benefit line. App Store takes all screens; Play takes the first 8.",
+  "order": ["home", "money", "list", "calendar", "recurring", "shopping", "templates", "goal", "overview", "expense"],
+  "source": {"home": "01-home", "list": "02-list", "shopping": "03-shopping", "money": "04-money", "overview": "05-overview", "expense": "06-expense", "calendar": "07-calendar", "goal": "08-goal", "recurring": "09-recurring", "templates": "10-templates"},
   "locales": {
     "en": {
       "tagline": "For both of you",
@@ -12,7 +12,9 @@
       "shopping": ["Shop in sync", "See what is already in the cart"],
       "goal": ["Save for your dream", "Reach goals as a team"],
       "overview": ["See where it goes", "Monthly spending by category"],
-      "expense": ["Log it in seconds", "Add an expense in a few taps"]
+      "expense": ["Log it in seconds", "Add an expense in a few taps"],
+      "recurring": ["Track subscriptions", "See what goes out every month"],
+      "templates": ["Lists in one tap", "Templates for trips, hosting and more"]
     },
     "hr": {
       "tagline": "Za oboje",
@@ -23,7 +25,9 @@
       "shopping": ["Kupujte usklađeno", "Oboje vidite što je već u košari"],
       "goal": ["Štedite za san", "Ciljeve ostvarujete zajedno"],
       "overview": ["Znajte kamo ide novac", "Mjesečna potrošnja po kategorijama"],
-      "expense": ["Unos u sekundi", "Trošak dodajte u nekoliko dodira"]
+      "expense": ["Unos u sekundi", "Trošak dodajte u nekoliko dodira"],
+      "recurring": ["Pratite pretplate", "Vidite što odlazi svaki mjesec"],
+      "templates": ["Popis jednim dodirom", "Predlošci za putovanja, goste i još"]
     },
     "de": {
       "tagline": "Für euch beide",
@@ -34,7 +38,9 @@
       "shopping": ["Einkaufen im Takt", "Ihr seht, was schon im Wagen liegt"],
       "goal": ["Gemeinsam sparen", "Ziele erreichen, Einzahlung für Einzahlung"],
       "overview": ["Wohin das Geld geht", "Monatsausgaben nach Kategorie"],
-      "expense": ["In Sekunden erfasst", "Ausgaben mit wenigen Taps eintragen"]
+      "expense": ["In Sekunden erfasst", "Ausgaben mit wenigen Taps eintragen"],
+      "recurring": ["Abos im Blick", "Seht, was jeden Monat abgeht"],
+      "templates": ["Listen mit einem Tipp", "Vorlagen für Reisen, Gäste und mehr"]
     },
     "fr": {
       "tagline": "Pour vous deux",
@@ -45,7 +51,9 @@
       "shopping": ["Courses en duo", "Voyez ce qui est déjà dans le panier"],
       "goal": ["Épargnez à deux", "Vos objectifs, versement après versement"],
       "overview": ["Où va votre argent", "Dépenses du mois par catégorie"],
-      "expense": ["Notez en un instant", "Ajoutez une dépense en quelques touches"]
+      "expense": ["Notez en un instant", "Ajoutez une dépense en quelques touches"],
+      "recurring": ["Suivez vos abonnements", "Ce qui part chaque mois, d’un coup d’œil"],
+      "templates": ["Une liste en un geste", "Modèles pour voyages, invités et plus"]
     },
     "es": {
       "tagline": "Para los dos",
@@ -56,7 +64,9 @@
       "shopping": ["Compra sincronizada", "Los dos ven qué ya está en el carrito"],
       "goal": ["Ahorra en pareja", "Metas cumplidas, depósito a depósito"],
       "overview": ["Mira adónde va", "Gastos del mes por categoría"],
-      "expense": ["Anota en segundos", "Añade un gasto con unos toques"]
+      "expense": ["Anota en segundos", "Añade un gasto con unos toques"],
+      "recurring": ["Controla tus suscripciones", "Lo que sale cada mes, de un vistazo"],
+      "templates": ["Listas en un toque", "Plantillas para viajes, invitados y más"]
     },
     "it": {
       "tagline": "Per voi due",
@@ -67,7 +77,9 @@
       "shopping": ["Spesa in sintonia", "Vedete cosa è già nel carrello"],
       "goal": ["Risparmiate insieme", "Obiettivi raggiunti, versamento dopo versamento"],
       "overview": ["Dove vanno i soldi", "Le spese del mese per categoria"],
-      "expense": ["Segnate in un attimo", "Aggiungete una spesa in pochi tocchi"]
+      "expense": ["Segnate in un attimo", "Aggiungete una spesa in pochi tocchi"],
+      "recurring": ["Abbonamenti sotto controllo", "Cosa esce ogni mese, a colpo d’occhio"],
+      "templates": ["Liste in un tocco", "Modelli per viaggi, ospiti e altro"]
     },
     "tr": {
       "tagline": "İkiniz için",
@@ -78,7 +90,9 @@
       "shopping": ["Alışveriş senkron", "Sepette neler var, ikiniz de görün"],
       "goal": ["Birlikte biriktirin", "Hedeflere adım adım ulaşın"],
       "overview": ["Para nereye gidiyor", "Kategoriye göre aylık harcamalar"],
-      "expense": ["Saniyeler içinde kaydedin", "Birkaç dokunuşla harcama ekleyin"]
+      "expense": ["Saniyeler içinde kaydedin", "Birkaç dokunuşla harcama ekleyin"],
+      "recurring": ["Abonelikleri takip edin", "Her ay ne çıktığını görün"],
+      "templates": ["Tek dokunuşla liste", "Seyahat, misafir ve fazlası için şablonlar"]
     },
     "pt": {
       "tagline": "Para vocês dois",
@@ -89,7 +103,9 @@
       "shopping": ["Compras em sintonia", "Vejam o que já está no carrinho"],
       "goal": ["Guardem juntos", "Metas alcançadas, depósito a depósito"],
       "overview": ["Para onde vai o dinheiro", "Gastos do mês por categoria"],
-      "expense": ["Anote em segundos", "Adicione um gasto com poucos toques"]
+      "expense": ["Anote em segundos", "Adicione um gasto com poucos toques"],
+      "recurring": ["Controlem as assinaturas", "O que sai todo mês, num relance"],
+      "templates": ["Listas em um toque", "Modelos para viagens, visitas e mais"]
     }
   }
 }

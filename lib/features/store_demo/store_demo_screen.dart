@@ -30,6 +30,12 @@ enum StoreDemoScreen {
   /// The Rome fund detail.
   goal,
 
+  /// The Recurring screen: monthly total, subscriptions and bills.
+  recurring,
+
+  /// The Lists tab with the new-list sheet open on the trip template.
+  templates,
+
   /// The Oboje Plus paywall over Home, with demo prices (for the App Store
   /// subscription review screenshot).
   paywall;
@@ -44,6 +50,10 @@ enum StoreDemoScreen {
 
   /// Whether the add-expense sheet is opened on top of [routes].
   bool get opensExpenseSheet => this == StoreDemoScreen.expense;
+
+  /// Whether the new-list sheet (with a template picked) is opened on top
+  /// of [routes].
+  bool get opensNewListSheet => this == StoreDemoScreen.templates;
 
   /// Whether the Plus paywall is opened on top of [routes].
   bool get opensPaywall => this == StoreDemoScreen.paywall;
@@ -73,6 +83,13 @@ enum StoreDemoScreen {
     StoreDemoScreen.goal => [
       const HomeShellRoute(children: [FinanceRoute()]),
       FundDetailRoute(fundId: StoreDemoIds.romeFund),
+    ],
+    StoreDemoScreen.recurring => [
+      const HomeShellRoute(children: [FinanceRoute()]),
+      const RecurringRoute(),
+    ],
+    StoreDemoScreen.templates => [
+      const HomeShellRoute(children: [ListsRoute()]),
     ],
   };
 }

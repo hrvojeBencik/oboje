@@ -25,7 +25,7 @@ BUNDLE_ID="dev.hrvojebencik.oboje"
 APP="build/ios/iphonesimulator/Runner.app"
 SETTLE="${SETTLE:-10}"
 ENV_FILE="${ENV_FILE:-env/dev.example.json}"
-ALL_SCREENS=(home list shopping money overview expense calendar goal)
+ALL_SCREENS=(home list shopping money overview expense calendar goal recurring templates)
 # Captured only when asked with --screen, outside the numbered set:
 # paywall is the App Store subscription review screenshot.
 EXTRA_SCREENS=(paywall)
@@ -87,7 +87,11 @@ fi
 # The App Store's clean status bar, restored on exit.
 xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi \
   --wifiBars 3 --cellularBars 4 --batteryState charged --batteryLevel 100
-trap 'xcrun simctl status_bar "$UDID" clear || true' EXIT
+# Store screenshots are the light theme; the simulator's own setting is
+# put back afterwards.
+APPEARANCE="$(xcrun simctl ui "$UDID" appearance 2>/dev/null || echo light)"
+xcrun simctl ui "$UDID" appearance light
+trap 'xcrun simctl status_bar "$UDID" clear || true; xcrun simctl ui "$UDID" appearance "$APPEARANCE" || true' EXIT
 
 for locale in "${LOCALES[@]}"; do
   mkdir -p "store/screens/$locale"
@@ -115,6 +119,8 @@ for locale in "${LOCALES[@]}"; do
     xcrun simctl install "$UDID" "$APP"
     xcrun simctl launch "$UDID" "$BUNDLE_ID"
     sleep "$SETTLE"
+    # simctl may create a file but not overwrite an existing one.
+    rm -f "$out"
     xcrun simctl io "$UDID" screenshot "$out"
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
     echo "    saved $out"

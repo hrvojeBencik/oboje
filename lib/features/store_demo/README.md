@@ -9,7 +9,7 @@ else in the app depends on this folder; the only hook is the first lines of
 | Define | Meaning |
 |---|---|
 | `STORE_DEMO=true` | Start in demo mode. Default `false`: the compiler drops the whole branch and this folder from normal and release builds, so it cannot be reached. |
-| `STORE_DEMO_SCREEN=<name>` | Open this screen after a 2 s settle delay: `home`, `list`, `shopping`, `money`, `overview`, `expense`, `calendar`, `goal`, `paywall`. Empty: the Home tab. |
+| `STORE_DEMO_SCREEN=<name>` | Open this screen after a 2 s settle delay: `home`, `list`, `shopping`, `money`, `overview`, `expense`, `calendar`, `goal`, `recurring` (subscriptions and bills), `templates` (the new-list sheet with the trip template picked), `paywall`. Empty: the Home tab. |
 | `FORCE_LOCALE=<code>` | Language, honoured only in demo mode. Empty: the device language. The seeded names follow the same choice. |
 
 ## How it isolates itself

@@ -151,6 +151,10 @@ def feature_graphic(home, tagline):
     return canvas.convert("RGB")
 
 
+# Google Play shows at most 8 phone screenshots.
+PLAY_MAX = 8
+
+
 def main():
     cfg = json.load(open(os.path.join(ROOT, "store", "screenshots", "captions.json"), encoding="utf-8"))
     locales = sys.argv[1:] or list(cfg["locales"])
@@ -159,12 +163,17 @@ def main():
         caps = cfg["locales"][loc]
         for store, sub, size, ios in (("appstore", "appstore", (1320, 2868), True), ("play", "play", (1080, 1920), False)):
             os.makedirs(os.path.join(out, store, loc), exist_ok=True)
+            # The order can change, so last run's NN-<screen>.png files go.
+            for old in os.listdir(os.path.join(out, store, loc)):
+                if old[:2].isdigit() and old.endswith(".png"):
+                    os.remove(os.path.join(out, store, loc, old))
         for i, name in enumerate(cfg["order"], start=1):
             src = Image.open(os.path.join(ROOT, "store", "screens", loc, cfg["source"][name] + ".png")).convert("RGB")
             hl, sub = caps[name]
             fn = "%02d-%s.png" % (i, name)
             screenshot(src, hl, sub, (1320, 2868), True).save(os.path.join(out, "appstore", loc, fn))
-            screenshot(src, hl, sub, (1080, 1920), False).save(os.path.join(out, "play", loc, fn))
+            if i <= PLAY_MAX:
+                screenshot(src, hl, sub, (1080, 1920), False).save(os.path.join(out, "play", loc, fn))
         home = Image.open(os.path.join(ROOT, "store", "screens", loc, cfg["source"]["home"] + ".png")).convert("RGB")
         feature_graphic(home, caps["tagline"]).save(os.path.join(out, "play", loc, "feature-graphic.png"))
         print("done", loc)

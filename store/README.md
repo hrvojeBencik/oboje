@@ -128,11 +128,12 @@ tool/store_screenshots.sh <udid> --locale hr           # one language
 tool/store_screenshots.sh <udid> --screen goal         # one screen
 ```
 
-Screens: `home list shopping money overview expense calendar goal`. Output:
+Screens: `home list shopping money overview expense calendar goal recurring templates`. Output:
 `store/screens/<locale>/<NN>-<screen>.png`. Every capture is its own debug build (the screen
 and the language are compile-time defines), so a full run takes a while. The script sets the
 simulator status bar to the clean 9:41 style and restores it afterwards. `SETTLE=15` waits
-longer before each screenshot. Use a simulator of the size App Store Connect asks for (for
+longer before each screenshot. Captures always use the light theme (the simulator's own setting is
+put back afterwards). Use a simulator of the size App Store Connect asks for (for
 example iPhone 6.9-inch).
 
 ## Composed store screenshots
@@ -147,5 +148,6 @@ Output, per locale:
 - `store/screenshots/play/<locale>/NN-<screen>.png`, 1080x1920, RGB
 - `store/screenshots/play/<locale>/feature-graphic.png`, 1024x500, RGB
 
-NN is the store order (home, money, list, calendar, shopping, goal, overview, expense), not the
-capture number. Edit `captions.json` and re-run to change text.
+NN is the store order (home, money, list, calendar, recurring, shopping, templates, goal, overview,
+expense), not the capture number. The App Store gets all ten; Google Play allows eight phone
+screenshots, so it gets the first eight. Old `NN-*.png` files are removed on every run. Edit `captions.json` and re-run to change text.

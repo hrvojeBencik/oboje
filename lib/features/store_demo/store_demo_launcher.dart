@@ -9,6 +9,9 @@ import '../../core/router/app_router.dart';
 import '../../core/router/root_navigator.dart';
 import '../finance/presentation/bloc/add_transaction_prefill.dart';
 import '../finance/presentation/widgets/add_transaction_sheet.dart';
+import '../lists/domain/list_templates.dart';
+import '../lists/presentation/bloc/lists_cubit.dart';
+import '../lists/presentation/widgets/new_list_sheet.dart';
 import '../plus/presentation/plus_gate.dart';
 import '../session/presentation/bloc/session_cubit.dart';
 import '../session/presentation/bloc/session_state.dart';
@@ -27,10 +30,24 @@ Future<void> launchStoreDemoScreen(
   }
   await Future<void>.delayed(settle);
   await getIt<AppRouter>().replaceAll(screen.routes);
-  if (!screen.opensExpenseSheet && !screen.opensPaywall) return;
+  if (!screen.opensExpenseSheet &&
+      !screen.opensPaywall &&
+      !screen.opensNewListSheet) {
+    return;
+  }
   await Future<void>.delayed(const Duration(milliseconds: 900));
   final BuildContext? context = getIt<RootNavigator>().overlayContext;
   if (context == null || !context.mounted) return;
+  if (screen.opensNewListSheet) {
+    unawaited(
+      showNewListSheet(
+        context,
+        cubit: getIt<ListsCubit>(),
+        initialTemplate: ListTemplate.tripPacking,
+      ),
+    );
+    return;
+  }
   if (screen.opensPaywall) {
     // The demo's fixed prices (debug builds only, as the demo itself).
     unawaited(

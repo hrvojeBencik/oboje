@@ -6,6 +6,7 @@ import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/lists/domain/list_templates.dart';
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:oboje_app/features/lists/presentation/bloc/lists_cubit.dart';
 import 'package:oboje_app/features/lists/presentation/widgets/new_list_sheet.dart';
@@ -96,6 +97,26 @@ void main() {
     await open(tester, (c) => showNewListSheet(c, cubit: cubit));
     final Finder field = find.byType(EditableText).first;
     expectAboveKeyboard(tester, field);
+    await close(tester);
+    await cubit.close();
+  });
+
+  testWidgets('the new list sheet can open with a template picked', (
+    tester,
+  ) async {
+    final ListsCubit cubit = getIt<ListsCubit>();
+    await open(
+      tester,
+      (c) => showNewListSheet(
+        c,
+        cubit: cubit,
+        initialTemplate: ListTemplate.tripPacking,
+      ),
+    );
+    final EditableText name = tester.widget<EditableText>(
+      find.byType(EditableText).first,
+    );
+    expect(name.controller.text, 'Trip packing');
     await close(tester);
     await cubit.close();
   });

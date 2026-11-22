@@ -25,7 +25,11 @@ import 'new_list_templates.dart';
 /// the quick-add sheet, opened from the home shell); otherwise the
 /// nearest ancestor `ListsCubit` is reused so the new list appears in the
 /// caller's own list right away.
-Future<void> showNewListSheet(BuildContext context, {ListsCubit? cubit}) {
+Future<void> showNewListSheet(
+  BuildContext context, {
+  ListsCubit? cubit,
+  ListTemplate? initialTemplate,
+}) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final ListsCubit resolved = cubit ?? context.read<ListsCubit>();
   return AppBottomSheet.show<void>(
@@ -33,7 +37,7 @@ Future<void> showNewListSheet(BuildContext context, {ListsCubit? cubit}) {
     title: l10n.newList,
     child: BlocProvider<ListsCubit>.value(
       value: resolved,
-      child: const NewListSheet(),
+      child: NewListSheet(initialTemplate: initialTemplate),
     ),
   );
 }
@@ -43,7 +47,10 @@ Future<void> showNewListSheet(BuildContext context, {ListsCubit? cubit}) {
 /// until a name is entered. Picking a template fills the name and type
 /// and previews the items it will add; tapping it again undoes that.
 class NewListSheet extends StatefulWidget {
-  const NewListSheet({super.key});
+  const NewListSheet({super.key, this.initialTemplate});
+
+  /// Picked as the sheet opens (store screenshots).
+  final ListTemplate? initialTemplate;
 
   @override
   State<NewListSheet> createState() => _NewListSheetState();
@@ -62,6 +69,12 @@ class _NewListSheetState extends State<NewListSheet> {
     _nameController.addListener(
       () => setState(() => _name = _nameController.text),
     );
+    final ListTemplate? initial = widget.initialTemplate;
+    if (initial != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pickTemplate(initial);
+      });
+    }
   }
 
   @override
@@ -125,7 +138,7 @@ class _NewListSheetState extends State<NewListSheet> {
         AppTextField(
           controller: _nameController,
           hint: l10n.listName,
-          autofocus: true,
+          autofocus: widget.initialTemplate == null,
         ),
         const SizedBox(height: AppSpacing.space4),
         Text(l10n.listTypeLabel, style: context.textStyles.label),

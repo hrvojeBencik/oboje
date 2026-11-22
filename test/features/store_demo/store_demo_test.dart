@@ -223,6 +223,8 @@ void main() {
         'expense',
         'calendar',
         'goal',
+        'recurring',
+        'templates',
         'paywall',
       ]);
       expect(StoreDemoScreen.parse(''), isNull);
