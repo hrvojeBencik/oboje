@@ -18,16 +18,11 @@ class CreateListUseCase {
     required ListType type,
     int? budgetMinor,
     List<String> items = const <String>[],
-  }) async {
-    final ShoppingList list = await _repository.createList(
-      name: name,
-      icon: icon,
-      type: type,
-      budgetMinor: budgetMinor,
-    );
-    for (final String item in items) {
-      await _repository.addItem(list.id, item);
-    }
-    return list;
-  }
+  }) => _repository.createList(
+    name: name,
+    icon: icon,
+    type: type,
+    budgetMinor: budgetMinor,
+    items: items,
+  );
 }

@@ -26,9 +26,8 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-Finder _amount(String text) => find.byWidgetPredicate(
-  (Widget w) => w is AppAmountText && w.text == text,
-);
+Finder _amount(String text) =>
+    find.byWidgetPredicate((Widget w) => w is AppAmountText && w.text == text);
 
 void main() {
   testWidgets('names the month, the total and the expense count', (

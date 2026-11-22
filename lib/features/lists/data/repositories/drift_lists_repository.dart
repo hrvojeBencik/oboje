@@ -57,11 +57,30 @@ class DriftListsRepository implements ListsRepository {
     String? icon,
     required ListType type,
     int? budgetMinor,
+    List<String> items = const <String>[],
   }) async {
     _checkBudget(budgetMinor);
     final partnershipId = _current.requirePartnershipId();
     final now = _clock.now();
     final id = newId();
+    await _db.transaction(() async {
+      await _insertList(id, partnershipId, now, name, icon, type, budgetMinor);
+      for (final String item in items) {
+        await addItem(id, item);
+      }
+    });
+    return (await _dao.getList(id))!.toEntity();
+  }
+
+  Future<void> _insertList(
+    String id,
+    String partnershipId,
+    DateTime now,
+    String name,
+    String? icon,
+    ListType type,
+    int? budgetMinor,
+  ) async {
     await _dao.upsertList(
       ListsCompanion.insert(
         id: id,
@@ -76,7 +95,6 @@ class DriftListsRepository implements ListsRepository {
         position: await _dao.nextListPosition(partnershipId),
       ),
     );
-    return (await _dao.getList(id))!.toEntity();
   }
 
   @override

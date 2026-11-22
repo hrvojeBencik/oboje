@@ -121,8 +121,7 @@ void main() {
     pinnedController = StreamController<List<Event>>.broadcast();
 
     when(() => watchLists()).thenAnswer((_) => listsController.stream);
-    when(() => watchSummary(any()))
-        .thenAnswer((_) => summaryController.stream);
+    when(() => watchSummary(any())).thenAnswer((_) => summaryController.stream);
     when(() => watchUpcoming(any()))
         .thenAnswer((_) => upcomingController.stream);
     when(() => watchPinned()).thenAnswer((_) => pinnedController.stream);
@@ -292,7 +291,7 @@ void main() {
       watchSummary,
       watchUpcoming,
       watchPinned,
-        watchActivity,
+      watchActivity,
       FixedClock(DateTime(2026, 3, 15, 13)),
       current,
       db,

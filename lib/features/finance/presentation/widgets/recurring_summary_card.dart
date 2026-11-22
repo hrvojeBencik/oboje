@@ -46,7 +46,7 @@ class _RecurringSummaryCardState extends State<RecurringSummaryCard> {
     String money(int minor) => formatMoney(minor, currency: widget.currency);
 
     final List<String> details = <String>[
-      l10n.recurringPerYear(money(o.monthlySpend * 12)),
+      l10n.recurringPerYear(money(o.yearlySpend)),
       if (o.subscriptionCount > 0)
         '${l10n.recurringSubscriptionCount(o.subscriptionCount)} · '
             '${l10n.recurringPerMonth(money(o.subscriptionsMonthly))}',

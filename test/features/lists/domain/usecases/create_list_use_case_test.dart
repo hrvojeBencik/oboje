@@ -40,4 +40,40 @@ void main() {
       'Sunglasses',
     ]);
   });
+
+  test('the new list never shows up empty: it appears with its items in '
+      'one go', () async {
+    final AppDatabase db = AppDatabase.forTesting();
+    addTearDown(db.close);
+    final CurrentPartnership current = CurrentPartnership()
+      ..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+      );
+    final DriftListsRepository repository = DriftListsRepository(
+      db,
+      current,
+      FixedClock(DateTime.utc(2026, 11, 22)),
+      AppEventBus(),
+    );
+    final List<int> seenCounts = <int>[];
+    final sub = repository.watchLists().listen((List<ShoppingList> lists) {
+      for (final ShoppingList l in lists) {
+        seenCounts.add(l.totalCount);
+      }
+    });
+    addTearDown(sub.cancel);
+
+    await CreateListUseCase(repository)(
+      name: 'Trip packing',
+      type: ListType.simple,
+      items: const ['Passports', 'Chargers', 'Sunglasses'],
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    expect(seenCounts, isNotEmpty);
+    expect(seenCounts.every((int c) => c == 3), isTrue, reason: '$seenCounts');
+  });
 }

@@ -131,16 +131,17 @@ class _Section extends StatelessWidget {
         Row(
           children: [
             Expanded(child: AppSectionHeader(title: _title(l10n))),
-            AnimatedSwitcher(
-              duration: AppMotion.durationFast,
-              child: Text(
-                l10n.recurringPerMonth(
-                  formatMoney(section.monthlyTotal, currency: currency),
+            if (section.monthlyTotal case final int total)
+              AnimatedSwitcher(
+                duration: AppMotion.durationFast,
+                child: Text(
+                  l10n.recurringPerMonth(
+                    formatMoney(total, currency: currency),
+                  ),
+                  key: ValueKey<int>(total),
+                  style: context.textStyles.caption,
                 ),
-                key: ValueKey<int>(section.monthlyTotal),
-                style: context.textStyles.caption,
               ),
-            ),
           ],
         ),
         const SizedBox(height: AppSpacing.space2),

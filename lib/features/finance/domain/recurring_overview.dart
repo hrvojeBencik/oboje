@@ -4,8 +4,10 @@ import 'entities/recurring_rule.dart';
 /// The groups the Recurring screen shows, in this order.
 enum RecurringGroup { subscriptions, bills, incomeAndSavings }
 
-/// One group of rules: active ones soonest charge first, paused ones last.
-/// [monthlyTotal] counts the active rules only, as a monthly amount.
+/// One group of rules, soonest charge first. Pausing a rule leaves it in
+/// place (it fades instead), so nothing jumps under the finger.
+/// [monthlyTotal] counts the active rules only, as a monthly amount; it
+/// is `null` for income and savings, which mixes money in and out.
 class RecurringSection {
   const RecurringSection({
     required this.group,
@@ -15,7 +17,7 @@ class RecurringSection {
 
   final RecurringGroup group;
   final List<RecurringRule> rules;
-  final int monthlyTotal;
+  final int? monthlyTotal;
 }
 
 /// Everything the Recurring screen's summary and sections need.
@@ -24,12 +26,17 @@ class RecurringSection {
 class RecurringOverview {
   const RecurringOverview({
     required this.monthlySpend,
+    required this.yearlySpend,
     required this.subscriptionsMonthly,
     required this.subscriptionCount,
     required this.sections,
   });
 
   final int monthlySpend;
+
+  /// The same spend over a year, from each rule's own frequency (not
+  /// twelve rounded months).
+  final int yearlySpend;
   final int subscriptionsMonthly;
   final int subscriptionCount;
 
@@ -43,6 +50,13 @@ int monthlyEquivalent(RecurringRule rule) => switch (rule.frequency) {
   Frequency.weekly => (rule.amount * 52 / 12).round(),
   Frequency.monthly => rule.amount,
   Frequency.yearly => (rule.amount / 12).round(),
+};
+
+/// [rule]'s amount over a year, in minor units.
+int yearlyEquivalent(RecurringRule rule) => switch (rule.frequency) {
+  Frequency.weekly => rule.amount * 52,
+  Frequency.monthly => rule.amount * 12,
+  Frequency.yearly => rule.amount,
 };
 
 RecurringGroup recurringGroupOf(RecurringRule rule) =>
@@ -68,14 +82,28 @@ RecurringOverview buildRecurringOverview(List<RecurringRule> rules) {
       if (byGroup[group] case final List<RecurringRule> members)
         RecurringSection(
           group: group,
-          rules: [...members]..sort(_soonestActiveFirst),
-          monthlyTotal: activeMonthly(members),
+          rules: [...members]
+            ..sort(
+              (RecurringRule a, RecurringRule b) =>
+                  a.nextRunOn.compareTo(b.nextRunOn),
+            ),
+          monthlyTotal: group == RecurringGroup.incomeAndSavings
+              ? null
+              : activeMonthly(members),
         ),
   ];
 
   final List<RecurringRule> subscriptions =
       byGroup[RecurringGroup.subscriptions] ?? const <RecurringRule>[];
+  final List<RecurringRule> spending = <RecurringRule>[
+    ...subscriptions,
+    ...?byGroup[RecurringGroup.bills],
+  ].where((RecurringRule r) => r.isActive).toList();
   return RecurringOverview(
+    yearlySpend: spending.fold(
+      0,
+      (int sum, RecurringRule r) => sum + yearlyEquivalent(r),
+    ),
     monthlySpend:
         activeMonthly(subscriptions) +
         activeMonthly(byGroup[RecurringGroup.bills] ?? const []),
@@ -83,11 +111,6 @@ RecurringOverview buildRecurringOverview(List<RecurringRule> rules) {
     subscriptionCount: subscriptions.where((r) => r.isActive).length,
     sections: sections,
   );
-}
-
-int _soonestActiveFirst(RecurringRule a, RecurringRule b) {
-  if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
-  return a.nextRunOn.compareTo(b.nextRunOn);
 }
 
 /// Calendar days from [now] to [next]; a date already passed counts as

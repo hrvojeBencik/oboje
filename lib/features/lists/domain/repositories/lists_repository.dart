@@ -16,11 +16,14 @@ abstract class ListsRepository {
   /// soft-deleted.
   Stream<ShoppingList?> watchList(String listId);
 
+  /// Creates a list and, in the same write, its [items] in order (a
+  /// template's), so it never shows up empty first.
   Future<ShoppingList> createList({
     required String name,
     String? icon,
     required ListType type,
     int? budgetMinor,
+    List<String> items = const <String>[],
   });
 
   Future<void> renameList(String listId, {required String name, String? icon});

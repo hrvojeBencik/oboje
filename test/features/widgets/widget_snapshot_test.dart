@@ -58,10 +58,7 @@ void main() {
           month: DateTime(2026, 11),
         ),
       );
-      expect(
-        _map(s['spend'])['text'],
-        '€1.240,50 spent together in November',
-      );
+      expect(_map(s['spend'])['text'], '€1.240,50 spent together in November');
       expect(s.containsKey('balance'), isFalse);
     });
 

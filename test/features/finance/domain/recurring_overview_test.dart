@@ -74,18 +74,37 @@ void main() {
       ]);
     });
 
-    test('within a section: soonest charge first, paused last', () {
+    test('within a section: soonest charge first, and pausing a rule '
+        'does not move it', () {
       final RecurringOverview o = buildRecurringOverview([
         _rule('late', next: DateTime(2026, 12, 20)),
         _rule('paused', next: DateTime(2026, 11, 23), active: false),
         _rule('soon', next: DateTime(2026, 11, 25)),
       ]);
       expect(o.sections.single.rules.map((r) => r.id), [
+        'paused',
         'soon',
         'late',
-        'paused',
       ]);
       expect(o.sections.single.monthlyTotal, 2000);
+    });
+
+    test('the yearly figure is exact, not twelve rounded months', () {
+      final RecurringOverview o = buildRecurringOverview([
+        _rule('y', amount: 10000, frequency: Frequency.yearly),
+        _rule('w', amount: 1000, frequency: Frequency.weekly),
+        _rule('m', amount: 999),
+        _rule('off', amount: 5000, active: false),
+      ]);
+      expect(o.yearlySpend, 10000 + 52000 + 11988);
+    });
+
+    test('income and savings has no subtotal: it mixes money in and out', () {
+      final RecurringOverview o = buildRecurringOverview([
+        _rule('salary', amount: 300000, type: TransactionType.income),
+        _rule('pot', amount: 50000, type: TransactionType.fundDeposit),
+      ]);
+      expect(o.sections.single.monthlyTotal, isNull);
     });
 
     test('fund deposits go with income and savings', () {

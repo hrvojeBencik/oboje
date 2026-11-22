@@ -202,10 +202,8 @@ void main() {
         StreamController<MonthSummary>.broadcast();
     addTearDown(november.close);
     addTearDown(december.close);
-    when(() => summary(DateTime(2026, 11)))
-        .thenAnswer((_) => november.stream);
-    when(() => summary(DateTime(2026, 12)))
-        .thenAnswer((_) => december.stream);
+    when(() => summary(DateTime(2026, 11))).thenAnswer((_) => november.stream);
+    when(() => summary(DateTime(2026, 12))).thenAnswer((_) => december.stream);
     when(() => upcoming(any()))
         .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
     when(() => lists())

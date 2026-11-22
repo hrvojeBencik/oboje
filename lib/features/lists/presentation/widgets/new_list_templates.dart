@@ -28,26 +28,29 @@ class NewListTemplateRow extends StatelessWidget {
       children: [
         Text(l10n.templateStartFrom, style: context.textStyles.label),
         const SizedBox(height: AppSpacing.space3),
-        SizedBox(
-          height: 124,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            itemCount: ListTemplate.values.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(width: AppSpacing.space2),
-            itemBuilder: (BuildContext context, int i) {
-              final ListTemplate template = ListTemplate.values[i];
-              return AppEntrance(
-                index: i,
-                child: _TemplateTile(
-                  key: Key('template_${template.name}'),
-                  template: template,
-                  selected: template == selected,
-                  onTap: () => onPick(template),
-                ),
-              );
-            },
+        // Every tile as tall as the tallest one, whatever the language or
+        // the reader's text size.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.space2,
+              children: [
+                for (final (int i, ListTemplate template)
+                    in ListTemplate.values.indexed)
+                  AppEntrance(
+                    index: i,
+                    child: _TemplateTile(
+                      key: Key('template_${template.name}'),
+                      template: template,
+                      selected: template == selected,
+                      onTap: () => onPick(template),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ],
@@ -101,6 +104,7 @@ class _TemplateTile extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Icon(template.icon, size: 22, color: c.accentText),
                   ),
+                  const SizedBox(height: AppSpacing.space4),
                   const Spacer(),
                   Text(
                     template.title(l10n),
