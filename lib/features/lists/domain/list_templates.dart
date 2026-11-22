@@ -31,7 +31,7 @@ extension ListTemplateContent on ListTemplate {
   IconData get icon => switch (this) {
     ListTemplate.weeklyGroceries => Icons.shopping_basket_outlined,
     ListTemplate.tripPacking => Icons.luggage_outlined,
-    ListTemplate.hosting => Icons.dinner_dining_outlined,
+    ListTemplate.hosting => Icons.restaurant_outlined,
     ListTemplate.giftWishlist => Icons.card_giftcard_outlined,
     ListTemplate.movingHouse => Icons.local_shipping_outlined,
     ListTemplate.springCleaning => Icons.cleaning_services_outlined,

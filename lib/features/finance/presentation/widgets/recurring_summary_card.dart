@@ -49,7 +49,7 @@ class _RecurringSummaryCardState extends State<RecurringSummaryCard> {
       l10n.recurringPerYear(money(o.monthlySpend * 12)),
       if (o.subscriptionCount > 0)
         '${l10n.recurringSubscriptionCount(o.subscriptionCount)} · '
-            '${money(o.subscriptionsMonthly)}',
+            '${l10n.recurringPerMonth(money(o.subscriptionsMonthly))}',
     ];
 
     return Container(
@@ -78,10 +78,12 @@ class _RecurringSummaryCardState extends State<RecurringSummaryCard> {
             duration: AppMotion.durationFast,
             switchInCurve: AppMotion.easeStandard,
             switchOutCurve: AppMotion.easeExit,
-            child: Text(
-              details.join('  ·  '),
+            child: Column(
               key: ValueKey<String>(details.join()),
-              style: caption,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final String d in details) Text(d, style: caption),
+              ],
             ),
           ),
         ],

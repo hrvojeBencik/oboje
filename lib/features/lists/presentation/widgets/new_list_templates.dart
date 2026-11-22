@@ -29,7 +29,7 @@ class NewListTemplateRow extends StatelessWidget {
         Text(l10n.templateStartFrom, style: context.textStyles.label),
         const SizedBox(height: AppSpacing.space3),
         SizedBox(
-          height: 112,
+          height: 124,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
@@ -80,7 +80,8 @@ class _TemplateTile extends StatelessWidget {
             AnimatedContainer(
               duration: AppMotion.durationFast,
               curve: AppMotion.easeStandard,
-              width: 116,
+              // Narrow enough that the fourth tile peeks in from the edge.
+              width: 104,
               padding: const EdgeInsets.all(AppSpacing.space3),
               decoration: BoxDecoration(
                 color: selected ? c.surfaceAlt : Colors.transparent,

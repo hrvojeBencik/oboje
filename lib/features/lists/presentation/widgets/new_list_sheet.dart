@@ -87,6 +87,9 @@ class _NewListSheetState extends State<NewListSheet> {
       _type = template.type;
       if (nameIsUntouched) _setName(template.title(l10n));
     });
+    // The name is filled in, so the keyboard would only hide the preview
+    // and the Create button.
+    FocusScope.of(context).unfocus();
   }
 
   void _setName(String name) {
