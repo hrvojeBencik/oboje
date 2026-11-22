@@ -1,8 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
@@ -15,21 +12,9 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import '../../../../core/config/app_config.dart';
 import '../../../push/data/push_registrar.dart';
 import '../apple_auth_api.dart';
+import '../sign_in_nonce.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
-
-const String _nonceCharset =
-    '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
-
-/// Generates a cryptographically random string used as the raw Apple
-/// sign-in nonce (hashed with sha256 before being sent to Apple).
-String _generateNonce([int length = 32]) {
-  final Random random = Random.secure();
-  return List<String>.generate(
-    length,
-    (_) => _nonceCharset[random.nextInt(_nonceCharset.length)],
-  ).join();
-}
 
 /// [AuthRepository] backed by Supabase Auth, with Apple, Google and
 /// email/password sign-in. `test` uses
@@ -42,6 +27,11 @@ class SupabaseAuthRepository implements AuthRepository {
   final AppleAuthApi _apple;
   final PushRegistrar _push;
   bool _googleInitialized = false;
+
+  /// Google takes its nonce once, when it is set up, so one serves every
+  /// Google sign-in in this app run. iOS always puts a nonce in the token,
+  /// and Supabase rejects a token whose nonce it was not given.
+  final SignInNonce _googleNonce = SignInNonce.generate();
 
   @override
   Stream<AuthUser?> get authState async* {
@@ -65,8 +55,7 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signInWithApple() async {
-    final String rawNonce = _generateNonce();
-    final String hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
+    final SignInNonce nonce = SignInNonce.generate();
     try {
       final AuthorizationCredentialAppleID credential =
           await SignInWithApple.getAppleIDCredential(
@@ -74,7 +63,7 @@ class SupabaseAuthRepository implements AuthRepository {
               AppleIDAuthorizationScopes.email,
               AppleIDAuthorizationScopes.fullName,
             ],
-            nonce: hashedNonce,
+            nonce: nonce.hashed,
           );
       final String? idToken = credential.identityToken;
       if (idToken == null) {
@@ -83,7 +72,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.apple,
         idToken: idToken,
-        nonce: rawNonce,
+        nonce: nonce.raw,
       );
       // Fire-and-forget: the server keeps Apple's refresh token so deleting
       // the account can revoke it. Never fails or delays sign-in.
@@ -129,6 +118,7 @@ class SupabaseAuthRepository implements AuthRepository {
     await GoogleSignIn.instance.initialize(
       clientId: AppConfig.googleIosClientId,
       serverClientId: AppConfig.googleWebClientId,
+      nonce: _googleNonce.hashed,
     );
     _googleInitialized = true;
   }
@@ -149,6 +139,7 @@ class SupabaseAuthRepository implements AuthRepository {
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
+        nonce: _googleNonce.raw,
       );
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
