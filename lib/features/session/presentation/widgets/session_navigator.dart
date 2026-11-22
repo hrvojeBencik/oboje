@@ -13,7 +13,8 @@ import '../bloc/session_state.dart';
 /// The single place navigation is decided from [SessionCubit]. Wraps
 /// `MaterialApp.router`'s child in `app.dart`: on every [SessionState]
 /// change it replaces the whole route stack with the one screen for that
-/// state, unless the top route is already there (`router.current.name`).
+/// state, unless the stack already starts with it (screens pushed on top
+/// of it stay).
 ///
 /// [SplashScreen] does not navigate itself; the first `replaceAll` away
 /// from it happens here, the first time a state other than
@@ -84,7 +85,11 @@ class _SessionNavigatorState extends State<SessionNavigator> {
     _holdTimer = null;
 
     final AppRouter router = getIt<AppRouter>();
-    if (router.current.name == target.routeName) return;
+    // Already in that part of the app: leave whatever is open on top of
+    // it. A new `ready` (the session refreshed from the server on a cold
+    // start, the partner changed the partnership) would otherwise close
+    // the list a widget just opened (issue #3) or any screen in use.
+    if (router.stack.firstOrNull?.name == target.routeName) return;
 
     if (_isCreatorConnected(previous, state)) {
       _heldRouteName = target.routeName;
