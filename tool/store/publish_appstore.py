@@ -353,7 +353,7 @@ def screenshots():
     for code, loc in LOCALES.items():
         if loc not in locs:
             sys.exit("no version localization for %s; run metadata first" % loc)
-        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", code, "0*.png")))
+        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", code, "[0-9][0-9]-*.png")))
         sets = get("/v1/appStoreVersionLocalizations/%s/appScreenshotSets" % locs[loc])["data"]
         mine = [s for s in sets if s["attributes"]["screenshotDisplayType"] == DISPLAY_TYPE]
         if mine:

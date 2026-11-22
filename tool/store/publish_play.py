@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Oboje Google Play publisher.
 
-  publish_play.py listings [--dry-run]                 text, images, contact details
+  publish_play.py listings [--dry-run] [--no-review]   text, images, contact details
+  publish_play.py screenshots [--dry-run] [--no-review] phone screenshots and feature graphic only
   publish_play.py release <aab> [--track internal] [--dry-run]
 
-Each run uses a single edit, committed at the end.
+Each run uses a single edit, committed at the end. --no-review saves the changes in Play Console
+without sending them for review (send them from Publishing overview when ready).
 """
 import glob, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,19 +41,20 @@ def parse(code):
     return title, short, full
 
 
-def finish(edit, dry):
+def finish(edit, dry, no_review=False):
     if dry:
         print("dry run validate:", play.call("POST", "/edits/%s:validate" % edit))
         play.call("DELETE", "/edits/" + edit)
         return
-    r = play.call("POST", "/edits/%s:commit" % edit)
+    query = "?changesNotSentForReview=true" if no_review else ""
+    r = play.call("POST", "/edits/%s:commit%s" % (edit, query))
     if "http_error" in r:
         print("COMMIT FAILED: HTTP %s\n%s" % (r["http_error"], r["body"]))
         raise SystemExit(1)
     print("committed:", r.get("id"))
 
 
-def listings(dry):
+def listings(dry, no_review=False, images_only=False):
     problems = []
     data = {}
     for code, lang in LANGS.items():
@@ -59,7 +62,7 @@ def listings(dry):
         for name, v, lim in (("title", title, 30), ("short", short, 80), ("full", full, 4000)):
             if len(v) > lim:
                 problems.append("%s %s: %d > %d" % (lang, name, len(v), lim))
-        shots = sorted(glob.glob(os.path.join(ROOT, "store/screenshots/play", code, "0*-*.png")))
+        shots = sorted(glob.glob(os.path.join(ROOT, "store/screenshots/play", code, "[0-9][0-9]-*.png")))
         fg = os.path.join(ROOT, "store/screenshots/play", code, "feature-graphic.png")
         for s in shots:
             if png_size(s) != (1080, 1920):
@@ -74,7 +77,24 @@ def listings(dry):
         print("Problems, nothing uploaded:\n  " + "\n  ".join(problems))
         raise SystemExit(1)
 
+    if any(len(v[3]) > 8 for v in data.values()):
+        print("Play takes at most 8 phone screenshots, nothing uploaded")
+        raise SystemExit(1)
     edit = ok(play.call("POST", "/edits", {}), "edit")["id"]
+    if images_only:
+        for lang, (_, _, _, shots, fg) in data.items():
+            for kind in ("phoneScreenshots", "featureGraphic"):
+                ok(play.call("DELETE", "/edits/%s/listings/%s/%s" % (edit, lang, kind)), "deleteall %s %s" % (lang, kind))
+            for s in shots:
+                raw = open(s, "rb").read()
+                ok(play.call("POST", "/edits/%s/listings/%s/phoneScreenshots?uploadType=media" % (edit, lang), raw=raw,
+                             ctype="image/png", base=play.UPLOAD), "%s %s" % (lang, s))
+            raw = open(fg, "rb").read()
+            ok(play.call("POST", "/edits/%s/listings/%s/featureGraphic?uploadType=media" % (edit, lang), raw=raw,
+                         ctype="image/png", base=play.UPLOAD), "%s feature graphic" % lang)
+            print("  %s: %d screenshots, feature graphic" % (lang, len(shots)))
+        finish(edit, dry, no_review)
+        return
     ok(play.call("PUT", "/edits/%s/details" % edit, {"defaultLanguage": "en-US", "contactEmail": "support@oboje.app",
                                                       "contactWebsite": "https://oboje.app"}), "details")
     def up(lang, kind, path):
@@ -91,7 +111,7 @@ def listings(dry):
         up(lang, "featureGraphic", fg)
         up(lang, "icon", icon)
         print("  %s: text, %d screenshots, feature graphic, icon" % (lang, len(shots)))
-    finish(edit, dry)
+    finish(edit, dry, no_review)
 
 
 def release(aab, track, dry):
@@ -114,9 +134,12 @@ def release(aab, track, dry):
 if __name__ == "__main__":
     a = sys.argv[1:]
     dry = "--dry-run" in a
-    a = [x for x in a if x != "--dry-run"]
+    no_review = "--no-review" in a
+    a = [x for x in a if x not in ("--dry-run", "--no-review")]
     if a and a[0] == "listings":
-        listings(dry)
+        listings(dry, no_review)
+    elif a and a[0] == "screenshots":
+        listings(dry, no_review, images_only=True)
     elif a and a[0] == "release":
         track = a[a.index("--track") + 1] if "--track" in a else "internal"
         if track != "internal":
