@@ -468,6 +468,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsPrivacy => 'Gizlilik politikası';
 
   @override
+  String get settingsAnalytics => 'Anonim kullanım verilerini paylaş';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Çiftlerin hangi özellikleri kullandığını görmemize yardımcı olur. Reklam yok, yazdıkların yok, cihaz kimliği yok.';
+
+  @override
   String get settingsThemeSystem => 'Sistem';
 
   @override

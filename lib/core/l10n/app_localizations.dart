@@ -932,6 +932,18 @@ abstract class AppLocalizations {
   /// **'Privacy policy'**
   String get settingsPrivacy;
 
+  /// Settings switch: opt in/out of anonymous product analytics (MightyS Pulse).
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage data'**
+  String get settingsAnalytics;
+
+  /// No description provided for @settingsAnalyticsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us see which features couples use. No ads, nothing you write, no device IDs.'**
+  String get settingsAnalyticsHint;
+
   /// No description provided for @settingsThemeSystem.
   ///
   /// In en, this message translates to:

@@ -137,6 +137,8 @@
   "settingsLegalSection": "YASAL",
   "settingsTerms": "Kullanım koşulları",
   "settingsPrivacy": "Gizlilik politikası",
+  "settingsAnalytics": "Anonim kullanım verilerini paylaş",
+  "settingsAnalyticsHint": "Çiftlerin hangi özellikleri kullandığını görmemize yardımcı olur. Reklam yok, yazdıkların yok, cihaz kimliği yok.",
   "settingsThemeSystem": "Sistem",
   "settingsThemeLight": "Açık",
   "settingsThemeDark": "Koyu",

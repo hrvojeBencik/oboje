@@ -471,6 +471,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsPrivacy => 'Política de privacidade';
 
   @override
+  String get settingsAnalytics => 'Compartilhar dados de uso anônimos';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Ajuda a ver quais recursos os casais usam. Sem anúncios, nada do que você escreve e sem ID do dispositivo.';
+
+  @override
   String get settingsThemeSystem => 'Sistema';
 
   @override

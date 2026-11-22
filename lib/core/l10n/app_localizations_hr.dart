@@ -470,6 +470,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsPrivacy => 'Politika privatnosti';
 
   @override
+  String get settingsAnalytics => 'Dijeli anonimne podatke o korištenju';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Pomaže nam vidjeti koje značajke parovi koriste. Bez oglasa, bez onoga što pišeš i bez ID-a uređaja.';
+
+  @override
   String get settingsThemeSystem => 'Sustav';
 
   @override

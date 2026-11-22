@@ -137,6 +137,8 @@
   "settingsLegalSection": "PRAVNO",
   "settingsTerms": "Uvjeti korištenja",
   "settingsPrivacy": "Politika privatnosti",
+  "settingsAnalytics": "Dijeli anonimne podatke o korištenju",
+  "settingsAnalyticsHint": "Pomaže nam vidjeti koje značajke parovi koriste. Bez oglasa, bez onoga što pišeš i bez ID-a uređaja.",
   "settingsThemeSystem": "Sustav",
   "settingsThemeLight": "Svijetla",
   "settingsThemeDark": "Tamna",

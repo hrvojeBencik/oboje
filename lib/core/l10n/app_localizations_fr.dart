@@ -471,6 +471,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsPrivacy => 'Confidentialité';
 
   @override
+  String get settingsAnalytics => 'Partager des données d’usage anonymes';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Nous aide à voir quelles fonctions les couples utilisent. Pas de pub, rien de ce que tu écris, aucun identifiant d’appareil.';
+
+  @override
   String get settingsThemeSystem => 'Système';
 
   @override

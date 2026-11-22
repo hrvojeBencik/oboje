@@ -468,6 +468,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacy => 'Privacy policy';
 
   @override
+  String get settingsAnalytics => 'Share anonymous usage data';
+
+  @override
+  String get settingsAnalyticsHint =>
+      'Helps us see which features couples use. No ads, nothing you write, no device IDs.';
+
+  @override
   String get settingsThemeSystem => 'System';
 
   @override

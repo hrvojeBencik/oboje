@@ -137,6 +137,8 @@
   "settingsLegalSection": "LÉGAL",
   "settingsTerms": "Conditions d’utilisation",
   "settingsPrivacy": "Confidentialité",
+  "settingsAnalytics": "Partager des données d’usage anonymes",
+  "settingsAnalyticsHint": "Nous aide à voir quelles fonctions les couples utilisent. Pas de pub, rien de ce que tu écris, aucun identifiant d’appareil.",
   "settingsThemeSystem": "Système",
   "settingsThemeLight": "Clair",
   "settingsThemeDark": "Sombre",

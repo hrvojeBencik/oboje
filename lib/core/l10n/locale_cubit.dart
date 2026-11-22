@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import 'app_localizations.dart';
 import 'locale_store.dart';
+import '../analytics/analytics.dart';
 
 /// The app's language setting. State `null` means System: the app follows
 /// the phone language if it is translated, English otherwise. Otherwise it
@@ -31,6 +32,10 @@ class LocaleCubit extends Cubit<Locale?> {
     final Locale? next = _supported(locale);
     if (next == state) return;
     emit(next);
+    Analytics.track(
+      AnalyticsEvent.languageChanged,
+      props: <String, Object?>{'language': next?.languageCode ?? 'system'},
+    );
     try {
       await _store.write(next);
     } catch (error) {
