@@ -23,7 +23,7 @@ Oboje Plus are all live. Supersedes the "to update when push / Plus ship" notes 
 | Purchases → Purchase History | App Functionality |
 | Identifiers → User ID | App Functionality, Analytics |
 | Identifiers → Device ID | App Functionality (push token) |
-| Usage Data → Product Interaction | Analytics (Sentry session replay, masked) |
+| Usage Data → Product Interaction | Analytics (Sentry session replay, masked; MightyS Pulse usage analytics from 1.1) |
 | Diagnostics → Crash Data | App Functionality |
 | Diagnostics → Performance Data | Analytics |
 | Diagnostics → Other Diagnostic Data | App Functionality |
@@ -31,6 +31,11 @@ Oboje Plus are all live. Supersedes the "to update when push / Plus ship" notes 
 Not collected: Health, Fitness, Location, Sensitive Info, Contacts, Browsing History, Search
 History, Advertising Data, Audio, Gameplay, Customer Support, Payment Info (Apple handles
 payment), Credit Info. Phone calendar events stay on the device.
+
+From 1.1, MightyS Pulse usage analytics (event names, screen views, device model, OS,
+language; a random install ID sent only hashed; no account ID, no device or advertising ID)
+falls under the existing **Usage Data → Product Interaction → Analytics** and
+**Diagnostics → Performance Data → Analytics** rows, so the answers above do not change.
 
 ### Other App Store items
 
@@ -66,7 +71,7 @@ All under **Policy and programs → App content** unless noted.
 - **Financial features:** My app doesn't provide any financial features (it records what the
   couple enters; no banking, payments, loans, investing or crypto).
 - **Data safety:**
-  - Collects data: **Yes**. Shares data: **No** (Supabase, Sentry, Firebase and RevenueCat are
+  - Collects data: **Yes**. Shares data: **No** (Supabase, Sentry, MightyS Pulse, Firebase and RevenueCat are
     service providers acting for us).
   - Encrypted in transit: **Yes**. Users can request deletion: **Yes**, URL
     `https://oboje.app/delete-account`.

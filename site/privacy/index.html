@@ -22,7 +22,7 @@
 </div></header>
 <main id="main"><div class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Last updated: 18 November 2026</p>
+<p class="meta">Last updated: 22 November 2026</p>
 <p class="lead">Oboje is built for two people. We collect only what is needed to run it, we do not show ads and we do not sell data. This page explains what we handle, why, and what control you have.</p>
 
 <h2>1. Who is responsible (controller)</h2>
@@ -45,10 +45,11 @@
 <tr><td>Device calendar (optional)</td><td>If you allow it, the app reads events from your phone's calendars to show them next to yours. This is read-only and the device calendar data is never uploaded to our servers.</td></tr>
 <tr><td>Notifications</td><td>Reminders are scheduled locally on your phone. For push notifications we will use Firebase Cloud Messaging, which involves a device push token and the notification content needed to deliver the message.</td></tr>
 <tr><td>Diagnostics</td><td>Crash and error reports and performance traces via Sentry: app version, device model, OS version, error details, and your account ID (no name or email). Session replay, if sampled, masks all text and images.</td></tr>
+<tr><td>Usage analytics</td><td>Anonymous product analytics via MightyS Pulse: which screens and features are used (for example "list created", "expense added", with coarse details such as the list type or whether a reminder was set), app version, device model, OS version, language, screen and accessibility settings, a random session ID, a random install ID (sent only as a hash) and the country derived from the connection. Never your name, email, account ID, the text you write, amounts, advertising IDs or device identifiers. The IP address is not stored. You can switch it off in Settings → Share anonymous usage data.</td></tr>
 <tr><td>Purchases (when Oboje Plus launches)</td><td>Subscription status and purchase identifiers, handled by Apple/Google and RevenueCat. We never see your card number.</td></tr>
 <tr><td>Local storage</td><td>A copy of your shared data and preferences is stored on your device so the app works offline.</td></tr>
 </tbody></table></div>
-<p>We do not use advertising or analytics SDKs, do not track you across apps or websites, and do not sell or rent your data. We do not intentionally collect special-category data, but shared content is free text and photos that you choose; please keep sensitive information out of it.</p>
+<p>We do not use advertising SDKs, do not track you across apps or websites, and do not sell or rent your data. We do not intentionally collect special-category data, but shared content is free text and photos that you choose; please keep sensitive information out of it.</p>
 
 <h2>3. Why we use it and on what legal basis (GDPR and Serbian law)</h2>
 <div class="tablewrap"><table>
@@ -56,6 +57,7 @@
 <tbody>
 <tr><td>Create and secure your account, connect you with your partner, store and sync shared content, deliver reminders and widgets</td><td>Performance of a contract with you (Art. 6(1)(b))</td></tr>
 <tr><td>Detect and fix crashes, measure performance, protect the service from abuse</td><td>Our legitimate interest in a stable and secure app (Art. 6(1)(f)); you can object (see section 9)</td></tr>
+<tr><td>Understand which features are used so we can improve the app (usage analytics)</td><td>Our legitimate interest in improving the app (Art. 6(1)(f)); you can object at any time with the switch in Settings</td></tr>
 <tr><td>Read your device calendar, use the camera or photo library, send notifications</td><td>Your consent through the system permission prompt (Art. 6(1)(a)); you can withdraw it any time in your phone settings</td></tr>
 <tr><td>Subscriptions, tax and accounting records (when Oboje Plus launches)</td><td>Contract (Art. 6(1)(b)) and legal obligation (Art. 6(1)(c))</td></tr>
 <tr><td>Respond to support requests and legal claims</td><td>Contract and legitimate interest (Art. 6(1)(b), (f))</td></tr>
@@ -71,6 +73,7 @@
 <tbody>
 <tr><td>Supabase</td><td>Database (Postgres), authentication, file storage, realtime sync</td><td>EU (Ireland)</td></tr>
 <tr><td>Sentry (Functional Software, Inc.)</td><td>Crash, error and performance reporting</td><td>EU data region (Germany, <code>.de.sentry.io</code>); company based in the US</td></tr>
+<tr><td>MightyS Pulse (MightyS Team)</td><td>Anonymous usage analytics</td><td>EU (Hetzner, Falkenstein, Germany)</td></tr>
 <tr><td>Google (Firebase Cloud Messaging)</td><td>Push notification delivery</td><td>Global, including the US</td></tr>
 <tr><td>Google (Sign in with Google)</td><td>Optional sign-in</td><td>Global, including the US</td></tr>
 <tr><td>Apple (Sign in with Apple, App Store, push notification service)</td><td>Optional sign-in, app distribution, payments, notification delivery</td><td>Global, including the US</td></tr>
@@ -88,6 +91,7 @@
 <li><strong>Shared data:</strong> kept as long as the partnership exists and afterwards for the remaining partner, with your authorship removed when you delete your account. If both partners delete their accounts, the orphaned shared data is erased within 30 days.</li>
 <li><strong>Invite codes:</strong> expire after 24 hours and stop working when a partnership is archived.</li>
 <li><strong>Diagnostics (Sentry):</strong> error and performance data up to 90 days; session replays (all text and images masked) up to 30 days. They are then deleted automatically.</li>
+<li><strong>Usage analytics (MightyS Pulse):</strong> deleted automatically after the retention period of our analytics plan. Switching analytics off in Settings deletes the install ID and any signals not yet sent from your phone.</li>
 <li><strong>Backups:</strong> deleted data can remain in our database provider's encrypted backups for up to 30 days, after which it is overwritten.</li>
 <li><strong>Purchase and accounting records:</strong> as long as tax law requires.</li>
 </ul>

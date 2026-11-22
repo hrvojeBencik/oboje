@@ -22,7 +22,7 @@
 </div></header>
 <main id="main"><div class="wrap">
 <h1>Politika privatnosti</h1>
-<p class="meta">Zadnje ažuriranje: 18. studenoga 2026.</p>
+<p class="meta">Zadnje ažuriranje: 22. studenoga 2026.</p>
 <p class="lead">Oboje je izrađen za dvoje. Prikupljamo samo ono što je potrebno za rad aplikacije, ne prikazujemo oglase i ne prodajemo podatke. Ova stranica objašnjava što obrađujemo, zašto i kakvu kontrolu imate.</p>
 
 <h2>1. Tko je odgovoran (voditelj obrade)</h2>
@@ -45,10 +45,11 @@
 <tr><td>Kalendar uređaja (neobvezno)</td><td>Ako dopustite, aplikacija čita događaje iz kalendara na mobitelu kako bi ih prikazala uz vaše. Pristup je samo za čitanje, a podaci kalendara uređaja nikad se ne šalju na naše poslužitelje.</td></tr>
 <tr><td>Obavijesti</td><td>Podsjetnici se zakazuju lokalno na mobitelu. Za push obavijesti koristit ćemo Firebase Cloud Messaging, što uključuje push token uređaja i sadržaj obavijesti potreban za dostavu.</td></tr>
 <tr><td>Dijagnostika</td><td>Izvješća o rušenju i pogreškama te mjerenje performansi putem Sentryja: verzija aplikacije, model uređaja, verzija OS-a, pojedinosti pogreške i ID vašeg računa (bez imena i e-pošte). Snimanje sesije, ako je uzorkovano, maskira sav tekst i slike.</td></tr>
+<tr><td>Analitika korištenja</td><td>Anonimna analitika proizvoda putem MightyS Pulsea: koji se zasloni i značajke koriste (npr. „popis stvoren”, „trošak dodan”, s grubim pojedinostima poput vrste popisa ili je li postavljen podsjetnik), verzija aplikacije, model uređaja, verzija OS-a, jezik, postavke zaslona i pristupačnosti, nasumični ID sesije, nasumični ID instalacije (šalje se samo kao hash) i država izvedena iz veze. Nikada vaše ime, e-pošta, ID računa, tekst koji pišete, iznosi, oglašivački ID-ovi ni identifikatori uređaja. IP adresa se ne pohranjuje. Možete je isključiti u Postavkama → Dijeli anonimne podatke o korištenju.</td></tr>
 <tr><td>Kupnje (kad Oboje Plus krene)</td><td>Status pretplate i identifikatori kupnje, koje obrađuju Apple/Google i RevenueCat. Broj kartice nikad ne vidimo.</td></tr>
 <tr><td>Lokalna pohrana</td><td>Kopija zajedničkih podataka i postavki sprema se na vaš uređaj kako bi aplikacija radila i bez mreže.</td></tr>
 </tbody></table></div>
-<p>Ne koristimo oglašivačke ni analitičke SDK-ove, ne pratimo vas kroz aplikacije ili web stranice te ne prodajemo niti iznajmljujemo vaše podatke. Ne prikupljamo namjerno posebne kategorije podataka, ali zajednički sadržaj je slobodan tekst i fotografije koje sami odabirete; osjetljive informacije ne unosite.</p>
+<p>Ne koristimo oglašivačke SDK-ove, ne pratimo vas kroz aplikacije ili web stranice te ne prodajemo niti iznajmljujemo vaše podatke. Ne prikupljamo namjerno posebne kategorije podataka, ali zajednički sadržaj je slobodan tekst i fotografije koje sami odabirete; osjetljive informacije ne unosite.</p>
 
 <h2>3. Zašto ih koristimo i na kojoj pravnoj osnovi (GDPR i srpsko pravo)</h2>
 <div class="tablewrap"><table>
@@ -56,6 +57,7 @@
 <tbody>
 <tr><td>Izrada i zaštita računa, povezivanje s partnerom, pohrana i sinkronizacija zajedničkog sadržaja, podsjetnici i widgeti</td><td>Izvršenje ugovora s vama (čl. 6. st. 1. t. b)</td></tr>
 <tr><td>Otkrivanje i ispravljanje rušenja, mjerenje performansi, zaštita usluge od zlouporabe</td><td>Naš legitimni interes za stabilnu i sigurnu aplikaciju (čl. 6. st. 1. t. f); možete uložiti prigovor (odjeljak 9.)</td></tr>
+<tr><td>Razumijevanje koje se značajke koriste kako bismo poboljšali aplikaciju (analitika korištenja)</td><td>Naš legitimni interes za poboljšanje aplikacije (čl. 6. st. 1. t. f); prigovor možete uložiti bilo kada prekidačem u Postavkama</td></tr>
 <tr><td>Čitanje kalendara uređaja, kamera ili galerija, slanje obavijesti</td><td>Vaša privola putem sistemskog zahtjeva za dopuštenje (čl. 6. st. 1. t. a); možete je povući bilo kada u postavkama mobitela</td></tr>
 <tr><td>Pretplate, porezne i računovodstvene evidencije (kad Oboje Plus krene)</td><td>Ugovor (čl. 6. st. 1. t. b) i zakonska obveza (čl. 6. st. 1. t. c)</td></tr>
 <tr><td>Odgovaranje na upite podrške i pravni zahtjevi</td><td>Ugovor i legitimni interes (čl. 6. st. 1. t. b, f)</td></tr>
@@ -71,6 +73,7 @@
 <tbody>
 <tr><td>Supabase</td><td>Baza podataka (Postgres), autentifikacija, pohrana datoteka, sinkronizacija u stvarnom vremenu</td><td>EU (Irska)</td></tr>
 <tr><td>Sentry (Functional Software, Inc.)</td><td>Izvješća o rušenjima, pogreškama i performansama</td><td>EU regija podataka (Njemačka, <code>.de.sentry.io</code>); tvrtka sa sjedištem u SAD-u</td></tr>
+<tr><td>MightyS Pulse (MightyS Team)</td><td>Anonimna analitika korištenja</td><td>EU (Hetzner, Falkenstein, Njemačka)</td></tr>
 <tr><td>Google (Firebase Cloud Messaging)</td><td>Dostava push obavijesti</td><td>Globalno, uključujući SAD</td></tr>
 <tr><td>Google (prijava Googleom)</td><td>Neobvezna prijava</td><td>Globalno, uključujući SAD</td></tr>
 <tr><td>Apple (prijava Appleom, App Store, usluga push obavijesti)</td><td>Neobvezna prijava, distribucija aplikacije, plaćanja, dostava obavijesti</td><td>Globalno, uključujući SAD</td></tr>
@@ -88,6 +91,7 @@
 <li><strong>Zajednički podaci:</strong> čuvaju se dok partnerstvo postoji i nakon toga za preostalog partnera, uz uklonjeno vaše autorstvo kad izbrišete račun. Ako oboje izbrišete račune, zaostali zajednički podaci bit će izbrisani u roku od 30 dana.</li>
 <li><strong>Pozivni kodovi:</strong> istječu nakon 24 sata i prestaju vrijediti kad se partnerstvo arhivira.</li>
 <li><strong>Dijagnostika (Sentry):</strong> podaci o pogreškama i performansama do 90 dana; snimke sesija (sav tekst i slike maskirani) do 30 dana. Zatim se automatski brišu.</li>
+<li><strong>Analitika korištenja (MightyS Pulse):</strong> automatski se briše nakon razdoblja čuvanja našeg analitičkog paketa. Isključivanjem analitike u Postavkama s telefona se brišu ID instalacije i signali koji još nisu poslani.</li>
 <li><strong>Sigurnosne kopije:</strong> izbrisani podaci mogu do 30 dana ostati u šifriranim sigurnosnim kopijama našeg pružatelja baze podataka, nakon čega se prepisuju.</li>
 <li><strong>Evidencije kupnji i računovodstva:</strong> koliko zahtijeva porezno pravo.</li>
 </ul>
