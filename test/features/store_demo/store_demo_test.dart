@@ -41,6 +41,7 @@ void main() {
       expect((await db.select(db.categories).get()), hasLength(6));
       expect((await db.select(db.funds).get()), hasLength(2));
       expect((await db.select(db.events).get()), hasLength(4));
+      expect((await db.select(db.recurringRules).get()), hasLength(4));
       // 12 expenses this month, 9 last month, 8 deposits.
       expect((await db.select(db.transactions).get()), hasLength(29));
     });

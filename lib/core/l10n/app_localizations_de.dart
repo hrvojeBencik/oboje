@@ -87,6 +87,62 @@ class AppLocalizationsDe extends AppLocalizations {
   String get listTypeComplexHint => 'Notizen, Fotos, Kosten, Fristen';
 
   @override
+  String get templateStartFrom => 'Mit einer Vorlage starten';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Wocheneinkauf';
+
+  @override
+  String get templateGroceriesItems =>
+      'Milch|Brot|Eier|Obst|Gemüse|Kaffee|Nudeln|Käse|Toilettenpapier';
+
+  @override
+  String get templateTrip => 'Reisegepäck';
+
+  @override
+  String get templateTripItems =>
+      'Reisepässe|Ladekabel|Zahnbürsten|Medikamente|Sonnenbrillen|Badesachen|Reiseadapter|Snacks für unterwegs|Etwas zum Lesen';
+
+  @override
+  String get templateHosting => 'Gäste zum Essen';
+
+  @override
+  String get templateHostingItems =>
+      'Menü planen|Getränke|Snacks|Eiswürfel|Wohnzimmer aufräumen|Extra Stühle|Playlist|Kerzen';
+
+  @override
+  String get templateGifts => 'Geschenkideen';
+
+  @override
+  String get templateGiftsItems =>
+      'Ein Buch, das gefällt|Konzert- oder Theaterkarten|Etwas Kuscheliges zum Anziehen|Ein gemeinsamer Ausflug|Etwas fürs Zuhause|Eine handgeschriebene Karte';
+
+  @override
+  String get templateMoving => 'Umzug';
+
+  @override
+  String get templateMovingItems =>
+      'Umzugsfirma buchen|Kartons und Klebeband|Jeden Karton beschriften|Adresse ändern|Internet ummelden|Zählerstände ablesen|Alte Wohnung putzen|Schlüssel abgeben';
+
+  @override
+  String get templateCleaning => 'Frühjahrsputz';
+
+  @override
+  String get templateCleaningItems =>
+      'Fenster|Kühlschrank|Backofen|Kleiderschränke|Unter den Betten|Balkon|Vorhänge|Badfliesen';
+
+  @override
   String get create => 'Erstellen';
 
   @override

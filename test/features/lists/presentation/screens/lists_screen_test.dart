@@ -7,6 +7,7 @@ import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:oboje_app/features/lists/presentation/bloc/lists_cubit.dart';
 import 'package:oboje_app/features/lists/presentation/screens/lists_screen.dart';
@@ -104,6 +105,58 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Weekend chores'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('picking a template fills the sheet and Create adds the list '
+      'with its items', (tester) async {
+    await pumpLists(tester);
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('template_tripPacking')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Trip packing',
+    );
+    expect(find.text('Passports'), findsOneWidget, reason: 'preview');
+
+    await tester.ensureVisible(find.text('Create'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trip packing'), findsOneWidget);
+
+    final ListsRepository repository = getIt<ListsRepository>();
+    List<ListItem> items = const <ListItem>[];
+    await tester.runAsync(() async {
+      final String id = (await repository.watchLists().first).single.id;
+      items = await repository.watchItems(id).first;
+    });
+    expect(items.first.text, 'Passports');
+    expect(items.length, greaterThanOrEqualTo(6));
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('tapping the picked template again clears the name it filled', (
+    tester,
+  ) async {
+    await pumpLists(tester);
+    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('template_hosting')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('template_hosting')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
 
     await disposeTree(tester);
   });

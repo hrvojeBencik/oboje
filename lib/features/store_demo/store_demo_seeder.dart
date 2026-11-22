@@ -37,6 +37,7 @@ class StoreDemoSeeder {
     await _rome();
     await _expenses();
     await _funds();
+    await _recurring();
     await _events();
   }
 
@@ -430,6 +431,76 @@ class StoreDemoSeeder {
         paidBy: p,
         on: lastMonth(d),
         category: cat,
+      );
+    }
+  }
+
+  /// Rent plus three subscriptions, so the Recurring screen shows its
+  /// summary, both groups and a countdown.
+  Future<void> _recurring() async {
+    final DateTime today = DateTime(_now.year, _now.month, _now.day);
+    final DateTime at = _ago(const Duration(days: 90));
+    final List<(String, String, String, int, Payer, Frequency, DateTime, bool)>
+    rows = [
+      (
+        'demo-rule-rent',
+        _s.ruleRent,
+        StoreDemoIds.catHome,
+        65000,
+        Payer.shared,
+        Frequency.monthly,
+        DateTime(_now.year, _now.month + 1),
+        false,
+      ),
+      (
+        'demo-rule-streaming',
+        _s.ruleStreaming,
+        StoreDemoIds.catFun,
+        1299,
+        Payer.user1,
+        Frequency.monthly,
+        today.add(const Duration(days: 6)),
+        true,
+      ),
+      (
+        'demo-rule-music',
+        _s.ruleMusic,
+        StoreDemoIds.catFun,
+        1099,
+        Payer.user2,
+        Frequency.monthly,
+        today.add(const Duration(days: 2)),
+        true,
+      ),
+      (
+        'demo-rule-gym',
+        _s.ruleGym,
+        StoreDemoIds.catFun,
+        39900,
+        Payer.shared,
+        Frequency.yearly,
+        today.add(const Duration(days: 40)),
+        true,
+      ),
+    ];
+    for (final (id, note, category, amount, payer, frequency, next, sub)
+        in rows) {
+      await _db.recurringRulesDao.upsertRule(
+        RecurringRulesCompanion.insert(
+          id: id,
+          partnershipId: StoreDemoIds.partnership,
+          createdBy: StoreDemoIds.ana,
+          createdAt: at,
+          updatedAt: at,
+          amount: amount,
+          type: TransactionType.expense,
+          categoryId: Value(category),
+          paidBy: payer,
+          note: Value(note),
+          frequency: frequency,
+          nextRunOn: next,
+          isSubscription: Value(sub),
+        ),
       );
     }
   }

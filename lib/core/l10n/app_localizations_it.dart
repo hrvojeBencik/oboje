@@ -87,6 +87,62 @@ class AppLocalizationsIt extends AppLocalizations {
   String get listTypeComplexHint => 'Note, foto, costi, scadenze';
 
   @override
+  String get templateStartFrom => 'Parti da un modello';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Spesa settimanale';
+
+  @override
+  String get templateGroceriesItems =>
+      'Latte|Pane|Uova|Frutta|Verdura|Caffè|Pasta|Formaggio|Carta igienica';
+
+  @override
+  String get templateTrip => 'Valigia per il viaggio';
+
+  @override
+  String get templateTripItems =>
+      'Passaporti|Caricabatterie|Spazzolini|Medicine|Occhiali da sole|Costumi da bagno|Adattatore per la presa|Snack per il viaggio|Qualcosa da leggere';
+
+  @override
+  String get templateHosting => 'Cena con ospiti';
+
+  @override
+  String get templateHostingItems =>
+      'Decidere il menù|Bevande|Stuzzichini|Ghiaccio|Sistemare il soggiorno|Sedie in più|Playlist|Candele';
+
+  @override
+  String get templateGifts => 'Idee regalo';
+
+  @override
+  String get templateGiftsItems =>
+      'Un libro che amerebbe|Biglietti per un concerto o il teatro|Qualcosa di caldo da indossare|Una gita insieme|Qualcosa per la casa|Un biglietto scritto a mano';
+
+  @override
+  String get templateMoving => 'Trasloco';
+
+  @override
+  String get templateMovingItems =>
+      'Prenotare il trasloco|Scatole e nastro adesivo|Etichettare ogni scatola|Cambiare indirizzo|Trasferire internet|Leggere i contatori|Pulire la vecchia casa|Restituire le chiavi';
+
+  @override
+  String get templateCleaning => 'Pulizie di primavera';
+
+  @override
+  String get templateCleaningItems =>
+      'Finestre|Frigorifero|Forno|Armadi|Sotto i letti|Balcone|Tende|Piastrelle del bagno';
+
+  @override
   String get create => 'Crea';
 
   @override

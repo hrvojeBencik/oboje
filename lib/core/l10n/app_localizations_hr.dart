@@ -86,6 +86,63 @@ class AppLocalizationsHr extends AppLocalizations {
   String get listTypeComplexHint => 'Bilješke, fotografije, cijena, rokovi';
 
   @override
+  String get templateStartFrom => 'Kreni od predloška';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Tjedna kupnja';
+
+  @override
+  String get templateGroceriesItems =>
+      'Mlijeko|Kruh|Jaja|Voće|Povrće|Kava|Tjestenina|Sir|Toaletni papir';
+
+  @override
+  String get templateTrip => 'Pakiranje za put';
+
+  @override
+  String get templateTripItems =>
+      'Putovnice|Punjači za mobitel|Četkice za zube|Lijekovi|Sunčane naočale|Kupaći kostimi|Adapter za struju|Grickalice za put|Nešto za čitanje';
+
+  @override
+  String get templateHosting => 'Večera za goste';
+
+  @override
+  String get templateHostingItems =>
+      'Isplanirati jelovnik|Piće|Grickalice|Led|Pospremiti dnevni boravak|Dodatne stolice|Glazba|Svijeće';
+
+  @override
+  String get templateGifts => 'Ideje za poklone';
+
+  @override
+  String get templateGiftsItems =>
+      'Knjiga koju bi voljeli|Ulaznice za koncert ili kazalište|Nešto toplo za obući|Zajednički izlet|Nešto za dom|Rukom pisana čestitka';
+
+  @override
+  String get templateMoving => 'Selidba';
+
+  @override
+  String get templateMovingItems =>
+      'Dogovoriti prijevoz za selidbu|Kutije i ljepljiva traka|Označiti svaku kutiju|Promijeniti adresu|Preseliti internet|Očitati brojila|Očistiti stari stan|Vratiti ključeve';
+
+  @override
+  String get templateCleaning => 'Proljetno čišćenje';
+
+  @override
+  String get templateCleaningItems =>
+      'Prozori|Hladnjak|Pećnica|Ormari|Ispod kreveta|Balkon|Zavjese|Pločice u kupaonici';
+
+  @override
   String get create => 'Napravi';
 
   @override

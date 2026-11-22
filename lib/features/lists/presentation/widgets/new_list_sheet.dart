@@ -13,8 +13,10 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../domain/list_templates.dart';
 import '../bloc/lists_cubit.dart';
 import 'cost_editor_sheet.dart';
+import 'new_list_templates.dart';
 
 /// Opens [NewListSheet], carrying a [ListsCubit] across the modal route
 /// boundary (bottom sheets are not descendants of the calling widget
@@ -36,8 +38,10 @@ Future<void> showNewListSheet(BuildContext context, {ListsCubit? cubit}) {
   );
 }
 
-/// Sheet body matching `NewList.dc.html`: a name field, two selectable
-/// type cards, and a Create button disabled until a name is entered.
+/// Sheet body matching `NewList.dc.html`: an optional template row, a
+/// name field, two selectable type cards, and a Create button disabled
+/// until a name is entered. Picking a template fills the name and type
+/// and previews the items it will add; tapping it again undoes that.
 class NewListSheet extends StatefulWidget {
   const NewListSheet({super.key});
 
@@ -50,6 +54,7 @@ class _NewListSheetState extends State<NewListSheet> {
   ListType _type = ListType.simple;
   int? _budget;
   String _name = '';
+  ListTemplate? _template;
 
   @override
   void initState() {
@@ -65,6 +70,32 @@ class _NewListSheetState extends State<NewListSheet> {
     super.dispose();
   }
 
+  void _pickTemplate(ListTemplate template) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    AppHaptics.selection();
+    final ListTemplate? previous = _template;
+    final bool nameIsUntouched =
+        _name.trim().isEmpty ||
+        (previous != null && _name == previous.title(l10n));
+    setState(() {
+      if (previous == template) {
+        _template = null;
+        if (_name == template.title(l10n)) _setName('');
+        return;
+      }
+      _template = template;
+      _type = template.type;
+      if (nameIsUntouched) _setName(template.title(l10n));
+    });
+  }
+
+  void _setName(String name) {
+    _nameController.value = TextEditingValue(
+      text: name,
+      selection: TextSelection.collapsed(offset: name.length),
+    );
+  }
+
   void _create() {
     final String trimmed = _name.trim();
     if (trimmed.isEmpty) return;
@@ -73,6 +104,7 @@ class _NewListSheetState extends State<NewListSheet> {
       null,
       _type,
       budgetMinor: _type == ListType.complex ? _budget : null,
+      items: _template?.items(AppLocalizations.of(context)) ?? const [],
     );
     AppHaptics.success();
     Navigator.of(context).pop();
@@ -85,6 +117,8 @@ class _NewListSheetState extends State<NewListSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        NewListTemplateRow(selected: _template, onPick: _pickTemplate),
+        const SizedBox(height: AppSpacing.space4),
         AppTextField(
           controller: _nameController,
           hint: l10n.listName,
@@ -133,6 +167,7 @@ class _NewListSheetState extends State<NewListSheet> {
             onCleared: () => setState(() => _budget = null),
           ),
         ],
+        NewListTemplatePreview(template: _template),
         const SizedBox(height: AppSpacing.space6),
         AppButton(
           label: l10n.create,

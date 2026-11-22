@@ -26,6 +26,10 @@ class DemoStrings {
     required this.catTransport,
     required this.catGifts,
     required this.catFun,
+    required this.ruleRent,
+    required this.ruleStreaming,
+    required this.ruleMusic,
+    required this.ruleGym,
     required this.groceriesList,
     required this.milk,
     required this.eggs,
@@ -68,6 +72,12 @@ class DemoStrings {
   final String catGroceries;
   final String catEatingOut;
   final String catHome;
+
+  /// Recurring expense names on the Recurring screen.
+  final String ruleRent;
+  final String ruleStreaming;
+  final String ruleMusic;
+  final String ruleGym;
   final String catTransport;
   final String catGifts;
   final String catFun;

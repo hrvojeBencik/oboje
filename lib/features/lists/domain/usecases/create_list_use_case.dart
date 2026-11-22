@@ -10,15 +10,24 @@ class CreateListUseCase {
 
   final ListsRepository _repository;
 
+  /// Creates the list, then adds [items] (a template's, see
+  /// `ListTemplate`) in order.
   Future<ShoppingList> call({
     required String name,
     String? icon,
     required ListType type,
     int? budgetMinor,
-  }) => _repository.createList(
-    name: name,
-    icon: icon,
-    type: type,
-    budgetMinor: budgetMinor,
-  );
+    List<String> items = const <String>[],
+  }) async {
+    final ShoppingList list = await _repository.createList(
+      name: name,
+      icon: icon,
+      type: type,
+      budgetMinor: budgetMinor,
+    );
+    for (final String item in items) {
+      await _repository.addItem(list.id, item);
+    }
+    return list;
+  }
 }

@@ -87,6 +87,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String get listTypeComplexHint => 'Not, fotoğraf, maliyet, son tarih';
 
   @override
+  String get templateStartFrom => 'Bir şablonla başla';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Haftalık market';
+
+  @override
+  String get templateGroceriesItems =>
+      'Süt|Ekmek|Yumurta|Meyve|Sebze|Kahve|Makarna|Peynir|Tuvalet kâğıdı';
+
+  @override
+  String get templateTrip => 'Seyahat çantası';
+
+  @override
+  String get templateTripItems =>
+      'Pasaportlar|Şarj aletleri|Diş fırçaları|İlaçlar|Güneş gözlükleri|Mayolar|Priz adaptörü|Yol için atıştırmalık|Okuyacak bir şey';
+
+  @override
+  String get templateHosting => 'Misafir yemeği';
+
+  @override
+  String get templateHostingItems =>
+      'Menüyü planla|İçecekler|Atıştırmalıklar|Buz|Salonu topla|Ek sandalyeler|Çalma listesi|Mumlar';
+
+  @override
+  String get templateGifts => 'Hediye fikirleri';
+
+  @override
+  String get templateGiftsItems =>
+      'Seveceği bir kitap|Konser ya da tiyatro bileti|Giymesi rahat bir şey|Birlikte bir gezi|Ev için bir şey|Elle yazılmış bir kart';
+
+  @override
+  String get templateMoving => 'Taşınma';
+
+  @override
+  String get templateMovingItems =>
+      'Nakliyeci ayarla|Koli ve bant|Her koliyi etiketle|Adres değişikliği|İnterneti taşı|Sayaçları oku|Eski evi temizle|Anahtarları teslim et';
+
+  @override
+  String get templateCleaning => 'Bahar temizliği';
+
+  @override
+  String get templateCleaningItems =>
+      'Pencereler|Buzdolabı|Fırın|Dolaplar|Yatakların altı|Balkon|Perdeler|Banyo fayansları';
+
+  @override
   String get create => 'Oluştur';
 
   @override

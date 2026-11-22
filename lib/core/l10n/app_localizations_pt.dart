@@ -87,6 +87,62 @@ class AppLocalizationsPt extends AppLocalizations {
   String get listTypeComplexHint => 'Notas, fotos, custo, prazos';
 
   @override
+  String get templateStartFrom => 'Começar com um modelo';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Compras da semana';
+
+  @override
+  String get templateGroceriesItems =>
+      'Leite|Pão|Ovos|Frutas|Verduras|Café|Macarrão|Queijo|Papel higiênico';
+
+  @override
+  String get templateTrip => 'Mala de viagem';
+
+  @override
+  String get templateTripItems =>
+      'Passaportes|Carregadores|Escovas de dente|Remédios|Óculos de sol|Roupas de banho|Adaptador de tomada|Lanches para a estrada|Algo para ler';
+
+  @override
+  String get templateHosting => 'Jantar com convidados';
+
+  @override
+  String get templateHostingItems =>
+      'Planejar o cardápio|Bebidas|Petiscos|Gelo|Arrumar a sala|Cadeiras extras|Playlist|Velas';
+
+  @override
+  String get templateGifts => 'Ideias de presente';
+
+  @override
+  String get templateGiftsItems =>
+      'Um livro que a pessoa vai amar|Ingressos para show ou teatro|Algo aconchegante para vestir|Um passeio juntos|Algo para a casa|Um cartão escrito à mão';
+
+  @override
+  String get templateMoving => 'Mudança';
+
+  @override
+  String get templateMovingItems =>
+      'Contratar a mudança|Caixas e fita|Etiquetar cada caixa|Mudar o endereço|Transferir a internet|Anotar os medidores|Limpar o lugar antigo|Devolver as chaves';
+
+  @override
+  String get templateCleaning => 'Faxina geral';
+
+  @override
+  String get templateCleaningItems =>
+      'Janelas|Geladeira|Forno|Guarda-roupas|Debaixo das camas|Varanda|Cortinas|Azulejos do banheiro';
+
+  @override
   String get create => 'Criar';
 
   @override

@@ -64,8 +64,14 @@ class ListsCubit extends Cubit<ListsState> {
     String? icon,
     ListType type, {
     int? budgetMinor,
-  }) =>
-      _createList(name: name, icon: icon, type: type, budgetMinor: budgetMinor);
+    List<String> items = const <String>[],
+  }) => _createList(
+    name: name,
+    icon: icon,
+    type: type,
+    budgetMinor: budgetMinor,
+    items: items,
+  );
 
   /// Removes the list with [id] from view immediately and schedules its
   /// repository deletion after [undoDelay] unless [undoDelete] cancels it

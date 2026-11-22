@@ -87,6 +87,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listTypeComplexHint => 'Notas, fotos, coste, fechas límite';
 
   @override
+  String get templateStartFrom => 'Empezar con una plantilla';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Compra semanal';
+
+  @override
+  String get templateGroceriesItems =>
+      'Leche|Pan|Huevos|Fruta|Verdura|Café|Pasta|Queso|Papel higiénico';
+
+  @override
+  String get templateTrip => 'Maleta de viaje';
+
+  @override
+  String get templateTripItems =>
+      'Pasaportes|Cargadores|Cepillos de dientes|Medicinas|Gafas de sol|Bañadores|Adaptador de enchufe|Algo para picar en el camino|Algo para leer';
+
+  @override
+  String get templateHosting => 'Cena con invitados';
+
+  @override
+  String get templateHostingItems =>
+      'Planear el menú|Bebidas|Aperitivos|Hielo|Ordenar el salón|Sillas extra|Lista de música|Velas';
+
+  @override
+  String get templateGifts => 'Ideas de regalo';
+
+  @override
+  String get templateGiftsItems =>
+      'Un libro que le encante|Entradas para un concierto o el teatro|Algo cómodo para vestir|Un día de excursión juntos|Algo para la casa|Una tarjeta escrita a mano';
+
+  @override
+  String get templateMoving => 'Mudanza';
+
+  @override
+  String get templateMovingItems =>
+      'Reservar la mudanza|Cajas y cinta|Etiquetar cada caja|Cambiar la dirección|Trasladar internet|Leer los contadores|Limpiar el piso antiguo|Devolver las llaves';
+
+  @override
+  String get templateCleaning => 'Limpieza a fondo';
+
+  @override
+  String get templateCleaningItems =>
+      'Ventanas|Nevera|Horno|Armarios|Debajo de las camas|Balcón|Cortinas|Azulejos del baño';
+
+  @override
   String get create => 'Crear';
 
   @override

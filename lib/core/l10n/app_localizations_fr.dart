@@ -87,6 +87,62 @@ class AppLocalizationsFr extends AppLocalizations {
   String get listTypeComplexHint => 'Notes, photos, coût, échéances';
 
   @override
+  String get templateStartFrom => 'Partir d’un modèle';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Courses de la semaine';
+
+  @override
+  String get templateGroceriesItems =>
+      'Lait|Pain|Œufs|Fruits|Légumes|Café|Pâtes|Fromage|Papier toilette';
+
+  @override
+  String get templateTrip => 'Valise de voyage';
+
+  @override
+  String get templateTripItems =>
+      'Passeports|Chargeurs|Brosses à dents|Médicaments|Lunettes de soleil|Maillots de bain|Adaptateur de prise|En-cas pour la route|De quoi lire';
+
+  @override
+  String get templateHosting => 'Dîner avec des invités';
+
+  @override
+  String get templateHostingItems =>
+      'Prévoir le menu|Boissons|Apéritif|Glaçons|Ranger le salon|Chaises en plus|Playlist|Bougies';
+
+  @override
+  String get templateGifts => 'Idées cadeaux';
+
+  @override
+  String get templateGiftsItems =>
+      'Un livre qui lui plairait|Places de concert ou de théâtre|Quelque chose de douillet à porter|Une sortie à deux|Quelque chose pour la maison|Une carte écrite à la main';
+
+  @override
+  String get templateMoving => 'Déménagement';
+
+  @override
+  String get templateMovingItems =>
+      'Réserver les déménageurs|Cartons et scotch|Étiqueter chaque carton|Changer d’adresse|Transférer internet|Relever les compteurs|Nettoyer l’ancien logement|Rendre les clés';
+
+  @override
+  String get templateCleaning => 'Grand ménage de printemps';
+
+  @override
+  String get templateCleaningItems =>
+      'Fenêtres|Frigo|Four|Armoires|Sous les lits|Balcon|Rideaux|Carrelage de la salle de bain';
+
+  @override
   String get create => 'Créer';
 
   @override

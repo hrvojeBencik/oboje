@@ -260,6 +260,90 @@ abstract class AppLocalizations {
   /// **'Notes, photos, cost, due dates'**
   String get listTypeComplexHint;
 
+  /// No description provided for @templateStartFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a template'**
+  String get templateStartFrom;
+
+  /// No description provided for @templateItemCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String templateItemCount(int count);
+
+  /// No description provided for @templateGroceries.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly groceries'**
+  String get templateGroceries;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk|Bread|Eggs|Fruit|Vegetables|Coffee|Pasta|Cheese|Toilet paper'**
+  String get templateGroceriesItems;
+
+  /// No description provided for @templateTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip packing'**
+  String get templateTrip;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'Passports|Phone chargers|Toothbrushes|Medicines|Sunglasses|Swimwear|Travel adapter|Snacks for the road|Something to read'**
+  String get templateTripItems;
+
+  /// No description provided for @templateHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting dinner'**
+  String get templateHosting;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the menu|Drinks|Snacks|Ice|Tidy the living room|Extra chairs|Playlist|Candles'**
+  String get templateHostingItems;
+
+  /// No description provided for @templateGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift ideas'**
+  String get templateGifts;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'A book they\'d love|Concert or theatre tickets|Something cosy to wear|A day out together|Something for the home|A handwritten card'**
+  String get templateGiftsItems;
+
+  /// No description provided for @templateMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving house'**
+  String get templateMoving;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'Book the movers|Boxes and tape|Label every box|Change your address|Move the internet|Read the meters|Clean the old place|Hand back the keys'**
+  String get templateMovingItems;
+
+  /// No description provided for @templateCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Spring cleaning'**
+  String get templateCleaning;
+
+  /// Template list items, separated by |, in list order.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows|Fridge|Oven|Wardrobes|Under the beds|Balcony|Curtains|Bathroom tiles'**
+  String get templateCleaningItems;
+
   /// No description provided for @create.
   ///
   /// In en, this message translates to:

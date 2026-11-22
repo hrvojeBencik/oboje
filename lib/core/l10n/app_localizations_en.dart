@@ -87,6 +87,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listTypeComplexHint => 'Notes, photos, cost, due dates';
 
   @override
+  String get templateStartFrom => 'Start from a template';
+
+  @override
+  String templateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get templateGroceries => 'Weekly groceries';
+
+  @override
+  String get templateGroceriesItems =>
+      'Milk|Bread|Eggs|Fruit|Vegetables|Coffee|Pasta|Cheese|Toilet paper';
+
+  @override
+  String get templateTrip => 'Trip packing';
+
+  @override
+  String get templateTripItems =>
+      'Passports|Phone chargers|Toothbrushes|Medicines|Sunglasses|Swimwear|Travel adapter|Snacks for the road|Something to read';
+
+  @override
+  String get templateHosting => 'Hosting dinner';
+
+  @override
+  String get templateHostingItems =>
+      'Plan the menu|Drinks|Snacks|Ice|Tidy the living room|Extra chairs|Playlist|Candles';
+
+  @override
+  String get templateGifts => 'Gift ideas';
+
+  @override
+  String get templateGiftsItems =>
+      'A book they\'d love|Concert or theatre tickets|Something cosy to wear|A day out together|Something for the home|A handwritten card';
+
+  @override
+  String get templateMoving => 'Moving house';
+
+  @override
+  String get templateMovingItems =>
+      'Book the movers|Boxes and tape|Label every box|Change your address|Move the internet|Read the meters|Clean the old place|Hand back the keys';
+
+  @override
+  String get templateCleaning => 'Spring cleaning';
+
+  @override
+  String get templateCleaningItems =>
+      'Windows|Fridge|Oven|Wardrobes|Under the beds|Balcony|Curtains|Bathroom tiles';
+
+  @override
   String get create => 'Create';
 
   @override
