@@ -10,8 +10,8 @@ import 'store_demo_ids.dart';
 /// current.
 ///
 /// Money: Ana is `user1`. This month Ana paid 405,20 and Luka 319,60 of
-/// shared expenses, so Luka owes Ana 42,80; last month's gap (31,00) was
-/// settled by Luka on the 26th, before this month starts.
+/// shared expenses (724,80 spent together). The settlement on last
+/// month's 26th is 1.0 data; 1.1 hides it.
 class StoreDemoSeeder {
   StoreDemoSeeder(this._db);
 

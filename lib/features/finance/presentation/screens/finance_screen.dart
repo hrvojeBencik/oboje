@@ -10,8 +10,8 @@ import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
 
-/// Finance tab: header with a segment-aware add action, month summary,
-/// settle-up line, and the Transactions/Funds segments, matching
+/// Finance tab: header with a segment-aware add action, month summary
+/// and the Transactions/Funds segments, matching
 /// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html` /
 /// `EmptyFinance.dc.html`.
 @RoutePage()

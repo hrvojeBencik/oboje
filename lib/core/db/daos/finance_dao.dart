@@ -18,8 +18,8 @@ part 'finance_dao.g.dart';
 const _sqliteConstraintUnique = 2067;
 
 /// Reads and writes [Transactions], [Funds] and [Categories], plus the
-/// derived values computed from them (fund balance, monthly spend,
-/// settle-up). Recurring rules live in [RecurringRulesDao].
+/// derived values computed from them (fund balance, monthly
+/// spend). Recurring rules live in [RecurringRulesDao].
 ///
 /// Every write also enqueues an outbox row for the sync engine;
 /// `applyRemote*` methods apply incoming remote changes with

@@ -60,6 +60,34 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('a month with only income keeps the hero, not the empty state', (
+    tester,
+  ) async {
+    final FinanceRepository finance = getIt<FinanceRepository>();
+    await tester.runAsync(() async {
+      final Category salary = await finance.addCategory(
+        name: 'Salary',
+        icon: '💼',
+        color: '#4A6B5D',
+        kind: CategoryKind.income,
+      );
+      await finance.addTransaction(
+        amount: 250000,
+        type: TransactionType.income,
+        categoryId: salary.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+    });
+
+    await pumpHome(tester);
+
+    expect(find.text("You're all set"), findsNothing);
+    expect(find.byType(AppAmountText), findsWidgets);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('renders every section once lists, spend and events exist', (
     tester,
   ) async {

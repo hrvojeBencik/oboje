@@ -97,14 +97,14 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   /// [text].
   final Color partnerSoft;
 
-  /// Money owed to you, income, synced state, success ticks. Text or icon
+  /// Income, goals reached, synced state, success ticks. Text or icon
   /// on [bg] and [surface].
   final Color positive;
 
   /// Background of success badges; pair with [positive].
   final Color positiveSoft;
 
-  /// Money you owe, destructive actions, over budget, sync errors. Text or
+  /// Destructive actions, over budget, sync errors. Text or
   /// icon on [bg] and [surface].
   final Color negative;
 
@@ -116,7 +116,7 @@ class AppColorTokens extends ThemeExtension<AppColorTokens> {
   /// [bg] and [surface].
   final Color warning;
 
-  /// The one hero card per screen: running balance, pinned countdown.
+  /// The one hero card per screen: month spend, pinned countdown.
   /// Cobalt in dark, ink in light.
   final Color hero;
 

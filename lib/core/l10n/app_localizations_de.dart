@@ -1788,21 +1788,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String widgetSpentTogether(String amount, String monthNumber) {
     String _temp0 = intl.Intl.selectLogic(monthNumber, {
-      '1': 'Januar',
-      '2': 'Februar',
-      '3': 'März',
-      '4': 'April',
-      '5': 'Mai',
-      '6': 'Juni',
-      '7': 'Juli',
-      '8': 'August',
-      '9': 'September',
-      '10': 'Oktober',
-      '11': 'November',
-      '12': 'Dezember',
-      'other': 'diesem Monat',
+      '1': 'im Januar',
+      '2': 'im Februar',
+      '3': 'im März',
+      '4': 'im April',
+      '5': 'im Mai',
+      '6': 'im Juni',
+      '7': 'im Juli',
+      '8': 'im August',
+      '9': 'im September',
+      '10': 'im Oktober',
+      '11': 'im November',
+      '12': 'im Dezember',
+      'other': 'in diesem Monat',
     });
-    return '$amount gemeinsam ausgegeben im $_temp0';
+    return '$amount gemeinsam ausgegeben $_temp0';
   }
 
   @override

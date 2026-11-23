@@ -37,8 +37,8 @@ abstract final class AppHaptics {
   /// Checking off an item, marking something done.
   static void toggleOn() => _fire(HapticFeedback.mediumImpact);
 
-  /// Something was saved or completed (expense, event, list, settle up,
-  /// pairing connected).
+  /// Something was saved or completed (expense, event, list, pairing
+  /// connected).
   static void success() => _fire(
     _isIos ? HapticFeedback.successNotification : HapticFeedback.mediumImpact,
   );

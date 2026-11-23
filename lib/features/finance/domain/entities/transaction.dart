@@ -10,7 +10,8 @@ part 'transaction.freezed.dart';
 /// row was materialized from a `RecurringRule` (recurring_rule.dart);
 /// [sourceItemId] when it was created from a purchased list item.
 /// [user1ShareBps] is user1's share of an expense in basis points
-/// (0..10000, 5000 = split in half); see `balance.dart`.
+/// (0..10000, 5000 = split in half). 1.1 no longer uses it for a
+/// running balance, but keeps it so rows from 1.0 round-trip.
 @freezed
 abstract class Transaction with _$Transaction {
   const factory Transaction({

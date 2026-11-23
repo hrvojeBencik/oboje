@@ -17,13 +17,15 @@ import 'home_upcoming_card.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
 
 /// Nothing at all to show: no active lists, no countdown/upcoming events,
-/// no partner activity and no expense this month.
+/// no partner activity and no money in or out this month. A month with
+/// only income still shows the €0,00 hero, so the couple sees it counted.
 bool _isEmpty(HomeData data) =>
     data.countdown == null &&
     data.activeLists.isEmpty &&
     data.upcoming.isEmpty &&
     data.activity.isEmpty &&
-    data.monthSpend.expenseCount == 0;
+    data.monthSpend.expenseCount == 0 &&
+    data.monthSpend.income == 0;
 
 /// The sliver body of `HomeScreen` (inside its large-title scroll view): a loading spinner, the empty
 /// state when there is nothing at all, or every section in order
