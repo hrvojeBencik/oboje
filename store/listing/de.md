@@ -50,10 +50,15 @@ Nutzungsbedingungen (EULA): https://oboje.app/terms
 Datenschutzerklärung: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (248/4000)
+**What's New in 1.1** (494/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Willkommen bei Oboje 1.0, dem ersten Release. Erstellt gemeinsame Listen, behaltet Ausgaben und Erspartes im Blick, plant in einem gemeinsamen Kalender und erhaltet Erinnerungen auf beiden Handys. Wir freuen uns auf dein Feedback: support@oboje.app
+Neu in Oboje 1.1:
+• Startet eine Liste aus einer von sechs Vorlagen, etwa Wocheneinkauf oder Reisegepäck.
+• Markiert wiederkehrende Zahlungen als Abos und seht, was sie euch zusammen jeden Monat kosten.
+• Die Startseite zeigt, was ihr diesen Monat gemeinsam ausgegeben habt. Neuer Look für die Widgets.
+• Schulden ausgleichen ist weg, damit Geld einfach bleibt.
+• Neuer Willkommensbildschirm, dazu Fixes bei Google-Anmeldung, Partnernamen nach dem Verbinden und Wiederherstellen von Oboje Plus.
 ```
 
 ### Google Play

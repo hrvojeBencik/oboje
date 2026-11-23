@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2420/4000 characters)
+**Description** (2465/4000 characters)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -37,7 +37,7 @@ FUNCIONA CUANDO NO HAY COBERTURA
 Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
 
 FÁCIL DE EMPEZAR
-Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés y croata.
+Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés, croata, alemán, francés, italiano, portugués y turco.
 
 TUS DATOS, CON CUIDADO
 Sin anuncios, sin rastreo, sin venta de datos. Todo lo que comparten solo lo ven ustedes dos. Puedes eliminar tu cuenta en cualquier momento desde la propia app.
@@ -50,10 +50,15 @@ Términos de uso (EULA): https://oboje.app/terms
 Política de privacidad: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (247/4000)
+**What's New in 1.1** (498/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Te damos la bienvenida a Oboje 1.0, la primera versión. Crea listas compartidas, controla gastos y ahorros juntos, planifica con un calendario compartido y recibe recordatorios en los dos móviles. Nos encantaría saber qué opinas: support@oboje.app
+Novedades de Oboje 1.1:
+• Crea una lista desde una de seis plantillas, como la compra semanal o la maleta de viaje.
+• Marca los pagos recurrentes como suscripciones y mira cuánto os cuestan juntos cada mes.
+• Inicio muestra lo que habéis gastado juntos este mes. Los widgets tienen un aspecto nuevo.
+• Ya no hay ajuste de cuentas, así Dinero sigue siendo sencillo.
+• Nueva pantalla de bienvenida y correcciones: inicio de sesión con Google, nombre de la pareja tras conectar y restaurar Oboje Plus.
 ```
 
 ### Google Play
@@ -63,7 +68,7 @@ Te damos la bienvenida a Oboje 1.0, la primera versión. Crea listas compartidas
 | Title | 30 | 29 | Oboje: Listas y Dinero de Dos |
 | Short description | 80 | 69 | Listas, gastos, ahorros y calendario para dos, siempre sincronizados. |
 
-**Full description** (2420/4000 characters; same text as the App Store description)
+**Full description** (2465/4000 characters; same text as the App Store description)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -89,7 +94,7 @@ FUNCIONA CUANDO NO HAY COBERTURA
 Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
 
 FÁCIL DE EMPEZAR
-Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés y croata.
+Inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés, croata, alemán, francés, italiano, portugués y turco.
 
 TUS DATOS, CON CUIDADO
 Sin anuncios, sin rastreo, sin venta de datos. Todo lo que comparten solo lo ven ustedes dos. Puedes eliminar tu cuenta en cualquier momento desde la propia app.

@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2171/4000 characters)
+**Description** (2226/4000 characters)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -37,7 +37,7 @@ WORKS WHEN YOUR SIGNAL DOESN'T
 Oboje keeps a copy on your phone, so you can use it in the shop's basement or on a plane, and it syncs when you are back online.
 
 SIMPLE TO START
-Sign in with Apple, Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English and Croatian.
+Sign in with Apple, Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English, Croatian, German, French, Spanish, Italian, Portuguese and Turkish.
 
 YOUR DATA, TREATED WITH CARE
 No ads, no tracking, no selling of data. Everything you share is visible only to the two of you. You can delete your account at any time from inside the app.
@@ -50,10 +50,15 @@ Terms of Use (EULA): https://oboje.app/terms
 Privacy Policy: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (217/4000)
+**What's New in 1.1** (430/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Welcome to Oboje 1.0, the first release. Create shared lists, track expenses and savings together, plan with a shared calendar, and get reminders on both phones. We would love to hear what you think: support@oboje.app
+Oboje 1.1 is here:
+• Start a list from one of six templates, like weekly groceries or trip packing.
+• Mark recurring payments as subscriptions and see what they cost you together each month.
+• Home shows what you've spent together this month, and the widgets have a new look.
+• Settling up is gone, so Money stays simple.
+• A new welcome screen, plus fixes for Google sign-in, partner names after pairing and restoring Oboje Plus.
 ```
 
 ### Google Play
@@ -63,7 +68,7 @@ Welcome to Oboje 1.0, the first release. Create shared lists, track expenses and
 | Title | 30 | 28 | Oboje: Couples Lists & Money |
 | Short description | 80 | 71 | Shared lists, expenses, savings and a calendar for two, always in sync. |
 
-**Full description** (2171/4000 characters; same text as the App Store description)
+**Full description** (2226/4000 characters; same text as the App Store description)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -89,7 +94,7 @@ WORKS WHEN YOUR SIGNAL DOESN'T
 Oboje keeps a copy on your phone, so you can use it in the shop's basement or on a plane, and it syncs when you are back online.
 
 SIMPLE TO START
-Sign in with Apple, Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English and Croatian.
+Sign in with Apple, Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English, Croatian, German, French, Spanish, Italian, Portuguese and Turkish.
 
 YOUR DATA, TREATED WITH CARE
 No ads, no tracking, no selling of data. Everything you share is visible only to the two of you. You can delete your account at any time from inside the app.

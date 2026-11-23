@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2219/4000 characters)
+**Description** (2291/4000 characters)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -37,7 +37,7 @@ RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
 
 JEDNOSTAVAN POČETAK
-Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom i engleskom.
+Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
 
 VAŠI PODACI POD BRIGOM
 Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo vas dvoje. Račun možete izbrisati bilo kada iz aplikacije.
@@ -50,10 +50,15 @@ Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
-**What's New in 1.0** (218/4000)
+**What's New in 1.1** (475/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Dobro došli u Oboje 1.0, prvo izdanje. Izradite zajedničke liste, zajedno pratite troškove i štednju, planirajte u zajedničkom kalendaru i primajte podsjetnike na oba mobitela. Javite nam što mislite: support@oboje.app
+Stiglo je Oboje 1.1:
+• Započnite listu iz jednog od šest predložaka, poput tjedne kupnje ili pakiranja za put.
+• Označite ponavljajuća plaćanja kao pretplate i vidite koliko vas zajedno koštaju svaki mjesec.
+• Početna pokazuje koliko ste zajedno potrošili ovaj mjesec, a widgeti imaju novi izgled.
+• Poravnanje dugova je uklonjeno, pa Novac ostaje jednostavan.
+• Novi zaslon dobrodošlice te ispravci za prijavu Googleom, ime partnera nakon povezivanja i vraćanje Oboje Plusa.
 ```
 
 ### Google Play
@@ -63,7 +68,7 @@ Dobro došli u Oboje 1.0, prvo izdanje. Izradite zajedničke liste, zajedno prat
 | Title | 30 | 29 | Oboje: popisi i novac u dvoje |
 | Short description | 80 | 74 | Zajedničke liste, troškovi, štednja i kalendar za dvoje, uvijek usklađeni. |
 
-**Full description** (2219/4000 characters; same text as the App Store description)
+**Full description** (2291/4000 characters; same text as the App Store description)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -89,7 +94,7 @@ RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
 
 JEDNOSTAVAN POČETAK
-Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom i engleskom.
+Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
 
 VAŠI PODACI POD BRIGOM
 Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo vas dvoje. Račun možete izbrisati bilo kada iz aplikacije.

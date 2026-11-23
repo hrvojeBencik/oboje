@@ -14,9 +14,27 @@ import play
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LANGS = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it-IT", "tr": "tr-TR", "pt": "pt-BR"}
-NOTES = {"en-US": "First release of Oboje.", "hr": "Prvo izdanje Oboja.", "de-DE": "Erste Version von Oboje.",
-         "fr-FR": "Première version d'Oboje.", "es-ES": "Primera versión de Oboje.", "it-IT": "Prima versione di Oboje.",
-         "tr-TR": "Oboje'nin ilk sürümü.", "pt-BR": "Primeira versão do Oboje."}
+
+
+def app_version():
+    """The version name from pubspec.yaml (`1.1.0+12` -> `1.1.0`)."""
+    m = re.search(r"^version:\s*([^+\s]+)", open(os.path.join(ROOT, "pubspec.yaml"), encoding="utf-8").read(), re.M)
+    return m.group(1)
+
+
+def release_notes():
+    """Each language's "What's New in <major.minor>" block from store/listing/<code>.md (Play allows 500)."""
+    short = ".".join(app_version().split(".")[:2])
+    notes = {}
+    for code, lang in LANGS.items():
+        text = open(os.path.join(ROOT, "store", "listing", code + ".md"), encoding="utf-8").read()
+        m = re.search(r"\*\*What's New in %s\*\*[^\n]*\n\n```\n(.*?)\n```" % re.escape(short), text, re.S)
+        if not m:
+            sys.exit("no \"What's New in %s\" block in %s.md" % (short, code))
+        if len(m.group(1).strip()) > 500:
+            sys.exit("What's New in %s.md is over Play's 500 characters" % code)
+        notes[lang] = m.group(1).strip()
+    return notes
 
 
 def ok(r, what):
@@ -126,8 +144,8 @@ def release(aab, track, dry):
     vc = b["versionCode"]
     print("bundle versionCode", vc)
     ok(play.call("PUT", "/edits/%s/tracks/%s" % (edit, track), {"track": track, "releases": [{
-        "name": "1.0.0 (%s)" % vc, "status": "completed", "versionCodes": [str(vc)],
-        "releaseNotes": [{"language": l, "text": t} for l, t in NOTES.items()]}]}), "track")
+        "name": "%s (%s)" % (app_version(), vc), "status": "completed", "versionCodes": [str(vc)],
+        "releaseNotes": [{"language": l, "text": t} for l, t in release_notes().items()]}]}), "track")
     finish(edit, dry)
 
 

@@ -93,6 +93,14 @@ def parse_listing(code):
     desc = re.search(r"\*\*[^*\n]*\*\*[^\n]*\n\n```\n(.*?)\n```", app_store, re.S).group(1).strip()
     d = dict(name=row("Name"), subtitle=row("Subtitle"), promo=row("Promotional text"),
              keywords=row("Keywords"), description=desc)
+    news = re.search(r"\*\*What's New in ([^*\n]+)\*\*[^\n]*\n\n```\n(.*?)\n```", app_store, re.S)
+    short = ".".join(VERSION.split(".")[:2])  # "1.1.0" -> "1.1"
+    if news and news.group(1).strip() == short:
+        d["whats_new"] = news.group(2).strip()
+        if len(d["whats_new"]) > 4000:
+            sys.exit("TOO LONG %s.md What's New" % code)
+    elif VERSION != "1.0":
+        sys.exit("no \"What's New in %s\" block in %s.md" % (short, code))
     for k, limit in LIMITS.items():
         if not d.get(k):
             sys.exit("missing %s in %s.md" % (k, code))
@@ -201,6 +209,8 @@ def version_texts(vid, data):
         d = data[code]
         attrs = dict(description=d["description"], keywords=d["keywords"], promotionalText=d["promo"],
                      marketingUrl=MARKETING, supportUrl=SUPPORT)
+        if d.get("whats_new"):  # the first version may not have What's New
+            attrs["whatsNew"] = d["whats_new"]
         if loc in existing:
             write("PATCH", "/v1/appStoreVersionLocalizations/" + existing[loc], {"data": {
                 "type": "appStoreVersionLocalizations", "id": existing[loc], "attributes": attrs}}, "version text " + loc)

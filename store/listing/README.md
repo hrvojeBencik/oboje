@@ -20,7 +20,7 @@ Portuguese: the app's `pt` is Brazilian Portuguese, so its store listing is
 | App Store | Promotional text | 170 |
 | App Store | Keywords | 100 (comma separated, no spaces, no word from name/subtitle) |
 | App Store | Description | 4000 |
-| App Store | What's New | 4000 |
+| App Store | What's New | 4000 (keep it under 500: the same block is Google Play's release notes) |
 | Google Play | Title | 30 |
 | Google Play | Short description | 80 |
 | Google Play | Full description | 4000 |
