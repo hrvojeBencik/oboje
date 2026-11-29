@@ -8,13 +8,17 @@ import 'package:oboje_app/features/shortcuts/domain/app_action_dispatcher.dart';
 import 'shortcuts_fakes.dart';
 
 class _FakeSource implements DeepLinkSource {
-  _FakeSource([this.initial]);
+  _FakeSource([this.initial, this.delay = Duration.zero]);
 
   final Uri? initial;
+  final Duration delay;
   final StreamController<Uri> controller = StreamController<Uri>.broadcast();
 
   @override
-  Future<Uri?> initialLink() async => initial;
+  Future<Uri?> initialLink() async {
+    await Future<void>.delayed(delay);
+    return initial;
+  }
 
   @override
   Stream<Uri> get links => controller.stream;
@@ -129,4 +133,44 @@ void main() {
       expect(h.added, ['a:Milk']);
     },
   );
+
+  test('a replay is suppressed however long the session takes', () async {
+    final DispatcherHarness h = DispatcherHarness(
+      lists: [list('a', 'Groceries')],
+    );
+    AppActionDispatcher.sessionTimeout = const Duration(seconds: 5);
+    final Uri link = Uri.parse('oboje://shopping?list=a');
+    final _FakeSource source = _FakeSource(link);
+    build(h, source);
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    source.controller.add(link);
+    await _pump();
+    h.ready();
+    await _pump();
+    expect(h.ui.calls, ['shopping:a']);
+  });
+
+  test('a replay that arrives before the launch link is read', () async {
+    final DispatcherHarness h = paired();
+    final Uri link = Uri.parse('oboje://shopping?list=a');
+    final _FakeSource source = _FakeSource(
+      link,
+      const Duration(milliseconds: 50),
+    );
+    build(h, source);
+    source.controller.add(link);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    expect(h.ui.calls, ['shopping:a']);
+  });
+
+  test('the same link tapped again after launch is handled', () async {
+    final DispatcherHarness h = paired();
+    final Uri link = Uri.parse('oboje://shopping?list=a');
+    final _FakeSource source = _FakeSource(link);
+    build(h, source);
+    await _pump();
+    source.controller.add(link);
+    await _pump();
+    expect(h.ui.calls, ['shopping:a', 'shopping:a']);
+  });
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 
@@ -12,6 +13,23 @@ import '../../calendar/presentation/widgets/add_event_sheet.dart';
 import '../../finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../lists/presentation/widgets/quick_add_item_sheet.dart';
 import '../domain/app_action_ui.dart';
+
+/// What opening shopping mode for a list does, given the page on top.
+enum ShoppingNavigation { push, replace, none }
+
+/// Opening shopping mode must be idempotent: a widget cold start can deliver
+/// the same request twice, and a second page would need two taps to close.
+@visibleForTesting
+ShoppingNavigation shoppingNavigation(
+  String topRouteName,
+  Object? topRouteArgs,
+  String listId,
+) {
+  if (topRouteName != ShoppingModeRoute.name) return ShoppingNavigation.push;
+  final bool sameList =
+      topRouteArgs is ShoppingModeRouteArgs && topRouteArgs.listId == listId;
+  return sameList ? ShoppingNavigation.none : ShoppingNavigation.replace;
+}
 
 /// [AppActionUi] on the real app: sheets and routes are opened through
 /// [RootNavigator]'s overlay context, so no widget has to host them.
@@ -62,7 +80,15 @@ class RootAppActionUi implements AppActionUi {
 
   @override
   void openShopping(String listId) {
-    unawaited(_router.push(ShoppingModeRoute(listId: listId)));
+    final RouteData top = _router.current;
+    switch (shoppingNavigation(top.name, top.args, listId)) {
+      case ShoppingNavigation.none:
+        return;
+      case ShoppingNavigation.replace:
+        unawaited(_router.replace(ShoppingModeRoute(listId: listId)));
+      case ShoppingNavigation.push:
+        unawaited(_router.push(ShoppingModeRoute(listId: listId)));
+    }
   }
 
   @override
