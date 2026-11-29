@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import '../../../../core/db/converters.dart' show Payer;
+import '../../../../core/db/converters.dart' show Frequency, Payer;
 import '../../../attachments/domain/entities/attachment.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -37,6 +37,7 @@ sealed class AddTransactionState with _$AddTransactionState {
   /// state, so the user's input survives a failed save. Cleared via
   /// `AddTransactionCubit.clearError` once the sheet has shown it.
   /// [receipts] are the photos attached to the transaction so far.
+  /// [repeat] is how often a new transaction repeats; `null` is never.
   const factory AddTransactionState.editing({
     required AddTransactionType type,
     required String amountInput,
@@ -45,6 +46,7 @@ sealed class AddTransactionState with _$AddTransactionState {
     required Payer payer,
     required DateTime date,
     @Default('') String note,
+    Frequency? repeat,
     @Default(false) bool submitting,
     @Default(<Category>[]) List<Category> categories,
     @Default(<Fund>[]) List<Fund> funds,

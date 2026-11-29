@@ -100,6 +100,21 @@ abstract class FinanceRepository {
     String? sourceItemId,
   });
 
+  /// [addTransaction] for an expense, income or fund deposit that repeats
+  /// every [frequency] from [occurredOn]: creates the recurring rule too,
+  /// without ever doubling the first occurrence.
+  Future<Transaction> addRecurringTransaction({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    required DateTime occurredOn,
+    String? note,
+    String? sourceItemId,
+    required Frequency frequency,
+  });
+
   Future<void> updateTransaction(
     String transactionId, {
     int? amount,

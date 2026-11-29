@@ -8,7 +8,7 @@ import 'package:oboje_app/shared/widgets/app_amount_numpad.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/db/converters.dart'
-    show CategoryKind, Payer, TransactionType;
+    show CategoryKind, Frequency, Payer, TransactionType;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -18,6 +18,7 @@ import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/entities/fund.dart';
+import 'package:oboje_app/features/finance/domain/entities/recurring_rule.dart';
 import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
@@ -25,6 +26,8 @@ import 'package:oboje_app/features/finance/domain/usecases/add_transaction_use_c
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_state.dart';
 import 'package:oboje_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/transaction_pickers.dart'
+    show isSameDay;
 import 'package:oboje_app/shared/widgets/app_button.dart';
 import 'package:oboje_app/shared/widgets/app_picker_row.dart';
 
@@ -416,6 +419,97 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('splitChip')), findsNothing);
 
+    await disposeTree(tester);
+  });
+
+  testWidgets('Repeat starts on Never and saving then creates no rule', (
+    tester,
+  ) async {
+    await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+    await typeKeys(tester, ['8']);
+
+    expect(inChip('repeatChip', 'Repeat'), findsOneWidget);
+
+    await tester.tap(primaryButton('Add expense'));
+    await tester.pumpAndSettle();
+
+    expect(await savedTransactions(tester), hasLength(1));
+    late List<RecurringRule> rules;
+    await tester.runAsync(() async {
+      rules = await getIt<FinanceRepository>().watchRules().first;
+    });
+    expect(rules, isEmpty);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('choosing Monthly saves the rule and exactly one transaction '
+      'for the chosen day', (tester) async {
+    final Category groceries = await seedCategory(tester, 'Groceries');
+    await pumpSheetOpener(tester);
+    await typeKeys(tester, ['8']);
+
+    await tapChip(tester, 'repeatChip');
+    await tester.tap(find.byKey(const Key('repeatOption_monthly')));
+    await tester.pumpAndSettle();
+    expect(inChip('repeatChip', 'Every month'), findsOneWidget);
+
+    await tapChip(tester, 'dateChip');
+    await tester.tap(find.text('Yesterday'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(primaryButton('Add expense'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddTransactionSheet), findsNothing);
+
+    final List<Transaction> transactions = await savedTransactions(tester);
+    late List<RecurringRule> rules;
+    await tester.runAsync(() async {
+      rules = await getIt<FinanceRepository>().watchRules().first;
+    });
+    final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+    expect(rules, hasLength(1));
+    expect(rules.single.frequency, Frequency.monthly);
+    expect(rules.single.amount, 800);
+    expect(rules.single.categoryId, groceries.id);
+    expect(rules.single.nextRunOn.isAfter(DateTime.now()), isTrue);
+    expect(transactions, hasLength(1));
+    expect(transactions.single.recurringRuleId, rules.single.id);
+    expect(isSameDay(transactions.single.occurredOn, yesterday), isTrue);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('Repeat is offered for new transactions only, never for edits '
+      'or withdrawals', (tester) async {
+    final Category groceries = await seedCategory(tester, 'Groceries');
+    late Transaction existing;
+    await tester.runAsync(() async {
+      existing = await getIt<FinanceRepository>().addTransaction(
+        amount: 1250,
+        type: TransactionType.expense,
+        categoryId: groceries.id,
+        paidBy: Payer.user1,
+        occurredOn: DateTime.now(),
+      );
+    });
+
+    await pumpSheetOpener(
+      tester,
+      prefill: AddTransactionPrefill.existing(existing),
+    );
+    expect(find.byKey(const Key('repeatChip')), findsNothing);
+    await disposeTree(tester);
+
+    await pumpSheetOpener(
+      tester,
+      prefill: const AddTransactionPrefill(
+        initialType: AddTransactionType.fund,
+        fixedType: TransactionType.fundWithdrawal,
+      ),
+    );
+    expect(find.byKey(const Key('repeatChip')), findsNothing);
     await disposeTree(tester);
   });
 
@@ -829,5 +923,6 @@ class _AlwaysInsufficientFunds implements AddTransactionUseCase {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    Frequency? repeat,
   }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));
 }

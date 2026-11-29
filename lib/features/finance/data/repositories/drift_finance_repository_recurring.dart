@@ -51,6 +51,68 @@ mixin _RecurringMixin {
     return (await _db.recurringRulesDao.getRule(id))!.toEntity();
   }
 
+  /// Records a transaction that repeats: the rule and its first
+  /// occurrence are written together. The rule starts at [occurredOn], and
+  /// the transaction takes the id `materializeDueRules` would derive for
+  /// that occurrence, so the materializer recognises it as already there
+  /// (the unique index skips it) and only advances the rule, creating the
+  /// missed occurrences if [occurredOn] is in the past.
+  Future<Transaction> addRecurringTransaction({
+    required int amount,
+    required TransactionType type,
+    String? categoryId,
+    String? fundId,
+    required Payer paidBy,
+    required DateTime occurredOn,
+    String? note,
+    String? sourceItemId,
+    required Frequency frequency,
+  }) async {
+    assert(
+      type == TransactionType.expense ||
+          type == TransactionType.income ||
+          type == TransactionType.fundDeposit,
+      'only expenses, income and fund deposits can repeat',
+    );
+    final partnershipId = _current.requirePartnershipId();
+    final firstOn = dateOnly(occurredOn);
+    final id = await _db.transaction(() async {
+      final rule = await addRule(
+        amount: amount,
+        type: type,
+        categoryId: categoryId,
+        fundId: fundId,
+        paidBy: paidBy,
+        note: note,
+        frequency: frequency,
+        nextRunOn: firstOn,
+      );
+      final now = _clock.now();
+      final id = deterministicId(rule.id, dateOnlyToJson(firstOn));
+      await _db.financeDao.upsertTransaction(
+        TransactionsCompanion.insert(
+          id: id,
+          partnershipId: partnershipId,
+          createdBy: _current.userId!,
+          createdAt: now,
+          updatedAt: now,
+          amount: amount,
+          type: type,
+          categoryId: Value(categoryId),
+          fundId: Value(fundId),
+          paidBy: paidBy,
+          occurredOn: firstOn,
+          note: Value(note),
+          recurringRuleId: Value(rule.id),
+          sourceItemId: Value(sourceItemId),
+        ),
+      );
+      return id;
+    });
+    await materializeDueRules(_clock.now());
+    return (await _db.financeDao.getTransaction(id))!.toEntity();
+  }
+
   Future<void> updateRule(
     String ruleId, {
     int? amount,

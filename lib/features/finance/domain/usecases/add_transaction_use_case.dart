@@ -1,12 +1,14 @@
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/db/converters.dart' show Payer, TransactionType;
+import '../../../../core/db/converters.dart'
+    show Frequency, Payer, TransactionType;
 import '../entities/transaction.dart';
 import '../repositories/finance_repository.dart';
 import '../../../../core/analytics/analytics.dart';
 
 /// Records a money movement (spec §5.3, `AddExpense.dc.html`): an
-/// expense, income, or a fund deposit/withdrawal.
+/// expense, income, or a fund deposit/withdrawal. With [repeat] the
+/// transaction is also set up as a recurring rule.
 @injectable
 class AddTransactionUseCase {
   const AddTransactionUseCase(this._repository);
@@ -23,18 +25,31 @@ class AddTransactionUseCase {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    Frequency? repeat,
   }) async {
-    final Transaction result = await _repository.addTransaction(
-      amount: amount,
-      type: type,
-      categoryId: categoryId,
-      fundId: fundId,
-      paidBy: paidBy,
-      occurredOn: occurredOn,
-      user1ShareBps: user1ShareBps,
-      note: note,
-      sourceItemId: sourceItemId,
-    );
+    final Transaction result = repeat == null
+        ? await _repository.addTransaction(
+            amount: amount,
+            type: type,
+            categoryId: categoryId,
+            fundId: fundId,
+            paidBy: paidBy,
+            occurredOn: occurredOn,
+            user1ShareBps: user1ShareBps,
+            note: note,
+            sourceItemId: sourceItemId,
+          )
+        : await _repository.addRecurringTransaction(
+            amount: amount,
+            type: type,
+            categoryId: categoryId,
+            fundId: fundId,
+            paidBy: paidBy,
+            occurredOn: occurredOn,
+            note: note,
+            sourceItemId: sourceItemId,
+            frequency: repeat,
+          );
     Analytics.track(
       AnalyticsEvent.transactionAdded,
       props: <String, Object?>{
@@ -47,6 +62,16 @@ class AddTransactionUseCase {
         'fromList': sourceItemId != null,
       },
     );
+    if (repeat != null) {
+      Analytics.track(
+        AnalyticsEvent.recurringCreated,
+        props: <String, Object?>{
+          'type': type.name,
+          'frequency': repeat.name,
+          'subscription': false,
+        },
+      );
+    }
     return result;
   }
 }
