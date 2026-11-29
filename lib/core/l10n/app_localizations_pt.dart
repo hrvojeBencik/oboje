@@ -331,7 +331,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileSetupNameHint => 'Seu nome';
 
   @override
-  String get avatarComingSoon => 'Foto em breve';
+  String get profilePhotoChange => 'Alterar foto';
+
+  @override
+  String get profilePhotoRemove => 'Remover foto';
 
   @override
   String get profileNameRequired => 'Digite seu nome';

@@ -13,7 +13,9 @@ import 'core/router/root_navigator.dart';
 import 'core/session/currency_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_cubit.dart';
+import 'features/profile/data/avatar_directory.dart';
 import 'features/session/presentation/widgets/session_navigator.dart';
+import 'shared/widgets/avatar_scope.dart';
 
 /// Root widget: wires the router, theme and localization delegates.
 /// The theme follows the device unless the user picked Light or Dark in
@@ -78,14 +80,17 @@ class ObojeApp extends StatelessWidget {
                         value: dark
                             ? SystemUiOverlayStyle.light
                             : SystemUiOverlayStyle.dark,
-                        child: CurrencyScope(
-                          // Pulse App Control: a required/suggested update
-                          // or maintenance set in the Pulse portal shows
-                          // above the app. Passes [child] through when
-                          // analytics is off.
-                          child: Analytics.controlBuilder(
-                            context,
-                            child ?? const SizedBox.shrink(),
+                        child: AvatarScope(
+                          images: getIt<AvatarDirectory>(),
+                          child: CurrencyScope(
+                            // Pulse App Control: a required/suggested update
+                            // or maintenance set in the Pulse portal shows
+                            // above the app. Passes [child] through when
+                            // analytics is off.
+                            child: Analytics.controlBuilder(
+                              context,
+                              child ?? const SizedBox.shrink(),
+                            ),
                           ),
                         ),
                       );

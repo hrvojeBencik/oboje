@@ -71,9 +71,9 @@
 	<key>NSCalendarsUsageDescription</key>
 	<string>Oboje shows events from your phone's calendars next to your shared ones. They stay on this phone.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Oboje uses the camera to add photos to list items.</string>
+	<string>Oboje uses the camera to take photos for list items and your profile picture.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Oboje uses your photos to attach them to list items.</string>
+	<string>Oboje uses your photos to attach them to list items and to set your profile picture.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

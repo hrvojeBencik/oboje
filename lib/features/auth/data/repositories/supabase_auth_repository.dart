@@ -10,6 +10,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import '../../../../core/config/app_config.dart';
+import '../../../profile/data/avatar_storage.dart';
 import '../../../push/data/push_registrar.dart';
 import '../apple_auth_api.dart';
 import '../sign_in_nonce.dart';
@@ -21,11 +22,12 @@ import '../../domain/repositories/auth_repository.dart';
 /// `FakeAuthRepository` instead (see `core/testing/fake_auth_repository.dart`).
 @LazySingleton(as: AuthRepository, env: [Environment.prod])
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._client, this._push, this._apple);
+  SupabaseAuthRepository(this._client, this._push, this._apple, this._avatars);
 
   final SupabaseClient _client;
   final AppleAuthApi _apple;
   final PushRegistrar _push;
+  final AvatarStorage _avatars;
   bool _googleInitialized = false;
 
   /// Google takes its nonce once, when it is set up, so one serves every
@@ -50,7 +52,17 @@ class SupabaseAuthRepository implements AuthRepository {
       id: user.id,
       email: user.email ?? '',
       displayName: user.userMetadata?['full_name'] as String?,
+      avatarUrl: _providerPhoto(user.userMetadata),
     );
+  }
+
+  /// The photo Google puts in the account (`picture`, or `avatar_url` as
+  /// Supabase names it), asked at 512px instead of Google's default 96px.
+  /// Apple and e-mail accounts have none.
+  static String? _providerPhoto(Map<String, dynamic>? metadata) {
+    final Object? url = metadata?['avatar_url'] ?? metadata?['picture'];
+    if (url is! String || !url.startsWith('https://')) return null;
+    return url.replaceFirst(RegExp(r'=s\d+-c$'), '=s512-c');
   }
 
   @override
@@ -200,7 +212,15 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> deleteAccount() async {
     try {
+      // Storage objects can only be removed through the Storage API, and
+      // only while the session still authorises it, so the photos go
+      // first. Nothing else points at them, so a failure further down
+      // leaves a profile without a photo at worst.
+      await _avatars.deleteAll(_client.auth.currentUser!.id);
       await _client.rpc<void>('delete_account');
+    } on StorageException catch (e) {
+      debugPrint('SupabaseAuthRepository: avatar cleanup failed: ${e.error}');
+      throw const AccountDeletionFailure();
     } on PostgrestException catch (e) {
       // The server answered and refused.
       debugPrint('SupabaseAuthRepository: delete_account failed: ${e.code}');

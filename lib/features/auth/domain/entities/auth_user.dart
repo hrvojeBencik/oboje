@@ -9,5 +9,9 @@ abstract class AuthUser with _$AuthUser {
     required String id,
     required String email,
     String? displayName,
+
+    /// An https URL of the photo the sign-in provider (Google) has for the
+    /// account, or `null`.
+    String? avatarUrl,
   }) = _AuthUser;
 }
