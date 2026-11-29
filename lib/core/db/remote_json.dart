@@ -225,6 +225,7 @@ extension EventRowRemoteJson on EventRow {
     'repeat_rule': enumNameToSnakeCase(repeatRule.name),
     'repeat_until': repeatUntil == null ? null : dateOnlyToJson(repeatUntil!),
     'is_pinned': isPinned,
+    'is_personal': isPersonal,
   };
 }
 
@@ -397,5 +398,7 @@ class RemoteJson {
         ? null
         : dateOnlyFromJson(json['repeat_until']! as String),
     isPinned: json['is_pinned']! as bool,
+    // Absent on rows a 1.0 client created before the column existed.
+    isPersonal: json['is_personal'] as bool? ?? false,
   );
 }

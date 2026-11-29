@@ -74,6 +74,7 @@ void main() {
             'created_at, updated_at, list_id, text, position) VALUES '
             "('old','p','u',1,1,'l','Old',0)",
           );
+          raw.execute(kEventsV7Sql);
           raw.execute(kPartnershipsV5Sql);
           raw.execute(kRecurringRulesV6Sql);
           raw.execute('PRAGMA user_version = 4');

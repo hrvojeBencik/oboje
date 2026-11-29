@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +91,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) {
         // Recurring expenses can be marked as subscriptions.
         await m.addColumn(recurringRules, recurringRules.isSubscription);
+      }
+      if (from < 8) {
+        // Personal ("just me") calendar events.
+        await m.addColumn(events, events.isPersonal);
       }
     },
   );

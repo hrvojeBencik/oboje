@@ -62,3 +62,25 @@ const String kRecurringRulesV6Sql = '''
     is_active INTEGER NOT NULL DEFAULT 1
   )
 ''';
+
+/// `events` as it was at schema version 7 (before `is_personal`).
+const String kEventsV7Sql = '''
+  CREATE TABLE events (
+    id TEXT NOT NULL PRIMARY KEY,
+    partnership_id TEXT NOT NULL,
+    created_by TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER NULL,
+    title TEXT NOT NULL,
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NULL,
+    all_day INTEGER NOT NULL DEFAULT 0,
+    location TEXT NULL,
+    category TEXT NULL,
+    reminder_minutes INTEGER NULL,
+    repeat_rule TEXT NOT NULL DEFAULT 'never',
+    repeat_until INTEGER NULL,
+    is_pinned INTEGER NOT NULL DEFAULT 0
+  )
+''';
