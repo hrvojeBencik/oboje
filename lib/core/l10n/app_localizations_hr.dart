@@ -1814,52 +1814,27 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String widgetSpentTogether(String amount, String monthNumber) {
-    String _temp0 = intl.Intl.selectLogic(monthNumber, {
-      '1': 'siječnju',
-      '2': 'veljači',
-      '3': 'ožujku',
-      '4': 'travnju',
-      '5': 'svibnju',
-      '6': 'lipnju',
-      '7': 'srpnju',
-      '8': 'kolovozu',
-      '9': 'rujnu',
-      '10': 'listopadu',
-      '11': 'studenom',
-      '12': 'prosincu',
-      'other': 'ovom mjesecu',
-    });
-    return '$amount zajedno potrošeno u $_temp0';
-  }
+  String get widgetWhenToday => 'Danas';
 
   @override
-  String get widgetNextToday => 'danas';
+  String get widgetWhenTomorrow => 'Sutra';
 
   @override
-  String get widgetNextTomorrow => 'sutra';
-
-  @override
-  String widgetNextInDays(int count) {
+  String widgetWhenInDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'za $count dana',
-      one: 'za $count dan',
+      other: 'Za $count dana',
+      one: 'Za $count dan',
     );
     return '$_temp0';
   }
 
   @override
-  String get widgetNextNow => 'sada';
+  String get widgetNoUpcoming => 'Nema nadolazećih datuma';
 
   @override
-  String widgetNextEvent(String title, String when) {
-    return '$title · $when';
-  }
-
-  @override
-  String get widgetNothingPlanned => 'Još ništa nije planirano';
+  String get widgetNoUpcomingHint => 'Planirajte nešto zajedno.';
 
   @override
   String get widgetNotPaired => 'Još niste povezani';

@@ -13,8 +13,6 @@ import '../../../core/util/clock.dart';
 import '../../calendar/domain/entities/event.dart';
 import '../../calendar/domain/event_occurrences.dart';
 import '../../calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import '../../finance/domain/entities/month_summary.dart';
-import '../../finance/domain/usecases/watch_month_summary_use_case.dart';
 import '../../lists/domain/entities/list_item.dart';
 import '../../lists/domain/entities/shopping_list.dart';
 import '../../lists/domain/usecases/watch_items_use_case.dart';
@@ -26,10 +24,10 @@ import 'home_widget_writer.dart';
 
 /// Keeps the home-screen widgets' snapshot (see [WidgetSnapshot]) current.
 ///
-/// While a partnership is active it watches this month's spend, the
-/// upcoming events, the lists and the open items of the list the widget
-/// shows (the most recently used one, else the most recently updated),
-/// and hands a rebuilt snapshot to [HomeWidgetWriter], which debounces.
+/// While a partnership is active it watches the upcoming events, the lists
+/// and the open items of the list the widget shows (the most recently used
+/// one, else the most recently updated), and hands a rebuilt snapshot to
+/// [HomeWidgetWriter], which debounces.
 /// The app being paused writes immediately. Without a partnership the
 /// snapshot says "not paired"; on sign-out (including account deletion)
 /// it is removed.
@@ -40,7 +38,6 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   HomeWidgetSyncService(
     this._session,
     this._writer,
-    this._watchMonthSummary,
     this._watchUpcoming,
     this._watchLists,
     this._watchItems,
@@ -53,7 +50,6 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
 
   final SessionCubit _session;
   final HomeWidgetWriter _writer;
-  final WatchMonthSummaryUseCase _watchMonthSummary;
   final WatchUpcomingEventsUseCase _watchUpcoming;
   final WatchListsUseCase _watchLists;
   final WatchItemsUseCase _watchItems;
@@ -66,14 +62,11 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   bool _started = false;
   String? _attachedPartnershipId;
   StreamSubscription<SessionState>? _sessionSub;
-  StreamSubscription<MonthSummary>? _spendSub;
   StreamSubscription<List<Event>>? _eventsSub;
   StreamSubscription<List<ShoppingList>>? _listsSub;
   StreamSubscription<List<ListItem>>? _itemsSub;
   StreamSubscription<Locale?>? _localeSub;
 
-  MonthSummary? _spend;
-  DateTime? _spendMonth;
   List<Event>? _events;
   List<ShoppingList>? _lists;
   String? _itemsListId;
@@ -126,7 +119,6 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     }
     await _detach();
     _attachedPartnershipId = partnershipId;
-    _watchSpend();
     final DateTime now = _clock.now();
     _eventsSub = _watchUpcoming(DateTime(now.year, now.month, now.day))
         .listen((List<Event> events) {
@@ -138,36 +130,15 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
       _followList();
     }, onError: _onError);
     _lastUsedList.listenable.addListener(_followList);
-    _current.currencyListenable.addListener(_schedule);
-  }
-
-  /// (Re)subscribes to the current month's summary. Called on attach and
-  /// whenever the app comes back with the calendar month changed.
-  void _watchSpend() {
-    final DateTime now = _clock.now();
-    final DateTime month = DateTime(now.year, now.month);
-    if (_spendSub != null && _spendMonth == month) return;
-    unawaited(_spendSub?.cancel());
-    _spendMonth = month;
-    _spend = null;
-    _spendSub = _watchMonthSummary(month).listen((MonthSummary summary) {
-      _spend = summary;
-      _schedule();
-    }, onError: _onError);
   }
 
   Future<void> _detach() async {
     _attachedPartnershipId = null;
     _lastUsedList.listenable.removeListener(_followList);
-    _current.currencyListenable.removeListener(_schedule);
-    await _spendSub?.cancel();
     await _eventsSub?.cancel();
     await _listsSub?.cancel();
     await _itemsSub?.cancel();
-    _spendSub = null;
-    _spendMonth = null;
     _eventsSub = _listsSub = _itemsSub = null;
-    _spend = null;
     _events = null;
     _lists = null;
     _itemsListId = null;
@@ -215,8 +186,8 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   void _schedule() {
     if (_attachedPartnershipId == null) return;
     // Wait until everything the snapshot needs has arrived at least once,
-    // so a half-loaded state never reads as "€0,00 spent" or "no lists".
-    if (_spend == null || _events == null || _lists == null) return;
+    // so a half-loaded state never reads as "no dates" or "no lists".
+    if (_events == null || _lists == null) return;
     if (_itemsListId != null && _items == null) return;
     _writer.schedule(() => _encode(_Paired(this)));
   }
@@ -230,33 +201,26 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
         state == AppLifecycleState.inactive) {
       _schedule();
       unawaited(_writer.flush());
-    } else if (state == AppLifecycleState.resumed &&
-        _attachedPartnershipId != null) {
-      // A new calendar month since the app was last open.
-      _watchSpend();
     }
   }
 
   String _encode(_Source source) {
-    final Locale locale = _locale.state ?? PlatformDispatcher.instance.locale;
-    final AppLocalizations l10n = lookupAppLocalizations(
-      Locale(locale.languageCode == 'hr' ? 'hr' : 'en'),
-    );
+    final Locale locale = resolveAppLocale(<Locale>[
+      _locale.state ?? PlatformDispatcher.instance.locale,
+    ], AppLocalizations.supportedLocales);
+    final AppLocalizations l10n = lookupAppLocalizations(locale);
     final DateTime now = _clock.now();
     return WidgetSnapshot.encode(source.input(now), l10n);
   }
 
   WidgetInput _pairedInput(DateTime now) {
-    WidgetEventInput? next;
-    DateTime? nextStart;
-    for (final Event event in _events ?? const <Event>[]) {
-      final EventOccurrence? o = nextOccurrence(event, now);
-      if (o == null) continue;
-      if (nextStart == null || o.start.isBefore(nextStart)) {
-        nextStart = o.start;
-        next = (title: event.title, startsAt: o.start, allDay: event.allDay);
-      }
-    }
+    final List<EventOccurrence> upcoming =
+        <EventOccurrence>[
+          for (final Event event in _events ?? const <Event>[])
+            ?nextOccurrence(event, now),
+        ]..sort(
+          (EventOccurrence a, EventOccurrence b) => a.start.compareTo(b.start),
+        );
     final ShoppingList? list = _chosenList();
     final List<ListItem> open = <ListItem>[
       for (final ListItem item in _items ?? const <ListItem>[])
@@ -266,10 +230,16 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
       paired: true,
       locked: !_plus.canUseWidgets,
       now: now,
-      monthSpend: _spend?.spend ?? 0,
-      month: _spend?.month,
-      currency: _current.currency ?? 'EUR',
-      nextEvent: next,
+      events: <WidgetEventInput>[
+        for (final EventOccurrence o in upcoming.take(widgetMaxEvents))
+          (
+            id: o.event.id,
+            title: o.event.title,
+            startsAt: o.start,
+            allDay: o.allDay,
+            location: o.event.location,
+          ),
+      ],
       list: list == null
           ? null
           : (

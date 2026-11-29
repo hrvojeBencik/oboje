@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/features/widgets/domain/widget_snapshot.dart';
 
@@ -12,9 +13,25 @@ final DateTime _now = DateTime(2026, 11, 17, 10);
 Map<String, Object?> _build(WidgetInput input, [AppLocalizations? l10n]) =>
     WidgetSnapshot.build(input, l10n ?? _en);
 
+WidgetEventInput _event(
+  String title,
+  DateTime startsAt, {
+  String id = 'ev',
+  bool allDay = false,
+  String? location,
+}) => (
+  id: id,
+  title: title,
+  startsAt: startsAt,
+  allDay: allDay,
+  location: location,
+);
+
 Map<String, Object?> _map(Object? value) => value! as Map<String, Object?>;
 
 void main() {
+  setUpAll(() => initializeDateFormatting());
+
   group('locked (no Oboje Plus)', () {
     test('shows the unlock message and carries no data', () {
       final Map<String, Object?> s = _build(
@@ -22,179 +39,168 @@ void main() {
           paired: true,
           locked: true,
           now: _now,
-          monthSpend: 150000,
-          nextEvent: (title: 'Dinner', startsAt: _now, allDay: false),
+          events: <WidgetEventInput>[_event('Dinner', _now)],
           list: (id: 'l1', name: 'Groceries', openItems: const ['Milk']),
         ),
       );
       expect(s['locked'], true);
       expect(s['paired'], false);
-      expect(s['spend'], isNull);
-      expect(s['next'], isNull);
+      expect(s['events'], isEmpty);
       expect(s['list'], isNull);
       expect(_map(s['strings'])['notPaired'], 'Unlock with Oboje Plus');
       final String json = jsonEncode(s);
-      expect(json, isNot(contains('1.500')));
+      expect(json, isNot(contains('Dinner')));
       expect(json, isNot(contains('Milk')));
     });
 
     test('not locked keeps the data', () {
       final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, monthSpend: 100),
+        WidgetInput(
+          paired: true,
+          now: _now,
+          events: <WidgetEventInput>[_event('Dinner', _now)],
+        ),
       );
       expect(s['paired'], true);
       expect(s.containsKey('locked'), isFalse);
-      expect(s['spend'], isNotNull);
+      expect(s['events'], hasLength(1));
     });
   });
 
-  group('month spend', () {
-    test('names the total and the month it belongs to', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(
-          paired: true,
-          now: _now,
-          monthSpend: 124050,
-          month: DateTime(2026, 11),
+  group('upcoming events', () {
+    WidgetInput withEvents(List<WidgetEventInput> events) =>
+        WidgetInput(paired: true, now: _now, events: events);
+
+    List<Map<String, Object?>> events(Map<String, Object?> s) =>
+        <Map<String, Object?>>[
+          for (final Object? e in s['events']! as List<Object?>) _map(e),
+        ];
+
+    test('carries title, id, location, date and time', () {
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            _event(
+              'Trip to Rome',
+              DateTime(2026, 11, 23, 18, 30),
+              id: 'ev-1',
+              location: 'Fiumicino',
+            ),
+          ]),
         ),
-      );
-      expect(_map(s['spend'])['text'], '€1.240,50 spent together in November');
-      expect(s.containsKey('balance'), isFalse);
+      ).single;
+      expect(e['id'], 'ev-1');
+      expect(e['title'], 'Trip to Rome');
+      expect(e['location'], 'Fiumicino');
+      expect(e['date'], 'Mon, 23 Nov');
+      expect(e['time'], '18:30');
+      expect(e['allDay'], false);
+      expect(e['day'], '2026-11-23');
     });
 
-    test('nothing spent reads zero', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, month: DateTime(2026, 11)),
-      );
-      expect(_map(s['spend'])['text'], '€0,00 spent together in November');
-    });
-
-    test('the month comes from the total, not the clock (written on the '
-        '30th, still shown on the 1st)', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(
-          paired: true,
-          now: DateTime(2026, 12, 1, 0, 5),
-          monthSpend: 500,
-          month: DateTime(2026, 11),
+    test('an all-day event reads "All day" instead of a time', () {
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            _event('Holiday', DateTime(2026, 11, 20), allDay: true),
+          ]),
         ),
-      );
-      expect(_map(s['spend'])['text'], '€5,00 spent together in November');
+      ).single;
+      expect(e['time'], 'All day');
+      expect(e['allDay'], true);
     });
 
-    test('defaults to the month of now', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(paired: true, now: _now, monthSpend: 500),
-      );
-      expect(_map(s['spend'])['text'], '€5,00 spent together in November');
+    test('counts calendar days: today, tomorrow, in N days', () {
+      String when(DateTime start, {bool allDay = false}) =>
+          events(
+                _build(
+                  withEvents(<WidgetEventInput>[
+                    _event('x', start, allDay: allDay),
+                  ]),
+                ),
+              ).single['when']!
+              as String;
+      expect(when(DateTime(2026, 11, 17, 18)), 'Today');
+      expect(when(DateTime(2026, 11, 17), allDay: true), 'Today');
+      expect(when(DateTime(2026, 11, 18, 23)), 'Tomorrow');
+      expect(when(DateTime(2026, 11, 19)), 'In 2 days');
+      expect(when(DateTime(2026, 12, 24)), 'In 37 days');
     });
 
-    test('Croatian uses the locative month', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(
-          paired: true,
-          now: _now,
-          monthSpend: 124050,
-          month: DateTime(2026, 11),
+    test('carries the countdown for each day until the event, so the '
+        'widgets stay right after midnight without the app running', () {
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            _event('Trip', DateTime(2026, 11, 19, 18)),
+          ]),
         ),
-        _hr,
-      );
-      expect(
-        _map(s['spend'])['text'],
-        '€1.240,50 zajedno potrošeno u studenom',
-      );
-    });
-
-    test('no text anywhere says owe or square', () {
-      final String json = WidgetSnapshot.encode(
-        WidgetInput(paired: true, now: _now, monthSpend: 100),
-        _en,
-      );
-      expect(json.toLowerCase(), isNot(contains('owe')));
-      expect(json.toLowerCase(), isNot(contains('square')));
-    });
-  });
-
-  group('next event', () {
-    WidgetInput withEvent(DateTime start, {bool allDay = false}) => WidgetInput(
-      paired: true,
-      now: _now,
-      nextEvent: (title: 'Trip to Rome', startsAt: start, allDay: allDay),
-    );
-
-    test('counts calendar days', () {
-      final Map<String, Object?> s = _build(withEvent(DateTime(2026, 11, 23)));
-      expect(_map(s['next'])['text'], 'Trip to Rome · in 6 days');
-      expect(_map(s['next'])['title'], 'Trip to Rome');
-    });
-
-    test('tomorrow, today and singular day', () {
-      expect(
-        _map(_build(withEvent(DateTime(2026, 11, 18, 23)))['next'])['when'],
-        'tomorrow',
-      );
-      expect(
-        _map(_build(withEvent(DateTime(2026, 11, 17, 18)))['next'])['when'],
-        'today',
-      );
-      expect(
-        _map(
-          _build(withEvent(DateTime(2026, 11, 17), allDay: true))['next'],
-        )['when'],
-        'today',
-      );
-    });
-
-    test('a timed event that already started reads "now"', () {
-      expect(
-        _map(_build(withEvent(DateTime(2026, 11, 17, 9)))['next'])['when'],
-        'now',
-      );
-    });
-
-    test('carries the text for each day until the event, so the widgets '
-        'stay right after midnight without the app running', () {
-      final Map<String, Object?> s = _build(
-        withEvent(DateTime(2026, 11, 19, 18)),
-      );
-      final List<Object?> days = _map(s['next'])['days']! as List<Object?>;
+      ).single;
+      final List<Object?> days = e['days']! as List<Object?>;
       expect(days.map((Object? d) => _map(d)['day']).toList(), <String>[
         '2026-11-17',
         '2026-11-18',
         '2026-11-19',
       ]);
-      expect(days.map((Object? d) => _map(d)['text']).toList(), <String>[
-        'Trip to Rome · in 2 days',
-        'Trip to Rome · tomorrow',
-        'Trip to Rome · today',
+      expect(days.map((Object? d) => _map(d)['when']).toList(), <String>[
+        'In 2 days',
+        'Tomorrow',
+        'Today',
       ]);
     });
 
-    test('a far event caps the per-day texts at a week', () {
-      final Map<String, Object?> s = _build(withEvent(DateTime(2026, 12, 24)));
-      final List<Object?> days = _map(s['next'])['days']! as List<Object?>;
-      expect(days, hasLength(widgetCountdownDays));
-      expect(_map(days.first)['text'], 'Trip to Rome · in 37 days');
-    });
-
-    test('no event leaves next null', () {
-      expect(_build(WidgetInput(paired: true, now: _now))['next'], isNull);
-    });
-
-    test('Croatian plural', () {
-      final Map<String, Object?> s = _build(
-        WidgetInput(
-          paired: true,
-          now: _now,
-          nextEvent: (
-            title: 'Rim',
-            startsAt: DateTime(2026, 11, 22),
-            allDay: true,
-          ),
+    test('a far event caps the per-day countdowns at a week', () {
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[_event('Far', DateTime(2026, 12, 24))]),
         ),
-        _hr,
+      ).single;
+      expect(e['days'], hasLength(widgetCountdownDays));
+    });
+
+    test('keeps at most $widgetMaxEvents events, in the order given', () {
+      final List<Map<String, Object?>> out = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            for (int i = 0; i < 8; i++)
+              _event('E$i', DateTime(2026, 11, 18 + i), id: 'id$i'),
+          ]),
+        ),
       );
-      expect(_map(s['next'])['text'], 'Rim · za 5 dana');
+      expect(out.map((Map<String, Object?> e) => e['id']), <String>[
+        'id0',
+        'id1',
+        'id2',
+        'id3',
+        'id4',
+      ]);
+    });
+
+    test('no events leaves an empty list and the empty-state strings', () {
+      final Map<String, Object?> s = _build(
+        WidgetInput(paired: true, now: _now),
+      );
+      expect(s['events'], isEmpty);
+      expect(_map(s['strings'])['noUpcoming'], 'No upcoming dates');
+      expect(_map(s['strings'])['noUpcomingHint'], 'Plan something together.');
+    });
+
+    test('Croatian text, plural and date', () {
+      final Map<String, Object?> e = events(
+        _build(
+          WidgetInput(
+            paired: true,
+            now: _now,
+            events: <WidgetEventInput>[
+              _event('Rim', DateTime(2026, 11, 22), allDay: true),
+            ],
+          ),
+          _hr,
+        ),
+      ).single;
+      expect(e['when'], 'Za 5 dana');
+      expect(e['time'], 'Cijeli dan');
+      expect(e['date'], 'ned, 22 stu');
     });
   });
 
@@ -245,13 +251,11 @@ void main() {
         WidgetInput(
           paired: false,
           now: _now,
-          monthSpend: 500,
           list: (id: 'x', name: 'Secret', openItems: <String>['y']),
         ),
       );
       expect(s['paired'], false);
-      expect(s['spend'], isNull);
-      expect(s['next'], isNull);
+      expect(s['events'], isEmpty);
       expect(s['list'], isNull);
       expect(_map(s['strings'])['notPaired'], 'Not paired yet');
       expect(_map(s['strings'])['noLists'], 'No lists yet');
@@ -259,7 +263,11 @@ void main() {
 
     test('the encoded JSON holds no names or email', () {
       final String json = WidgetSnapshot.encode(
-        WidgetInput(paired: true, now: _now, monthSpend: 100),
+        WidgetInput(
+          paired: true,
+          now: _now,
+          events: <WidgetEventInput>[_event('Dinner', _now)],
+        ),
         _en,
       );
       expect(json, isNot(contains('@')));

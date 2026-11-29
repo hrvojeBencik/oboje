@@ -1,17 +1,30 @@
 import 'dart:convert';
 
+import 'package:intl/intl.dart' show DateFormat;
+
 import '../../../core/l10n/app_localizations.dart';
-import '../../../core/util/money.dart';
 
 /// How many unchecked items the shopping widget lists before "+N more".
 const int widgetMaxItems = 5;
 
-/// How many days ahead the snapshot carries a ready countdown text for
-/// (`next.days`), so the widgets roll over at midnight on their own.
+/// How many upcoming events the snapshot carries. The date widget shows the
+/// first one that is still ahead, so a few spare ones keep it right for days
+/// without the app running.
+const int widgetMaxEvents = 5;
+
+/// How many days ahead each event carries a ready countdown text for
+/// (`days`), so the widgets roll over at midnight on their own.
 const int widgetCountdownDays = 7;
 
-/// The upcoming event the "This month and next date" widget names.
-typedef WidgetEventInput = ({String title, DateTime startsAt, bool allDay});
+/// An upcoming occurrence the date widget can name. [id] is the event's id
+/// (the `oboje://calendar?event=<id>` tap target).
+typedef WidgetEventInput = ({
+  String id,
+  String title,
+  DateTime startsAt,
+  bool allDay,
+  String? location,
+});
 
 /// The list the shopping widget shows. [openItems] are the unchecked
 /// items' texts in list order.
@@ -22,10 +35,7 @@ class WidgetInput {
   const WidgetInput({
     required this.paired,
     required this.now,
-    this.monthSpend = 0,
-    this.month,
-    this.currency = 'EUR',
-    this.nextEvent,
+    this.events = const <WidgetEventInput>[],
     this.list,
     this.locked = false,
   });
@@ -35,15 +45,8 @@ class WidgetInput {
   final bool paired;
   final DateTime now;
 
-  /// What was spent together in [month], in minor units.
-  final int monthSpend;
-
-  /// The month [monthSpend] belongs to; `null` means the month of [now].
-  /// Carried separately so a total written on the 30th is never labelled
-  /// with the next month.
-  final DateTime? month;
-  final String currency;
-  final WidgetEventInput? nextEvent;
+  /// The next occurrences of the shared events, soonest first.
+  final List<WidgetEventInput> events;
   final WidgetListInput? list;
 
   /// The partnership does not have Oboje Plus: widgets show a calm
@@ -54,10 +57,11 @@ class WidgetInput {
 /// The privacy-minimal snapshot the native widgets read (one JSON string
 /// under [storageKey] in the shared App Group / SharedPreferences).
 ///
-/// It carries only ready-to-show, already localized text: the month's
-/// spend, an event title with its countdown, list item texts. No names,
-/// emails or user ids. The only id is the list id, needed
-/// for the `oboje://shopping?list=<id>` tap target.
+/// It carries only ready-to-show, already localized text: event titles with
+/// their date, time and countdown, list item texts. No names, emails or
+/// user ids. The only ids are the event and list ids, needed for the
+/// `oboje://calendar?event=<id>` and `oboje://shopping?list=<id>` tap
+/// targets.
 abstract final class WidgetSnapshot {
   static const String storageKey = 'oboje_widget_snapshot';
   static const int version = 1;
@@ -67,8 +71,10 @@ abstract final class WidgetSnapshot {
     final Map<String, Object?> strings = <String, Object?>{
       'notPaired': l10n.widgetNotPaired,
       'noLists': l10n.widgetNoLists,
-      'nothingPlanned': l10n.widgetNothingPlanned,
       'listDone': l10n.widgetListDone,
+      'noUpcoming': l10n.widgetNoUpcoming,
+      'noUpcomingHint': l10n.widgetNoUpcomingHint,
+      'addExpense': l10n.addExpense,
     };
     if (input.paired && input.locked) {
       // The native widgets already render `strings.notPaired` as their one
@@ -78,8 +84,7 @@ abstract final class WidgetSnapshot {
         'v': version,
         'paired': false,
         'locked': true,
-        'spend': null,
-        'next': null,
+        'events': const <Object?>[],
         'list': null,
         'strings': <String, Object?>{
           ...strings,
@@ -91,8 +96,7 @@ abstract final class WidgetSnapshot {
       return <String, Object?>{
         'v': version,
         'paired': false,
-        'spend': null,
-        'next': null,
+        'events': const <Object?>[],
         'list': null,
         'strings': strings,
       };
@@ -100,8 +104,10 @@ abstract final class WidgetSnapshot {
     return <String, Object?>{
       'v': version,
       'paired': true,
-      'spend': _spend(input, l10n),
-      'next': _next(input, l10n),
+      'events': <Object?>[
+        for (final WidgetEventInput e in input.events.take(widgetMaxEvents))
+          _event(e, input.now, l10n),
+      ],
       'list': _list(input.list, l10n),
       'strings': strings,
     };
@@ -111,43 +117,37 @@ abstract final class WidgetSnapshot {
   static String encode(WidgetInput input, AppLocalizations l10n) =>
       jsonEncode(build(input, l10n));
 
-  static Map<String, Object?> _spend(WidgetInput input, AppLocalizations l10n) {
-    final DateTime month = input.month ?? input.now;
-    return <String, Object?>{
-      'text': l10n.widgetSpentTogether(
-        formatMoney(input.monthSpend, currency: input.currency),
-        '${month.month}',
-      ),
-    };
-  }
-
-  static Map<String, Object?>? _next(WidgetInput input, AppLocalizations l10n) {
-    final WidgetEventInput? event = input.nextEvent;
-    if (event == null) return null;
-    final String when = _countdown(event, input.now, l10n);
-    // The same sentence as seen on each coming day (today first), up to the
-    // event's own day. The widgets show the entry for the current date and
-    // drop the event once its day has passed, without the app running.
+  static Map<String, Object?> _event(
+    WidgetEventInput event,
+    DateTime now,
+    AppLocalizations l10n,
+  ) {
     final DateTime start = event.startsAt.toLocal();
     final DateTime eventDay = DateTime(start.year, start.month, start.day);
+    // The countdown as seen on each coming day (today first), up to the
+    // event's own day. The widgets show the entry for the current date and
+    // move on to the next event once the day has passed, without the app
+    // running. `when` is the fallback beyond the listed days.
     final List<Map<String, Object?>> days = <Map<String, Object?>>[];
     for (int i = 0; i < widgetCountdownDays; i++) {
-      final DateTime day = DateTime(
-        input.now.year,
-        input.now.month,
-        input.now.day + i,
-      );
+      final DateTime day = DateTime(now.year, now.month, now.day + i);
       if (day.isAfter(eventDay)) break;
-      final String dayWhen = i == 0 ? when : _countdown(event, day, l10n);
       days.add(<String, Object?>{
         'day': _isoDay(day),
-        'text': l10n.widgetNextEvent(event.title, dayWhen),
+        'when': _countdown(eventDay, day, l10n),
       });
     }
     return <String, Object?>{
+      'id': event.id,
       'title': event.title,
-      'when': when,
-      'text': l10n.widgetNextEvent(event.title, when),
+      'location': event.location,
+      'allDay': event.allDay,
+      'day': _isoDay(eventDay),
+      'date': DateFormat('EEE, d MMM', l10n.localeName).format(start),
+      'time': event.allDay
+          ? l10n.allDay
+          : DateFormat('HH:mm', l10n.localeName).format(start),
+      'when': _countdown(eventDay, now, l10n),
       'days': days,
     };
   }
@@ -157,27 +157,22 @@ abstract final class WidgetSnapshot {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
+  /// "Today", "Tomorrow" or "In N days" for [eventDay] as seen on [now]'s
+  /// calendar day.
   static String _countdown(
-    WidgetEventInput event,
+    DateTime eventDay,
     DateTime now,
     AppLocalizations l10n,
   ) {
-    final DateTime start = event.startsAt.toLocal();
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime day = DateTime(start.year, start.month, start.day);
     // Calendar days, not 24h blocks, so DST changes do not shift the count.
     final int days = DateTime.utc(
-      day.year,
-      day.month,
-      day.day,
-    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-    if (days <= 0) {
-      return !event.allDay && start.isBefore(now)
-          ? l10n.widgetNextNow
-          : l10n.widgetNextToday;
-    }
-    if (days == 1) return l10n.widgetNextTomorrow;
-    return l10n.widgetNextInDays(days);
+      eventDay.year,
+      eventDay.month,
+      eventDay.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    if (days <= 0) return l10n.widgetWhenToday;
+    if (days == 1) return l10n.widgetWhenTomorrow;
+    return l10n.widgetWhenInDays(days);
   }
 
   static Map<String, Object?>? _list(

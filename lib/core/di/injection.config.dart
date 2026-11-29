@@ -1057,7 +1057,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i514.HomeWidgetSyncService(
         gh<_i350.SessionCubit>(),
         gh<_i888.HomeWidgetWriter>(),
-        gh<_i762.WatchMonthSummaryUseCase>(),
         gh<_i778.WatchUpcomingEventsUseCase>(),
         gh<_i251.WatchListsUseCase>(),
         gh<_i216.WatchItemsUseCase>(),

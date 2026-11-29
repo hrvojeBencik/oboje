@@ -1786,52 +1786,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String widgetSpentTogether(String amount, String monthNumber) {
-    String _temp0 = intl.Intl.selectLogic(monthNumber, {
-      '1': 'im Januar',
-      '2': 'im Februar',
-      '3': 'im März',
-      '4': 'im April',
-      '5': 'im Mai',
-      '6': 'im Juni',
-      '7': 'im Juli',
-      '8': 'im August',
-      '9': 'im September',
-      '10': 'im Oktober',
-      '11': 'im November',
-      '12': 'im Dezember',
-      'other': 'in diesem Monat',
-    });
-    return '$amount gemeinsam ausgegeben $_temp0';
-  }
+  String get widgetWhenToday => 'Heute';
 
   @override
-  String get widgetNextToday => 'heute';
+  String get widgetWhenTomorrow => 'Morgen';
 
   @override
-  String get widgetNextTomorrow => 'morgen';
-
-  @override
-  String widgetNextInDays(int count) {
+  String widgetWhenInDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'in $count Tagen',
-      one: 'in $count Tag',
+      other: 'In $count Tagen',
+      one: 'In $count Tag',
     );
     return '$_temp0';
   }
 
   @override
-  String get widgetNextNow => 'jetzt';
+  String get widgetNoUpcoming => 'Keine anstehenden Termine';
 
   @override
-  String widgetNextEvent(String title, String when) {
-    return '$title · $when';
-  }
-
-  @override
-  String get widgetNothingPlanned => 'Noch nichts geplant';
+  String get widgetNoUpcomingHint => 'Plant etwas gemeinsam.';
 
   @override
   String get widgetNotPaired => 'Noch nicht verbunden';

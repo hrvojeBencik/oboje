@@ -3126,47 +3126,35 @@ abstract class AppLocalizations {
   /// **'Added {item} to {list}'**
   String deepLinkItemAdded(String item, String list);
 
-  /// Home-screen widget line. monthNumber is 1-12; each language spells the month in the case its sentence needs.
+  /// No description provided for @widgetWhenToday.
   ///
   /// In en, this message translates to:
-  /// **'{amount} spent together in {monthNumber, select, 1{January} 2{February} 3{March} 4{April} 5{May} 6{June} 7{July} 8{August} 9{September} 10{October} 11{November} 12{December} other{this month}}'**
-  String widgetSpentTogether(String amount, String monthNumber);
+  /// **'Today'**
+  String get widgetWhenToday;
 
-  /// No description provided for @widgetNextToday.
+  /// No description provided for @widgetWhenTomorrow.
   ///
   /// In en, this message translates to:
-  /// **'today'**
-  String get widgetNextToday;
+  /// **'Tomorrow'**
+  String get widgetWhenTomorrow;
 
-  /// No description provided for @widgetNextTomorrow.
+  /// No description provided for @widgetWhenInDays.
   ///
   /// In en, this message translates to:
-  /// **'tomorrow'**
-  String get widgetNextTomorrow;
+  /// **'{count, plural, one{In {count} day} other{In {count} days}}'**
+  String widgetWhenInDays(int count);
 
-  /// No description provided for @widgetNextInDays.
+  /// No description provided for @widgetNoUpcoming.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{in {count} day} other{in {count} days}}'**
-  String widgetNextInDays(int count);
+  /// **'No upcoming dates'**
+  String get widgetNoUpcoming;
 
-  /// No description provided for @widgetNextNow.
+  /// No description provided for @widgetNoUpcomingHint.
   ///
   /// In en, this message translates to:
-  /// **'now'**
-  String get widgetNextNow;
-
-  /// No description provided for @widgetNextEvent.
-  ///
-  /// In en, this message translates to:
-  /// **'{title} · {when}'**
-  String widgetNextEvent(String title, String when);
-
-  /// No description provided for @widgetNothingPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing planned yet'**
-  String get widgetNothingPlanned;
+  /// **'Plan something together.'**
+  String get widgetNoUpcomingHint;
 
   /// No description provided for @widgetNotPaired.
   ///
