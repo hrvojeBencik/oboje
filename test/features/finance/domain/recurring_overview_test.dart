@@ -132,4 +132,22 @@ void main() {
       expect(daysUntil(DateTime(2026, 11, 1), now), 0);
     });
   });
+
+  group('nextUpcomingRule', () {
+    test('is the active rule due soonest, ignoring paused ones', () {
+      final RecurringRule later = _rule('later', next: DateTime(2026, 12, 9));
+      final RecurringRule sooner = _rule('sooner', next: DateTime(2026, 12, 3));
+      final RecurringRule paused = _rule(
+        'paused',
+        next: DateTime(2026, 12, 1),
+        active: false,
+      );
+      expect(nextUpcomingRule([later, paused, sooner]), sooner);
+    });
+
+    test('is null with nothing active', () {
+      expect(nextUpcomingRule(const []), isNull);
+      expect(nextUpcomingRule([_rule('p', active: false)]), isNull);
+    });
+  });
 }

@@ -123,11 +123,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete,  String? partnerName)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RecurringLoading() when loading != null:
 return loading();case RecurringLoaded() when loaded != null:
-return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete,_that.partnerName);case RecurringError() when error != null:
+return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete);case RecurringError() when error != null:
 return error();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete,  String? partnerName)  loaded,required TResult Function()  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete)  loaded,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case RecurringLoading():
 return loading();case RecurringLoaded():
-return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete,_that.partnerName);case RecurringError():
+return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete);case RecurringError():
 return error();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return error();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete,  String? partnerName)?  loaded,TResult? Function()?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<RecurringRule> rules,  List<Category> categories,  List<Fund> funds,  RecurringRule? pendingDelete)?  loaded,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case RecurringLoading() when loading != null:
 return loading();case RecurringLoaded() when loaded != null:
-return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete,_that.partnerName);case RecurringError() when error != null:
+return loaded(_that.rules,_that.categories,_that.funds,_that.pendingDelete);case RecurringError() when error != null:
 return error();case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class RecurringLoaded implements RecurringState {
-  const RecurringLoaded({required  List<RecurringRule> rules, required  List<Category> categories, required  List<Fund> funds, this.pendingDelete, this.partnerName}): _rules = rules,_categories = categories,_funds = funds;
+  const RecurringLoaded({required  List<RecurringRule> rules, required  List<Category> categories, required  List<Fund> funds, this.pendingDelete}): _rules = rules,_categories = categories,_funds = funds;
   
 
  final  List<RecurringRule> _rules;
@@ -239,7 +239,6 @@ class RecurringLoaded implements RecurringState {
 }
 
  final  RecurringRule? pendingDelete;
- final  String? partnerName;
 
 /// Create a copy of RecurringState
 /// with the given fields replaced by the non-null parameter values.
@@ -251,18 +250,18 @@ $RecurringLoadedCopyWith<RecurringLoaded> get copyWith => _$RecurringLoadedCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RecurringLoaded&&const DeepCollectionEquality().equals(other.rules, _rules)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete)&&(identical(other.partnerName, partnerName) || other.partnerName == partnerName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RecurringLoaded&&const DeepCollectionEquality().equals(other.rules, _rules)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.funds, _funds)&&(identical(other.pendingDelete, pendingDelete) || other.pendingDelete == pendingDelete));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_funds),pendingDelete,partnerName);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_funds),pendingDelete);
 }
 
 @override
 String toString() {
-    return 'RecurringState.loaded(rules: $rules, categories: $categories, funds: $funds, pendingDelete: $pendingDelete, partnerName: $partnerName)';
+    return 'RecurringState.loaded(rules: $rules, categories: $categories, funds: $funds, pendingDelete: $pendingDelete)';
 }
 
 
@@ -273,7 +272,7 @@ abstract mixin class $RecurringLoadedCopyWith<$Res> implements $RecurringStateCo
   factory $RecurringLoadedCopyWith(RecurringLoaded value, $Res Function(RecurringLoaded) _then) = _$RecurringLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<RecurringRule> rules, List<Category> categories, List<Fund> funds, RecurringRule? pendingDelete, String? partnerName
+ List<RecurringRule> rules, List<Category> categories, List<Fund> funds, RecurringRule? pendingDelete
 });
 
 
@@ -290,14 +289,13 @@ class _$RecurringLoadedCopyWithImpl<$Res>
 
 /// Create a copy of RecurringState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? rules = null,Object? categories = null,Object? funds = null,Object? pendingDelete = freezed,Object? partnerName = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? rules = null,Object? categories = null,Object? funds = null,Object? pendingDelete = freezed,}) {
   return _then(RecurringLoaded(
 rules: null == rules ? _self._rules : rules // ignore: cast_nullable_to_non_nullable
 as List<RecurringRule>,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,funds: null == funds ? _self._funds : funds // ignore: cast_nullable_to_non_nullable
 as List<Fund>,pendingDelete: freezed == pendingDelete ? _self.pendingDelete : pendingDelete // ignore: cast_nullable_to_non_nullable
-as RecurringRule?,partnerName: freezed == partnerName ? _self.partnerName : partnerName // ignore: cast_nullable_to_non_nullable
-as String?,
+as RecurringRule?,
   ));
 }
 

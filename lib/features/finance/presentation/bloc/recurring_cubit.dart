@@ -3,9 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/db/app_database.dart';
 import '../../../../core/util/undo_snackbar.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../data/combine_latest.dart';
 import '../../data/recurring_materializer.dart';
 import '../../domain/entities/category.dart';
@@ -17,7 +15,6 @@ import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_funds_use_case.dart';
 import '../../domain/usecases/watch_rules_use_case.dart';
 import 'recurring_state.dart';
-import '../../../../core/util/first_name.dart';
 
 typedef _RulesAndCategories = ({
   List<RecurringRule> rules,
@@ -41,8 +38,6 @@ class RecurringCubit extends Cubit<RecurringState> {
     this._watchFunds,
     this._setRuleActive,
     this._deleteRule,
-    this._current,
-    this._db,
     this._materializer,
   ) : super(const RecurringState.loading());
 
@@ -51,8 +46,6 @@ class RecurringCubit extends Cubit<RecurringState> {
   final WatchFundsUseCase _watchFunds;
   final SetRuleActiveUseCase _setRuleActive;
   final DeleteRuleUseCase _deleteRule;
-  final CurrentPartnership _current;
-  final AppDatabase _db;
   final RecurringMaterializer _materializer;
 
   /// Delay before a pending delete is actually sent to the repository.
@@ -61,7 +54,6 @@ class RecurringCubit extends Cubit<RecurringState> {
 
   StreamSubscription<_AllData>? _subscription;
   _AllData? _lastData;
-  String? _partnerName;
   Timer? _undoTimer;
   RecurringRule? _pendingDelete;
 
@@ -88,7 +80,6 @@ class RecurringCubit extends Cubit<RecurringState> {
           onError: (Object _, StackTrace _) =>
               emit(const RecurringState.error()),
         );
-    unawaited(_loadPartnerName());
   }
 
   /// Activates/deactivates the rule. Activating one whose first run is
@@ -145,18 +136,8 @@ class RecurringCubit extends Cubit<RecurringState> {
         categories: data.categories,
         funds: data.funds,
         pendingDelete: pending,
-        partnerName: _partnerName,
       ),
     );
-  }
-
-  Future<void> _loadPartnerName() async {
-    final String? partnerId = _current.partnerId;
-    final ProfileRow? partner = partnerId == null
-        ? null
-        : await _db.partnershipDao.getProfile(partnerId);
-    _partnerName = firstNameOrNull(partner?.displayName);
-    _emitBuilt();
   }
 
   Future<void> _flushPendingDelete() async {

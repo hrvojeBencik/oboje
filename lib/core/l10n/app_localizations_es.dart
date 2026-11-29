@@ -960,9 +960,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea uno para empezar a ahorrar juntos para algo.';
 
   @override
-  String get menuRecurring => 'Recurrentes';
-
-  @override
   String get recurringTitle => 'Recurrentes';
 
   @override
@@ -1056,6 +1053,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get recurringPaused => 'En pausa';
+
+  @override
+  String recurringEntryActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count activas',
+      one: '1 activa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringEntryEmpty => 'Añade el alquiler, suscripciones…';
 
   @override
   String get categoriesTitle => 'Categorías';

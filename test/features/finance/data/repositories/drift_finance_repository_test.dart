@@ -4,6 +4,7 @@ import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/finance/data/repositories/drift_finance_repository.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
 
 void main() {
@@ -740,6 +741,91 @@ void main() {
       // materializer firing again on the same device) must still
       // insert nothing new: the local unique index dedupes it.
       expect(await repository.materializeDueRules(today), 0);
+    });
+  });
+
+  group('addRecurringTransaction', () {
+    // The repository's clock is 2026-03-15.
+    Future<List<Transaction>> allTransactions() => repository
+        .watchTransactions(from: DateTime(2025), to: DateTime(2027))
+        .first;
+
+    test('dated today: one transaction linked to its rule, and the rule '
+        'moves on to the next period', () async {
+      final created = await repository.addRecurringTransaction(
+        amount: 4500,
+        type: TransactionType.expense,
+        paidBy: Payer.user1,
+        occurredOn: DateTime(2026, 3, 15),
+        note: 'Rent',
+        frequency: Frequency.monthly,
+      );
+
+      final rules = await repository.watchRules().first;
+      expect(rules, hasLength(1));
+      expect(rules.single.nextRunOn, DateTime(2026, 4, 15));
+      expect(rules.single.note, 'Rent');
+      expect(rules.single.frequency, Frequency.monthly);
+      expect(created.recurringRuleId, rules.single.id);
+
+      final transactions = await allTransactions();
+      expect(transactions.map((t) => t.id), [created.id]);
+      expect(created.paidBy, Payer.user1);
+      expect(created.occurredOn, DateTime(2026, 3, 15));
+
+      expect(await repository.materializeDueRules(DateTime(2026, 3, 15)), 0);
+      expect(await allTransactions(), hasLength(1));
+    });
+
+    test('dated in the future: the one transaction exists and the '
+        'materializer leaves it alone when its day comes', () async {
+      final created = await repository.addRecurringTransaction(
+        amount: 900,
+        type: TransactionType.income,
+        paidBy: Payer.shared,
+        occurredOn: DateTime(2026, 3, 20),
+        frequency: Frequency.weekly,
+      );
+
+      expect(
+        (await repository.watchRules().first).single.nextRunOn,
+        DateTime(2026, 3, 20),
+      );
+      expect(await allTransactions(), hasLength(1));
+
+      final inserted = await repository.materializeDueRules(
+        DateTime(2026, 3, 20),
+      );
+      expect(inserted, 0);
+      expect((await allTransactions()).single.id, created.id);
+      expect(
+        (await repository.watchRules().first).single.nextRunOn,
+        DateTime(2026, 3, 27),
+      );
+    });
+
+    test('dated in the past: the missed occurrences are created too, '
+        'the first one exactly once', () async {
+      final created = await repository.addRecurringTransaction(
+        amount: 4500,
+        type: TransactionType.expense,
+        paidBy: Payer.shared,
+        occurredOn: DateTime(2026, 1, 15),
+        frequency: Frequency.monthly,
+      );
+
+      final transactions = await allTransactions();
+      expect(transactions.map((t) => t.occurredOn).toSet(), {
+        DateTime(2026, 1, 15),
+        DateTime(2026, 2, 15),
+        DateTime(2026, 3, 15),
+      });
+      expect(transactions, hasLength(3));
+      expect(transactions.where((t) => t.id == created.id), hasLength(1));
+      expect(
+        (await repository.watchRules().first).single.nextRunOn,
+        DateTime(2026, 4, 15),
+      );
     });
   });
 }

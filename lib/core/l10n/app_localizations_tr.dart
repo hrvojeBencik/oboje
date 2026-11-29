@@ -952,9 +952,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Birlikte bir şey için biriktirmeye başlamak üzere bir tane oluştur.';
 
   @override
-  String get menuRecurring => 'Yinelenenler';
-
-  @override
   String get recurringTitle => 'Yinelenenler';
 
   @override
@@ -1046,6 +1043,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recurringPaused => 'Duraklatıldı';
+
+  @override
+  String recurringEntryActive(int count) {
+    return '$count etkin';
+  }
+
+  @override
+  String get recurringEntryEmpty => 'Kira, abonelikler ekle…';
 
   @override
   String get categoriesTitle => 'Kategoriler';

@@ -4,7 +4,7 @@ import '../../../plus/presentation/widgets/plus_badge.dart';
 
 import 'package:intl/intl.dart';
 
-import '../../../../core/db/converters.dart' show Payer;
+import '../../../../core/db/converters.dart' show Frequency, Payer;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
@@ -18,8 +18,8 @@ import 'transaction_pickers.dart';
 
 /// The horizontally scrollable chips under the title field. Each shows its
 /// current value and opens a small picker: Category (Fund for a fund
-/// transaction), Paid by, Date, and the
-/// receipt chip, which opens the camera / library chooser via
+/// transaction), Paid by, Date, Repeat (new
+/// transactions only), and the receipt chip, which opens the camera / library chooser via
 /// [onReceiptTap].
 class TransactionChipRow extends StatelessWidget {
   const TransactionChipRow({
@@ -78,6 +78,19 @@ class TransactionChipRow extends StatelessWidget {
                 : DateFormat('d MMM').format(state.date),
             onTap: () => showDatePickerSheet(context, cubit, state.date),
           ),
+          if (cubit.canRepeat)
+            AppChip(
+              key: const Key('repeatChip'),
+              icon: const Icon(Icons.repeat),
+              label: switch (state.repeat) {
+                null => l10n.repeat,
+                Frequency.weekly => l10n.repeatEveryWeek,
+                Frequency.monthly => l10n.repeatEveryMonth,
+                Frequency.yearly => l10n.repeatEveryYear,
+              },
+              selected: state.repeat != null,
+              onTap: () => showRepeatPicker(context, cubit, state.repeat),
+            ),
           Row(
             spacing: AppSpacing.space1,
             children: [

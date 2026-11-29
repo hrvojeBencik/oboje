@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/db/converters.dart' show CategoryKind, Payer;
+import '../../../../core/db/converters.dart'
+    show CategoryKind, Frequency, Payer;
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -168,6 +169,41 @@ Future<void> showDatePickerSheet(
               if (sheetContext.mounted) Navigator.of(sheetContext).pop();
             },
           ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> showRepeatPicker(
+  BuildContext context,
+  AddTransactionCubit cubit,
+  Frequency? current,
+) {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final List<(Frequency?, String)> options = [
+    (null, l10n.repeatNever),
+    (Frequency.weekly, l10n.repeatWeekly),
+    (Frequency.monthly, l10n.repeatMonthly),
+    (Frequency.yearly, l10n.repeatYearly),
+  ];
+  return AppBottomSheet.show<void>(
+    context,
+    title: l10n.repeat,
+    child: Builder(
+      builder: (BuildContext sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (Frequency?, String) option in options)
+            AppPickerRow(
+              key: Key('repeatOption_${option.$1?.name ?? 'never'}'),
+              label: option.$2,
+              selected: option.$1 == current,
+              onTap: () {
+                cubit.selectRepeat(option.$1);
+                Navigator.of(sheetContext).pop();
+              },
+            ),
         ],
       ),
     ),

@@ -957,9 +957,6 @@ class AppLocalizationsHr extends AppLocalizations {
       'Napravi jedan i počnite zajedno štedjeti za nešto.';
 
   @override
-  String get menuRecurring => 'Ponavljajuće';
-
-  @override
   String get recurringTitle => 'Ponavljajuće';
 
   @override
@@ -1055,6 +1052,21 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get recurringPaused => 'Pauzirano';
+
+  @override
+  String recurringEntryActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aktivnih',
+      few: '$count aktivna',
+      one: '$count aktivno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recurringEntryEmpty => 'Dodaj stanarinu, pretplate…';
 
   @override
   String get categoriesTitle => 'Kategorije';

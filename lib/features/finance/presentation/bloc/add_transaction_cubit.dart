@@ -6,7 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
-    show AttachmentParent, CategoryKind, Payer, TransactionType;
+    show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -114,6 +114,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// Whether this sheet is editing an existing transaction (opened via
   /// `AddTransactionPrefill.existing`) rather than creating one.
   bool get isEditing => prefill?.editing != null;
+
+  /// Whether the sheet offers Repeat: only for a new expense, income or
+  /// fund deposit, never an edit or a fund withdrawal.
+  bool get canRepeat => !isEditing && !isWithdrawal;
 
   /// Whether the type segment is pinned (see `AddTransactionPrefill.
   /// fixedType`) and shouldn't respond to taps.
@@ -295,6 +299,13 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     emit(current.copyWith(date: date));
   }
 
+  void selectRepeat(Frequency? repeat) {
+    _touched = true;
+    final AddTransactionState current = state;
+    if (current is! AddTransactionEditing) return;
+    emit(current.copyWith(repeat: repeat));
+  }
+
   void noteChanged(String note) {
     _touched = true;
     final AddTransactionState current = state;
@@ -413,6 +424,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           occurredOn: current.date,
           note: note,
           sourceItemId: prefill?.sourceItemId,
+          repeat: current.repeat,
         ),
       ]).timeout(submitTimeout);
       _saved = true;

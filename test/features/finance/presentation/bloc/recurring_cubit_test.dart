@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/core/db/converters.dart';
-import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/entities/fund.dart';
@@ -50,8 +48,6 @@ void main() {
   late _MockSetRuleActive setRuleActive;
   late _MockDeleteRule deleteRule;
   late _MockRecurringMaterializer materializer;
-  late AppDatabase db;
-  late CurrentPartnership current;
   late StreamController<List<RecurringRule>> rulesController;
   late StreamController<List<Category>> categoriesController;
   late StreamController<List<Fund>> fundsController;
@@ -62,8 +58,6 @@ void main() {
     watchFunds,
     setRuleActive,
     deleteRule,
-    current,
-    db,
     materializer,
   );
 
@@ -74,15 +68,6 @@ void main() {
     setRuleActive = _MockSetRuleActive();
     deleteRule = _MockDeleteRule();
     materializer = _MockRecurringMaterializer();
-    db = AppDatabase.forTesting();
-    current = CurrentPartnership()
-      ..set(
-        partnershipId: 'p1',
-        userId: 'u1',
-        partnerId: 'u2',
-        currency: 'EUR',
-        user1Id: 'u1',
-      );
     rulesController = StreamController<List<RecurringRule>>.broadcast();
     categoriesController = StreamController<List<Category>>.broadcast();
     fundsController = StreamController<List<Fund>>.broadcast();
@@ -102,7 +87,6 @@ void main() {
     await rulesController.close();
     await categoriesController.close();
     await fundsController.close();
-    await db.close();
   });
 
   void emitAll({
