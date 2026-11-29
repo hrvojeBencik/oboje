@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/converters.dart' show CategoryKind;
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
 import 'package:oboje_app/features/finance/domain/usecases/add_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/delete_category_use_case.dart';
@@ -138,7 +139,7 @@ void main() {
     });
 
     tearDown(() {
-      CategoriesCubit.undoDelay = const Duration(seconds: 8);
+      CategoriesCubit.undoDelay = kUndoDelay;
     });
 
     test(

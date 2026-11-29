@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/db/converters.dart' show CategoryKind, ListType;
 import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
@@ -28,7 +29,7 @@ void main() {
       currency: 'EUR',
       user1Id: 'u1',
     );
-    ListDetailCubit.undoDelay = const Duration(seconds: 8);
+    ListDetailCubit.undoDelay = kUndoDelay;
   });
 
   tearDown(() async {

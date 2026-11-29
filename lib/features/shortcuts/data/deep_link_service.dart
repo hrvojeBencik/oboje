@@ -45,13 +45,17 @@ class DeepLinkService {
   final DeepLinkSource _source;
   final AppActionDispatcher _dispatcher;
 
-  /// The launch link can also be replayed on [DeepLinkSource.links] by the
-  /// platform; an identical link arriving this soon after it is the replay.
-  static const Duration replayWindow = Duration(seconds: 2);
-
   StreamSubscription<Uri>? _sub;
+  Future<Uri?>? _initialRead;
   Uri? _initial;
-  DateTime? _initialHandledAt;
+
+  /// The launch link is also replayed on [DeepLinkSource.links] by the
+  /// platform, possibly before [DeepLinkSource.initialLink] has answered or
+  /// long after (the dispatcher waits for the session). While the launch
+  /// link's own dispatch is still running, one identical link on the stream
+  /// is that replay; once it has finished, an identical link is a genuine
+  /// new tap.
+  bool _replayPending = false;
 
   void start() {
     if (_sub != null) return;
@@ -59,38 +63,49 @@ class DeepLinkService {
       _onLink,
       onError: (Object e) => debugPrint('DeepLinkService: $e'),
     );
-    unawaited(_handleInitial());
+    _initialRead = _readInitial();
+    unawaited(_dispatchInitial());
   }
 
-  Future<void> _handleInitial() async {
+  Future<Uri?> _readInitial() async {
     try {
       final Uri? uri = await _source.initialLink();
-      if (uri == null) return;
       _initial = uri;
-      _initialHandledAt = DateTime.now();
-      _handle(uri);
+      _replayPending = uri != null;
+      return uri;
     } catch (error) {
       debugPrint('DeepLinkService: initial link failed: $error');
+      return null;
     }
   }
 
-  void _onLink(Uri uri) {
-    final DateTime? at = _initialHandledAt;
-    if (at != null &&
-        uri == _initial &&
-        DateTime.now().difference(at) < replayWindow) {
-      _initialHandledAt = null;
+  Future<void> _dispatchInitial() async {
+    final Uri? uri = await _initialRead;
+    if (uri == null) return;
+    try {
+      await _handle(uri);
+    } finally {
+      _replayPending = false;
+    }
+  }
+
+  Future<void> _onLink(Uri uri) async {
+    // Decide only once the launch link is known, so a replay that beats
+    // `initialLink()` is still recognised.
+    await _initialRead;
+    if (_replayPending && uri == _initial) {
+      _replayPending = false;
       return;
     }
-    _handle(uri);
+    await _handle(uri);
   }
 
-  void _handle(Uri uri) {
+  Future<void> _handle(Uri uri) async {
     Analytics.deepLink(uri);
     final AppAction? action = DeepLinkParser.parse(uri);
     if (action == null) return;
     trackAppAction(action, source: 'link');
-    unawaited(_dispatcher.dispatch(action));
+    await _dispatcher.dispatch(action);
   }
 
   Future<void> dispose() async {

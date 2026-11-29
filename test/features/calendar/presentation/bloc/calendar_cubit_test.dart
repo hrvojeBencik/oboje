@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
+import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
@@ -82,7 +83,7 @@ void main() {
   });
 
   tearDown(() async {
-    CalendarCubit.undoDelay = const Duration(seconds: 8);
+    CalendarCubit.undoDelay = kUndoDelay;
     await upcomingController.close();
     await pastController.close();
   });

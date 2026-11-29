@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/session/last_used_list.dart';
 import '../../data/combine_latest.dart';
@@ -61,7 +63,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   /// repository. Mutable (rather than constructor-injected) so tests can
   /// shrink it instead of waiting out the real 8 seconds; reset it in
   /// `tearDown`.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<({ShoppingList? list, List<ListItem> items})>?
   _subscription;
@@ -69,6 +71,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   ShoppingList? _lastList;
   List<ListItem> _lastItems = const <ListItem>[];
   List<ListItem> _pendingDeletes = const <ListItem>[];
+  final Set<String> _committingIds = <String>{};
   String? _partnerName;
   String? _myName;
 
@@ -88,6 +91,10 @@ class ListDetailCubit extends Cubit<ListDetailState> {
           (({ShoppingList? list, List<ListItem> items}) data) {
             _lastList = data.list;
             _lastItems = data.items;
+            final Set<String> present = <String>{
+              for (final ListItem i in data.items) i.id,
+            };
+            _committingIds.retainWhere(present.contains);
             emit(_buildState());
           },
           onError: (Object _, StackTrace _) =>
@@ -132,6 +139,8 @@ class ListDetailCubit extends Cubit<ListDetailState> {
 
   bool _isPending(String id) => _pendingDeletes.any((ListItem i) => i.id == id);
 
+  bool _isHidden(String id) => _isPending(id) || _committingIds.contains(id);
+
   void _scheduleDelete(List<ListItem> items) {
     unawaited(_flushPendingDelete());
     _pendingDeletes = items;
@@ -139,10 +148,19 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     _undoTimer = Timer(undoDelay, () {
       final List<ListItem> due = _pendingDeletes;
       _pendingDeletes = const <ListItem>[];
-      for (final ListItem i in due) {
-        unawaited(_deleteItemUseCase(i.id));
-      }
+      unawaited(_commitDeletes(due));
     });
+  }
+
+  /// Sends [items] to the repository. Until the items stream stops
+  /// reporting them they stay hidden, so a state emitted in that gap (the
+  /// next swipe flushes the previous delete and emits at once) does not
+  /// bring a just-deleted row back for a frame.
+  Future<void> _commitDeletes(List<ListItem> items) async {
+    _committingIds.addAll(<String>[for (final ListItem i in items) i.id]);
+    for (final ListItem i in items) {
+      await _deleteItemUseCase(i.id);
+    }
   }
 
   /// Cancels the pending delete and restores the item(s) to view.
@@ -229,15 +247,30 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   ListDetailState _buildState() {
     final ShoppingList? list = _lastList;
     if (list == null) return const ListDetailState.missing();
-    final List<ListItem> items = _pendingDeletes.isEmpty
-        ? _lastItems
-        : [
-            for (final ListItem item in _lastItems)
-              if (!_isPending(item.id)) item,
-          ];
+    final List<ListItem> hidden = <ListItem>[
+      for (final ListItem item in _lastItems)
+        if (_isHidden(item.id)) item,
+    ];
+    // The counts come from the database, which still holds the hidden
+    // items; keep the header in step with the rows.
+    final ShoppingList shown = hidden.isEmpty
+        ? list
+        : list.copyWith(
+            openCount: math.max(
+              0,
+              list.openCount -
+                  hidden.where((ListItem i) => !i.isChecked).length,
+            ),
+            totalCount: math.max(0, list.totalCount - hidden.length),
+          );
     return ListDetailState.loaded(
-      list,
-      items,
+      shown,
+      hidden.isEmpty
+          ? _lastItems
+          : [
+              for (final ListItem item in _lastItems)
+                if (!_isHidden(item.id)) item,
+            ],
       pendingDelete: _pendingDeletes.isEmpty ? null : _pendingDeletes.first,
       partnerName: _partnerName,
       myName: _myName,
@@ -253,9 +286,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
     _undoTimer?.cancel();
     _undoTimer = null;
     _pendingDeletes = const <ListItem>[];
-    for (final ListItem i in pending) {
-      await _deleteItemUseCase(i.id);
-    }
+    await _commitDeletes(pending);
   }
 
   @override

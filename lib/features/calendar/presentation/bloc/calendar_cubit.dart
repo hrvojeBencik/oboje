@@ -6,6 +6,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/db/date_only.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../../core/util/clock.dart';
 import '../../domain/agenda_group.dart';
 import '../../domain/device_calendar_source.dart';
@@ -52,7 +53,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   /// Repeating events are expanded this far ahead in the upcoming agenda
   /// (one-off events always show, however far away).

@@ -1,5 +1,10 @@
 import 'dart:math' as math;
 
+/// How long a deleted row waits for Undo before the delete is committed,
+/// shared by every cubit with a deferred delete; the toast is derived from
+/// it by [undoSnackBarDuration].
+const Duration kUndoDelay = Duration(seconds: 5);
+
 /// Shared timing rule for every "deleted — Undo" `SnackBar` paired with a
 /// cubit's deferred-delete `Timer` (see `ListDetailCubit.deleteItem` /
 /// `ListsCubit.deleteList`).

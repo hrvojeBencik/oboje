@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -126,7 +127,7 @@ void main() {
   });
 
   tearDown(() async {
-    FinanceCubit.undoDelay = const Duration(seconds: 8);
+    FinanceCubit.undoDelay = kUndoDelay;
     await summaryController.close();
     await transactionsController.close();
     await categoriesController.close();
