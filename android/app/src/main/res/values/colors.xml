@@ -2,11 +2,10 @@
 <resources>
     <color name="ic_launcher_background">#1F4BFF</color>
 
-    <!-- Home-screen widgets (design-system/tokens.json). The balance widget
-         is always cobalt; the shopping widget follows light/dark. -->
+    <!-- Home-screen widgets (design-system/tokens.json). The quick-expense
+         widget is always cobalt; the others follow light/dark. -->
     <color name="widget_cobalt">#1F4BFF</color>
     <color name="widget_on_cobalt">#FFFFFF</color>
-    <color name="widget_on_cobalt_muted">#D9E1FF</color>
     <color name="widget_surface">#F3F5FA</color>
     <color name="widget_text">#0A0F1F</color>
     <color name="widget_text_muted">#5F6B85</color>

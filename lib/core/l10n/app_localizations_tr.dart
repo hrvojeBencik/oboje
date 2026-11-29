@@ -1783,33 +1783,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String widgetSpentTogether(String amount, String monthNumber) {
-    String _temp0 = intl.Intl.selectLogic(monthNumber, {
-      '1': 'Ocak ayında',
-      '2': 'Şubat ayında',
-      '3': 'Mart ayında',
-      '4': 'Nisan ayında',
-      '5': 'Mayıs ayında',
-      '6': 'Haziran ayında',
-      '7': 'Temmuz ayında',
-      '8': 'Ağustos ayında',
-      '9': 'Eylül ayında',
-      '10': 'Ekim ayında',
-      '11': 'Kasım ayında',
-      '12': 'Aralık ayında',
-      'other': 'bu ay',
-    });
-    return '$_temp0 birlikte $amount harcandı';
-  }
+  String get widgetWhenToday => 'Bugün';
 
   @override
-  String get widgetNextToday => 'bugün';
+  String get widgetWhenTomorrow => 'Yarın';
 
   @override
-  String get widgetNextTomorrow => 'yarın';
-
-  @override
-  String widgetNextInDays(int count) {
+  String widgetWhenInDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -1820,15 +1800,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get widgetNextNow => 'şimdi';
+  String get widgetNoUpcoming => 'Yaklaşan tarih yok';
 
   @override
-  String widgetNextEvent(String title, String when) {
-    return '$title · $when';
-  }
-
-  @override
-  String get widgetNothingPlanned => 'Henüz plan yok';
+  String get widgetNoUpcomingHint => 'Birlikte bir şeyler planlayın.';
 
   @override
   String get widgetNotPaired => 'Henüz eşleşmedin';

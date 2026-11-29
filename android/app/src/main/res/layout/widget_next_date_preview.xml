@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget-picker preview of widget_next_date.xml with sample text
+     (NextDateWidgetProvider). RemoteViews-safe classes only. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_shopping"
+    android:clipToOutline="true"
+    android:padding="16dp">
+
+    <ImageView
+        android:layout_width="20dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:adjustViewBounds="true"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_mark"
+        android:tint="@color/widget_accent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <TextView
+            android:text="@string/widget_preview_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_pill"
+            android:fontFamily="@font/schibsted_grotesk"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:textColor="@color/widget_on_cobalt"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="bottom"
+            android:orientation="vertical">
+
+            <TextView
+                android:text="@string/widget_preview_event_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/schibsted_grotesk"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/widget_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <LinearLayout style="@style/WidgetRow">
+
+                <ImageView
+                    style="@style/WidgetDetailIcon"
+                    android:src="@drawable/ic_widget_calendar" />
+
+                <TextView
+                    android:text="@string/widget_preview_event_date"
+                    style="@style/WidgetDetailText" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/WidgetRow">
+
+                <ImageView
+                    style="@style/WidgetDetailIcon"
+                    android:src="@drawable/ic_widget_pin" />
+
+                <TextView
+                    android:text="@string/widget_preview_event_location"
+                    style="@style/WidgetDetailText" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

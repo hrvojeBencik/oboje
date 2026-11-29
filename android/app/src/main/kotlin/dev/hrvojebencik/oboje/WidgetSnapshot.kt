@@ -13,6 +13,29 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/** One upcoming event as the snapshot writes it, with its countdown for [today]. */
+class UpcomingEvent(json: JSONObject, today: String) {
+    val id: String = json.optString("id")
+    val title: String = json.optString("title")
+    val location: String? = if (json.isNull("location")) null else json.optString("location").ifEmpty { null }
+
+    /** "Mon, 23 Nov · 18:30" (or "· All day"). */
+    val dateLine: String = "${json.optString("date")} · ${json.optString("time")}"
+
+    /** "Today", "Tomorrow", "In 3 days" as it reads on [today]. */
+    val countdown: String = run {
+        val days = json.optJSONArray("days")
+        var match: String? = null
+        if (days != null) {
+            for (i in 0 until days.length()) {
+                val entry = days.optJSONObject(i) ?: continue
+                if (entry.optString("day") == today) match = entry.optString("when")
+            }
+        }
+        match ?: json.optString("when")
+    }
+}
+
 /**
  * The privacy-minimal snapshot the app writes through home_widget
  * (`WidgetSnapshot` in lib/features/widgets/domain/widget_snapshot.dart):
@@ -23,32 +46,17 @@ class WidgetSnapshot(private val json: JSONObject?) {
     val paired: Boolean get() = json?.optBoolean("paired", false) ?: false
 
     /**
-     * This month's "€… spent together in …" line. `null` for a 1.0
-     * snapshot (it wrote `balance` instead) until the app rewrites it: the
-     * widget then shows only the next date, never a stale "owes you".
+     * The first event whose day has not passed on [today] (`yyyy-MM-dd`):
+     * the app writes a few upcoming ones, so the widget moves on to the
+     * next by itself after midnight. `null` when there is none.
      */
-    val spendText: String? get() = json?.optJSONObject("spend")?.optString("text")?.ifEmpty { null }
-
-    /**
-     * The next-date sentence as it reads on [today] (`yyyy-MM-dd`): the
-     * app writes one per day up to the event (`next.days`), so the text
-     * rolls over at midnight without the app. `null` once the event's day
-     * has passed. Snapshots without `days` fall back to `next.text`.
-     */
-    fun nextText(today: String): String? {
-        val next = json?.optJSONObject("next") ?: return null
-        val days = next.optJSONArray("days")
-            ?: return next.optString("text").ifEmpty { null }
-        var last: String? = null
-        for (i in 0 until days.length()) {
-            val entry = days.optJSONObject(i) ?: continue
-            val day = entry.optString("day")
-            if (day == today) return entry.optString("text").ifEmpty { null }
-            last = day
+    fun upcoming(today: String): UpcomingEvent? {
+        val array = json?.optJSONArray("events") ?: return null
+        for (i in 0 until array.length()) {
+            val event = array.optJSONObject(i) ?: continue
+            if (event.optString("day") >= today) return UpcomingEvent(event, today)
         }
-        // Before the first entry (clock moved back): the written text.
-        // After the last one: the event is over.
-        return if (last != null && today > last) null else next.optString("text").ifEmpty { null }
+        return null
     }
 
     val listId: String? get() = json?.optJSONObject("list")?.optString("id")?.ifEmpty { null }
@@ -67,8 +75,10 @@ class WidgetSnapshot(private val json: JSONObject?) {
 
     val notPaired: String get() = string("notPaired", "Not paired yet")
     val noLists: String get() = string("noLists", "No lists yet")
-    val nothingPlanned: String get() = string("nothingPlanned", "Nothing planned yet")
     val listDone: String get() = string("listDone", "Nothing left to get")
+    val noUpcoming: String get() = string("noUpcoming", "No upcoming dates")
+    val noUpcomingHint: String get() = string("noUpcomingHint", "Plan something together.")
+    val addExpense: String get() = string("addExpense", "Add expense")
 
     companion object {
         private const val KEY = "oboje_widget_snapshot"

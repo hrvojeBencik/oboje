@@ -1803,53 +1803,28 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String widgetSpentTogether(String amount, String monthNumber) {
-    String _temp0 = intl.Intl.selectLogic(monthNumber, {
-      '1': 'enero',
-      '2': 'febrero',
-      '3': 'marzo',
-      '4': 'abril',
-      '5': 'mayo',
-      '6': 'junio',
-      '7': 'julio',
-      '8': 'agosto',
-      '9': 'septiembre',
-      '10': 'octubre',
-      '11': 'noviembre',
-      '12': 'diciembre',
-      'other': 'este mes',
-    });
-    return '$amount gastados juntos en $_temp0';
-  }
+  String get widgetWhenToday => 'Hoy';
 
   @override
-  String get widgetNextToday => 'hoy';
+  String get widgetWhenTomorrow => 'Mañana';
 
   @override
-  String get widgetNextTomorrow => 'mañana';
-
-  @override
-  String widgetNextInDays(int count) {
+  String widgetWhenInDays(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'en $count días',
-      many: 'en $count días',
-      one: 'en $count día',
+      other: 'En $count días',
+      many: 'En $count días',
+      one: 'En $count día',
     );
     return '$_temp0';
   }
 
   @override
-  String get widgetNextNow => 'ahora';
+  String get widgetNoUpcoming => 'No hay fechas próximas';
 
   @override
-  String widgetNextEvent(String title, String when) {
-    return '$title · $when';
-  }
-
-  @override
-  String get widgetNothingPlanned => 'Nada planeado todavía';
+  String get widgetNoUpcomingHint => 'Planifiquen algo juntos.';
 
   @override
   String get widgetNotPaired => 'Aún sin vincular';

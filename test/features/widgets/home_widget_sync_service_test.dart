@@ -3,8 +3,8 @@ import 'dart:convert';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/l10n/locale_cubit.dart';
@@ -16,10 +16,9 @@ import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_upcoming_events_use_case.dart';
-import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
+import 'package:oboje_app/core/db/converters.dart'
+    show PartnershipStatus, RepeatRule;
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
-import 'package:oboje_app/features/finance/domain/entities/month_summary.dart';
-import 'package:oboje_app/features/finance/domain/usecases/watch_month_summary_use_case.dart';
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
 import 'package:oboje_app/features/lists/domain/usecases/watch_items_use_case.dart';
@@ -32,8 +31,6 @@ import 'package:oboje_app/features/widgets/domain/widget_snapshot.dart';
 
 class _MockSession extends MockCubit<SessionState> implements SessionCubit {}
 
-class _MockSummary extends Mock implements WatchMonthSummaryUseCase {}
-
 class _MockUpcoming extends Mock implements WatchUpcomingEventsUseCase {}
 
 class _MockLists extends Mock implements WatchListsUseCase {}
@@ -44,13 +41,13 @@ const MethodChannel _channel = MethodChannel('home_widget');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => initializeDateFormatting());
 
   late List<MethodCall> calls;
   late _MockSession session;
   late StreamController<SessionState> states;
   late AppDatabase db;
   late HomeWidgetSyncService service;
-  late _MockSummary summary;
   late _MockUpcoming upcoming;
   late _MockLists lists;
   late CurrentPartnership current;
@@ -72,7 +69,6 @@ void main() {
       initialState: const SessionState.loading(),
     );
     db = AppDatabase.forTesting();
-    summary = _MockSummary();
     upcoming = _MockUpcoming();
     lists = _MockLists();
     clock = _MutableClock(DateTime(2026, 11, 17, 10));
@@ -85,7 +81,6 @@ void main() {
     service = HomeWidgetSyncService(
       session,
       HomeWidgetWriter(debounce: const Duration(milliseconds: 10)),
-      summary,
       upcoming,
       lists,
       _MockItems(),
@@ -143,18 +138,28 @@ void main() {
       saves().single.arguments['data'] as String,
     ) as Map<String, Object?>;
     expect(json['paired'], false);
-    expect(json['spend'], isNull);
+    expect(json['events'], isEmpty);
     expect(json.toString(), isNot(contains('a@b.c')));
   });
 
-  test('a paired snapshot waits for the month summary, events and lists, '
-      'then shows this month\'s spend', () async {
-    final StreamController<MonthSummary> summaries =
-        StreamController<MonthSummary>.broadcast();
-    addTearDown(summaries.close);
-    when(() => summary(any())).thenAnswer((_) => summaries.stream);
-    when(() => upcoming(any()))
-        .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+  Event event(
+    String id,
+    DateTime startsAt, {
+    bool allDay = false,
+    RepeatRule repeat = RepeatRule.never,
+    String? location,
+  }) => Event(
+    id: id,
+    title: 'Title $id',
+    startsAt: startsAt,
+    allDay: allDay,
+    location: location,
+    repeatRule: repeat,
+    createdBy: 'u1',
+    updatedAt: DateTime(2026, 11),
+  );
+
+  void pair() {
     when(() => lists())
         .thenAnswer((_) => Stream<List<ShoppingList>>.value(const []));
     current.set(
@@ -165,93 +170,76 @@ void main() {
       user1Id: 'u1',
     );
     plus.debugGrant = true;
-
     service.start();
     states.add(SessionState.ready(_user, _partnership));
-    await settle();
-    expect(saves(), isEmpty, reason: 'the month summary has not arrived');
+  }
 
-    summaries.add(
-      MonthSummary(
-        month: DateTime(2026, 11),
-        spend: 124050,
-        income: 0,
-        expenseCount: 4,
-      ),
-    );
+  Map<String, Object?> lastSnapshot() =>
+      jsonDecode(saves().last.arguments['data'] as String)
+          as Map<String, Object?>;
+
+  List<String> shownIds() => <String>[
+    for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+      (e! as Map<String, Object?>)['id']! as String,
+  ];
+
+  test('a paired snapshot waits for the events and lists, then carries the '
+      'next occurrences soonest first', () async {
+    final StreamController<List<Event>> events =
+        StreamController<List<Event>>.broadcast();
+    addTearDown(events.close);
+    when(() => upcoming(any())).thenAnswer((_) => events.stream);
+    pair();
+    await settle();
+    expect(saves(), isEmpty, reason: 'the events have not arrived');
+
+    events.add(<Event>[
+      event('late', DateTime(2026, 12, 24, 20)),
+      event('past', DateTime(2026, 11, 1, 9)),
+      event('soon', DateTime(2026, 11, 18, 19), location: 'Nonna'),
+    ]);
     await settle();
 
-    verify(() => summary(DateTime(2026, 11))).called(1);
     expect(saves(), hasLength(1));
-    final Map<String, Object?> json = jsonDecode(
-      saves().single.arguments['data'] as String,
-    ) as Map<String, Object?>;
-    expect(json['paired'], true);
-    expect(
-      (json['spend']! as Map<String, Object?>)['text'],
-      '€1.240,50 spent together in November',
-    );
-    expect(json.containsKey('balance'), isFalse);
+    expect(lastSnapshot()['paired'], true);
+    expect(shownIds(), <String>['soon', 'late']);
+    final Map<String, Object?> first =
+        (lastSnapshot()['events']! as List<Object?>).first!
+            as Map<String, Object?>;
+    expect(first['location'], 'Nonna');
+    expect(first['when'], 'Tomorrow');
   });
 
-  test('coming back in a new month follows it: the December summary is '
-      'watched and nothing is written until it arrives', () async {
-    final StreamController<MonthSummary> november =
-        StreamController<MonthSummary>.broadcast();
-    final StreamController<MonthSummary> december =
-        StreamController<MonthSummary>.broadcast();
-    addTearDown(november.close);
-    addTearDown(december.close);
-    when(() => summary(DateTime(2026, 11))).thenAnswer((_) => november.stream);
-    when(() => summary(DateTime(2026, 12))).thenAnswer((_) => december.stream);
-    when(() => upcoming(any()))
-        .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
-    when(() => lists())
-        .thenAnswer((_) => Stream<List<ShoppingList>>.value(const []));
-    current.set(
-      partnershipId: 'p1',
-      userId: 'u1',
-      partnerId: 'u2',
-      currency: 'EUR',
-      user1Id: 'u1',
+  test('a repeating event shows its next occurrence, not its first', () async {
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event('weekly', DateTime(2026, 10, 1, 18), repeat: RepeatRule.weekly),
+      ]),
     );
-    plus.debugGrant = true;
-    service.start();
-    states.add(SessionState.ready(_user, _partnership));
+    pair();
     await settle();
-    november.add(
-      MonthSummary(
-        month: DateTime(2026, 11),
-        spend: 5000,
-        income: 0,
-        expenseCount: 1,
-      ),
-    );
-    await settle();
-    expect(saves(), hasLength(1));
 
-    clock.value = DateTime(2026, 12, 1, 9);
-    service.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await settle();
-    verify(() => summary(DateTime(2026, 12))).called(1);
-    expect(saves(), hasLength(1), reason: 'December has not arrived yet');
+    final Map<String, Object?> e =
+        (lastSnapshot()['events']! as List<Object?>).single!
+            as Map<String, Object?>;
+    // 1 Oct 2026 is a Thursday, so the next one after Tue 17 Nov is 19 Nov.
+    expect(e['day'], '2026-11-19');
+  });
 
-    december.add(
-      MonthSummary(
-        month: DateTime(2026, 12),
-        spend: 1200,
-        income: 0,
-        expenseCount: 1,
-      ),
-    );
+  test('a changed event rewrites the snapshot', () async {
+    final StreamController<List<Event>> events =
+        StreamController<List<Event>>.broadcast();
+    addTearDown(events.close);
+    when(() => upcoming(any())).thenAnswer((_) => events.stream);
+    pair();
     await settle();
-    final Map<String, Object?> json = jsonDecode(
-      saves().last.arguments['data'] as String,
-    ) as Map<String, Object?>;
-    expect(
-      (json['spend']! as Map<String, Object?>)['text'],
-      '€12,00 spent together in December',
-    );
+    events.add(<Event>[event('a', DateTime(2026, 11, 20, 9))]);
+    await settle();
+    events.add(<Event>[event('b', DateTime(2026, 11, 19, 9))]);
+    await settle();
+
+    expect(saves(), hasLength(2));
+    expect(shownIds(), <String>['b']);
   });
 }
 

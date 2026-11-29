@@ -71,17 +71,6 @@
         <!-- Home-screen widgets (lib/features/widgets/): the app writes a
              JSON snapshot through home_widget and these providers draw it. -->
         <receiver
-            android:name=".BalanceWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_balance_name">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/balance_widget_info" />
-        </receiver>
-        <receiver
             android:name=".ShoppingWidgetProvider"
             android:exported="true"
             android:label="@string/widget_shopping_name">
@@ -91,6 +80,28 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/shopping_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".NextDateWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_next_date_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_date_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".QuickExpenseWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_quick_expense_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/quick_expense_widget_info" />
         </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

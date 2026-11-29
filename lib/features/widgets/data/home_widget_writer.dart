@@ -15,12 +15,16 @@ typedef WidgetTarget = ({String iosKind, String androidClass});
 
 const List<WidgetTarget> widgetTargets = <WidgetTarget>[
   (
-    iosKind: 'ObojeBalanceWidget',
-    androidClass: 'dev.hrvojebencik.oboje.BalanceWidgetProvider',
-  ),
-  (
     iosKind: 'ObojeShoppingWidget',
     androidClass: 'dev.hrvojebencik.oboje.ShoppingWidgetProvider',
+  ),
+  (
+    iosKind: 'ObojeNextDateWidget',
+    androidClass: 'dev.hrvojebencik.oboje.NextDateWidgetProvider',
+  ),
+  (
+    iosKind: 'ObojeQuickExpenseWidget',
+    androidClass: 'dev.hrvojebencik.oboje.QuickExpenseWidgetProvider',
   ),
 ];
 
