@@ -11,12 +11,13 @@ import '../../session/presentation/bloc/session_state.dart';
 import 'app_action.dart';
 import 'app_action_ui.dart';
 
-/// Performs an [AppAction] once the user is signed in and paired.
+/// Performs an [AppAction] once the user is signed in and in their space
+/// (alone or with a partner).
 ///
 /// While the session is still loading (a cold start from a quick action
 /// or a link) it waits for it; if the user turns out to be signed out or
-/// not paired, the action is dropped and the normal flow (welcome,
-/// profile, pairing) carries on untouched.
+/// still setting up, the action is dropped and the normal flow (welcome,
+/// profile, invite step) carries on untouched.
 @lazySingleton
 class AppActionDispatcher {
   AppActionDispatcher(
@@ -39,7 +40,7 @@ class AppActionDispatcher {
 
   /// Runs [action]; returns whether it was performed.
   Future<bool> dispatch(AppAction action) async {
-    if (!await _awaitPaired()) return false;
+    if (!await _awaitReady()) return false;
     await _ui.waitUntilReady();
     switch (action) {
       case AddItemAction(:final String? text, :final String? listId):
@@ -64,7 +65,7 @@ class AppActionDispatcher {
     return true;
   }
 
-  Future<bool> _awaitPaired() async {
+  Future<bool> _awaitReady() async {
     SessionState state = _session.state;
     if (state is SessionLoading || state is SessionOffline) {
       try {

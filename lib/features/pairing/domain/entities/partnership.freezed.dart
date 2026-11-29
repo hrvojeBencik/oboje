@@ -220,8 +220,8 @@ return $default(_that.id,_that.user1Id,_that.user2Id,_that.inviteCode,_that.invi
 /// @nodoc
 
 
-class _Partnership implements Partnership {
-  const _Partnership({required this.id, required this.user1Id, this.user2Id, required this.inviteCode, required this.inviteExpiresAt, required this.status, required this.currency, this.connectedAt, this.archivedAt, this.plusUntil});
+class _Partnership extends Partnership {
+  const _Partnership({required this.id, required this.user1Id, this.user2Id, required this.inviteCode, required this.inviteExpiresAt, required this.status, required this.currency, this.connectedAt, this.archivedAt, this.plusUntil}): super._();
   
 
 @override final  String id;

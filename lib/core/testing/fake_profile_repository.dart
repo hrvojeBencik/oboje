@@ -60,8 +60,11 @@ class FakeProfileRepository implements ProfileRepository {
     if (current != null) setProfile(current.copyWith(avatarUrl: null));
   }
 
+  /// What [getPartner] answers; `null` (no partner profile known) by default.
+  Profile? partner;
+
   @override
-  Future<Profile?> getPartner(String partnershipId) async => null;
+  Future<Profile?> getPartner(String partnershipId) async => partner;
 
   @override
   Stream<Profile?> watchUser(String userId) => const Stream<Profile?>.empty();

@@ -6,7 +6,7 @@
 // "Authorization header value" in RevenueCat, as `Bearer <secret>`).
 //
 // The partnership comes from the `partnership_id` subscriber attribute the
-// app sets, else the buyer's active partnership (app_user_id is the Supabase
+// app sets, else the buyer's current partnership, solo or paired (app_user_id is the Supabase
 // user id). Writes use the service role; the update bumps updated_at so both
 // phones receive it through sync. Nothing personal is logged: only the event
 // type and the outcome.
@@ -98,13 +98,13 @@ async function findPartnership(
   const cols = "id, plus_until, plus_source";
   if (isUuid(attr)) {
     const { data, error } = await db.from("partnerships").select(cols)
-      .eq("id", attr).eq("status", "active").maybeSingle();
+      .eq("id", attr).in("status", ["pending", "active"]).maybeSingle();
     if (error) throw error;
     if (data) return data as PlusRow & { id: string };
   }
   if (isUuid(userId)) {
     const { data, error } = await db.from("partnerships").select(cols)
-      .eq("status", "active")
+      .in("status", ["pending", "active"])
       .or(`user1_id.eq.${userId},user2_id.eq.${userId}`)
       .order("created_at", { ascending: false }).limit(1);
     if (error) throw error;

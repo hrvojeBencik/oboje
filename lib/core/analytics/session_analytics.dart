@@ -9,7 +9,7 @@ import 'analytics.dart';
 
 /// Records where the session lands once per app run
 /// ([AnalyticsEvent.sessionResolved]), so the dashboard can tell paired
-/// couples from people stuck before pairing, and how many are on Plus.
+/// couples from people on their own, and how many are on Plus.
 @lazySingleton
 class SessionAnalytics {
   SessionAnalytics(this._session, this._plus);
@@ -32,7 +32,8 @@ class SessionAnalytics {
       SessionSignedOut() => 'signed_out',
       SessionOffline() => 'offline',
       SessionNeedsProfile() => 'needs_profile',
-      SessionNeedsPartner() => 'needs_partner',
+      SessionSettingUp() => 'setting_up',
+      SessionInvite() => 'invite',
       SessionReady() => 'ready',
     };
     if (name == null) return;
@@ -41,7 +42,10 @@ class SessionAnalytics {
       AnalyticsEvent.sessionResolved,
       props: <String, Object?>{
         'state': name,
-        if (state is SessionReady) 'plus': _plus.isPlus,
+        if (state is SessionReady) ...<String, Object?>{
+          'plus': _plus.isPlus,
+          'solo': state.isSolo,
+        },
       },
     );
     unawaited(_sub?.cancel());

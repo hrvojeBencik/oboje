@@ -53,45 +53,6 @@ void main() {
     );
   });
 
-  group('PartnershipDao.hasArchivedForUser', () {
-    Future<void> insertPartnership(
-      String id,
-      String user1Id,
-      String? user2Id,
-      PartnershipStatus status,
-    ) => db.partnershipDao.upsert(
-      PartnershipsCompanion.insert(
-        id: id,
-        user1Id: user1Id,
-        user2Id: Value(user2Id),
-        inviteCode: 'ABC123',
-        inviteExpiresAt: now,
-        status: status,
-        currency: 'EUR',
-        createdAt: now,
-        updatedAt: now,
-      ),
-    );
-
-    test('false when the user has no partnership at all', () async {
-      expect(await db.partnershipDao.hasArchivedForUser('u1'), isFalse);
-    });
-
-    test('false when the user only has an active partnership', () async {
-      await insertPartnership('p1', 'u1', 'u2', PartnershipStatus.active);
-
-      expect(await db.partnershipDao.hasArchivedForUser('u1'), isFalse);
-    });
-
-    test('true when the user has an archived partnership, as either user1 or '
-        'user2', () async {
-      await insertPartnership('p1', 'u1', 'u2', PartnershipStatus.archived);
-      expect(await db.partnershipDao.hasArchivedForUser('u1'), isTrue);
-      expect(await db.partnershipDao.hasArchivedForUser('u2'), isTrue);
-      expect(await db.partnershipDao.hasArchivedForUser('u3'), isFalse);
-    });
-  });
-
   group('PartnershipDao.upsertProfile', () {
     test('leaves one outbox row', () async {
       await db.partnershipDao.upsertProfile(

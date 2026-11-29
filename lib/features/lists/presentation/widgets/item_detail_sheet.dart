@@ -11,6 +11,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
@@ -85,7 +86,9 @@ class _EditorBody extends StatelessWidget {
     final bool ok = await showAppConfirmDialog(
       context,
       title: l10n.deleteItemConfirmTitle,
-      body: l10n.deleteItemConfirmBody,
+      body: context.isSolo
+          ? l10n.deleteConfirmBodySolo
+          : l10n.deleteItemConfirmBody,
       cancelLabel: l10n.cancel,
       confirmLabel: l10n.delete,
     );
@@ -294,21 +297,23 @@ class _ChipRow extends StatelessWidget {
               ),
             ),
           ),
-          AppChip(
-            key: const Key('assigneeChip'),
-            icon: const Icon(Icons.person_outline),
-            label: assignee ?? l10n.chipAssignee,
-            selected: assignee != null,
-            onTap: () => unawaited(
-              showAssigneePicker(
-                context,
-                assignedTo: item.assignedTo,
-                myName: state.myName,
-                partnerName: state.partnerName,
-                onChanged: cubit.setAssignee,
+          // Assigning needs someone to assign to.
+          if (!context.isSolo)
+            AppChip(
+              key: const Key('assigneeChip'),
+              icon: const Icon(Icons.person_outline),
+              label: assignee ?? l10n.chipAssignee,
+              selected: assignee != null,
+              onTap: () => unawaited(
+                showAssigneePicker(
+                  context,
+                  assignedTo: item.assignedTo,
+                  myName: state.myName,
+                  partnerName: state.partnerName,
+                  onChanged: cubit.setAssignee,
+                ),
               ),
             ),
-          ),
           AppChip(
             key: const Key('priceChip'),
             icon: const Icon(Icons.sell_outlined),

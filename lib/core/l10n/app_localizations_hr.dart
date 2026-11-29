@@ -59,6 +59,9 @@ class AppLocalizationsHr extends AppLocalizations {
       'Napravi jedan i pojavit će se i na mobitelu druge osobe.';
 
   @override
+  String get emptyListsBodySolo => 'Napravi jedan i počni kvačiti stavke.';
+
+  @override
   String get emptyListsAction => 'Novi popis';
 
   @override
@@ -238,6 +241,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get emptyCalendarBody => 'Dodaj datum koji oboje trebate zapamtiti.';
 
   @override
+  String get emptyCalendarBodySolo => 'Dodaj datum koji želiš zapamtiti.';
+
+  @override
   String get emptyCalendarAction => 'Novi događaj';
 
   @override
@@ -343,29 +349,19 @@ class AppLocalizationsHr extends AppLocalizations {
   String get genericError => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
 
   @override
-  String get pairingTitle => 'Povežite se';
+  String get pairingTitle => 'Pozovi partnera';
 
   @override
-  String get pairingChooseGenerateTitle => 'Generiraj kod';
-
-  @override
-  String get pairingChooseGenerateBody => 'Napravi kod koji druga osoba unosi';
-
-  @override
-  String get pairingChooseEnterTitle => 'Unesi kod';
-
-  @override
-  String get pairingChooseEnterBody =>
-      'Upiši kod koji ti je druga osoba poslala';
-
-  @override
-  String get pairingGenerateSubtitle =>
-      'Podijeli ovaj kod. Istječe za 24 sata.';
+  String get pairingInviteSubtitle =>
+      'Podijeli ovaj kod sa svojim partnerom. Kad ga unese, oboje ćete vidjeti sve što je ovdje. Vrijedi 24 sata.';
 
   @override
   String pairingExpiresCaption(String date) {
     return 'Istječe $date';
   }
+
+  @override
+  String get pairingNewCode => 'Istekao je. Dohvati novi kod';
 
   @override
   String get pairingShareInvite => 'Podijeli poziv';
@@ -382,10 +378,13 @@ class AppLocalizationsHr extends AppLocalizations {
   String get pairingCodeCopied => 'Kod je kopiran';
 
   @override
-  String get pairingCurrencyLabel => 'Valuta';
+  String get pairingHaveCode => 'Imam kod';
 
   @override
-  String get pairingCurrencyCaption => 'Koristi se za sve iznose';
+  String get pairingShowMyCode => 'Prikaži moj kod';
+
+  @override
+  String get pairingContinueSolo => 'Nastavi bez partnera';
 
   @override
   String get pairingCurrencyPickerTitle => 'Odaberi valutu';
@@ -403,28 +402,11 @@ class AppLocalizationsHr extends AppLocalizations {
   String get currencyPickerNoResults => 'Valuta nije pronađena';
 
   @override
-  String get pairingWaitingLabel => 'Čekamo drugu osobu…';
-
-  @override
-  String pairingConnectedWith(String name) {
-    return 'Povezani ste: $name';
-  }
-
-  @override
-  String get pairingConnectedGeneric => 'Povezani ste';
-
-  @override
-  String get pairingHaveCodeInstead => 'Imam kod';
-
-  @override
   String get pairingEnterSubtitle =>
       'Unesi 6-znamenkasti kod koji ti je druga osoba poslala.';
 
   @override
   String get pairingConnect => 'Poveži';
-
-  @override
-  String get pairingGenerateInstead => 'Radije generiraj kod';
 
   @override
   String get pairingInvalidCode => 'Taj kod nije ispravan';
@@ -439,11 +421,29 @@ class AppLocalizationsHr extends AppLocalizations {
   String get pairingAlreadyPaired => 'Već imaš aktivnu vezu';
 
   @override
+  String get pairingCurrencyMismatch =>
+      'Tvoj prostor i prostor druge osobe koriste različite valute pa se tvoj novac ne može prenijeti. Možeš početi ispočetka.';
+
+  @override
+  String get pairingSyncIncomplete =>
+      'Tvoje promjene još nisu poslane. Provjeri vezu i pokušaj ponovno.';
+
+  @override
   String get pairingUnknownError => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
 
   @override
-  String get archivedPartnershipNote =>
-      'Tvoja prethodna veza je arhivirana. Njezini podaci ostaju vidljivi nakon novog povezivanja.';
+  String get bringDataTitle =>
+      'Prenijeti svoje popise, novac i datume u zajednički prostor?';
+
+  @override
+  String get bringDataBody =>
+      'Sve iz tvog osobnog prostora prelazi u zajednički i oboje to vidite. Ili počni ispočetka s praznim prostorom; tvoj osobni prostor se arhivira.';
+
+  @override
+  String get bringDataBring => 'Prenesi';
+
+  @override
+  String get bringDataFresh => 'Počni ispočetka';
 
   @override
   String get settingsTitle => 'Postavke';
@@ -455,7 +455,16 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsPartnerSection => 'PARTNER';
 
   @override
+  String get settingsInvitePartner => 'Pozovi partnera';
+
+  @override
+  String get settingsInvitePartnerHint => 'Podijeli kod da planirate zajedno';
+
+  @override
   String get settingsPartnershipSection => 'VEZA';
+
+  @override
+  String get settingsSpaceSection => 'TVOJ PROSTOR';
 
   @override
   String get settingsAccountSection => 'RAČUN';
@@ -960,6 +969,9 @@ class AppLocalizationsHr extends AppLocalizations {
       'Napravi jedan i počnite zajedno štedjeti za nešto.';
 
   @override
+  String get emptyFundsBodySolo => 'Napravi jedan i počni štedjeti za nešto.';
+
+  @override
   String get recurringTitle => 'Ponavljajuće';
 
   @override
@@ -1405,6 +1417,24 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String homeSpent(String month) {
+    return 'Troškovi · $month';
+  }
+
+  @override
+  String get homeInviteTitle => 'Zajedno je bolje';
+
+  @override
+  String get homeInviteBody =>
+      'Pozovi partnera i podijelite sve što je ovdje dodano.';
+
+  @override
+  String get homeInviteAction => 'Pozovi';
+
+  @override
+  String get homeInviteDismiss => 'Zatvori';
+
+  @override
   String homeExpenseCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1474,6 +1504,14 @@ class AppLocalizationsHr extends AppLocalizations {
   String partnerActive(String name, String ago) {
     return '$name · aktivnost $ago';
   }
+
+  @override
+  String partnerJoined(String name) {
+    return '$name je tu';
+  }
+
+  @override
+  String get partnerJoinedGeneric => 'Tvoj partner je tu';
 
   @override
   String get pinHintTitle => 'Istakni događaj';
@@ -1595,6 +1633,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get deleteItemConfirmBody => 'Bit će uklonjena kod vas oboje.';
 
   @override
+  String get deleteConfirmBodySolo => 'Bit će uklonjeno.';
+
+  @override
   String get itemSaved => 'Spremljeno';
 
   @override
@@ -1652,6 +1693,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get onboardingExpense => 'Upiši zajednički trošak';
 
   @override
+  String get onboardingExpenseSolo => 'Upiši trošak';
+
+  @override
   String get onboardingEvent => 'Dodaj datum za pamćenje';
 
   @override
@@ -1668,6 +1712,11 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String settingsCurrencyChangeBody(String name) {
     return 'Oboje ćete vidjeti iznose u valuti $name. Postojeći iznosi neće se pretvoriti.';
+  }
+
+  @override
+  String settingsCurrencyChangeBodySolo(String name) {
+    return 'Iznosi će se prikazivati u valuti $name. Postojeći iznosi neće se pretvoriti.';
   }
 
   @override

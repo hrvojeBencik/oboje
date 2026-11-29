@@ -60,6 +60,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir tane oluştur, partnerinin telefonunda da görünsün.';
 
   @override
+  String get emptyListsBodySolo =>
+      'Bir tane oluştur ve işleri tek tek işaretlemeye başla.';
+
+  @override
   String get emptyListsAction => 'Yeni liste';
 
   @override
@@ -237,6 +241,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'İkinizin de hatırlaması gereken bir tarih ekle.';
 
   @override
+  String get emptyCalendarBodySolo => 'Hatırlamak istediğin bir tarih ekle.';
+
+  @override
   String get emptyCalendarAction => 'Yeni etkinlik';
 
   @override
@@ -341,29 +348,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get genericError => 'Bir şeyler ters gitti. Lütfen tekrar dene.';
 
   @override
-  String get pairingTitle => 'Eşleş';
+  String get pairingTitle => 'Partnerini davet et';
 
   @override
-  String get pairingChooseGenerateTitle => 'Kod oluştur';
-
-  @override
-  String get pairingChooseGenerateBody =>
-      'Partnerinin girmesi için bir kod oluştur';
-
-  @override
-  String get pairingChooseEnterTitle => 'Kod gir';
-
-  @override
-  String get pairingChooseEnterBody => 'Partnerinin paylaştığı kodu yaz';
-
-  @override
-  String get pairingGenerateSubtitle =>
-      'Bu kodu paylaş. 24 saat içinde geçerliliğini yitirir.';
+  String get pairingInviteSubtitle =>
+      'Bu kodu partnerinle paylaş. Girdiğinde ikiniz de buradaki her şeyi görürsünüz. 24 saat geçerli.';
 
   @override
   String pairingExpiresCaption(String date) {
     return 'Son geçerlilik: $date';
   }
+
+  @override
+  String get pairingNewCode => 'Süresi doldu. Yeni kod al';
 
   @override
   String get pairingShareInvite => 'Daveti paylaş';
@@ -380,10 +377,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pairingCodeCopied => 'Kod kopyalandı';
 
   @override
-  String get pairingCurrencyLabel => 'Para birimi';
+  String get pairingHaveCode => 'Kodum var';
 
   @override
-  String get pairingCurrencyCaption => 'Tüm tutarlar için kullanılır';
+  String get pairingShowMyCode => 'Kodumu göster';
+
+  @override
+  String get pairingContinueSolo => 'Tek başıma devam et';
 
   @override
   String get pairingCurrencyPickerTitle => 'Para birimi seç';
@@ -401,28 +401,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get currencyPickerNoResults => 'Para birimi bulunamadı';
 
   @override
-  String get pairingWaitingLabel => 'Partnerin bekleniyor…';
-
-  @override
-  String pairingConnectedWith(String name) {
-    return '$name ile bağlandın';
-  }
-
-  @override
-  String get pairingConnectedGeneric => 'Bağlandın';
-
-  @override
-  String get pairingHaveCodeInstead => 'Bunun yerine kodum var';
-
-  @override
   String get pairingEnterSubtitle =>
       'Partnerinin paylaştığı 6 karakterlik kodu gir.';
 
   @override
   String get pairingConnect => 'Bağlan';
-
-  @override
-  String get pairingGenerateInstead => 'Bunun yerine kod oluştur';
 
   @override
   String get pairingInvalidCode => 'Bu kod geçerli değil';
@@ -437,11 +420,29 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pairingAlreadyPaired => 'Zaten bağlısın';
 
   @override
+  String get pairingCurrencyMismatch =>
+      'Senin alanın ve partnerinin alanı farklı para birimleri kullanıyor, bu yüzden paran taşınamıyor. Bunun yerine sıfırdan başlayabilirsin.';
+
+  @override
+  String get pairingSyncIncomplete =>
+      'Değişikliklerin henüz gönderilemedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
   String get pairingUnknownError => 'Bir şeyler ters gitti. Tekrar dene.';
 
   @override
-  String get archivedPartnershipNote =>
-      'Önceki partnerliğin arşivlendi. Yeniden eşleştiğinde verileri okunabilir kalır.';
+  String get bringDataTitle =>
+      'Listelerini, paranı ve tarihlerini ortak alana taşımak ister misin?';
+
+  @override
+  String get bringDataBody =>
+      'Kendi alanına eklediğin her şey ortak alana taşınır ve ikiniz de görürsünüz. Ya da boş bir alanla sıfırdan başla; kendi alanın arşivlenir.';
+
+  @override
+  String get bringDataBring => 'Taşı';
+
+  @override
+  String get bringDataFresh => 'Sıfırdan başla';
 
   @override
   String get settingsTitle => 'Ayarlar';
@@ -453,7 +454,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsPartnerSection => 'PARTNER';
 
   @override
+  String get settingsInvitePartner => 'Partnerini davet et';
+
+  @override
+  String get settingsInvitePartnerHint =>
+      'Birlikte plan yapmak için bir kod paylaş';
+
+  @override
   String get settingsPartnershipSection => 'PARTNERLİK';
+
+  @override
+  String get settingsSpaceSection => 'ALANIN';
 
   @override
   String get settingsAccountSection => 'HESAP';
@@ -955,6 +966,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Birlikte bir şey için biriktirmeye başlamak üzere bir tane oluştur.';
 
   @override
+  String get emptyFundsBodySolo =>
+      'Bir şey için biriktirmeye başlamak üzere bir tane oluştur.';
+
+  @override
   String get recurringTitle => 'Yinelenenler';
 
   @override
@@ -1387,6 +1402,24 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String homeSpent(String month) {
+    return '$month ayında harcanan';
+  }
+
+  @override
+  String get homeInviteTitle => 'Birlikte daha iyi';
+
+  @override
+  String get homeInviteBody =>
+      'Partnerini davet et ve burada eklediğin her şeyi paylaş.';
+
+  @override
+  String get homeInviteAction => 'Davet et';
+
+  @override
+  String get homeInviteDismiss => 'Kapat';
+
+  @override
   String homeExpenseCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1440,6 +1473,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String partnerActive(String name, String ago) {
     return '$name aktif · $ago';
   }
+
+  @override
+  String partnerJoined(String name) {
+    return '$name katıldı';
+  }
+
+  @override
+  String get partnerJoinedGeneric => 'Partnerin katıldı';
 
   @override
   String get pinHintTitle => 'Bir etkinliği sabitle';
@@ -1554,6 +1595,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get deleteItemConfirmBody => 'İkiniz için de kaldırılır.';
 
   @override
+  String get deleteConfirmBodySolo => 'Kaldırılacak.';
+
+  @override
   String get itemSaved => 'Kaydedildi';
 
   @override
@@ -1611,6 +1655,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingExpense => 'Ortak bir harcama ekle';
 
   @override
+  String get onboardingExpenseSolo => 'Bir harcama ekle';
+
+  @override
   String get onboardingEvent => 'Hatırlanacak bir tarih ekle';
 
   @override
@@ -1627,6 +1674,11 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String settingsCurrencyChangeBody(String name) {
     return 'İkiniz de tutarları $name cinsinden göreceksiniz. Mevcut tutarlar dönüştürülmez.';
+  }
+
+  @override
+  String settingsCurrencyChangeBodySolo(String name) {
+    return 'Tutarlar $name cinsinden gösterilecek. Mevcut tutarlar dönüştürülmez.';
   }
 
   @override

@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_pressable.dart';
 import '../../../finance/domain/entities/month_summary.dart';
 
-/// The one hero on Home (screen 6): what the couple spent together in
-/// [summary]'s month and how many expenses that was, on the `hero`
+/// The one hero on Home (screen 6): what the couple spent together (or the
+/// user alone, while they have no partner) in [summary]'s month and how many expenses that was, on the `hero`
 /// surface. The amount rolls from zero when the hero first shows. [onTap]
 /// opens the Money tab (`HomeBody` supplies it).
 class HomeSpendHero extends StatefulWidget {
@@ -65,9 +66,13 @@ class _HomeSpendHeroState extends State<HomeSpendHero> {
           spacing: AppSpacing.space2,
           children: [
             Text(
-              l10n.homeSpentTogether(
-                DateFormat('LLLL', locale).format(summary.month),
-              ),
+              context.isSolo
+                  ? l10n.homeSpent(
+                      DateFormat('LLLL', locale).format(summary.month),
+                    )
+                  : l10n.homeSpentTogether(
+                      DateFormat('LLLL', locale).format(summary.month),
+                    ),
               style: caption,
             ),
             FittedBox(

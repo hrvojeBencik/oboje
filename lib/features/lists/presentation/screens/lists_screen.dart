@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
@@ -147,7 +148,9 @@ class _ListsBody extends StatelessWidget {
               hasScrollBody: false,
               child: AppEmptyState(
                 title: l10n.emptyListsTitle,
-                body: l10n.emptyListsBody,
+                body: context.isSolo
+                    ? l10n.emptyListsBodySolo
+                    : l10n.emptyListsBody,
                 actionLabel: l10n.emptyListsAction,
                 onAction: () => showNewListSheet(context),
               ),

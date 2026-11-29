@@ -119,4 +119,39 @@ void main() {
     expect(current.authorKind('u1'), AuthorKind.former);
     expect(current.authorKind(null), AuthorKind.former);
   });
+
+  test('a space without a partner is solo, and a partner joining notifies', () {
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: null,
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+
+    expect(current.isActive, isTrue);
+    expect(current.isSolo, isTrue);
+    expect(current.partnerId, isNull);
+    expect(current.isUser1, isTrue);
+    expect(current.authorKind('u1'), AuthorKind.me);
+    expect(current.authorKind(null), AuthorKind.former);
+    expect(current.authorKind('someone'), AuthorKind.former);
+
+    int notified = 0;
+    current.partnerIdListenable.addListener(() => notified++);
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+
+    expect(current.isSolo, isFalse);
+    expect(notified, 1);
+  });
+
+  test('without a partnership nothing is solo', () {
+    expect(current.isSolo, isFalse);
+  });
 }

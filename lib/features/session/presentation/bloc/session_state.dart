@@ -25,20 +25,33 @@ sealed class SessionState with _$SessionState {
   /// answered within [SessionCubit.remoteTimeout]. `SplashScreen` stays up
   /// and shows a "Can't reach the server" message with a retry action
   /// ([SessionCubit.retry]). Once a remote read succeeds, this advances to
-  /// whichever of [needsProfile] / [needsPartner] / [ready] it implies.
+  /// whichever of [needsProfile] / [settingUp] / [ready] it implies.
   const factory SessionState.offline(AuthUser user) = SessionOffline;
 
   /// Signed in, but the profile has no display name yet.
   const factory SessionState.needsProfile(AuthUser user) = SessionNeedsProfile;
 
-  /// Signed in with a profile, but no active partnership. [pending] is the
-  /// caller's own pending (unjoined) partnership, if they generated a code
-  /// and are waiting for their partner, or `null` otherwise.
-  const factory SessionState.needsPartner(AuthUser user, Partnership? pending) =
-      SessionNeedsPartner;
+  /// Signed in with a profile, but the user has no space yet: the solo space
+  /// every user starts in is being created (right after the profile was
+  /// saved, or after leaving a partner). `SplashScreen` stays up for the
+  /// moment this takes.
+  const factory SessionState.settingUp(AuthUser user) = SessionSettingUp;
 
-  /// Signed in, profiled, paired. [SyncEngine.start] has been called (once)
-  /// for [partnership.id].
+  /// First run only: the profile was just saved and the solo [partnership]
+  /// exists. The optional invite step is shown before Home; it ends with
+  /// [SessionCubit.completeInviteStep] (or the partner joining, which goes
+  /// straight to [ready]). Sync is already running.
+  const factory SessionState.invite(AuthUser user, Partnership partnership) =
+      SessionInvite;
+
+  /// Signed in, profiled, in a space: solo ([Partnership.isSolo]) or shared
+  /// with a partner. [SyncEngine.start] has been called (once) for
+  /// [partnership.id].
   const factory SessionState.ready(AuthUser user, Partnership partnership) =
       SessionReady;
+}
+
+extension SessionReadyX on SessionReady {
+  /// Whether the user is on their own: no partner has joined the space yet.
+  bool get isSolo => partnership.isSolo;
 }

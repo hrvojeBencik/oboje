@@ -11,6 +11,7 @@ import 'core/l10n/locale_cubit.dart';
 import 'core/router/app_router.dart';
 import 'core/router/root_navigator.dart';
 import 'core/session/currency_scope.dart';
+import 'core/session/solo_scope.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/profile/data/avatar_directory.dart';
@@ -83,13 +84,15 @@ class ObojeApp extends StatelessWidget {
                         child: AvatarScope(
                           images: getIt<AvatarDirectory>(),
                           child: CurrencyScope(
-                            // Pulse App Control: a required/suggested update
-                            // or maintenance set in the Pulse portal shows
-                            // above the app. Passes [child] through when
-                            // analytics is off.
-                            child: Analytics.controlBuilder(
-                              context,
-                              child ?? const SizedBox.shrink(),
+                            child: SoloScope(
+                              // Pulse App Control: a required/suggested
+                              // update or maintenance set in the Pulse
+                              // portal shows above the app. Passes [child]
+                              // through when analytics is off.
+                              child: Analytics.controlBuilder(
+                                context,
+                                child ?? const SizedBox.shrink(),
+                              ),
                             ),
                           ),
                         ),

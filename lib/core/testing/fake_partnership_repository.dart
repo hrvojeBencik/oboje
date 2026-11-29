@@ -44,7 +44,7 @@ class FakePartnershipRepository implements PartnershipRepository {
   }
 
   @override
-  Future<Partnership> join(String code) async {
+  Future<Partnership> join(String code, {bool bringData = false}) async {
     final Partnership partnership = Partnership(
       id: 'test-partnership',
       user1Id: 'other-user',
@@ -57,6 +57,18 @@ class FakePartnershipRepository implements PartnershipRepository {
     );
     setCurrent(partnership);
     return partnership;
+  }
+
+  @override
+  Future<Partnership> refreshInviteCode() async {
+    final Partnership? current = _current;
+    if (current == null) throw const PairingFailure('no_pending_partnership');
+    final Partnership refreshed = current.copyWith(
+      inviteCode: 'FRESH1',
+      inviteExpiresAt: DateTime.now().toUtc().add(const Duration(hours: 24)),
+    );
+    setCurrent(refreshed);
+    return refreshed;
   }
 
   /// Makes [setCurrency] throw `PairingFailure(failWith)` while set.

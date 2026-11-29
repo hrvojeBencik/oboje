@@ -22,15 +22,21 @@ abstract final class AnalyticsEvent {
   static const String onboardingChoice = 'onboarding.choice';
 
   /// Once per app run, when the session settles: prop `state`
-  /// (ready | needs_partner | needs_profile | signed_out | offline).
+  /// (ready | invite | setting_up | needs_profile | signed_out | offline),
+  /// plus `plus` and `solo` (no partner yet) when ready.
   static const String sessionResolved = 'session.resolved';
 
+  /// A new solo space was created for a user who had none (first launch
+  /// after the profile, or after leaving a partner).
+  static const String soloStarted = 'solo.started';
+
   // Pairing.
-  static const String pairingCodeCreated = 'pairing.code_created';
+  /// The invite was shared: a solo user inviting their partner.
   static const String pairingCodeShared = 'pairing.code_shared';
   static const String pairingJoinFailed = 'pairing.join_failed';
 
-  /// Prop `role`: inviter (created the code) | joiner (entered it).
+  /// Prop `role`: inviter (their code was entered, seen when the partner
+  /// joins the shared code) | joiner (entered a code; prop `brought_data`).
   static const String pairingConnected = 'pairing.connected';
   static const String partnerDisconnected = 'partner.disconnected';
 

@@ -7,6 +7,7 @@ import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
@@ -208,12 +209,15 @@ class _AddEventSheetState extends State<AddEventSheet> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space6,
+                // Nobody to share with, or hide from, while on their own:
+                // events are saved shared.
+                if (!context.isSolo)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space6,
+                    ),
+                    child: _AudienceControl(state: state, cubit: cubit),
                   ),
-                  child: _AudienceControl(state: state, cubit: cubit),
-                ),
                 _ChipRow(state: state, cubit: cubit, now: now),
               ],
             ),

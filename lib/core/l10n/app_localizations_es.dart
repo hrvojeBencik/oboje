@@ -60,6 +60,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea una y aparecerá también en el móvil de tu pareja.';
 
   @override
+  String get emptyListsBodySolo => 'Crea una y empieza a tachar cosas.';
+
+  @override
   String get emptyListsAction => 'Nueva lista';
 
   @override
@@ -238,6 +241,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get emptyCalendarBody => 'Añade una fecha que ambos deban recordar.';
 
   @override
+  String get emptyCalendarBodySolo => 'Añade una fecha que quieras recordar.';
+
+  @override
   String get emptyCalendarAction => 'Nuevo evento';
 
   @override
@@ -345,30 +351,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genericError => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
-  String get pairingTitle => 'Vincular';
+  String get pairingTitle => 'Invita a tu pareja';
 
   @override
-  String get pairingChooseGenerateTitle => 'Generar un código';
-
-  @override
-  String get pairingChooseGenerateBody =>
-      'Crea un código para que tu pareja lo introduzca';
-
-  @override
-  String get pairingChooseEnterTitle => 'Introducir un código';
-
-  @override
-  String get pairingChooseEnterBody =>
-      'Escribe el código que te compartió tu pareja';
-
-  @override
-  String get pairingGenerateSubtitle =>
-      'Comparte este código. Caduca en 24 horas.';
+  String get pairingInviteSubtitle =>
+      'Comparte este código con tu pareja. Cuando lo introduzca, los dos veréis todo lo que hay aquí. Vale 24 horas.';
 
   @override
   String pairingExpiresCaption(String date) {
     return 'Caduca $date';
   }
+
+  @override
+  String get pairingNewCode => 'Caducado. Obtén un código nuevo';
 
   @override
   String get pairingShareInvite => 'Compartir invitación';
@@ -385,10 +380,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pairingCodeCopied => 'Código copiado';
 
   @override
-  String get pairingCurrencyLabel => 'Moneda';
+  String get pairingHaveCode => 'Tengo un código';
 
   @override
-  String get pairingCurrencyCaption => 'Se usa en todos los importes';
+  String get pairingShowMyCode => 'Mostrar mi código';
+
+  @override
+  String get pairingContinueSolo => 'Continuar por mi cuenta';
 
   @override
   String get pairingCurrencyPickerTitle => 'Elegir moneda';
@@ -406,28 +404,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get currencyPickerNoResults => 'No se encontró ninguna moneda';
 
   @override
-  String get pairingWaitingLabel => 'Esperando a tu pareja…';
-
-  @override
-  String pairingConnectedWith(String name) {
-    return 'Conexión establecida con $name';
-  }
-
-  @override
-  String get pairingConnectedGeneric => 'Conexión establecida';
-
-  @override
-  String get pairingHaveCodeInstead => 'Prefiero introducir un código';
-
-  @override
   String get pairingEnterSubtitle =>
       'Introduce el código de 6 caracteres que te compartió tu pareja.';
 
   @override
   String get pairingConnect => 'Conectar';
-
-  @override
-  String get pairingGenerateInstead => 'Prefiero generar un código';
 
   @override
   String get pairingInvalidCode => 'Ese código no es válido';
@@ -442,11 +423,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pairingAlreadyPaired => 'Ya tienes una conexión activa';
 
   @override
+  String get pairingCurrencyMismatch =>
+      'Tu espacio y el de tu pareja usan monedas distintas, así que tu dinero no puede pasar. Puedes empezar de cero.';
+
+  @override
+  String get pairingSyncIncomplete =>
+      'Aún no se pudieron enviar tus cambios. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get pairingUnknownError => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
-  String get archivedPartnershipNote =>
-      'Tu vínculo anterior está archivado. Sus datos seguirán siendo visibles cuando te vincules de nuevo.';
+  String get bringDataTitle =>
+      '¿Llevar tus listas, dinero y fechas al espacio compartido?';
+
+  @override
+  String get bringDataBody =>
+      'Todo lo que añadiste por tu cuenta pasa al espacio compartido y los dos lo veréis. O empieza de cero y entra con un espacio vacío; tu espacio se archiva.';
+
+  @override
+  String get bringDataBring => 'Llevarlo';
+
+  @override
+  String get bringDataFresh => 'Empezar de cero';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -458,7 +457,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsPartnerSection => 'PAREJA';
 
   @override
+  String get settingsInvitePartner => 'Invita a tu pareja';
+
+  @override
+  String get settingsInvitePartnerHint =>
+      'Comparte un código para planear juntos';
+
+  @override
   String get settingsPartnershipSection => 'VÍNCULO';
+
+  @override
+  String get settingsSpaceSection => 'TU ESPACIO';
 
   @override
   String get settingsAccountSection => 'CUENTA';
@@ -963,6 +972,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Crea uno para empezar a ahorrar juntos para algo.';
 
   @override
+  String get emptyFundsBodySolo => 'Crea uno para empezar a ahorrar para algo.';
+
+  @override
   String get recurringTitle => 'Recurrentes';
 
   @override
@@ -1406,6 +1418,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String homeSpent(String month) {
+    return 'Gastado en $month';
+  }
+
+  @override
+  String get homeInviteTitle => 'Mejor en compañía';
+
+  @override
+  String get homeInviteBody =>
+      'Invita a tu pareja y comparte todo lo que has añadido aquí.';
+
+  @override
+  String get homeInviteAction => 'Invitar';
+
+  @override
+  String get homeInviteDismiss => 'Cerrar';
+
+  @override
   String homeExpenseCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1460,6 +1490,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String partnerActive(String name, String ago) {
     return 'Actividad de $name $ago';
   }
+
+  @override
+  String partnerJoined(String name) {
+    return '$name se ha unido';
+  }
+
+  @override
+  String get partnerJoinedGeneric => 'Tu pareja se ha unido';
 
   @override
   String get pinHintTitle => 'Fija un evento';
@@ -1575,6 +1613,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteItemConfirmBody => 'Se eliminará para los dos.';
 
   @override
+  String get deleteConfirmBodySolo => 'Se eliminará.';
+
+  @override
   String get itemSaved => 'Guardado';
 
   @override
@@ -1632,6 +1673,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingExpense => 'Registrar un gasto compartido';
 
   @override
+  String get onboardingExpenseSolo => 'Registrar un gasto';
+
+  @override
   String get onboardingEvent => 'Añadir una fecha para recordar';
 
   @override
@@ -1648,6 +1692,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String settingsCurrencyChangeBody(String name) {
     return 'Ambos verán los importes en $name. Los importes existentes no se convierten.';
+  }
+
+  @override
+  String settingsCurrencyChangeBodySolo(String name) {
+    return 'Los importes se mostrarán en $name. Los importes existentes no se convierten.';
   }
 
   @override

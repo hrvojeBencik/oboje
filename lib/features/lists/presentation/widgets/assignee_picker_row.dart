@@ -65,11 +65,12 @@ class AssigneePickerRow extends StatelessWidget {
               selected: assignedTo == myId,
               onTap: myId == null ? null : () => onChanged(myId),
             ),
-            AppChip(
-              label: partnerLabel,
-              selected: assignedTo == partnerId,
-              onTap: partnerId == null ? null : () => onChanged(partnerId),
-            ),
+            if (partnerId != null)
+              AppChip(
+                label: partnerLabel,
+                selected: assignedTo == partnerId,
+                onTap: () => onChanged(partnerId),
+              ),
             if (assignedTo != null &&
                 current.authorKind(assignedTo) == AuthorKind.former)
               // Keep the current value visible; it cannot be re-picked.

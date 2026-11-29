@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 import 'package:oboje_app/features/shortcuts/domain/app_action.dart';
@@ -25,12 +26,24 @@ void main() {
       expect(h.ui.calls, isEmpty);
     });
 
-    test('signed in but not paired: ignored', () async {
-      h = DispatcherHarness(
-        session: const SessionState.needsPartner(testUser, null),
-      );
+    test('signed in but still setting up the space: ignored', () async {
+      h = DispatcherHarness(session: const SessionState.settingUp(testUser));
       expect(await h.dispatcher.dispatch(const AddEventAction()), isFalse);
       expect(h.ui.calls, isEmpty);
+    });
+
+    test('a solo user is in their space: the action runs', () async {
+      h = DispatcherHarness(
+        session: SessionState.ready(
+          testUser,
+          testPartnership.copyWith(
+            status: PartnershipStatus.pending,
+            user2Id: null,
+          ),
+        ),
+      );
+      expect(await h.dispatcher.dispatch(const LogExpenseAction()), isTrue);
+      expect(h.ui.calls, ['expenseSheet']);
     });
 
     test('cold start: waits for the session, then acts', () async {

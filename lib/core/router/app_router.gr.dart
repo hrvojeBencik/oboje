@@ -322,18 +322,51 @@ class OnboardingRoute extends _i20.PageRouteInfo<void> {
 
 /// generated route for
 /// [_i12.PairingScreen]
-class PairingRoute extends _i20.PageRouteInfo<void> {
-  const PairingRoute({List<_i20.PageRouteInfo>? children})
-    : super(PairingRoute.name, initialChildren: children);
+class PairingRoute extends _i20.PageRouteInfo<PairingRouteArgs> {
+  PairingRoute({
+    _i21.Key? key,
+    bool firstRun = false,
+    List<_i20.PageRouteInfo>? children,
+  }) : super(
+         PairingRoute.name,
+         args: PairingRouteArgs(key: key, firstRun: firstRun),
+         initialChildren: children,
+       );
 
   static const String name = 'PairingRoute';
 
   static _i20.PageInfo page = _i20.PageInfo(
     name,
     builder: (data) {
-      return const _i12.PairingScreen();
+      final args = data.argsAs<PairingRouteArgs>(
+        orElse: () => const PairingRouteArgs(),
+      );
+      return _i12.PairingScreen(key: args.key, firstRun: args.firstRun);
     },
   );
+}
+
+class PairingRouteArgs {
+  const PairingRouteArgs({this.key, this.firstRun = false});
+
+  final _i21.Key? key;
+
+  final bool firstRun;
+
+  @override
+  String toString() {
+    return 'PairingRouteArgs{key: $key, firstRun: $firstRun}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! PairingRouteArgs) return false;
+    return key == other.key && firstRun == other.firstRun;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ firstRun.hashCode;
 }
 
 /// generated route for

@@ -62,4 +62,33 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
       ).insert(SyncStateCompanion.insert(targetTable: '$_ownerPrefix$userId'));
     });
   }
+
+  /// Marker row name for the partnership the synced rows belong to; same
+  /// storage trick as [_ownerPrefix].
+  static const String _partnershipPrefix = '_partnership:';
+
+  /// The id of the partnership the local synced rows and pull timestamps
+  /// were recorded for, or null if none has been recorded (empty database,
+  /// or data from before this was tracked).
+  Future<String?> syncedPartnershipId() async {
+    final rows = await (select(
+      syncState,
+    )..where((t) => t.targetTable.like('$_partnershipPrefix%'))).get();
+    if (rows.isEmpty) return null;
+    return rows.first.targetTable.substring(_partnershipPrefix.length);
+  }
+
+  /// Records [partnershipId] as the one the local synced rows belong to.
+  Future<void> setSyncedPartnershipId(String partnershipId) {
+    return transaction(() async {
+      await (delete(
+        syncState,
+      )..where((t) => t.targetTable.like('$_partnershipPrefix%'))).go();
+      await into(syncState).insert(
+        SyncStateCompanion.insert(
+          targetTable: '$_partnershipPrefix$partnershipId',
+        ),
+      );
+    });
+  }
 }

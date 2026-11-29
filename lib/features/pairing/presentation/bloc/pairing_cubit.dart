@@ -1,171 +1,99 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/db/app_database.dart';
-import '../../../../core/db/converters.dart' show PartnershipStatus;
-import '../../../../core/session/current_partnership.dart';
-import '../../../../core/util/first_name.dart';
+import '../../../../core/analytics/analytics.dart';
+import '../../../../core/util/clock.dart';
+import '../../data/solo_space_service.dart';
 import '../../domain/entities/partnership.dart';
 import '../../domain/repositories/partnership_repository.dart';
-import '../../domain/usecases/create_partnership_use_case.dart';
 import '../../domain/usecases/join_partnership_use_case.dart';
 import 'pairing_state.dart';
-import '../../../../core/analytics/analytics.dart';
 
-/// Drives [PairingScreen]. The joiner never gets a distinct state: their
-/// screen leaves through `SessionCubit`, as before. The code creator, once
-/// their pending partnership turns active while this cubit is waiting,
-/// gets [PairingState.connected] first; `SessionNavigator` holds the move
-/// to Home for [connectedHold] so the celebration can be seen.
+/// Drives [PairingScreen]: the invite step of a solo space. It shows the
+/// space's code (issuing a new one when the shown code has expired) and
+/// lets the caller enter their partner's code instead. When the partner
+/// joins the caller's space, or the caller joins theirs, this cubit has
+/// nothing to add: `SessionCubit` moves the app on.
 @injectable
 class PairingCubit extends Cubit<PairingState> {
-  /// How long the "connected" celebration stays before the app moves on.
-  /// `static` so tests can shorten it; production never overrides it.
-  static Duration connectedHold = const Duration(milliseconds: 1200);
-
-  PairingCubit(
-    this._create,
-    this._join,
-    this._repository,
-    this._db,
-    this._current,
-  ) : super(const PairingState.choose()) {
-    unawaited(_loadHasArchived());
-  }
-
-  final CreatePartnershipUseCase _create;
-  final JoinPartnershipUseCase _join;
-  final PartnershipRepository _repository;
-  final AppDatabase _db;
-  final CurrentPartnership _current;
-
-  /// Open only while waiting on a code this caller generated.
-  StreamSubscription<Partnership?>? _connectionSub;
-
-  /// Convenience accessor for `PairingChooseView`'s caption, backed by
-  /// [PairingState.choose]'s own field so a change to it triggers the
-  /// usual `BlocBuilder` rebuild rather than needing a separate stream.
-  bool get hasArchived {
-    final PairingState current = state;
-    return current is PairingChoose && current.hasArchived;
-  }
-
-  /// One-shot check for an archived partnership left over from before
-  /// this user's current (or absent) partnership, run once at
-  /// construction. Only updates state while still on `choose` — if the
-  /// user has already moved on (generating/waiting/entering) by the time
-  /// this resolves, there is nothing showing the caption anyway.
-  Future<void> _loadHasArchived() async {
-    final String? userId = _current.userId;
-    if (userId == null) return;
-    final bool hasArchived = await _db.partnershipDao.hasArchivedForUser(
-      userId,
+  PairingCubit(this._repository, this._join, this._solo, this._clock)
+    : super(const PairingState.loading()) {
+    _spaceSub = _repository.watchCurrent().listen(
+      _onSpace,
+      onError: (Object error) =>
+          debugPrint('PairingCubit: partnership stream error: $error'),
     );
-    if (!isClosed && hasArchived && state is PairingChoose) {
-      emit(const PairingState.choose(hasArchived: true));
-    }
   }
+
+  final PartnershipRepository _repository;
+  final JoinPartnershipUseCase _join;
+  final SoloSpaceService _solo;
+  final Clock _clock;
+
+  StreamSubscription<Partnership?>? _spaceSub;
+
+  /// The caller's solo space as last seen; what [backToInvite] returns to.
+  Partnership? _space;
+
+  /// Whether the issue of a new code is in flight.
+  bool _refreshing = false;
 
   @override
-  Future<void> close() {
-    _connectionSub?.cancel();
-    _connectionSub = null;
+  Future<void> close() async {
+    await _spaceSub?.cancel();
     return super.close();
   }
 
-  /// Watches for the partner joining the code this caller generated. Only
-  /// the creator reaches this path, so the joiner never sees the
-  /// celebration.
-  void _watchForConnection() {
-    _connectionSub?.cancel();
-    _connectionSub = _repository.watchCurrent().listen((Partnership? current) {
-      if (current == null || current.status != PartnershipStatus.active) {
-        return;
-      }
-      _connectionSub?.cancel();
-      _connectionSub = null;
-      unawaited(_emitConnected(current));
-    });
-  }
-
-  Future<void> _emitConnected(Partnership active) async {
-    final String? me = _current.userId;
-    final String? partnerId = active.user1Id == me
-        ? active.user2Id
-        : active.user1Id;
-    final String name = partnerId == null
-        ? ''
-        : firstName(await _partnerDisplayName(partnerId));
-    if (isClosed) return;
-    Analytics.track(
-      AnalyticsEvent.pairingConnected,
-      props: const <String, Object?>{'role': 'inviter'},
-    );
-    emit(PairingState.connected(partnerName: name));
-  }
-
-  /// The partner's name once `SessionCubit` has mirrored their profile
-  /// into Drift, which happens just after the partnership turns active.
-  /// Gives up after [partnerNameWait] so the success screen never hangs;
-  /// it then greets without a name.
-  Future<String?> _partnerDisplayName(String partnerId) async {
-    try {
-      final ProfileRow? row = await _db.partnershipDao
-          .watchProfile(partnerId)
-          .firstWhere((ProfileRow? r) => r != null && r.displayName.isNotEmpty)
-          .timeout(partnerNameWait);
-      return row?.displayName;
-    } on TimeoutException {
-      return null;
-    } on StateError {
-      return null;
+  void _onSpace(Partnership? space) {
+    if (space == null || !space.isSolo) return;
+    _space = space;
+    final PairingState current = state;
+    if (current is PairingLoading) {
+      emit(PairingState.invite(space));
+    } else if (current is PairingInvite) {
+      emit(PairingState.invite(space, refreshing: current.refreshing));
     }
+    if (_isExpired(space)) unawaited(refreshCode());
   }
 
-  /// How long [_partnerDisplayName] waits for the partner's profile.
-  /// Mutable only so tests can shorten it.
-  @visibleForTesting
-  static Duration partnerNameWait = const Duration(seconds: 4);
+  bool _isExpired(Partnership space) =>
+      !space.inviteExpiresAt.isAfter(_clock.now().toUtc());
 
-  /// Generates a code for [currency]. On success moves to
-  /// [PairingState.waiting]. If a pending partnership already exists
-  /// server-side (the caller navigated back to "choose" from "waiting"
-  /// and tapped Generate again), `create_partnership` rejects with
-  /// `already_has_partnership` rather than creating a second one; that
-  /// case is not a failure, it just re-shows the existing pending
-  /// partnership read via [PartnershipRepository.watchCurrent]. Any other
-  /// failure ends the flow at [PairingState.failure] since there is no
-  /// form left to retry from.
-  Future<void> startGenerate(String currency) async {
-    emit(const PairingState.generating());
+  /// Issues a new code for the solo space. Called on its own when the shown
+  /// code has expired and when the user asks for another. A failure leaves
+  /// the old code on screen.
+  Future<void> refreshCode() async {
+    final Partnership? space = _space;
+    if (space == null || _refreshing) return;
+    _refreshing = true;
+    if (state is PairingInvite) {
+      emit(PairingState.invite(space, refreshing: true));
+    }
     try {
-      final Partnership partnership = await _create(currency: currency);
-      emit(PairingState.waiting(partnership));
-      _watchForConnection();
-    } on PairingFailure catch (e) {
-      if (e.code == 'already_has_partnership') {
-        final Partnership? pending = await _repository.watchCurrent().first;
-        if (pending != null) {
-          emit(PairingState.waiting(pending));
-          _watchForConnection();
-          return;
-        }
-      }
-      emit(PairingState.failure(e.code));
-    } catch (_) {
-      emit(const PairingState.failure('unknown'));
+      _space = await _repository.refreshInviteCode();
+    } on Object {
+      // Keep showing the old code; the next open tries again.
+    } finally {
+      _refreshing = false;
+    }
+    if (!isClosed && state is PairingInvite) {
+      emit(PairingState.invite(_space!));
     }
   }
 
   /// Switches to the "enter a code" form.
   void startEnter() => emit(const PairingState.entering());
 
-  /// Returns to the initial choose-a-flow screen (the "I have a code
-  /// instead" / "Generate a code instead" links).
-  void backToChoose() => emit(PairingState.choose(hasArchived: hasArchived));
+  /// Returns to the invite (the "show my code" link).
+  void backToInvite() {
+    final Partnership? space = _space;
+    emit(
+      space == null ? const PairingState.loading() : PairingState.invite(space),
+    );
+  }
 
   /// Uppercases, strips non-alphanumeric characters and caps [value] at 6
   /// characters. Clears any previous [PairingEntering.errorCode].
@@ -181,45 +109,63 @@ class PairingCubit extends Cubit<PairingState> {
     emit(PairingState.entering(code: truncated));
   }
 
-  /// Requires exactly 6 characters, then calls
-  /// [JoinPartnershipUseCase]. On success nothing more is emitted: the
-  /// caller's `partnerships` row is now `active`, and `SessionCubit` reacts
-  /// to that via [PartnershipRepository.watchCurrent]. On [PairingFailure]
-  /// the code is threaded back onto [PairingEntering.errorCode].
+  /// Requires exactly 6 characters. When the caller's own space holds data
+  /// the screen is first asked to offer bringing it along
+  /// ([PairingEntering.askBring]); otherwise this joins straight away.
   Future<void> submitCode() async {
     final PairingState current = state;
-    if (current is! PairingEntering) return;
+    if (current is! PairingEntering || current.submitting) return;
     if (current.code.length != 6) {
       emit(current.copyWith(errorCode: 'invalid_code'));
       return;
     }
     emit(current.copyWith(submitting: true, errorCode: null));
+    if (await _solo.hasData()) {
+      emit(PairingState.entering(code: current.code, askBring: true));
+      return;
+    }
+    await _joinWith(current.code, bringData: false);
+  }
+
+  /// Answer to [PairingEntering.askBring]: join and move the caller's own
+  /// data along, or join with an empty space. Also the way out of a
+  /// `currency_mismatch`, with [bringData] false.
+  Future<void> confirmJoin({required bool bringData}) async {
+    final PairingState current = state;
+    if (current is! PairingEntering || current.submitting) return;
+    emit(PairingState.entering(code: current.code, submitting: true));
+    await _joinWith(current.code, bringData: bringData);
+  }
+
+  /// Closes the question without joining.
+  void cancelBringChoice() {
+    final PairingState current = state;
+    if (current is PairingEntering) {
+      emit(PairingState.entering(code: current.code));
+    }
+  }
+
+  /// Joins with [code]. On success nothing more is emitted: the caller's
+  /// partnership changed, and `SessionCubit` reacts to that through
+  /// [PartnershipRepository.watchCurrent]. On [PairingFailure] the code is
+  /// threaded back onto [PairingEntering.errorCode].
+  Future<void> _joinWith(String code, {required bool bringData}) async {
     try {
-      await _join(current.code);
+      // The server moves what it has: make sure it has everything.
+      if (bringData) await _solo.flush();
+      await _join(code, bringData: bringData);
       Analytics.track(
         AnalyticsEvent.pairingConnected,
-        props: const <String, Object?>{'role': 'joiner'},
+        props: <String, Object?>{'role': 'joiner', 'brought_data': bringData},
       );
     } on PairingFailure catch (e) {
       Analytics.track(
         AnalyticsEvent.pairingJoinFailed,
         props: <String, Object?>{'reason': e.code},
       );
-      emit(
-        PairingState.entering(
-          code: current.code,
-          submitting: false,
-          errorCode: e.code,
-        ),
-      );
+      emit(PairingState.entering(code: code, errorCode: e.code));
     } catch (_) {
-      emit(
-        PairingState.entering(
-          code: current.code,
-          submitting: false,
-          errorCode: 'unknown',
-        ),
-      );
+      emit(PairingState.entering(code: code, errorCode: 'unknown'));
     }
   }
 }

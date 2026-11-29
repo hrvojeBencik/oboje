@@ -61,20 +61,43 @@ void main() {
   );
 
   testWidgets(
-    'user with a pending (not yet active) partnership does not crash and '
-    'still hides Disconnect',
+    'a solo user is offered the invite instead of Disconnect, with neutral '
+    'currency wording and no partner notifications',
     (tester) async {
       (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
         const Profile(userId: 'test-user', displayName: 'Mia'),
       );
-      final PartnershipRepository partnerships = getIt<PartnershipRepository>();
-      await partnerships.create(currency: 'EUR');
+      await getIt<PartnershipRepository>().create(currency: 'EUR');
 
       await pumpSettings(tester);
 
       expect(find.text('Sign out'), findsOneWidget);
       expect(find.text('Mia'), findsOneWidget);
+      expect(find.text('Invite your partner'), findsOneWidget);
       expect(find.text('Disconnect'), findsNothing);
+      expect(find.text('YOUR SPACE'), findsOneWidget);
+      expect(find.text('PARTNERSHIP'), findsNothing);
+      expect(find.text('NOTIFICATIONS'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a user with a partner sees them, Disconnect and the notifications',
+    (tester) async {
+      (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
+        const Profile(userId: 'test-user', displayName: 'Mia'),
+      );
+      (getIt<ProfileRepository>() as FakeProfileRepository).partner =
+          const Profile(userId: 'other-user', displayName: 'Luka');
+      await getIt<PartnershipRepository>().join('ABC123');
+
+      await pumpSettings(tester);
+
+      expect(find.text('Luka'), findsOneWidget);
+      expect(find.text('Disconnect'), findsOneWidget);
+      expect(find.text('Invite your partner'), findsNothing);
+      expect(find.text('PARTNERSHIP'), findsOneWidget);
+      expect(find.text('NOTIFICATIONS'), findsOneWidget);
     },
   );
 

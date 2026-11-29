@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/undo_snackbar.dart';
@@ -114,7 +115,9 @@ class _CalendarLoadedView extends StatelessWidget {
         hasScrollBody: false,
         child: AppEmptyState(
           title: l10n.emptyCalendarTitle,
-          body: l10n.emptyCalendarBody,
+          body: context.isSolo
+              ? l10n.emptyCalendarBodySolo
+              : l10n.emptyCalendarBody,
           actionLabel: l10n.emptyCalendarAction,
           onAction: () => showAddEventSheet(
             context,

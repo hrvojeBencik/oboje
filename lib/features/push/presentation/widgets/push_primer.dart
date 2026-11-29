@@ -16,8 +16,10 @@ import '../../../../core/analytics/analytics.dart';
 /// "Turn on" shows the system prompt. Shown from the home shell after the
 /// first-run screen, never at startup, and never again after it was asked
 /// once (see `PushCoordinator.shouldShowPrimer`); Settings keeps the
-/// switch.
+/// switch. Notifications are about the partner, so it waits while the user
+/// is on their own.
 Future<void> maybeShowPushPrimer(BuildContext context) async {
+  if (getIt<CurrentPartnership>().isSolo) return;
   final PushCoordinator coordinator = getIt<PushCoordinator>();
   if (!await coordinator.shouldShowPrimer()) return;
   if (!context.mounted) return;

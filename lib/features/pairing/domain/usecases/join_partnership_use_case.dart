@@ -9,5 +9,6 @@ class JoinPartnershipUseCase {
 
   final PartnershipRepository _repository;
 
-  Future<Partnership> call(String code) => _repository.join(code);
+  Future<Partnership> call(String code, {bool bringData = false}) =>
+      _repository.join(code, bringData: bringData);
 }

@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
@@ -167,7 +168,9 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     final bool confirmed = await showAppConfirmDialog(
       context,
       title: l10n.deleteTransactionConfirmTitle,
-      body: l10n.deleteTransactionConfirmBody,
+      body: context.isSolo
+          ? l10n.deleteConfirmBodySolo
+          : l10n.deleteTransactionConfirmBody,
       cancelLabel: l10n.cancel,
       confirmLabel: l10n.deleteTransactionAction,
     );

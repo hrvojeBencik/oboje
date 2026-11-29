@@ -1,8 +1,8 @@
 import '../../../../core/l10n/app_localizations.dart';
 
 /// Resolves a [PairingFailure](../../domain/repositories/partnership_repository.dart)
-/// code (as threaded through [PairingEntering.errorCode] or
-/// [PairingFailureState.code]) to user-facing text.
+/// code (as threaded through [PairingEntering.errorCode]) to user-facing
+/// text.
 ///
 /// Cubits have no [BuildContext] and so cannot call [AppLocalizations]
 /// directly; the pairing states carry a code instead, and the screens
@@ -17,6 +17,10 @@ String pairingErrorMessage(AppLocalizations l10n, String code) {
       return l10n.pairingOwnCode;
     case 'already_paired':
       return l10n.pairingAlreadyPaired;
+    case 'currency_mismatch':
+      return l10n.pairingCurrencyMismatch;
+    case 'sync_incomplete':
+      return l10n.pairingSyncIncomplete;
     case 'no_active_partnership':
     case 'not_authenticated':
       return l10n.genericError;

@@ -18,10 +18,10 @@ import '../domain/app_action_analytics.dart';
 /// Keeps the home screen quick actions (long-press the app icon) in sync
 /// and routes taps to [AppActionDispatcher].
 ///
-/// The four shortcuts are shown while the user is paired, with titles in
-/// the app's current language; "Start shopping" only while some list has
-/// unchecked items. They are removed when the user signs out or is not
-/// paired. While the session is still loading nothing is changed, so the
+/// The four shortcuts are shown while the user is in their space (alone or
+/// with a partner), with titles in the app's current language; "Start
+/// shopping" only while some list has unchecked items. They are removed
+/// when the user signs out or has no space yet. While the session is still loading nothing is changed, so the
 /// shortcuts from the last run stay available during a cold start.
 ///
 /// [start] runs once from `main.dart`, before `runApp`, so a cold-start

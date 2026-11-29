@@ -583,6 +583,30 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('on their own there is no Paid by and the expense is saved as '
+      'the user', (tester) async {
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: null,
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    await seedCategory(tester, 'Rent');
+    await pumpSheetOpener(tester);
+
+    expect(find.byKey(const Key('paidByChip')), findsNothing);
+
+    await typeKeys(tester, ['9']);
+    await tester.tap(primaryButton('Add expense'));
+    await tester.pumpAndSettle();
+
+    final List<Transaction> transactions = await savedTransactions(tester);
+    expect(transactions.single.paidBy, Payer.user1);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('switching to Fund hides Paid by and offers the funds', (
     tester,
   ) async {
