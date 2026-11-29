@@ -56,14 +56,13 @@ export interface Group {
   key: string;
   recipientId: string;
   actorId: string;
-  kind: Kind;
-  listId: string | null;
   rows: OutboxRow[];
 }
 
-/** Rows that belong in one notification share recipient, actor, kind and list. */
+/** Everything one actor did for one recipient goes out as a single digest,
+ * whatever the kind or list. */
 export function groupKey(r: OutboxRow): string {
-  return [r.recipient_id, r.actor_id, r.kind, r.list_id ?? "-"].join("|");
+  return [r.recipient_id, r.actor_id].join("|");
 }
 
 export function groupRows(rows: OutboxRow[]): Group[] {
@@ -75,14 +74,7 @@ export function groupRows(rows: OutboxRow[]): Group[] {
     const key = groupKey(r);
     let g = map.get(key);
     if (!g) {
-      g = {
-        key,
-        recipientId: r.recipient_id,
-        actorId: r.actor_id,
-        kind: r.kind,
-        listId: r.list_id,
-        rows: [],
-      };
+      g = { key, recipientId: r.recipient_id, actorId: r.actor_id, rows: [] };
       map.set(key, g);
     }
     g.rows.push(r);
@@ -173,6 +165,25 @@ export function prefAllows(kind: Kind, prefs: Prefs): boolean {
   }
 }
 
+/** Splits pending rows into those worth digesting and those to discard:
+ * kinds the recipient switched off, and recipients without a device. Done
+ * before grouping so a muted kind neither shows up in nor delays a digest. */
+export function splitByPrefs(
+  rows: OutboxRow[],
+  prefsById: Map<string, Prefs>,
+  recipientsWithDevice: Set<string>,
+): { send: OutboxRow[]; drop: OutboxRow[] } {
+  const send: OutboxRow[] = [];
+  const drop: OutboxRow[] = [];
+  for (const r of rows) {
+    const prefs = prefsById.get(r.recipient_id) ?? DEFAULT_PREFS;
+    (prefAllows(r.kind, prefs) && recipientsWithDevice.has(r.recipient_id)
+      ? send
+      : drop).push(r);
+  }
+  return { send, drop };
+}
+
 // ---------------------------------------------------------------------
 // Text
 // ---------------------------------------------------------------------
@@ -220,32 +231,89 @@ function hrFew(n: number): boolean {
 export interface Message {
   title: string;
   body: string;
-  link: string;
+  /** Deep link, or null to just open the app. */
+  link: string | null;
+  /** The row kind when the digest has a single one, else "digest". */
+  kind: string;
 }
 
-/** Text and deep link for one group. [actorName] is already a first name. */
+/** Android tag / iOS collapse id and thread: a newer digest from the same
+ * actor replaces the previous one on the device. */
+export function digestTag(g: Group): string {
+  return `activity-${g.actorId}`;
+}
+
+/** Rows about the same thing: one kind on one list (or none). */
+function topics(rows: OutboxRow[]): OutboxRow[][] {
+  const map = new Map<string, OutboxRow[]>();
+  for (const r of rows) {
+    const key = `${r.kind}|${r.list_id ?? "-"}`;
+    map.set(key, [...(map.get(key) ?? []), r]);
+  }
+  return [...map.values()];
+}
+
+/** Text and deep link for one group. [actorName] is already a first name.
+ * One kind on one list keeps its specific sentence; anything else becomes
+ * a short digest. */
 export function buildMessage(
   g: Group,
   actorName: string,
   lang: Lang,
 ): Message {
-  const n = g.rows.length;
-  const first = g.rows[0];
+  const parts = topics(g.rows);
   const who = actorName || (lang === "hr" ? "Partner" : "Your partner");
+  if (parts.length === 1) {
+    return {
+      title: "Oboje",
+      body: topicBody(parts[0], who, lang),
+      link: topicLink(parts[0]),
+      kind: parts[0][0].kind,
+    };
+  }
+  const links = new Set(parts.map(topicLink));
+  return {
+    title: who,
+    body: digestBody(g.rows, lang),
+    link: links.size === 1 ? [...links][0] : null,
+    kind: "digest",
+  };
+}
+
+function topicLink(rows: OutboxRow[]): string {
+  const first = rows[0];
+  switch (first.kind) {
+    case "list_add":
+    case "list_check":
+      return `oboje://list?id=${first.list_id ?? ""}`;
+    case "expense":
+      return "oboje://expenses";
+    case "settle":
+      return "oboje://settle";
+    case "event_add":
+    case "event_move":
+      return rows.length === 1 && first.entity_id
+        ? `oboje://calendar?event=${first.entity_id}`
+        : "oboje://calendar";
+  }
+}
+
+/** The sentence for rows of one kind on one list. */
+function topicBody(rows: OutboxRow[], who: string, lang: Lang): string {
+  const n = rows.length;
+  const first = rows[0];
   const item = clip(first.label);
   const list = clip(first.list_name, 30) || (lang === "hr" ? "popis" : "list");
   const amount = formatAmount(first.amount, first.currency, lang);
   const total = formatAmount(
-    g.rows.reduce((s, r) => s + (r.amount ?? 0), 0),
+    rows.reduce((s, r) => s + (r.amount ?? 0), 0),
     first.currency,
     lang,
   );
   const hr = lang === "hr";
-  let body: string;
-  let link: string;
-  switch (g.kind) {
+  switch (first.kind) {
     case "list_add":
-      body = hr
+      return hr
         ? n === 1
           ? `${who}: dodano „${item}” na popis ${list}`
           : `${who}: dodano ${n} ${
@@ -254,10 +322,8 @@ export function buildMessage(
         : n === 1
         ? `${who} added ${item} to ${list}`
         : `${who} added ${n} items to ${list}`;
-      link = `oboje://list?id=${g.listId ?? ""}`;
-      break;
     case "list_check":
-      body = hr
+      return hr
         ? n === 1
           ? `${who}: označeno „${item}” na popisu ${list}`
           : `${who}: označeno ${n} ${
@@ -266,10 +332,8 @@ export function buildMessage(
         : n === 1
         ? `${who} checked off ${item} on ${list}`
         : `${who} checked off ${n} items on ${list}`;
-      link = `oboje://list?id=${g.listId ?? ""}`;
-      break;
     case "expense":
-      body = hr
+      return hr
         ? n === 1
           ? `${who}: novi trošak ${amount}`.trim()
           : `${who}: ${n} ${hrFew(n) ? "nova troška" : "novih troškova"}`
@@ -278,38 +342,127 @@ export function buildMessage(
           ? `${who} logged an expense of ${amount}`
           : `${who} logged an expense`)
         : `${who} logged ${n} expenses`;
-      link = "oboje://expenses";
-      break;
     case "settle":
-      body = hr
+      return hr
         ? `${who}: poravnanje ${n === 1 ? amount : total}`.trim()
         : `${who} settled up ${n === 1 ? amount : total}`.trim();
-      link = "oboje://settle";
-      break;
     case "event_add":
-      body = hr
+      return hr
         ? n === 1
           ? `${who}: novi događaj „${item}”`
           : `${who}: ${n} ${hrFew(n) ? "nova" : "novih"} događaja`
         : n === 1
         ? `${who} added ${item} to the calendar`
         : `${who} added ${n} events to the calendar`;
-      link = n === 1 && first.entity_id
-        ? `oboje://calendar?event=${first.entity_id}`
-        : "oboje://calendar";
-      break;
     case "event_move":
-      body = hr
+      return hr
         ? n === 1
           ? `${who}: promijenjen događaj „${item}”`
           : `${who}: promijenjeno ${n} događaja`
         : n === 1
         ? `${who} changed ${item}`
         : `${who} changed ${n} events`;
-      link = n === 1 && first.entity_id
-        ? `oboje://calendar?event=${first.entity_id}`
-        : "oboje://calendar";
-      break;
   }
-  return { title: "Oboje", body, link };
+}
+
+/** Croatian plural: 1 / 2-4 / the rest (11-14 are "many"). */
+function hrPlural(n: number, one: string, few: string, many: string): string {
+  if (n % 10 === 1 && n % 100 !== 11) return one;
+  return hrFew(n) ? few : many;
+}
+
+/** "Groceries, Hardware and 2 more": up to two list names, then a count. */
+function listNames(rows: OutboxRow[], lang: Lang): string {
+  const names = new Map<string, string>();
+  for (const r of rows) {
+    if (!names.has(r.list_id ?? "")) {
+      names.set(
+        r.list_id ?? "",
+        clip(r.list_name, 24) || (lang === "hr" ? "popis" : "list"),
+      );
+    }
+  }
+  const all = [...names.values()];
+  const shown = all.slice(0, 2).join(", ");
+  const more = all.length - 2;
+  if (more <= 0) return shown;
+  return lang === "hr" ? `${shown} i još ${more}` : `${shown} and ${more} more`;
+}
+
+/** The body of a mixed digest: "5 items in Groceries, 2 expenses, 1 new
+ * event". Each kind present contributes one short phrase. */
+function digestBody(rows: OutboxRow[], lang: Lang): string {
+  const hr = lang === "hr";
+  const of = (kind: Kind) => rows.filter((r) => r.kind === kind);
+  const parts: string[] = [];
+
+  const added = of("list_add");
+  if (added.length > 0) {
+    const n = added.length;
+    const where = listNames(added, lang);
+    parts.push(
+      hr
+        ? `${n} ${hrPlural(n, "stavka", "stavke", "stavki")} na popisu ${where}`
+        : `${n} ${n === 1 ? "item" : "items"} in ${where}`,
+    );
+  }
+  const checked = of("list_check");
+  if (checked.length > 0) {
+    const n = checked.length;
+    const where = listNames(checked, lang);
+    parts.push(
+      hr
+        ? `${n} ${
+          hrPlural(n, "označena stavka", "označene stavke", "označenih stavki")
+        } na popisu ${where}`
+        : `${n} checked off in ${where}`,
+    );
+  }
+  const expenses = of("expense");
+  if (expenses.length > 0) {
+    const n = expenses.length;
+    parts.push(
+      hr
+        ? `${n} ${hrPlural(n, "trošak", "troška", "troškova")}`
+        : `${n} ${n === 1 ? "expense" : "expenses"}`,
+    );
+  }
+  const settles = of("settle");
+  if (settles.length > 0) {
+    const total = formatAmount(
+      settles.reduce((s, r) => s + (r.amount ?? 0), 0),
+      settles[0].currency,
+      lang,
+    );
+    parts.push(`${hr ? "poravnanje" : "settled up"} ${total}`.trim());
+  }
+  const events = of("event_add");
+  if (events.length > 0) {
+    const n = events.length;
+    parts.push(
+      hr
+        ? `${n} ${
+          hrPlural(n, "novi događaj", "nova događaja", "novih događaja")
+        }`
+        : `${n} new ${n === 1 ? "event" : "events"}`,
+    );
+  }
+  const moved = of("event_move");
+  if (moved.length > 0) {
+    const n = moved.length;
+    parts.push(
+      hr
+        ? `${n} ${
+          hrPlural(
+            n,
+            "promijenjen događaj",
+            "promijenjena događaja",
+            "promijenjenih događaja",
+          )
+        }`
+        : `${n} ${n === 1 ? "event" : "events"} changed`,
+    );
+  }
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
