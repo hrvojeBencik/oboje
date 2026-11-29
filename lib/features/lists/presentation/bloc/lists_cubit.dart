@@ -33,7 +33,7 @@ class ListsCubit extends Cubit<ListsState> {
 
   /// Delay before a pending delete is actually sent to the repository.
   /// Mutable (rather than constructor-injected) so tests can shrink it
-  /// instead of waiting out the real 8 seconds; reset it in `tearDown`.
+  /// instead of waiting out the real [kUndoDelay]; reset it in `tearDown`.
   static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<List<ShoppingList>>? _subscription;

@@ -61,7 +61,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
 
   /// Delay before a pending item delete is actually sent to the
   /// repository. Mutable (rather than constructor-injected) so tests can
-  /// shrink it instead of waiting out the real 8 seconds; reset it in
+  /// shrink it instead of waiting out the real [kUndoDelay]; reset it in
   /// `tearDown`.
   static Duration undoDelay = kUndoDelay;
 
