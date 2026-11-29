@@ -206,6 +206,12 @@ abstract class AppLocalizations {
   /// **'Create one and it shows up on your partner\'s phone too.'**
   String get emptyListsBody;
 
+  /// No description provided for @emptyListsBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one and start ticking things off.'**
+  String get emptyListsBodySolo;
+
   /// No description provided for @emptyListsAction.
   ///
   /// In en, this message translates to:
@@ -494,6 +500,12 @@ abstract class AppLocalizations {
   /// **'Add a date you both should remember.'**
   String get emptyCalendarBody;
 
+  /// No description provided for @emptyCalendarBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date you want to remember.'**
+  String get emptyCalendarBodySolo;
+
   /// No description provided for @emptyCalendarAction.
   ///
   /// In en, this message translates to:
@@ -701,44 +713,26 @@ abstract class AppLocalizations {
   /// No description provided for @pairingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pair up'**
+  /// **'Invite your partner'**
   String get pairingTitle;
 
-  /// No description provided for @pairingChooseGenerateTitle.
+  /// No description provided for @pairingInviteSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Generate a code'**
-  String get pairingChooseGenerateTitle;
-
-  /// No description provided for @pairingChooseGenerateBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a code for your partner to enter'**
-  String get pairingChooseGenerateBody;
-
-  /// No description provided for @pairingChooseEnterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a code'**
-  String get pairingChooseEnterTitle;
-
-  /// No description provided for @pairingChooseEnterBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Type the code your partner shared'**
-  String get pairingChooseEnterBody;
-
-  /// No description provided for @pairingGenerateSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Share this code. It expires in 24 hours.'**
-  String get pairingGenerateSubtitle;
+  /// **'Share this code with your partner. Once they enter it, you both see everything here. It works for 24 hours.'**
+  String get pairingInviteSubtitle;
 
   /// No description provided for @pairingExpiresCaption.
   ///
   /// In en, this message translates to:
   /// **'Expires {date}'**
   String pairingExpiresCaption(String date);
+
+  /// No description provided for @pairingNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired. Get a new code'**
+  String get pairingNewCode;
 
   /// No description provided for @pairingShareInvite.
   ///
@@ -764,17 +758,23 @@ abstract class AppLocalizations {
   /// **'Code copied'**
   String get pairingCodeCopied;
 
-  /// No description provided for @pairingCurrencyLabel.
+  /// No description provided for @pairingHaveCode.
   ///
   /// In en, this message translates to:
-  /// **'Currency'**
-  String get pairingCurrencyLabel;
+  /// **'I have a code'**
+  String get pairingHaveCode;
 
-  /// No description provided for @pairingCurrencyCaption.
+  /// No description provided for @pairingShowMyCode.
   ///
   /// In en, this message translates to:
-  /// **'Used for all amounts'**
-  String get pairingCurrencyCaption;
+  /// **'Show my code'**
+  String get pairingShowMyCode;
+
+  /// No description provided for @pairingContinueSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on my own'**
+  String get pairingContinueSolo;
 
   /// No description provided for @pairingCurrencyPickerTitle.
   ///
@@ -806,30 +806,6 @@ abstract class AppLocalizations {
   /// **'No currency found'**
   String get currencyPickerNoResults;
 
-  /// No description provided for @pairingWaitingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for your partner…'**
-  String get pairingWaitingLabel;
-
-  /// No description provided for @pairingConnectedWith.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re connected with {name}'**
-  String pairingConnectedWith(String name);
-
-  /// No description provided for @pairingConnectedGeneric.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re connected'**
-  String get pairingConnectedGeneric;
-
-  /// No description provided for @pairingHaveCodeInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'I have a code instead'**
-  String get pairingHaveCodeInstead;
-
   /// No description provided for @pairingEnterSubtitle.
   ///
   /// In en, this message translates to:
@@ -841,12 +817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect'**
   String get pairingConnect;
-
-  /// No description provided for @pairingGenerateInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'Generate a code instead'**
-  String get pairingGenerateInstead;
 
   /// No description provided for @pairingInvalidCode.
   ///
@@ -872,17 +842,47 @@ abstract class AppLocalizations {
   /// **'You are already connected'**
   String get pairingAlreadyPaired;
 
+  /// No description provided for @pairingCurrencyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your space and theirs use different currencies, so your money can’t move over. You can start fresh instead.'**
+  String get pairingCurrencyMismatch;
+
+  /// No description provided for @pairingSyncIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes could not be sent yet. Check your connection and try again.'**
+  String get pairingSyncIncomplete;
+
   /// No description provided for @pairingUnknownError.
   ///
   /// In en, this message translates to:
   /// **'Something went wrong. Try again.'**
   String get pairingUnknownError;
 
-  /// No description provided for @archivedPartnershipNote.
+  /// No description provided for @bringDataTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your previous partnership is archived. Its data stays readable after you pair again.'**
-  String get archivedPartnershipNote;
+  /// **'Bring your lists, money and dates into the shared space?'**
+  String get bringDataTitle;
+
+  /// No description provided for @bringDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you added on your own moves over, and you both see it. Or start fresh and join with an empty space; your own space is archived.'**
+  String get bringDataBody;
+
+  /// No description provided for @bringDataBring.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring it over'**
+  String get bringDataBring;
+
+  /// No description provided for @bringDataFresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh'**
+  String get bringDataFresh;
 
   /// No description provided for @settingsTitle.
   ///
@@ -902,11 +902,29 @@ abstract class AppLocalizations {
   /// **'PARTNER'**
   String get settingsPartnerSection;
 
+  /// No description provided for @settingsInvitePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your partner'**
+  String get settingsInvitePartner;
+
+  /// No description provided for @settingsInvitePartnerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a code to plan together'**
+  String get settingsInvitePartnerHint;
+
   /// No description provided for @settingsPartnershipSection.
   ///
   /// In en, this message translates to:
   /// **'PARTNERSHIP'**
   String get settingsPartnershipSection;
+
+  /// No description provided for @settingsSpaceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SPACE'**
+  String get settingsSpaceSection;
 
   /// No description provided for @settingsAccountSection.
   ///
@@ -1795,6 +1813,12 @@ abstract class AppLocalizations {
   /// **'Create one to start saving toward something together.'**
   String get emptyFundsBody;
 
+  /// No description provided for @emptyFundsBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Create one to start saving toward something.'**
+  String get emptyFundsBodySolo;
+
   /// No description provided for @recurringTitle.
   ///
   /// In en, this message translates to:
@@ -2521,6 +2545,36 @@ abstract class AppLocalizations {
   /// **'Spent together in {month}'**
   String homeSpentTogether(String month);
 
+  /// No description provided for @homeSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent in {month}'**
+  String homeSpent(String month);
+
+  /// No description provided for @homeInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Better together'**
+  String get homeInviteTitle;
+
+  /// No description provided for @homeInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite your partner and share everything you have added here.'**
+  String get homeInviteBody;
+
+  /// No description provided for @homeInviteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get homeInviteAction;
+
+  /// No description provided for @homeInviteDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get homeInviteDismiss;
+
   /// No description provided for @homeExpenseCount.
   ///
   /// In en, this message translates to:
@@ -2580,6 +2634,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} active {ago}'**
   String partnerActive(String name, String ago);
+
+  /// No description provided for @partnerJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} joined'**
+  String partnerJoined(String name);
+
+  /// No description provided for @partnerJoinedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner joined'**
+  String get partnerJoinedGeneric;
 
   /// No description provided for @pinHintTitle.
   ///
@@ -2766,6 +2832,12 @@ abstract class AppLocalizations {
   /// **'It will be removed for both of you.'**
   String get deleteItemConfirmBody;
 
+  /// No description provided for @deleteConfirmBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed.'**
+  String get deleteConfirmBodySolo;
+
   /// No description provided for @itemSaved.
   ///
   /// In en, this message translates to:
@@ -2880,6 +2952,12 @@ abstract class AppLocalizations {
   /// **'Log a shared expense'**
   String get onboardingExpense;
 
+  /// No description provided for @onboardingExpenseSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Log an expense'**
+  String get onboardingExpenseSolo;
+
   /// No description provided for @onboardingEvent.
   ///
   /// In en, this message translates to:
@@ -2909,6 +2987,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Both of you will see amounts in {name}. Existing amounts are not converted.'**
   String settingsCurrencyChangeBody(String name);
+
+  /// No description provided for @settingsCurrencyChangeBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts will show in {name}. Existing amounts are not converted.'**
+  String settingsCurrencyChangeBodySolo(String name);
 
   /// No description provided for @settingsCurrencyChangeConfirm.
   ///

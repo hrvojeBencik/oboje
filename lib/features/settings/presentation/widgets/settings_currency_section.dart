@@ -14,15 +14,18 @@ import 'settings_group.dart';
 
 /// The PARTNERSHIP group in `Settings.dc.html`: the currency row (tap to
 /// pick another; both partners switch after a confirmation) and a
-/// "Categories" row pushing `CategoriesRoute`.
+/// "Categories" row pushing `CategoriesRoute`. While the user is [solo]
+/// nothing in it speaks of a partner.
 class SettingsCurrencySection extends StatelessWidget {
   const SettingsCurrencySection({
     super.key,
     required this.currency,
+    this.solo = false,
     this.onChanged,
   });
 
   final String currency;
+  final bool solo;
 
   /// Called after the currency was changed, so the screen can reload.
   final VoidCallback? onChanged;
@@ -48,7 +51,9 @@ class SettingsCurrencySection extends StatelessWidget {
       final bool confirmed = await showAppConfirmDialog(
         context,
         title: l10n.settingsCurrencyChangeTitle(selected),
-        body: l10n.settingsCurrencyChangeBody(name),
+        body: solo
+            ? l10n.settingsCurrencyChangeBodySolo(name)
+            : l10n.settingsCurrencyChangeBody(name),
         cancelLabel: l10n.settingsCancel,
         confirmLabel: l10n.settingsCurrencyChangeConfirm,
       );
@@ -75,7 +80,9 @@ class SettingsCurrencySection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     return SettingsGroup(
-      caption: l10n.settingsPartnershipSection,
+      caption: solo
+          ? l10n.settingsSpaceSection
+          : l10n.settingsPartnershipSection,
       rows: [
         SettingsRow(
           showChevron: true,

@@ -11,6 +11,9 @@ abstract interface class HintStore {
   /// Marks [key] as shown and returns `true` only the first time it is
   /// asked for. Concurrent callers for the same key get `true` once.
   Future<bool> claim(String key);
+
+  /// Whether [key] was claimed before, without claiming it.
+  Future<bool> isClaimed(String key);
 }
 
 /// In-memory [HintStore]; also the fallback for widgets built without the
@@ -20,6 +23,9 @@ class MemoryHintStore implements HintStore {
 
   @override
   Future<bool> claim(String key) async => seen.add(key);
+
+  @override
+  Future<bool> isClaimed(String key) async => seen.contains(key);
 }
 
 /// [HintStore] backed by a newline-separated file in the app support
@@ -52,6 +58,9 @@ class FileHintStore implements HintStore {
     // A concurrent load may have finished first; keep one shared set.
     return _seen ??= loaded;
   }
+
+  @override
+  Future<bool> isClaimed(String key) async => (await _load()).contains(key);
 
   @override
   Future<bool> claim(String key) async {

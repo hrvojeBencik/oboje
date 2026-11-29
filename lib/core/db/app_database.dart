@@ -99,6 +99,33 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 
+  /// Deletes the rows that belong to one partnership (every synced table
+  /// and the outbox) together with the pull timestamps, keeping the
+  /// profile, the partnership rows and the owner record. Called when the
+  /// user's partnership changes (joined someone else's space, left a
+  /// partner), so nothing of the previous one is shown or pushed and the
+  /// next pull starts from the beginning for the new one.
+  Future<void> clearPartnershipData() {
+    return transaction(() async {
+      for (final TableInfo<Table, dynamic> table in <TableInfo<Table, dynamic>>[
+        lists,
+        listItems,
+        attachments,
+        categories,
+        funds,
+        transactions,
+        recurringRules,
+        events,
+        outbox,
+      ]) {
+        await delete(table).go();
+      }
+      final String? owner = await syncStateDao.ownerUserId();
+      await delete(syncState).go();
+      if (owner != null) await syncStateDao.setOwnerUserId(owner);
+    });
+  }
+
   /// Deletes every row of every table, in one transaction. Called by
   /// `SessionCubit` right before it emits `signedOut`, so no data from the
   /// previous account lingers locally.

@@ -6,8 +6,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../pairing/presentation/bloc/pairing_cubit.dart';
+import '../../../pairing/domain/entities/partnership.dart';
 import '../bloc/session_cubit.dart';
+import '../partner_joined_announcer.dart';
 import '../bloc/session_state.dart';
 
 /// The single place navigation is decided from [SessionCubit]. Wraps
@@ -24,9 +25,11 @@ import '../bloc/session_state.dart';
 /// data. [SessionCubit.start] is called once from `main.dart`, right after
 /// DI is configured, before [runApp].
 ///
-/// One exception: when the code creator's partner joins, the move from
-/// the pairing screen to Home waits [PairingCubit.connectedHold] so the
-/// "connected" celebration on that screen can play.
+/// One exception to "leave what is open alone": when the user's space
+/// changes to another one (joined their partner's, or left a partner), or
+/// their partner joins their solo space, the stack is rebuilt from scratch
+/// so every screen reads the new situation. A partner joining also gets a
+/// short toast ([PartnerJoinedAnnouncer]).
 class SessionNavigator extends StatefulWidget {
   const SessionNavigator({required this.child, super.key});
 
@@ -38,8 +41,6 @@ class SessionNavigator extends StatefulWidget {
 
 class _SessionNavigatorState extends State<SessionNavigator> {
   late SessionState _previous = getIt<SessionCubit>().state;
-  Timer? _holdTimer;
-  String? _heldRouteName;
 
   @override
   void initState() {
@@ -66,40 +67,33 @@ class _SessionNavigatorState extends State<SessionNavigator> {
     _onState(getIt<SessionCubit>().state);
   }
 
-  @override
-  void dispose() {
-    _holdTimer?.cancel();
-    _holdTimer = null;
-    super.dispose();
-  }
-
   void _onState(SessionState state) {
     final SessionState previous = _previous;
     _previous = state;
 
     final PageRouteInfo? target = _targetRoute(state);
     if (target == null) return;
-    // A repeat of the state already being held keeps the hold running.
-    if (_holdTimer != null && _heldRouteName == target.routeName) return;
-    _holdTimer?.cancel();
-    _holdTimer = null;
 
     final AppRouter router = getIt<AppRouter>();
-    // Already in that part of the app: leave whatever is open on top of
-    // it. A new `ready` (the session refreshed from the server on a cold
-    // start, the partner changed the partnership) would otherwise close
-    // the list a widget just opened (issue #3) or any screen in use.
-    if (router.stack.firstOrNull?.name == target.routeName) return;
-
-    if (_isCreatorConnected(previous, state)) {
-      _heldRouteName = target.routeName;
-      _holdTimer = Timer(PairingCubit.connectedHold, () {
-        _holdTimer = null;
-        _heldRouteName = null;
-        getIt<AppRouter>().replaceAll([target]);
-      });
+    final String? previousSpace = _spaceKey(previous);
+    final String? space = _spaceKey(state);
+    if (previousSpace != null && space != null && previousSpace != space) {
+      router.replaceAll([target], updateExistingRoutes: false);
+      if (state is SessionReady && _partnerJoined(previous, state)) {
+        unawaited(
+          getIt<PartnerJoinedAnnouncer>().announce(
+            state.partnership,
+            state.user,
+          ),
+        );
+      }
       return;
     }
+    // Already in that part of the app: leave whatever is open on top of
+    // it. A new `ready` (the session refreshed from the server on a cold
+    // start, the partner joined the space) would otherwise close the list
+    // a widget just opened (issue #3) or any screen in use.
+    if (router.stack.firstOrNull?.name == target.routeName) return;
     router.replaceAll([target]);
   }
 
@@ -115,15 +109,27 @@ class _SessionNavigatorState extends State<SessionNavigator> {
   }
 }
 
-/// True for the transition a code creator makes when their partner joins:
-/// they were waiting on their own pending partnership (on the pairing
-/// screen) and are now paired. A joiner never has a pending partnership,
-/// so they keep the immediate move.
-bool _isCreatorConnected(SessionState previous, SessionState current) {
-  return previous is SessionNeedsPartner &&
-      previous.pending != null &&
-      current is SessionReady &&
-      getIt<AppRouter>().current.name == PairingRoute.name;
+/// Identifies the space [state] is in, and whether it is still solo, if
+/// any: another key means every open screen is stale.
+String? _spaceKey(SessionState state) => switch (state) {
+  SessionReady(:final Partnership partnership) ||
+  SessionInvite(
+    :final Partnership partnership,
+  ) => '${partnership.id}/${partnership.isSolo}',
+  _ => null,
+};
+
+/// Whether [current] is [previous]'s own solo space with a partner in it.
+bool _partnerJoined(SessionState previous, SessionReady current) {
+  final Partnership? before = switch (previous) {
+    SessionReady(:final Partnership partnership) ||
+    SessionInvite(:final Partnership partnership) => partnership,
+    _ => null,
+  };
+  return before != null &&
+      before.id == current.partnership.id &&
+      before.isSolo &&
+      !current.partnership.isSolo;
 }
 
 PageRouteInfo? _targetRoute(SessionState state) => switch (state) {
@@ -133,6 +139,8 @@ PageRouteInfo? _targetRoute(SessionState state) => switch (state) {
   SessionOffline() => null,
   SessionSignedOut() => const WelcomeRoute(),
   SessionNeedsProfile() => const ProfileSetupRoute(),
-  SessionNeedsPartner() => const PairingRoute(),
+  // Creating the user's space takes a moment: back to the splash screen.
+  SessionSettingUp() => const SplashRoute(),
+  SessionInvite() => PairingRoute(firstRun: true),
   SessionReady() => const HomeShellRoute(),
 };

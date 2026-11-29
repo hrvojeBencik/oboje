@@ -11,8 +11,9 @@ import '../../domain/entities/partnership.dart';
 import '../../domain/repositories/partnership_repository.dart';
 
 /// The exact `raise` message strings used by `create_partnership`,
-/// `join_partnership` and `disconnect_partnership`
-/// (`supabase/migrations/20260911000300_functions.sql`).
+/// `join_partnership`, `refresh_invite_code` and `disconnect_partnership`
+/// (`supabase/migrations/20260911000300_functions.sql`,
+/// `20261129000400_solo_spaces.sql`).
 const List<String> _knownFailureCodes = [
   'already_has_partnership',
   'code_generation_failed',
@@ -21,6 +22,8 @@ const List<String> _knownFailureCodes = [
   'own_code',
   'already_paired',
   'no_active_partnership',
+  'no_pending_partnership',
+  'currency_mismatch',
   'not_authenticated',
   'invalid_currency',
 ];
@@ -136,11 +139,26 @@ class SupabasePartnershipRepository implements PartnershipRepository {
   }
 
   @override
-  Future<Partnership> join(String code) async {
+  Future<Partnership> join(String code, {bool bringData = false}) async {
     try {
       final Map<String, dynamic> json = await _client.rpc<Map<String, dynamic>>(
         'join_partnership',
-        params: <String, Object?>{'p_code': code.trim().toUpperCase()},
+        params: <String, Object?>{
+          'p_code': code.trim().toUpperCase(),
+          if (bringData) 'p_bring_data': true,
+        },
+      );
+      return _mirror(json);
+    } on PostgrestException catch (e) {
+      throw _mapError(e);
+    }
+  }
+
+  @override
+  Future<Partnership> refreshInviteCode() async {
+    try {
+      final Map<String, dynamic> json = await _client.rpc<Map<String, dynamic>>(
+        'refresh_invite_code',
       );
       return _mirror(json);
     } on PostgrestException catch (e) {

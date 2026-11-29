@@ -126,10 +126,10 @@ void main() {
     );
   });
 
-  test('losing the partnership writes the "not paired" snapshot', () async {
+  test('losing the space writes the "not paired" snapshot', () async {
     service.start();
     states.add(
-      const SessionState.needsPartner(AuthUser(id: 'u1', email: 'a@b.c'), null),
+      const SessionState.settingUp(AuthUser(id: 'u1', email: 'a@b.c')),
     );
     await settle();
 

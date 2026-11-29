@@ -266,10 +266,10 @@ import 'package:oboje_app/features/onboarding/domain/first_run_gate.dart'
     as _i855;
 import 'package:oboje_app/features/pairing/data/repositories/supabase_partnership_repository.dart'
     as _i811;
+import 'package:oboje_app/features/pairing/data/solo_space_service.dart'
+    as _i175;
 import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart'
     as _i160;
-import 'package:oboje_app/features/pairing/domain/usecases/create_partnership_use_case.dart'
-    as _i986;
 import 'package:oboje_app/features/pairing/domain/usecases/disconnect_partnership_use_case.dart'
     as _i708;
 import 'package:oboje_app/features/pairing/domain/usecases/join_partnership_use_case.dart'
@@ -317,6 +317,8 @@ import 'package:oboje_app/features/push/presentation/root_push_ui.dart'
     as _i288;
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart'
     as _i350;
+import 'package:oboje_app/features/session/presentation/partner_joined_announcer.dart'
+    as _i857;
 import 'package:oboje_app/features/settings/presentation/bloc/change_currency_cubit.dart'
     as _i658;
 import 'package:oboje_app/features/settings/presentation/bloc/delete_account_cubit.dart'
@@ -595,9 +597,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.factory<_i986.CreatePartnershipUseCase>(
-      () => _i986.CreatePartnershipUseCase(gh<_i160.PartnershipRepository>()),
-    );
     gh.factory<_i708.DisconnectPartnershipUseCase>(
       () =>
           _i708.DisconnectPartnershipUseCase(gh<_i160.PartnershipRepository>()),
@@ -638,12 +637,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i224.AppRouter>(),
       ),
     );
-    gh.factory<_i922.PairingCubit>(
-      () => _i922.PairingCubit(
-        gh<_i986.CreatePartnershipUseCase>(),
-        gh<_i64.JoinPartnershipUseCase>(),
-        gh<_i160.PartnershipRepository>(),
+    gh.lazySingleton<_i175.SoloSpaceService>(
+      () => _i175.SoloSpaceService(
         gh<_i674.AppDatabase>(),
+        gh<_i951.SyncEngine>(),
         gh<_i606.CurrentPartnership>(),
       ),
     );
@@ -665,6 +662,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i661.AvatarUploader>(),
       ),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i857.PartnerJoinedAnnouncer>(
+      () => _i857.PartnerJoinedAnnouncer(
+        gh<_i372.RootNavigator>(),
+        gh<_i674.AppDatabase>(),
+      ),
     );
     gh.lazySingleton<_i23.DeviceCalendarCubit>(
       () => _i23.DeviceCalendarCubit(
@@ -767,6 +770,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i101.PhotoPicker>(),
         gh<_i1058.AttachmentStorage>(),
         gh<_i606.CurrentPartnership>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i922.PairingCubit>(
+      () => _i922.PairingCubit(
+        gh<_i160.PartnershipRepository>(),
+        gh<_i64.JoinPartnershipUseCase>(),
+        gh<_i175.SoloSpaceService>(),
         gh<_i34.Clock>(),
       ),
     );

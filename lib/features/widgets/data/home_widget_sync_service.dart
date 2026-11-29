@@ -97,12 +97,12 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
 
   void _onSession(SessionState state) {
     switch (state) {
-      case SessionReady():
+      case SessionInvite() || SessionReady():
         unawaited(_attach());
       case SessionSignedOut():
         unawaited(_detach());
         unawaited(_writer.clear());
-      case SessionNeedsPartner() || SessionNeedsProfile():
+      case SessionSettingUp() || SessionNeedsProfile():
         unawaited(_detach());
         _writer.schedule(() => _encode(const _Unpaired()));
         unawaited(_writer.flush());

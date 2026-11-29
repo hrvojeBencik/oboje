@@ -8,6 +8,9 @@ import '../../core/prefs/hint_store.dart';
 class StoreDemoHintStore implements HintStore {
   @override
   Future<bool> claim(String key) async => false;
+
+  @override
+  Future<bool> isClaimed(String key) async => true;
 }
 
 /// Builds the dependency graph for the demo: the `test` environment, whose

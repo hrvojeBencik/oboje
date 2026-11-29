@@ -16,6 +16,7 @@
   "quickAddEventHint": "Date, time, optional pin",
   "emptyListsTitle": "No lists yet",
   "emptyListsBody": "Create one and it shows up on your partner's phone too.",
+  "emptyListsBodySolo": "Create one and start ticking things off.",
   "emptyListsAction": "New list",
   "listsTitle": "Lists",
   "newList": "New list",
@@ -102,6 +103,7 @@
   "emptyFinanceAction": "Add expense",
   "emptyCalendarTitle": "Nothing planned",
   "emptyCalendarBody": "Add a date you both should remember.",
+  "emptyCalendarBodySolo": "Add a date you want to remember.",
   "emptyCalendarAction": "New event",
   "syncWaiting": "Waiting to sync",
   "syncError": "Some changes could not be saved. We will keep trying.",
@@ -136,18 +138,15 @@
   "profilePhotoRemove": "Remove photo",
   "profileNameRequired": "Please enter your name",
   "genericError": "Something went wrong. Please try again.",
-  "pairingTitle": "Pair up",
-  "pairingChooseGenerateTitle": "Generate a code",
-  "pairingChooseGenerateBody": "Create a code for your partner to enter",
-  "pairingChooseEnterTitle": "Enter a code",
-  "pairingChooseEnterBody": "Type the code your partner shared",
-  "pairingGenerateSubtitle": "Share this code. It expires in 24 hours.",
+  "pairingTitle": "Invite your partner",
+  "pairingInviteSubtitle": "Share this code with your partner. Once they enter it, you both see everything here. It works for 24 hours.",
   "pairingExpiresCaption": "Expires {date}",
   "@pairingExpiresCaption": {
     "placeholders": {
       "date": { "type": "String" }
     }
   },
+  "pairingNewCode": "Expired. Get a new code",
   "pairingShareInvite": "Share invite",
   "pairingCopyCode": "Copy code",
   "pairingInviteMessage": "Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.",
@@ -158,35 +157,34 @@
     }
   },
   "pairingCodeCopied": "Code copied",
-  "pairingCurrencyLabel": "Currency",
-  "pairingCurrencyCaption": "Used for all amounts",
+  "pairingHaveCode": "I have a code",
+  "pairingShowMyCode": "Show my code",
+  "pairingContinueSolo": "Continue on my own",
   "pairingCurrencyPickerTitle": "Choose currency",
   "currencyPickerSearchHint": "Search by code, name or symbol",
   "currencyPickerCommon": "Common",
   "currencyPickerAll": "All currencies",
   "currencyPickerNoResults": "No currency found",
-  "pairingWaitingLabel": "Waiting for your partner…",
-  "pairingConnectedWith": "You're connected with {name}",
-  "@pairingConnectedWith": {
-    "placeholders": {
-      "name": { "type": "String" }
-    }
-  },
-  "pairingConnectedGeneric": "You're connected",
-  "pairingHaveCodeInstead": "I have a code instead",
   "pairingEnterSubtitle": "Enter the 6-character code your partner shared.",
   "pairingConnect": "Connect",
-  "pairingGenerateInstead": "Generate a code instead",
   "pairingInvalidCode": "That code is not valid",
   "pairingExpired": "That code has expired",
   "pairingOwnCode": "That is your own code",
   "pairingAlreadyPaired": "You are already connected",
+  "pairingCurrencyMismatch": "Your space and theirs use different currencies, so your money can’t move over. You can start fresh instead.",
+  "pairingSyncIncomplete": "Your changes could not be sent yet. Check your connection and try again.",
   "pairingUnknownError": "Something went wrong. Try again.",
-  "archivedPartnershipNote": "Your previous partnership is archived. Its data stays readable after you pair again.",
+  "bringDataTitle": "Bring your lists, money and dates into the shared space?",
+  "bringDataBody": "Everything you added on your own moves over, and you both see it. Or start fresh and join with an empty space; your own space is archived.",
+  "bringDataBring": "Bring it over",
+  "bringDataFresh": "Start fresh",
   "settingsTitle": "Settings",
   "settingsProfileSection": "PROFILE",
   "settingsPartnerSection": "PARTNER",
+  "settingsInvitePartner": "Invite your partner",
+  "settingsInvitePartnerHint": "Share a code to plan together",
   "settingsPartnershipSection": "PARTNERSHIP",
+  "settingsSpaceSection": "YOUR SPACE",
   "settingsAccountSection": "ACCOUNT",
   "settingsAppearanceSection": "APPEARANCE",
   "settingsLegalSection": "LEGAL",
@@ -431,6 +429,7 @@
   "history": "History",
   "emptyFundsTitle": "No funds yet",
   "emptyFundsBody": "Create one to start saving toward something together.",
+  "emptyFundsBodySolo": "Create one to start saving toward something.",
   "recurringTitle": "Recurring",
   "newRecurring": "New recurring",
   "editRecurring": "Edit recurring",
@@ -650,6 +649,18 @@
       "month": { "type": "String" }
     }
   },
+  "homeSpent": "Spent in {month}",
+  "@homeSpent": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeInviteTitle": "Better together",
+  "homeInviteBody": "Invite your partner and share everything you have added here.",
+  "homeInviteAction": "Invite",
+  "homeInviteDismiss": "Dismiss",
   "homeExpenseCount": "{count, plural, =1{1 expense} other{{count} expenses}}",
   "@homeExpenseCount": {
     "placeholders": {
@@ -724,6 +735,15 @@
       "ago": { "type": "String" }
     }
   },
+  "partnerJoined": "{name} joined",
+  "@partnerJoined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerJoinedGeneric": "Your partner joined",
   "pinHintTitle": "Pin an event",
   "pinHintBody": "Pin a date on Calendar and it shows up here as a countdown.",
   "openCalendar": "Open Calendar",
@@ -799,6 +819,7 @@
   "swipeDeleteHint": "Swipe left to delete",
   "deleteItemConfirmTitle": "Delete this item?",
   "deleteItemConfirmBody": "It will be removed for both of you.",
+  "deleteConfirmBodySolo": "It will be removed.",
   "itemSaved": "Saved",
   "itemTitleHint": "Item",
   "itemNotesHint": "Add notes",
@@ -818,6 +839,7 @@
   "onboardingTitle": "Let's set up your space",
   "onboardingShoppingList": "Start a shopping list",
   "onboardingExpense": "Log a shared expense",
+  "onboardingExpenseSolo": "Log an expense",
   "onboardingEvent": "Add a date to remember",
   "onboardingSkip": "Skip for now",
   "onboardingShoppingListName": "Shopping",
@@ -831,6 +853,14 @@
   "@settingsCurrencyChangeBody": {
     "placeholders": {
       "name": { "type": "String" }
+    }
+  },
+  "settingsCurrencyChangeBodySolo": "Amounts will show in {name}. Existing amounts are not converted.",
+  "@settingsCurrencyChangeBodySolo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
     }
   },
   "settingsCurrencyChangeConfirm": "Change",

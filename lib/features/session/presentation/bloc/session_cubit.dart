@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/config/app_logger.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/sync/lifecycle_sync.dart';
 import '../../../../core/sync/sync_engine.dart';
+import '../../../../core/util/currency_catalogue.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
@@ -39,6 +42,14 @@ import 'session_state.dart';
 /// [SessionState.offline]) is kept, [offline] switches to `true`, and a
 /// read is retried every [retryInterval] until one succeeds or [retry] is
 /// called manually.
+///
+/// Everyone lives in a space: the solo space (a `pending` partnership with
+/// one member) every user starts in, or the one shared with a partner. A
+/// signed-in user with a profile and no space gets a solo one created
+/// automatically; [SessionState.ready] covers both ([SessionReady.isSolo]).
+/// When the partnership changes to another one (joined someone else's
+/// space, left a partner) the partnership-scoped local data is discarded
+/// and pulled again for the new one.
 ///
 /// A singleton (there is exactly one session): [start] is called once from
 /// `main.dart`, right after `configureDependencies()`; [SessionNavigator]
@@ -88,6 +99,20 @@ class SessionCubit extends Cubit<SessionState> {
   bool _remoteAnswered = false;
   bool _isOffline = false;
   bool _userInitiatedSignOut = false;
+
+  /// Runs partnership updates one after the other: handling one awaits the
+  /// local database and may restart sync.
+  Future<void> _partnershipTurn = Future<void>.value();
+
+  /// The remote partnership read answered that the user has no space yet,
+  /// and none has been created.
+  bool _noSpace = false;
+  bool _creatingSpace = false;
+
+  /// A solo space was just created in this session: show the invite step
+  /// before Home, until [completeInviteStep].
+  bool _inviteStepPending = false;
+  Partnership? _lastPartnership;
 
   /// The partnership id [SyncEngine.start] was last called with, or `null`
   /// if it is not currently running. Guards against calling `start` again
@@ -177,6 +202,9 @@ class SessionCubit extends Cubit<SessionState> {
     _cancelRemoteTimeoutTimer();
     _cancelRetryTimer();
     _currentUser = user;
+    _noSpace = false;
+    _inviteStepPending = false;
+    _lastPartnership = null;
     // Supabase user id only (no email or name); cleared on sign-out.
     if (user == null) {
       AppLogger.clearUser();
@@ -267,9 +295,13 @@ class SessionCubit extends Cubit<SessionState> {
         .watchActiveForUser(user.id)
         .first;
     if (_currentUser?.id != user.id) return;
-    _handlePartnership(
+    // Nothing mirrored yet: the remote answer decides whether the user
+    // already has a space or needs a new one.
+    if (partnershipRow == null) return;
+    _enqueuePartnership(
       user,
-      partnershipRow == null ? null : _toPartnership(partnershipRow),
+      _toPartnership(partnershipRow),
+      fromRemote: false,
     );
   }
 
@@ -305,33 +337,71 @@ class SessionCubit extends Cubit<SessionState> {
     }
 
     _partnershipSub ??= _partnershipRepository.watchCurrent().listen(
-      (partnership) => _handlePartnership(user, partnership),
+      (partnership) => _enqueuePartnership(user, partnership, fromRemote: true),
       onError: (Object error, StackTrace stackTrace) {
         debugPrint('SessionCubit: partnership stream error: $error');
       },
     );
   }
 
-  void _handlePartnership(AuthUser user, Partnership? partnership) {
+  void _enqueuePartnership(
+    AuthUser user,
+    Partnership? partnership, {
+    required bool fromRemote,
+  }) {
+    _partnershipTurn = _partnershipTurn
+        .then(
+          (_) => _handlePartnership(user, partnership, fromRemote: fromRemote),
+        )
+        .catchError((Object error, StackTrace stackTrace) {
+          debugPrint('SessionCubit: partnership handling failed: $error');
+        });
+  }
+
+  /// [fromRemote] is false for the state derived from Drift at start-up:
+  /// only the server can tell that the user really has no space.
+  Future<void> _handlePartnership(
+    AuthUser user,
+    Partnership? partnership, {
+    required bool fromRemote,
+  }) async {
     if (_currentUser?.id != user.id) return;
 
-    final bool isActive =
-        partnership != null && partnership.status == PartnershipStatus.active;
-    if (!isActive) {
-      _unwatchPartnerProfile();
-      unawaited(_stopSync());
-      _currentPartnership.clear();
-      final Partnership? pending =
-          partnership != null && partnership.status == PartnershipStatus.pending
-          ? partnership
-          : null;
-      _safeEmit(SessionState.needsPartner(user, pending));
+    if (partnership == null ||
+        partnership.status == PartnershipStatus.archived) {
+      await _leaveSpace();
+      _lastPartnership = null;
+      if (!fromRemote) return;
+      _noSpace = true;
+      _safeEmit(SessionState.settingUp(user));
+      await _createSoloSpace(user);
       return;
     }
+    _noSpace = false;
 
-    final String partnerId = partnership.user1Id == user.id
-        ? partnership.user2Id!
+    final String? partnerId = partnership.user1Id == user.id
+        ? partnership.user2Id
         : partnership.user1Id;
+
+    // Another partnership than the one the local rows and pull timestamps
+    // belong to: drop them, the new one is pulled from the start. Also
+    // catches a switch that happened while the app was closed.
+    if (_syncedPartnershipId != null &&
+        _syncedPartnershipId != partnership.id) {
+      await _stopSync();
+    }
+    final String? storedId = await _db.syncStateDao.syncedPartnershipId();
+    if (_currentUser?.id != user.id) return;
+    if (storedId != null && storedId != partnership.id) {
+      await _stopSync();
+      _currentPartnership.clear();
+      await _db.clearPartnershipData();
+    }
+    if (storedId != partnership.id) {
+      await _db.syncStateDao.setSyncedPartnershipId(partnership.id);
+    }
+    if (_currentUser?.id != user.id) return;
+
     _currentPartnership.set(
       partnershipId: partnership.id,
       userId: user.id,
@@ -340,7 +410,11 @@ class SessionCubit extends Cubit<SessionState> {
       user1Id: partnership.user1Id,
       plusUntil: partnership.plusUntil,
     );
-    _watchPartnerProfile(partnerId);
+    if (partnerId == null) {
+      _unwatchPartnerProfile();
+    } else {
+      _watchPartnerProfile(partnerId);
+    }
     if (_syncedPartnershipId != partnership.id) {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
@@ -357,11 +431,81 @@ class SessionCubit extends Cubit<SessionState> {
       }
     }
     unawaited(_recurringMaterializer.run());
-    _safeEmit(SessionState.ready(user, partnership));
+
+    final Partnership? last = _lastPartnership;
+    _lastPartnership = partnership;
+    if (last != null &&
+        last.id == partnership.id &&
+        last.isSolo &&
+        !partnership.isSolo) {
+      // The partner joined the code this user shared.
+      Analytics.track(
+        AnalyticsEvent.pairingConnected,
+        props: const <String, Object?>{'role': 'inviter'},
+      );
+    }
+    if (!partnership.isSolo) _inviteStepPending = false;
+    _safeEmit(
+      _inviteStepPending
+          ? SessionState.invite(user, partnership)
+          : SessionState.ready(user, partnership),
+    );
   }
 
+  /// Ends the first-run invite step and moves on to Home. No-op in any
+  /// other state.
+  void completeInviteStep() {
+    _inviteStepPending = false;
+    final SessionState current = state;
+    if (current is SessionInvite) {
+      _safeEmit(SessionState.ready(current.user, current.partnership));
+    }
+  }
+
+  /// The user has no space (a partner left, or the user is new): stop
+  /// working on the previous one.
+  Future<void> _leaveSpace() async {
+    _unwatchPartnerProfile();
+    await _stopSync();
+    _currentPartnership.clear();
+  }
+
+  /// Creates the solo space every user starts in. The partnership stream
+  /// delivers it; `already_has_partnership` means one exists already (it was
+  /// only not seen yet) and is not a failure.
+  Future<void> _createSoloSpace(AuthUser user) async {
+    if (_creatingSpace) return;
+    _creatingSpace = true;
+    _inviteStepPending = true;
+    try {
+      await _partnershipRepository.create(currency: _defaultCurrency());
+      Analytics.track(AnalyticsEvent.soloStarted);
+    } on PairingFailure catch (e) {
+      _inviteStepPending = false;
+      if (e.code != 'already_has_partnership') _onCreateFailed(user);
+    } on Object {
+      _inviteStepPending = false;
+      _onCreateFailed(user);
+    } finally {
+      _creatingSpace = false;
+    }
+  }
+
+  void _onCreateFailed(AuthUser user) {
+    if (_currentUser?.id != user.id) return;
+    if (state is SessionSettingUp) _safeEmit(SessionState.offline(user));
+    _setOffline(true);
+    _scheduleRetry(user);
+  }
+
+  /// The currency of the device's region, euro where it is unknown. Either
+  /// partner can change it in Settings.
+  String _defaultCurrency() =>
+      currencyForRegion(PlatformDispatcher.instance.locale.countryCode) ??
+      'EUR';
+
   /// Keeps [partnerId]'s profile mirrored into Drift for as long as the
-  /// partnership is active. `profiles` is not part of `SyncEngine`, so
+  /// partnership is shared. `profiles` is not part of `SyncEngine`, so
   /// without this the partner's name only reached the local database when
   /// Settings happened to fetch it, and Home, Finance and the widgets
   /// showed "Former partner" right after pairing until a restart.
@@ -435,6 +579,7 @@ class SessionCubit extends Cubit<SessionState> {
       final Profile? profile = await _profileRepository.getMine();
       if (_currentUser?.id != user.id) return;
       _handleProfile(user, profile);
+      if (_noSpace) unawaited(_createSoloSpace(user));
     } catch (error, stackTrace) {
       debugPrint('SessionCubit: retry probe failed: $error\n$stackTrace');
       if (_currentUser?.id != user.id) return;

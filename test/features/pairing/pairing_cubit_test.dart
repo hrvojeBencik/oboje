@@ -1,244 +1,345 @@
-import 'package:bloc_test/bloc_test.dart';
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/converters.dart';
-import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/pairing/data/solo_space_service.dart';
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
 import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
-import 'package:oboje_app/features/pairing/domain/usecases/create_partnership_use_case.dart';
 import 'package:oboje_app/features/pairing/domain/usecases/join_partnership_use_case.dart';
 import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart';
 import 'package:oboje_app/features/pairing/presentation/bloc/pairing_state.dart';
-
-class _MockCreatePartnership extends Mock implements CreatePartnershipUseCase {}
 
 class _MockJoinPartnership extends Mock implements JoinPartnershipUseCase {}
 
 class _MockPartnershipRepository extends Mock
     implements PartnershipRepository {}
 
-class _MockAppDatabase extends Mock implements AppDatabase {}
+class _MockSoloSpaceService extends Mock implements SoloSpaceService {}
+
+Future<void> _flush() async {
+  for (int i = 0; i < 5; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
 
 void main() {
-  late _MockCreatePartnership create;
   late _MockJoinPartnership join;
   late _MockPartnershipRepository repository;
-  late _MockAppDatabase db;
-  late CurrentPartnership current;
+  late _MockSoloSpaceService solo;
+  late StreamController<Partnership?> space;
+  late List<AnalyticsRecord> records;
+  final DateTime now = DateTime.utc(2026, 11, 29, 12);
 
-  // `db`/`current` are unused by every test below: `current.userId` is
-  // `null` (a fresh `CurrentPartnership`), so `PairingCubit`'s one-shot
-  // archived-partnership check (`_loadHasArchived`) short-circuits before
-  // ever touching `db`. See `pairing_cubit_archived_test.dart` for that
-  // check's own coverage, with a real database.
-  PairingCubit buildCubit() =>
-      PairingCubit(create, join, repository, db, current);
-
-  setUp(() {
-    create = _MockCreatePartnership();
-    join = _MockJoinPartnership();
-    repository = _MockPartnershipRepository();
-    db = _MockAppDatabase();
-    current = CurrentPartnership();
-    // Only consulted by the already_has_partnership recovery path; most
-    // tests never call it, but stub it unconditionally so unrelated
-    // interactions don't throw a MissingStubError.
-    when(() => repository.watchCurrent())
-        .thenAnswer((_) => Stream<Partnership?>.value(null));
-  });
-
-  final Partnership partnership = Partnership(
+  Partnership solospace({DateTime? expires}) => Partnership(
     id: 'p1',
     user1Id: 'u1',
     inviteCode: 'K7M2QX',
-    inviteExpiresAt: DateTime.utc(2026, 9, 12),
+    inviteExpiresAt: expires ?? now.add(const Duration(hours: 5)),
     status: PartnershipStatus.pending,
     currency: 'EUR',
   );
 
-  group('PairingCubit', () {
-    blocTest<PairingCubit, PairingState>(
-      'startGenerate emits generating then waiting',
-      setUp: () {
-        when(() => create(currency: 'EUR'))
-            .thenAnswer((_) async => partnership);
+  Future<PairingCubit> buildCubit({Partnership? initial}) async {
+    final PairingCubit cubit = PairingCubit(
+      repository,
+      join,
+      solo,
+      FixedClock(now),
+    );
+    space.add(initial ?? solospace());
+    await _flush();
+    return cubit;
+  }
+
+  setUp(() {
+    join = _MockJoinPartnership();
+    repository = _MockPartnershipRepository();
+    solo = _MockSoloSpaceService();
+    space = StreamController<Partnership?>.broadcast();
+    records = <AnalyticsRecord>[];
+    Analytics.debugRecorder = records.add;
+    when(() => repository.watchCurrent()).thenAnswer((_) => space.stream);
+    when(() => solo.hasData()).thenAnswer((_) async => false);
+    when(() => solo.flush()).thenAnswer((_) async {});
+    when(() => join(any(), bringData: any(named: 'bringData')))
+        .thenAnswer((_) async => solospace());
+  });
+
+  tearDown(() async {
+    Analytics.debugRecorder = null;
+    await space.close();
+  });
+
+  group('invite', () {
+    test('starts loading, then shows the solo space', () async {
+      final PairingCubit cubit = PairingCubit(
+        repository,
+        join,
+        solo,
+        FixedClock(now),
+      );
+      expect(cubit.state, const PairingState.loading());
+      space.add(solospace());
+      await _flush();
+
+      expect(cubit.state, PairingState.invite(solospace()));
+      await cubit.close();
+    });
+
+    test('a space with a partner already is not an invite', () async {
+      final PairingCubit cubit = PairingCubit(
+        repository,
+        join,
+        solo,
+        FixedClock(now),
+      );
+      space.add(
+        solospace().copyWith(status: PartnershipStatus.active, user2Id: 'u2'),
+      );
+      await _flush();
+
+      expect(cubit.state, const PairingState.loading());
+      await cubit.close();
+    });
+
+    test('an expired code is replaced as soon as it is seen', () async {
+      final Partnership fresh = solospace().copyWith(inviteCode: 'NEW123');
+      when(() => repository.refreshInviteCode()).thenAnswer((_) async => fresh);
+
+      final PairingCubit cubit = await buildCubit(
+        initial: solospace(expires: now.subtract(const Duration(minutes: 1))),
+      );
+
+      verify(() => repository.refreshInviteCode()).called(1);
+      expect(cubit.state, PairingState.invite(fresh));
+      await cubit.close();
+    });
+
+    test('a code that cannot be replaced stays on screen', () async {
+      final Partnership expired = solospace(
+        expires: now.subtract(const Duration(minutes: 1)),
+      );
+      when(() => repository.refreshInviteCode())
+          .thenThrow(const PairingFailure('offline'));
+
+      final PairingCubit cubit = await buildCubit(initial: expired);
+
+      expect(cubit.state, PairingState.invite(expired));
+      await cubit.close();
+    });
+
+    test('a new code can be asked for', () async {
+      final Partnership fresh = solospace().copyWith(inviteCode: 'NEW123');
+      when(() => repository.refreshInviteCode()).thenAnswer((_) async => fresh);
+      final PairingCubit cubit = await buildCubit();
+
+      await cubit.refreshCode();
+
+      expect(cubit.state, PairingState.invite(fresh));
+      await cubit.close();
+    });
+  });
+
+  group('entering a code', () {
+    test('startEnter and backToInvite switch views', () async {
+      final PairingCubit cubit = await buildCubit();
+
+      cubit.startEnter();
+      expect(cubit.state, const PairingState.entering());
+      cubit.backToInvite();
+      expect(cubit.state, PairingState.invite(solospace()));
+      await cubit.close();
+    });
+
+    test('codeChanged uppercases, strips and caps at six characters', () async {
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('ab-c 123xyz');
+
+      expect(cubit.state, const PairingState.entering(code: 'ABC123'));
+      await cubit.close();
+    });
+
+    test('a short code is invalid without a join', () async {
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('AB');
+      await cubit.submitCode();
+
+      expect(
+        cubit.state,
+        const PairingState.entering(code: 'AB', errorCode: 'invalid_code'),
+      );
+      verifyNever(() => join(any(), bringData: any(named: 'bringData')));
+      await cubit.close();
+    });
+
+    test('a solo space with nothing in it joins straight away', () async {
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('K7M2QX');
+      await cubit.submitCode();
+
+      verify(() => join('K7M2QX', bringData: false)).called(1);
+      verifyNever(() => solo.flush());
+      expect(
+        records
+            .singleWhere((AnalyticsRecord r) => r.type == 'pairing.connected')
+            .props,
+        containsPair('role', 'joiner'),
+      );
+      await cubit.close();
+    });
+
+    test('a solo space with data asks what to do with it first', () async {
+      when(() => solo.hasData()).thenAnswer((_) async => true);
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('K7M2QX');
+      await cubit.submitCode();
+
+      expect(
+        cubit.state,
+        const PairingState.entering(code: 'K7M2QX', askBring: true),
+      );
+      verifyNever(() => join(any(), bringData: any(named: 'bringData')));
+      await cubit.close();
+    });
+
+    test(
+      'bringing the data flushes what is unsynced, then joins with it',
+      () async {
+        final PairingCubit cubit = await buildCubit()
+          ..startEnter()
+          ..codeChanged('K7M2QX');
+        await cubit.confirmJoin(bringData: true);
+
+        verifyInOrder([
+          () => solo.flush(),
+          () => join('K7M2QX', bringData: true),
+        ]);
+        expect(
+          records
+              .singleWhere((AnalyticsRecord r) => r.type == 'pairing.connected')
+              .props,
+          containsPair('brought_data', true),
+        );
+        await cubit.close();
       },
-      build: buildCubit,
-      act: (cubit) => cubit.startGenerate('EUR'),
-      expect: () => <PairingState>[
-        const PairingState.generating(),
-        PairingState.waiting(partnership),
-      ],
-      verify: (_) {
-        verify(() => create(currency: 'EUR')).called(1);
+    );
+
+    test(
+      'starting fresh joins without flushing or bringing anything',
+      () async {
+        final PairingCubit cubit = await buildCubit()
+          ..startEnter()
+          ..codeChanged('K7M2QX');
+        await cubit.confirmJoin(bringData: false);
+
+        verify(() => join('K7M2QX', bringData: false)).called(1);
+        verifyNever(() => solo.flush());
+        await cubit.close();
       },
     );
 
-    blocTest<PairingCubit, PairingState>(
-      'startGenerate failure emits failure with the raw code',
-      setUp: () {
-        when(() => create(currency: 'EUR'))
-            .thenThrow(const PairingFailure('code_generation_failed'));
-      },
-      build: buildCubit,
-      act: (cubit) => cubit.startGenerate('EUR'),
-      expect: () => const <PairingState>[
-        PairingState.generating(),
-        PairingState.failure('code_generation_failed'),
-      ],
-    );
+    test(
+      'data that cannot be sent first stops the join with a message',
+      () async {
+        when(() => solo.flush())
+            .thenThrow(const PairingFailure('sync_incomplete'));
+        final PairingCubit cubit = await buildCubit()
+          ..startEnter()
+          ..codeChanged('K7M2QX');
+        await cubit.confirmJoin(bringData: true);
 
-    blocTest<PairingCubit, PairingState>(
-      'startGenerate reuses the existing pending partnership instead of '
-      'failing when create rejects with already_has_partnership',
-      setUp: () {
-        when(() => create(currency: 'EUR'))
-            .thenThrow(const PairingFailure('already_has_partnership'));
-        when(() => repository.watchCurrent())
-            .thenAnswer((_) => Stream<Partnership?>.value(partnership));
-      },
-      build: buildCubit,
-      act: (cubit) => cubit.startGenerate('EUR'),
-      expect: () => <PairingState>[
-        const PairingState.generating(),
-        PairingState.waiting(partnership),
-      ],
-      verify: (_) {
-        // Read once to find the pending partnership, and again to watch it
-        // for the partner joining.
-        verify(() => repository.watchCurrent()).called(greaterThanOrEqualTo(1));
+        expect(
+          cubit.state,
+          const PairingState.entering(
+            code: 'K7M2QX',
+            errorCode: 'sync_incomplete',
+          ),
+        );
+        verifyNever(() => join(any(), bringData: any(named: 'bringData')));
+        await cubit.close();
       },
     );
 
-    blocTest<PairingCubit, PairingState>(
-      'startGenerate still fails if already_has_partnership is reported '
-      'but there is no pending partnership to show',
-      setUp: () {
-        when(() => create(currency: 'EUR'))
-            .thenThrow(const PairingFailure('already_has_partnership'));
-        when(() => repository.watchCurrent())
-            .thenAnswer((_) => Stream<Partnership?>.value(null));
-      },
-      build: buildCubit,
-      act: (cubit) => cubit.startGenerate('EUR'),
-      expect: () => const <PairingState>[
-        PairingState.generating(),
-        PairingState.failure('already_has_partnership'),
-      ],
-    );
+    test(
+      'a currency mismatch is reported, and starting fresh gets past it',
+      () async {
+        when(() => join('K7M2QX', bringData: true))
+            .thenThrow(const PairingFailure('currency_mismatch'));
+        final PairingCubit cubit = await buildCubit()
+          ..startEnter()
+          ..codeChanged('K7M2QX');
+        await cubit.confirmJoin(bringData: true);
 
-    blocTest<PairingCubit, PairingState>(
-      'startEnter switches to an empty entering form',
-      build: buildCubit,
-      act: (cubit) => cubit.startEnter(),
-      expect: () => const <PairingState>[PairingState.entering()],
-    );
+        expect(
+          cubit.state,
+          const PairingState.entering(
+            code: 'K7M2QX',
+            errorCode: 'currency_mismatch',
+          ),
+        );
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == 'pairing.join_failed',
+              )
+              .props,
+          containsPair('reason', 'currency_mismatch'),
+        );
 
-    blocTest<PairingCubit, PairingState>(
-      'backToChoose returns to the choose state from waiting',
-      build: buildCubit,
-      seed: () => PairingState.waiting(partnership),
-      act: (cubit) => cubit.backToChoose(),
-      expect: () => const <PairingState>[PairingState.choose()],
-    );
-
-    blocTest<PairingCubit, PairingState>(
-      'backToChoose returns to the choose state from entering',
-      build: buildCubit,
-      seed: () => const PairingState.entering(code: 'K7M2QX'),
-      act: (cubit) => cubit.backToChoose(),
-      expect: () => const <PairingState>[PairingState.choose()],
-    );
-
-    blocTest<PairingCubit, PairingState>(
-      'codeChanged uppercases and stores the code',
-      build: buildCubit,
-      seed: () => const PairingState.entering(),
-      act: (cubit) => cubit.codeChanged('k7m2qx'),
-      expect: () => const <PairingState>[PairingState.entering(code: 'K7M2QX')],
-    );
-
-    blocTest<PairingCubit, PairingState>(
-      'codeChanged keeps at most 6 characters',
-      build: buildCubit,
-      seed: () => const PairingState.entering(),
-      act: (cubit) => cubit.codeChanged('K7M2QX9'),
-      expect: () => const <PairingState>[PairingState.entering(code: 'K7M2QX')],
-    );
-
-    blocTest<PairingCubit, PairingState>(
-      'codeChanged strips non-alphanumeric characters',
-      build: buildCubit,
-      seed: () => const PairingState.entering(),
-      act: (cubit) => cubit.codeChanged('k7-m2 qx'),
-      expect: () => const <PairingState>[PairingState.entering(code: 'K7M2QX')],
-    );
-
-    blocTest<PairingCubit, PairingState>(
-      'submitCode with fewer than 6 characters stays entering with an error',
-      build: buildCubit,
-      seed: () => const PairingState.entering(code: 'K7M2'),
-      act: (cubit) => cubit.submitCode(),
-      expect: () => const <PairingState>[
-        PairingState.entering(code: 'K7M2', errorCode: 'invalid_code'),
-      ],
-      verify: (_) {
-        verifyNever(() => join(any()));
+        await cubit.confirmJoin(bringData: false);
+        verify(() => join('K7M2QX', bringData: false)).called(1);
+        await cubit.close();
       },
     );
 
-    blocTest<PairingCubit, PairingState>(
-      'submitCode success emits submitting and calls join, nothing after',
-      setUp: () {
-        when(() => join('K7M2QX')).thenAnswer((_) async => partnership);
-      },
-      build: buildCubit,
-      seed: () => const PairingState.entering(code: 'K7M2QX'),
-      act: (cubit) => cubit.submitCode(),
-      expect: () => const <PairingState>[
-        PairingState.entering(code: 'K7M2QX', submitting: true),
-      ],
-      verify: (_) {
-        verify(() => join('K7M2QX')).called(1);
-      },
-    );
+    test('declining the question keeps the code and joins nothing', () async {
+      when(() => solo.hasData()).thenAnswer((_) async => true);
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('K7M2QX');
+      await cubit.submitCode();
+      cubit.cancelBringChoice();
 
-    blocTest<PairingCubit, PairingState>(
-      'submitCode failure maps the PairingFailure code onto the state',
-      setUp: () {
-        when(() => join('K7M2QX'))
-            .thenThrow(const PairingFailure('invalid_code'));
-      },
-      build: buildCubit,
-      seed: () => const PairingState.entering(code: 'K7M2QX'),
-      act: (cubit) => cubit.submitCode(),
-      expect: () => const <PairingState>[
-        PairingState.entering(code: 'K7M2QX', submitting: true),
-        PairingState.entering(
-          code: 'K7M2QX',
-          submitting: false,
-          errorCode: 'invalid_code',
-        ),
-      ],
-    );
+      expect(cubit.state, const PairingState.entering(code: 'K7M2QX'));
+      verifyNever(() => join(any(), bringData: any(named: 'bringData')));
+      await cubit.close();
+    });
 
-    blocTest<PairingCubit, PairingState>(
-      'submitCode maps expired, own_code and already_paired the same way',
-      setUp: () {
-        when(() => join('K7M2QX')).thenThrow(const PairingFailure('expired'));
-      },
-      build: buildCubit,
-      seed: () => const PairingState.entering(code: 'K7M2QX'),
-      act: (cubit) => cubit.submitCode(),
-      expect: () => const <PairingState>[
-        PairingState.entering(code: 'K7M2QX', submitting: true),
-        PairingState.entering(
-          code: 'K7M2QX',
-          submitting: false,
-          errorCode: 'expired',
-        ),
-      ],
-    );
+    test('a rejected code comes back on the form', () async {
+      when(() => join(any(), bringData: any(named: 'bringData')))
+          .thenThrow(const PairingFailure('invalid_code'));
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('K7M2QX');
+      await cubit.submitCode();
+
+      expect(
+        cubit.state,
+        const PairingState.entering(code: 'K7M2QX', errorCode: 'invalid_code'),
+      );
+      await cubit.close();
+    });
+
+    test('an unexpected error reads as unknown', () async {
+      when(() => join(any(), bringData: any(named: 'bringData')))
+          .thenThrow(StateError('boom'));
+      final PairingCubit cubit = await buildCubit()
+        ..startEnter()
+        ..codeChanged('K7M2QX');
+      await cubit.submitCode();
+
+      expect(
+        cubit.state,
+        const PairingState.entering(code: 'K7M2QX', errorCode: 'unknown'),
+      );
+      await cubit.close();
+    });
   });
 }
