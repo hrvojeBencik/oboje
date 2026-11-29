@@ -7,7 +7,8 @@ import '../../../../core/theme/theme.dart';
 import '../../domain/entities/event.dart';
 import 'add_event_sheet.dart';
 
-/// `EventDetailHeader`'s overflow menu: Edit only — Delete has its own
+/// `EventDetailHeader`'s overflow menu (shown only to whoever may change
+/// the event): Edit only — Delete has its own
 /// standalone danger button on the screen (`EventDetail.dc.html`), unlike
 /// `FundDetailMenu`/`ListDetailMenu` which fold both into the menu.
 class EventDetailMenu extends StatelessWidget {

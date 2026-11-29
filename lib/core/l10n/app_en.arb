@@ -549,6 +549,15 @@
   "eventChipMore": "More",
   "eventMoreTitle": "More",
   "eventPinned": "Pinned",
+  "eventAudienceTogether": "Together",
+  "eventAudienceJustMe": "Just me",
+  "eventPersonalYou": "Just you",
+  "eventPersonalPartner": "Just {name}",
+  "@eventPersonalPartner": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "tomorrow": "Tomorrow",
   "thisWeekend": "This weekend",
   "nextWeek": "Next week",

@@ -2287,6 +2287,30 @@ abstract class AppLocalizations {
   /// **'Pinned'**
   String get eventPinned;
 
+  /// No description provided for @eventAudienceTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Together'**
+  String get eventAudienceTogether;
+
+  /// No description provided for @eventAudienceJustMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Just me'**
+  String get eventAudienceJustMe;
+
+  /// No description provided for @eventPersonalYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Just you'**
+  String get eventPersonalYou;
+
+  /// No description provided for @eventPersonalPartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Just {name}'**
+  String eventPersonalPartner(String name);
+
   /// No description provided for @tomorrow.
   ///
   /// In en, this message translates to:

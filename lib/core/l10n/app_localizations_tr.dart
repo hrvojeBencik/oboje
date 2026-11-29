@@ -1233,6 +1233,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get eventPinned => 'Sabitlendi';
 
   @override
+  String get eventAudienceTogether => 'Birlikte';
+
+  @override
+  String get eventAudienceJustMe => 'Sadece ben';
+
+  @override
+  String get eventPersonalYou => 'Sadece sen';
+
+  @override
+  String eventPersonalPartner(String name) {
+    return 'Sadece $name';
+  }
+
+  @override
   String get tomorrow => 'Yarın';
 
   @override

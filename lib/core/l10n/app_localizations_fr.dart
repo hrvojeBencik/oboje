@@ -1245,6 +1245,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get eventPinned => 'Épinglé';
 
   @override
+  String get eventAudienceTogether => 'Ensemble';
+
+  @override
+  String get eventAudienceJustMe => 'Juste moi';
+
+  @override
+  String get eventPersonalYou => 'Juste toi';
+
+  @override
+  String eventPersonalPartner(String name) {
+    return 'Juste $name';
+  }
+
+  @override
   String get tomorrow => 'Demain';
 
   @override

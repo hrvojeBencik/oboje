@@ -1242,6 +1242,20 @@ class AppLocalizationsHr extends AppLocalizations {
   String get eventPinned => 'Istaknuto';
 
   @override
+  String get eventAudienceTogether => 'Zajedno';
+
+  @override
+  String get eventAudienceJustMe => 'Samo ja';
+
+  @override
+  String get eventPersonalYou => 'Samo ti';
+
+  @override
+  String eventPersonalPartner(String name) {
+    return 'Samo $name';
+  }
+
+  @override
   String get tomorrow => 'Sutra';
 
   @override

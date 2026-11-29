@@ -10,11 +10,13 @@ import '../../../../shared/widgets/app_pressable.dart';
 import '../../domain/device_calendar_source.dart';
 import '../../domain/entities/event.dart';
 import '../repeat_rule_label.dart';
+import 'personal_event_marker.dart';
 
 /// One event in the agenda (EventRow README): a 4px bar in the colour of
 /// the person it belongs to (its creator: `me` or `partner`), the title in
 /// bold `body`, and a `caption` line with the day, time (or "All day")
-/// and location; a pin in `accent-text` when [isPinned].
+/// and location; a pin in `accent-text` when [isPinned]. A personal event
+/// adds a marker line saying whose it is (`PersonalEventMarker`).
 ///
 /// [showDateInCaption] is true for the LATER and EARLIER sections, where
 /// the caption names the month too ("Fri 2 Oct · 07:45") since the
@@ -157,6 +159,8 @@ class AgendaEventRow extends StatelessWidget {
                             _caption(context, l10n),
                             style: context.textStyles.caption,
                           ),
+                          if (event.isPersonal)
+                            PersonalEventMarker(event: event),
                         ],
                       ),
                     ),

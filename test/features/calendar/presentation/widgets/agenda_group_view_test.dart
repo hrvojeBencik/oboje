@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -60,6 +61,48 @@ void main() {
     await tester.drag(find.text('Yoga'), const Offset(-400, 0));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('a partner personal event cannot be swiped away, mine can', (
+    WidgetTester tester,
+  ) async {
+    final AppDatabase db = AppDatabase.forTesting();
+    addTearDown(db.close);
+    getIt.registerSingleton<AppDatabase>(db);
+    final List<String> deleted = <String>[];
+    await pumpThemed(
+      tester,
+      SizedBox(
+        width: 360,
+        child: AgendaGroupView(
+          group: AgendaGroup(
+            section: AgendaSection.thisWeek,
+            events: <Event>[
+              _event(RepeatRule.never).copyWith(
+                id: 'theirs',
+                title: 'Dentist',
+                createdBy: 'u2',
+                isPersonal: true,
+              ),
+              _event(RepeatRule.never)
+                  .copyWith(id: 'mine', title: 'Run', isPersonal: true),
+            ],
+          ),
+          pinnedIds: const <String>{},
+          onTap: (_) {},
+          onDelete: deleted.add,
+        ),
+      ),
+      brightness: Brightness.light,
+    );
+    await tester.drag(find.text('Dentist'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(deleted, isEmpty);
+    await tester.drag(find.text('Run'), const Offset(-400, 0));
+    await tester.pumpAndSettle();
+    expect(deleted, <String>['mine']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+  });
 
   testWidgets('swiping a one-off deletes straight away, no dialog', (
     WidgetTester tester,

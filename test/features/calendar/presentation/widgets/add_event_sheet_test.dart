@@ -12,6 +12,7 @@ import 'package:oboje_app/features/calendar/domain/entities/event.dart';
 import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
 import 'package:oboje_app/features/calendar/presentation/widgets/add_event_sheet.dart';
 import 'package:oboje_app/shared/widgets/app_button.dart';
+import 'package:oboje_app/shared/widgets/app_segmented_control.dart';
 
 void main() {
   setUp(() async {
@@ -301,6 +302,36 @@ void main() {
 
     final Event saved = (await allEvents(tester)).single;
     expect(saved.title, 'Dinner with Ana');
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('Together is the default; Just me saves a personal event', (
+    tester,
+  ) async {
+    await pumpSheetOpener(tester);
+
+    expect(find.byKey(const Key('event-audience-control')), findsOneWidget);
+    expect(find.text('Together'), findsOneWidget);
+    final AppSegmentedControl control = tester.widget(
+      find.byType(AppSegmentedControl),
+    );
+    expect(control.selectedIndex, 0);
+
+    await enterTitle(tester, 'Padel');
+    await tester.tap(find.text('Just me'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<AppSegmentedControl>(find.byType(AppSegmentedControl))
+          .selectedIndex,
+      1,
+    );
+    await tester.tap(find.text('Add event'));
+    await tester.pumpAndSettle();
+
+    final Event saved = (await allEvents(tester)).single;
+    expect(saved.isPersonal, isTrue);
 
     await disposeTree(tester);
   });

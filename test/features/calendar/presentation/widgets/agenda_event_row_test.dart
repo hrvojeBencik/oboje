@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -79,6 +80,46 @@ void main() {
       tester.widget<Icon>(find.byIcon(Icons.push_pin_outlined)).color,
       c.accentText,
     );
+  });
+
+  testBothThemes('a personal event is marked "Just you" or by the partner', (
+    WidgetTester tester,
+    Brightness brightness,
+  ) async {
+    final AppDatabase db = AppDatabase.forTesting();
+    addTearDown(db.close);
+    getIt.registerSingleton<AppDatabase>(db);
+    await tester.runAsync(
+      () => db.partnershipDao.applyRemoteProfile(
+        ProfileRow(
+          userId: 'u2',
+          displayName: 'Mia Horvat',
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      ),
+    );
+
+    Future<void> pumpRow(Event event) => pumpThemed(
+      tester,
+      SizedBox(
+        width: 360,
+        child: AgendaEventRow(event: event, isPinned: false),
+      ),
+      brightness: brightness,
+    );
+
+    await pumpRow(_event('u1'));
+    expect(find.byKey(const Key('personalEventMarker')), findsNothing);
+
+    await pumpRow(_event('u1').copyWith(isPersonal: true));
+    expect(find.text('Just you'), findsOneWidget);
+
+    await pumpRow(_event('u2').copyWith(isPersonal: true));
+    await tester.pump();
+    expect(find.text('Just Mia'), findsOneWidget);
+    // Unmount so Drift's stream cleanup timer fires before the test ends.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
   });
 
   testBothThemes('countdown card: surface with title count, or hero', (
