@@ -27,6 +27,7 @@ class UpdateEventUseCase {
     DateTime? repeatUntil,
     bool clearRepeatUntil = false,
     bool? isPinned,
+    bool? isPersonal,
   }) async {
     await _repository.updateEvent(
       eventId,
@@ -45,6 +46,7 @@ class UpdateEventUseCase {
       repeatUntil: repeatUntil,
       clearRepeatUntil: clearRepeatUntil,
       isPinned: isPinned,
+      isPersonal: isPersonal,
     );
     Analytics.track(AnalyticsEvent.eventUpdated);
   }

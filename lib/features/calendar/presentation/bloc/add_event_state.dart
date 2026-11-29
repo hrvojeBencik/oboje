@@ -26,6 +26,9 @@ sealed class AddEventState with _$AddEventState {
     @Default('') String location,
     @Default(ReminderOption.none) ReminderOption reminder,
     @Default(false) bool isPinned,
+
+    /// "Just me": visible to the partner, but only the creator can change it.
+    @Default(false) bool isPersonal,
     @Default(false) bool submitting,
   }) = AddEventEditing;
 

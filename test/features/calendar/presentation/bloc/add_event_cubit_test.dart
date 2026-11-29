@@ -56,6 +56,68 @@ void main() {
     deleteEvent = _MockDeleteEvent();
   });
 
+  group('audience', () {
+    test('a new event is for both of us by default', () {
+      final AddEventCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      expect((cubit.state as AddEventEditing).isPersonal, isFalse);
+    });
+
+    test('Just me is sent to AddEventUseCase', () async {
+      when(
+        () => addEvent(
+          title: 'Run',
+          startsAt: any(named: 'startsAt'),
+          endsAt: any(named: 'endsAt'),
+          isPersonal: true,
+        ),
+      ).thenAnswer((_) async => _existingEvent());
+      final AddEventCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      expect(cubit.isDirty, isFalse);
+      cubit.titleChanged('Run');
+      cubit.selectPersonal(true);
+      expect((cubit.state as AddEventEditing).isPersonal, isTrue);
+      await cubit.submit();
+      verify(
+        () => addEvent(
+          title: 'Run',
+          startsAt: any(named: 'startsAt'),
+          endsAt: any(named: 'endsAt'),
+          isPersonal: true,
+        ),
+      ).called(1);
+    });
+
+    test('editing starts from the event and submits the choice', () async {
+      when(
+        () => updateEvent(
+          'e1',
+          title: any(named: 'title'),
+          startsAt: any(named: 'startsAt'),
+          allDay: any(named: 'allDay'),
+          location: any(named: 'location'),
+          clearLocation: any(named: 'clearLocation'),
+          reminderMinutes: any(named: 'reminderMinutes'),
+          clearReminderMinutes: any(named: 'clearReminderMinutes'),
+          isPinned: any(named: 'isPinned'),
+          isPersonal: false,
+          clearEndsAt: any(named: 'clearEndsAt'),
+          repeatRule: any(named: 'repeatRule'),
+          clearRepeatUntil: any(named: 'clearRepeatUntil'),
+        ),
+      ).thenAnswer((_) async {});
+      final AddEventCubit cubit = buildCubit(
+        editing: _existingEvent().copyWith(isPersonal: true),
+      );
+      addTearDown(cubit.close);
+      expect((cubit.state as AddEventEditing).isPersonal, isTrue);
+      cubit.selectPersonal(false);
+      await cubit.submit();
+      expect((cubit.state as AddEventSaved).event.isPersonal, isFalse);
+    });
+  });
+
   group('creating', () {
     blocTest<AddEventCubit, AddEventState>(
       'starts with an empty title and no reminder/pin',
@@ -241,6 +303,7 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            isPersonal: false,
             clearEndsAt: true,
             repeatRule: RepeatRule.never,
             clearRepeatUntil: true,
@@ -264,6 +327,7 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            isPersonal: false,
             clearEndsAt: true,
             repeatRule: RepeatRule.never,
             clearRepeatUntil: true,
@@ -286,6 +350,7 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            isPersonal: false,
             clearEndsAt: true,
             repeatRule: RepeatRule.never,
             clearRepeatUntil: true,
@@ -309,6 +374,7 @@ void main() {
             reminderMinutes: 60,
             clearReminderMinutes: false,
             isPinned: true,
+            isPersonal: false,
             clearEndsAt: true,
             repeatRule: RepeatRule.never,
             clearRepeatUntil: true,

@@ -22,6 +22,7 @@ class AddEventUseCase {
     RepeatRule repeatRule = RepeatRule.never,
     DateTime? repeatUntil,
     bool isPinned = false,
+    bool isPersonal = false,
   }) async {
     final Event result = await _repository.addEvent(
       title: title,
@@ -34,6 +35,7 @@ class AddEventUseCase {
       repeatRule: repeatRule,
       repeatUntil: repeatUntil,
       isPinned: isPinned,
+      isPersonal: isPersonal,
     );
     Analytics.track(
       AnalyticsEvent.eventCreated,
@@ -45,6 +47,7 @@ class AddEventUseCase {
         'location': location != null && location.isNotEmpty,
         'category': category != null,
         'pinned': isPinned,
+        'personal': isPersonal,
       },
     );
     return result;
