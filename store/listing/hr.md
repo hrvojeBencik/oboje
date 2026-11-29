@@ -54,7 +54,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 
 ```
 Dobro došli u Oboje, zajednički prostor za dvoje:
-• Zajedničke liste s predlošcima i načinom za kupovinu
+• Zajednički popisi s predlošcima i načinom za kupovinu
 • Troškovi, ciljevi štednje i ponavljajuća plaćanja
 • Kalendar za vaše izlaske, zajednički ili samo za vas
 • Widgeti na početnom zaslonu za sljedeći izlazak, brze troškove i popis za kupnju
