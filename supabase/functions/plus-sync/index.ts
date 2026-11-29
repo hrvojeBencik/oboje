@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
   const { data: rows, error } = await db.from("partnerships")
     .select("id, user1_id, user2_id, plus_until")
-    .eq("status", "active")
+    .in("status", ["pending", "active"])
     .or(`user1_id.eq.${userId},user2_id.eq.${userId}`)
     .order("created_at", { ascending: false })
     .limit(1);
