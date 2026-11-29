@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart'
     show Frequency, Payer, TransactionType;
-import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../domain/entities/category.dart';
@@ -18,30 +16,24 @@ import 'recurring_form_actions.dart';
 import 'recurring_form_fields.dart';
 
 /// Opens [RecurringFormSheet] to create a new rule, or edit [rule] when
-/// one is passed. [categories]/[funds]/[partnerName] come from the
+/// one is passed. [categories]/[funds] come from the
 /// caller's already-loaded `RecurringState` (`RecurringScreen`), so this
 /// sheet doesn't need its own live subscription.
 Future<void> showRecurringFormSheet(
   BuildContext context, {
   required List<Category> categories,
   required List<Fund> funds,
-  String? partnerName,
   RecurringRule? rule,
 }) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   return AppBottomSheet.show<void>(
     context,
     title: rule == null ? l10n.newRecurring : l10n.editRecurring,
-    child: RecurringFormSheet(
-      categories: categories,
-      funds: funds,
-      partnerName: partnerName,
-      rule: rule,
-    ),
+    child: RecurringFormSheet(categories: categories, funds: funds, rule: rule),
   );
 }
 
-/// Amount, type, category/fund, payer, frequency, first run and note
+/// Amount, type, category/fund, frequency, first run and note
 /// (spec Task 4); rendered by [RecurringFormFields] and saved via
 /// [saveRule] (recurring_form_actions.dart).
 class RecurringFormSheet extends StatefulWidget {
@@ -49,13 +41,11 @@ class RecurringFormSheet extends StatefulWidget {
     super.key,
     required this.categories,
     required this.funds,
-    this.partnerName,
     this.rule,
   });
 
   final List<Category> categories;
   final List<Fund> funds;
-  final String? partnerName;
   final RecurringRule? rule;
 
   @override
@@ -69,7 +59,6 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       : amountInputFromMinor(widget.rule!.amount, currency: _currency);
   String? _categoryId;
   String? _fundId;
-  late Payer _payer = widget.rule?.paidBy ?? _mePayer;
   late Frequency _frequency = widget.rule?.frequency ?? Frequency.monthly;
   late DateTime _firstRun = widget.rule?.nextRunOn ?? DateTime.now();
   late String _note = widget.rule?.note ?? '';
@@ -77,11 +66,6 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
   bool _saving = false;
 
   String get _currency => context.partnershipCurrency;
-
-  Payer get _mePayer =>
-      getIt<CurrentPartnership>().isUser1 ? Payer.user1 : Payer.user2;
-  Payer get _partnerPayer =>
-      getIt<CurrentPartnership>().isUser1 ? Payer.user2 : Payer.user1;
 
   // `settlement` never appears here — there are no settlement recurring
   // rules — but the switch must stay exhaustive over `TransactionType`.
@@ -120,7 +104,8 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       isFund: isFund,
       categoryId: isFund ? null : _categoryId,
       fundId: isFund ? _fundId : null,
-      paidBy: isFund ? Payer.shared : _payer,
+      // Rules are always shared: who actually paid is not part of a rule.
+      paidBy: Payer.shared,
       note: _note.trim().isEmpty ? null : _note.trim(),
       frequency: _frequency,
       nextRunOn: _firstRun,
@@ -163,12 +148,6 @@ class _RecurringFormSheetState extends State<RecurringFormSheet> {
       fundId: _fundId,
       onSelectCategory: (String id) => setState(() => _categoryId = id),
       onSelectFund: (String id) => setState(() => _fundId = id),
-      payer: _payer,
-      mePayer: _mePayer,
-      partnerPayer: _partnerPayer,
-      partnerName:
-          widget.partnerName ?? AppLocalizations.of(context).formerPartner,
-      onPayerChanged: (Payer p) => setState(() => _payer = p),
       frequency: _frequency,
       onFrequencyChanged: (Frequency f) => setState(() => _frequency = f),
       firstRun: _firstRun,

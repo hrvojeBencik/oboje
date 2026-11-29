@@ -2,7 +2,7 @@ import '../../../../core/session/currency_scope.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/db/converters.dart' show Frequency, Payer;
+import '../../../../core/db/converters.dart' show Frequency;
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -16,11 +16,10 @@ import 'amount_display.dart';
 import 'category_chip_row.dart';
 import 'date_chip.dart';
 import 'note_field.dart';
-import 'payer_segment.dart';
 
 /// The stateless field layout for `RecurringFormSheet`
 /// (recurring_form_sheet.dart), split out to keep that file within its
-/// line budget: type segment, amount, category/fund chips, payer,
+/// line budget: type segment, amount, category/fund chips,
 /// frequency segment, first-run date and note, then Save.
 class RecurringFormFields extends StatelessWidget {
   const RecurringFormFields({
@@ -35,11 +34,6 @@ class RecurringFormFields extends StatelessWidget {
     required this.fundId,
     required this.onSelectCategory,
     required this.onSelectFund,
-    required this.payer,
-    required this.mePayer,
-    required this.partnerPayer,
-    required this.partnerName,
-    required this.onPayerChanged,
     required this.frequency,
     required this.onFrequencyChanged,
     required this.firstRun,
@@ -62,11 +56,6 @@ class RecurringFormFields extends StatelessWidget {
   final String? fundId;
   final ValueChanged<String> onSelectCategory;
   final ValueChanged<String> onSelectFund;
-  final Payer payer;
-  final Payer mePayer;
-  final Payer partnerPayer;
-  final String partnerName;
-  final ValueChanged<Payer> onPayerChanged;
   final Frequency frequency;
   final ValueChanged<Frequency> onFrequencyChanged;
   final DateTime firstRun;
@@ -82,7 +71,6 @@ class RecurringFormFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String currency = context.partnershipCurrency;
-    final bool isFund = type == AddTransactionType.fund;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -105,14 +93,6 @@ class RecurringFormFields extends StatelessWidget {
           onSelectCategory: onSelectCategory,
           onSelectFund: onSelectFund,
         ),
-        if (!isFund)
-          PayerSegment(
-            partnerName: partnerName,
-            payer: payer,
-            mePayer: mePayer,
-            partnerPayer: partnerPayer,
-            onChanged: onPayerChanged,
-          ),
         _FirstRunRow(date: firstRun, onChanged: onFirstRunChanged),
         // Slides away for income and fund deposits, which can't be one.
         AnimatedSize(

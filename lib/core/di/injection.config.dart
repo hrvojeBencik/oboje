@@ -202,6 +202,8 @@ import 'package:oboje_app/features/finance/presentation/bloc/fund_detail_cubit.d
     as _i337;
 import 'package:oboje_app/features/finance/presentation/bloc/recurring_cubit.dart'
     as _i846;
+import 'package:oboje_app/features/finance/presentation/bloc/recurring_glance_cubit.dart'
+    as _i557;
 import 'package:oboje_app/features/finance/presentation/bloc/spending_overview_cubit.dart'
     as _i1055;
 import 'package:oboje_app/features/home/data/drift_partner_activity_repository.dart'
@@ -802,6 +804,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
+    gh.factory<_i846.RecurringCubit>(
+      () => _i846.RecurringCubit(
+        gh<_i501.WatchRulesUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i31.WatchFundsUseCase>(),
+        gh<_i642.SetRuleActiveUseCase>(),
+        gh<_i203.DeleteRuleUseCase>(),
+        gh<_i652.RecurringMaterializer>(),
+      ),
+    );
     gh.factory<_i1055.SpendingOverviewCubit>(
       () => _i1055.SpendingOverviewCubit(
         gh<_i777.WatchMonthTransactionsUseCase>(),
@@ -867,18 +879,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.factory<_i846.RecurringCubit>(
-      () => _i846.RecurringCubit(
-        gh<_i501.WatchRulesUseCase>(),
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i31.WatchFundsUseCase>(),
-        gh<_i642.SetRuleActiveUseCase>(),
-        gh<_i203.DeleteRuleUseCase>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i652.RecurringMaterializer>(),
-      ),
-    );
     gh.factory<_i805.CategoriesCubit>(
       () => _i805.CategoriesCubit(
         gh<_i76.WatchCategoriesUseCase>(),
@@ -912,6 +912,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i251.WatchListsUseCase>(),
         gh<_i195.AddItemUseCase>(),
         gh<_i365.LastUsedList>(),
+      ),
+    );
+    gh.factory<_i557.RecurringGlanceCubit>(
+      () => _i557.RecurringGlanceCubit(
+        gh<_i501.WatchRulesUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i31.WatchFundsUseCase>(),
       ),
     );
     gh.factory<_i380.DeleteAccountUseCase>(

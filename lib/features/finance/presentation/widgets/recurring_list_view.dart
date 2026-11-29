@@ -40,7 +40,6 @@ class RecurringListView extends StatelessWidget {
         context,
         categories: state.categories,
         funds: state.funds,
-        partnerName: state.partnerName,
         rule: rule,
       );
 

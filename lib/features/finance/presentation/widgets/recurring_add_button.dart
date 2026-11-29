@@ -33,7 +33,6 @@ class RecurringAddButton extends StatelessWidget {
                       context,
                       categories: loaded.categories,
                       funds: loaded.funds,
-                      partnerName: loaded.partnerName,
                     );
                   },
           ),
