@@ -207,9 +207,20 @@ void main() {
   group('foreground messages', () {
     const PushMessage message = PushMessage(
       title: 'Oboje',
-      body: 'Ana added 4 items to Groceries',
+      body: 'Welcome back',
       link: 'oboje://list?id=L1',
     );
+
+    test('partner activity shows nothing', () async {
+      h.coordinator.start();
+      for (final String kind in ['list_add', 'expense', 'digest']) {
+        h.gateway.simulateForeground(
+          PushMessage(title: 'Ana', body: 'Hi', kind: kind),
+        );
+      }
+      await h.settle();
+      expect(h.ui.toasts, isEmpty);
+    });
 
     test('show an in-app toast', () async {
       h.coordinator.start();

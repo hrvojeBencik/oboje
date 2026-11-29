@@ -64,9 +64,10 @@ export type SendResult = "ok" | "unregistered" | "error";
 export interface Notification {
   title: string;
   body: string;
-  link: string;
+  /** Deep link, or null to just open the app. */
+  link: string | null;
   kind: string;
-  /** Replaces an earlier notification of the same group on the device. */
+  /** Replaces an earlier notification with the same tag on the device. */
   tag: string;
 }
 
@@ -98,7 +99,7 @@ export async function sendMessage(
         message: {
           token,
           notification: { title: n.title, body: n.body },
-          data: { link: n.link, kind: n.kind },
+          data: n.link ? { link: n.link, kind: n.kind } : { kind: n.kind },
           android: { notification: { tag: n.tag } },
           apns: {
             headers: { "apns-collapse-id": n.tag.slice(0, 64) },

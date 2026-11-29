@@ -13,9 +13,10 @@ import '../domain/push_ui.dart';
 import 'push_registrar.dart';
 
 /// Ties push to the app: registers the device once a user is signed in and
-/// paired, keeps the token and locale fresh, and shows messages that arrive
-/// while the app is open as an in-app toast, unless the user is already on
-/// the screen they are about. Taps on background / terminated
+/// paired, keeps the token and locale fresh, and shows other messages that
+/// arrive while the app is open as an in-app toast, unless the user is
+/// already on the screen they are about (partner activity is not shown at
+/// all while the app is open). Taps on background / terminated
 /// notifications are routed by `NotificationTapRouter`.
 ///
 /// Started once from `main.dart`. Starting it asks for nothing: the
@@ -77,8 +78,10 @@ class PushCoordinator {
     if (_ready) unawaited(_registrar.registerIfPermitted());
   }
 
-  /// A message that arrived while the app is open.
+  /// A message that arrived while the app is open. Partner activity shows
+  /// nothing: lists, money and calendar are already updating live.
   void onForeground(PushMessage message) {
+    if (message.isPartnerActivity) return;
     final String? link = message.link;
     if (link != null && _ui.isViewing(link)) return;
     _ui.showToast(message);

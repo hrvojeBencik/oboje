@@ -2,6 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
   buildMessage,
   DEFAULT_PREFS,
+  digestTag,
   firstName,
   groupRows,
   isExpired,
@@ -12,6 +13,7 @@ import {
   localMinutes,
   type OutboxRow,
   prefAllows,
+  splitByPrefs,
 } from "./logic.ts";
 
 const T0 = Date.parse("2026-09-25T10:00:00Z");
@@ -36,16 +38,62 @@ function row(over: Partial<OutboxRow> & { atMs?: number }): OutboxRow {
   };
 }
 
-Deno.test("groups by recipient, actor, kind and list", () => {
+Deno.test("groups by recipient and actor across kinds and lists", () => {
   const groups = groupRows([
     row({}),
     row({ atMs: T0 + 1000 }),
     row({ list_id: "L2" }),
     row({ kind: "list_check" }),
+    row({ kind: "expense", list_id: null }),
     row({ actor_id: "cy" }),
+    row({ recipient_id: "dee" }),
   ]);
-  assertEquals(groups.length, 4);
-  assertEquals(groups[0].rows.length, 2);
+  assertEquals(groups.length, 3);
+  assertEquals(groups[0].rows.length, 5);
+  assertEquals(groups.map((g) => g.actorId), ["ana", "cy", "ana"]);
+});
+
+Deno.test("a digest has one tag per actor", () => {
+  const [a, b] = groupRows([row({}), row({ actor_id: "cy" })]);
+  assertEquals(digestTag(a), "activity-ana");
+  assertEquals(digestTag(b), "activity-cy");
+  assertEquals(
+    digestTag(groupRows([row({ kind: "expense", list_id: null })])[0]),
+    "activity-ana",
+  );
+});
+
+Deno.test("muted kinds and device-less recipients are split off", () => {
+  const prefs = new Map([["bob", { ...DEFAULT_PREFS, expenses: false }]]);
+  const lists = row({});
+  const expense = row({ kind: "expense", list_id: null });
+  const noDevice = row({ recipient_id: "dee" });
+  const { send, drop } = splitByPrefs(
+    [lists, expense, noDevice],
+    prefs,
+    new Set(["bob"]),
+  );
+  assertEquals(send, [lists]);
+  assertEquals(drop, [expense, noDevice]);
+});
+
+Deno.test("a muted kind does not delay or join the digest", () => {
+  const prefs = new Map([["bob", { ...DEFAULT_PREFS, expenses: false }]]);
+  const { send } = splitByPrefs(
+    [
+      row({}),
+      row({ kind: "expense", list_id: null, atMs: T0 + 5 * 60_000 }),
+    ],
+    prefs,
+    new Set(["bob"]),
+  );
+  const [g] = groupRows(send);
+  assertEquals(g.rows.length, 1);
+  assert(isReady(g, T0 + 120_000));
+  assertEquals(
+    buildMessage(g, "Ana", "en").body,
+    "Ana added Milk to Groceries",
+  );
 });
 
 Deno.test("a burst is ready when quiet for 2 minutes, not before", () => {
@@ -54,9 +102,17 @@ Deno.test("a burst is ready when quiet for 2 minutes, not before", () => {
   assert(isReady(g, T0 + 60_000 + 120_000));
 });
 
-Deno.test("a long burst is released after 10 minutes", () => {
+Deno.test("a long mixed burst is released after 10 minutes", () => {
   const rows = [];
-  for (let i = 0; i < 12; i++) rows.push(row({ atMs: T0 + i * 60_000 }));
+  for (let i = 0; i < 12; i++) {
+    rows.push(
+      row({
+        atMs: T0 + i * 60_000,
+        kind: i % 2 ? "expense" : "list_add",
+        list_id: i % 2 ? null : "L1",
+      }),
+    );
+  }
   const [g] = groupRows(rows);
   assert(!isReady(g, T0 + 9 * 60_000 + 30_000 - 1)); // still being added
   assert(isReady(g, T0 + 10 * 60_000 + 1));
@@ -176,4 +232,93 @@ Deno.test("text: expenses, settle and events with links", () => {
     "Ana added Dinner to the calendar",
   );
   assertEquals(buildMessage(ev, "Ana", "en").link, "oboje://calendar?event=E1");
+});
+
+Deno.test("text: single kind and list keep their wording and title", () => {
+  const [g] = groupRows([row({}), row({})]);
+  const m = buildMessage(g, "Ana", "en");
+  assertEquals(m.title, "Oboje");
+  assertEquals(m.body, "Ana added 2 items to Groceries");
+  assertEquals(m.kind, "list_add");
+});
+
+Deno.test("text: mixed kinds become one digest", () => {
+  const [g] = groupRows([
+    ...[1, 2, 3, 4, 5].map(() => row({})),
+    row({ kind: "expense", list_id: null }),
+    row({ kind: "expense", list_id: null }),
+    row({ kind: "event_add", entity_id: "E1", list_id: null }),
+  ]);
+  const en = buildMessage(g, "Ana", "en");
+  assertEquals(en.title, "Ana");
+  assertEquals(en.body, "5 items in Groceries, 2 expenses, 1 new event");
+  assertEquals(en.kind, "digest");
+  assertEquals(en.link, null);
+  const hr = buildMessage(g, "Ana", "hr");
+  assertEquals(hr.title, "Ana");
+  assertEquals(
+    hr.body,
+    "5 stavki na popisu Groceries, 2 troška, 1 novi događaj",
+  );
+  assertEquals(buildMessage(g, "", "en").title, "Your partner");
+  assertEquals(buildMessage(g, "", "hr").title, "Partner");
+});
+
+Deno.test("text: digest names up to two lists, then a count", () => {
+  const items = (id: string, name: string) =>
+    row({ list_id: id, list_name: name });
+  const [two] = groupRows([items("L1", "Groceries"), items("L2", "Hardware")]);
+  assertEquals(
+    buildMessage(two, "Ana", "en").body,
+    "2 items in Groceries, Hardware",
+  );
+  const [many] = groupRows([
+    items("L1", "Groceries"),
+    items("L1", "Groceries"),
+    items("L2", "Hardware"),
+    items("L3", "Trip"),
+    items("L4", "Gifts"),
+  ]);
+  assertEquals(
+    buildMessage(many, "Ana", "en").body,
+    "5 items in Groceries, Hardware and 2 more",
+  );
+  assertEquals(
+    buildMessage(many, "Ana", "hr").body,
+    "5 stavki na popisu Groceries, Hardware i još 2",
+  );
+  assertEquals(buildMessage(many, "Ana", "en").link, null);
+});
+
+Deno.test("text: digest covers checks, settle-ups and moved events", () => {
+  const [g] = groupRows([
+    row({ kind: "list_check" }),
+    row({ kind: "settle", amount: 4000, currency: "EUR", list_id: null }),
+    row({ kind: "event_move", entity_id: "E1", list_id: null }),
+    row({ kind: "event_move", entity_id: "E2", list_id: null }),
+  ]);
+  assertEquals(
+    buildMessage(g, "Ana", "en").body,
+    "1 checked off in Groceries, settled up 40.00 EUR, 2 events changed",
+  );
+});
+
+Deno.test("link: a digest about one place keeps its deep link", () => {
+  const [sameList] = groupRows([row({}), row({ kind: "list_check" })]);
+  const m = buildMessage(sameList, "Ana", "en");
+  assertEquals(m.kind, "digest");
+  assertEquals(m.link, "oboje://list?id=L1");
+  const [sameEvent] = groupRows([
+    row({ kind: "event_add", entity_id: "E1", list_id: null }),
+    row({ kind: "event_move", entity_id: "E1", list_id: null }),
+  ]);
+  assertEquals(
+    buildMessage(sameEvent, "Ana", "en").link,
+    "oboje://calendar?event=E1",
+  );
+  const [elsewhere] = groupRows([
+    row({}),
+    row({ kind: "expense", list_id: null }),
+  ]);
+  assertEquals(buildMessage(elsewhere, "Ana", "en").link, null);
 });

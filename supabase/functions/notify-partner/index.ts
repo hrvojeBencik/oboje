@@ -1,4 +1,5 @@
-// notify-partner: drains public.push_outbox and sends the partner a push.
+// notify-partner: drains public.push_outbox and sends the partner one digest
+// push per actor (everything that actor did, across kinds and lists).
 //
 // Triggered every minute by pg_cron + pg_net (see
 // public.schedule_notify_partner in 20260925000100_push.sql and
@@ -14,6 +15,7 @@ import { getAccessToken, sendMessage, type ServiceAccount } from "./fcm.ts";
 import {
   buildMessage,
   DEFAULT_PREFS,
+  digestTag,
   EXPIRY_MS,
   firstName,
   groupRows,
@@ -22,8 +24,8 @@ import {
   isReady,
   langOf,
   type OutboxRow,
-  prefAllows,
   type Prefs,
+  splitByPrefs,
 } from "./logic.ts";
 
 const STALE_CLAIM_MS = 5 * 60 * 1000;
@@ -64,13 +66,10 @@ Deno.serve(async (req) => {
     .limit(1000);
   if (error) return new Response(error.message, { status: 500 });
 
-  const groups = groupRows((rows ?? []) as OutboxRow[]).filter((g) =>
-    !isExpired(g, now) && isReady(g, now)
-  );
-  if (groups.length === 0) return Response.json(stats);
+  const pending = (rows ?? []) as OutboxRow[];
+  if (pending.length === 0) return Response.json(stats);
 
-  const recipients = [...new Set(groups.map((g) => g.recipientId))];
-  const actors = [...new Set(groups.map((g) => g.actorId))];
+  const recipients = [...new Set(pending.map((r) => r.recipient_id))];
 
   const prefsById = new Map<string, Prefs>();
   const { data: prefRows } = await db.from("notification_prefs").select("*")
@@ -90,6 +89,24 @@ Deno.serve(async (req) => {
     tokensById.set(t.user_id, list);
   }
 
+  // Muted kinds and device-less recipients are discarded before grouping.
+  const { send, drop } = splitByPrefs(
+    pending,
+    prefsById,
+    new Set(tokensById.keys()),
+  );
+  if (drop.length > 0) {
+    await db.from("push_outbox").delete().in("id", drop.map((r) => r.id));
+    stats.dropped += drop.length;
+  }
+
+  const groups = groupRows(send).filter((g) =>
+    !isExpired(g, now) && isReady(g, now)
+  );
+  if (groups.length === 0) return Response.json(stats);
+
+  const actors = [...new Set(groups.map((g) => g.actorId))];
+
   const names = new Map<string, string>();
   const { data: profiles } = await db.from("profiles").select(
     "user_id, display_name",
@@ -107,11 +124,6 @@ Deno.serve(async (req) => {
     const ids = g.rows.map((r) => r.id);
     const tokens = tokensById.get(g.recipientId) ?? [];
 
-    if (!prefAllows(g.kind, prefs) || tokens.length === 0) {
-      await db.from("push_outbox").delete().in("id", ids);
-      stats.dropped += ids.length;
-      continue;
-    }
     if (isQuietHour(now, prefs)) {
       stats.held += ids.length; // stays in the outbox until quiet hours end
       continue;
@@ -131,7 +143,7 @@ Deno.serve(async (req) => {
 
     accessToken ??= await getAccessToken(sa);
     const actorName = names.get(g.actorId) ?? "";
-    const tag = `${g.kind}-${g.listId ?? "all"}`;
+    const tag = digestTag(g);
     let delivered = 0;
     let failed = 0;
     for (const t of tokens) {
@@ -139,7 +151,6 @@ Deno.serve(async (req) => {
       const msg = buildMessage(g, actorName, langOf(t.locale));
       const result = await sendMessage(accessToken, t.token, {
         ...msg,
-        kind: g.kind,
         tag,
       });
       if (result === "ok") delivered++;
