@@ -11,8 +11,10 @@ import '../bloc/finance_state.dart';
 import 'finance_funds_view.dart';
 import 'finance_header.dart';
 import 'finance_transactions_view.dart';
+import 'recurring_entry_card.dart';
 
-/// The populated screen, as slivers: [FinanceHeader], the Transactions/Funds
+/// The populated screen, as slivers: [FinanceHeader], the recurring entry
+/// ([RecurringEntryCard]), the Transactions/Funds
 /// segmented control, then whichever segment's view.
 class FinanceLoadedView extends StatelessWidget {
   const FinanceLoadedView({super.key, required this.state});
@@ -32,7 +34,9 @@ class FinanceLoadedView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FinanceHeader(state: state, currency: currency),
-              const SizedBox(height: AppSpacing.space6),
+              const SizedBox(height: AppSpacing.space4),
+              const RecurringEntryCard(),
+              const SizedBox(height: AppSpacing.space4),
               AppSegmentedControl(
                 segments: [l10n.segmentTransactions, l10n.segmentFunds],
                 selectedIndex: state.segment.index,

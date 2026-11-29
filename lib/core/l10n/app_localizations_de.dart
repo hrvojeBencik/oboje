@@ -959,9 +959,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erstelle eins, um gemeinsam auf etwas hinzusparen.';
 
   @override
-  String get menuRecurring => 'Dauerbuchungen';
-
-  @override
   String get recurringTitle => 'Dauerbuchungen';
 
   @override
@@ -1055,6 +1052,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recurringPaused => 'Pausiert';
+
+  @override
+  String recurringEntryActive(int count) {
+    return '$count aktiv';
+  }
+
+  @override
+  String get recurringEntryEmpty => 'Miete, Abos und mehr hinzufügen';
 
   @override
   String get categoriesTitle => 'Kategorien';

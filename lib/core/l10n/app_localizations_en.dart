@@ -952,9 +952,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create one to start saving toward something together.';
 
   @override
-  String get menuRecurring => 'Recurring';
-
-  @override
   String get recurringTitle => 'Recurring';
 
   @override
@@ -1048,6 +1045,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringPaused => 'Paused';
+
+  @override
+  String recurringEntryActive(int count) {
+    return '$count active';
+  }
+
+  @override
+  String get recurringEntryEmpty => 'Add rent, subscriptions…';
 
   @override
   String get categoriesTitle => 'Categories';

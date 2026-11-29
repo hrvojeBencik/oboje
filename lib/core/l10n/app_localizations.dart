@@ -1789,12 +1789,6 @@ abstract class AppLocalizations {
   /// **'Create one to start saving toward something together.'**
   String get emptyFundsBody;
 
-  /// No description provided for @menuRecurring.
-  ///
-  /// In en, this message translates to:
-  /// **'Recurring'**
-  String get menuRecurring;
-
   /// No description provided for @recurringTitle.
   ///
   /// In en, this message translates to:
@@ -1938,6 +1932,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paused'**
   String get recurringPaused;
+
+  /// No description provided for @recurringEntryActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active'**
+  String recurringEntryActive(int count);
+
+  /// No description provided for @recurringEntryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rent, subscriptions…'**
+  String get recurringEntryEmpty;
 
   /// No description provided for @categoriesTitle.
   ///

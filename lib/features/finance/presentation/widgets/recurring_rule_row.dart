@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/db/converters.dart' show Frequency;
@@ -9,7 +8,6 @@ import '../../../../core/util/money.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/recurring_rule.dart';
-import '../../domain/recurring_overview.dart';
 import 'category_monogram.dart';
 import 'recurring_rule_style.dart';
 
@@ -48,25 +46,11 @@ class RecurringRuleRow extends StatelessWidget {
     Frequency.yearly => l10n.frequencyYearly,
   };
 
-  /// Within two weeks a countdown reads better than a date.
-  String _when(AppLocalizations l10n, BuildContext context) {
-    if (!rule.isActive) return l10n.recurringPaused;
-    final int days = daysUntil(rule.nextRunOn, now);
-    if (days == 0) return l10n.recurringDueToday;
-    if (days == 1) return l10n.recurringDueTomorrow;
-    if (days <= 14) return l10n.recurringDueInDays(days);
-    return l10n.nextRun(
-      DateFormat(
-        'd MMM',
-        Localizations.localeOf(context).toString(),
-      ).format(rule.nextRunOn),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String caption = '${_frequencyLabel(l10n)} · ${_when(l10n, context)}';
+    final String caption =
+        '${_frequencyLabel(l10n)} · ${recurringWhen(context, rule, now)}';
 
     return Column(
       children: [

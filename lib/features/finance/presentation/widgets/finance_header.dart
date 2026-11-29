@@ -18,10 +18,9 @@ import '../bloc/finance_state.dart';
 import '../../../../core/util/locale_case.dart';
 
 /// Month caption ("SEPTEMBER SPEND", with chevrons either side to move
-/// months), the 36px spend total and an overflow menu
-/// (currently just "Recurring", pushing `RecurringRoute`), matching
-/// `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`. The spend
-/// total leads the Money tab.
+/// months), the Plus-gated overview entry and the 36px spend total,
+/// matching `FinanceTransactions.dc.html` / `FinanceFunds.dc.html`. The
+/// spend total leads the Money tab.
 class FinanceHeader extends StatelessWidget {
   const FinanceHeader({super.key, required this.state, required this.currency});
 
@@ -66,7 +65,6 @@ class FinanceHeader extends StatelessWidget {
                 );
               },
             ),
-            const _FinanceOverflowMenu(),
           ],
         ),
         FittedBox(
@@ -76,29 +74,6 @@ class FinanceHeader extends StatelessWidget {
             formatMoney(state.summary.spend, currency: currency),
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// `FinanceHeader`'s overflow menu: currently just "Recurring", pushing
-/// `RecurringScreen`. Mirrors `FundDetailMenu`'s `PopupMenuButton` style
-/// (../../../finance/presentation/widgets/fund_detail_menu.dart).
-class _FinanceOverflowMenu extends StatelessWidget {
-  const _FinanceOverflowMenu();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return PopupMenuButton<String>(
-      icon: Icon(Icons.more_vert, color: context.colors.text),
-      onSelected: (String value) {
-        if (value == 'recurring') {
-          context.router.push(const RecurringRoute());
-        }
-      },
-      itemBuilder: (BuildContext _) => [
-        PopupMenuItem(value: 'recurring', child: Text(l10n.menuRecurring)),
       ],
     );
   }

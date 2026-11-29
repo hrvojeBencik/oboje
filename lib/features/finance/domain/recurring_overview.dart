@@ -113,6 +113,16 @@ RecurringOverview buildRecurringOverview(List<RecurringRule> rules) {
   );
 }
 
+/// The active rule that is due soonest, or `null` when none is active.
+RecurringRule? nextUpcomingRule(List<RecurringRule> rules) {
+  RecurringRule? next;
+  for (final RecurringRule rule in rules) {
+    if (!rule.isActive) continue;
+    if (next == null || rule.nextRunOn.isBefore(next.nextRunOn)) next = rule;
+  }
+  return next;
+}
+
 /// Calendar days from [now] to [next]; a date already passed counts as
 /// today (the materializer catches it up on the next launch).
 int daysUntil(DateTime next, DateTime now) {
