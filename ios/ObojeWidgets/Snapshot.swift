@@ -11,37 +11,32 @@ private let snapshotKey = "oboje_widget_snapshot"
 /// The privacy-minimal snapshot the app writes: ready-to-show, already
 /// localized text. Mirrors `WidgetSnapshot.build` on the Dart side.
 struct Snapshot: Codable {
-    /// This month's "€… spent together in …" line.
-    struct Spend: Codable {
-        let text: String
-    }
-
-    struct Next: Codable {
+    /// An upcoming occurrence of a shared event, with ready-to-show text.
+    struct Event: Codable {
         struct Day: Codable {
             let day: String  // yyyy-MM-dd, device-local
-            let text: String
+            let when: String
         }
 
+        let id: String
         let title: String
+        let location: String?
+        let allDay: Bool
+        /// The event's own day, yyyy-MM-dd, device-local.
+        let day: String
+        let date: String
+        /// "18:30", or "All day" for an all-day event.
+        let time: String
+        /// The countdown as written by the app ("Tomorrow").
         let when: String
-        let text: String
-        /// The sentence as it reads on each coming day, up to the event's
-        /// own day (older snapshots have none).
-        let days: [Day]?
+        /// The countdown as it reads on each coming day, up to the event's
+        /// own day, so "Tomorrow" turns into "Today" without the app.
+        let days: [Day]
 
-        /// The text for [date]'s calendar day; `nil` once the event's day
-        /// has passed.
-        func text(on date: Date) -> String? {
-            guard let days, !days.isEmpty else { return text }
-            let key = Next.dayKey(date)
-            if let match = days.first(where: { $0.day == key }) { return match.text }
-            if let last = days.last?.day, key > last { return nil }
-            return text
-        }
-
-        static func dayKey(_ date: Date) -> String {
-            let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
-            return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        /// The countdown for [date]'s calendar day.
+        func when(on date: Date) -> String {
+            let key = Snapshot.dayKey(date)
+            return days.first(where: { $0.day == key })?.when ?? when
         }
     }
 
@@ -59,24 +54,37 @@ struct Snapshot: Codable {
     struct Strings: Codable {
         let notPaired: String
         let noLists: String
-        let nothingPlanned: String
         let listDone: String
+        let noUpcoming: String
+        let noUpcomingHint: String
+        let addExpense: String
     }
 
     let paired: Bool
-    /// `nil` in a 1.0 snapshot (it wrote `balance`, now ignored) until the
-    /// app rewrites it.
-    let spend: Spend?
-    let next: Next?
+    /// The next occurrences, soonest first.
+    let events: [Event]
     let list: ShoppingList?
     let strings: Strings
 
+    /// The first event whose day has not passed on [date]'s calendar day,
+    /// so the widget moves on to the following one by itself.
+    func upcoming(on date: Date) -> Event? {
+        let key = Snapshot.dayKey(date)
+        return events.first(where: { $0.day >= key })
+    }
+
+    static func dayKey(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
     /// Shown before the app has ever written (or after sign-out).
     static let placeholder = Snapshot(
-        paired: false, spend: nil, next: nil, list: nil,
+        paired: false, events: [], list: nil,
         strings: Strings(
             notPaired: "Not paired yet", noLists: "No lists yet",
-            nothingPlanned: "Nothing planned yet", listDone: "Nothing left to get"))
+            listDone: "Nothing left to get", noUpcoming: "No upcoming dates",
+            noUpcomingHint: "Plan something together.", addExpense: "Add expense"))
 
     static func load() -> Snapshot {
         guard
@@ -110,7 +118,7 @@ struct SnapshotProvider: TimelineProvider {
         let snapshot = Snapshot.load()
         let calendar = Calendar.current
         var entries = [SnapshotEntry(date: now, snapshot: snapshot)]
-        let extraDays = max(0, (snapshot.next?.days?.count ?? 0))
+        let extraDays = snapshot.events.map { $0.days.count }.max() ?? 0
         var day = calendar.startOfDay(for: now)
         for _ in 0..<extraDays {
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }

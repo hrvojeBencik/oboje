@@ -4,7 +4,8 @@ import WidgetKit
 @main
 struct ObojeWidgetsBundle: WidgetBundle {
     var body: some Widget {
-        ObojeBalanceWidget()
+        ObojeNextDateWidget()
+        ObojeQuickExpenseWidget()
         ObojeShoppingWidget()
     }
 }

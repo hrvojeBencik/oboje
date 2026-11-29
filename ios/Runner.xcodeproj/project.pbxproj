@@ -26,7 +26,8 @@
 		B853E6E60FA092F3AC2F2F8C /* ObojeWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 89C948C0A1BC35A66F928FC5 /* ObojeWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D7F2BCF20A647803979723AB /* ShoppingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */; };
 		E1DC91704F6D9234D5FCD681 /* SchibstedGrotesk-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */; };
-		E36D090F4CE71AA4EE5DDFEA /* BalanceWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D842A45B5A53348166EF37 /* BalanceWidget.swift */; };
+		E36D090F4CE71AA4EE5DDFEA /* NextDateWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D842A45B5A53348166EF37 /* NextDateWidget.swift */; };
+		B1A2C3D4E5F60718293A4B5C /* QuickExpenseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */; };
 		F2C55B71E1811962E75878A2 /* OboejeAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */; };
 /* End PBXBuildFile section */
 
@@ -78,7 +79,8 @@
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		24A6FC55CFA6273FD68438F3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		30D842A45B5A53348166EF37 /* BalanceWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BalanceWidget.swift; sourceTree = "<group>"; };
+		30D842A45B5A53348166EF37 /* NextDateWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NextDateWidget.swift; sourceTree = "<group>"; };
+		C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickExpenseWidget.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "SchibstedGrotesk-Variable.ttf"; path = "Fonts/SchibstedGrotesk-Variable.ttf"; sourceTree = "<group>"; };
@@ -156,7 +158,8 @@
 				FD1F1E6E1B73C56CBDD61BC6 /* ObojeWidgetsBundle.swift */,
 				3CE19A088EE9F3396BE89D37 /* Snapshot.swift */,
 				AC78493B995EDE672DDA55AC /* Brand.swift */,
-				30D842A45B5A53348166EF37 /* BalanceWidget.swift */,
+				30D842A45B5A53348166EF37 /* NextDateWidget.swift */,
+				C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */,
 				DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */,
 				3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */,
 				0A58A23F26E0B2088B8503ED /* OFL-SchibstedGrotesk.txt */,
@@ -422,7 +425,8 @@
 				A8645055E9ABFB9BB6C34051 /* ObojeWidgetsBundle.swift in Sources */,
 				B5AB9106B76DFA98075FC1DD /* Snapshot.swift in Sources */,
 				4803E61DAA7D791B47D9D290 /* Brand.swift in Sources */,
-				E36D090F4CE71AA4EE5DDFEA /* BalanceWidget.swift in Sources */,
+				E36D090F4CE71AA4EE5DDFEA /* NextDateWidget.swift in Sources */,
+				B1A2C3D4E5F60718293A4B5C /* QuickExpenseWidget.swift in Sources */,
 				D7F2BCF20A647803979723AB /* ShoppingWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
