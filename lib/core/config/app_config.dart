@@ -8,7 +8,7 @@ abstract class AppConfig {
 
   /// Shown as the literal version caption on the Settings screen;
   /// `package_info_plus` is not added in M1 (YAGNI).
-  static const appVersion = '1.1.0';
+  static const appVersion = '1.0.0';
 
   /// Public legal pages, opened in the in-app browser from the Welcome
   /// screen and Settings.
