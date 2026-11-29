@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/profile.dart';
 
 /// Contract for reading and updating profile rows. Implemented by
@@ -13,6 +15,15 @@ abstract class ProfileRepository {
   /// Writes [name] to the caller's profile (local-first: via Drift, so the
   /// sync engine's outbox carries it to Supabase).
   Future<void> updateDisplayName(String name);
+
+  /// Makes [jpeg] (already square and downsized, see
+  /// `AvatarImageProcessor`) the caller's profile photo, replacing and
+  /// deleting the previous one. Throws if the upload or the write fails, in
+  /// which case the previous photo stays.
+  Future<void> setAvatar(Uint8List jpeg);
+
+  /// Clears the caller's profile photo and deletes its file.
+  Future<void> removeAvatar();
 
   /// The other user on [partnershipId], if any.
   Future<Profile?> getPartner(String partnershipId);

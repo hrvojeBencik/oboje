@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:injectable/injectable.dart';
@@ -8,9 +9,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/db/app_database.dart';
 import '../../domain/entities/profile.dart';
 import '../../domain/repositories/profile_repository.dart';
+import '../avatar_uploader.dart';
 
 /// [ProfileRepository] backed by Supabase: `profiles` realtime streams for
-/// reads, a direct `update` for [updateDisplayName], and
+/// reads, a direct `update` for [updateDisplayName] and the photo
+/// ([setAvatar], [removeAvatar]), and
 /// [PartnershipDao.applyRemoteProfile] for mirroring rows (own profile and
 /// partner's) into Drift so Home can read names offline. `test` uses
 /// `FakeProfileRepository` instead (see
@@ -26,10 +29,11 @@ import '../../domain/repositories/profile_repository.dart';
 /// `ProfileSetupCubit` and `SessionCubit.refreshProfile`.
 @LazySingleton(as: ProfileRepository, env: [Environment.prod])
 class SupabaseProfileRepository implements ProfileRepository {
-  SupabaseProfileRepository(this._client, this._db);
+  SupabaseProfileRepository(this._client, this._db, this._avatars);
 
   final SupabaseClient _client;
   final AppDatabase _db;
+  final AvatarUploader _avatars;
 
   /// Broadcasts the row [updateDisplayName] just wrote to Supabase, so a
   /// [watchMine] subscriber advances immediately instead of depending on
@@ -77,7 +81,37 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<void> updateDisplayName(String name) async {
+  Future<void> updateDisplayName(String name) =>
+      _update(<String, dynamic>{'display_name': name});
+
+  @override
+  Future<void> setAvatar(Uint8List jpeg) async {
+    await _avatars.replace(
+      userId: _uid,
+      jpeg: jpeg,
+      oldPath: await _avatarPath(),
+      commit: (String path) => _update(<String, dynamic>{'avatar_url': path}),
+    );
+  }
+
+  @override
+  Future<void> removeAvatar() async {
+    await _avatars.remove(
+      oldPath: await _avatarPath(),
+      commit: () => _update(<String, dynamic>{'avatar_url': null}),
+    );
+  }
+
+  Future<String?> _avatarPath() async {
+    final Map<String, dynamic>? row = await _client
+        .from('profiles')
+        .select('avatar_url')
+        .eq('user_id', _uid)
+        .maybeSingle();
+    return row?['avatar_url'] as String?;
+  }
+
+  Future<void> _update(Map<String, dynamic> values) async {
     // `profiles_update`'s RLS policy only allows `update` (there is no
     // `insert` policy: rows are created by the `handle_new_user` trigger),
     // so this must be an `update`, never an `upsert`. `.select()` makes
@@ -85,7 +119,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     // broadcast without a second round trip.
     final List<Map<String, dynamic>> rows = await _client
         .from('profiles')
-        .update(<String, dynamic>{'display_name': name})
+        .update(values)
         .eq('user_id', _uid)
         .select();
     if (rows.isEmpty) return;

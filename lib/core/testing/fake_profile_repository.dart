@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:injectable/injectable.dart';
 
@@ -38,6 +39,25 @@ class FakeProfileRepository implements ProfileRepository {
           ? Profile(userId: 'test-user', displayName: name)
           : current.copyWith(displayName: name),
     );
+  }
+
+  /// The bytes of the last [setAvatar] call, `null` after [removeAvatar].
+  Uint8List? avatar;
+
+  @override
+  Future<void> setAvatar(Uint8List jpeg) async {
+    avatar = jpeg;
+    final Profile? current = _profile;
+    if (current != null) {
+      setProfile(current.copyWith(avatarUrl: '${current.userId}/fake.jpg'));
+    }
+  }
+
+  @override
+  Future<void> removeAvatar() async {
+    avatar = null;
+    final Profile? current = _profile;
+    if (current != null) setProfile(current.copyWith(avatarUrl: null));
   }
 
   @override
