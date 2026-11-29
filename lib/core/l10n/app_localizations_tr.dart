@@ -329,7 +329,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get profileSetupNameHint => 'Adın';
 
   @override
-  String get avatarComingSoon => 'Fotoğraf yakında';
+  String get profilePhotoChange => 'Fotoğrafı değiştir';
+
+  @override
+  String get profilePhotoRemove => 'Fotoğrafı kaldır';
 
   @override
   String get profileNameRequired => 'Lütfen adını gir';

@@ -331,7 +331,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get profileSetupNameHint => 'Tvoje ime';
 
   @override
-  String get avatarComingSoon => 'Fotografija uskoro';
+  String get profilePhotoChange => 'Promijeni fotografiju';
+
+  @override
+  String get profilePhotoRemove => 'Ukloni fotografiju';
 
   @override
   String get profileNameRequired => 'Unesi svoje ime';

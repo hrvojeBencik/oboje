@@ -333,7 +333,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileSetupNameHint => 'Tu nombre';
 
   @override
-  String get avatarComingSoon => 'Foto próximamente';
+  String get profilePhotoChange => 'Cambiar foto';
+
+  @override
+  String get profilePhotoRemove => 'Quitar foto';
 
   @override
   String get profileNameRequired => 'Introduce tu nombre';

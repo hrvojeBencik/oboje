@@ -67,6 +67,7 @@ import 'package:oboje_app/core/testing/fake_partnership_repository.dart'
 import 'package:oboje_app/core/testing/fake_photo_picker.dart' as _i285;
 import 'package:oboje_app/core/testing/fake_profile_repository.dart' as _i529;
 import 'package:oboje_app/core/testing/fake_push_gateway.dart' as _i389;
+import 'package:oboje_app/core/testing/fake_remote_photo_fetcher.dart' as _i71;
 import 'package:oboje_app/core/testing/fake_theme_mode_store.dart' as _i889;
 import 'package:oboje_app/core/theme/theme_mode_cubit.dart' as _i7;
 import 'package:oboje_app/core/theme/theme_mode_store.dart' as _i233;
@@ -120,11 +121,11 @@ import 'package:oboje_app/features/calendar/domain/usecases/add_event_use_case.d
 import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart'
     as _i150;
 import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart'
-    as _i71;
+    as _i72;
 import 'package:oboje_app/features/calendar/domain/usecases/update_event_use_case.dart'
     as _i714;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart'
-    as _i72;
+    as _i73;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_event_use_case.dart'
     as _i880;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_use_case.dart'
@@ -212,7 +213,7 @@ import 'package:oboje_app/features/home/domain/repositories/partner_activity_rep
 import 'package:oboje_app/features/home/domain/usecases/watch_partner_activity_use_case.dart'
     as _i541;
 import 'package:oboje_app/features/home/presentation/bloc/home_cubit.dart'
-    as _i73;
+    as _i74;
 import 'package:oboje_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i659;
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart'
@@ -278,14 +279,20 @@ import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart'
 import 'package:oboje_app/features/profile/data/avatar_directory.dart' as _i99;
 import 'package:oboje_app/features/profile/data/avatar_image_loader.dart'
     as _i330;
+import 'package:oboje_app/features/profile/data/avatar_photo_source.dart'
+    as _i411;
 import 'package:oboje_app/features/profile/data/avatar_storage.dart' as _i55;
 import 'package:oboje_app/features/profile/data/avatar_uploader.dart' as _i661;
+import 'package:oboje_app/features/profile/data/remote_photo_fetcher.dart'
+    as _i482;
 import 'package:oboje_app/features/profile/data/repositories/supabase_profile_repository.dart'
     as _i24;
 import 'package:oboje_app/features/profile/data/supabase_avatar_storage.dart'
     as _i569;
 import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart'
     as _i222;
+import 'package:oboje_app/features/profile/presentation/bloc/profile_photo_cubit.dart'
+    as _i809;
 import 'package:oboje_app/features/profile/presentation/bloc/profile_setup_cubit.dart'
     as _i145;
 import 'package:oboje_app/features/push/data/firebase_push_gateway.dart'
@@ -403,6 +410,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i496.FakeDeviceCalendarSource(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i482.RemotePhotoFetcher>(
+      () => _i71.FakeRemotePhotoFetcher(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i991.RemoteStore>(
       () => _i734.FakeRemoteStore(),
       registerFor: {_test},
@@ -507,12 +518,22 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.db,
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i482.RemotePhotoFetcher>(
+      () => _i482.HttpRemotePhotoFetcher(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i233.ThemeModeStore>(
       () => _i233.FileThemeModeStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i224.AppRouter>(
       () => registerModule.router(gh<_i372.RootNavigator>()),
+    );
+    gh.lazySingleton<_i411.AvatarPhotoSource>(
+      () => _i411.AvatarPhotoSource(
+        gh<_i101.PhotoPicker>(),
+        gh<_i482.RemotePhotoFetcher>(),
+      ),
     );
     gh.lazySingleton<_i21.NotificationGateway>(
       () => _i573.LocalNotificationGateway(),
@@ -588,14 +609,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i150.DeleteEventUseCase>(
       () => _i150.DeleteEventUseCase(gh<_i818.EventsRepository>()),
     );
-    gh.factory<_i71.SetPinnedUseCase>(
-      () => _i71.SetPinnedUseCase(gh<_i818.EventsRepository>()),
+    gh.factory<_i72.SetPinnedUseCase>(
+      () => _i72.SetPinnedUseCase(gh<_i818.EventsRepository>()),
     );
     gh.factory<_i714.UpdateEventUseCase>(
       () => _i714.UpdateEventUseCase(gh<_i818.EventsRepository>()),
     );
-    gh.factory<_i72.WatchAllEventsUseCase>(
-      () => _i72.WatchAllEventsUseCase(gh<_i818.EventsRepository>()),
+    gh.factory<_i73.WatchAllEventsUseCase>(
+      () => _i73.WatchAllEventsUseCase(gh<_i818.EventsRepository>()),
     );
     gh.factory<_i880.WatchEventUseCase>(
       () => _i880.WatchEventUseCase(gh<_i818.EventsRepository>()),
@@ -658,9 +679,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i372.RootNavigator>(),
         gh<_i680.ListsRepository>(),
       ),
-    );
-    gh.factory<_i145.ProfileSetupCubit>(
-      () => _i145.ProfileSetupCubit(gh<_i222.ProfileRepository>()),
     );
     gh.lazySingleton<_i210.AttachmentUploader>(
       () => _i210.AttachmentUploader(
@@ -864,7 +882,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i504.HintStore>(),
         gh<_i606.CurrentPartnership>(),
         gh<_i251.WatchListsUseCase>(),
-        gh<_i72.WatchAllEventsUseCase>(),
+        gh<_i73.WatchAllEventsUseCase>(),
         gh<_i127.WatchTransactionsUseCase>(),
       ),
     );
@@ -872,7 +890,7 @@ extension GetItInjectableX on _i174.GetIt {
       (eventId, _) => _i613.EventDetailCubit(
         eventId,
         gh<_i880.WatchEventUseCase>(),
-        gh<_i71.SetPinnedUseCase>(),
+        gh<_i72.SetPinnedUseCase>(),
         gh<_i150.DeleteEventUseCase>(),
         gh<_i34.Clock>(),
       ),
@@ -911,10 +929,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i779.CalendarCubit>(
       () => _i779.CalendarCubit(
-        gh<_i72.WatchAllEventsUseCase>(),
+        gh<_i73.WatchAllEventsUseCase>(),
         gh<_i822.WatchPastEventsUseCase>(),
         gh<_i150.DeleteEventUseCase>(),
-        gh<_i71.SetPinnedUseCase>(),
+        gh<_i72.SetPinnedUseCase>(),
         gh<_i34.Clock>(),
         gh<_i23.DeviceCalendarCubit>(),
         gh<_i792.DeviceCalendarSource>(),
@@ -934,6 +952,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i251.WatchListsUseCase>(),
         gh<_i195.AddItemUseCase>(),
         gh<_i365.LastUsedList>(),
+      ),
+    );
+    gh.factory<_i809.ProfilePhotoCubit>(
+      () => _i809.ProfilePhotoCubit(
+        gh<_i222.ProfileRepository>(),
+        gh<_i411.AvatarPhotoSource>(),
       ),
     );
     gh.lazySingleton<_i161.AuthRepository>(
@@ -1045,6 +1069,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i145.ProfileSetupCubit>(
+      () => _i145.ProfileSetupCubit(
+        gh<_i222.ProfileRepository>(),
+        gh<_i411.AvatarPhotoSource>(),
+        gh<_i161.AuthRepository>(),
+      ),
+    );
     gh.factory<_i19.SendPasswordResetUseCase>(
       () => _i19.SendPasswordResetUseCase(gh<_i161.AuthRepository>()),
     );
@@ -1125,8 +1156,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
       ),
     );
-    gh.factory<_i73.HomeCubit>(
-      () => _i73.HomeCubit(
+    gh.factory<_i74.HomeCubit>(
+      () => _i74.HomeCubit(
         gh<_i251.WatchListsUseCase>(),
         gh<_i762.WatchMonthSummaryUseCase>(),
         gh<_i778.WatchUpcomingEventsUseCase>(),

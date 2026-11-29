@@ -674,11 +674,17 @@ abstract class AppLocalizations {
   /// **'Your name'**
   String get profileSetupNameHint;
 
-  /// No description provided for @avatarComingSoon.
+  /// No description provided for @profilePhotoChange.
   ///
   /// In en, this message translates to:
-  /// **'Photo coming soon'**
-  String get avatarComingSoon;
+  /// **'Change photo'**
+  String get profilePhotoChange;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get profilePhotoRemove;
 
   /// No description provided for @profileNameRequired.
   ///
