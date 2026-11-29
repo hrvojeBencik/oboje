@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../finance/domain/entities/transaction.dart';
 import '../../../finance/presentation/bloc/add_transaction_prefill.dart';
 import '../../../finance/presentation/widgets/add_transaction_sheet.dart';
@@ -57,7 +58,7 @@ Future<void> logListAsExpense(
     ..showSnackBar(
       SnackBar(
         content: Text(l10n.expenseLogged),
-        duration: const Duration(seconds: 6),
+        duration: undoSnackBarDuration(kUndoDelay),
         persist: false,
         action: SnackBarAction(
           label: l10n.clearTickedItems,

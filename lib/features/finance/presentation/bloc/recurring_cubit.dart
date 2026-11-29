@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../data/combine_latest.dart';
 import '../../data/recurring_materializer.dart';
@@ -56,7 +57,7 @@ class RecurringCubit extends Cubit<RecurringState> {
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<_AllData>? _subscription;
   _AllData? _lastData;

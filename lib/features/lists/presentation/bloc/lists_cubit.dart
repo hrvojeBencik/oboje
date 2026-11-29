@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../domain/entities/shopping_list.dart';
 import '../../domain/usecases/create_list_use_case.dart';
 import '../../domain/usecases/delete_list_use_case.dart';
@@ -33,7 +34,7 @@ class ListsCubit extends Cubit<ListsState> {
   /// Delay before a pending delete is actually sent to the repository.
   /// Mutable (rather than constructor-injected) so tests can shrink it
   /// instead of waiting out the real 8 seconds; reset it in `tearDown`.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<List<ShoppingList>>? _subscription;
   Timer? _undoTimer;

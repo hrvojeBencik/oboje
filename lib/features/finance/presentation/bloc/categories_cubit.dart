@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind;
+import '../../../../core/util/undo_snackbar.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_category_use_case.dart';
@@ -34,7 +35,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   /// those cubits, the deletion itself already happened by the time this
   /// fires (see [deleteCategory]'s doc comment) — this timer only bounds
   /// how long [undoDelete] can still reverse it.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<List<Category>>? _subscription;
   Timer? _undoTimer;

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/util/undo_snackbar.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/session/last_used_list.dart';
 import '../../data/combine_latest.dart';
@@ -62,7 +63,7 @@ class ListDetailCubit extends Cubit<ListDetailState> {
   /// repository. Mutable (rather than constructor-injected) so tests can
   /// shrink it instead of waiting out the real 8 seconds; reset it in
   /// `tearDown`.
-  static Duration undoDelay = const Duration(seconds: 8);
+  static Duration undoDelay = kUndoDelay;
 
   StreamSubscription<({ShoppingList? list, List<ListItem> items})>?
   _subscription;

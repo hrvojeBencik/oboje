@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/session/last_used_list.dart';
@@ -139,7 +140,7 @@ void main() {
   });
 
   tearDown(() async {
-    ListDetailCubit.undoDelay = const Duration(seconds: 8);
+    ListDetailCubit.undoDelay = kUndoDelay;
     await listController.close();
     await itemsController.close();
     await db.close();

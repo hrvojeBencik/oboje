@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 
@@ -80,7 +79,7 @@ class RootAppActionUi implements AppActionUi {
 
   @override
   void openShopping(String listId) {
-    final RouteData top = _router.current;
+    final RouteData<dynamic> top = _router.current;
     switch (shoppingNavigation(top.name, top.args, listId)) {
       case ShoppingNavigation.none:
         return;
