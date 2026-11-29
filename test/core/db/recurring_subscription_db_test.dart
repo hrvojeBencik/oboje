@@ -1,3 +1,5 @@
+import 'legacy_list_items.dart';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/db/app_database.dart';
@@ -99,6 +101,7 @@ void main() {
             'next_run_on) '
             "VALUES ('old','p1','u1',1,1,999,'expense','shared','monthly',1)",
           );
+          raw.execute(kEventsV7Sql);
           raw.execute('PRAGMA user_version = 6');
         },
       ),

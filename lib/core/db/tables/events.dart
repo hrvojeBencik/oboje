@@ -23,4 +23,8 @@ class Events extends Table with SyncedColumns {
   /// occur on; `null` repeats forever.
   DateTimeColumn get repeatUntil => dateTime().nullable()();
   BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
+
+  /// A "just me" event: still visible to the partner, but only its creator
+  /// (`createdBy`) may change or delete it, and it sends no push.
+  BoolColumn get isPersonal => boolean().withDefault(const Constant(false))();
 }

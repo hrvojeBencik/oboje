@@ -1252,6 +1252,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get eventPinned => 'Fixado';
 
   @override
+  String get eventAudienceTogether => 'Juntos';
+
+  @override
+  String get eventAudienceJustMe => 'Só eu';
+
+  @override
+  String get eventPersonalYou => 'Só você';
+
+  @override
+  String eventPersonalPartner(String name) {
+    return 'Só $name';
+  }
+
+  @override
   String get tomorrow => 'Amanhã';
 
   @override

@@ -19,6 +19,7 @@ extension EventRowMapper on EventRow {
     repeatRule: repeatRule,
     repeatUntil: repeatUntil,
     isPinned: isPinned,
+    isPersonal: isPersonal,
     createdBy: createdBy,
     updatedAt: updatedAt,
   );

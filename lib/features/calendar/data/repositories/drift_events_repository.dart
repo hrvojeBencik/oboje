@@ -70,6 +70,7 @@ class DriftEventsRepository implements EventsRepository {
     RepeatRule repeatRule = RepeatRule.never,
     DateTime? repeatUntil,
     bool isPinned = false,
+    bool isPersonal = false,
   }) async {
     final partnershipId = _current.requirePartnershipId();
     final now = _clock.now();
@@ -91,6 +92,7 @@ class DriftEventsRepository implements EventsRepository {
         repeatRule: Value(repeatRule),
         repeatUntil: Value(repeatUntil),
         isPinned: Value(isPinned),
+        isPersonal: Value(isPersonal),
       ),
     );
     return (await _db.eventsDao.getEvent(id))!.toEntity();
@@ -114,6 +116,7 @@ class DriftEventsRepository implements EventsRepository {
     DateTime? repeatUntil,
     bool clearRepeatUntil = false,
     bool? isPinned,
+    bool? isPersonal,
   }) async {
     final row = await _db.eventsDao.requireEvent(eventId);
     final updated = row.copyWith(
@@ -131,6 +134,7 @@ class DriftEventsRepository implements EventsRepository {
           ? const Value(null)
           : optionalValue(repeatUntil),
       isPinned: isPinned ?? row.isPinned,
+      isPersonal: isPersonal ?? row.isPersonal,
       updatedAt: _clock.now(),
     );
     await _db.eventsDao.upsertEvent(updated.toCompanion(false));

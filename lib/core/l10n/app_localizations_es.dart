@@ -1255,6 +1255,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get eventPinned => 'Fijado';
 
   @override
+  String get eventAudienceTogether => 'Juntos';
+
+  @override
+  String get eventAudienceJustMe => 'Solo yo';
+
+  @override
+  String get eventPersonalYou => 'Solo tú';
+
+  @override
+  String eventPersonalPartner(String name) {
+    return 'Solo $name';
+  }
+
+  @override
   String get tomorrow => 'Mañana';
 
   @override

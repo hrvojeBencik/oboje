@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show RepeatRule;
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
@@ -35,7 +37,8 @@ class AgendaGroupView extends StatelessWidget {
   final String? title;
 
   /// The phone events among [group], by their stand-in id. Those rows are
-  /// read-only: no swipe to delete, and a tap opens the same [onTap].
+  /// read-only, like a partner's personal event: no swipe to delete, and a
+  /// tap opens the same [onTap].
   final Map<String, DeviceEvent> deviceById;
 
   String _label(AppLocalizations l10n) => switch (group.section) {
@@ -63,6 +66,7 @@ class AgendaGroupView extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool showDateInCaption = group.section == AgendaSection.later;
     final int count = group.events.length;
+    final String? userId = getIt<CurrentPartnership>().userId;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -77,11 +81,12 @@ class AgendaGroupView extends StatelessWidget {
           child: Column(
             children: [
               for (int i = 0; i < count; i++)
-                if (isDeviceEventId(group.events[i].id))
+                if (isDeviceEventId(group.events[i].id) ||
+                    !group.events[i].isEditableBy(userId))
                   AgendaEventRow(
                     key: ValueKey<String>(group.events[i].id),
                     event: group.events[i],
-                    isPinned: false,
+                    isPinned: pinnedIds.contains(group.events[i].id),
                     deviceEvent: deviceById[group.events[i].id],
                     showDateInCaption: showDateInCaption,
                     showDivider: i < count - 1,

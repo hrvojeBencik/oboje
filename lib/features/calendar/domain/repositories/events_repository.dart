@@ -36,6 +36,7 @@ abstract class EventsRepository {
     RepeatRule repeatRule = RepeatRule.never,
     DateTime? repeatUntil,
     bool isPinned = false,
+    bool isPersonal = false,
   });
 
   Future<void> updateEvent(
@@ -55,6 +56,7 @@ abstract class EventsRepository {
     DateTime? repeatUntil,
     bool clearRepeatUntil = false,
     bool? isPinned,
+    bool? isPersonal,
   });
 
   Future<void> deleteEvent(String eventId);

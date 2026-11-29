@@ -13,12 +13,15 @@ import '../../../../shared/widgets/app_badge.dart';
 import '../../../../shared/widgets/app_large_title_header.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/reminder_option.dart';
 import '../bloc/event_detail_cubit.dart';
 import '../repeat_rule_label.dart';
 import '../bloc/event_detail_state.dart';
 import 'event_detail_menu.dart';
+import 'personal_event_marker.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 
 /// The `EventDetailLoaded` body: header (back + [EventDetailMenu]),
@@ -35,6 +38,9 @@ class EventDetailContent extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final EventDetailCubit cubit = context.read<EventDetailCubit>();
     final Event event = state.event;
+    final bool editable = event.isEditableBy(
+      getIt<CurrentPartnership>().userId,
+    );
 
     return Scaffold(
       body: SafeArea(
@@ -43,7 +49,7 @@ class EventDetailContent extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _DetailHeader(event: event),
+              _DetailHeader(event: event, editable: editable),
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: AppSpacing.space8),
@@ -58,16 +64,24 @@ class EventDetailContent extends StatelessWidget {
                       const SizedBox(height: AppSpacing.space3),
                     ],
                     Text(event.title, style: context.textStyles.title),
+                    if (event.isPersonal) ...[
+                      const SizedBox(height: AppSpacing.space2),
+                      PersonalEventMarker(event: event),
+                    ],
                     const SizedBox(height: AppSpacing.space4),
                     _DetailCard(event: event, l10n: l10n),
-                    const SizedBox(height: AppSpacing.space4),
-                    _PinnedToggleRow(event: event, cubit: cubit, l10n: l10n),
-                    const SizedBox(height: AppSpacing.space6),
-                    AppButton(
-                      label: l10n.deleteEvent,
-                      variant: AppButtonVariant.danger,
-                      onPressed: () => _delete(context, event),
-                    ),
+                    // A partner's personal event is read-only: the server
+                    // would reject the pin and the delete.
+                    if (editable) ...[
+                      const SizedBox(height: AppSpacing.space4),
+                      _PinnedToggleRow(event: event, cubit: cubit, l10n: l10n),
+                      const SizedBox(height: AppSpacing.space6),
+                      AppButton(
+                        label: l10n.deleteEvent,
+                        variant: AppButtonVariant.danger,
+                        onPressed: () => _delete(context, event),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -162,17 +176,19 @@ class EventDetailContent extends StatelessWidget {
   }
 }
 
-/// Back button and [EventDetailMenu], above the scrollable content.
+/// Back button and, when the event is [editable], [EventDetailMenu], above
+/// the scrollable content.
 class _DetailHeader extends StatelessWidget {
-  const _DetailHeader({required this.event});
+  const _DetailHeader({required this.event, required this.editable});
 
   final Event event;
+  final bool editable;
 
   @override
   Widget build(BuildContext context) {
     return AppLargeTitleHeader(
       backLabel: AppLocalizations.of(context).tabCalendar,
-      actions: [EventDetailMenu(event: event)],
+      actions: [if (editable) EventDetailMenu(event: event)],
     );
   }
 }

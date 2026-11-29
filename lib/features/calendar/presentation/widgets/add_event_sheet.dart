@@ -13,6 +13,7 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_pressable.dart';
+import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/reminder_option.dart';
 import '../bloc/add_event_cubit.dart';
@@ -62,7 +63,8 @@ Future<Event?> showAddEventSheet(
 }
 
 /// The event entry screen, top to bottom: a header (close, delete when
-/// editing), the big title, the one-line "when" summary, the chip row
+/// editing), the big title, the one-line "when" summary, the Together /
+/// Just me control, the chip row
 /// (Date, Time, Repeat, Reminder, More) and the fixed save button. Pops
 /// itself with the saved event once `AddEventCubit` emits `saved`.
 class AddEventSheet extends StatefulWidget {
@@ -206,6 +208,12 @@ class _AddEventSheetState extends State<AddEventSheet> {
                     ],
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.space6,
+                  ),
+                  child: _AudienceControl(state: state, cubit: cubit),
+                ),
                 _ChipRow(state: state, cubit: cubit, now: now),
               ],
             ),
@@ -264,6 +272,28 @@ class _WhenLine extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Together / Just me": whether the partner can change the event (a
+/// personal one stays visible to them, marked as yours).
+class _AudienceControl extends StatelessWidget {
+  const _AudienceControl({required this.state, required this.cubit});
+
+  final AddEventEditing state;
+  final AddEventCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    return KeyedSubtree(
+      key: const Key('event-audience-control'),
+      child: AppSegmentedControl(
+        segments: [l10n.eventAudienceTogether, l10n.eventAudienceJustMe],
+        selectedIndex: state.isPersonal ? 1 : 0,
+        onChanged: (int index) => cubit.selectPersonal(index == 1),
       ),
     );
   }

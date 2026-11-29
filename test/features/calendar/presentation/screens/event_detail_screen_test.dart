@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
@@ -55,6 +56,69 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('own personal event: marked "Just you", still editable', (
+    tester,
+  ) async {
+    late Event event;
+    await tester.runAsync(() async {
+      event = await getIt<EventsRepository>().addEvent(
+        title: 'Padel',
+        startsAt: DateTime.now().add(const Duration(days: 2)),
+        isPersonal: true,
+      );
+    });
+    await pumpDetail(tester, event.id);
+
+    expect(find.text('Just you'), findsOneWidget);
+    expect(find.text('Delete event'), findsOneWidget);
+    expect(find.byType(Switch), findsOneWidget);
+    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('partner personal event is read-only and named', (tester) async {
+    final CurrentPartnership current = getIt<CurrentPartnership>();
+    late Event event;
+    await tester.runAsync(() async {
+      await getIt<AppDatabase>().partnershipDao.applyRemoteProfile(
+        ProfileRow(
+          userId: 'u2',
+          displayName: 'Mia Horvat',
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      // Created as the partner.
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u2',
+        partnerId: 'u1',
+        currency: 'EUR',
+      );
+      event = await getIt<EventsRepository>().addEvent(
+        title: 'Dentist',
+        startsAt: DateTime.now().add(const Duration(days: 2)),
+        isPersonal: true,
+      );
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+        user1Id: 'u1',
+      );
+    });
+    await pumpDetail(tester, event.id);
+
+    expect(find.text('Dentist'), findsOneWidget);
+    expect(find.text('Just Mia'), findsOneWidget);
+    expect(find.text('Delete event'), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+
+    await disposeTree(tester);
+  });
 
   testWidgets('shows the event title, location and no pinned badge '
       'while unpinned', (tester) async {

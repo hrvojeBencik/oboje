@@ -123,10 +123,10 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool submitting)?  editing,TResult Function( Event event)?  saved,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool isPersonal,  bool submitting)?  editing,TResult Function( Event event)?  saved,TResult Function( String code)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AddEventEditing() when editing != null:
-return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.submitting);case AddEventSaved() when saved != null:
+return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.isPersonal,_that.submitting);case AddEventSaved() when saved != null:
 return saved(_that.event);case AddEventFailure() when failure != null:
 return failure(_that.code);case _:
   return orElse();
@@ -146,10 +146,10 @@ return failure(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool submitting)  editing,required TResult Function( Event event)  saved,required TResult Function( String code)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool isPersonal,  bool submitting)  editing,required TResult Function( Event event)  saved,required TResult Function( String code)  failure,}) {final _that = this;
 switch (_that) {
 case AddEventEditing():
-return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.submitting);case AddEventSaved():
+return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.isPersonal,_that.submitting);case AddEventSaved():
 return saved(_that.event);case AddEventFailure():
 return failure(_that.code);}
 }
@@ -165,10 +165,10 @@ return failure(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool submitting)?  editing,TResult? Function( Event event)?  saved,TResult? Function( String code)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String title,  DateTime startsAt,  DateTime? endsAt,  RepeatRule repeatRule,  DateTime? repeatUntil,  bool allDay,  String location,  ReminderOption reminder,  bool isPinned,  bool isPersonal,  bool submitting)?  editing,TResult? Function( Event event)?  saved,TResult? Function( String code)?  failure,}) {final _that = this;
 switch (_that) {
 case AddEventEditing() when editing != null:
-return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.submitting);case AddEventSaved() when saved != null:
+return editing(_that.title,_that.startsAt,_that.endsAt,_that.repeatRule,_that.repeatUntil,_that.allDay,_that.location,_that.reminder,_that.isPinned,_that.isPersonal,_that.submitting);case AddEventSaved() when saved != null:
 return saved(_that.event);case AddEventFailure() when failure != null:
 return failure(_that.code);case _:
   return null;
@@ -182,7 +182,7 @@ return failure(_that.code);case _:
 
 
 class AddEventEditing implements AddEventState {
-  const AddEventEditing({required this.title, required this.startsAt, this.endsAt, this.repeatRule = RepeatRule.never, this.repeatUntil, this.allDay = false, this.location = '', this.reminder = ReminderOption.none, this.isPinned = false, this.submitting = false});
+  const AddEventEditing({required this.title, required this.startsAt, this.endsAt, this.repeatRule = RepeatRule.never, this.repeatUntil, this.allDay = false, this.location = '', this.reminder = ReminderOption.none, this.isPinned = false, this.isPersonal = false, this.submitting = false});
   
 
  final  String title;
@@ -197,6 +197,8 @@ class AddEventEditing implements AddEventState {
 @JsonKey() final  String location;
 @JsonKey() final  ReminderOption reminder;
 @JsonKey() final  bool isPinned;
+/// "Just me": visible to the partner, but only the creator can change it.
+@JsonKey() final  bool isPersonal;
 @JsonKey() final  bool submitting;
 
 /// Create a copy of AddEventState
@@ -209,18 +211,18 @@ $AddEventEditingCopyWith<AddEventEditing> get copyWith => _$AddEventEditingCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddEventEditing&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.repeatRule, repeatRule) || other.repeatRule == repeatRule)&&(identical(other.repeatUntil, repeatUntil) || other.repeatUntil == repeatUntil)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.reminder, reminder) || other.reminder == reminder)&&(identical(other.isPinned, isPinned) || other.isPinned == isPinned)&&(identical(other.submitting, submitting) || other.submitting == submitting));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddEventEditing&&(identical(other.title, title) || other.title == title)&&(identical(other.startsAt, startsAt) || other.startsAt == startsAt)&&(identical(other.endsAt, endsAt) || other.endsAt == endsAt)&&(identical(other.repeatRule, repeatRule) || other.repeatRule == repeatRule)&&(identical(other.repeatUntil, repeatUntil) || other.repeatUntil == repeatUntil)&&(identical(other.allDay, allDay) || other.allDay == allDay)&&(identical(other.location, location) || other.location == location)&&(identical(other.reminder, reminder) || other.reminder == reminder)&&(identical(other.isPinned, isPinned) || other.isPinned == isPinned)&&(identical(other.isPersonal, isPersonal) || other.isPersonal == isPersonal)&&(identical(other.submitting, submitting) || other.submitting == submitting));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,startsAt,endsAt,repeatRule,repeatUntil,allDay,location,reminder,isPinned,submitting);
+    return Object.hash(runtimeType,title,startsAt,endsAt,repeatRule,repeatUntil,allDay,location,reminder,isPinned,isPersonal,submitting);
 }
 
 @override
 String toString() {
-    return 'AddEventState.editing(title: $title, startsAt: $startsAt, endsAt: $endsAt, repeatRule: $repeatRule, repeatUntil: $repeatUntil, allDay: $allDay, location: $location, reminder: $reminder, isPinned: $isPinned, submitting: $submitting)';
+    return 'AddEventState.editing(title: $title, startsAt: $startsAt, endsAt: $endsAt, repeatRule: $repeatRule, repeatUntil: $repeatUntil, allDay: $allDay, location: $location, reminder: $reminder, isPinned: $isPinned, isPersonal: $isPersonal, submitting: $submitting)';
 }
 
 
@@ -231,7 +233,7 @@ abstract mixin class $AddEventEditingCopyWith<$Res> implements $AddEventStateCop
   factory $AddEventEditingCopyWith(AddEventEditing value, $Res Function(AddEventEditing) _then) = _$AddEventEditingCopyWithImpl;
 @useResult
 $Res call({
- String title, DateTime startsAt, DateTime? endsAt, RepeatRule repeatRule, DateTime? repeatUntil, bool allDay, String location, ReminderOption reminder, bool isPinned, bool submitting
+ String title, DateTime startsAt, DateTime? endsAt, RepeatRule repeatRule, DateTime? repeatUntil, bool allDay, String location, ReminderOption reminder, bool isPinned, bool isPersonal, bool submitting
 });
 
 
@@ -248,7 +250,7 @@ class _$AddEventEditingCopyWithImpl<$Res>
 
 /// Create a copy of AddEventState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? repeatRule = null,Object? repeatUntil = freezed,Object? allDay = null,Object? location = null,Object? reminder = null,Object? isPinned = null,Object? submitting = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? title = null,Object? startsAt = null,Object? endsAt = freezed,Object? repeatRule = null,Object? repeatUntil = freezed,Object? allDay = null,Object? location = null,Object? reminder = null,Object? isPinned = null,Object? isPersonal = null,Object? submitting = null,}) {
   return _then(AddEventEditing(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,startsAt: null == startsAt ? _self.startsAt : startsAt // ignore: cast_nullable_to_non_nullable
@@ -259,6 +261,7 @@ as DateTime?,allDay: null == allDay ? _self.allDay : allDay // ignore: cast_null
 as bool,location: null == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
 as String,reminder: null == reminder ? _self.reminder : reminder // ignore: cast_nullable_to_non_nullable
 as ReminderOption,isPinned: null == isPinned ? _self.isPinned : isPinned // ignore: cast_nullable_to_non_nullable
+as bool,isPersonal: null == isPersonal ? _self.isPersonal : isPersonal // ignore: cast_nullable_to_non_nullable
 as bool,submitting: null == submitting ? _self.submitting : submitting // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

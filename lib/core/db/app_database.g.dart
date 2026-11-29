@@ -6978,6 +6978,21 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isPersonalMeta = const VerificationMeta(
+    'isPersonal',
+  );
+  @override
+  late final GeneratedColumn<bool> isPersonal = GeneratedColumn<bool>(
+    'is_personal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_personal" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6996,6 +7011,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
     repeatRule,
     repeatUntil,
     isPinned,
+    isPersonal,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7119,6 +7135,12 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
         isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta),
       );
     }
+    if (data.containsKey('is_personal')) {
+      context.handle(
+        _isPersonalMeta,
+        isPersonal.isAcceptableOrUnknown(data['is_personal']!, _isPersonalMeta),
+      );
+    }
     return context;
   }
 
@@ -7194,6 +7216,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, EventRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_pinned'],
       )!,
+      isPersonal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_personal'],
+      )!,
     );
   }
 
@@ -7229,6 +7255,10 @@ class EventRow extends DataClass implements Insertable<EventRow> {
   /// occur on; `null` repeats forever.
   final DateTime? repeatUntil;
   final bool isPinned;
+
+  /// A "just me" event: still visible to the partner, but only its creator
+  /// (`createdBy`) may change or delete it, and it sends no push.
+  final bool isPersonal;
   const EventRow({
     required this.id,
     required this.partnershipId,
@@ -7246,6 +7276,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     required this.repeatRule,
     this.repeatUntil,
     required this.isPinned,
+    required this.isPersonal,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7282,6 +7313,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       map['repeat_until'] = Variable<DateTime>(repeatUntil);
     }
     map['is_pinned'] = Variable<bool>(isPinned);
+    map['is_personal'] = Variable<bool>(isPersonal);
     return map;
   }
 
@@ -7315,6 +7347,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           ? const Value.absent()
           : Value(repeatUntil),
       isPinned: Value(isPinned),
+      isPersonal: Value(isPersonal),
     );
   }
 
@@ -7342,6 +7375,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       ),
       repeatUntil: serializer.fromJson<DateTime?>(json['repeatUntil']),
       isPinned: serializer.fromJson<bool>(json['isPinned']),
+      isPersonal: serializer.fromJson<bool>(json['isPersonal']),
     );
   }
   @override
@@ -7366,6 +7400,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
       ),
       'repeatUntil': serializer.toJson<DateTime?>(repeatUntil),
       'isPinned': serializer.toJson<bool>(isPinned),
+      'isPersonal': serializer.toJson<bool>(isPersonal),
     };
   }
 
@@ -7386,6 +7421,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     RepeatRule? repeatRule,
     Value<DateTime?> repeatUntil = const Value.absent(),
     bool? isPinned,
+    bool? isPersonal,
   }) => EventRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -7405,6 +7441,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     repeatRule: repeatRule ?? this.repeatRule,
     repeatUntil: repeatUntil.present ? repeatUntil.value : this.repeatUntil,
     isPinned: isPinned ?? this.isPinned,
+    isPersonal: isPersonal ?? this.isPersonal,
   );
   EventRow copyWithCompanion(EventsCompanion data) {
     return EventRow(
@@ -7432,6 +7469,9 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           ? data.repeatUntil.value
           : this.repeatUntil,
       isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
+      isPersonal: data.isPersonal.present
+          ? data.isPersonal.value
+          : this.isPersonal,
     );
   }
 
@@ -7453,7 +7493,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('repeatRule: $repeatRule, ')
           ..write('repeatUntil: $repeatUntil, ')
-          ..write('isPinned: $isPinned')
+          ..write('isPinned: $isPinned, ')
+          ..write('isPersonal: $isPersonal')
           ..write(')'))
         .toString();
   }
@@ -7476,6 +7517,7 @@ class EventRow extends DataClass implements Insertable<EventRow> {
     repeatRule,
     repeatUntil,
     isPinned,
+    isPersonal,
   );
   @override
   bool operator ==(Object other) =>
@@ -7496,7 +7538,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
           other.reminderMinutes == this.reminderMinutes &&
           other.repeatRule == this.repeatRule &&
           other.repeatUntil == this.repeatUntil &&
-          other.isPinned == this.isPinned);
+          other.isPinned == this.isPinned &&
+          other.isPersonal == this.isPersonal);
 }
 
 class EventsCompanion extends UpdateCompanion<EventRow> {
@@ -7516,6 +7559,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
   final Value<RepeatRule> repeatRule;
   final Value<DateTime?> repeatUntil;
   final Value<bool> isPinned;
+  final Value<bool> isPersonal;
   final Value<int> rowid;
   const EventsCompanion({
     this.id = const Value.absent(),
@@ -7534,6 +7578,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     this.repeatRule = const Value.absent(),
     this.repeatUntil = const Value.absent(),
     this.isPinned = const Value.absent(),
+    this.isPersonal = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EventsCompanion.insert({
@@ -7553,6 +7598,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     this.repeatRule = const Value.absent(),
     this.repeatUntil = const Value.absent(),
     this.isPinned = const Value.absent(),
+    this.isPersonal = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -7578,6 +7624,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     Expression<String>? repeatRule,
     Expression<DateTime>? repeatUntil,
     Expression<bool>? isPinned,
+    Expression<bool>? isPersonal,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -7597,6 +7644,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
       if (repeatRule != null) 'repeat_rule': repeatRule,
       if (repeatUntil != null) 'repeat_until': repeatUntil,
       if (isPinned != null) 'is_pinned': isPinned,
+      if (isPersonal != null) 'is_personal': isPersonal,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -7618,6 +7666,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     Value<RepeatRule>? repeatRule,
     Value<DateTime?>? repeatUntil,
     Value<bool>? isPinned,
+    Value<bool>? isPersonal,
     Value<int>? rowid,
   }) {
     return EventsCompanion(
@@ -7637,6 +7686,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
       repeatRule: repeatRule ?? this.repeatRule,
       repeatUntil: repeatUntil ?? this.repeatUntil,
       isPinned: isPinned ?? this.isPinned,
+      isPersonal: isPersonal ?? this.isPersonal,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -7694,6 +7744,9 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
     if (isPinned.present) {
       map['is_pinned'] = Variable<bool>(isPinned.value);
     }
+    if (isPersonal.present) {
+      map['is_personal'] = Variable<bool>(isPersonal.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -7719,6 +7772,7 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
           ..write('repeatRule: $repeatRule, ')
           ..write('repeatUntil: $repeatUntil, ')
           ..write('isPinned: $isPinned, ')
+          ..write('isPersonal: $isPersonal, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -11763,6 +11817,7 @@ typedef $$EventsTableCreateCompanionBuilder = EventsCompanion Function({
   Value<RepeatRule> repeatRule,
   Value<DateTime?> repeatUntil,
   Value<bool> isPinned,
+  Value<bool> isPersonal,
   Value<int> rowid,
 });
 typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
@@ -11782,6 +11837,7 @@ typedef $$EventsTableUpdateCompanionBuilder = EventsCompanion Function({
   Value<RepeatRule> repeatRule,
   Value<DateTime?> repeatUntil,
   Value<bool> isPinned,
+  Value<bool> isPersonal,
   Value<int> rowid,
 });
 
@@ -11874,6 +11930,11 @@ class $$EventsTableFilterComposer
     column: $table.isPinned,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get isPersonal => $composableBuilder(
+    column: $table.isPersonal,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$EventsTableOrderingComposer
@@ -11964,6 +12025,11 @@ class $$EventsTableOrderingComposer
     column: $table.isPinned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isPersonal => $composableBuilder(
+    column: $table.isPersonal,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$EventsTableAnnotationComposer
@@ -12031,6 +12097,11 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<bool> get isPinned =>
       $composableBuilder(column: $table.isPinned, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPersonal => $composableBuilder(
+    column: $table.isPersonal,
+    builder: (column) => column,
+  );
 }
 
 class $$EventsTableTableManager
@@ -12077,6 +12148,7 @@ class $$EventsTableTableManager
                 Value<RepeatRule> repeatRule = const Value.absent(),
                 Value<DateTime?> repeatUntil = const Value.absent(),
                 Value<bool> isPinned = const Value.absent(),
+                Value<bool> isPersonal = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion(
                 id: id,
@@ -12095,6 +12167,7 @@ class $$EventsTableTableManager
                 repeatRule: repeatRule,
                 repeatUntil: repeatUntil,
                 isPinned: isPinned,
+                isPersonal: isPersonal,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12115,6 +12188,7 @@ class $$EventsTableTableManager
                 Value<RepeatRule> repeatRule = const Value.absent(),
                 Value<DateTime?> repeatUntil = const Value.absent(),
                 Value<bool> isPinned = const Value.absent(),
+                Value<bool> isPersonal = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventsCompanion.insert(
                 id: id,
@@ -12133,6 +12207,7 @@ class $$EventsTableTableManager
                 repeatRule: repeatRule,
                 repeatUntil: repeatUntil,
                 isPinned: isPinned,
+                isPersonal: isPersonal,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

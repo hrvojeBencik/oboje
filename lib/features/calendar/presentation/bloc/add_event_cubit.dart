@@ -15,7 +15,7 @@ import '../../domain/usecases/update_event_use_case.dart';
 import 'add_event_state.dart';
 
 /// Drives `AddEventSheet`: title, date/time, all-day, repeat, location,
-/// reminder and pin fields, plus submit and delete. [editing] is an
+/// reminder, pin and audience (together / just me) fields, plus submit and delete. [editing] is an
 /// optional `@factoryParam`: when set, `submit()` updates that event
 /// instead of creating one. [initialDay] (second `@factoryParam`) is the
 /// day a new event starts on (the calendar's selected day); it defaults to
@@ -46,6 +46,7 @@ class AddEventCubit extends Cubit<AddEventState> {
           location: editing?.location ?? '',
           reminder: ReminderOptionMinutes.fromMinutes(editing?.reminderMinutes),
           isPinned: editing?.isPinned ?? false,
+          isPersonal: editing?.isPersonal ?? false,
         ),
       ) {
     _initial = state;
@@ -271,6 +272,12 @@ class AddEventCubit extends Cubit<AddEventState> {
     emit(current.copyWith(isPinned: isPinned));
   }
 
+  void selectPersonal(bool isPersonal) {
+    final AddEventState current = state;
+    if (current is! AddEventEditing) return;
+    emit(current.copyWith(isPersonal: isPersonal));
+  }
+
   /// Deletes [editing] (the whole series for a repeating event). Returns
   /// whether it worked.
   Future<bool> delete() async {
@@ -335,6 +342,7 @@ class AddEventCubit extends Cubit<AddEventState> {
           reminderMinutes: reminderMinutes,
           clearReminderMinutes: reminderMinutes == null,
           isPinned: current.isPinned,
+          isPersonal: current.isPersonal,
           endsAt: endsAt,
           clearEndsAt: endsAt == null,
           repeatRule: rule,
@@ -350,6 +358,7 @@ class AddEventCubit extends Cubit<AddEventState> {
               location: location,
               reminderMinutes: reminderMinutes,
               isPinned: current.isPinned,
+              isPersonal: current.isPersonal,
               endsAt: endsAt,
               repeatRule: rule,
               repeatUntil: until,
@@ -368,6 +377,7 @@ class AddEventCubit extends Cubit<AddEventState> {
         repeatUntil: until,
         reminderMinutes: reminderMinutes,
         isPinned: current.isPinned,
+        isPersonal: current.isPersonal,
       );
       emit(AddEventState.saved(event));
     } catch (_) {
