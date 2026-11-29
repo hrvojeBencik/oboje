@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/currency_scope.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
@@ -120,14 +121,16 @@ class _Loaded extends StatelessWidget {
         const SizedBox(height: AppSpacing.space6),
         SpendingCategorySection(state: state, currency: currency),
         const SizedBox(height: AppSpacing.space6),
-        SpendingWhoPaid(
-          myPaid: state.myPaid,
-          partnerPaid: state.partnerPaid,
-          sharedPaid: state.sharedPaid,
-          partnerName: state.partnerName ?? l10n.formerPartner,
-          currency: currency,
-        ),
-        const SizedBox(height: AppSpacing.space6),
+        if (!context.isSolo) ...[
+          SpendingWhoPaid(
+            myPaid: state.myPaid,
+            partnerPaid: state.partnerPaid,
+            sharedPaid: state.sharedPaid,
+            partnerName: state.partnerName ?? l10n.formerPartner,
+            currency: currency,
+          ),
+          const SizedBox(height: AppSpacing.space6),
+        ],
         AppSectionHeader(title: l10n.overviewDaily),
         const SizedBox(height: AppSpacing.space2),
         AppCard(

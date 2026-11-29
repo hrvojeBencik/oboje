@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/first_name.dart';
 import '../../../../core/util/money.dart';
@@ -25,9 +26,10 @@ class ListDetailHeader extends StatelessWidget {
   final String currency;
   final String? partnerName;
 
-  String _caption(AppLocalizations l10n) {
+  String _caption(AppLocalizations l10n, {required bool solo}) {
     if (list.type == ListType.simple) {
       final String base = l10n.itemsLeft(list.openCount);
+      if (solo) return base;
       final String? name = partnerName;
       final String shared = name == null || name.isEmpty
           ? l10n.sharedWithPartner
@@ -49,7 +51,7 @@ class ListDetailHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.space4),
       child: AppLargeTitleHeader(
         title: list.name,
-        subtitle: _caption(l10n),
+        subtitle: _caption(l10n, solo: context.isSolo),
         backLabel: l10n.tabLists,
         actions: [ListDetailMenu(list: list)],
       ),

@@ -77,6 +77,8 @@ extension TransactionRowStyle on Transaction {
       case TransactionType.settlement:
       case TransactionType.expense:
         final String name = category?.name ?? '';
+        // Nobody to tell the user apart from while they are on their own.
+        if (getIt<CurrentPartnership>().isSolo) return name;
         if (paidBy == Payer.shared) return '$name · ${l10n.payerShared}';
         if (_isSelf(paidBy, myName)) return '$name · ${l10n.paidByYou}';
         return '$name · ${l10n.paidBy(_payerLabel(l10n, myName, partnerName))}';
@@ -93,10 +95,13 @@ extension TransactionRowStyle on Transaction {
   int get signedAmount =>
       type == TransactionType.fundWithdrawal ? -amount : amount;
 
-  /// Who paid, as an avatar tone: `null` for a joint (shared) payment and
-  /// for income and transfers, which show no avatar.
+  /// Who paid, as an avatar tone: `null` for a joint (shared) payment, for
+  /// income and transfers, and while the user is on their own, which show
+  /// no avatar.
   AppAvatarTone? get payerTone {
-    if (type != TransactionType.expense || paidBy == Payer.shared) {
+    if (type != TransactionType.expense ||
+        paidBy == Payer.shared ||
+        getIt<CurrentPartnership>().isSolo) {
       return null;
     }
     final bool user1 = getIt<CurrentPartnership>().isUser1;

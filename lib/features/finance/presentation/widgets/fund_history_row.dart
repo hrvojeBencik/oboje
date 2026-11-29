@@ -5,6 +5,7 @@ import '../../../../core/db/converters.dart' show Payer, TransactionType;
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../domain/entities/transaction.dart';
@@ -78,7 +79,9 @@ class FundHistoryRow extends StatelessWidget {
                     children: [
                       Text(_title(l10n), style: context.textStyles.label),
                       Text(
-                        '${DateFormat('d MMM').format(transaction.occurredOn)} · ${_payerLabel(l10n)}',
+                        context.isSolo
+                            ? DateFormat('d MMM').format(transaction.occurredOn)
+                            : '${DateFormat('d MMM').format(transaction.occurredOn)} · ${_payerLabel(l10n)}',
                         style: context.textStyles.caption,
                       ),
                     ],

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/db/converters.dart' show Frequency, Payer;
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../domain/entities/category.dart';
@@ -57,7 +58,8 @@ class TransactionChipRow extends StatelessWidget {
             _fundChip(context, l10n)
           else
             _categoryChip(context, l10n),
-          if (!isFund)
+          // On their own the user is the only one who can have paid.
+          if (!isFund && !context.isSolo)
             AppChip(
               key: const Key('paidByChip'),
               icon: const Icon(Icons.person_outline),

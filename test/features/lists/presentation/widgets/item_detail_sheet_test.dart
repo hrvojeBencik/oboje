@@ -286,6 +286,23 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('on their own there is nobody to assign to', (tester) async {
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: null,
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    final ListItem item = await seed(tester);
+    await open(tester, item.id);
+
+    expect(find.byKey(const Key('assigneeChip')), findsNothing);
+    expect(find.byKey(const Key('dueChip')), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('the Price chip opens the amount numpad', (tester) async {
     final ListItem item = await seed(tester);
     await open(tester, item.id);

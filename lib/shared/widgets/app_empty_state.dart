@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../core/session/solo_scope.dart';
 import '../../core/theme/theme.dart';
+import 'app_avatar.dart';
 import 'app_avatar_pair.dart';
 import 'app_button.dart';
 
 /// What a screen shows before there is anything on it (EmptyState
-/// README): the two avatars as the picture (no illustration), a title in
+/// README): the two avatars as the picture (just yours while you have no
+/// partner yet; no illustration), a title in
 /// `title`, one or two sentences in `text-muted`, and one primary button
 /// that creates the first thing. `space-8` around it.
 ///
@@ -46,11 +49,16 @@ class AppEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: AppAvatarPair(
-                  first: myInitial ?? '',
-                  second: partnerInitial ?? '',
-                  size: AppSizing.avatarLarge,
-                ),
+                child: context.isSolo
+                    ? AppAvatar(
+                        initials: myInitial ?? '',
+                        size: AppSizing.avatarLarge,
+                      )
+                    : AppAvatarPair(
+                        first: myInitial ?? '',
+                        second: partnerInitial ?? '',
+                        size: AppSizing.avatarLarge,
+                      ),
               ),
               const SizedBox(height: AppSpacing.space3),
               Text(

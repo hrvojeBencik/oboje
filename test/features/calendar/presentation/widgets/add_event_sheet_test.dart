@@ -336,6 +336,30 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('on their own there is no Together / Just me and the event is '
+      'saved shared', (tester) async {
+    getIt<CurrentPartnership>().set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: null,
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    await pumpSheetOpener(tester);
+
+    expect(find.byKey(const Key('event-audience-control')), findsNothing);
+    expect(find.text('Just me'), findsNothing);
+
+    await enterTitle(tester, 'Padel');
+    await tester.tap(find.text('Add event'));
+    await tester.pumpAndSettle();
+
+    final Event saved = (await allEvents(tester)).single;
+    expect(saved.isPersonal, isFalse);
+
+    await disposeTree(tester);
+  });
+
   testWidgets('delete confirms and removes the event', (tester) async {
     final Event event = await seed(tester);
     await pumpSheetOpener(tester, editing: event);

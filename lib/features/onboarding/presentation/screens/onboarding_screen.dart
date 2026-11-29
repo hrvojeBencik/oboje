@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -86,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       ),
       (
         Icons.account_balance_wallet_outlined,
-        l10n.onboardingExpense,
+        context.isSolo ? l10n.onboardingExpenseSolo : l10n.onboardingExpense,
         OnboardingChoice.expense,
       ),
       (
