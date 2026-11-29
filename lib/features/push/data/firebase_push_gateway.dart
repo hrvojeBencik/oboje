@@ -24,7 +24,7 @@ import '../domain/push_message.dart';
 /// Messages the server sends carry a `notification` block, so the OS shows
 /// them itself while the app is in the background; while it is open iOS and
 /// Android show nothing and [foregroundMessages] delivers them for an
-/// in-app toast instead.
+/// in-app toast instead (or nothing, for partner activity).
 @LazySingleton(as: PushGateway, env: [Environment.prod])
 class FirebasePushGateway implements PushGateway {
   Future<bool>? _init;
@@ -34,6 +34,9 @@ class FirebasePushGateway implements PushGateway {
   Future<bool> _initialize() async {
     try {
       await Firebase.initializeApp();
+      // No system banner while the app is open, for any push: the UI already
+      // updates live, and `PushCoordinator` decides what else to show.
+      await _messaging.setForegroundNotificationPresentationOptions();
       return true;
     } catch (error) {
       debugPrint('FirebasePushGateway: Firebase unavailable: $error');
@@ -118,5 +121,6 @@ class FirebasePushGateway implements PushGateway {
     title: message.notification?.title ?? '',
     body: message.notification?.body ?? '',
     link: message.data['link'] as String?,
+    kind: message.data['kind'] as String?,
   );
 }
