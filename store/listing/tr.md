@@ -50,15 +50,15 @@ Kullanım Koşulları (EULA): https://oboje.app/terms
 Gizlilik Politikası: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (495/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (367/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Oboje 1.1'de yenilikler:
-• Altı şablondan biriyle liste başlat, örneğin haftalık market veya seyahat çantası.
-• Tekrarlayan ödemeleri abonelik olarak işaretle ve her ay ikinize toplam ne kadara mal olduklarını gör.
-• Ana sayfa bu ay birlikte ne kadar harcadığınızı gösteriyor, widget'lar da yeni bir görünüme kavuştu.
-• Borç kapatma kaldırıldı, böylece Para sade kalıyor.
-• Yeni bir karşılama ekranı ve Google ile giriş, eşleşme sonrası partner adı ve Oboje Plus'ı geri yükleme için düzeltmeler.
+Oboje'ye hoş geldiniz, ikiniz için ortak alan:
+• Şablonlu ortak listeler ve alışveriş modu
+• Harcamalar, birikim hedefleri ve tekrarlayan ödemeler
+• Randevularınız için takvim, birlikte ya da yalnızca sizin için
+• Sonraki randevunuz, hızlı harcamalar ve alışveriş listeniz için ana ekran widget'ları
+Kendi başınıza başlayın, hazır olduğunuzda partnerinizi davet edin.
 ```
 
 ### Google Play

@@ -50,15 +50,15 @@ Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
-**What's New in 1.1** (475/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (347/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Stiglo je Oboje 1.1:
-• Započnite listu iz jednog od šest predložaka, poput tjedne kupnje ili pakiranja za put.
-• Označite ponavljajuća plaćanja kao pretplate i vidite koliko vas zajedno koštaju svaki mjesec.
-• Početna pokazuje koliko ste zajedno potrošili ovaj mjesec, a widgeti imaju novi izgled.
-• Poravnanje dugova je uklonjeno, pa Novac ostaje jednostavan.
-• Novi zaslon dobrodošlice te ispravci za prijavu Googleom, ime partnera nakon povezivanja i vraćanje Oboje Plusa.
+Dobro došli u Oboje, zajednički prostor za dvoje:
+• Zajedničke liste s predlošcima i načinom za kupovinu
+• Troškovi, ciljevi štednje i ponavljajuća plaćanja
+• Kalendar za vaše izlaske, zajednički ili samo za vas
+• Widgeti na početnom zaslonu za sljedeći izlazak, brze troškove i popis za kupnju
+Počnite sami i pozovite partnera kad budete spremni.
 ```
 
 ### Google Play

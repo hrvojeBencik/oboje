@@ -50,15 +50,15 @@ Conditions d’utilisation (EULA): https://oboje.app/terms
 Politique de confidentialité: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (485/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (383/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Nouveautés d'Oboje 1.1 :
-• Créez une liste à partir de six modèles, comme les courses de la semaine ou la valise de voyage.
-• Marquez les paiements récurrents comme abonnements et voyez leur coût mensuel à deux.
-• L'accueil montre vos dépenses communes du mois, et les widgets ont un nouveau look.
-• Le règlement des dettes disparaît : Argent reste simple.
-• Nouvel écran de bienvenue et corrections : connexion Google, nom du partenaire après l'association, restauration d'Oboje Plus.
+Bienvenue dans Oboje, l'espace partagé à deux :
+• Listes partagées avec modèles et mode courses
+• Dépenses, objectifs d'épargne et paiements récurrents
+• Un calendrier pour vos rendez-vous, à deux ou seulement pour vous
+• Widgets sur l'écran d'accueil pour votre prochain rendez-vous, dépenses rapides et liste de courses
+Commencez seul et invitez votre partenaire quand vous voulez.
 ```
 
 ### Google Play

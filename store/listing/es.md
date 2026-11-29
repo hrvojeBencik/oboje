@@ -50,15 +50,15 @@ Términos de uso (EULA): https://oboje.app/terms
 Política de privacidad: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (498/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (362/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Novedades de Oboje 1.1:
-• Crea una lista desde una de seis plantillas, como la compra semanal o la maleta de viaje.
-• Marca los pagos recurrentes como suscripciones y mira cuánto os cuestan juntos cada mes.
-• Inicio muestra lo que habéis gastado juntos este mes. Los widgets tienen un aspecto nuevo.
-• Ya no hay ajuste de cuentas, así Dinero sigue siendo sencillo.
-• Nueva pantalla de bienvenida y correcciones: inicio de sesión con Google, nombre de la pareja tras conectar y restaurar Oboje Plus.
+Bienvenido a Oboje, el espacio compartido para dos:
+• Listas compartidas con plantillas y modo de compra
+• Gastos, metas de ahorro y pagos recurrentes
+• Un calendario para las citas, en pareja o solo para ti
+• Widgets en la pantalla de inicio para la próxima cita, gastos rápidos y tu lista de la compra
+Empieza por tu cuenta e invita a tu pareja cuando quieras.
 ```
 
 ### Google Play
