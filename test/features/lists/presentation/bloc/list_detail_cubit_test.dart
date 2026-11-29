@@ -225,6 +225,49 @@ void main() {
       },
     );
 
+    test('a pending delete also leaves the open and total counts', () async {
+      ListDetailCubit.undoDelay = const Duration(seconds: 30);
+      final ListDetailCubit cubit = buildCubit()..start();
+      addTearDown(cubit.close);
+      final ShoppingList counted = _list().copyWith(
+        openCount: 1,
+        totalCount: 2,
+      );
+      listController.add(counted);
+      itemsController.add([_item('i1'), _item('i2', isChecked: true)]);
+      await Future<void>.delayed(Duration.zero);
+
+      cubit.deleteItem('i1');
+      ShoppingList shown() => (cubit.state as ListDetailLoaded).list;
+      expect((shown().openCount, shown().totalCount), (0, 1));
+
+      cubit.undoDelete();
+      expect((shown().openCount, shown().totalCount), (1, 2));
+
+      cubit.deleteItem('i2');
+      expect((shown().openCount, shown().totalCount), (1, 1));
+    });
+
+    test('a delete committed by the next swipe stays hidden until the '
+        'stream drops it', () async {
+      ListDetailCubit.undoDelay = const Duration(seconds: 30);
+      final ListDetailCubit cubit = buildCubit()..start();
+      addTearDown(cubit.close);
+      listController.add(_list().copyWith(openCount: 2, totalCount: 2));
+      itemsController.add([_item('i1'), _item('i2')]);
+      await Future<void>.delayed(Duration.zero);
+
+      cubit.deleteItem('i1');
+      cubit.deleteItem('i2');
+      final ListDetailLoaded loaded = cubit.state as ListDetailLoaded;
+      expect(loaded.items, isEmpty);
+      expect(loaded.list.totalCount, 0);
+
+      itemsController.add([_item('i2')]);
+      await Future<void>.delayed(Duration.zero);
+      expect((cubit.state as ListDetailLoaded).items, isEmpty);
+    });
+
     blocTest<ListDetailCubit, ListDetailState>(
       'undoDelete cancels the pending delete before undoDelay elapses',
       build: buildCubit,
