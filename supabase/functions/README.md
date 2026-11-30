@@ -191,3 +191,50 @@ refunds stay with the webhook. A failed lookup counts as "nothing found".
    ```
 
 Without the secrets it answers 503 and the app carries on unchanged.
+
+## purge-spaces (erase abandoned spaces)
+
+The privacy policy promises that a space with no account left (someone used
+Oboje alone and deleted their account, or both partners deleted theirs) has
+its data and photos erased within 30 days.
+
+How it works:
+
+1. `delete_account()` archives the user's spaces (`partnerships.status =
+   'archived'`, `archived_at` set). The member uuids stay in the row but no
+   longer exist in `auth.users`.
+2. Once a day (03:17 UTC, `pg_cron` + `pg_net`) this function calls
+   `orphaned_space_ids()`: archived for more than 30 days, no member left in
+   `auth.users`, nobody has it as `profiles.current_partnership_id`. Spaces
+   archived by a disconnect or "start fresh" still have living members and
+   are never touched. At most 50 spaces per run.
+3. For each space it removes the files listed in `attachments.storage_path`
+   from the private `attachments` bucket (Storage API, 500 paths per call;
+   SQL cannot delete `storage.objects`), then calls `purge_space(id)`, which
+   re-checks the orphan condition, deletes all rows of the space and finally
+   the partnership. If a file removal or the purge fails, the space is
+   skipped and retried the next day (the rows with the paths are only
+   deleted after the files). The response is `{"purged": n, "failed": n}`.
+
+Files in the bucket that have no `attachments` row (for example an upload
+that never got its row) are not found by this and stay.
+
+### Deploy (owner)
+
+1. Apply the migration (`supabase db push`,
+   `20261130000100_purge_orphaned_spaces.sql`).
+2. Deploy. It uses the same `PUSH_CRON_SECRET` as notify-partner:
+
+   ```sh
+   supabase functions deploy purge-spaces --no-verify-jwt
+   ```
+
+3. Schedule it once, in the SQL editor:
+
+   ```sql
+   select public.schedule_purge_spaces(
+     'https://<project-ref>.supabase.co/functions/v1/purge-spaces',
+     '<same value as PUSH_CRON_SECRET>');
+   ```
+
+Tests: `deno test functions/purge-spaces`.
