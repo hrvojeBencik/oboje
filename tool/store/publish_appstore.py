@@ -35,7 +35,7 @@ SUB_DESC = {
 }
 REVIEW_NOTES = """Oboje is a shared app for two partners.
 
-Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events.
+Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
 
 Oboje Plus is an optional auto-renewing subscription that unlocks extra features for both partners. It can be bought from Settings > Oboje Plus.
 
