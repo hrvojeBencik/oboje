@@ -10,6 +10,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/links/link_opener.dart';
 import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/plus/purchase_service.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../auth/presentation/widgets/oboje_logo_mark.dart';
@@ -189,13 +190,13 @@ class _Hero extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.space1),
         Text(
-          l10n.plusHeroSubtitle,
+          context.isSolo ? l10n.plusHeroSubtitleSolo : l10n.plusHeroSubtitle,
           textAlign: TextAlign.center,
           style: context.textStyles.bodyLg.copyWith(color: c.textMuted),
         ),
         const SizedBox(height: AppSpacing.space2),
         Text(
-          l10n.plusReassurance,
+          context.isSolo ? l10n.plusReassuranceSolo : l10n.plusReassurance,
           key: const Key('plusReassurance'),
           textAlign: TextAlign.center,
           style: context.textStyles.caption,

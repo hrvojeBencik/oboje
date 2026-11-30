@@ -439,7 +439,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Tout ce que tu as ajouté de ton côté passe dans l’espace partagé, et vous le voyez tous les deux. Ou repars de zéro avec un espace vide : ton espace est archivé.';
+      'Tout ce que tu as ajouté de ton côté passe dans l’espace partagé, et vous le voyez tous les deux. Ou repars de zéro : tes listes, ton argent et tes dates sont mis de côté et reviennent si vous vous déconnectez un jour.';
 
   @override
   String get bringDataBring => 'Tout apporter';
@@ -547,7 +547,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Vous perdrez tous les deux l’accès aux listes, dépenses et événements partagés jusqu’à une nouvelle connexion.';
+      'Vos listes, dépenses et événements partagés restent en arrière et ne seront plus affichés à aucun de vous deux. Chacun retrouvera son propre espace.';
 
   @override
   String get settingsCancel => 'Annuler';
@@ -593,7 +593,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Cela supprime définitivement ton compte $appName et ton profil, et te déconnecte de tous tes appareils. Cette action est irréversible.\n\nTout ce que vous avez partagé reste chez l’autre personne : listes, dépenses, événements et pièces jointes. Elle revient à l’écran d’association. Ton nom n’y apparaît plus.\n\nLes modifications pas encore synchronisées peuvent être perdues.';
+    return 'Cela supprime définitivement ton compte $appName et ton profil, et te déconnecte de tous tes appareils. Cette action est irréversible.\n\nTon partenaire revient dans son propre espace. Ce que vous avez partagé reste stocké de son côté sans ton nom, mais l’appli ne l’affiche plus.\n\nLes modifications pas encore synchronisées peuvent être perdues.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Cela supprime définitivement ton compte $appName et ton profil, et te déconnecte de tous tes appareils. Cette action est irréversible.\n\nTes listes, dépenses, événements et pièces jointes sont supprimés sous 30 jours.\n\nLes modifications pas encore synchronisées peuvent être perdues.';
   }
 
   @override
@@ -1895,6 +1900,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Planifiez quelque chose ensemble.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Ajoute une date pour la voir ici.';
+
+  @override
   String get widgetNotPaired => 'Pas encore de connexion';
 
   @override
@@ -1963,6 +1971,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'pour vous deux';
+
+  @override
+  String get plusHeroSubtitleSolo =>
+      'pour toi, et pour vous deux dès que ton partenaire te rejoint';
 
   @override
   String get plusBadge => 'Plus';
@@ -2038,6 +2050,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get plusReassurance =>
       'Un seul abonnement couvre les deux partenaires';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Quand ton partenaire te rejoint, Plus vous couvre tous les deux';
 
   @override
   String get plusNoticeUnavailable =>

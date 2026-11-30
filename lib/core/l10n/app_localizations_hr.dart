@@ -437,7 +437,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Sve iz tvog osobnog prostora prelazi u zajednički i oboje to vidite. Ili počni ispočetka s praznim prostorom; tvoj osobni prostor se arhivira.';
+      'Sve iz tvog osobnog prostora prelazi u zajednički i oboje to vidite. Ili počni ispočetka: tvoji popisi, novac i datumi ostaju sa strane i vraćaju se ako ikad prekinete vezu u aplikaciji.';
 
   @override
   String get bringDataBring => 'Prenesi';
@@ -543,7 +543,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Oboje ćete izgubiti pristup zajedničkim popisima, troškovima i događajima dok se ponovno ne povežete.';
+      'Vaši zajednički popisi, troškovi i događaji ostaju iza vas i više se neće prikazivati nikome od vas. Svatko od vas vraća se u svoj osobni prostor.';
 
   @override
   String get settingsCancel => 'Odustani';
@@ -589,7 +589,12 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nDruga osoba zadržava sve što je podijeljeno: popisi, troškovi, događaji i privici ostaju kod nje, a ona se vraća na zaslon za povezivanje. Tvoje ime se više ne prikazuje uz njih.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner se vraća u svoj osobni prostor. Ono što ste dijelili ostaje pohranjeno bez tvog imena, ali ga aplikacija više ne prikazuje.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoji popisi, troškovi, događaji i privici brišu se u roku od 30 dana.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
   }
 
   @override
@@ -1915,6 +1920,9 @@ class AppLocalizationsHr extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Planirajte nešto zajedno.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Dodaj datum da ga vidiš ovdje.';
+
+  @override
   String get widgetNotPaired => 'Još niste povezani';
 
   @override
@@ -1983,6 +1991,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'za vas oboje';
+
+  @override
+  String get plusHeroSubtitleSolo => 'za tebe, i za partnera kad se pridruži';
 
   @override
   String get plusBadge => 'Plus';
@@ -2057,6 +2068,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Jedna pretplata pokriva oboje partnera';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Kad se partner pridruži, Plus vrijedi za oboje';
 
   @override
   String get plusNoticeUnavailable => 'Kupnje još nisu dostupne.';

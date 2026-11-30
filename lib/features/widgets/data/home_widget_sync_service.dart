@@ -80,6 +80,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _localeSub = _locale.stream.listen((_) => _schedule());
     _plus.listenable.addListener(_schedule);
+    _current.partnerIdListenable.addListener(_schedule);
     _sessionSub = _session.stream.listen(_onSession);
     _onSession(_session.state);
   }
@@ -89,6 +90,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     _started = false;
     WidgetsBinding.instance.removeObserver(this);
     _plus.listenable.removeListener(_schedule);
+    _current.partnerIdListenable.removeListener(_schedule);
     await _sessionSub?.cancel();
     await _localeSub?.cancel();
     await _detach();
@@ -228,6 +230,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     ]..sort((ListItem a, ListItem b) => a.position.compareTo(b.position));
     return WidgetInput(
       paired: true,
+      solo: _current.isSolo,
       locked: !_plus.canUseWidgets,
       now: now,
       events: <WidgetEventInput>[

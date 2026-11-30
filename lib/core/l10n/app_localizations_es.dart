@@ -439,7 +439,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Todo lo que añadiste por tu cuenta pasa al espacio compartido y los dos lo veréis. O empieza de cero y entra con un espacio vacío; tu espacio se archiva.';
+      'Todo lo que añadiste por tu cuenta pasa al espacio compartido y los dos lo veréis. O empieza de cero: tus listas, tu dinero y tus fechas se guardan aparte y vuelven si alguna vez te desvinculas.';
 
   @override
   String get bringDataBring => 'Llevarlo';
@@ -547,7 +547,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Ambos perderán el acceso a las listas, gastos y eventos compartidos hasta que se vinculen de nuevo.';
+      'Las listas, gastos y eventos compartidos se quedan atrás y ya no se mostrarán a ninguno de los dos. Cada uno volverá a su propio espacio.';
 
   @override
   String get settingsCancel => 'Cancelar';
@@ -592,7 +592,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja conserva todo lo que compartieron: las listas, los gastos, los eventos y los archivos adjuntos se quedan con ella, y volverá a la pantalla de vinculación. Tu nombre dejará de aparecer en ellos.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
+    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja vuelve a su propio espacio. Lo que compartieron queda guardado sin tu nombre, pero la app ya no lo muestra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTus listas, gastos, eventos y archivos adjuntos se eliminan en un plazo de 30 días.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
   }
 
   @override
@@ -1893,6 +1898,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Planifiquen algo juntos.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Añade una fecha para verla aquí.';
+
+  @override
   String get widgetNotPaired => 'Aún sin vincular';
 
   @override
@@ -1961,6 +1969,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'para los dos';
+
+  @override
+  String get plusHeroSubtitleSolo => 'para ti, y para tu pareja cuando se una';
 
   @override
   String get plusBadge => 'Plus';
@@ -2035,6 +2046,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Una suscripción cubre a los dos';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Cuando tu pareja se una, Plus cubre a los dos';
 
   @override
   String get plusNoticeUnavailable => 'Las compras aún no están disponibles.';

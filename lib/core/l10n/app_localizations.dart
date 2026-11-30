@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @bringDataBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything you added on your own moves over, and you both see it. Or start fresh and join with an empty space; your own space is archived.'**
+  /// **'Everything you added on your own moves over, and you both see it. Or start fresh: your own lists, money and dates are kept aside and come back if you ever disconnect.'**
   String get bringDataBody;
 
   /// No description provided for @bringDataBring.
@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDisconnectConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'You will both lose access to shared lists, expenses and events until you pair again.'**
+  /// **'Your shared lists, expenses and events stay behind and won’t be shown to either of you any more. You’ll each go back to your own space.'**
   String get settingsDisconnectConfirmBody;
 
   /// No description provided for @settingsCancel.
@@ -1127,8 +1127,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.'**
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.'**
   String settingsDeleteAccountBody(String appName);
+
+  /// No description provided for @settingsDeleteAccountBodySolo.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour lists, expenses, events and attachments are erased within 30 days.\n\nChanges that have not synced yet may be lost.'**
+  String settingsDeleteAccountBodySolo(String appName);
 
   /// No description provided for @settingsDeleteAccountTypeHint.
   ///
@@ -3276,6 +3282,12 @@ abstract class AppLocalizations {
   /// **'Plan something together.'**
   String get widgetNoUpcomingHint;
 
+  /// No description provided for @widgetNoUpcomingHintSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date to see it here.'**
+  String get widgetNoUpcomingHintSolo;
+
   /// No description provided for @widgetNotPaired.
   ///
   /// In en, this message translates to:
@@ -3401,6 +3413,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'for both of you'**
   String get plusHeroSubtitle;
+
+  /// No description provided for @plusHeroSubtitleSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'for you, and your partner when they join'**
+  String get plusHeroSubtitleSolo;
 
   /// No description provided for @plusBadge.
   ///
@@ -3539,6 +3557,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One subscription covers both partners'**
   String get plusReassurance;
+
+  /// No description provided for @plusReassuranceSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'When your partner joins, Plus covers them too'**
+  String get plusReassuranceSolo;
 
   /// No description provided for @plusNoticeUnavailable.
   ///

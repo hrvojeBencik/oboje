@@ -175,7 +175,7 @@
   "pairingSyncIncomplete": "Your changes could not be sent yet. Check your connection and try again.",
   "pairingUnknownError": "Something went wrong. Try again.",
   "bringDataTitle": "Bring your lists, money and dates into the shared space?",
-  "bringDataBody": "Everything you added on your own moves over, and you both see it. Or start fresh and join with an empty space; your own space is archived.",
+  "bringDataBody": "Everything you added on your own moves over, and you both see it. Or start fresh: your own lists, money and dates are kept aside and come back if you ever disconnect.",
   "bringDataBring": "Bring it over",
   "bringDataFresh": "Start fresh",
   "settingsTitle": "Settings",
@@ -214,7 +214,7 @@
       "name": { "type": "String" }
     }
   },
-  "settingsDisconnectConfirmBody": "You will both lose access to shared lists, expenses and events until you pair again.",
+  "settingsDisconnectConfirmBody": "Your shared lists, expenses and events stay behind and won’t be shown to either of you any more. You’ll each go back to your own space.",
   "settingsCancel": "Cancel",
   "settingsConnectedSince": "Connected since {date}",
   "@settingsConnectedSince": {
@@ -234,8 +234,14 @@
   "settingsSignOutAnyway": "Sign out anyway",
   "settingsDeleteAccount": "Delete account",
   "settingsDeleteAccountTitle": "Delete your account?",
-  "settingsDeleteAccountBody": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.",
+  "settingsDeleteAccountBody": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.",
   "@settingsDeleteAccountBody": {
+    "placeholders": {
+      "appName": { "type": "String" }
+    }
+  },
+  "settingsDeleteAccountBodySolo": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour lists, expenses, events and attachments are erased within 30 days.\n\nChanges that have not synced yet may be lost.",
+  "@settingsDeleteAccountBodySolo": {
     "placeholders": {
       "appName": { "type": "String" }
     }
@@ -988,6 +994,7 @@
   "@widgetWhenInDays": {"placeholders": {"count": {"type": "int"}}},
   "widgetNoUpcoming": "No upcoming dates",
   "widgetNoUpcomingHint": "Plan something together.",
+  "widgetNoUpcomingHintSolo": "Add a date to see it here.",
   "widgetNotPaired": "Not paired yet",
   "widgetNoLists": "No lists yet",
   "widgetListDone": "Nothing left to get",
@@ -1011,6 +1018,7 @@
   "notifQuietHint": "No notifications between these times.",
   "notifSystemOff": "Notifications are off for Oboje in your phone's settings. You can allow them there whenever you like.",
   "plusHeroSubtitle": "for both of you",
+  "plusHeroSubtitleSolo": "for you, and your partner when they join",
   "plusBadge": "Plus",
   "plusBenefitsTitle": "What you get",
   "plusBenefitPhotos": "Photos on items and receipts",
@@ -1036,6 +1044,7 @@
   "plusTerms": "Terms",
   "plusPrivacy": "Privacy",
   "plusReassurance": "One subscription covers both partners",
+  "plusReassuranceSolo": "When your partner joins, Plus covers them too",
   "plusNoticeUnavailable": "Purchases are not available yet.",
   "plusNoticeRestored": "Purchases restored.",
   "plusNoticeNothingToRestore": "Nothing to restore.",

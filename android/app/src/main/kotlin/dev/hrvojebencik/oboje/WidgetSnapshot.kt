@@ -77,7 +77,7 @@ class WidgetSnapshot(private val json: JSONObject?) {
     val noLists: String get() = string("noLists", "No lists yet")
     val listDone: String get() = string("listDone", "Nothing left to get")
     val noUpcoming: String get() = string("noUpcoming", "No upcoming dates")
-    val noUpcomingHint: String get() = string("noUpcomingHint", "Plan something together.")
+    val noUpcomingHint: String get() = string("noUpcomingHint", "Add a date to see it here.")
     val addExpense: String get() = string("addExpense", "Add expense")
 
     companion object {

@@ -38,6 +38,7 @@ class WidgetInput {
     this.events = const <WidgetEventInput>[],
     this.list,
     this.locked = false,
+    this.solo = false,
   });
 
   /// Whether there is an active partnership. When false, every other
@@ -52,6 +53,10 @@ class WidgetInput {
   /// The partnership does not have Oboje Plus: widgets show a calm
   /// "Unlock with Oboje Plus" instead of data.
   final bool locked;
+
+  /// The user is on their own (no partner yet): the empty date widget
+  /// hints at adding a date instead of planning something together.
+  final bool solo;
 }
 
 /// The privacy-minimal snapshot the native widgets read (one JSON string
@@ -73,7 +78,9 @@ abstract final class WidgetSnapshot {
       'noLists': l10n.widgetNoLists,
       'listDone': l10n.widgetListDone,
       'noUpcoming': l10n.widgetNoUpcoming,
-      'noUpcomingHint': l10n.widgetNoUpcomingHint,
+      'noUpcomingHint': input.solo
+          ? l10n.widgetNoUpcomingHintSolo
+          : l10n.widgetNoUpcomingHint,
       'addExpense': l10n.addExpense,
     };
     if (input.paired && input.locked) {

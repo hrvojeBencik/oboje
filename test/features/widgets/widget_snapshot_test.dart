@@ -185,6 +185,16 @@ void main() {
       expect(_map(s['strings'])['noUpcomingHint'], 'Plan something together.');
     });
 
+    test('solo: the empty hint invites adding a date', () {
+      final Map<String, Object?> s = _build(
+        WidgetInput(paired: true, solo: true, now: _now),
+      );
+      expect(
+        _map(s['strings'])['noUpcomingHint'],
+        'Add a date to see it here.',
+      );
+    });
+
     test('Croatian text, plural and date', () {
       final Map<String, Object?> e = events(
         _build(

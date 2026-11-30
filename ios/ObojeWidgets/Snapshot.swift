@@ -84,7 +84,7 @@ struct Snapshot: Codable {
         strings: Strings(
             notPaired: "Not paired yet", noLists: "No lists yet",
             listDone: "Nothing left to get", noUpcoming: "No upcoming dates",
-            noUpcomingHint: "Plan something together.", addExpense: "Add expense"))
+            noUpcomingHint: "Add a date to see it here.", addExpense: "Add expense"))
 
     static func load() -> Snapshot {
         guard

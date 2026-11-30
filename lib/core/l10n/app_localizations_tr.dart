@@ -436,7 +436,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Kendi alanına eklediğin her şey ortak alana taşınır ve ikiniz de görürsünüz. Ya da boş bir alanla sıfırdan başla; kendi alanın arşivlenir.';
+      'Kendi alanına eklediğin her şey ortak alana taşınır ve ikiniz de görürsünüz. Ya da sıfırdan başla: kendi listelerin, paran ve tarihlerin ayrı tutulur; ileride bağlantıyı keserseniz geri gelir.';
 
   @override
   String get bringDataBring => 'Taşı';
@@ -543,7 +543,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Yeniden eşleşene kadar ikiniz de ortak listelere, harcamalara ve etkinliklere erişimi kaybedersiniz.';
+      'Ortak listeleriniz, harcamalarınız ve etkinlikleriniz geride kalır ve artık hiçbirinize gösterilmez. Her biriniz kendi alanınıza dönersiniz.';
 
   @override
   String get settingsCancel => 'Vazgeç';
@@ -586,7 +586,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin paylaştığın her şeyi korur: listeler, harcamalar, etkinlikler ve ekler onda kalır, o da eşleşme ekranına döner. Adın artık bunlarda gösterilmez.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
+    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin kendi alanına döner. Paylaştığınız her şey adın olmadan onun için saklanır, ancak uygulama artık göstermez.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nListelerin, harcamaların, etkinliklerin ve eklerin 30 gün içinde silinir.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
   }
 
   @override
@@ -1875,6 +1880,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Birlikte bir şeyler planlayın.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Burada görmek için bir tarih ekle.';
+
+  @override
   String get widgetNotPaired => 'Henüz eşleşmedin';
 
   @override
@@ -1943,6 +1951,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'ikiniz için';
+
+  @override
+  String get plusHeroSubtitleSolo =>
+      'senin için, partnerin katıldığında onun için de';
 
   @override
   String get plusBadge => 'Plus';
@@ -2017,6 +2029,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Tek abonelik iki partneri de kapsar';
+
+  @override
+  String get plusReassuranceSolo => 'Partnerin katıldığında Plus onu da kapsar';
 
   @override
   String get plusNoticeUnavailable => 'Satın alma henüz kullanılamıyor.';

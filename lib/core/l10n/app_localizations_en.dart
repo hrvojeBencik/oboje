@@ -435,7 +435,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Everything you added on your own moves over, and you both see it. Or start fresh and join with an empty space; your own space is archived.';
+      'Everything you added on your own moves over, and you both see it. Or start fresh: your own lists, money and dates are kept aside and come back if you ever disconnect.';
 
   @override
   String get bringDataBring => 'Bring it over';
@@ -541,7 +541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'You will both lose access to shared lists, expenses and events until you pair again.';
+      'Your shared lists, expenses and events stay behind and won’t be shown to either of you any more. You’ll each go back to your own space.';
 
   @override
   String get settingsCancel => 'Cancel';
@@ -583,7 +583,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps everything you shared: lists, expenses, events and attachments stay with them, and they go back to the pairing screen. Your name is no longer shown on them.\n\nChanges that have not synced yet may be lost.';
+    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour lists, expenses, events and attachments are erased within 30 days.\n\nChanges that have not synced yet may be lost.';
   }
 
   @override
@@ -1874,6 +1879,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Plan something together.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Add a date to see it here.';
+
+  @override
   String get widgetNotPaired => 'Not paired yet';
 
   @override
@@ -1942,6 +1950,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'for both of you';
+
+  @override
+  String get plusHeroSubtitleSolo => 'for you, and your partner when they join';
 
   @override
   String get plusBadge => 'Plus';
@@ -2016,6 +2027,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plusReassurance => 'One subscription covers both partners';
+
+  @override
+  String get plusReassuranceSolo =>
+      'When your partner joins, Plus covers them too';
 
   @override
   String get plusNoticeUnavailable => 'Purchases are not available yet.';

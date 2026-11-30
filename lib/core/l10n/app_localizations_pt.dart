@@ -438,7 +438,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Tudo o que você adicionou no seu espaço passa para o compartilhado e vocês dois veem. Ou comece do zero com um espaço vazio; seu espaço é arquivado.';
+      'Tudo o que você adicionou no seu espaço passa para o compartilhado e vocês dois veem. Ou comece do zero: suas listas, dinheiro e datas ficam guardados à parte e voltam se vocês um dia se desconectarem.';
 
   @override
   String get bringDataBring => 'Levar';
@@ -546,7 +546,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Vocês dois perdem o acesso às listas, despesas e eventos compartilhados até se conectarem de novo.';
+      'As listas, despesas e eventos compartilhados ficam para trás e não serão mais mostrados a nenhum de vocês. Cada um volta para o seu próprio espaço.';
 
   @override
   String get settingsCancel => 'Cancelar';
@@ -589,7 +589,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Isso exclui permanentemente sua conta do $appName e seu perfil, e desconecta você de todos os dispositivos. Não dá para desfazer.\n\nA outra pessoa continua com tudo o que vocês compartilharam: listas, despesas, eventos e anexos ficam com ela, que volta para a tela de conexão. Seu nome deixa de aparecer neles.\n\nAlterações que ainda não foram sincronizadas podem ser perdidas.';
+    return 'Isso exclui permanentemente sua conta do $appName e seu perfil, e desconecta você de todos os dispositivos. Não dá para desfazer.\n\nO seu parceiro volta para o próprio espaço. O que vocês compartilharam continua armazenado para ele sem o seu nome, mas o app não mostra mais.\n\nAlterações que ainda não foram sincronizadas podem ser perdidas.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Isso exclui permanentemente sua conta do $appName e seu perfil, e desconecta você de todos os dispositivos. Não dá para desfazer.\n\nSuas listas, despesas, eventos e anexos são excluídos em até 30 dias.\n\nAlterações que ainda não foram sincronizadas podem ser perdidas.';
   }
 
   @override
@@ -1887,6 +1892,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Planejem algo juntos.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Adicione uma data para vê-la aqui.';
+
+  @override
   String get widgetNotPaired => 'Sem conexão ainda';
 
   @override
@@ -1955,6 +1963,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'para os dois';
+
+  @override
+  String get plusHeroSubtitleSolo =>
+      'para você, e para o seu parceiro quando entrar';
 
   @override
   String get plusBadge => 'Plus';
@@ -2029,6 +2041,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Uma subscrição cobre os dois parceiros';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Quando o seu parceiro entrar, o Plus cobre os dois';
 
   @override
   String get plusNoticeUnavailable => 'As compras ainda não estão disponíveis.';

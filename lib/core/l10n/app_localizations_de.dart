@@ -442,7 +442,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Alles, was du allein angelegt hast, zieht um und ihr seht es beide. Oder du fängst neu an und trittst mit einem leeren Bereich bei; dein eigener Bereich wird archiviert.';
+      'Alles, was du allein angelegt hast, zieht um und ihr seht es beide. Oder du fängst neu an: deine eigenen Listen, dein Geld und deine Termine werden beiseitegelegt und kommen zurück, falls ihr die Verbindung jemals trennt.';
 
   @override
   String get bringDataBring => 'Mitnehmen';
@@ -550,7 +550,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Ihr verliert beide den Zugriff auf gemeinsame Listen, Ausgaben und Termine, bis ihr euch wieder verbindet.';
+      'Eure gemeinsamen Listen, Ausgaben und Termine bleiben zurück und werden keinem von euch mehr angezeigt. Ihr geht beide zurück in euren eigenen Bereich.';
 
   @override
   String get settingsCancel => 'Abbrechen';
@@ -593,7 +593,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Dadurch werden dein $appName-Konto und dein Profil endgültig gelöscht und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen.\n\nAlles, was ihr geteilt habt, bleibt bei der anderen Person: Listen, Ausgaben, Termine und Anhänge. Sie kehrt zum Verbindungsbildschirm zurück. Dein Name wird dort nicht mehr angezeigt.\n\nÄnderungen, die noch nicht synchronisiert wurden, gehen möglicherweise verloren.';
+    return 'Dadurch werden dein $appName-Konto und dein Profil endgültig gelöscht und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen.\n\nDein Partner kehrt in den eigenen Bereich zurück. Was ihr geteilt habt, bleibt ohne deinen Namen gespeichert, wird in der App aber nicht mehr angezeigt.\n\nÄnderungen, die noch nicht synchronisiert wurden, gehen möglicherweise verloren.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Dadurch werden dein $appName-Konto und dein Profil endgültig gelöscht und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen.\n\nDeine Listen, Ausgaben, Termine und Anhänge werden innerhalb von 30 Tagen gelöscht.\n\nÄnderungen, die noch nicht synchronisiert wurden, gehen möglicherweise verloren.';
   }
 
   @override
@@ -1884,6 +1889,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Plant etwas gemeinsam.';
 
   @override
+  String get widgetNoUpcomingHintSolo =>
+      'Füge einen Termin hinzu, um ihn hier zu sehen.';
+
+  @override
   String get widgetNotPaired => 'Noch nicht verbunden';
 
   @override
@@ -1953,6 +1962,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'für euch beide';
+
+  @override
+  String get plusHeroSubtitleSolo =>
+      'für dich und deinen Partner, sobald ihr euch verbindet';
 
   @override
   String get plusBadge => 'Plus';
@@ -2027,6 +2040,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Ein Abo gilt für beide Partner';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Sobald dein Partner beitritt, gilt Plus für euch beide';
 
   @override
   String get plusNoticeUnavailable => 'Käufe sind noch nicht verfügbar.';

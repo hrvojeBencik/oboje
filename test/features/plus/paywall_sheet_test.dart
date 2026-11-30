@@ -7,6 +7,8 @@ import 'package:oboje_app/core/links/link_opener.dart';
 import 'package:oboje_app/core/plus/noop_purchase_service.dart';
 import 'package:oboje_app/core/plus/plus_feature.dart';
 import 'package:oboje_app/core/plus/purchase_service.dart';
+import 'package:oboje_app/core/di/injection.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
 import 'package:oboje_app/features/plus/presentation/bloc/paywall_cubit.dart';
 import 'package:oboje_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
@@ -235,6 +237,50 @@ void main() {
       '/terms',
       '/privacy',
     ]);
+  });
+
+  group('solo copy', () {
+    late CurrentPartnership current;
+    setUp(() {
+      current = CurrentPartnership();
+      getIt.registerSingleton<CurrentPartnership>(current);
+    });
+    tearDown(() => getIt.reset());
+
+    void setSpace(String? partnerId) => current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: partnerId,
+      currency: 'EUR',
+    );
+
+    testWidgets('solo: subtitle and reassurance speak of a partner joining', (
+      tester,
+    ) async {
+      setSpace(null);
+      await pumpPaywall(tester, service: NoopPurchaseService());
+      await tester.pumpAndSettle();
+      expect(
+        find.text('for you, and your partner when they join'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('When your partner joins, Plus covers them too'),
+        findsOneWidget,
+      );
+      expect(find.text('for both of you'), findsNothing);
+    });
+
+    testWidgets('with a partner: the shared wording', (tester) async {
+      setSpace('u2');
+      await pumpPaywall(tester, service: NoopPurchaseService());
+      await tester.pumpAndSettle();
+      expect(find.text('for both of you'), findsOneWidget);
+      expect(
+        find.text('One subscription covers both partners'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('entrance is staggered, and instant with reduced motion', (

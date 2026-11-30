@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../bloc/delete_account_cubit.dart';
@@ -22,7 +23,9 @@ class SettingsDeleteAccountRow extends StatelessWidget {
     final bool confirmed = await showAppConfirmDialog(
       context,
       title: l10n.settingsDeleteAccountTitle,
-      body: l10n.settingsDeleteAccountBody(l10n.appName),
+      body: context.isSolo
+          ? l10n.settingsDeleteAccountBodySolo(l10n.appName)
+          : l10n.settingsDeleteAccountBody(l10n.appName),
       cancelLabel: l10n.settingsCancel,
       confirmLabel: l10n.settingsDeleteAccountConfirm,
       confirmPhrase: l10n.settingsDeleteAccountPhrase,

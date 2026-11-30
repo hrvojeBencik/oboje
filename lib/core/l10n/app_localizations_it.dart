@@ -437,7 +437,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get bringDataBody =>
-      'Tutto ciò che hai aggiunto nel tuo spazio passa in quello condiviso e lo vedete entrambi. Oppure ricomincia da zero con uno spazio vuoto: il tuo spazio viene archiviato.';
+      'Tutto ciò che hai aggiunto nel tuo spazio passa in quello condiviso e lo vedete entrambi. Oppure ricomincia da zero: le tue liste, i tuoi soldi e le tue date vengono messi da parte e tornano se mai vi scollegherete.';
 
   @override
   String get bringDataBring => 'Portalo';
@@ -545,7 +545,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDisconnectConfirmBody =>
-      'Entrambi perderete l’accesso a liste, spese ed eventi condivisi finché non vi collegherete di nuovo.';
+      'Le vostre liste, spese ed eventi condivisi restano indietro e non verranno più mostrati a nessuno di voi. Ognuno tornerà nel proprio spazio.';
 
   @override
   String get settingsCancel => 'Annulla';
@@ -590,7 +590,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Questo elimina definitivamente il tuo account $appName e il tuo profilo, e ti disconnette da ogni dispositivo. Non si può annullare.\n\nIl tuo partner conserva tutto ciò che avete condiviso: liste, spese, eventi e allegati restano con lui, e tornerà alla schermata di collegamento. Il tuo nome non verrà più mostrato.\n\nLe modifiche non ancora sincronizzate potrebbero andare perse.';
+    return 'Questo elimina definitivamente il tuo account $appName e il tuo profilo, e ti disconnette da ogni dispositivo. Non si può annullare.\n\nIl tuo partner torna nel suo spazio. Ciò che avete condiviso resta archiviato per lui senza il tuo nome, ma l’app non lo mostra più.\n\nLe modifiche non ancora sincronizzate potrebbero andare perse.';
+  }
+
+  @override
+  String settingsDeleteAccountBodySolo(String appName) {
+    return 'Questo elimina definitivamente il tuo account $appName e il tuo profilo, e ti disconnette da ogni dispositivo. Non si può annullare.\n\nLe tue liste, spese, eventi e allegati vengono eliminati entro 30 giorni.\n\nLe modifiche non ancora sincronizzate potrebbero andare perse.';
   }
 
   @override
@@ -1891,6 +1896,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get widgetNoUpcomingHint => 'Pianificate qualcosa insieme.';
 
   @override
+  String get widgetNoUpcomingHintSolo => 'Aggiungi una data per vederla qui.';
+
+  @override
   String get widgetNotPaired => 'Non ancora collegato';
 
   @override
@@ -1959,6 +1967,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plusHeroSubtitle => 'per voi due';
+
+  @override
+  String get plusHeroSubtitleSolo =>
+      'per te, e per il tuo partner quando si unisce';
 
   @override
   String get plusBadge => 'Plus';
@@ -2033,6 +2045,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plusReassurance => 'Un solo abbonamento copre entrambi';
+
+  @override
+  String get plusReassuranceSolo =>
+      'Quando il tuo partner si unisce, Plus copre entrambi';
 
   @override
   String get plusNoticeUnavailable =>

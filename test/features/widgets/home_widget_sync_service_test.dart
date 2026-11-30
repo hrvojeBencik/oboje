@@ -210,6 +210,34 @@ void main() {
     expect(first['when'], 'Tomorrow');
   });
 
+  test('the empty hint turns solo-aware, and refreshes when a partner '
+      'joins', () async {
+    when(() => upcoming(any()))
+        .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+    pair();
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: null,
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    await settle();
+    Map<String, Object?> strings() =>
+        lastSnapshot()['strings']! as Map<String, Object?>;
+    expect(strings()['noUpcomingHint'], 'Add a date to see it here.');
+
+    current.set(
+      partnershipId: 'p1',
+      userId: 'u1',
+      partnerId: 'u2',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    await settle();
+    expect(strings()['noUpcomingHint'], 'Plan something together.');
+  });
+
   test('a repeating event shows its next occurrence, not its first', () async {
     when(() => upcoming(any())).thenAnswer(
       (_) => Stream<List<Event>>.value(<Event>[
