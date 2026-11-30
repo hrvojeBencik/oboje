@@ -37,6 +37,11 @@ language; a random install ID sent only hashed; no account ID, no device or adve
 falls under the existing **Usage Data → Product Interaction → Analytics** and
 **Diagnostics → Performance Data → Analytics** rows, so the answers above do not change.
 
+Profile photos (1.0.0+13: optional, 512 px JPEG in the private `avatars` bucket, seen by the
+user and their partner, deleted with the account) fall under the existing **User Content →
+Photos or Videos → App Functionality** row. Solo spaces and "Just me" events add no new data
+types. No change to the label.
+
 ### Other App Store items
 
 - Export compliance: uses encryption **Yes** → only exempt (standard HTTPS) → no documentation.
@@ -56,7 +61,7 @@ All under **Policy and programs → App content** unless noted.
   name "Demo couple", username `review@oboje.app`, password (the review account's),
   instructions: "Tap 'Sign in with email' on the first screen. The account is already
   connected to a partner with sample lists, expenses, a savings goal and calendar events.
-  The app needs two connected partners, so a new account stops at the pairing screen."
+  A new account also works on its own; inviting a partner is optional."
   The same demo account goes into App Store Connect → App Review Information.
 - **Ads:** No, the app does not contain ads.
 - **Content rating (IARC):** email `support@oboje.app`; category **All other app types**
@@ -91,6 +96,8 @@ All under **Policy and programs → App content** unless noted.
 | App info and performance → Diagnostics | Yes | No | Required | Analytics |
 | Device or other IDs | Yes | No | Optional | App functionality (push notifications) |
 
+  Profile photos (1.0.0+13) are covered by the existing **Photos** row (optional, app
+  functionality); solo spaces and "Just me" events add no new data types.
   Ephemeral processing: **No** for all. Not collected: location, contacts, messages, audio,
   files and docs, calendar (the phone calendar is read on the device only), health, web
   browsing.
