@@ -1,0 +1,9 @@
+# Store links. The homepage buttons and /get/ point here, so a store URL only ever changes in this file.
+# App Store id 6835644050 (App Store Connect > App Information > Apple ID).
+# Tip: add App Store campaign tokens, e.g. ...?pt=PROVIDER_ID&ct=website, to see website installs in App Store Connect.
+/get/ios      https://apps.apple.com/app/id6835644050  302
+/get/android  https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje&referrer=utm_source%3Dwebsite  302
+
+# The site is English only. Old Croatian URLs (also used in the HR store listing) go to the English page.
+/hr      /         301
+/hr/*    /:splat   301

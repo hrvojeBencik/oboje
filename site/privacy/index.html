@@ -9,8 +9,6 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#1F4BFF">
 <link rel="canonical" href="https://oboje.app/privacy/">
-<link rel="alternate" hreflang="en" href="https://oboje.app/privacy/">
-<link rel="alternate" hreflang="hr" href="https://oboje.app/hr/privacy/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
@@ -18,12 +16,12 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap">
 <a class="brand" href="/" aria-label="Oboje"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
-<nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/" aria-current="page">Privacy</a></li><li><a href="/support/">Support</a></li><li><a href="/hr/privacy/" hreflang="hr" lang="hr">Hrvatski</a></li></ul></nav>
+<nav aria-label="Main"><ul><li><a href="/">Home</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/" aria-current="page">Privacy</a></li><li><a href="/support/">Support</a></li></ul></nav>
 </div></header>
 <main id="main"><div class="wrap">
 <h1>Privacy Policy</h1>
-<p class="meta">Last updated: 22 November 2026</p>
-<p class="lead">Oboje is built for two people. We collect only what is needed to run it, we do not show ads and we do not sell data. This page explains what we handle, why, and what control you have.</p>
+<p class="meta">Last updated: 30 November 2026</p>
+<p class="lead">Oboje is built for two people, and you can also use it on your own until your partner joins. We collect only what is needed to run it, we do not show ads and we do not sell data. This page explains what we handle, why, and what control you have.</p>
 
 <h2>1. Who is responsible (controller)</h2>
 <p>Hrvoje Bencik, an individual developer, is the controller of your personal data.</p>
@@ -38,10 +36,10 @@
 <div class="tablewrap"><table>
 <thead><tr><th>Data</th><th>Details</th></tr></thead>
 <tbody>
-<tr><td>Account and profile</td><td>Sign-in identifier and email from Apple, Google or your email sign-in (Apple may give a private relay address), display name, optional avatar, an internal account ID, and which partnership you belong to.</td></tr>
-<tr><td>Partnership</td><td>The two member accounts, a one-time invite code and its expiry, status, the shared currency, connection time.</td></tr>
-<tr><td>Shared content</td><td>Lists and items (including prices, budgets, checked state and who checked), expenses (amounts, categories, notes, who paid, recurring rules), savings funds and goals, calendar events, and the photos you attach to lists, items or receipts. Each entry records which account created it.</td></tr>
-<tr><td>Photos</td><td>Pictures you take or pick (resized to at most 1600 px) and store in a private storage bucket. Only the two partners can access them. Photos can show people or places, so please add only what you are comfortable sharing with your partner.</td></tr>
+<tr><td>Account and profile</td><td>Sign-in identifier and email from Apple, Google or your email sign-in (Apple may give a private relay address), display name, an optional profile photo, an internal account ID, and which space you belong to. If you sign in with Google, the app offers the photo of your Google account as your profile photo; you can keep it, choose another or skip it.</td></tr>
+<tr><td>Space and partnership</td><td>When you sign up, the app creates a space for you. When your partner joins it with your invite code, it becomes your shared partnership. We store the member accounts, a one-time invite code and its expiry, status, the currency, and when you connected.</td></tr>
+<tr><td>Shared content</td><td>Lists and items (including prices, budgets, checked state and who checked), expenses (amounts, categories, notes, who paid, recurring rules), savings funds and goals, calendar events (shared ones, and personal ones you mark "Just me"), and the photos you attach to lists, items or receipts. Each entry records which account created it.</td></tr>
+<tr><td>Photos</td><td>Pictures you attach to lists, items or receipts (resized to at most 1600 px), and your profile photo (resized to 512 px). Both are kept in private storage buckets. Only you and your partner can see them. Photos can show people or places, so please add only what you are comfortable sharing with your partner.</td></tr>
 <tr><td>Device calendar (optional)</td><td>If you allow it, the app reads events from your phone's calendars to show them next to yours. This is read-only and the device calendar data is never uploaded to our servers.</td></tr>
 <tr><td>Notifications</td><td>Reminders are scheduled locally on your phone. For push notifications we will use Firebase Cloud Messaging, which involves a device push token and the notification content needed to deliver the message.</td></tr>
 <tr><td>Diagnostics</td><td>Crash and error reports and performance traces via Sentry: app version, device model, OS version, error details, and your account ID (no name or email). Session replay, if sampled, masks all text and images.</td></tr>
@@ -64,7 +62,8 @@
 </tbody></table></div>
 
 <h2>4. Shared data between partners</h2>
-<p>Oboje is built around sharing. Your partner sees the shared content you create, the display name and avatar of your profile, and who created or changed each entry. The link between two accounts is made only when one of you gives an invite code and the other enters it.</p>
+<p>Oboje is built around sharing. Your partner sees the shared content you create, the display name and profile photo of your profile, and who created or changed each entry. Events you mark "Just me" are shown to your partner as yours, but only you can change them, and they do not send your partner a notification. The link between two accounts is made only when one of you gives an invite code and the other enters it.</p>
+<p>Until a partner joins, your space and everything in it is visible only to you. If you join your partner's space while you already have entries of your own, the app asks what to do with them. If you choose to bring them, they move into the shared space and your partner can see them. If you start fresh, they stay in your earlier space, which no one else can open.</p>
 <p>When you disconnect from your partner, or when one of you deletes their account, the partnership is archived. The shared data is not deleted and stays readable by the remaining partner, because it is also their content (for example the household's expenses). Because both people contributed, each of you is a recipient of the other's shared contributions. If you want specific entries or photos gone, delete them before disconnecting or deleting your account, or ask your partner to.</p>
 
 <h2>5. Who else receives data (processors)</h2>
@@ -87,8 +86,8 @@
 
 <h2>7. How long we keep data</h2>
 <ul>
-<li><strong>Account and profile:</strong> until you delete your account. Deletion removes your profile, name, avatar, sign-in identities and sessions immediately.</li>
-<li><strong>Shared data:</strong> kept as long as the partnership exists and afterwards for the remaining partner, with your authorship removed when you delete your account. If both partners delete their accounts, the orphaned shared data is erased within 30 days.</li>
+<li><strong>Account and profile:</strong> until you delete your account. Deletion removes your profile, name, profile photo, sign-in identities and sessions immediately.</li>
+<li><strong>Shared data:</strong> kept as long as the partnership exists and afterwards for the remaining partner, with your authorship removed when you delete your account. When no account is left in a space (because you used Oboje alone and deleted your account, or because both partners deleted theirs), its data and photos are erased within 30 days.</li>
 <li><strong>Invite codes:</strong> expire after 24 hours and stop working when a partnership is archived.</li>
 <li><strong>Diagnostics (Sentry):</strong> error and performance data up to 90 days; session replays (all text and images masked) up to 30 days. They are then deleted automatically.</li>
 <li><strong>Usage analytics (MightyS Pulse):</strong> deleted automatically after the retention period of our analytics plan. Switching analytics off in Settings deletes the install ID and any signals not yet sent from your phone.</li>
@@ -107,7 +106,7 @@
 <p>Oboje is not for anyone under 16. We do not knowingly collect data from children under 16. If you believe a child has an account, email us and we will delete it.</p>
 
 <h2>11. Security</h2>
-<p>Data is encrypted in transit (HTTPS). Access to each couple's data is restricted at database level so only the two partners can read it, and photos are stored in a private bucket. No system is perfectly secure; if a breach affecting you occurs we will notify you and the authority as the law requires.</p>
+<p>Data is encrypted in transit (HTTPS). Access to each space's data is restricted at database level so only its members (you, and your partner once they join) can read it, and photos are stored in private buckets. No system is perfectly secure; if a breach affecting you occurs we will notify you and the authority as the law requires.</p>
 
 <h2>12. Automated decisions</h2>
 <p>We do not make decisions based solely on automated processing that significantly affect you.</p>

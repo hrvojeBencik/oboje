@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /get/
+Disallow: /media/
+
+Sitemap: https://oboje.app/sitemap.xml

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get Oboje</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://oboje.app/">
+<meta property="og:title" content="Get Oboje: lists, money and plans for two">
+<meta property="og:description" content="Free on iPhone and Android.">
+<meta property="og:image" content="https://oboje.app/img/og-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/style.css">
+<script>
+// One link for bios, ads and QR codes: phones go to their store, everyone else to the homepage.
+// Store URLs live in /_redirects (/get/ios and /get/android).
+(function () {
+  var ua = navigator.userAgent || "", q = location.search;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  location.replace(ios ? "/get/ios" + q : /Android/.test(ua) ? "/get/android" + q : "/#download");
+})();
+</script>
+</head>
+<body>
+<main><div class="wrap">
+<h1>Get Oboje</h1>
+<p><a class="btn" href="/get/ios">App Store (iPhone)</a> <a class="btn" href="/get/android">Google Play (Android)</a></p>
+<p><a href="/">oboje.app</a></p>
+</div></main>
+</body>
+</html>
