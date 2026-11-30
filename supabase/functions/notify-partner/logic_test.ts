@@ -4,6 +4,7 @@ import {
   DEFAULT_PREFS,
   digestTag,
   firstName,
+  formatAmount,
   groupRows,
   isExpired,
   isQuietHour,
@@ -321,4 +322,235 @@ Deno.test("link: a digest about one place keeps its deep link", () => {
     row({ kind: "expense", list_id: null }),
   ]);
   assertEquals(buildMessage(elsewhere, "Ana", "en").link, null);
+});
+
+Deno.test("locale: language part of the device locale, English otherwise", () => {
+  assertEquals(langOf("de_AT"), "de");
+  assertEquals(langOf("pt-BR"), "pt");
+  assertEquals(langOf("pt_PT"), "pt");
+  assertEquals(langOf("ES"), "es");
+  assertEquals(langOf("fr-CA"), "fr");
+  assertEquals(langOf("it"), "it");
+  assertEquals(langOf("tr_TR"), "tr");
+  assertEquals(langOf("hr-HR"), "hr");
+  assertEquals(langOf("en_GB"), "en");
+  assertEquals(langOf("ja_JP"), "en");
+  assertEquals(langOf("hre"), "en");
+  assertEquals(langOf(""), "en");
+  assertEquals(langOf(undefined), "en");
+});
+
+// One expectation per language: single and plural list texts, expenses,
+// settle, events, the stand-in for an unknown actor and a mixed digest.
+const PER_LANG: Record<
+  "de" | "es" | "fr" | "it" | "pt" | "tr",
+  {
+    add1: string;
+    addN: string;
+    check1: string;
+    checkN: string;
+    expense1: string;
+    expenseN: string;
+    settle: string;
+    settleNoName: string;
+    eventAdd1: string;
+    eventAddN: string;
+    eventMove1: string;
+    eventMoveN: string;
+    digest: string;
+    digestMore: string;
+  }
+> = {
+  de: {
+    add1: "Ana hat Milk zu Groceries hinzugefügt",
+    addN: "Ana hat 3 Einträge zu Groceries hinzugefügt",
+    check1: "Ana hat Milk in Groceries abgehakt",
+    checkN: "Ana hat 2 Einträge in Groceries abgehakt",
+    expense1: "Ana hat eine Ausgabe von 12,50 EUR erfasst",
+    expenseN: "Ana hat 2 Ausgaben erfasst",
+    settle: "Ana hat 40,00 EUR ausgeglichen",
+    settleNoName: "Dein Partner hat 40,00 EUR ausgeglichen",
+    eventAdd1: "Ana hat Dinner zum Kalender hinzugefügt",
+    eventAddN: "Ana hat 2 Termine zum Kalender hinzugefügt",
+    eventMove1: "Ana hat Dinner geändert",
+    eventMoveN: "Ana hat 2 Termine geändert",
+    digest: "5 Einträge in Groceries, 2 Ausgaben, 1 neuer Termin",
+    digestMore: "5 Einträge in Groceries, Hardware und 2 weitere",
+  },
+  es: {
+    add1: "Ana añadió Milk a Groceries",
+    addN: "Ana añadió 3 elementos a Groceries",
+    check1: "Ana marcó Milk en Groceries",
+    checkN: "Ana marcó 2 elementos en Groceries",
+    expense1: "Ana registró un gasto de 12,50 EUR",
+    expenseN: "Ana registró 2 gastos",
+    settle: "Ana saldó cuentas: 40,00 EUR",
+    settleNoName: "Tu pareja saldó cuentas: 40,00 EUR",
+    eventAdd1: "Ana añadió Dinner al calendario",
+    eventAddN: "Ana añadió 2 eventos al calendario",
+    eventMove1: "Ana cambió Dinner",
+    eventMoveN: "Ana cambió 2 eventos",
+    digest: "5 elementos en Groceries, 2 gastos, 1 evento nuevo",
+    digestMore: "5 elementos en Groceries, Hardware y 2 más",
+  },
+  fr: {
+    add1: "Ana a ajouté Milk à Groceries",
+    addN: "Ana a ajouté 3 éléments à Groceries",
+    check1: "Ana a coché Milk dans Groceries",
+    checkN: "Ana a coché 2 éléments dans Groceries",
+    expense1: "Ana a ajouté une dépense de 12,50 EUR",
+    expenseN: "Ana a ajouté 2 dépenses",
+    settle: "Ana a réglé 40,00 EUR",
+    settleNoName: "Ton partenaire a réglé 40,00 EUR",
+    eventAdd1: "Ana a ajouté Dinner à l’agenda",
+    eventAddN: "Ana a ajouté 2 événements à l’agenda",
+    eventMove1: "Ana a modifié Dinner",
+    eventMoveN: "Ana a modifié 2 événements",
+    digest: "5 éléments dans Groceries, 2 dépenses, 1 nouvel événement",
+    digestMore: "5 éléments dans Groceries, Hardware et 2 autres",
+  },
+  it: {
+    add1: "Ana ha aggiunto Milk a Groceries",
+    addN: "Ana ha aggiunto 3 voci a Groceries",
+    check1: "Ana ha completato Milk in Groceries",
+    checkN: "Ana ha completato 2 voci in Groceries",
+    expense1: "Ana ha registrato una spesa di 12,50 EUR",
+    expenseN: "Ana ha registrato 2 spese",
+    settle: "Ana ha saldato 40,00 EUR",
+    settleNoName: "Il tuo partner ha saldato 40,00 EUR",
+    eventAdd1: "Ana ha aggiunto Dinner al calendario",
+    eventAddN: "Ana ha aggiunto 2 eventi al calendario",
+    eventMove1: "Ana ha modificato Dinner",
+    eventMoveN: "Ana ha modificato 2 eventi",
+    digest: "5 voci in Groceries, 2 spese, 1 nuovo evento",
+    digestMore: "5 voci in Groceries, Hardware e altre 2",
+  },
+  pt: {
+    add1: "Ana adicionou Milk a Groceries",
+    addN: "Ana adicionou 3 itens a Groceries",
+    check1: "Ana marcou Milk em Groceries",
+    checkN: "Ana marcou 2 itens em Groceries",
+    expense1: "Ana registrou uma despesa de 12,50 EUR",
+    expenseN: "Ana registrou 2 despesas",
+    settle: "Ana acertou 40,00 EUR",
+    settleNoName: "Parceiro(a) acertou 40,00 EUR",
+    eventAdd1: "Ana adicionou Dinner à agenda",
+    eventAddN: "Ana adicionou 2 eventos à agenda",
+    eventMove1: "Ana alterou Dinner",
+    eventMoveN: "Ana alterou 2 eventos",
+    digest: "5 itens em Groceries, 2 despesas, 1 novo evento",
+    digestMore: "5 itens em Groceries, Hardware e mais 2",
+  },
+  tr: {
+    add1: "Ana, Groceries listesine Milk ekledi",
+    addN: "Ana, Groceries listesine 3 öğe ekledi",
+    check1: "Ana, Groceries listesinde Milk öğesini işaretledi",
+    checkN: "Ana, Groceries listesinde 2 öğeyi işaretledi",
+    expense1: "Ana 12,50 EUR tutarında harcama ekledi",
+    expenseN: "Ana 2 harcama ekledi",
+    settle: "Ana 40,00 EUR hesaplaştı",
+    settleNoName: "Partnerin 40,00 EUR hesaplaştı",
+    eventAdd1: "Ana, takvime Dinner ekledi",
+    eventAddN: "Ana, takvime 2 etkinlik ekledi",
+    eventMove1: "Ana, Dinner etkinliğini değiştirdi",
+    eventMoveN: "Ana, 2 etkinliği değiştirdi",
+    digest: "5 öğe: Groceries, 2 harcama, 1 yeni etkinlik",
+    digestMore: "5 öğe: Groceries, Hardware ve 2 liste daha",
+  },
+};
+
+for (const [lang, x] of Object.entries(PER_LANG)) {
+  Deno.test(`text in ${lang}: every kind, plurals and digest`, () => {
+    const l = lang as keyof typeof PER_LANG;
+    const body = (rows: OutboxRow[], who = "Ana") =>
+      buildMessage(groupRows(rows)[0], who, l).body;
+    const none = { list_id: null };
+    assertEquals(body([row({})]), x.add1);
+    assertEquals(body([row({}), row({}), row({})]), x.addN);
+    assertEquals(body([row({ kind: "list_check" })]), x.check1);
+    assertEquals(
+      body([row({ kind: "list_check" }), row({ kind: "list_check" })]),
+      x.checkN,
+    );
+    assertEquals(
+      body([row({ kind: "expense", amount: 1250, currency: "EUR", ...none })]),
+      x.expense1,
+    );
+    assertEquals(
+      body([
+        row({ kind: "expense", ...none }),
+        row({ kind: "expense", ...none }),
+      ]),
+      x.expenseN,
+    );
+    const settle = row({
+      kind: "settle",
+      amount: 4000,
+      currency: "EUR",
+      ...none,
+    });
+    assertEquals(body([settle]), x.settle);
+    assertEquals(body([settle], ""), x.settleNoName);
+    assertEquals(
+      body([row({ kind: "event_add", label: "Dinner", ...none })]),
+      x.eventAdd1,
+    );
+    assertEquals(
+      body([
+        row({ kind: "event_add", ...none }),
+        row({ kind: "event_add", ...none }),
+      ]),
+      x.eventAddN,
+    );
+    assertEquals(
+      body([row({ kind: "event_move", label: "Dinner", ...none })]),
+      x.eventMove1,
+    );
+    assertEquals(
+      body([
+        row({ kind: "event_move", ...none }),
+        row({ kind: "event_move", ...none }),
+      ]),
+      x.eventMoveN,
+    );
+    const items = [1, 2, 3, 4, 5].map(() => row({}));
+    const mixed = buildMessage(
+      groupRows([
+        ...items,
+        row({ kind: "expense", ...none }),
+        row({ kind: "expense", ...none }),
+        row({ kind: "event_add", entity_id: "E1", ...none }),
+      ])[0],
+      "Ana",
+      l,
+    );
+    assertEquals(mixed.title, "Ana");
+    assertEquals(mixed.body, x.digest);
+    assertEquals(mixed.kind, "digest");
+    const five = [
+      row({}),
+      row({}),
+      row({ list_id: "L2", list_name: "Hardware" }),
+      row({ list_id: "L3", list_name: "Trip" }),
+      row({ list_id: "L4", list_name: "Gifts" }),
+    ];
+    assertEquals(body(five), x.digestMore);
+  });
+}
+
+Deno.test("amounts follow the language's number format", () => {
+  assertEquals(formatAmount(123456, "EUR", "en"), "1,234.56 EUR");
+  assertEquals(formatAmount(123456, "EUR", "de"), "1.234,56 EUR");
+  assertEquals(formatAmount(123456, "BRL", "pt"), "1.234,56 BRL");
+  assertEquals(formatAmount(5000, "JPY", "tr"), "5.000 JPY");
+});
+
+Deno.test("text: Italian counts the remaining lists naturally", () => {
+  const rows = ["A", "B", "C"].map((n, i) =>
+    row({ list_id: `L${i}`, list_name: n })
+  );
+  assertEquals(
+    buildMessage(groupRows(rows)[0], "Ana", "it").body,
+    "3 voci in A, B e un’altra",
+  );
 });

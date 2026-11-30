@@ -188,10 +188,24 @@ export function splitByPrefs(
 // Text
 // ---------------------------------------------------------------------
 
-export type Lang = "en" | "hr";
+export type Lang = "en" | "hr" | "de" | "es" | "fr" | "it" | "pt" | "tr";
 
+const LANGS: readonly Lang[] = [
+  "en",
+  "hr",
+  "de",
+  "es",
+  "fr",
+  "it",
+  "pt",
+  "tr",
+];
+
+/** The app's language for a device locale such as "de_AT" or "pt-BR": its
+ * language part when supported, else English. */
 export function langOf(locale: string | null | undefined): Lang {
-  return (locale ?? "").toLowerCase().startsWith("hr") ? "hr" : "en";
+  const code = (locale ?? "").toLowerCase().split(/[-_]/)[0];
+  return LANGS.find((l) => l === code) ?? "en";
 }
 
 /** First word of a display name ("Ana Horvat" -> "Ana"). */
@@ -207,6 +221,17 @@ function clip(s: string | null, max = 40): string {
 
 const ZERO_DECIMAL = new Set(["JPY", "KRW", "VND", "CLP", "ISK", "HUF"]);
 
+const NUMBER_LOCALE: Record<Lang, string> = {
+  en: "en-US",
+  hr: "hr-HR",
+  de: "de-DE",
+  es: "es-ES",
+  fr: "fr-FR",
+  it: "it-IT",
+  pt: "pt-BR",
+  tr: "tr-TR",
+};
+
 export function formatAmount(
   minor: number | null,
   currency: string | null,
@@ -216,7 +241,7 @@ export function formatAmount(
   const cur = (currency ?? "").toUpperCase();
   const digits = ZERO_DECIMAL.has(cur) ? 0 : 2;
   const value = Math.abs(minor) / Math.pow(10, digits);
-  const num = value.toLocaleString(lang === "hr" ? "hr-HR" : "en-US", {
+  const num = value.toLocaleString(NUMBER_LOCALE[lang], {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
@@ -227,6 +252,365 @@ export function formatAmount(
 function hrFew(n: number): boolean {
   return n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14);
 }
+
+/** Croatian plural: 1 / 2-4 / the rest (11-14 are "many"). */
+function hrPlural(n: number, one: string, few: string, many: string): string {
+  if (n % 10 === 1 && n % 100 !== 11) return one;
+  return hrFew(n) ? few : many;
+}
+
+/** Wording of one language. [n] is always >= 1; the plural rule is each
+ * language's own (all but Croatian only tell 1 from the rest; Turkish
+ * not even that). [who] is the actor's first name, [amount] may be "". */
+interface Words {
+  /** Stand-in for the actor's name when it is unknown. */
+  partner: string;
+  /** Stand-in for a list without a name. */
+  list: string;
+  listAdd(who: string, n: number, item: string, list: string): string;
+  listCheck(who: string, n: number, item: string, list: string): string;
+  expense(who: string, n: number, amount: string): string;
+  settle(who: string, amount: string): string;
+  eventAdd(who: string, n: number, item: string): string;
+  eventMove(who: string, n: number, item: string): string;
+  /** "Groceries, Hardware" + 2 -> "Groceries, Hardware and 2 more". */
+  more(shown: string, count: number): string;
+  /** Phrases of a mixed digest; [where] is the list names. */
+  digest: {
+    added(n: number, where: string): string;
+    checked(n: number, where: string): string;
+    expenses(n: number): string;
+    settled(total: string): string;
+    events(n: number): string;
+    moved(n: number): string;
+  };
+}
+
+const sp = (a: string, b: string) => b ? `${a} ${b}` : a;
+
+const EN: Words = {
+  partner: "Your partner",
+  list: "list",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} added ${item} to ${list}`
+      : `${who} added ${n} items to ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} checked off ${item} on ${list}`
+      : `${who} checked off ${n} items on ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} logged an expense of ${amount}`
+        : `${who} logged an expense`)
+      : `${who} logged ${n} expenses`,
+  settle: (who, amount) => sp(`${who} settled up`, amount),
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} added ${item} to the calendar`
+      : `${who} added ${n} events to the calendar`,
+  eventMove: (who, n, item) =>
+    n === 1 ? `${who} changed ${item}` : `${who} changed ${n} events`,
+  more: (shown, count) => `${shown} and ${count} more`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "item" : "items"} in ${w}`,
+    checked: (n, w) => `${n} checked off in ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "expense" : "expenses"}`,
+    settled: (t) => sp("settled up", t),
+    events: (n) => `${n} new ${n === 1 ? "event" : "events"}`,
+    moved: (n) => `${n} ${n === 1 ? "event" : "events"} changed`,
+  },
+};
+
+const HR: Words = {
+  partner: "Partner",
+  list: "popis",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who}: dodano „${item}” na popis ${list}`
+      : `${who}: dodano ${n} ${
+        hrFew(n) ? "stavke" : "stavki"
+      } na popis ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who}: označeno „${item}” na popisu ${list}`
+      : `${who}: označeno ${n} ${
+        hrFew(n) ? "stavke" : "stavki"
+      } na popisu ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? sp(`${who}: novi trošak`, amount)
+      : `${who}: ${n} ${hrFew(n) ? "nova troška" : "novih troškova"}`,
+  settle: (who, amount) => sp(`${who}: poravnanje`, amount),
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who}: novi događaj „${item}”`
+      : `${who}: ${n} ${hrFew(n) ? "nova" : "novih"} događaja`,
+  eventMove: (who, n, item) =>
+    n === 1
+      ? `${who}: promijenjen događaj „${item}”`
+      : `${who}: promijenjeno ${n} događaja`,
+  more: (shown, count) => `${shown} i još ${count}`,
+  digest: {
+    added: (n, w) =>
+      `${n} ${hrPlural(n, "stavka", "stavke", "stavki")} na popisu ${w}`,
+    checked: (n, w) =>
+      `${n} ${
+        hrPlural(n, "označena stavka", "označene stavke", "označenih stavki")
+      } na popisu ${w}`,
+    expenses: (n) => `${n} ${hrPlural(n, "trošak", "troška", "troškova")}`,
+    settled: (t) => sp("poravnanje", t),
+    events: (n) =>
+      `${n} ${hrPlural(n, "novi događaj", "nova događaja", "novih događaja")}`,
+    moved: (n) =>
+      `${n} ${
+        hrPlural(
+          n,
+          "promijenjen događaj",
+          "promijenjena događaja",
+          "promijenjenih događaja",
+        )
+      }`,
+  },
+};
+
+const DE: Words = {
+  partner: "Dein Partner",
+  list: "Liste",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} hat ${item} zu ${list} hinzugefügt`
+      : `${who} hat ${n} Einträge zu ${list} hinzugefügt`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} hat ${item} in ${list} abgehakt`
+      : `${who} hat ${n} Einträge in ${list} abgehakt`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} hat eine Ausgabe von ${amount} erfasst`
+        : `${who} hat eine Ausgabe erfasst`)
+      : `${who} hat ${n} Ausgaben erfasst`,
+  settle: (who, amount) =>
+    amount ? `${who} hat ${amount} ausgeglichen` : `${who} hat abgerechnet`,
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} hat ${item} zum Kalender hinzugefügt`
+      : `${who} hat ${n} Termine zum Kalender hinzugefügt`,
+  eventMove: (who, n, item) =>
+    n === 1
+      ? `${who} hat ${item} geändert`
+      : `${who} hat ${n} Termine geändert`,
+  more: (shown, count) => `${shown} und ${count} weitere`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "Eintrag" : "Einträge"} in ${w}`,
+    checked: (n, w) => `${n} abgehakt in ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "Ausgabe" : "Ausgaben"}`,
+    settled: (t) => sp("abgerechnet", t),
+    events: (n) => `${n} ${n === 1 ? "neuer Termin" : "neue Termine"}`,
+    moved: (n) => `${n} ${n === 1 ? "Termin" : "Termine"} geändert`,
+  },
+};
+
+const ES: Words = {
+  partner: "Tu pareja",
+  list: "lista",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} añadió ${item} a ${list}`
+      : `${who} añadió ${n} elementos a ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} marcó ${item} en ${list}`
+      : `${who} marcó ${n} elementos en ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} registró un gasto de ${amount}`
+        : `${who} registró un gasto`)
+      : `${who} registró ${n} gastos`,
+  settle: (who, amount) =>
+    amount ? `${who} saldó cuentas: ${amount}` : `${who} saldó cuentas`,
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} añadió ${item} al calendario`
+      : `${who} añadió ${n} eventos al calendario`,
+  eventMove: (who, n, item) =>
+    n === 1 ? `${who} cambió ${item}` : `${who} cambió ${n} eventos`,
+  more: (shown, count) => `${shown} y ${count} más`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "elemento" : "elementos"} en ${w}`,
+    checked: (n, w) => `${n} ${n === 1 ? "marcado" : "marcados"} en ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "gasto" : "gastos"}`,
+    settled: (t) => sp("cuentas saldadas:", t),
+    events: (n) => `${n} ${n === 1 ? "evento nuevo" : "eventos nuevos"}`,
+    moved: (n) => `${n} ${n === 1 ? "evento cambiado" : "eventos cambiados"}`,
+  },
+};
+
+const FR: Words = {
+  partner: "Ton partenaire",
+  list: "liste",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} a ajouté ${item} à ${list}`
+      : `${who} a ajouté ${n} éléments à ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} a coché ${item} dans ${list}`
+      : `${who} a coché ${n} éléments dans ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} a ajouté une dépense de ${amount}`
+        : `${who} a ajouté une dépense`)
+      : `${who} a ajouté ${n} dépenses`,
+  settle: (who, amount) =>
+    amount ? `${who} a réglé ${amount}` : `${who} a réglé les comptes`,
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} a ajouté ${item} à l’agenda`
+      : `${who} a ajouté ${n} événements à l’agenda`,
+  eventMove: (who, n, item) =>
+    n === 1 ? `${who} a modifié ${item}` : `${who} a modifié ${n} événements`,
+  more: (shown, count) => `${shown} et ${count} autre${count === 1 ? "" : "s"}`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "élément" : "éléments"} dans ${w}`,
+    checked: (n, w) => `${n} ${n === 1 ? "coché" : "cochés"} dans ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "dépense" : "dépenses"}`,
+    settled: (t) => sp("réglé", t),
+    events: (n) =>
+      `${n} ${n === 1 ? "nouvel événement" : "nouveaux événements"}`,
+    moved: (n) =>
+      `${n} ${n === 1 ? "événement modifié" : "événements modifiés"}`,
+  },
+};
+
+const IT: Words = {
+  partner: "Il tuo partner",
+  list: "lista",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} ha aggiunto ${item} a ${list}`
+      : `${who} ha aggiunto ${n} voci a ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} ha completato ${item} in ${list}`
+      : `${who} ha completato ${n} voci in ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} ha registrato una spesa di ${amount}`
+        : `${who} ha registrato una spesa`)
+      : `${who} ha registrato ${n} spese`,
+  settle: (who, amount) =>
+    amount ? `${who} ha saldato ${amount}` : `${who} ha saldato i conti`,
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} ha aggiunto ${item} al calendario`
+      : `${who} ha aggiunto ${n} eventi al calendario`,
+  eventMove: (who, n, item) =>
+    n === 1
+      ? `${who} ha modificato ${item}`
+      : `${who} ha modificato ${n} eventi`,
+  more: (shown, count) =>
+    count === 1 ? `${shown} e un’altra` : `${shown} e altre ${count}`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "voce" : "voci"} in ${w}`,
+    checked: (n, w) => `${n} ${n === 1 ? "completata" : "completate"} in ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "spesa" : "spese"}`,
+    settled: (t) => sp("saldato", t),
+    events: (n) => `${n} ${n === 1 ? "nuovo evento" : "nuovi eventi"}`,
+    moved: (n) => `${n} ${n === 1 ? "evento modificato" : "eventi modificati"}`,
+  },
+};
+
+const PT: Words = {
+  partner: "Parceiro(a)",
+  list: "lista",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who} adicionou ${item} a ${list}`
+      : `${who} adicionou ${n} itens a ${list}`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who} marcou ${item} em ${list}`
+      : `${who} marcou ${n} itens em ${list}`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} registrou uma despesa de ${amount}`
+        : `${who} registrou uma despesa`)
+      : `${who} registrou ${n} despesas`,
+  settle: (who, amount) =>
+    amount ? `${who} acertou ${amount}` : `${who} acertou as contas`,
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who} adicionou ${item} à agenda`
+      : `${who} adicionou ${n} eventos à agenda`,
+  eventMove: (who, n, item) =>
+    n === 1 ? `${who} alterou ${item}` : `${who} alterou ${n} eventos`,
+  more: (shown, count) => `${shown} e mais ${count}`,
+  digest: {
+    added: (n, w) => `${n} ${n === 1 ? "item" : "itens"} em ${w}`,
+    checked: (n, w) => `${n} ${n === 1 ? "marcado" : "marcados"} em ${w}`,
+    expenses: (n) => `${n} ${n === 1 ? "despesa" : "despesas"}`,
+    settled: (t) => sp("acerto de", t),
+    events: (n) => `${n} ${n === 1 ? "novo evento" : "novos eventos"}`,
+    moved: (n) => `${n} ${n === 1 ? "evento alterado" : "eventos alterados"}`,
+  },
+};
+
+// Turkish has no plural after a number and puts the verb last.
+const TR: Words = {
+  partner: "Partnerin",
+  list: "liste",
+  listAdd: (who, n, item, list) =>
+    n === 1
+      ? `${who}, ${list} listesine ${item} ekledi`
+      : `${who}, ${list} listesine ${n} öğe ekledi`,
+  listCheck: (who, n, item, list) =>
+    n === 1
+      ? `${who}, ${list} listesinde ${item} öğesini işaretledi`
+      : `${who}, ${list} listesinde ${n} öğeyi işaretledi`,
+  expense: (who, n, amount) =>
+    n === 1
+      ? (amount
+        ? `${who} ${amount} tutarında harcama ekledi`
+        : `${who} harcama ekledi`)
+      : `${who} ${n} harcama ekledi`,
+  settle: (who, amount) =>
+    sp(who, amount ? `${amount} hesaplaştı` : "hesaplaştı"),
+  eventAdd: (who, n, item) =>
+    n === 1
+      ? `${who}, takvime ${item} ekledi`
+      : `${who}, takvime ${n} etkinlik ekledi`,
+  eventMove: (who, n, item) =>
+    n === 1
+      ? `${who}, ${item} etkinliğini değiştirdi`
+      : `${who}, ${n} etkinliği değiştirdi`,
+  more: (shown, count) => `${shown} ve ${count} liste daha`,
+  digest: {
+    added: (n, w) => `${n} öğe: ${w}`,
+    checked: (n, w) => `${n} öğe işaretlendi: ${w}`,
+    expenses: (n) => `${n} harcama`,
+    settled: (t) => sp(t, "hesaplaşma"),
+    events: (n) => `${n} yeni etkinlik`,
+    moved: (n) => `${n} etkinlik değişti`,
+  },
+};
+
+const WORDS: Record<Lang, Words> = {
+  en: EN,
+  hr: HR,
+  de: DE,
+  es: ES,
+  fr: FR,
+  it: IT,
+  pt: PT,
+  tr: TR,
+};
 
 export interface Message {
   title: string;
@@ -262,7 +646,7 @@ export function buildMessage(
   lang: Lang,
 ): Message {
   const parts = topics(g.rows);
-  const who = actorName || (lang === "hr" ? "Partner" : "Your partner");
+  const who = actorName || WORDS[lang].partner;
   if (parts.length === 1) {
     return {
       title: "Oboje",
@@ -300,169 +684,81 @@ function topicLink(rows: OutboxRow[]): string {
 
 /** The sentence for rows of one kind on one list. */
 function topicBody(rows: OutboxRow[], who: string, lang: Lang): string {
+  const w = WORDS[lang];
   const n = rows.length;
   const first = rows[0];
   const item = clip(first.label);
-  const list = clip(first.list_name, 30) || (lang === "hr" ? "popis" : "list");
+  const list = clip(first.list_name, 30) || w.list;
   const amount = formatAmount(first.amount, first.currency, lang);
   const total = formatAmount(
     rows.reduce((s, r) => s + (r.amount ?? 0), 0),
     first.currency,
     lang,
   );
-  const hr = lang === "hr";
   switch (first.kind) {
     case "list_add":
-      return hr
-        ? n === 1
-          ? `${who}: dodano „${item}” na popis ${list}`
-          : `${who}: dodano ${n} ${
-            hrFew(n) ? "stavke" : "stavki"
-          } na popis ${list}`
-        : n === 1
-        ? `${who} added ${item} to ${list}`
-        : `${who} added ${n} items to ${list}`;
+      return w.listAdd(who, n, item, list);
     case "list_check":
-      return hr
-        ? n === 1
-          ? `${who}: označeno „${item}” na popisu ${list}`
-          : `${who}: označeno ${n} ${
-            hrFew(n) ? "stavke" : "stavki"
-          } na popisu ${list}`
-        : n === 1
-        ? `${who} checked off ${item} on ${list}`
-        : `${who} checked off ${n} items on ${list}`;
+      return w.listCheck(who, n, item, list);
     case "expense":
-      return hr
-        ? n === 1
-          ? `${who}: novi trošak ${amount}`.trim()
-          : `${who}: ${n} ${hrFew(n) ? "nova troška" : "novih troškova"}`
-        : n === 1
-        ? (amount
-          ? `${who} logged an expense of ${amount}`
-          : `${who} logged an expense`)
-        : `${who} logged ${n} expenses`;
+      return w.expense(who, n, amount);
     case "settle":
-      return hr
-        ? `${who}: poravnanje ${n === 1 ? amount : total}`.trim()
-        : `${who} settled up ${n === 1 ? amount : total}`.trim();
+      return w.settle(who, n === 1 ? amount : total);
     case "event_add":
-      return hr
-        ? n === 1
-          ? `${who}: novi događaj „${item}”`
-          : `${who}: ${n} ${hrFew(n) ? "nova" : "novih"} događaja`
-        : n === 1
-        ? `${who} added ${item} to the calendar`
-        : `${who} added ${n} events to the calendar`;
+      return w.eventAdd(who, n, item);
     case "event_move":
-      return hr
-        ? n === 1
-          ? `${who}: promijenjen događaj „${item}”`
-          : `${who}: promijenjeno ${n} događaja`
-        : n === 1
-        ? `${who} changed ${item}`
-        : `${who} changed ${n} events`;
+      return w.eventMove(who, n, item);
   }
-}
-
-/** Croatian plural: 1 / 2-4 / the rest (11-14 are "many"). */
-function hrPlural(n: number, one: string, few: string, many: string): string {
-  if (n % 10 === 1 && n % 100 !== 11) return one;
-  return hrFew(n) ? few : many;
 }
 
 /** "Groceries, Hardware and 2 more": up to two list names, then a count. */
 function listNames(rows: OutboxRow[], lang: Lang): string {
+  const w = WORDS[lang];
   const names = new Map<string, string>();
   for (const r of rows) {
     if (!names.has(r.list_id ?? "")) {
-      names.set(
-        r.list_id ?? "",
-        clip(r.list_name, 24) || (lang === "hr" ? "popis" : "list"),
-      );
+      names.set(r.list_id ?? "", clip(r.list_name, 24) || w.list);
     }
   }
   const all = [...names.values()];
   const shown = all.slice(0, 2).join(", ");
   const more = all.length - 2;
-  if (more <= 0) return shown;
-  return lang === "hr" ? `${shown} i još ${more}` : `${shown} and ${more} more`;
+  return more <= 0 ? shown : w.more(shown, more);
 }
 
 /** The body of a mixed digest: "5 items in Groceries, 2 expenses, 1 new
  * event". Each kind present contributes one short phrase. */
 function digestBody(rows: OutboxRow[], lang: Lang): string {
-  const hr = lang === "hr";
+  const d = WORDS[lang].digest;
   const of = (kind: Kind) => rows.filter((r) => r.kind === kind);
   const parts: string[] = [];
 
   const added = of("list_add");
   if (added.length > 0) {
-    const n = added.length;
-    const where = listNames(added, lang);
-    parts.push(
-      hr
-        ? `${n} ${hrPlural(n, "stavka", "stavke", "stavki")} na popisu ${where}`
-        : `${n} ${n === 1 ? "item" : "items"} in ${where}`,
-    );
+    parts.push(d.added(added.length, listNames(added, lang)));
   }
   const checked = of("list_check");
   if (checked.length > 0) {
-    const n = checked.length;
-    const where = listNames(checked, lang);
-    parts.push(
-      hr
-        ? `${n} ${
-          hrPlural(n, "označena stavka", "označene stavke", "označenih stavki")
-        } na popisu ${where}`
-        : `${n} checked off in ${where}`,
-    );
+    parts.push(d.checked(checked.length, listNames(checked, lang)));
   }
   const expenses = of("expense");
-  if (expenses.length > 0) {
-    const n = expenses.length;
-    parts.push(
-      hr
-        ? `${n} ${hrPlural(n, "trošak", "troška", "troškova")}`
-        : `${n} ${n === 1 ? "expense" : "expenses"}`,
-    );
-  }
+  if (expenses.length > 0) parts.push(d.expenses(expenses.length));
   const settles = of("settle");
   if (settles.length > 0) {
-    const total = formatAmount(
-      settles.reduce((s, r) => s + (r.amount ?? 0), 0),
-      settles[0].currency,
-      lang,
+    parts.push(
+      d.settled(
+        formatAmount(
+          settles.reduce((s, r) => s + (r.amount ?? 0), 0),
+          settles[0].currency,
+          lang,
+        ),
+      ),
     );
-    parts.push(`${hr ? "poravnanje" : "settled up"} ${total}`.trim());
   }
   const events = of("event_add");
-  if (events.length > 0) {
-    const n = events.length;
-    parts.push(
-      hr
-        ? `${n} ${
-          hrPlural(n, "novi događaj", "nova događaja", "novih događaja")
-        }`
-        : `${n} new ${n === 1 ? "event" : "events"}`,
-    );
-  }
+  if (events.length > 0) parts.push(d.events(events.length));
   const moved = of("event_move");
-  if (moved.length > 0) {
-    const n = moved.length;
-    parts.push(
-      hr
-        ? `${n} ${
-          hrPlural(
-            n,
-            "promijenjen događaj",
-            "promijenjena događaja",
-            "promijenjenih događaja",
-          )
-        }`
-        : `${n} ${n === 1 ? "event" : "events"} changed`,
-    );
-  }
+  if (moved.length > 0) parts.push(d.moved(moved.length));
   const text = parts.join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
