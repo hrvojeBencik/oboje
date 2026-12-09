@@ -3635,6 +3635,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock with Oboje Plus'**
   String get widgetLocked;
+
+  /// Settings section caption for app info such as What's new.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get settingsAboutSection;
+
+  /// Row label in Settings and title of the release notes history screen.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// Title of the bottom sheet shown after updating the app.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in {version}'**
+  String whatsNewSheetTitle(String version);
+
+  /// Primary dismiss button on the What's new sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get whatsNewGotIt;
+
+  /// Heading for a release card on the What's new history screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String whatsNewVersionLabel(String version);
+
+  /// Release 1.1.0 highlight title for monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly spending limit'**
+  String get whatsNew110BudgetTitle;
+
+  /// Release 1.1.0 highlight description for monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit in Money and see what\'s left as you add expenses.'**
+  String get whatsNew110BudgetBody;
+
+  /// Release 1.1.0 highlight title for receipt scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipts'**
+  String get whatsNew110ReceiptTitle;
+
+  /// Release 1.1.0 highlight description for receipt scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a receipt to fill in the total and date — the photo stays with the expense.'**
+  String get whatsNew110ReceiptBody;
+
+  /// Release 1.1.0 highlight title for scanning handwritten shopping lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a shopping list'**
+  String get whatsNew110ScanListTitle;
+
+  /// Release 1.1.0 highlight description for scanning handwritten shopping lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a handwritten list and its items are added straight to yours.'**
+  String get whatsNew110ScanListBody;
+
+  /// Release 1.1.0 highlight title for home-screen calendar widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar widgets'**
+  String get whatsNew110CalendarWidgetsTitle;
+
+  /// Release 1.1.0 highlight description for home-screen calendar widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next date on a small widget, or the week ahead on a bigger one.'**
+  String get whatsNew110CalendarWidgetsBody;
+
+  /// Release 1.1.0 highlight title for the Sunday weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get whatsNew110WeeklyCheckInTitle;
+
+  /// Release 1.1.0 highlight description for the Sunday weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'A short look at your week together, every Sunday.'**
+  String get whatsNew110WeeklyCheckInBody;
+
+  /// Release 1.1.0 highlight title for little thank-yous and monthly recap.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-yous & monthly recap'**
+  String get whatsNew110MomentsTitle;
+
+  /// Release 1.1.0 highlight description for little thank-yous and monthly recap.
+  ///
+  /// In en, this message translates to:
+  /// **'Send little thank-yous and look back on a monthly recap of your time together.'**
+  String get whatsNew110MomentsBody;
+
+  /// Release 1.1.0 highlight title for calendar date and countdown fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar fixes'**
+  String get whatsNew110CalendarFixesTitle;
+
+  /// Release 1.1.0 highlight description for calendar date and countdown fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Events keep the date you picked, and countdowns are right.'**
+  String get whatsNew110CalendarFixesBody;
 }
 
 class _AppLocalizationsDelegate

@@ -2091,4 +2091,73 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Desbloquear con Oboje Plus';
+
+  @override
+  String get settingsAboutSection => 'ACERCA DE';
+
+  @override
+  String get whatsNewTitle => 'Novedades';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Novedades en $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Entendido';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Límite de gasto mensual';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Fija un límite mensual en Dinero y ve cuánto queda mientras añades gastos.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Escanear recibos';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Haz una foto al recibo para rellenar el total y la fecha; la foto se queda con el gasto.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Escanear una lista de la compra';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Haz una foto a una lista escrita a mano y sus artículos se añadirán a la tuya.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widgets de calendario';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Tu próxima fecha en un widget pequeño, o la semana que viene en uno más grande.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Resumen semanal';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Un vistazo breve a vuestra semana juntos, cada domingo.';
+
+  @override
+  String get whatsNew110MomentsTitle =>
+      'Pequeños agradecimientos y resumen mensual';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Envía pequeños agradecimientos y revive vuestro tiempo juntos en un resumen mensual.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Correcciones en el calendario';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Los eventos conservan la fecha que elegiste y las cuentas atrás son exactas.';
 }

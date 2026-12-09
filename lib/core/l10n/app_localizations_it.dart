@@ -2092,4 +2092,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Sblocca con Oboje Plus';
+
+  @override
+  String get settingsAboutSection => 'INFORMAZIONI';
+
+  @override
+  String get whatsNewTitle => 'Novità';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Novità nella $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Capito';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Limite di spesa mensile';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Imposta un limite mensile in Soldi e vedi quanto resta mentre aggiungi le spese.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Scansiona scontrini';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fotografa uno scontrino per compilare totale e data: la foto resta allegata alla spesa.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Scansiona una lista della spesa';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Fotografa una lista scritta a mano e gli articoli vengono aggiunti subito alla tua lista.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widget del calendario';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Il prossimo appuntamento in un widget piccolo, o la settimana in arrivo in uno più grande.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Check-in settimanale';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Un breve sguardo alla vostra settimana insieme, ogni domenica.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Piccoli grazie e riepilogo mensile';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Invia piccoli grazie e rivivi il vostro tempo insieme con un riepilogo ogni mese.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Correzioni del calendario';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi.';
 }

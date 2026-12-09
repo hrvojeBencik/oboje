@@ -1057,5 +1057,87 @@
   "@plusSettingsActiveUntil": {"placeholders": {"date": {"type": "String"}}},
   "plusSettingsFree": "Free",
   "plusGoalLockedHint": "A second savings goal is part of Oboje Plus",
-  "widgetLocked": "Unlock with Oboje Plus"
+  "widgetLocked": "Unlock with Oboje Plus",
+  "settingsAboutSection": "ABOUT",
+  "@settingsAboutSection": {
+    "description": "Settings section caption for app info such as What's new."
+  },
+  "whatsNewTitle": "What's new",
+  "@whatsNewTitle": {
+    "description": "Row label in Settings and title of the release notes history screen."
+  },
+  "whatsNewSheetTitle": "What's new in {version}",
+  "@whatsNewSheetTitle": {
+    "description": "Title of the bottom sheet shown after updating the app.",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "whatsNewGotIt": "Got it",
+  "@whatsNewGotIt": {
+    "description": "Primary dismiss button on the What's new sheet."
+  },
+  "whatsNewVersionLabel": "Version {version}",
+  "@whatsNewVersionLabel": {
+    "description": "Heading for a release card on the What's new history screen.",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "whatsNew110BudgetTitle": "Monthly spending limit",
+  "@whatsNew110BudgetTitle": {
+    "description": "Release 1.1.0 highlight title for monthly spending limit."
+  },
+  "whatsNew110BudgetBody": "Set a monthly limit in Money and see what's left as you add expenses.",
+  "@whatsNew110BudgetBody": {
+    "description": "Release 1.1.0 highlight description for monthly spending limit."
+  },
+  "whatsNew110ReceiptTitle": "Scan receipts",
+  "@whatsNew110ReceiptTitle": {
+    "description": "Release 1.1.0 highlight title for receipt scanning."
+  },
+  "whatsNew110ReceiptBody": "Photograph a receipt to fill in the total and date — the photo stays with the expense.",
+  "@whatsNew110ReceiptBody": {
+    "description": "Release 1.1.0 highlight description for receipt scanning."
+  },
+  "whatsNew110ScanListTitle": "Scan a shopping list",
+  "@whatsNew110ScanListTitle": {
+    "description": "Release 1.1.0 highlight title for scanning handwritten shopping lists."
+  },
+  "whatsNew110ScanListBody": "Photograph a handwritten list and its items are added straight to yours.",
+  "@whatsNew110ScanListBody": {
+    "description": "Release 1.1.0 highlight description for scanning handwritten shopping lists."
+  },
+  "whatsNew110CalendarWidgetsTitle": "Calendar widgets",
+  "@whatsNew110CalendarWidgetsTitle": {
+    "description": "Release 1.1.0 highlight title for home-screen calendar widgets."
+  },
+  "whatsNew110CalendarWidgetsBody": "Your next date on a small widget, or the week ahead on a bigger one.",
+  "@whatsNew110CalendarWidgetsBody": {
+    "description": "Release 1.1.0 highlight description for home-screen calendar widgets."
+  },
+  "whatsNew110WeeklyCheckInTitle": "Weekly check-in",
+  "@whatsNew110WeeklyCheckInTitle": {
+    "description": "Release 1.1.0 highlight title for the Sunday weekly check-in."
+  },
+  "whatsNew110WeeklyCheckInBody": "A short look at your week together, every Sunday.",
+  "@whatsNew110WeeklyCheckInBody": {
+    "description": "Release 1.1.0 highlight description for the Sunday weekly check-in."
+  },
+  "whatsNew110MomentsTitle": "Thank-yous & monthly recap",
+  "@whatsNew110MomentsTitle": {
+    "description": "Release 1.1.0 highlight title for little thank-yous and monthly recap."
+  },
+  "whatsNew110MomentsBody": "Send little thank-yous and look back on a monthly recap of your time together.",
+  "@whatsNew110MomentsBody": {
+    "description": "Release 1.1.0 highlight description for little thank-yous and monthly recap."
+  },
+  "whatsNew110CalendarFixesTitle": "Calendar fixes",
+  "@whatsNew110CalendarFixesTitle": {
+    "description": "Release 1.1.0 highlight title for calendar date and countdown fixes."
+  },
+  "whatsNew110CalendarFixesBody": "Events keep the date you picked, and countdowns are right.",
+  "@whatsNew110CalendarFixesBody": {
+    "description": "Release 1.1.0 highlight description for calendar date and countdown fixes."
+  }
 }
