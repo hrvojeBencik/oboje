@@ -97,9 +97,10 @@ class _TimeSheetBodyState extends State<_TimeSheetBody> {
     return EventValueRow(
       key: const Key('last-day'),
       label: l10n.eventLastDay,
-      value: eventDayLabel(l10n, last, DateTime.now()),
+      value: eventDayLabel(l10n, last, cubit.now),
       onTap: () => pickEventLastDay(
         context,
+        now: cubit.now,
         initial: last,
         first: start,
         onPicked: cubit.selectEndDate,

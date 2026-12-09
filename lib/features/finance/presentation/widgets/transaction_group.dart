@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -48,13 +49,12 @@ class TransactionGroup extends StatelessWidget {
   final ValueChanged<String> onDelete;
 
   String _label(AppLocalizations l10n) {
-    final DateTime todayDate = DateTime(today.year, today.month, today.day);
-    final DateTime yesterday = todayDate.subtract(const Duration(days: 1));
+    final int daysAgo = calendarDaysBetween(group.day, today);
     final String formatted = upperCase(
       DateFormat('EEE d MMM').format(group.day),
     );
-    if (group.day == todayDate) return '${l10n.todayLabel} · $formatted';
-    if (group.day == yesterday) return '${l10n.yesterdayLabel} · $formatted';
+    if (daysAgo == 0) return '${l10n.todayLabel} · $formatted';
+    if (daysAgo == 1) return '${l10n.yesterdayLabel} · $formatted';
     return formatted;
   }
 

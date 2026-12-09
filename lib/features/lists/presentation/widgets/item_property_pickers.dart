@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
@@ -47,8 +48,7 @@ class DueDatePresets {
 }
 
 /// Whether [a] and [b] fall on the same calendar day.
-bool isSameDate(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
+bool isSameDate(DateTime a, DateTime b) => isSameCalendarDay(a, b);
 
 /// One tappable option in a picker sheet, with a tick when [selected].
 class PickerRow extends StatelessWidget {

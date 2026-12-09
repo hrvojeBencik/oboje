@@ -130,7 +130,7 @@ class ReminderScheduler {
   }
 
   Future<void> _apply(List<Event> events) async {
-    final DateTime now = _clock.now();
+    final DateTime now = _clock.now().toLocal();
     final DateTime horizonEnd = now.add(_horizon);
     // Repeating events contribute one reminder per occurrence inside the
     // window, so this reads every event (a series' first start may be long

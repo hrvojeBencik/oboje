@@ -14,6 +14,38 @@ String _iso(DateTime value) => value.toUtc().toIso8601String();
 
 String? _isoOrNull(DateTime? value) => value == null ? null : _iso(value);
 
+/// Serialises an all-day event's calendar date at 12:00 UTC so it lands on the
+/// same local calendar day across time zones (and stays on that day on legacy
+/// 1.0 clients in UTC-11..UTC+11 while keeping Postgres `timestamptz` ordering).
+String _allDayIso(DateTime value) {
+  final DateTime local = value.toLocal();
+  return DateTime.utc(local.year, local.month, local.day, 12).toIso8601String();
+}
+
+String? _allDayIsoOrNull(DateTime? value) =>
+    value == null ? null : _allDayIso(value);
+
+/// Reads an all-day `timestamptz` back as local midnight of its calendar day.
+///
+/// 1.0.1+ clients encode all-day dates at exact 12:00:00.000Z, which maps to
+/// that UTC calendar date in every time zone (including UTC+12..+14). Legacy
+/// 1.0.0 rows were stored as the creator's local midnight in UTC (e.g.
+/// `22:00:00Z` in CEST), so anything else falls back to its local calendar day.
+DateTime _parseAllDayDate(Map<String, Object?> json, String key) {
+  final DateTime utc = _parseDate(json, key);
+  if (utc.hour == 12 &&
+      utc.minute == 0 &&
+      utc.second == 0 &&
+      utc.millisecond == 0 &&
+      utc.microsecond == 0) {
+    return DateTime(utc.year, utc.month, utc.day);
+  }
+  return dateOnly(utc.toLocal());
+}
+
+DateTime? _parseAllDayDateOrNull(Map<String, Object?> json, String key) =>
+    json[key] == null ? null : _parseAllDayDate(json, key);
+
 /// Postgres `date` columns: calendar date, never converted through UTC.
 String? _dateOrNull(DateTime? value) =>
     value == null ? null : dateOnlyToJson(value);
@@ -217,8 +249,8 @@ extension EventRowRemoteJson on EventRow {
     'updated_at': _iso(updatedAt),
     'deleted_at': _isoOrNull(deletedAt),
     'title': title,
-    'starts_at': _iso(startsAt),
-    'ends_at': _isoOrNull(endsAt),
+    'starts_at': allDay ? _allDayIso(startsAt) : _iso(startsAt),
+    'ends_at': allDay ? _allDayIsoOrNull(endsAt) : _isoOrNull(endsAt),
     'all_day': allDay,
     'location': location,
     'category': category,
@@ -379,28 +411,35 @@ class RemoteJson {
         isSubscription: json['is_subscription'] as bool? ?? false,
       );
 
-  static EventRow toEventRow(Map<String, Object?> json) => EventRow(
-    id: json['id']! as String,
-    partnershipId: json['partnership_id']! as String,
-    createdBy: json['created_by']! as String,
-    createdAt: _parseDate(json, 'created_at'),
-    updatedAt: _parseDate(json, 'updated_at'),
-    deletedAt: _parseDateOrNull(json, 'deleted_at'),
-    title: json['title']! as String,
-    startsAt: _parseDate(json, 'starts_at'),
-    endsAt: _parseDateOrNull(json, 'ends_at'),
-    allDay: json['all_day']! as bool,
-    location: json['location'] as String?,
-    category: json['category'] as String?,
-    reminderMinutes: json['reminder_minutes'] as int?,
-    repeatRule: json['repeat_rule'] == null
-        ? RepeatRule.never
-        : _parseEnum(RepeatRule.values, json, 'repeat_rule'),
-    repeatUntil: json['repeat_until'] == null
-        ? null
-        : dateOnlyFromJson(json['repeat_until']! as String),
-    isPinned: json['is_pinned']! as bool,
-    // Absent on rows a 1.0 client created before the column existed.
-    isPersonal: json['is_personal'] as bool? ?? false,
-  );
+  static EventRow toEventRow(Map<String, Object?> json) {
+    final bool allDay = json['all_day']! as bool;
+    return EventRow(
+      id: json['id']! as String,
+      partnershipId: json['partnership_id']! as String,
+      createdBy: json['created_by']! as String,
+      createdAt: _parseDate(json, 'created_at'),
+      updatedAt: _parseDate(json, 'updated_at'),
+      deletedAt: _parseDateOrNull(json, 'deleted_at'),
+      title: json['title']! as String,
+      startsAt: allDay
+          ? _parseAllDayDate(json, 'starts_at')
+          : _parseDate(json, 'starts_at'),
+      endsAt: allDay
+          ? _parseAllDayDateOrNull(json, 'ends_at')
+          : _parseDateOrNull(json, 'ends_at'),
+      allDay: allDay,
+      location: json['location'] as String?,
+      category: json['category'] as String?,
+      reminderMinutes: json['reminder_minutes'] as int?,
+      repeatRule: json['repeat_rule'] == null
+          ? RepeatRule.never
+          : _parseEnum(RepeatRule.values, json, 'repeat_rule'),
+      repeatUntil: json['repeat_until'] == null
+          ? null
+          : dateOnlyFromJson(json['repeat_until']! as String),
+      isPinned: json['is_pinned']! as bool,
+      // Absent on rows a 1.0 client created before the column existed.
+      isPersonal: json['is_personal'] as bool? ?? false,
+    );
+  }
 }

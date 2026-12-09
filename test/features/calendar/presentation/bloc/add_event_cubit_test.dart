@@ -17,12 +17,12 @@ class _MockUpdateEvent extends Mock implements UpdateEventUseCase {}
 
 class _MockDeleteEvent extends Mock implements DeleteEventUseCase {}
 
-final DateTime _now = DateTime.utc(2026, 3, 15, 9);
+final DateTime _now = DateTime(2026, 3, 15, 9);
 
 Event _existingEvent() => Event(
   id: 'e1',
   title: 'Dinner',
-  startsAt: DateTime.utc(2026, 3, 20, 19, 30),
+  startsAt: DateTime(2026, 3, 20, 19, 30),
   location: 'Ambar',
   reminderMinutes: 60,
   isPinned: true,
@@ -409,6 +409,101 @@ void main() {
       expect(s.startsAt, DateTime(2026, 5, 2, _now.hour + 1));
       expect(s.endsAt, DateTime(2026, 5, 2, _now.hour + 2));
     });
+
+    test(
+      'between 23:00 and 23:59 without initialDay stays on today (23:00), '
+      'does not roll over to tomorrow 00:00',
+      () {
+        final AddEventCubit cubit = AddEventCubit(
+          null,
+          null,
+          addEvent,
+          updateEvent,
+          deleteEvent,
+          FixedClock(DateTime(2026, 3, 15, 23, 15)),
+        );
+        addTearDown(cubit.close);
+        final AddEventEditing s = cubit.state as AddEventEditing;
+        expect(s.startsAt, DateTime(2026, 3, 15, 23, 0));
+      },
+    );
+
+    test(
+      'late evening (22:30): toggling all-day on a picked date keeps a '
+      'single-day event instead of spilling into the next day',
+      () async {
+        when(
+          () => addEvent(
+            title: any(named: 'title'),
+            startsAt: any(named: 'startsAt'),
+            endsAt: any(named: 'endsAt'),
+            allDay: any(named: 'allDay'),
+            location: any(named: 'location'),
+            repeatRule: any(named: 'repeatRule'),
+            repeatUntil: any(named: 'repeatUntil'),
+            reminderMinutes: any(named: 'reminderMinutes'),
+            isPinned: any(named: 'isPinned'),
+            isPersonal: any(named: 'isPersonal'),
+          ),
+        ).thenAnswer((_) async => _existingEvent());
+        final AddEventCubit cubit = AddEventCubit(
+          null,
+          DateTime(2026, 5, 2),
+          addEvent,
+          updateEvent,
+          deleteEvent,
+          FixedClock(DateTime(2026, 3, 15, 22, 30)),
+        );
+        addTearDown(cubit.close);
+        cubit.titleChanged('Holiday');
+        cubit.toggleAllDay(true);
+        final AddEventEditing s = cubit.state as AddEventEditing;
+        expect(s.startsAt, DateTime(2026, 5, 2));
+        expect(s.endsAt, DateTime(2026, 5, 2));
+        await cubit.submit();
+        verify(
+          () => addEvent(
+            title: 'Holiday',
+            startsAt: DateTime(2026, 5, 2),
+            endsAt: null,
+            allDay: true,
+            location: null,
+            repeatRule: RepeatRule.never,
+            repeatUntil: null,
+            reminderMinutes: null,
+            isPinned: false,
+            isPersonal: false,
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'editing a UTC event near midnight uses its local calendar day and clock',
+      () {
+        final DateTime localStart = DateTime(2026, 3, 21, 0, 30);
+        final DateTime localEnd = DateTime(2026, 3, 21, 1, 30);
+        final Event utcEvent = Event(
+          id: 'e-utc',
+          title: 'Late flight',
+          startsAt: localStart.toUtc(),
+          endsAt: localEnd.toUtc(),
+          createdBy: 'u1',
+          updatedAt: _now,
+        );
+        final AddEventCubit cubit = buildCubit(editing: utcEvent);
+        addTearDown(cubit.close);
+        final AddEventEditing s = cubit.state as AddEventEditing;
+        expect(s.startsAt.isUtc, isFalse);
+        expect(s.startsAt, localStart);
+        expect(s.endsAt, localEnd);
+
+        cubit.selectTime(10, 0);
+        final AddEventEditing afterTime = cubit.state as AddEventEditing;
+        expect(afterTime.startsAt, DateTime(2026, 3, 21, 10, 0));
+        expect(afterTime.endsAt, DateTime(2026, 3, 21, 11, 0));
+      },
+    );
   });
 
   group('end and repeat', () {

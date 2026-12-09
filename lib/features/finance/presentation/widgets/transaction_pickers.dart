@@ -5,6 +5,7 @@ import '../../../../core/db/converters.dart'
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_picker_row.dart';
 import '../../domain/entities/category.dart';
@@ -19,8 +20,7 @@ import 'fund_emoji.dart';
 // through the cubit and closes the sheet.
 
 /// Whether [a] and [b] fall on the same calendar day.
-bool isSameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
+bool isSameDay(DateTime a, DateTime b) => isSameCalendarDay(a, b);
 
 Future<void> showCategoryPicker(
   BuildContext context,
@@ -127,6 +127,7 @@ Future<void> showDatePickerSheet(
 ) {
   final AppLocalizations l10n = AppLocalizations.of(context);
   final DateTime now = DateTime.now();
+  final DateTime yesterday = addCalendarDays(now, -1);
   return AppBottomSheet.show<void>(
     context,
     title: l10n.chipDateTitle,
@@ -144,9 +145,9 @@ Future<void> showDatePickerSheet(
           ),
           AppPickerRow(
             label: l10n.chipDateYesterday,
-            selected: isSameDay(current, now.subtract(const Duration(days: 1))),
+            selected: isSameDay(current, yesterday),
             onTap: () {
-              cubit.selectDate(now.subtract(const Duration(days: 1)));
+              cubit.selectDate(yesterday);
               Navigator.of(sheetContext).pop();
             },
           ),

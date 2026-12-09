@@ -142,6 +142,8 @@ import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cu
     as _i23;
 import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i613;
+import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
+    as _i128;
 import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart'
     as _i309;
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart'
@@ -373,6 +375,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i365.LastUsedList>(() => _i365.LastUsedList());
     gh.lazySingleton<_i1041.AttachmentFiles>(() => _i1041.AttachmentFiles());
+    gh.lazySingleton<_i128.SelectedCalendarDayStore>(
+      () => _i128.SelectedCalendarDayStore(),
+    );
     gh.lazySingleton<_i160.PartnershipRepository>(
       () => _i284.FakePartnershipRepository(),
       registerFor: {_test},
@@ -675,6 +680,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
+    gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
+      (editing, initialDay) => _i602.AddEventCubit(
+        editing,
+        initialDay,
+        gh<_i244.AddEventUseCase>(),
+        gh<_i714.UpdateEventUseCase>(),
+        gh<_i150.DeleteEventUseCase>(),
+        gh<_i34.Clock>(),
+      ),
+    );
     gh.lazySingleton<_i23.DeviceCalendarCubit>(
       () => _i23.DeviceCalendarCubit(
         gh<_i792.DeviceCalendarSource>(),
@@ -793,6 +808,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i779.CalendarCubit>(
+      () => _i779.CalendarCubit(
+        gh<_i73.WatchAllEventsUseCase>(),
+        gh<_i822.WatchPastEventsUseCase>(),
+        gh<_i150.DeleteEventUseCase>(),
+        gh<_i72.SetPinnedUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i23.DeviceCalendarCubit>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i128.SelectedCalendarDayStore>(),
+      ),
+    );
     gh.lazySingleton<_i652.RecurringMaterializer>(
       () => _i652.RecurringMaterializer(
         gh<_i952.FinanceRepository>(),
@@ -903,16 +930,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
-    gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
-      (editing, initialDay) => _i602.AddEventCubit(
-        editing,
-        initialDay,
-        gh<_i244.AddEventUseCase>(),
-        gh<_i714.UpdateEventUseCase>(),
-        gh<_i150.DeleteEventUseCase>(),
-        gh<_i34.Clock>(),
-      ),
-    );
     gh.lazySingleton<_i996.PushRegistrar>(
       () => _i996.PushRegistrar(
         gh<_i595.PushGateway>(),
@@ -957,17 +974,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i635.AddCategoryUseCase>(),
         gh<_i298.RenameCategoryUseCase>(),
         gh<_i491.DeleteCategoryUseCase>(),
-      ),
-    );
-    gh.factory<_i779.CalendarCubit>(
-      () => _i779.CalendarCubit(
-        gh<_i73.WatchAllEventsUseCase>(),
-        gh<_i822.WatchPastEventsUseCase>(),
-        gh<_i150.DeleteEventUseCase>(),
-        gh<_i72.SetPinnedUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i23.DeviceCalendarCubit>(),
-        gh<_i792.DeviceCalendarSource>(),
       ),
     );
     gh.factory<_i422.ListsCubit>(
