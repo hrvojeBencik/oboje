@@ -68,7 +68,9 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
         !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
-    await into(partnerships).insertOnConflictUpdate(row);
+    // `toCompanion(false)` keeps explicit `null` values (e.g. clearing
+    // `monthlyBudgetCents` or `archivedAt`) instead of omitting them on update.
+    await into(partnerships).insertOnConflictUpdate(row.toCompanion(false));
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.

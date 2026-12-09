@@ -24,6 +24,7 @@ abstract class Partnership with _$Partnership {
     DateTime? connectedAt,
     DateTime? archivedAt,
     DateTime? plusUntil,
+    int? monthlyBudgetCents,
   }) = _Partnership;
 
   /// Whether this is a space for one person: no partner has joined yet.

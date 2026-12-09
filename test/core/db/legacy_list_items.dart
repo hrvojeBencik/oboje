@@ -84,3 +84,22 @@ const String kEventsV7Sql = '''
     is_pinned INTEGER NOT NULL DEFAULT 0
   )
 ''';
+
+/// `partnerships` as it was at schema version 8 (before `monthly_budget_cents`).
+const String kPartnershipsV8Sql = '''
+  CREATE TABLE partnerships (
+    id TEXT NOT NULL PRIMARY KEY,
+    user1_id TEXT NOT NULL,
+    user2_id TEXT NULL,
+    invite_code TEXT NOT NULL,
+    invite_expires_at INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    currency TEXT NOT NULL,
+    connected_at INTEGER NULL,
+    archived_at INTEGER NULL,
+    plus_until INTEGER NULL,
+    plus_source TEXT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  )
+''';
