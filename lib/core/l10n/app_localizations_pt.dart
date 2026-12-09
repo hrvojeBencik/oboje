@@ -589,7 +589,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Isso exclui permanentemente sua conta do $appName e seu perfil, e desconecta você de todos os dispositivos. Não dá para desfazer.\n\nO seu parceiro volta para o próprio espaço. O que vocês compartilharam continua armazenado para ele sem o seu nome, mas o app não mostra mais.\n\nAlterações que ainda não foram sincronizadas podem ser perdidas.';
+    return 'Isso exclui permanentemente sua conta do $appName e seu perfil, e desconecta você de todos os dispositivos. Não dá para desfazer.\n\nO seu parceiro fica com o espaço que vocês dividiam, com todas as listas, o dinheiro e as datas, como dele. O que era só seu é apagado.\n\nAlterações que ainda não foram sincronizadas podem ser perdidas.';
   }
 
   @override
@@ -1500,6 +1500,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'A outra pessoa entrou';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name excluiu a conta. Suas listas, seu dinheiro e suas datas continuam aqui.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Seu parceiro excluiu a conta. Suas listas, seu dinheiro e suas datas continuam aqui.';
 
   @override
   String get pinHintTitle => 'Fixe um evento';

@@ -109,4 +109,52 @@ void main() {
     expect(find.text('Luka joined'), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
   });
+
+  testWidgets('says the partner deleted their account, by first name', (
+    tester,
+  ) async {
+    final List<String> haptics = recordHaptics(tester);
+    await pumpApp(tester);
+    await tester.runAsync(
+      () => db.partnershipDao.applyRemoteProfile(
+        ProfileRow(
+          userId: 'u2',
+          displayName: 'Luka Horvat',
+          updatedAt: DateTime.utc(2026, 11, 29),
+        ),
+      ),
+    );
+
+    await tester.runAsync(() => announcer.announcePartnerLeft(joined, me));
+    await tester.pump();
+
+    expect(
+      find.text(
+        'Luka deleted their account. Your lists, money and dates are still '
+        'here.',
+      ),
+      findsOneWidget,
+    );
+    expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+    await tester.pump(const Duration(seconds: 10));
+  });
+
+  testWidgets('does not make up a name for the partner who left', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.runAsync(() => announcer.announcePartnerLeft(joined, me));
+    await tester.pump();
+
+    expect(
+      find.text(
+        'Your partner deleted their account. Your lists, money and dates are '
+        'still here.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('null'), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
 }

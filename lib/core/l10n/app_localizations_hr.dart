@@ -589,7 +589,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner se vraća u svoj osobni prostor. Ono što ste dijelili ostaje pohranjeno bez tvog imena, ali ga aplikacija više ne prikazuje.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner zadržava prostor koji ste dijelili, sa svim vašim popisima, novcem i datumima, kao svoj. Ono što si radio samo za sebe briše se.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
   }
 
   @override
@@ -1517,6 +1517,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Tvoj partner je tu';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return 'Račun osobe $name je izbrisan. Tvoji popisi, novac i datumi i dalje su ovdje.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Račun tvog partnera je izbrisan. Tvoji popisi, novac i datumi i dalje su ovdje.';
 
   @override
   String get pinHintTitle => 'Istakni događaj';

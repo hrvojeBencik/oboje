@@ -583,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.';
+    return 'This permanently deletes your $appName account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps the space you shared, with all your lists, money and dates, as their own. What you did only for yourself is erased.\n\nChanges that have not synced yet may be lost.';
   }
 
   @override
@@ -1488,6 +1488,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Your partner joined';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name deleted their account. Your lists, money and dates are still here.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Your partner deleted their account. Your lists, money and dates are still here.';
 
   @override
   String get pinHintTitle => 'Pin an event';
