@@ -13,7 +13,10 @@ import '../../../../shared/widgets/app_section_header.dart';
 import '../../../finance/presentation/bloc/add_transaction_prefill.dart';
 import '../../../finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../domain/home_data.dart';
+import '../../../thanks/presentation/widgets/thanks_button.dart';
 import '../../domain/partner_activity.dart';
+import '../../domain/usecases/watch_partner_activity_use_case.dart'
+    show thanksTargetOf;
 import '../../../../core/util/first_name.dart';
 
 /// The one-line sentence for [a], naming [partnerName] first (design
@@ -47,6 +50,11 @@ String activitySentence(
       return category == null
           ? l10n.activityLoggedExpense(partnerName, amount)
           : l10n.activityLoggedExpenseIn(partnerName, amount, category);
+    case PartnerActivityKind.thanked:
+      final String? what = a.thanksLabel;
+      return what == null || what.isEmpty
+          ? l10n.activityThankedYouPlain(partnerName)
+          : l10n.activityThankedYou(partnerName, what);
     case PartnerActivityKind.eventAdded:
       return l10n.activityAddedEvent(
         partnerName,
@@ -60,9 +68,18 @@ String activitySentence(
 /// grouped and limited by `WatchPartnerActivityUseCase`) as `ActivityRow`s
 /// in one card. Hidden entirely when there is nothing to show.
 class HomeActivitySection extends StatelessWidget {
-  const HomeActivitySection({super.key, required this.data, this.now});
+  const HomeActivitySection({
+    super.key,
+    required this.data,
+    this.now,
+    this.onThank,
+  });
 
   final HomeData data;
+
+  /// Called when the user taps "Thanks" on a row. Rows show no button when
+  /// this is `null`.
+  final ValueChanged<PartnerActivity>? onThank;
 
   /// "Now" for the relative times; defaults to the system clock.
   final DateTime? now;
@@ -102,6 +119,9 @@ class HomeActivitySection extends StatelessWidget {
                     currency: data.currency,
                   ),
                   ago: relativeTime(l10n, rows[i].at.toLocal(), reference),
+                  onThank: onThank == null || thanksTargetOf(rows[i]) == null
+                      ? null
+                      : () => onThank!(rows[i]),
                 ),
               ],
             ],
@@ -119,15 +139,19 @@ class _ActivityRow extends StatelessWidget {
     required this.initial,
     required this.sentence,
     required this.ago,
+    this.onThank,
   });
 
   final PartnerActivity activity;
   final String initial;
   final String sentence;
   final String ago;
+  final VoidCallback? onThank;
 
   void _open(BuildContext context) {
     switch (activity.kind) {
+      case PartnerActivityKind.thanked:
+        break;
       case PartnerActivityKind.itemsAdded:
       case PartnerActivityKind.itemsChecked:
         context.router.push(ListDetailRoute(listId: activity.targetId));
@@ -146,7 +170,9 @@ class _ActivityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => _open(context),
+      onTap: activity.kind == PartnerActivityKind.thanked
+          ? null
+          : () => _open(context),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.space4,
@@ -171,6 +197,8 @@ class _ActivityRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (onThank != null)
+              ThanksButton(thanked: activity.thanked, onThanks: onThank!),
           ],
         ),
       ),

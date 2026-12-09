@@ -1224,5 +1224,38 @@
   "whatsNew110CalendarFixesBody": "Events keep the date you picked, and countdowns are right.",
   "@whatsNew110CalendarFixesBody": {
     "description": "Release 1.1.0 highlight description for calendar date and countdown fixes."
+  },
+  "thanksAction": "Thanks",
+  "@thanksAction": {
+    "description": "Small heart button that sends the partner a thank-you."
+  },
+  "thanksDone": "Thanked",
+  "@thanksDone": {
+    "description": "The thank-you button after it was tapped."
+  },
+  "activityThankedYou": "{name} thanked you for {what}",
+  "@activityThankedYou": {
+    "description": "Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "activityThankedYouPlain": "{name} thanked you",
+  "@activityThankedYouPlain": {
+    "description": "Home activity line: the partner thanked you (no detail).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifThanks": "Thank-yous",
+  "@notifThanks": {
+    "description": "Notification setting: pushes when the partner says thanks."
   }
 }

@@ -2227,4 +2227,23 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi.';
+
+  @override
+  String get thanksAction => 'Grazie';
+
+  @override
+  String get thanksDone => 'Ringraziato';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name ti ha ringraziato per $what';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name ti ha ringraziato';
+  }
+
+  @override
+  String get notifThanks => 'Ringraziamenti';
 }

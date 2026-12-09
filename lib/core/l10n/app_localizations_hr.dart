@@ -2248,4 +2248,23 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.';
+
+  @override
+  String get thanksAction => 'Hvala';
+
+  @override
+  String get thanksDone => 'Zahvaljeno';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name: zahvala za „$what”';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name ti zahvaljuje';
+  }
+
+  @override
+  String get notifThanks => 'Zahvale';
 }

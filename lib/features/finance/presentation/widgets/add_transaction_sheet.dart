@@ -20,6 +20,9 @@ import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
+import '../../../thanks/domain/thanks_target.dart';
+import '../../../thanks/presentation/widgets/thanks_target_button.dart';
+import '../../domain/entities/category.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/monthly_budget.dart';
 import '../bloc/add_transaction_cubit.dart';
@@ -109,6 +112,16 @@ bool _exceedsFundBalance(
     currency: getIt<CurrentPartnership>().currency,
   );
   return amount != null && amount > state.fundBalance!;
+}
+
+/// What the partner's push calls the expense: its note, else its category.
+String? _thanksLabel(AddTransactionEditing state) {
+  final String note = state.note.trim();
+  if (note.isNotEmpty) return note;
+  for (final Category c in state.categories) {
+    if (c.id == state.categoryId) return c.name;
+  }
+  return null;
 }
 
 /// The amount-first add/edit transaction screen, top to bottom: a header
@@ -286,6 +299,20 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                     (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),
                   ),
                 ),
+                if (cubit.canThankPartner)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space6,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ThanksTargetButton(
+                        kind: ThanksKind.transaction,
+                        targetId: cubit.prefill!.editing!.id,
+                        label: _thanksLabel(state),
+                      ),
+                    ),
+                  ),
                 if (state.receipts.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(

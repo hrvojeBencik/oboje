@@ -618,5 +618,10 @@
   "whatsNew110MomentsTitle": "Male zahvale i mjesečni sažetak",
   "whatsNew110MomentsBody": "Pošalji malu zahvalu i podsjeti se zajedničkih trenutaka u mjesečnom sažetku.",
   "whatsNew110CalendarFixesTitle": "Popravci kalendara",
-  "whatsNew110CalendarFixesBody": "Događaji čuvaju datum koji odabereš, a odbrojavanja su točna."
+  "whatsNew110CalendarFixesBody": "Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.",
+  "thanksAction": "Hvala",
+  "thanksDone": "Zahvaljeno",
+  "activityThankedYou": "{name}: zahvala za „{what}”",
+  "activityThankedYouPlain": "{name} ti zahvaljuje",
+  "notifThanks": "Zahvale"
 }

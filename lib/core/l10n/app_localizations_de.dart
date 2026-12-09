@@ -2220,4 +2220,23 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Termine behalten genau das gewählte Datum und Countdowns stimmen.';
+
+  @override
+  String get thanksAction => 'Danke';
+
+  @override
+  String get thanksDone => 'Bedankt';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name hat sich bei dir für $what bedankt';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name hat sich bei dir bedankt';
+  }
+
+  @override
+  String get notifThanks => 'Dankeschöns';
 }

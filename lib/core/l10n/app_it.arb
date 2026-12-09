@@ -618,5 +618,10 @@
   "whatsNew110MomentsTitle": "Piccoli grazie e riepilogo mensile",
   "whatsNew110MomentsBody": "Invia piccoli grazie e rivivi il vostro tempo insieme con un riepilogo ogni mese.",
   "whatsNew110CalendarFixesTitle": "Correzioni del calendario",
-  "whatsNew110CalendarFixesBody": "Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi."
+  "whatsNew110CalendarFixesBody": "Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi.",
+  "thanksAction": "Grazie",
+  "thanksDone": "Ringraziato",
+  "activityThankedYou": "{name} ti ha ringraziato per {what}",
+  "activityThankedYouPlain": "{name} ti ha ringraziato",
+  "notifThanks": "Ringraziamenti"
 }

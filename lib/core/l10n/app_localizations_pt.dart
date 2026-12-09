@@ -2221,4 +2221,23 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.';
+
+  @override
+  String get thanksAction => 'Obrigado';
+
+  @override
+  String get thanksDone => 'Agradecido';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name agradeceu a você por $what';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name agradeceu a você';
+  }
+
+  @override
+  String get notifThanks => 'Agradecimentos';
 }

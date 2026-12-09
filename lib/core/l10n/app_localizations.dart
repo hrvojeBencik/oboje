@@ -3833,6 +3833,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Events keep the date you picked, and countdowns are right.'**
   String get whatsNew110CalendarFixesBody;
+
+  /// Small heart button that sends the partner a thank-you.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks'**
+  String get thanksAction;
+
+  /// The thank-you button after it was tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanked'**
+  String get thanksDone;
+
+  /// Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you for {what}'**
+  String activityThankedYou(String name, String what);
+
+  /// Home activity line: the partner thanked you (no detail).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you'**
+  String activityThankedYouPlain(String name);
+
+  /// Notification setting: pushes when the partner says thanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-yous'**
+  String get notifThanks;
 }
 
 class _AppLocalizationsDelegate

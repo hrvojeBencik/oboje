@@ -2208,4 +2208,23 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.';
+
+  @override
+  String get thanksAction => 'Teşekkürler';
+
+  @override
+  String get thanksDone => 'Teşekkür edildi';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name, $what için sana teşekkür etti';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name sana teşekkür etti';
+  }
+
+  @override
+  String get notifThanks => 'Teşekkürler';
 }
