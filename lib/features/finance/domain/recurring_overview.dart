@@ -1,4 +1,5 @@
 import '../../../core/db/converters.dart' show Frequency, TransactionType;
+import '../../../core/util/calendar_days.dart';
 import 'entities/recurring_rule.dart';
 
 /// The groups the Recurring screen shows, in this order.
@@ -126,10 +127,6 @@ RecurringRule? nextUpcomingRule(List<RecurringRule> rules) {
 /// Calendar days from [now] to [next]; a date already passed counts as
 /// today (the materializer catches it up on the next launch).
 int daysUntil(DateTime next, DateTime now) {
-  final int days = DateTime.utc(
-    next.year,
-    next.month,
-    next.day,
-  ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  final int days = calendarDaysBetween(now, next);
   return days < 0 ? 0 : days;
 }

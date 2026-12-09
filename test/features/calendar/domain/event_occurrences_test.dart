@@ -325,5 +325,18 @@ void main() {
       );
       expect(nextOccurrence(once, DateTime(2026, 3, 21)), isNull);
     });
+
+    test('an all-day event happening today is still the next occurrence '
+        'later in the day', () {
+      final Event todayAllDay = _event(DateTime(2026, 3, 15), allDay: true);
+      expect(
+        nextOccurrence(todayAllDay, DateTime(2026, 3, 15, 15, 0))?.start,
+        DateTime(2026, 3, 15),
+      );
+      expect(
+        nextOccurrence(todayAllDay, DateTime(2026, 3, 16, 0, 0)),
+        isNull,
+      );
+    });
   });
 }

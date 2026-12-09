@@ -146,7 +146,7 @@ class _AddEventSheetState extends State<AddEventSheet> {
   Widget _body(BuildContext context, AddEventEditing state) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AddEventCubit cubit = context.read<AddEventCubit>();
-    final DateTime now = DateTime.now();
+    final DateTime now = cubit.now;
     final bool canSave =
         state.title.trim().isNotEmpty &&
         !state.submitting &&

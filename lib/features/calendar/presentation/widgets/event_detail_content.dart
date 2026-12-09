@@ -15,7 +15,9 @@ import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../domain/entities/event.dart';
+import '../../domain/event_occurrences.dart';
 import '../../domain/reminder_option.dart';
 import '../bloc/event_detail_cubit.dart';
 import '../repeat_rule_label.dart';
@@ -93,14 +95,9 @@ class EventDetailContent extends StatelessWidget {
   }
 
   static int _countdownDays(Event event, DateTime now) {
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime startsLocal = event.startsAt.toLocal();
-    final DateTime eventDay = DateTime(
-      startsLocal.year,
-      startsLocal.month,
-      startsLocal.day,
-    );
-    return eventDay.difference(today).inDays;
+    final DateTime target =
+        nextOccurrence(event, now)?.start ?? event.startsAt;
+    return calendarDaysBetween(now, target);
   }
 
   static String _timeCaption(

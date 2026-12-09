@@ -166,12 +166,13 @@ Future<void> showEventRepeatPicker(BuildContext context, AddEventCubit cubit) {
                 value: eventDayLabel(
                   l10n,
                   until,
-                  DateTime.now(),
+                  cubit.now,
                   relative: false,
                 ),
                 onTap: () => unawaited(
                   _pickDate(
                     sheetContext,
+                    now: cubit.now,
                     initial: until,
                     first: dateOnly(state.startsAt),
                     onPicked: cubit.selectRepeatUntil,
@@ -320,11 +321,11 @@ String reminderOptionLabel(AppLocalizations l10n, ReminderOption option) =>
 /// Opens the themed Material date dialog and reports the choice.
 Future<void> _pickDate(
   BuildContext context, {
+  required DateTime now,
   required DateTime initial,
   required DateTime first,
   required ValueChanged<DateTime> onPicked,
 }) async {
-  final DateTime now = DateTime.now();
   final DateTime? picked = await showDatePicker(
     context: context,
     initialDate: initial.isBefore(first) ? first : initial,
@@ -340,7 +341,14 @@ Future<void> _pickDate(
 /// Picks the last day of an all-day event (not before [first]).
 Future<void> pickEventLastDay(
   BuildContext context, {
+  required DateTime now,
   required DateTime initial,
   required DateTime first,
   required ValueChanged<DateTime> onPicked,
-}) => _pickDate(context, initial: initial, first: first, onPicked: onPicked);
+}) => _pickDate(
+  context,
+  now: now,
+  initial: initial,
+  first: first,
+  onPicked: onPicked,
+);

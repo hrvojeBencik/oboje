@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/db/date_only.dart';
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/util/calendar_days.dart';
 import 'bloc/add_event_state.dart';
 
 /// "Today", "Tomorrow" (when [relative]), or "Sat 21 Nov" (with the year when it is not the
@@ -13,12 +14,11 @@ String eventDayLabel(
   DateTime now, {
   bool relative = true,
 }) {
-  final DateTime d = dateOnly(day);
-  final DateTime today = dateOnly(now);
-  if (relative && d == today) return l10n.today;
-  if (relative && d == DateTime(today.year, today.month, today.day + 1)) {
-    return l10n.tomorrow;
-  }
+  final DateTime d = dateOnly(day.toLocal());
+  final DateTime today = dateOnly(now.toLocal());
+  final int diff = calendarDaysBetween(today, d);
+  if (relative && diff == 0) return l10n.today;
+  if (relative && diff == 1) return l10n.tomorrow;
   return DateFormat(d.year == today.year ? 'EEE d MMM' : 'EEE d MMM y')
       .format(d);
 }
@@ -43,10 +43,11 @@ String eventTimeLabel(
 ) {
   if (state.allDay) return l10n.allDay;
   final DateFormat hm = DateFormat('HH:mm');
-  final String start = hm.format(state.startsAt);
-  final DateTime? end = state.endsAt;
+  final DateTime startLocal = state.startsAt.toLocal();
+  final String start = hm.format(startLocal);
+  final DateTime? end = state.endsAt?.toLocal();
   if (end == null) return start;
-  final String endLabel = dateOnly(end) == dateOnly(state.startsAt)
+  final String endLabel = isSameCalendarDay(end, startLocal)
       ? hm.format(end)
       : '${eventDayLabel(l10n, end, now)} ${hm.format(end)}';
   return l10n.eventSummaryRange(start, endLabel);

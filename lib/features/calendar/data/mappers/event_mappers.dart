@@ -10,8 +10,8 @@ extension EventRowMapper on EventRow {
   domain.Event toEntity() => domain.Event(
     id: id,
     title: title,
-    startsAt: startsAt,
-    endsAt: endsAt,
+    startsAt: startsAt.toLocal(),
+    endsAt: endsAt?.toLocal(),
     allDay: allDay,
     location: location,
     category: category,

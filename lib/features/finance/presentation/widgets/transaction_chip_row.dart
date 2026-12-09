@@ -8,6 +8,7 @@ import '../../../../core/db/converters.dart' show Frequency, Payer;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
@@ -42,11 +43,9 @@ class TransactionChipRow extends StatelessWidget {
     final bool isFund = state.type == AddTransactionType.fund;
     final String partner = state.partnerName ?? l10n.formerPartner;
     final DateTime now = DateTime.now();
-    final bool isToday = isSameDay(state.date, now);
-    final bool isYesterday = isSameDay(
-      state.date,
-      now.subtract(const Duration(days: 1)),
-    );
+    final int daysAgo = calendarDaysBetween(state.date, now);
+    final bool isToday = daysAgo == 0;
+    final bool isYesterday = daysAgo == 1;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
