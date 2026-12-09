@@ -5,9 +5,9 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/db/date_only.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../core/util/clock.dart';
 import '../../domain/entities/event.dart';
-import '../../domain/event_occurrences.dart' show daysBetween;
 import '../../domain/reminder_option.dart';
 import '../../domain/usecases/add_event_use_case.dart';
 import '../../domain/usecases/delete_event_use_case.dart';
@@ -29,15 +29,17 @@ class AddEventCubit extends Cubit<AddEventState> {
     this._addEvent,
     this._updateEvent,
     this._deleteEvent,
-    Clock clock,
+    this._clock,
   ) : super(
         AddEventState.editing(
           title: editing?.title ?? '',
-          startsAt: editing?.startsAt ?? _defaultStart(clock.now(), initialDay),
+          startsAt:
+              editing?.startsAt.toLocal() ??
+              _defaultStart(_clock.now(), initialDay),
           endsAt: editing != null
-              ? editing.endsAt
+              ? editing.endsAt?.toLocal()
               : _defaultStart(
-                  clock.now(),
+                  _clock.now(),
                   initialDay,
                 ).add(const Duration(hours: 1)),
           repeatRule: editing?.repeatRule ?? RepeatRule.never,
@@ -72,6 +74,11 @@ class AddEventCubit extends Cubit<AddEventState> {
   final AddEventUseCase _addEvent;
   final UpdateEventUseCase _updateEvent;
   final DeleteEventUseCase _deleteEvent;
+  final Clock _clock;
+
+  /// Local wall-clock "now" from the injected [Clock], so the sheet and its
+  /// pickers agree with the cubit on what day today is.
+  DateTime get now => _clock.now().toLocal();
 
   /// Time of day and length remembered while all-day is on, so turning it
   /// off again gives the event its old slot back.
@@ -83,12 +90,17 @@ class AddEventCubit extends Cubit<AddEventState> {
   bool get isEditing => editing != null;
 
   /// The next full hour after [now] on [day] (default: today), the default
-  /// start for a new event. On another day the hour is capped at 23:00.
+  /// start for a new event. Capped at 23:00 so opening the sheet between
+  /// 23:00 and 23:59 never silently rolls over to tomorrow 00:00.
   static DateTime _defaultStart(DateTime now, DateTime? day) {
-    if (day == null) {
-      return DateTime(now.year, now.month, now.day, now.hour + 1);
-    }
-    return DateTime(day.year, day.month, day.day, math.min(now.hour + 1, 23));
+    final DateTime localNow = now.toLocal();
+    final DateTime base = day == null ? localNow : dateOnly(day);
+    return DateTime(
+      base.year,
+      base.month,
+      base.day,
+      math.min(localNow.hour + 1, 23),
+    );
   }
 
   void titleChanged(String title) {
@@ -126,7 +138,7 @@ class AddEventCubit extends Cubit<AddEventState> {
           ? DateTime(
               end.year,
               end.month,
-              end.day + daysBetween(current.startsAt, newStart),
+              end.day + calendarDaysBetween(current.startsAt, newStart),
             )
           : end.add(newStart.difference(current.startsAt));
     }
@@ -230,11 +242,26 @@ class AddEventCubit extends Cubit<AddEventState> {
     if (allDay) {
       _clockBeforeAllDay = (s.hour, s.minute);
       _lengthBeforeAllDay = end?.difference(s);
+      // A timed event ending at exact midnight (e.g. 23:00 – 00:00) does not
+      // cover the next day.
+      final DateTime? allDayEnd;
+      if (end == null) {
+        allDayEnd = null;
+      } else if (end.isAfter(s) &&
+          end.hour == 0 &&
+          end.minute == 0 &&
+          end.second == 0 &&
+          end.millisecond == 0 &&
+          end.microsecond == 0) {
+        allDayEnd = addCalendarDays(end, -1);
+      } else {
+        allDayEnd = _midnight(end);
+      }
       emit(
         current.copyWith(
           allDay: true,
           startsAt: _midnight(s),
-          endsAt: end == null ? null : _midnight(end),
+          endsAt: allDayEnd,
         ),
       );
       return;
