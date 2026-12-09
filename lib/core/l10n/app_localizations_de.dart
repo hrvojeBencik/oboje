@@ -593,7 +593,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Dadurch werden dein $appName-Konto und dein Profil endgültig gelöscht und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen.\n\nDein Partner kehrt in den eigenen Bereich zurück. Was ihr geteilt habt, bleibt ohne deinen Namen gespeichert, wird in der App aber nicht mehr angezeigt.\n\nÄnderungen, die noch nicht synchronisiert wurden, gehen möglicherweise verloren.';
+    return 'Dadurch werden dein $appName-Konto und dein Profil endgültig gelöscht und du wirst auf allen Geräten abgemeldet. Das lässt sich nicht rückgängig machen.\n\nDein Partner behält den gemeinsamen Bereich mit allen Listen, Ausgaben und Terminen als seinen eigenen. Was nur für dich war, wird gelöscht.\n\nÄnderungen, die noch nicht synchronisiert wurden, gehen möglicherweise verloren.';
   }
 
   @override
@@ -1497,6 +1497,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Dein Partner ist beigetreten';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name hat das Konto gelöscht. Deine Listen, Ausgaben und Termine sind weiterhin da.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Dein Partner hat das Konto gelöscht. Deine Listen, Ausgaben und Termine sind weiterhin da.';
 
   @override
   String get pinHintTitle => 'Termin anheften';

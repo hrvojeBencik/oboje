@@ -76,4 +76,55 @@ void main() {
     await stopBackgroundServices();
     await tester.pump(const Duration(milliseconds: 1));
   });
+
+  testWidgets('the partner deleting their account keeps the user in the '
+      'space, on Home, with a one-time message', (WidgetTester tester) async {
+    await tester.pumpWidget(const ObojeApp());
+    (getIt<AuthRepository>() as FakeAuthRepository).setUser(
+      const AuthUser(id: 'test-user', email: 'test@oboje.test'),
+    );
+    (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
+      const Profile(userId: 'test-user', displayName: 'Mia'),
+    );
+    final FakePartnershipRepository partnerships =
+        getIt<PartnershipRepository>() as FakePartnershipRepository;
+    partnerships.setCurrent(_partnership());
+    getIt<SessionCubit>().start();
+    await tester.pumpAndSettle();
+
+    final AppRouter router = getIt<AppRouter>();
+    expect(router.current.name, HomeShellRoute.name);
+
+    partnerships.setCurrent(
+      Partnership(
+        id: 'p1',
+        user1Id: 'test-user',
+        inviteCode: 'N3W0DE',
+        inviteExpiresAt: DateTime.utc(2026, 12, 13),
+        status: PartnershipStatus.pending,
+        currency: 'EUR',
+      ),
+    );
+    await tester.pump();
+    // The announcer reads the mirrored profile from the real database.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(router.current.name, HomeShellRoute.name);
+    expect(
+      find.text(
+        'Your partner deleted their account. Your lists, money and dates are '
+        'still here.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+    await stopBackgroundServices();
+    await tester.pump(const Duration(milliseconds: 1));
+  });
 }

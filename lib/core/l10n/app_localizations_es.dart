@@ -592,7 +592,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja vuelve a su propio espacio. Lo que compartieron queda guardado sin tu nombre, pero la app ya no lo muestra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
+    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja se queda con el espacio que compartían, con todas sus listas, dinero y fechas, como suyo. Lo que era solo tuyo se borra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
   }
 
   @override
@@ -1503,6 +1503,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Tu pareja se ha unido';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Tu pareja eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
 
   @override
   String get pinHintTitle => 'Fija un evento';

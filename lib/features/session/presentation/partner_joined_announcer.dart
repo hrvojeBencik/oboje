@@ -51,6 +51,35 @@ class PartnerJoinedAnnouncer {
     );
   }
 
+  /// Announces that the partner of [before] (a shared space) deleted their
+  /// account and [me] now has the space to themselves. The name comes from
+  /// the profile mirrored while they were paired: the server no longer has
+  /// it, so nothing is waited for, and no name is made up when there is none.
+  Future<void> announcePartnerLeft(Partnership before, AuthUser me) async {
+    final String? partnerId = before.user1Id == me.id
+        ? before.user2Id
+        : before.user1Id;
+    String name = '';
+    if (partnerId != null) {
+      final ProfileRow? row = await _db.partnershipDao.getProfile(partnerId);
+      name = firstName(row?.displayName);
+    }
+    final BuildContext? context = _rootNavigator.overlayContext;
+    if (context == null || !context.mounted) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    AppHaptics.success();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 6),
+        content: AppSnackBarContent(
+          message: name.isEmpty
+              ? l10n.partnerDeletedAccountGeneric
+              : l10n.partnerDeletedAccount(name),
+        ),
+      ),
+    );
+  }
+
   Future<String?> _partnerDisplayName(String partnerId) async {
     try {
       final ProfileRow? row = await _db.partnershipDao

@@ -586,7 +586,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin kendi alanına döner. Paylaştığınız her şey adın olmadan onun için saklanır, ancak uygulama artık göstermez.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
+    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin paylaştığınız alanı, tüm listeleriniz, paranız ve tarihlerinizle birlikte kendi alanı olarak tutar. Yalnızca sana ait olanlar silinir.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
   }
 
   @override
@@ -1486,6 +1486,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Partnerin katıldı';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name hesabını sildi. Listelerin, paran ve tarihlerin hâlâ burada.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Partnerin hesabını sildi. Listelerin, paran ve tarihlerin hâlâ burada.';
 
   @override
   String get pinHintTitle => 'Bir etkinliği sabitle';

@@ -593,7 +593,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Cela supprime définitivement ton compte $appName et ton profil, et te déconnecte de tous tes appareils. Cette action est irréversible.\n\nTon partenaire revient dans son propre espace. Ce que vous avez partagé reste stocké de son côté sans ton nom, mais l’appli ne l’affiche plus.\n\nLes modifications pas encore synchronisées peuvent être perdues.';
+    return 'Cela supprime définitivement ton compte $appName et ton profil, et te déconnecte de tous tes appareils. Cette action est irréversible.\n\nTon partenaire garde l’espace que vous partagiez, avec toutes vos listes, votre argent et vos dates, comme son propre espace. Ce qui n’était que pour toi est effacé.\n\nLes modifications pas encore synchronisées peuvent être perdues.';
   }
 
   @override
@@ -1506,6 +1506,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Ton partenaire a rejoint';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name a supprimé son compte. Tes listes, ton argent et tes dates sont toujours là.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Ton partenaire a supprimé son compte. Tes listes, ton argent et tes dates sont toujours là.';
 
   @override
   String get pinHintTitle => 'Épingler un événement';

@@ -376,6 +376,95 @@ void main() {
     verify(() => profileRepository.watchUser('u2')).called(1);
   });
 
+  test('the partner deleting their account turns the shared space into a '
+      'solo one: no sign-out, no wipe, no restart of sync', () async {
+    final cubit = buildCubit();
+    final List<SessionState> states = <SessionState>[];
+    cubit.stream.listen(states.add);
+    cubit.start();
+    authController.add(user);
+    profileController.add(profileWithName);
+    partnershipController.add(activePartnership);
+    await _flush();
+    expect(currentPartnership.partnerId, 'u2');
+    await db.listsDao.upsertList(_listRow('l1', 'p1'));
+    states.clear();
+
+    // delete_account() on the server: same row, user2 gone, pending again,
+    // with a fresh invite code.
+    final Partnership kept = Partnership(
+      id: 'p1',
+      user1Id: 'u1',
+      inviteCode: 'N3W0DE',
+      inviteExpiresAt: DateTime.utc(2026, 12, 13),
+      status: PartnershipStatus.pending,
+      currency: 'EUR',
+    );
+    partnershipController.add(kept);
+    await _flush();
+
+    expect(cubit.state, SessionState.ready(user, kept));
+    expect(states.whereType<SessionSignedOut>(), isEmpty);
+    expect(states.whereType<SessionSettingUp>(), isEmpty);
+    expect(currentPartnership.partnershipId, 'p1');
+    expect(currentPartnership.partnerId, isNull);
+    expect(currentPartnership.isSolo, isTrue);
+    verify(() => syncEngine.start('p1')).called(1);
+    verifyNever(() => syncEngine.stop());
+    verifyNever(() => partnershipRepository.create(
+      currency: any(named: 'currency'),
+    ));
+    expect(await db.listsDao.getLists('p1'), hasLength(1));
+  });
+
+  test('the partner deleting their account while offline: the next remote '
+      'read after a local shared state ends in the same solo space', () async {
+    final cubit = buildCubit();
+    // The shared space is mirrored locally from the last session.
+    await db.partnershipDao.applyRemote(
+      PartnershipRow(
+        id: 'p1',
+        user1Id: 'u1',
+        user2Id: 'u2',
+        inviteCode: 'K7M2QX',
+        inviteExpiresAt: DateTime.utc(2026, 9, 12),
+        status: PartnershipStatus.active,
+        currency: 'EUR',
+        createdAt: DateTime.utc(2026, 9, 1),
+        updatedAt: DateTime.utc(2026, 9, 13),
+      ),
+    );
+    await db.partnershipDao.applyRemoteProfile(
+      ProfileRow(
+        userId: 'u1',
+        displayName: 'Mia',
+        updatedAt: DateTime.utc(2026, 9, 1),
+      ),
+    );
+    cubit.start();
+    authController.add(user);
+    await _flush();
+    expect(cubit.state, isA<SessionReady>());
+    expect((cubit.state as SessionReady).partnership.isSolo, isFalse);
+
+    profileController.add(profileWithName);
+    partnershipController.add(
+      Partnership(
+        id: 'p1',
+        user1Id: 'u1',
+        inviteCode: 'N3W0DE',
+        inviteExpiresAt: DateTime.utc(2026, 12, 13),
+        status: PartnershipStatus.pending,
+        currency: 'EUR',
+      ),
+    );
+    await _flush();
+
+    expect((cubit.state as SessionReady).partnership.isSolo, isTrue);
+    expect(currentPartnership.partnershipId, 'p1');
+    expect(currentPartnership.isSolo, isTrue);
+  });
+
   test('the inviter is counted when the partner joins', () async {
     final List<AnalyticsRecord> records = <AnalyticsRecord>[];
     Analytics.debugRecorder = records.add;

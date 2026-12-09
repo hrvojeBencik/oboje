@@ -1127,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.'**
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps the space you shared, with all your lists, money and dates, as their own. What you did only for yourself is erased.\n\nChanges that have not synced yet may be lost.'**
   String settingsDeleteAccountBody(String appName);
 
   /// No description provided for @settingsDeleteAccountBodySolo.
@@ -2652,6 +2652,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your partner joined'**
   String get partnerJoinedGeneric;
+
+  /// Toast shown once on the remaining partner's phone when the other partner deleted their account; the shared space stays with them. {name} is the first name of the partner who left.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted their account. Your lists, money and dates are still here.'**
+  String partnerDeletedAccount(String name);
+
+  /// Same toast when the leaving partner's name is not known on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner deleted their account. Your lists, money and dates are still here.'**
+  String get partnerDeletedAccountGeneric;
 
   /// No description provided for @pinHintTitle.
   ///
