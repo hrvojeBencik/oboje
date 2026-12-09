@@ -14,13 +14,32 @@ import java.util.Calendar
 import java.util.Locale
 
 /** One upcoming event as the snapshot writes it, with its countdown for [today]. */
-class UpcomingEvent(json: JSONObject, today: String) {
+class UpcomingEvent(
+    json: JSONObject,
+    today: String,
+    tomorrow: String = "",
+    todayText: String? = null,
+    tomorrowText: String? = null,
+) {
     val id: String = json.optString("id")
     val title: String = json.optString("title")
     val location: String? = if (json.isNull("location")) null else json.optString("location").ifEmpty { null }
+    val day: String = json.optString("day")
+    val date: String = json.optString("date")
+    val time: String = json.optString("time")
+    val allDay: Boolean = json.optBoolean("allDay", false)
+    val personal: Boolean = json.optBoolean("personal", false)
 
     /** "Mon, 23 Nov · 18:30" (or "· All day"). */
-    val dateLine: String = "${json.optString("date")} · ${json.optString("time")}"
+    val dateLine: String = "$date · $time"
+
+    /** "Today", "Tomorrow", or the formatted calendar date ("Wed, 16 Dec"). */
+    fun dayLabel(today: String, tomorrow: String, todayText: String, tomorrowText: String): String =
+        when (day) {
+            today -> todayText
+            tomorrow -> tomorrowText
+            else -> date
+        }
 
     /** "Today", "Tomorrow", "In 3 days" as it reads on [today]. */
     val countdown: String = run {
@@ -32,7 +51,11 @@ class UpcomingEvent(json: JSONObject, today: String) {
                 if (entry.optString("day") == today) match = entry.optString("when")
             }
         }
-        match ?: json.optString("when")
+        match ?: when {
+            todayText != null && day == today -> todayText
+            tomorrowText != null && tomorrow.isNotEmpty() && day == tomorrow -> tomorrowText
+            else -> json.optString("when")
+        }
     }
 }
 
@@ -50,13 +73,28 @@ class WidgetSnapshot(private val json: JSONObject?) {
      * the app writes a few upcoming ones, so the widget moves on to the
      * next by itself after midnight. `null` when there is none.
      */
-    fun upcoming(today: String): UpcomingEvent? {
-        val array = json?.optJSONArray("events") ?: return null
+    fun upcoming(today: String, tomorrow: String = Companion.tomorrow()): UpcomingEvent? =
+        upcomingEvents(today, limit = 1, tomorrow = tomorrow).firstOrNull()
+
+    /**
+     * Up to [limit] events whose day has not passed on [today] (`yyyy-MM-dd`),
+     * in chronological order.
+     */
+    fun upcomingEvents(
+        today: String,
+        limit: Int,
+        tomorrow: String = Companion.tomorrow(),
+    ): List<UpcomingEvent> {
+        val array = json?.optJSONArray("events") ?: return emptyList()
+        val result = ArrayList<UpcomingEvent>(limit)
         for (i in 0 until array.length()) {
+            if (result.size >= limit) break
             val event = array.optJSONObject(i) ?: continue
-            if (event.optString("day") >= today) return UpcomingEvent(event, today)
+            if (event.optString("day") >= today) {
+                result.add(UpcomingEvent(event, today, tomorrow, todayText, tomorrowText))
+            }
         }
-        return null
+        return result
     }
 
     val listId: String? get() = json?.optJSONObject("list")?.optString("id")?.ifEmpty { null }
@@ -79,6 +117,12 @@ class WidgetSnapshot(private val json: JSONObject?) {
     val noUpcoming: String get() = string("noUpcoming", "No upcoming dates")
     val noUpcomingHint: String get() = string("noUpcomingHint", "Add a date to see it here.")
     val addExpense: String get() = string("addExpense", "Add expense")
+    val upcomingTitle: String get() = string("upcomingTitle", "Upcoming")
+    val nothingPlanned: String get() = string("nothingPlanned", "Nothing planned")
+    val addDateHint: String get() = string("addDateHint", "Add a date")
+    val todayText: String get() = string("today", "Today")
+    val tomorrowText: String get() = string("tomorrow", "Tomorrow")
+    val justMe: String get() = string("justMe", "Just me")
 
     companion object {
         private const val KEY = "oboje_widget_snapshot"
@@ -92,8 +136,18 @@ class WidgetSnapshot(private val json: JSONObject?) {
             }
         }
 
-        /** Today's date as the snapshot's `next.days[].day` spells it. */
+        /** Today's date as the snapshot's `events[].day` spells it. */
         fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+
+        /** Tomorrow's date as the snapshot's `events[].day` spells it. */
+        fun tomorrow(): String {
+            val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
+            return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+        }
+
+        /** Deep link opening an event in the calendar (`oboje://calendar?event=<id>`). */
+        fun eventUri(eventId: String): Uri =
+            Uri.parse("oboje://calendar").buildUpon().appendQueryParameter("event", eventId).build()
 
         /**
          * Asks for one redraw of [provider]'s widgets shortly after the next

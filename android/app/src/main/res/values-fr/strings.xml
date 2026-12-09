@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_date_name">Prochaine date</string>
+    <string name="widget_next_date_description">Votre prochaine date partagée, avec compte à rebours.</string>
+    <string name="widget_upcoming_name">À venir</string>
+    <string name="widget_upcoming_description">Vos prochaines dates du calendrier, groupées par jour.</string>
+    <string name="widget_quick_expense_name">Dépense rapide</string>
+    <string name="widget_quick_expense_description">Ajoutez une dépense en un geste.</string>
+    <string name="widget_shopping_name">Liste de courses</string>
+    <string name="widget_shopping_description">Votre liste la plus récente, articles à prendre en premier.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_countdown">Demain</string>
+    <string name="widget_preview_event_title">Dîner chez Nonna</string>
+    <string name="widget_preview_event_date">sam. 28 nov. · 19:30</string>
+    <string name="widget_preview_event_day">sam. 28 nov.</string>
+    <string name="widget_preview_event_time">19:30</string>
+    <string name="widget_preview_event_location">Chez Nonna</string>
+    <string name="widget_preview_upcoming_header">À venir</string>
+    <string name="widget_preview_today">Aujourd’hui</string>
+    <string name="widget_preview_tomorrow">Demain</string>
+    <string name="widget_preview_all_day">Toute la journée</string>
+    <string name="widget_preview_upcoming_e2">Week-end escapade</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Dentiste</string>
+    <string name="widget_preview_add_expense">Ajouter une dépense</string>
+    <string name="widget_preview_list">Courses</string>
+    <string name="widget_preview_item1">Pain au levain</string>
+    <string name="widget_preview_item2">Tomates</string>
+    <string name="widget_preview_item3">Huile d’olive</string>
+    <string name="widget_preview_item4">Parmesan</string>
+</resources>
