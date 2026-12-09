@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/router/root_navigator.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
 import '../../../../core/theme/theme.dart';
@@ -20,6 +21,11 @@ import '../../../onboarding/domain/first_run_gate.dart';
 import '../../../push/presentation/widgets/push_primer.dart';
 import '../../../onboarding/presentation/screens/onboarding_screen.dart';
 import '../../../lists/domain/usecases/create_list_use_case.dart';
+import '../../../shortcuts/data/deep_link_service.dart';
+import '../../../shortcuts/domain/app_action_dispatcher.dart';
+import '../../../whats_new/domain/entities/whats_new_release.dart';
+import '../../../whats_new/domain/whats_new_gate.dart';
+import '../../../whats_new/presentation/widgets/whats_new_sheet.dart';
 import '../../../../core/db/converters.dart' show ListType;
 import '../widgets/quick_add_sheet.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
@@ -77,11 +83,52 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _onFirstFrame());
   }
 
-  /// First-run onboarding, then (once) the notifications primer.
+  /// First-run onboarding, then (once) the notifications primer, then (once
+  /// per updated version) the "What's new" sheet over Home.
   Future<void> _onFirstFrame() async {
+    final WhatsNewGate whatsNew = getIt<WhatsNewGate>();
+    // Sample before `FirstRunGate` claims the onboarding key so a fresh
+    // install is never mistaken for a 1.0.x upgrade.
+    final bool hadPriorInstall = await whatsNew.hasPriorInstallSignal();
     await _maybeFirstRun();
     if (!mounted) return;
     await maybeShowPushPrimer(context);
+    if (!mounted) return;
+    await _maybeShowWhatsNew(whatsNew, hadPriorInstall: hadPriorInstall);
+  }
+
+  /// Shows the "What's new" bottom sheet once after an update, only when Home
+  /// is unobstructed (no pushed route, no modal/paywall, no deep link flow).
+  Future<void> _maybeShowWhatsNew(
+    WhatsNewGate gate, {
+    required bool hadPriorInstall,
+  }) async {
+    final WhatsNewRelease? release = await gate.pendingRelease(
+      hasPriorInstall: hadPriorInstall,
+    );
+    if (release == null || !mounted || !_canShowWhatsNew()) return;
+    await gate.markSeen(release.version);
+    if (!mounted) return;
+    await showWhatsNewSheet(context, release: release);
+  }
+
+  bool _canShowWhatsNew() {
+    final AppRouter router = getIt<AppRouter>();
+    if (router.current.name != HomeShellRoute.name) return false;
+    final TabsRouter? tabs = router.innerRouterOf<TabsRouter>(
+      HomeShellRoute.name,
+    );
+    if (tabs != null && tabs.activeIndex != 0) return false;
+    if (getIt<RootNavigator>().observer.popupOnTop) return false;
+    if (getIt.isRegistered<AppActionDispatcher>() &&
+        getIt<AppActionDispatcher>().hasPendingAction) {
+      return false;
+    }
+    if (getIt.isRegistered<DeepLinkService>() &&
+        getIt<DeepLinkService>().hasPendingInitialLink) {
+      return false;
+    }
+    return true;
   }
 
   /// Shows the first-run onboarding once per user (see [FirstRunGate]),
