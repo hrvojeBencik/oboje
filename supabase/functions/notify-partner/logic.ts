@@ -6,7 +6,8 @@ export type Kind =
   | "expense"
   | "settle"
   | "event_add"
-  | "event_move";
+  | "event_move"
+  | "thanks";
 
 export interface OutboxRow {
   id: number;
@@ -29,6 +30,8 @@ export interface Prefs {
   expenses: boolean;
   calendar: boolean;
   settle: boolean;
+  /** Absent on rows saved before thank-yous existed: counts as on. */
+  thanks?: boolean;
   quiet_start: string; // "HH:MM" or "HH:MM:SS"
   quiet_end: string;
   tz: string | null;
@@ -40,6 +43,7 @@ export const DEFAULT_PREFS: Prefs = {
   expenses: true,
   calendar: true,
   settle: true,
+  thanks: true,
   quiet_start: "22:00",
   quiet_end: "07:00",
   tz: null,
@@ -162,6 +166,8 @@ export function prefAllows(kind: Kind, prefs: Prefs): boolean {
     case "event_add":
     case "event_move":
       return prefs.calendar;
+    case "thanks":
+      return prefs.thanks !== false;
   }
 }
 
@@ -273,6 +279,8 @@ interface Words {
   settle(who: string, amount: string): string;
   eventAdd(who: string, n: number, item: string): string;
   eventMove(who: string, n: number, item: string): string;
+  /** A thank-you; [item] may be "" (nothing to name), n >= 1. */
+  thanks(who: string, n: number, item: string): string;
   /** "Groceries, Hardware" + 2 -> "Groceries, Hardware and 2 more". */
   more(shown: string, count: number): string;
   /** Phrases of a mixed digest; [where] is the list names. */
@@ -283,6 +291,7 @@ interface Words {
     settled(total: string): string;
     events(n: number): string;
     moved(n: number): string;
+    thanks(n: number): string;
   };
 }
 
@@ -312,6 +321,10 @@ const EN: Words = {
       : `${who} added ${n} events to the calendar`,
   eventMove: (who, n, item) =>
     n === 1 ? `${who} changed ${item}` : `${who} changed ${n} events`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item ? `${who} says thanks for ${item} ♥` : `${who} says thanks ♥`)
+      : `${who} sent you ${n} thank-yous ♥`,
   more: (shown, count) => `${shown} and ${count} more`,
   digest: {
     added: (n, w) => `${n} ${n === 1 ? "item" : "items"} in ${w}`,
@@ -320,6 +333,7 @@ const EN: Words = {
     settled: (t) => sp("settled up", t),
     events: (n) => `${n} new ${n === 1 ? "event" : "events"}`,
     moved: (n) => `${n} ${n === 1 ? "event" : "events"} changed`,
+    thanks: (n) => `${n} ${n === 1 ? "thank-you" : "thank-yous"}`,
   },
 };
 
@@ -351,6 +365,12 @@ const HR: Words = {
     n === 1
       ? `${who}: promijenjen događaj „${item}”`
       : `${who}: promijenjeno ${n} događaja`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item
+        ? `${who} ti zahvaljuje na „${item}” ♥`
+        : `${who} ti zahvaljuje ♥`)
+      : `${who}: ${n} ${hrFew(n) ? "zahvale" : "zahvala"} ♥`,
   more: (shown, count) => `${shown} i još ${count}`,
   digest: {
     added: (n, w) =>
@@ -372,6 +392,7 @@ const HR: Words = {
           "promijenjenih događaja",
         )
       }`,
+    thanks: (n) => `${n} ${hrPlural(n, "zahvala", "zahvale", "zahvala")}`,
   },
 };
 
@@ -402,6 +423,10 @@ const DE: Words = {
     n === 1
       ? `${who} hat ${item} geändert`
       : `${who} hat ${n} Termine geändert`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item ? `${who} sagt Danke für ${item} ♥` : `${who} sagt Danke ♥`)
+      : `${who} hat dir ${n}-mal Danke gesagt ♥`,
   more: (shown, count) => `${shown} und ${count} weitere`,
   digest: {
     added: (n, w) => `${n} ${n === 1 ? "Eintrag" : "Einträge"} in ${w}`,
@@ -410,6 +435,7 @@ const DE: Words = {
     settled: (t) => sp("abgerechnet", t),
     events: (n) => `${n} ${n === 1 ? "neuer Termin" : "neue Termine"}`,
     moved: (n) => `${n} ${n === 1 ? "Termin" : "Termine"} geändert`,
+    thanks: (n) => `${n} ${n === 1 ? "Danke" : "Dankeschöns"}`,
   },
 };
 
@@ -438,6 +464,12 @@ const ES: Words = {
       : `${who} añadió ${n} eventos al calendario`,
   eventMove: (who, n, item) =>
     n === 1 ? `${who} cambió ${item}` : `${who} cambió ${n} eventos`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item
+        ? `${who} te da las gracias por ${item} ♥`
+        : `${who} te da las gracias ♥`)
+      : `${who} te dio las gracias ${n} veces ♥`,
   more: (shown, count) => `${shown} y ${count} más`,
   digest: {
     added: (n, w) => `${n} ${n === 1 ? "elemento" : "elementos"} en ${w}`,
@@ -446,6 +478,7 @@ const ES: Words = {
     settled: (t) => sp("cuentas saldadas:", t),
     events: (n) => `${n} ${n === 1 ? "evento nuevo" : "eventos nuevos"}`,
     moved: (n) => `${n} ${n === 1 ? "evento cambiado" : "eventos cambiados"}`,
+    thanks: (n) => `${n} ${n === 1 ? "agradecimiento" : "agradecimientos"}`,
   },
 };
 
@@ -474,6 +507,10 @@ const FR: Words = {
       : `${who} a ajouté ${n} événements à l’agenda`,
   eventMove: (who, n, item) =>
     n === 1 ? `${who} a modifié ${item}` : `${who} a modifié ${n} événements`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item ? `${who} te remercie pour ${item} ♥` : `${who} te remercie ♥`)
+      : `${who} t’a remercié ${n} fois ♥`,
   more: (shown, count) => `${shown} et ${count} autre${count === 1 ? "" : "s"}`,
   digest: {
     added: (n, w) => `${n} ${n === 1 ? "élément" : "éléments"} dans ${w}`,
@@ -484,6 +521,7 @@ const FR: Words = {
       `${n} ${n === 1 ? "nouvel événement" : "nouveaux événements"}`,
     moved: (n) =>
       `${n} ${n === 1 ? "événement modifié" : "événements modifiés"}`,
+    thanks: (n) => `${n} ${n === 1 ? "remerciement" : "remerciements"}`,
   },
 };
 
@@ -514,6 +552,10 @@ const IT: Words = {
     n === 1
       ? `${who} ha modificato ${item}`
       : `${who} ha modificato ${n} eventi`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item ? `${who} ti ringrazia per ${item} ♥` : `${who} ti ringrazia ♥`)
+      : `${who} ti ha ringraziato ${n} volte ♥`,
   more: (shown, count) =>
     count === 1 ? `${shown} e un’altra` : `${shown} e altre ${count}`,
   digest: {
@@ -523,6 +565,7 @@ const IT: Words = {
     settled: (t) => sp("saldato", t),
     events: (n) => `${n} ${n === 1 ? "nuovo evento" : "nuovi eventi"}`,
     moved: (n) => `${n} ${n === 1 ? "evento modificato" : "eventi modificati"}`,
+    thanks: (n) => `${n} ${n === 1 ? "ringraziamento" : "ringraziamenti"}`,
   },
 };
 
@@ -551,6 +594,10 @@ const PT: Words = {
       : `${who} adicionou ${n} eventos à agenda`,
   eventMove: (who, n, item) =>
     n === 1 ? `${who} alterou ${item}` : `${who} alterou ${n} eventos`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item ? `${who} agradece por ${item} ♥` : `${who} agradece ♥`)
+      : `${who} agradeceu ${n} vezes ♥`,
   more: (shown, count) => `${shown} e mais ${count}`,
   digest: {
     added: (n, w) => `${n} ${n === 1 ? "item" : "itens"} em ${w}`,
@@ -559,6 +606,7 @@ const PT: Words = {
     settled: (t) => sp("acerto de", t),
     events: (n) => `${n} ${n === 1 ? "novo evento" : "novos eventos"}`,
     moved: (n) => `${n} ${n === 1 ? "evento alterado" : "eventos alterados"}`,
+    thanks: (n) => `${n} ${n === 1 ? "agradecimento" : "agradecimentos"}`,
   },
 };
 
@@ -590,6 +638,12 @@ const TR: Words = {
     n === 1
       ? `${who}, ${item} etkinliğini değiştirdi`
       : `${who}, ${n} etkinliği değiştirdi`,
+  thanks: (who, n, item) =>
+    n === 1
+      ? (item
+        ? `${who}, ${item} için teşekkür ediyor ♥`
+        : `${who} teşekkür ediyor ♥`)
+      : `${who} sana ${n} kez teşekkür etti ♥`,
   more: (shown, count) => `${shown} ve ${count} liste daha`,
   digest: {
     added: (n, w) => `${n} öğe: ${w}`,
@@ -598,6 +652,7 @@ const TR: Words = {
     settled: (t) => sp(t, "hesaplaşma"),
     events: (n) => `${n} yeni etkinlik`,
     moved: (n) => `${n} etkinlik değişti`,
+    thanks: (n) => `${n} teşekkür`,
   },
 };
 
@@ -674,6 +729,8 @@ function topicLink(rows: OutboxRow[]): string {
       return "oboje://expenses";
     case "settle":
       return "oboje://settle";
+    case "thanks":
+      return "oboje://home";
     case "event_add":
     case "event_move":
       return rows.length === 1 && first.entity_id
@@ -708,6 +765,8 @@ function topicBody(rows: OutboxRow[], who: string, lang: Lang): string {
       return w.eventAdd(who, n, item);
     case "event_move":
       return w.eventMove(who, n, item);
+    case "thanks":
+      return w.thanks(who, n, item);
   }
 }
 
@@ -759,6 +818,8 @@ function digestBody(rows: OutboxRow[], lang: Lang): string {
   if (events.length > 0) parts.push(d.events(events.length));
   const moved = of("event_move");
   if (moved.length > 0) parts.push(d.moved(moved.length));
+  const thanks = of("thanks");
+  if (thanks.length > 0) parts.push(d.thanks(thanks.length));
   const text = parts.join(", ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
