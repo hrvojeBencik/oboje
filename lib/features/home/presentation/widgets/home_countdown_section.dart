@@ -2,9 +2,11 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/clock.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_countdown_card.dart';
@@ -20,20 +22,23 @@ String _subtitle(Event event) {
 /// The pinned-event countdown, or — when nothing is pinned — a hint card
 /// pointing at the Calendar tab, matching `Main.dc.html`.
 class HomeCountdownSection extends StatelessWidget {
-  const HomeCountdownSection({super.key, required this.countdown});
+  const HomeCountdownSection({super.key, required this.countdown, this.now});
 
   final Event? countdown;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
     final Event? event = countdown;
     if (event == null) return const _PinHintCard();
+    final DateTime reference =
+        now ?? (getIt.isRegistered<Clock>() ? getIt<Clock>().now() : DateTime.now());
     return GestureDetector(
       onTap: () => context.router.push(EventDetailRoute(eventId: event.id)),
       child: AppCountdownCard(
         title: event.title,
         target: event.startsAt,
-        now: DateTime.now(),
+        now: reference,
         subtitle: _subtitle(event),
       ),
     );

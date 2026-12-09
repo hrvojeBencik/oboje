@@ -74,13 +74,13 @@ class HomeCubit extends Cubit<HomeState> {
   void start() {
     unawaited(_subscription?.cancel());
     unawaited(_activitySubscription?.cancel());
-    final DateTime now = _clock.now();
+    final DateTime now = _clock.now().toLocal();
     _startedMonth = DateTime(now.year, now.month);
     _subscription =
         combineLatest4(
           _watchLists(),
           _watchMonthSummary(DateTime(now.year, now.month)),
-          _watchUpcoming(now),
+          _watchUpcoming(DateTime(now.year, now.month, now.day)),
           _watchPinned(),
           (
             List<ShoppingList> lists,
@@ -114,7 +114,7 @@ class HomeCubit extends Cubit<HomeState> {
   void refreshMonth() {
     final DateTime? started = _startedMonth;
     if (started == null || isClosed) return;
-    final DateTime now = _clock.now();
+    final DateTime now = _clock.now().toLocal();
     if (DateTime(now.year, now.month) == started) return;
     start();
   }
@@ -161,7 +161,7 @@ class HomeCubit extends Cubit<HomeState> {
         return b.updatedAt.compareTo(a.updatedAt);
       });
 
-    final DateTime now = _clock.now();
+    final DateTime now = _clock.now().toLocal();
     // A repeating event counts as its next occurrence at or after now,
     // re-timed so the UI shows that date; one-offs are unchanged.
     final List<Event> pinnedNext = _nextEvents(streams.pinned, now);

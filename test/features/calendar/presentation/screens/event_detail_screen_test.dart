@@ -7,6 +7,7 @@ import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
 import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
 import 'package:oboje_app/features/calendar/presentation/screens/event_detail_screen.dart';
@@ -174,4 +175,52 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets(
+    'pinned badge counts calendar days across spring-forward DST (2026-03-29)',
+    (tester) async {
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(DateTime(2026, 3, 28, 12)));
+      late Event event;
+      await tester.runAsync(() async {
+        event = await getIt<EventsRepository>().addEvent(
+          title: 'Concert',
+          startsAt: DateTime(2026, 3, 30, 10),
+          isPinned: true,
+        );
+      });
+
+      await pumpDetail(tester, event.id);
+
+      expect(find.textContaining('2 days'), findsOneWidget);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'pinned badge for a repeating series counts down to the next occurrence',
+    (tester) async {
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(DateTime(2026, 3, 18, 12)));
+      late Event event;
+      await tester.runAsync(() async {
+        event = await getIt<EventsRepository>().addEvent(
+          title: 'Weekly run',
+          startsAt: DateTime(2026, 3, 1, 10),
+          repeatRule: RepeatRule.weekly,
+          isPinned: true,
+        );
+      });
+
+      await pumpDetail(tester, event.id);
+
+      // Next Sunday after Wed 18 Mar is Sun 22 Mar (4 days away).
+      expect(find.textContaining('4 days'), findsOneWidget);
+
+      await disposeTree(tester);
+    },
+  );
 }

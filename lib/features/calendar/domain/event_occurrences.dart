@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/db/date_only.dart';
+import '../../../core/util/calendar_days.dart';
 import 'entities/event.dart';
 
 /// One concrete occurrence of an [Event] (the event itself when it does not
@@ -61,11 +62,7 @@ class EventOccurrence {
 }
 
 /// Whole calendar days from [a] to [b], DST-safe.
-int daysBetween(DateTime a, DateTime b) => DateTime.utc(
-  b.year,
-  b.month,
-  b.day,
-).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
+int daysBetween(DateTime a, DateTime b) => calendarDaysBetween(a, b);
 
 int _daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
@@ -89,6 +86,8 @@ List<EventOccurrence> occurrencesInRange(
   DateTime to, {
   int maxOccurrences = 2000,
 }) {
+  final DateTime localFrom = from.toLocal();
+  final DateTime localTo = to.toLocal();
   final DateTime s0 = event.startsAt.toLocal();
   final DateTime? rawEnd = event.endsAt?.toLocal();
   final bool allDay = event.allDay;
@@ -142,9 +141,9 @@ List<EventOccurrence> occurrencesInRange(
   // First candidate index that could still reach `from`: occurrences that
   // start before (from - span) cannot overlap it.
   final DateTime lowDay = DateTime(
-    from.year,
-    from.month,
-    from.day - endOffset - 1,
+    localFrom.year,
+    localFrom.month,
+    localFrom.day - endOffset - 1,
   );
   final int low = math.max(0, daysBetween(startDay, lowDay));
   final int first = switch (rule) {
@@ -162,7 +161,7 @@ List<EventOccurrence> occurrencesInRange(
   final List<EventOccurrence> result = <EventOccurrence>[];
   for (int n = first; result.length < maxOccurrences; n++) {
     final DateTime start = startOf(n);
-    if (!start.isBefore(to)) break;
+    if (!start.isBefore(localTo)) break;
     if (until != null && dateOnly(start).isAfter(until)) break;
 
     final DateTime day = dateOnly(start);
@@ -178,7 +177,7 @@ List<EventOccurrence> occurrencesInRange(
             timedEnd.minute,
           );
     final bool overlaps =
-        end.isAfter(from) || (end == start && !start.isBefore(from));
+        end.isAfter(localFrom) || (end == start && !start.isBefore(localFrom));
     if (overlaps) {
       result.add(EventOccurrence(event: event, start: start, end: end));
     }
@@ -187,28 +186,32 @@ List<EventOccurrence> occurrencesInRange(
   return result;
 }
 
-/// The first occurrence of [event] that starts at or after [now] (the
-/// event itself when it does not repeat), or `null` when there is none
-/// (a one-off in the past, or a series that has ended). Moves on to the
-/// following occurrence as soon as one has started.
+/// The first occurrence of [event] that starts at or after [now] (for timed
+/// events) or has not yet ended (for all-day events, so an all-day event
+/// happening today remains current all day), or `null` when there is none.
 EventOccurrence? nextOccurrence(Event event, DateTime now) {
+  final DateTime localNow = now.toLocal();
+  final DateTime s0 = event.startsAt.toLocal();
   if (event.repeatRule == RepeatRule.never) {
-    return event.startsAt.isBefore(now)
-        ? null
-        : occurrencesInRange(
-            event,
-            now,
-            event.startsAt.add(const Duration(days: 1)),
-          ).firstOrNull;
+    final EventOccurrence? occ = occurrencesInRange(
+      event,
+      localNow,
+      DateTime(s0.year, s0.month, s0.day + 1),
+    ).firstOrNull;
+    if (occ == null) return null;
+    if (event.allDay) return occ.end.isAfter(localNow) ? occ : null;
+    return occ.start.isBefore(localNow) ? null : occ;
   }
-  final DateTime to = DateTime(now.year + 2, now.month, now.day);
+  final DateTime to = DateTime(localNow.year + 2, localNow.month, localNow.day);
   for (final EventOccurrence o in occurrencesInRange(
     event,
-    now,
+    localNow,
     to,
     maxOccurrences: 20,
   )) {
-    if (!o.start.isBefore(now)) return o;
+    if (event.allDay ? o.end.isAfter(localNow) : !o.start.isBefore(localNow)) {
+      return o;
+    }
   }
   return null;
 }
