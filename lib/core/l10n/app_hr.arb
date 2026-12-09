@@ -585,5 +585,7 @@
   "plusSettingsActiveUntil": "Aktivno do {date}",
   "plusSettingsFree": "Besplatno",
   "plusGoalLockedHint": "Drugi cilj štednje dio je Oboje Plusa",
-  "widgetLocked": "Otključaj uz Oboje Plus"
+  "widgetLocked": "Otključaj uz Oboje Plus",
+  "widgetNothingPlanned": "Ništa nije planirano",
+  "widgetAddDateHint": "Dodaj datum"
 }

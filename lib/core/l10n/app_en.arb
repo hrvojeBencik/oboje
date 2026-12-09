@@ -1057,5 +1057,13 @@
   "@plusSettingsActiveUntil": {"placeholders": {"date": {"type": "String"}}},
   "plusSettingsFree": "Free",
   "plusGoalLockedHint": "A second savings goal is part of Oboje Plus",
-  "widgetLocked": "Unlock with Oboje Plus"
+  "widgetLocked": "Unlock with Oboje Plus",
+  "widgetNothingPlanned": "Nothing planned",
+  "@widgetNothingPlanned": {
+    "description": "Empty-state headline on the Upcoming calendar home-screen widget."
+  },
+  "widgetAddDateHint": "Add a date",
+  "@widgetAddDateHint": {
+    "description": "Action hint on the empty Upcoming calendar home-screen widget."
+  }
 }

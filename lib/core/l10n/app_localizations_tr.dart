@@ -2073,4 +2073,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Oboje Plus ile aç';
+
+  @override
+  String get widgetNothingPlanned => 'Planlanan bir şey yok';
+
+  @override
+  String get widgetAddDateHint => 'Bir tarih ekle';
 }

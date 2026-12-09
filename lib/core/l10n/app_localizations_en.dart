@@ -2072,4 +2072,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Unlock with Oboje Plus';
+
+  @override
+  String get widgetNothingPlanned => 'Nothing planned';
+
+  @override
+  String get widgetAddDateHint => 'Add a date';
 }

@@ -2092,4 +2092,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Sblocca con Oboje Plus';
+
+  @override
+  String get widgetNothingPlanned => 'Nulla in programma';
+
+  @override
+  String get widgetAddDateHint => 'Aggiungi una data';
 }

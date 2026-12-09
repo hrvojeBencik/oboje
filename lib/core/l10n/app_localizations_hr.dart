@@ -2112,4 +2112,10 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Otključaj uz Oboje Plus';
+
+  @override
+  String get widgetNothingPlanned => 'Ništa nije planirano';
+
+  @override
+  String get widgetAddDateHint => 'Dodaj datum';
 }

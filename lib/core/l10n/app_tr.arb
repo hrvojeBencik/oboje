@@ -585,5 +585,7 @@
   "plusSettingsActiveUntil": "{date} tarihine kadar aktif",
   "plusSettingsFree": "Ücretsiz",
   "plusGoalLockedHint": "İkinci bir birikim hedefi Oboje Plus ile gelir",
-  "widgetLocked": "Oboje Plus ile aç"
+  "widgetLocked": "Oboje Plus ile aç",
+  "widgetNothingPlanned": "Planlanan bir şey yok",
+  "widgetAddDateHint": "Bir tarih ekle"
 }

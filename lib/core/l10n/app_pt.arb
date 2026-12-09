@@ -585,5 +585,7 @@
   "plusSettingsActiveUntil": "Ativo até {date}",
   "plusSettingsFree": "Grátis",
   "plusGoalLockedHint": "Uma segunda meta de poupança faz parte do Oboje Plus",
-  "widgetLocked": "Desbloquear com Oboje Plus"
+  "widgetLocked": "Desbloquear com Oboje Plus",
+  "widgetNothingPlanned": "Nada planeado",
+  "widgetAddDateHint": "Adicionar uma data"
 }

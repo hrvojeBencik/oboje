@@ -2085,4 +2085,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Mit Oboje Plus freischalten';
+
+  @override
+  String get widgetNothingPlanned => 'Nichts geplant';
+
+  @override
+  String get widgetAddDateHint => 'Termin hinzufügen';
 }

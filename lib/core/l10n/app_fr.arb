@@ -585,5 +585,7 @@
   "plusSettingsActiveUntil": "Actif jusqu’au {date}",
   "plusSettingsFree": "Gratuit",
   "plusGoalLockedHint": "Un deuxième objectif d’épargne fait partie d’Oboje Plus",
-  "widgetLocked": "Débloquer avec Oboje Plus"
+  "widgetLocked": "Débloquer avec Oboje Plus",
+  "widgetNothingPlanned": "Rien de prévu",
+  "widgetAddDateHint": "Ajouter une date"
 }

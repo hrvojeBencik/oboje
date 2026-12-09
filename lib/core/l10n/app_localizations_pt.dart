@@ -2086,4 +2086,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Desbloquear com Oboje Plus';
+
+  @override
+  String get widgetNothingPlanned => 'Nada planeado';
+
+  @override
+  String get widgetAddDateHint => 'Adicionar uma data';
 }

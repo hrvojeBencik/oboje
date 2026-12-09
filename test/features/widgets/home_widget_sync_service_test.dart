@@ -148,6 +148,7 @@ void main() {
     bool allDay = false,
     RepeatRule repeat = RepeatRule.never,
     String? location,
+    bool isPersonal = false,
   }) => Event(
     id: id,
     title: 'Title $id',
@@ -155,6 +156,7 @@ void main() {
     allDay: allDay,
     location: location,
     repeatRule: repeat,
+    isPersonal: isPersonal,
     createdBy: 'u1',
     updatedAt: DateTime(2026, 11),
   );
@@ -268,6 +270,46 @@ void main() {
 
     expect(saves(), hasLength(2));
     expect(shownIds(), <String>['b']);
+  });
+
+  test('carries up to 8 upcoming events, marks personal ones without user '
+      'ids, and keeps today all-day events visible', () async {
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event('today-allday', DateTime(2026, 11, 17), allDay: true),
+        event(
+          'today-personal',
+          DateTime(2026, 11, 17, 18),
+          isPersonal: true,
+        ),
+        for (int i = 1; i <= 8; i++)
+          event('future-$i', DateTime(2026, 11, 17 + i, 12)),
+      ]),
+    );
+    pair();
+    await settle();
+
+    final List<Map<String, Object?>> evs = <Map<String, Object?>>[
+      for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+        e! as Map<String, Object?>,
+    ];
+    expect(evs, hasLength(widgetMaxEvents));
+    expect(evs[0]['id'], 'today-allday');
+    expect(evs[0]['allDay'], true);
+    expect(evs[0]['personal'], false);
+    expect(evs[1]['id'], 'today-personal');
+    expect(evs[1]['personal'], true);
+    expect(
+      lastSnapshot().toString(),
+      isNot(contains('u1')),
+      reason: 'user ids must never leak into the widget snapshot',
+    );
+    final List<String> refreshedIos = calls
+        .where((MethodCall c) => c.method == 'updateWidget')
+        .map((MethodCall c) => c.arguments['ios'] as String)
+        .toList();
+    expect(refreshedIos, contains('ObojeUpcomingWidget'));
+    expect(refreshedIos, contains('ObojeNextDateWidget'));
   });
 }
 

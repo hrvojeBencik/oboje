@@ -585,5 +585,7 @@
   "plusSettingsActiveUntil": "Aktiv bis {date}",
   "plusSettingsFree": "Kostenlos",
   "plusGoalLockedHint": "Ein zweites Sparziel gehört zu Oboje Plus",
-  "widgetLocked": "Mit Oboje Plus freischalten"
+  "widgetLocked": "Mit Oboje Plus freischalten",
+  "widgetNothingPlanned": "Nichts geplant",
+  "widgetAddDateHint": "Termin hinzufügen"
 }
