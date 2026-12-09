@@ -17,6 +17,7 @@ import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_us
 import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_cubit.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_state.dart';
+import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart';
 
 class _MockWatchAll extends Mock implements WatchAllEventsUseCase {}
 
@@ -64,6 +65,7 @@ void main() {
     FixedClock(_now),
     DeviceCalendarCubit(deviceSource, FakeDeviceCalendarPrefsStore()),
     deviceSource,
+    SelectedCalendarDayStore(),
   );
 
   setUp(() {
@@ -302,6 +304,36 @@ void main() {
       expect(state.dayFiltered, isFalse);
       expect(state.dayEvents, isEmpty);
       expect(state.selectedDay, DateTime(_now.year, _now.month, _now.day));
+    });
+
+    test('selectDay updates SelectedCalendarDayStore; goToToday and close '
+        'clear it', () async {
+      final SelectedCalendarDayStore store = SelectedCalendarDayStore();
+      final CalendarCubit cubit = CalendarCubit(
+        watchAll,
+        watchPast,
+        deleteEvent,
+        setPinned,
+        FixedClock(_now),
+        DeviceCalendarCubit(deviceSource, FakeDeviceCalendarPrefsStore()),
+        deviceSource,
+        store,
+      );
+      cubit.start();
+      upcomingController.add(const <Event>[]);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(store.day, isNull);
+      cubit.selectDay(DateTime(2026, 3, 20, 15));
+      expect(store.day, DateTime(2026, 3, 20));
+
+      cubit.goToToday();
+      expect(store.day, isNull);
+
+      cubit.selectDay(DateTime(2026, 3, 25));
+      expect(store.day, DateTime(2026, 3, 25));
+      await cubit.close();
+      expect(store.day, isNull);
     });
   });
 }

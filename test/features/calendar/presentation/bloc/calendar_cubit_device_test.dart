@@ -15,6 +15,7 @@ import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use
 import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_use_case.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_cubit.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_state.dart';
+import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cubit.dart';
 
 class _MockWatchAll extends Mock implements WatchAllEventsUseCase {}
@@ -100,6 +101,7 @@ void main() {
       FixedClock(_now),
       device,
       source,
+      SelectedCalendarDayStore(),
     );
   });
 
