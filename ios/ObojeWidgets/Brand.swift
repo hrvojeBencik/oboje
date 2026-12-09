@@ -5,8 +5,12 @@ import SwiftUI
 enum Brand {
     static let cobalt = Color(red: 0x1F / 255, green: 0x4B / 255, blue: 0xFF / 255)
     static let accentTextDark = Color(red: 0x8F / 255, green: 0xA6 / 255, blue: 0xFF / 255)
+    static let accentSoftDark = Color(red: 0x18 / 255, green: 0x22 / 255, blue: 0x4A / 255)
+    static let accentSoftLight = Color(red: 0xE6 / 255, green: 0xEC / 255, blue: 0xFF / 255)
     static let bgDark = Color(red: 0x07 / 255, green: 0x0A / 255, blue: 0x14 / 255)
     static let bgLight = Color(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xFA / 255)
+    static let lineDark = Color(red: 0x23 / 255, green: 0x2B / 255, blue: 0x42 / 255)
+    static let lineLight = Color(red: 0xDC / 255, green: 0xE1 / 255, blue: 0xEC / 255)
     static let textDark = Color(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xFA / 255)
     static let textLight = Color(red: 0x0A / 255, green: 0x0F / 255, blue: 0x1F / 255)
     static let mutedDark = Color(red: 0x8D / 255, green: 0x97 / 255, blue: 0xB0 / 255)
