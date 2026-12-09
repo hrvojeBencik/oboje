@@ -124,6 +124,11 @@ extension SyncEngineRemote on SyncEngine {
           RemoteJson.toEventRow(row),
           force: force,
         );
+      case 'thanks':
+        await _db.thanksDao.applyRemoteThanks(
+          RemoteJson.toThanksRow(row),
+          force: force,
+        );
       default:
         debugPrint('SyncEngine: no applyRemote handler for table "$table"');
     }

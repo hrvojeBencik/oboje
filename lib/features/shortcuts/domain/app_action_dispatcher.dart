@@ -61,6 +61,8 @@ class AppActionDispatcher {
           await _startShopping(listId);
         case OpenListAction(:final String listId):
           _ui.openList(listId);
+        case OpenHomeAction():
+          _ui.openHomeTab();
         case OpenFinanceAction():
           _ui.openFinanceTab();
         case OpenCalendarAction(:final String? eventId):

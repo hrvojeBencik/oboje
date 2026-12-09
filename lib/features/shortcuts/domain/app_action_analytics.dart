@@ -17,6 +17,7 @@ String _name(AppAction action) => switch (action) {
   AddEventAction() => 'add_event',
   StartShoppingAction() => 'start_shopping',
   OpenListAction() => 'open_list',
+  OpenHomeAction() => 'open_home',
   OpenFinanceAction() => 'open_finance',
   OpenCalendarAction() => 'open_calendar',
 };

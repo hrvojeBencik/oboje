@@ -129,6 +129,11 @@ class NotificationPrefsCubit extends Cubit<NotificationPrefsState> {
     return _update(state.prefs.copyWith(calendar: on));
   }
 
+  Future<void> setThanks(bool on) {
+    _trackCategory('thanks', on);
+    return _update(state.prefs.copyWith(thanks: on));
+  }
+
   static void _trackCategory(String category, bool on) => Analytics.track(
     AnalyticsEvent.notificationCategoryToggled,
     props: <String, Object?>{'category': category, 'enabled': on},

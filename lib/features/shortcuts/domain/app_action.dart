@@ -104,6 +104,20 @@ final class OpenFinanceAction extends AppAction {
   String toString() => 'OpenFinanceAction()';
 }
 
+/// Open the Home tab, from a thank-you push notification (`oboje://home`).
+final class OpenHomeAction extends AppAction {
+  const OpenHomeAction();
+
+  @override
+  bool operator ==(Object other) => other is OpenHomeAction;
+
+  @override
+  int get hashCode => (OpenHomeAction).hashCode;
+
+  @override
+  String toString() => 'OpenHomeAction()';
+}
+
 /// Open the event [eventId], or the Calendar tab when it is `null`, from a
 /// push notification.
 final class OpenCalendarAction extends AppAction {

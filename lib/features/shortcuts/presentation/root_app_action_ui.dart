@@ -112,6 +112,9 @@ class RootAppActionUi implements AppActionUi {
   }
 
   @override
+  void openHomeTab() => _showTab(0);
+
+  @override
   void openFinanceTab() => _showTab(_financeTabIndex);
 
   @override

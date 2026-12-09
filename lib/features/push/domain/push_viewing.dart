@@ -15,6 +15,7 @@ class ScreenContext {
   /// The event whose detail screen is on top.
   final String? eventId;
 
+  static const int homeTab = 0;
   static const int financeTab = 2;
   static const int calendarTab = 3;
 }
@@ -26,6 +27,7 @@ bool linkIsOnScreen(String link, ScreenContext screen) {
   final AppAction? action = uri == null ? null : DeepLinkParser.parse(uri);
   return switch (action) {
     OpenListAction(:final String listId) => screen.listId == listId,
+    OpenHomeAction() => screen.tab == ScreenContext.homeTab,
     OpenFinanceAction() => screen.tab == ScreenContext.financeTab,
     OpenCalendarAction(:final String? eventId) =>
       eventId == null

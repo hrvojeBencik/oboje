@@ -55,6 +55,7 @@ class SyncEngine {
     'transactions',
     'recurring_rules',
     'events',
+    'thanks',
   ];
 
   final StreamController<SyncStatus> _statusController =
