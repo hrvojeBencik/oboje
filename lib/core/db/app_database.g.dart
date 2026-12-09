@@ -517,6 +517,16 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _monthlyBudgetCentsMeta =
+      const VerificationMeta('monthlyBudgetCents');
+  @override
+  late final GeneratedColumn<int> monthlyBudgetCents = GeneratedColumn<int>(
+    'monthly_budget_cents',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -552,6 +562,7 @@ class $PartnershipsTable extends Partnerships
     archivedAt,
     plusUntil,
     plusSource,
+    monthlyBudgetCents,
     createdAt,
     updatedAt,
   ];
@@ -640,6 +651,15 @@ class $PartnershipsTable extends Partnerships
         plusSource.isAcceptableOrUnknown(data['plus_source']!, _plusSourceMeta),
       );
     }
+    if (data.containsKey('monthly_budget_cents')) {
+      context.handle(
+        _monthlyBudgetCentsMeta,
+        monthlyBudgetCents.isAcceptableOrUnknown(
+          data['monthly_budget_cents']!,
+          _monthlyBudgetCentsMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -711,6 +731,10 @@ class $PartnershipsTable extends Partnerships
         DriftSqlType.string,
         data['${effectivePrefix}plus_source'],
       ),
+      monthlyBudgetCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_budget_cents'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -747,6 +771,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
 
   /// `app_store`, `play_store` or `promo`.
   final String? plusSource;
+
+  /// Optional couple-level monthly spending limit in minor units (null: unset).
+  final int? monthlyBudgetCents;
   final DateTime createdAt;
   final DateTime updatedAt;
   const PartnershipRow({
@@ -761,6 +788,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     this.archivedAt,
     this.plusUntil,
     this.plusSource,
+    this.monthlyBudgetCents,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -792,6 +820,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     if (!nullToAbsent || plusSource != null) {
       map['plus_source'] = Variable<String>(plusSource);
     }
+    if (!nullToAbsent || monthlyBudgetCents != null) {
+      map['monthly_budget_cents'] = Variable<int>(monthlyBudgetCents);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -820,6 +851,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       plusSource: plusSource == null && nullToAbsent
           ? const Value.absent()
           : Value(plusSource),
+      monthlyBudgetCents: monthlyBudgetCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthlyBudgetCents),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -844,6 +878,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       plusUntil: serializer.fromJson<DateTime?>(json['plusUntil']),
       plusSource: serializer.fromJson<String?>(json['plusSource']),
+      monthlyBudgetCents: serializer.fromJson<int?>(json['monthlyBudgetCents']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -865,6 +900,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'plusUntil': serializer.toJson<DateTime?>(plusUntil),
       'plusSource': serializer.toJson<String?>(plusSource),
+      'monthlyBudgetCents': serializer.toJson<int?>(monthlyBudgetCents),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -882,6 +918,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     Value<DateTime?> archivedAt = const Value.absent(),
     Value<DateTime?> plusUntil = const Value.absent(),
     Value<String?> plusSource = const Value.absent(),
+    Value<int?> monthlyBudgetCents = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => PartnershipRow(
@@ -896,6 +933,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     plusUntil: plusUntil.present ? plusUntil.value : this.plusUntil,
     plusSource: plusSource.present ? plusSource.value : this.plusSource,
+    monthlyBudgetCents: monthlyBudgetCents.present
+        ? monthlyBudgetCents.value
+        : this.monthlyBudgetCents,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -922,6 +962,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       plusSource: data.plusSource.present
           ? data.plusSource.value
           : this.plusSource,
+      monthlyBudgetCents: data.monthlyBudgetCents.present
+          ? data.monthlyBudgetCents.value
+          : this.monthlyBudgetCents,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -941,6 +984,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('plusUntil: $plusUntil, ')
           ..write('plusSource: $plusSource, ')
+          ..write('monthlyBudgetCents: $monthlyBudgetCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -960,6 +1004,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     archivedAt,
     plusUntil,
     plusSource,
+    monthlyBudgetCents,
     createdAt,
     updatedAt,
   );
@@ -978,6 +1023,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           other.archivedAt == this.archivedAt &&
           other.plusUntil == this.plusUntil &&
           other.plusSource == this.plusSource &&
+          other.monthlyBudgetCents == this.monthlyBudgetCents &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -994,6 +1040,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
   final Value<DateTime?> archivedAt;
   final Value<DateTime?> plusUntil;
   final Value<String?> plusSource;
+  final Value<int?> monthlyBudgetCents;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1009,6 +1056,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     this.archivedAt = const Value.absent(),
     this.plusUntil = const Value.absent(),
     this.plusSource = const Value.absent(),
+    this.monthlyBudgetCents = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1025,6 +1073,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     this.archivedAt = const Value.absent(),
     this.plusUntil = const Value.absent(),
     this.plusSource = const Value.absent(),
+    this.monthlyBudgetCents = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -1048,6 +1097,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Expression<DateTime>? archivedAt,
     Expression<DateTime>? plusUntil,
     Expression<String>? plusSource,
+    Expression<int>? monthlyBudgetCents,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1064,6 +1114,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       if (archivedAt != null) 'archived_at': archivedAt,
       if (plusUntil != null) 'plus_until': plusUntil,
       if (plusSource != null) 'plus_source': plusSource,
+      if (monthlyBudgetCents != null)
+        'monthly_budget_cents': monthlyBudgetCents,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1082,6 +1134,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Value<DateTime?>? archivedAt,
     Value<DateTime?>? plusUntil,
     Value<String?>? plusSource,
+    Value<int?>? monthlyBudgetCents,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1098,6 +1151,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       archivedAt: archivedAt ?? this.archivedAt,
       plusUntil: plusUntil ?? this.plusUntil,
       plusSource: plusSource ?? this.plusSource,
+      monthlyBudgetCents: monthlyBudgetCents ?? this.monthlyBudgetCents,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1142,6 +1196,9 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     if (plusSource.present) {
       map['plus_source'] = Variable<String>(plusSource.value);
     }
+    if (monthlyBudgetCents.present) {
+      map['monthly_budget_cents'] = Variable<int>(monthlyBudgetCents.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1168,6 +1225,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('plusUntil: $plusUntil, ')
           ..write('plusSource: $plusSource, ')
+          ..write('monthlyBudgetCents: $monthlyBudgetCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -8799,6 +8857,7 @@ typedef $$PartnershipsTableCreateCompanionBuilder =
       Value<DateTime?> archivedAt,
       Value<DateTime?> plusUntil,
       Value<String?> plusSource,
+      Value<int?> monthlyBudgetCents,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -8816,6 +8875,7 @@ typedef $$PartnershipsTableUpdateCompanionBuilder =
       Value<DateTime?> archivedAt,
       Value<DateTime?> plusUntil,
       Value<String?> plusSource,
+      Value<int?> monthlyBudgetCents,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -8883,6 +8943,11 @@ class $$PartnershipsTableFilterComposer
 
   ColumnFilters<String> get plusSource => $composableBuilder(
     column: $table.plusSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8961,6 +9026,11 @@ class $$PartnershipsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9024,6 +9094,11 @@ class $$PartnershipsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -9073,6 +9148,7 @@ class $$PartnershipsTableTableManager
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime?> plusUntil = const Value.absent(),
                 Value<String?> plusSource = const Value.absent(),
+                Value<int?> monthlyBudgetCents = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9088,6 +9164,7 @@ class $$PartnershipsTableTableManager
                 archivedAt: archivedAt,
                 plusUntil: plusUntil,
                 plusSource: plusSource,
+                monthlyBudgetCents: monthlyBudgetCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -9105,6 +9182,7 @@ class $$PartnershipsTableTableManager
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime?> plusUntil = const Value.absent(),
                 Value<String?> plusSource = const Value.absent(),
+                Value<int?> monthlyBudgetCents = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -9120,6 +9198,7 @@ class $$PartnershipsTableTableManager
                 archivedAt: archivedAt,
                 plusUntil: plusUntil,
                 plusSource: plusSource,
+                monthlyBudgetCents: monthlyBudgetCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,

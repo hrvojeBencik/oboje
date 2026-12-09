@@ -60,7 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -95,6 +95,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         // Personal ("just me") calendar events.
         await m.addColumn(events, events.isPersonal);
+      }
+      if (from < 9) {
+        // Optional couple-level monthly spending limit (in minor units).
+        await m.addColumn(partnerships, partnerships.monthlyBudgetCents);
       }
     },
   );

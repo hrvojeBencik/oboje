@@ -585,5 +585,19 @@
   "plusSettingsActiveUntil": "{date} tarihine kadar aktif",
   "plusSettingsFree": "Ücretsiz",
   "plusGoalLockedHint": "İkinci bir birikim hedefi Oboje Plus ile gelir",
-  "widgetLocked": "Oboje Plus ile aç"
+  "widgetLocked": "Oboje Plus ile aç",
+  "monthlyBudgetTitle": "Bu ayın bütçesi",
+  "monthlyBudgetEmptyPrompt": "Aylık limit belirle",
+  "monthlyBudgetSheetTitle": "Aylık limit",
+  "monthlyBudgetRemove": "Limiti kaldır",
+  "monthlyBudgetOfLimit": "/ {limit}",
+  "monthlyBudgetLeft": "{amount} kaldı",
+  "monthlyBudgetOver": "{amount} aşıldı",
+  "monthlyBudgetDaysLeft": "{count, plural, =1{1 gün kaldı} other{{count} gün kaldı}}",
+  "monthlyBudgetPerDay": "günde ≈ {amount}",
+  "monthlyBudgetLeftThisMonth": "Bu ay {amount} kaldı",
+  "monthlyBudgetLeftAfterThis": "Bundan sonra {amount} kalır",
+  "monthlyBudgetOverTheLimit": "Limiti {amount} aşıyor",
+  "monthlyBudgetOffline": "Çevrimdışısın. Aylık limiti güncellemek için internete bağlan.",
+  "monthlyBudgetSemantics": "Bu ayın bütçesi: {limit} limitin {spent} harcandı, {status}"
 }

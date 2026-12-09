@@ -110,6 +110,93 @@ void main() {
     );
   });
 
+  group('setMonthlyBudget', () {
+    Map<String, dynamic> budgetRow({
+      int? cents,
+      String updatedAt = '2026-12-10T00:00:00Z',
+    }) => <String, dynamic>{
+      'id': 'p1',
+      'user1_id': 'u1',
+      'user2_id': 'u2',
+      'invite_code': 'ABC123',
+      'invite_expires_at': '2026-09-12T00:00:00Z',
+      'status': 'active',
+      'currency': 'EUR',
+      'connected_at': '2026-09-11T00:00:00Z',
+      'archived_at': null,
+      'monthly_budget_cents': cents,
+      'created_at': '2026-09-11T00:00:00Z',
+      'updated_at': updatedAt,
+    };
+
+    test('sets the limit via RPC and mirrors the row into Drift', () async {
+      rpcReturns(() async => budgetRow(cents: 150000));
+
+      await repository.setMonthlyBudget(150000);
+
+      verify(
+        () => client.rpc<Map<String, dynamic>>(
+          'set_partnership_monthly_budget',
+          params: <String, Object?>{'p_cents': 150000},
+        ),
+      ).called(1);
+      final PartnershipRow? row = await (db.select(
+        db.partnerships,
+      )..where((t) => t.id.equals('p1'))).getSingleOrNull();
+      expect(row?.monthlyBudgetCents, 150000);
+    });
+
+    test('clears the limit when passed null', () async {
+      rpcReturns(() async => budgetRow(cents: 150000));
+      await repository.setMonthlyBudget(150000);
+
+      rpcReturns(
+        () async => budgetRow(
+          cents: null,
+          updatedAt: '2026-12-10T00:05:00Z',
+        ),
+      );
+      await repository.setMonthlyBudget(null);
+
+      verify(
+        () => client.rpc<Map<String, dynamic>>(
+          'set_partnership_monthly_budget',
+          params: <String, Object?>{'p_cents': null},
+        ),
+      ).called(1);
+      final PartnershipRow? row = await (db.select(
+        db.partnerships,
+      )..where((t) => t.id.equals('p1'))).getSingleOrNull();
+      expect(row?.monthlyBudgetCents, isNull);
+    });
+
+    for (final String code in <String>[
+      'invalid_budget',
+      'no_active_partnership',
+      'not_authenticated',
+    ]) {
+      test('maps the "$code" error', () async {
+        rpcReturns(
+          () => Future<Map<String, dynamic>>.error(
+            PostgrestException(message: code),
+          ),
+        );
+        await expectLater(
+          repository.setMonthlyBudget(150000),
+          throwsA(isA<PairingFailure>().having((e) => e.code, 'code', code)),
+        );
+      });
+    }
+
+    test('an unreachable server maps to "offline"', () async {
+      rpcReturns(() => Future<Map<String, dynamic>>.error(Exception('socket')));
+      await expectLater(
+        repository.setMonthlyBudget(150000),
+        throwsA(isA<PairingFailure>().having((e) => e.code, 'code', 'offline')),
+      );
+    });
+  });
+
   group('joining and refreshing a code', () {
     Map<String, dynamic> row({String status = 'active'}) => <String, dynamic>{
       'id': 'p2',

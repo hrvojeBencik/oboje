@@ -585,5 +585,19 @@
   "plusSettingsActiveUntil": "Aktivno do {date}",
   "plusSettingsFree": "Besplatno",
   "plusGoalLockedHint": "Drugi cilj štednje dio je Oboje Plusa",
-  "widgetLocked": "Otključaj uz Oboje Plus"
+  "widgetLocked": "Otključaj uz Oboje Plus",
+  "monthlyBudgetTitle": "Budžet za ovaj mjesec",
+  "monthlyBudgetEmptyPrompt": "Postavi mjesečni limit",
+  "monthlyBudgetSheetTitle": "Mjesečni limit",
+  "monthlyBudgetRemove": "Ukloni limit",
+  "monthlyBudgetOfLimit": "od {limit}",
+  "monthlyBudgetLeft": "još {amount}",
+  "monthlyBudgetOver": "{amount} preko",
+  "monthlyBudgetDaysLeft": "{count, plural, one{Još {count} dan} few{Još {count} dana} other{Još {count} dana}}",
+  "monthlyBudgetPerDay": "≈ {amount} dnevno",
+  "monthlyBudgetLeftThisMonth": "Još {amount} ovaj mjesec",
+  "monthlyBudgetLeftAfterThis": "Još {amount} nakon ovoga",
+  "monthlyBudgetOverTheLimit": "{amount} preko limita",
+  "monthlyBudgetOffline": "Nisi na mreži. Poveži se s internetom da promijeniš mjesečni limit.",
+  "monthlyBudgetSemantics": "Budžet za ovaj mjesec: potrošeno {spent} od {limit}, {status}"
 }

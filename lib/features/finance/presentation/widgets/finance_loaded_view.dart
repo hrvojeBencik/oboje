@@ -11,6 +11,7 @@ import '../bloc/finance_state.dart';
 import 'finance_funds_view.dart';
 import 'finance_header.dart';
 import 'finance_transactions_view.dart';
+import 'monthly_budget_card.dart';
 import 'recurring_entry_card.dart';
 
 /// The populated screen, as slivers: [FinanceHeader], the recurring entry
@@ -35,6 +36,8 @@ class FinanceLoadedView extends StatelessWidget {
             children: [
               FinanceHeader(state: state, currency: currency),
               const SizedBox(height: AppSpacing.space4),
+              const MonthlyBudgetCard(),
+              const SizedBox(height: AppSpacing.space3),
               const RecurringEntryCard(),
               const SizedBox(height: AppSpacing.space4),
               AppSegmentedControl(

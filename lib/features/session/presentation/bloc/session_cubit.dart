@@ -323,6 +323,7 @@ class SessionCubit extends Cubit<SessionState> {
     currency: row.currency,
     connectedAt: row.connectedAt?.toUtc(),
     archivedAt: row.archivedAt?.toUtc(),
+    monthlyBudgetCents: row.monthlyBudgetCents,
   );
 
   void _handleProfile(AuthUser user, Profile? profile) {
@@ -409,6 +410,7 @@ class SessionCubit extends Cubit<SessionState> {
       currency: partnership.currency,
       user1Id: partnership.user1Id,
       plusUntil: partnership.plusUntil,
+      monthlyBudgetCents: partnership.monthlyBudgetCents,
     );
     if (partnerId == null) {
       _unwatchPartnerProfile();

@@ -13,6 +13,7 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
@@ -20,6 +21,7 @@ import '../../../../shared/widgets/app_segmented_control.dart';
 import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/monthly_budget.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_prefill.dart';
 import '../bloc/add_transaction_state.dart';
@@ -252,6 +254,10 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         currency: currency,
                         onTap: _titleFocus.unfocus,
                       ),
+                      _BudgetPreviewLine(
+                        preview: state.budgetPreview,
+                        currency: currency,
+                      ),
                       TransactionTitleField(
                         initialValue: state.note,
                         onChanged: cubit.noteChanged,
@@ -421,6 +427,54 @@ class _Header extends StatelessWidget {
             const SizedBox(width: AppSizing.tapTarget),
         ],
       ),
+    );
+  }
+}
+
+/// Live monthly budget line shown under the amount while entering or editing
+/// an expense dated in the current calendar month.
+class _BudgetPreviewLine extends StatelessWidget {
+  const _BudgetPreviewLine({required this.preview, required this.currency});
+
+  final MonthlyBudgetPreview? preview;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AppColorTokens c = context.colors;
+    final MonthlyBudgetPreview? p = preview;
+
+    return AnimatedSize(
+      duration: AppMotion.resolve(context, AppMotion.durationFast),
+      curve: AppMotion.easeStandard,
+      alignment: Alignment.topCenter,
+      child: p == null
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.space1),
+              child: AppTabularText(
+                p.isOver
+                    ? l10n.monthlyBudgetOverTheLimit(
+                        formatMoney(p.overBy, currency: currency),
+                      )
+                    : p.hasTypedAmount
+                    ? l10n.monthlyBudgetLeftAfterThis(
+                        formatMoney(p.remaining, currency: currency),
+                      )
+                    : l10n.monthlyBudgetLeftThisMonth(
+                        formatMoney(p.remaining, currency: currency),
+                      ),
+                key: const Key('addTransactionBudgetPreview'),
+                style: context.textStyles.caption.copyWith(
+                  color: switch (p.tone) {
+                    MonthlyBudgetTone.normal => c.textMuted,
+                    MonthlyBudgetTone.warning => c.warning,
+                    MonthlyBudgetTone.over => c.negative,
+                  },
+                ),
+              ),
+            ),
     );
   }
 }

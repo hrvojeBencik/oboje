@@ -585,5 +585,19 @@
   "plusSettingsActiveUntil": "Ativo até {date}",
   "plusSettingsFree": "Grátis",
   "plusGoalLockedHint": "Uma segunda meta de poupança faz parte do Oboje Plus",
-  "widgetLocked": "Desbloquear com Oboje Plus"
+  "widgetLocked": "Desbloquear com Oboje Plus",
+  "monthlyBudgetTitle": "Orçamento deste mês",
+  "monthlyBudgetEmptyPrompt": "Definir um limite mensal",
+  "monthlyBudgetSheetTitle": "Limite mensal",
+  "monthlyBudgetRemove": "Remover limite",
+  "monthlyBudgetOfLimit": "de {limit}",
+  "monthlyBudgetLeft": "Restam {amount}",
+  "monthlyBudgetOver": "{amount} acima",
+  "monthlyBudgetDaysLeft": "{count, plural, =1{Falta 1 dia} other{Faltam {count} dias}}",
+  "monthlyBudgetPerDay": "≈ {amount} por dia",
+  "monthlyBudgetLeftThisMonth": "Restam {amount} este mês",
+  "monthlyBudgetLeftAfterThis": "Restam {amount} depois disto",
+  "monthlyBudgetOverTheLimit": "{amount} acima do limite",
+  "monthlyBudgetOffline": "Está offline. Ligue-se à internet para atualizar o limite mensal.",
+  "monthlyBudgetSemantics": "Orçamento deste mês: {spent} gastos de {limit}, {status}"
 }

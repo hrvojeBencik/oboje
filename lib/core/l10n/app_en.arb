@@ -1057,5 +1057,90 @@
   "@plusSettingsActiveUntil": {"placeholders": {"date": {"type": "String"}}},
   "plusSettingsFree": "Free",
   "plusGoalLockedHint": "A second savings goal is part of Oboje Plus",
-  "widgetLocked": "Unlock with Oboje Plus"
+  "widgetLocked": "Unlock with Oboje Plus",
+  "monthlyBudgetTitle": "This month's budget",
+  "@monthlyBudgetTitle": {
+    "description": "Heading of the monthly spending limit card on the Money tab."
+  },
+  "monthlyBudgetEmptyPrompt": "Set a monthly limit",
+  "@monthlyBudgetEmptyPrompt": {
+    "description": "Empty-state prompt on the monthly budget card when no monthly spending limit is set."
+  },
+  "monthlyBudgetSheetTitle": "Monthly limit",
+  "@monthlyBudgetSheetTitle": {
+    "description": "Title of the bottom sheet for setting or editing the couple's monthly spending limit."
+  },
+  "monthlyBudgetRemove": "Remove limit",
+  "@monthlyBudgetRemove": {
+    "description": "Button label in the monthly limit sheet to remove the existing monthly spending limit."
+  },
+  "monthlyBudgetOfLimit": "of {limit}",
+  "@monthlyBudgetOfLimit": {
+    "description": "Secondary label next to the amount spent showing the monthly limit, e.g. 'of €1.000,00'.",
+    "placeholders": {
+      "limit": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeft": "{amount} left",
+  "@monthlyBudgetLeft": {
+    "description": "Remaining amount shown on the monthly budget card when within the limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOver": "{amount} over",
+  "@monthlyBudgetOver": {
+    "description": "Overage shown on the monthly budget card when spending exceeds the limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@monthlyBudgetDaysLeft": {
+    "description": "Days remaining in the current calendar month, including today.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "monthlyBudgetPerDay": "≈ {amount} a day",
+  "@monthlyBudgetPerDay": {
+    "description": "Soft daily spending hint shown on the monthly budget card when money remains.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeftThisMonth": "{amount} left this month",
+  "@monthlyBudgetLeftThisMonth": {
+    "description": "Live budget line under the amount in the add-expense sheet before an amount is entered.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeftAfterThis": "{amount} left after this",
+  "@monthlyBudgetLeftAfterThis": {
+    "description": "Live budget line under the amount in the add-expense sheet showing what remains after the typed expense.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOverTheLimit": "{amount} over the limit",
+  "@monthlyBudgetOverTheLimit": {
+    "description": "Live budget line under the amount in the add-expense sheet when spending exceeds the monthly limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOffline": "You are offline. Connect to the internet to update the monthly limit.",
+  "@monthlyBudgetOffline": {
+    "description": "Error message shown in the monthly limit sheet when the device is offline."
+  },
+  "monthlyBudgetSemantics": "This month's budget: {spent} spent of {limit}, {status}",
+  "@monthlyBudgetSemantics": {
+    "description": "Accessibility summary for the monthly budget card.",
+    "placeholders": {
+      "spent": { "type": "String" },
+      "limit": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  }
 }

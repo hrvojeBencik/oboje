@@ -19,6 +19,7 @@ import '../../domain/category_hint_matcher.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/finance_failure.dart';
+import '../../domain/monthly_budget.dart';
 import '../../domain/usecases/add_transaction_use_case.dart';
 import '../../domain/usecases/delete_transaction_use_case.dart';
 import '../../domain/usecases/update_transaction_use_case.dart';
@@ -97,6 +98,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
 
   StreamSubscription<_SheetData>? _subscription;
   _SheetData? _data;
+  int? _baseSpent;
+  bool _listeningToBudget = false;
   StreamSubscription<List<Attachment>>? _receiptsSubscription;
   bool _saved = false;
 
@@ -128,6 +131,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// one-shot load of the partner's display name. Safe to call again; the
   /// previous subscription is cancelled first.
   void start() {
+    if (!_listeningToBudget) {
+      _listeningToBudget = true;
+      _current.monthlyBudgetCentsListenable.addListener(_onBudgetChanged);
+    }
     unawaited(_subscription?.cancel());
     final DateTime since = _clock.now().subtract(const Duration(days: 90));
     _subscription =
@@ -148,9 +155,17 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             data.txns,
           );
           _data = (categories: ordered, funds: data.funds, txns: data.txns);
+          _baseSpent = computeMonthlyBaseSpent(
+            transactions: data.txns,
+            categories: data.categories,
+            today: _clock.now(),
+            excludingTransactionId: prefill?.editing?.id,
+          );
           emit(
-            _withDefaults(
-              current.copyWith(categories: ordered, funds: data.funds),
+            _withBudgetPreview(
+              _withDefaults(
+                current.copyWith(categories: ordered, funds: data.funds),
+              ),
             ),
           );
         });
@@ -205,8 +220,10 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     emit(
-      _withDefaults(
-        current.copyWith(type: type, categoryId: null, fundId: null),
+      _withBudgetPreview(
+        _withDefaults(
+          current.copyWith(type: type, categoryId: null, fundId: null),
+        ),
       ),
     );
   }
@@ -268,14 +285,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       ',' when current.amountInput.isEmpty && decimals > 0 => '0,',
       _ => applyNumpadKey(current.amountInput, key, decimals: decimals),
     };
-    emit(current.copyWith(amountInput: next));
+    emit(_withBudgetPreview(current.copyWith(amountInput: next)));
   }
 
   void selectCategory(String categoryId) {
     _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    emit(current.copyWith(categoryId: categoryId));
+    emit(_withBudgetPreview(current.copyWith(categoryId: categoryId)));
   }
 
   void selectFund(String fundId) {
@@ -296,7 +313,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
-    emit(current.copyWith(date: date));
+    emit(_withBudgetPreview(current.copyWith(date: date)));
   }
 
   void selectRepeat(Frequency? repeat) {
@@ -516,8 +533,47 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     return sorted;
   }
 
+  void _onBudgetChanged() {
+    final AddTransactionState current = state;
+    if (current is AddTransactionEditing && !isClosed) {
+      emit(_withBudgetPreview(current));
+    }
+  }
+
+  AddTransactionEditing _withBudgetPreview(AddTransactionEditing s) {
+    final TransactionType effectiveType =
+        prefill?.fixedType ??
+        switch (s.type) {
+          AddTransactionType.expense => TransactionType.expense,
+          AddTransactionType.income => TransactionType.income,
+          AddTransactionType.fund => TransactionType.fundDeposit,
+        };
+    final bool excludedCategory =
+        s.categoryId != null &&
+        excludedSpendingCategoryIds(s.categories).contains(s.categoryId);
+    final int? typedAmount = parseMoney(
+      s.amountInput,
+      currency: _current.currency,
+    );
+    return s.copyWith(
+      budgetPreview: computeMonthlyBudgetPreview(
+        limit: _current.monthlyBudgetCents,
+        baseSpent: _baseSpent,
+        typedAmount: typedAmount,
+        isExpense: effectiveType == TransactionType.expense,
+        date: s.date,
+        today: _clock.now(),
+        isExcludedCategory: excludedCategory,
+      ),
+    );
+  }
+
   @override
   Future<void> close() async {
+    if (_listeningToBudget) {
+      _current.monthlyBudgetCentsListenable.removeListener(_onBudgetChanged);
+      _listeningToBudget = false;
+    }
     await _subscription?.cancel();
     await _receiptsSubscription?.cancel();
     if (!_saved && !isEditing) {

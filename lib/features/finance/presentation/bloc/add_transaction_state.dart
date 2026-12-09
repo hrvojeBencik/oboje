@@ -5,6 +5,7 @@ import '../../../attachments/domain/entities/attachment.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/monthly_budget.dart';
 
 part 'add_transaction_state.freezed.dart';
 
@@ -54,6 +55,7 @@ sealed class AddTransactionState with _$AddTransactionState {
     int? fundBalance,
     String? errorCode,
     @Default(<Attachment>[]) List<Attachment> receipts,
+    MonthlyBudgetPreview? budgetPreview,
   }) = AddTransactionEditing;
 
   const factory AddTransactionState.saved(Transaction transaction) =

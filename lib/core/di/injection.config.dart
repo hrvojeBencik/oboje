@@ -198,10 +198,14 @@ import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_pre
     as _i163;
 import 'package:oboje_app/features/finance/presentation/bloc/categories_cubit.dart'
     as _i805;
+import 'package:oboje_app/features/finance/presentation/bloc/edit_monthly_budget_cubit.dart'
+    as _i326;
 import 'package:oboje_app/features/finance/presentation/bloc/finance_cubit.dart'
     as _i229;
 import 'package:oboje_app/features/finance/presentation/bloc/fund_detail_cubit.dart'
     as _i337;
+import 'package:oboje_app/features/finance/presentation/bloc/monthly_budget_cubit.dart'
+    as _i120;
 import 'package:oboje_app/features/finance/presentation/bloc/recurring_cubit.dart'
     as _i846;
 import 'package:oboje_app/features/finance/presentation/bloc/recurring_glance_cubit.dart'
@@ -276,6 +280,8 @@ import 'package:oboje_app/features/pairing/domain/usecases/join_partnership_use_
     as _i64;
 import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart'
     as _i773;
+import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_monthly_budget_use_case.dart'
+    as _i342;
 import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart'
     as _i922;
 import 'package:oboje_app/features/profile/data/avatar_directory.dart' as _i99;
@@ -754,6 +760,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
       ),
     );
+    gh.factory<_i342.SetPartnershipMonthlyBudgetUseCase>(
+      () => _i342.SetPartnershipMonthlyBudgetUseCase(
+        gh<_i160.PartnershipRepository>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i303.LocaleCubit>(
       () => _i303.LocaleCubit(gh<_i797.LocaleStore>()),
     );
@@ -871,6 +883,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i642.SetRuleActiveUseCase>(),
         gh<_i203.DeleteRuleUseCase>(),
         gh<_i652.RecurringMaterializer>(),
+      ),
+    );
+    gh.factory<_i120.MonthlyBudgetCubit>(
+      () => _i120.MonthlyBudgetCubit(
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
       ),
     );
     gh.factory<_i1055.SpendingOverviewCubit>(
@@ -1043,6 +1064,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i541.WatchPartnerActivityUseCase(
         gh<_i946.PartnerActivityRepository>(),
         gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i326.EditMonthlyBudgetCubit>(
+      () => _i326.EditMonthlyBudgetCubit(
+        gh<_i342.SetPartnershipMonthlyBudgetUseCase>(),
+        gh<_i350.SessionCubit>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.factory<_i1050.NotificationPrefsCubit>(

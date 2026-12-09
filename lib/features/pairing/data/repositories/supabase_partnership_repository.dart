@@ -26,6 +26,7 @@ const List<String> _knownFailureCodes = [
   'currency_mismatch',
   'not_authenticated',
   'invalid_currency',
+  'invalid_budget',
 ];
 
 /// [PartnershipRepository] backed by Supabase: the pairing RPCs for
@@ -195,6 +196,26 @@ class SupabasePartnershipRepository implements PartnershipRepository {
     }
   }
 
+  @override
+  Future<void> setMonthlyBudget(int? cents) async {
+    try {
+      final Map<String, dynamic> json = await _client.rpc<Map<String, dynamic>>(
+        'set_partnership_monthly_budget',
+        params: <String, Object?>{'p_cents': cents},
+      );
+      // Mirror the server's row at once; the partner receives it through
+      // the `partnerships` realtime stream / pull.
+      await _db.partnershipDao.applyRemote(RemoteJson.toPartnershipRow(json));
+    } on PostgrestException catch (e) {
+      throw _mapError(e);
+    } on PairingFailure {
+      rethrow;
+    } on Exception {
+      // Socket / DNS / timeout: the server was not reached.
+      throw const PairingFailure('offline');
+    }
+  }
+
   Partnership _mirror(Map<String, dynamic> json) {
     final PartnershipRow row = RemoteJson.toPartnershipRow(json);
     unawaited(_db.partnershipDao.applyRemote(row));
@@ -212,6 +233,7 @@ class SupabasePartnershipRepository implements PartnershipRepository {
     connectedAt: row.connectedAt,
     archivedAt: row.archivedAt,
     plusUntil: row.plusUntil,
+    monthlyBudgetCents: row.monthlyBudgetCents,
   );
 
   PairingFailure _mapError(PostgrestException e) {

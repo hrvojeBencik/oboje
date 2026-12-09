@@ -13,6 +13,7 @@ import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/entities/fund.dart';
 import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
+import 'package:oboje_app/features/finance/domain/monthly_budget.dart';
 import 'package:oboje_app/features/finance/domain/usecases/add_transaction_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/delete_transaction_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/update_transaction_use_case.dart';
@@ -1119,6 +1120,123 @@ void main() {
       final cubit = buildCubit();
       await cubit.delete();
       verifyNever(() => deleteTransaction(any()));
+      await cubit.close();
+    });
+  });
+
+  group('monthly budget preview', () {
+    const Category groceries = Category(
+      id: 'c1',
+      name: 'Groceries',
+      icon: 'cart',
+      color: '#4A6B5D',
+      kind: CategoryKind.expense,
+    );
+
+    test('computes live preview for current-month expenses and hides for '
+        'other months, non-expenses, or when unset', () async {
+      current.updateMonthlyBudgetCents(10000); // €100
+      when(() => watchCategories()).thenAnswer((_) => Stream.value([groceries]));
+      when(() => watchFunds()).thenAnswer((_) => Stream.value(const <Fund>[]));
+      when(() => watchTransactions(from: any(named: 'from'))).thenAnswer(
+        (_) => Stream.value([
+          _transaction(id: 't1').copyWith(
+            amount: 3000,
+            occurredOn: DateTime.utc(2026, 3, 5),
+          ),
+          _transaction(id: 'prev').copyWith(
+            amount: 9000,
+            occurredOn: DateTime.utc(2026, 2, 20),
+          ),
+        ]),
+      );
+
+      final cubit = buildCubit()..start();
+      await Future<void>.delayed(Duration.zero);
+
+      AddTransactionEditing editing() => cubit.state as AddTransactionEditing;
+      expect(
+        editing().budgetPreview,
+        const MonthlyBudgetPreview(
+          limit: 10000,
+          projectedSpent: 3000,
+          hasTypedAmount: false,
+        ),
+      );
+
+      // Typing €50 pushes projected to €80 (80% -> warning).
+      cubit.keyPressed('5');
+      cubit.keyPressed('0');
+      expect(
+        editing().budgetPreview,
+        const MonthlyBudgetPreview(
+          limit: 10000,
+          projectedSpent: 8000,
+          hasTypedAmount: true,
+        ),
+      );
+      expect(editing().budgetPreview!.tone, MonthlyBudgetTone.warning);
+
+      // Picking a date in another month hides the preview.
+      cubit.selectDate(DateTime(2026, 2, 28));
+      expect(editing().budgetPreview, isNull);
+
+      // Returning to current month restores it.
+      cubit.selectDate(DateTime(2026, 3, 20));
+      expect(editing().budgetPreview, isNotNull);
+
+      // Switching to income hides it.
+      cubit.typeChanged(AddTransactionType.income);
+      expect(editing().budgetPreview, isNull);
+
+      // Clearing the limit hides it even for expenses.
+      cubit.typeChanged(AddTransactionType.expense);
+      expect(editing().budgetPreview, isNotNull);
+      current.updateMonthlyBudgetCents(null);
+      expect(editing().budgetPreview, isNull);
+
+      await cubit.close();
+    });
+
+    test('editing an existing expense in the current month does not double '
+        'count its stored amount', () async {
+      current.updateMonthlyBudgetCents(10000); // €100
+      final Transaction t1 = _transaction(id: 't1').copyWith(
+        amount: 4000,
+        occurredOn: DateTime.utc(2026, 3, 5),
+      );
+      final Transaction t2 = _transaction(id: 't2').copyWith(
+        amount: 2000,
+        occurredOn: DateTime.utc(2026, 3, 10),
+      );
+      when(() => watchCategories()).thenAnswer((_) => Stream.value([groceries]));
+      when(() => watchFunds()).thenAnswer((_) => Stream.value(const <Fund>[]));
+      when(() => watchTransactions(from: any(named: 'from')))
+          .thenAnswer((_) => Stream.value([t1, t2]));
+
+      final cubit = buildCubit(prefill: AddTransactionPrefill.existing(t1))
+        ..start();
+      await Future<void>.delayed(Duration.zero);
+
+      final state = cubit.state as AddTransactionEditing;
+      // Base spend excludes t1 (€20), plus prefilled €40 = €60 (not €100).
+      expect(
+        state.budgetPreview,
+        const MonthlyBudgetPreview(
+          limit: 10000,
+          projectedSpent: 6000,
+          hasTypedAmount: true,
+        ),
+      );
+
+      // Replacing €40 with €90 -> €20 + €90 = €110 (€10 over).
+      cubit.keyPressed('clear');
+      cubit.keyPressed('9');
+      cubit.keyPressed('0');
+      final updated = cubit.state as AddTransactionEditing;
+      expect(updated.budgetPreview!.isOver, isTrue);
+      expect(updated.budgetPreview!.overBy, 1000);
+
       await cubit.close();
     });
   });

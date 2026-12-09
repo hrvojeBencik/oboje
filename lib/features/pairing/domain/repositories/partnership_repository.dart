@@ -6,7 +6,7 @@ import '../entities/partnership.dart';
 /// `disconnect_partnership` (`invalid_code`, `expired`, `own_code`,
 /// `already_paired`, `already_has_partnership`, `no_active_partnership`,
 /// `no_pending_partnership`, `currency_mismatch`, `not_authenticated`,
-/// `code_generation_failed`, `invalid_currency`, `offline`), `sync_incomplete`
+/// `code_generation_failed`, `invalid_currency`, `invalid_budget`, `offline`), `sync_incomplete`
 /// (raised on the device when unsynced data could not be sent before
 /// joining), or `'unknown'` for anything unrecognized.
 class PairingFailure implements Exception {
@@ -44,4 +44,10 @@ abstract class PartnershipRepository {
   /// only). Throws [PairingFailure] with `offline` when the server cannot
   /// be reached, `invalid_currency` or `no_active_partnership` otherwise.
   Future<void> setCurrency(String currency);
+
+  /// Sets or clears (`cents == null`) the partnership's monthly spending
+  /// limit in minor units for both partners (online only). Throws
+  /// [PairingFailure] with `offline` when the server cannot be reached,
+  /// `invalid_budget` or `no_active_partnership` otherwise.
+  Future<void> setMonthlyBudget(int? cents);
 }
