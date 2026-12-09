@@ -35,6 +35,7 @@ import 'package:oboje_app/core/plus/revenuecat_client.dart' as _i624;
 import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart' as _i282;
 import 'package:oboje_app/core/plus/store_entitlement.dart' as _i548;
 import 'package:oboje_app/core/prefs/hint_store.dart' as _i504;
+import 'package:oboje_app/core/prefs/last_seen_version_store.dart' as _i938;
 import 'package:oboje_app/core/router/app_router.dart' as _i224;
 import 'package:oboje_app/core/router/root_navigator.dart' as _i372;
 import 'package:oboje_app/core/session/current_partnership.dart' as _i606;
@@ -58,6 +59,8 @@ import 'package:oboje_app/core/testing/fake_device_token_repository.dart'
     as _i300;
 import 'package:oboje_app/core/testing/fake_haptics_store.dart' as _i747;
 import 'package:oboje_app/core/testing/fake_hint_store.dart' as _i215;
+import 'package:oboje_app/core/testing/fake_last_seen_version_store.dart'
+    as _i290;
 import 'package:oboje_app/core/testing/fake_locale_store.dart' as _i490;
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart' as _i70;
 import 'package:oboje_app/core/testing/fake_notification_prefs_repository.dart'
@@ -337,6 +340,8 @@ import 'package:oboje_app/features/shortcuts/domain/app_action_ui.dart'
     as _i274;
 import 'package:oboje_app/features/shortcuts/presentation/root_app_action_ui.dart'
     as _i783;
+import 'package:oboje_app/features/whats_new/domain/whats_new_gate.dart'
+    as _i467;
 import 'package:oboje_app/features/widgets/data/home_widget_sync_service.dart'
     as _i514;
 import 'package:oboje_app/features/widgets/data/home_widget_writer.dart'
@@ -446,6 +451,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i629.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i938.LastSeenVersionStore>(
+      () => _i290.FakeLastSeenVersionStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i565.InviteSharer>(() => _i565.SharePlusInviteSharer());
     gh.lazySingleton<_i623.NotificationPrefsRepository>(
       () =>
@@ -494,6 +503,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i624.RevenueCatClient>(
       () => _i480.PluginRevenueCatClient(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i938.LastSeenVersionStore>(
+      () => _i938.FileLastSeenVersionStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i595.PushGateway>(
@@ -635,6 +648,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i783.RootAppActionUi(
         gh<_i372.RootNavigator>(),
         gh<_i224.AppRouter>(),
+      ),
+    );
+    gh.factory<_i467.WhatsNewGate>(
+      () => _i467.WhatsNewGate(
+        gh<_i938.LastSeenVersionStore>(),
+        gh<_i504.HintStore>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i175.SoloSpaceService>(
