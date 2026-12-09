@@ -2072,4 +2072,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Unlock with Oboje Plus';
+
+  @override
+  String get monthlyBudgetTitle => 'This month\'s budget';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Set a monthly limit';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Monthly limit';
+
+  @override
+  String get monthlyBudgetRemove => 'Remove limit';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return 'of $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return '≈ $amount a day';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return '$amount left this month';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return '$amount left after this';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return '$amount over the limit';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'You are offline. Connect to the internet to update the monthly limit.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'This month\'s budget: $spent spent of $limit, $status';
+  }
 }

@@ -585,5 +585,19 @@
   "plusSettingsActiveUntil": "Aktiv bis {date}",
   "plusSettingsFree": "Kostenlos",
   "plusGoalLockedHint": "Ein zweites Sparziel gehört zu Oboje Plus",
-  "widgetLocked": "Mit Oboje Plus freischalten"
+  "widgetLocked": "Mit Oboje Plus freischalten",
+  "monthlyBudgetTitle": "Budget diesen Monat",
+  "monthlyBudgetEmptyPrompt": "Monatslimit festlegen",
+  "monthlyBudgetSheetTitle": "Monatslimit",
+  "monthlyBudgetRemove": "Limit entfernen",
+  "monthlyBudgetOfLimit": "von {limit}",
+  "monthlyBudgetLeft": "noch {amount}",
+  "monthlyBudgetOver": "{amount} drüber",
+  "monthlyBudgetDaysLeft": "{count, plural, =1{Noch 1 Tag} other{Noch {count} Tage}}",
+  "monthlyBudgetPerDay": "≈ {amount} pro Tag",
+  "monthlyBudgetLeftThisMonth": "Diesen Monat noch {amount}",
+  "monthlyBudgetLeftAfterThis": "Danach noch {amount}",
+  "monthlyBudgetOverTheLimit": "{amount} über dem Limit",
+  "monthlyBudgetOffline": "Du bist offline. Verbinde dich mit dem Internet, um das Monatslimit zu ändern.",
+  "monthlyBudgetSemantics": "Budget diesen Monat: {spent} von {limit} ausgegeben, {status}"
 }

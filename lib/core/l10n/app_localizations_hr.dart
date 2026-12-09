@@ -2112,4 +2112,72 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Otključaj uz Oboje Plus';
+
+  @override
+  String get monthlyBudgetTitle => 'Budžet za ovaj mjesec';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Postavi mjesečni limit';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Mjesečni limit';
+
+  @override
+  String get monthlyBudgetRemove => 'Ukloni limit';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return 'od $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return 'još $amount';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount preko';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count dana',
+      few: 'Još $count dana',
+      one: 'Još $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return '≈ $amount dnevno';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return 'Još $amount ovaj mjesec';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return 'Još $amount nakon ovoga';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return '$amount preko limita';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'Nisi na mreži. Poveži se s internetom da promijeniš mjesečni limit.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'Budžet za ovaj mjesec: potrošeno $spent od $limit, $status';
+  }
 }

@@ -2073,4 +2073,71 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Oboje Plus ile aç';
+
+  @override
+  String get monthlyBudgetTitle => 'Bu ayın bütçesi';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Aylık limit belirle';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Aylık limit';
+
+  @override
+  String get monthlyBudgetRemove => 'Limiti kaldır';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return '/ $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return '$amount kaldı';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount aşıldı';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün kaldı',
+      one: '1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return 'günde ≈ $amount';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return 'Bu ay $amount kaldı';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return 'Bundan sonra $amount kalır';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return 'Limiti $amount aşıyor';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'Çevrimdışısın. Aylık limiti güncellemek için internete bağlan.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'Bu ayın bütçesi: $limit limitin $spent harcandı, $status';
+  }
 }

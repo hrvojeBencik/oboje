@@ -3635,6 +3635,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock with Oboje Plus'**
   String get widgetLocked;
+
+  /// Heading of the monthly spending limit card on the Money tab.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget'**
+  String get monthlyBudgetTitle;
+
+  /// Empty-state prompt on the monthly budget card when no monthly spending limit is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit'**
+  String get monthlyBudgetEmptyPrompt;
+
+  /// Title of the bottom sheet for setting or editing the couple's monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get monthlyBudgetSheetTitle;
+
+  /// Button label in the monthly limit sheet to remove the existing monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get monthlyBudgetRemove;
+
+  /// Secondary label next to the amount spent showing the monthly limit, e.g. 'of €1.000,00'.
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit}'**
+  String monthlyBudgetOfLimit(String limit);
+
+  /// Remaining amount shown on the monthly budget card when within the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String monthlyBudgetLeft(String amount);
+
+  /// Overage shown on the monthly budget card when spending exceeds the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String monthlyBudgetOver(String amount);
+
+  /// Days remaining in the current calendar month, including today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String monthlyBudgetDaysLeft(int count);
+
+  /// Soft daily spending hint shown on the monthly budget card when money remains.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount} a day'**
+  String monthlyBudgetPerDay(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet before an amount is entered.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left this month'**
+  String monthlyBudgetLeftThisMonth(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet showing what remains after the typed expense.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left after this'**
+  String monthlyBudgetLeftAfterThis(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet when spending exceeds the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the limit'**
+  String monthlyBudgetOverTheLimit(String amount);
+
+  /// Error message shown in the monthly limit sheet when the device is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to update the monthly limit.'**
+  String get monthlyBudgetOffline;
+
+  /// Accessibility summary for the monthly budget card.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget: {spent} spent of {limit}, {status}'**
+  String monthlyBudgetSemantics(String spent, String limit, String status);
 }
 
 class _AppLocalizationsDelegate
