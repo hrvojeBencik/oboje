@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
@@ -11,8 +12,13 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
 import '../../../../core/util/money.dart';
+import '../../../attachments/data/photo_picker.dart';
 import '../../../attachments/domain/entities/attachment.dart';
 import '../../../attachments/domain/repositories/attachments_repository.dart';
+import '../../../scan/domain/receipt_parser.dart';
+import '../../../scan/domain/receipt_scan.dart';
+import '../../../scan/domain/scan_fill.dart';
+import '../../../scan/domain/text_recognizer.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/category_hint_matcher.dart';
@@ -57,6 +63,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     this._current,
     this._db,
     this._attachments,
+    this._picker,
+    this._recognizer,
   ) : super(
         AddTransactionState.editing(
           type: prefill?.initialType ?? AddTransactionType.expense,
@@ -87,6 +95,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final CurrentPartnership _current;
   final AppDatabase _db;
   final AttachmentsRepository _attachments;
+  final PhotoPicker _picker;
+  final TextRecognizer _recognizer;
 
   /// How long `submit` waits for the use case call before giving up and
   /// surfacing `errorCode: 'timeout'` — a watchdog against a call that
@@ -189,6 +199,69 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       receiptParentId,
       fromCamera: fromCamera,
       parentType: AttachmentParent.transaction,
+    );
+  }
+
+  int _scanSerial = 0;
+
+  /// Picks a receipt photo, reads it on the device and fills in the amount
+  /// and date it shows (the user still reviews everything and saves as
+  /// usual). The photo is attached as the receipt whatever the result, and
+  /// dropped again with the others if the sheet is dismissed unsaved. A
+  /// recogniser failure only means nothing gets filled in.
+  Future<void> scanReceipt({required bool fromCamera}) async {
+    final AddTransactionState before = state;
+    if (before is! AddTransactionEditing) return;
+    final XFile? picked = await _picker.pick(
+      fromCamera ? ImageSource.camera : ImageSource.gallery,
+      forScan: true,
+    );
+    if (picked == null || isClosed) return;
+    _touched = true;
+    emit(before.copyWith(scanning: true));
+    ReceiptScan scan = const ReceiptScan();
+    try {
+      scan = ReceiptParser.parse(
+        await _recognizer.recognize(picked.path),
+        today: _clock.now(),
+      );
+    } catch (_) {
+      // Nothing readable: the photo is still kept as the receipt.
+    }
+    try {
+      await _attachments.addFromFile(
+        receiptParentId,
+        picked,
+        fromCamera: fromCamera,
+        parentType: AttachmentParent.transaction,
+      );
+    } finally {
+      final AddTransactionState now = state;
+      if (!isClosed && now is AddTransactionEditing) {
+        emit(_withScan(now, scan));
+      }
+    }
+  }
+
+  AddTransactionEditing _withScan(AddTransactionEditing s, ReceiptScan scan) {
+    final int? minor = scan.totalMinor(
+      currencyDigits(_current.currency ?? 'EUR'),
+    );
+    final bool fillAmount = minor != null && minor > 0;
+    final bool fillDate = scan.date != null;
+    return _withBudgetPreview(
+      s.copyWith(
+        scanning: false,
+        amountInput: fillAmount
+            ? amountInputFromMinor(minor, currency: _current.currency)
+            : s.amountInput,
+        date: fillDate ? scan.date! : s.date,
+        scanFill: ScanFill(
+          amount: fillAmount,
+          date: fillDate,
+          serial: ++_scanSerial,
+        ),
+      ),
     );
   }
 

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:image_picker/image_picker.dart' show XFile;
+
 import '../../../../core/db/converters.dart' show AttachmentParent;
 import '../entities/attachment.dart';
 
@@ -25,6 +27,16 @@ abstract class AttachmentsRepository {
   /// parent's id, whatever its kind.
   Future<Attachment?> addFromPicker(
     String itemId, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  });
+
+  /// Attaches an already picked [photo] (e.g. one a receipt scan just read)
+  /// to [parentId] exactly like [addFromPicker] would, copying it into the
+  /// app's documents dir. [fromCamera] only labels the analytics event.
+  Future<Attachment> addFromFile(
+    String parentId,
+    XFile photo, {
     required bool fromCamera,
     AttachmentParent parentType = AttachmentParent.listItem,
   });

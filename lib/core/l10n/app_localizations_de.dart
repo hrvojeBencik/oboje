@@ -2220,4 +2220,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Termine behalten genau das gewählte Datum und Countdowns stimmen.';
+
+  @override
+  String get plusBenefitScan => 'Belege und Listen scannen';
+
+  @override
+  String get scanReceiptAction => 'Beleg scannen';
+
+  @override
+  String get scanListAction => 'Liste scannen';
+
+  @override
+  String get scanReading => 'Wird gelesen …';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Betrag und Datum wurden aus dem Beleg übernommen. Bitte prüfe sie vor dem Speichern.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Der Betrag wurde aus dem Beleg übernommen. Bitte prüfe ihn vor dem Speichern.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Auf dem Beleg konnten wir keine Gesamtsumme finden. Gib sie selbst ein; das Foto bleibt bei der Ausgabe.';
+
+  @override
+  String get scanListNoItems =>
+      'Auf dem Foto haben wir keine Einträge gefunden. Versuche es mit einem schärferen Foto.';
+
+  @override
+  String get scanListReviewTitle => 'Gefundene Einträge';
+
+  @override
+  String get scanListReviewHint =>
+      'Bearbeite oder wähle ab, was du nicht brauchst.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge hinzufügen',
+      one: '1 Eintrag hinzufügen',
+    );
+    return '$_temp0';
+  }
 }

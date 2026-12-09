@@ -618,5 +618,16 @@
   "whatsNew110MomentsTitle": "Male zahvale i mjesečni sažetak",
   "whatsNew110MomentsBody": "Pošalji malu zahvalu i podsjeti se zajedničkih trenutaka u mjesečnom sažetku.",
   "whatsNew110CalendarFixesTitle": "Popravci kalendara",
-  "whatsNew110CalendarFixesBody": "Događaji čuvaju datum koji odabereš, a odbrojavanja su točna."
+  "whatsNew110CalendarFixesBody": "Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.",
+  "plusBenefitScan": "Skeniranje računa i popisa",
+  "scanReceiptAction": "Skeniraj račun",
+  "scanListAction": "Skeniraj popis",
+  "scanReading": "Čitam…",
+  "scanReceiptFilledBoth": "Iznos i datum popunjeni su s računa. Provjeri ih prije spremanja.",
+  "scanReceiptFilledAmount": "Iznos je popunjen s računa. Provjeri ga prije spremanja.",
+  "scanReceiptNoTotal": "Na računu nismo pronašli ukupni iznos. Upiši ga ručno; slika ostaje uz trošak.",
+  "scanListNoItems": "Na slici nismo pronašli nijednu stavku. Pokušaj s jasnijom slikom.",
+  "scanListReviewTitle": "Pronađene stavke",
+  "scanListReviewHint": "Uredi ili odznači sve što ti ne treba.",
+  "scanListAddItems": "{count, plural, one{Dodaj {count} stavku} few{Dodaj {count} stavke} other{Dodaj {count} stavki}}"
 }

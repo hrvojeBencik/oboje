@@ -22,12 +22,16 @@ class FakePhotoPicker implements PhotoPicker {
   /// The [ImageSource] the most recent [pick] call was made with.
   ImageSource? lastSource;
 
+  /// Whether the most recent [pick] call asked for a scan-quality photo.
+  bool lastForScan = false;
+
   /// Makes the next [pick] call return `null`. Consumed once.
   void cancelNext() => _cancelNext = true;
 
   @override
-  Future<XFile?> pick(ImageSource source) async {
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) async {
     lastSource = source;
+    lastForScan = forScan;
     if (_cancelNext) {
       _cancelNext = false;
       return null;

@@ -8,4 +8,5 @@ enum PlusFeature {
   widgets,
   phoneCalendars,
   appIcons,
+  scan,
 }

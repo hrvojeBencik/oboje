@@ -29,6 +29,7 @@
 		E36D090F4CE71AA4EE5DDFEA /* NextDateWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D842A45B5A53348166EF37 /* NextDateWidget.swift */; };
 		B1A2C3D4E5F60718293A4B5C /* QuickExpenseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */; };
 		F2C55B71E1811962E75878A2 /* OboejeAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */; };
+		A1B2C3D4E5F60718293A4B5C /* TextRecognition.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5D /* TextRecognition.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,6 +91,7 @@
 		56D9AA6EE3183DD0596936B0 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		572AB2753BB6B2FC263229DC /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OboejeAppIntents.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5D /* TextRecognition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognition.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -219,6 +221,7 @@
 				7884E8672EC3CC0400C636F3 /* Runner.entitlements */,
 				A1B2C3D4E5F60718293A4B5D /* GoogleService-Info.plist */,
 				689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */,
+				A1B2C3D4E5F60718293A4B5D /* TextRecognition.swift */,
 				467293302B6119B81C6CEBC6 /* AppShortcuts.strings */,
 			);
 			path = Runner;
@@ -439,6 +442,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				F2C55B71E1811962E75878A2 /* OboejeAppIntents.swift in Sources */,
+				A1B2C3D4E5F60718293A4B5C /* TextRecognition.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

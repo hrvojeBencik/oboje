@@ -618,5 +618,16 @@
   "whatsNew110MomentsTitle": "Küçük teşekkürler ve aylık özet",
   "whatsNew110MomentsBody": "Küçük teşekkürler gönder ve birlikte geçirdiğiniz ayın özetine göz at.",
   "whatsNew110CalendarFixesTitle": "Takvim düzeltmeleri",
-  "whatsNew110CalendarFixesBody": "Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor."
+  "whatsNew110CalendarFixesBody": "Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.",
+  "plusBenefitScan": "Fişleri ve listeleri tarama",
+  "scanReceiptAction": "Fişi tara",
+  "scanListAction": "Listeyi tara",
+  "scanReading": "Okunuyor…",
+  "scanReceiptFilledBoth": "Tutar ve tarih fişten dolduruldu. Kaydetmeden önce kontrol et.",
+  "scanReceiptFilledAmount": "Tutar fişten dolduruldu. Kaydetmeden önce kontrol et.",
+  "scanReceiptNoTotal": "Fişte toplam tutarı bulamadık. Kendin gir; fotoğraf harcamayla birlikte saklanır.",
+  "scanListNoItems": "Fotoğrafta hiç ürün bulamadık. Daha net bir fotoğraf dene.",
+  "scanListReviewTitle": "Bulunan ürünler",
+  "scanListReviewHint": "Düzenle ya da ihtiyacın olmayanların işaretini kaldır.",
+  "scanListAddItems": "{count, plural, =1{1 ürün ekle} other{{count} ürün ekle}}"
 }

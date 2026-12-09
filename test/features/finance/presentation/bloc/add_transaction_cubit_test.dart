@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
 import 'package:oboje_app/features/attachments/domain/repositories/attachments_repository.dart';
@@ -24,6 +27,7 @@ import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_us
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_cubit.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_state.dart';
+import 'package:oboje_app/features/scan/domain/recognized_line.dart';
 
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 
@@ -68,6 +72,8 @@ void main() {
   late _MockUpdateTransaction updateTransaction;
   late _MockDeleteTransaction deleteTransaction;
   late _MockAttachments attachments;
+  late FakePhotoPicker picker;
+  late FakeTextRecognizer recognizer;
   late AppDatabase db;
   late CurrentPartnership current;
   final now = DateTime.utc(2026, 3, 15);
@@ -87,6 +93,8 @@ void main() {
         current,
         db,
         attachments,
+        picker,
+        recognizer,
       );
 
   setUp(() {
@@ -98,6 +106,8 @@ void main() {
     updateTransaction = _MockUpdateTransaction();
     deleteTransaction = _MockDeleteTransaction();
     attachments = _MockAttachments();
+    picker = FakePhotoPicker();
+    recognizer = FakeTextRecognizer();
     when(() => attachments.watchForTransaction(any()))
         .thenAnswer((_) => const Stream<List<Attachment>>.empty());
     when(() => attachments.removeAllForTransaction(any()))
@@ -919,6 +929,183 @@ void main() {
     });
   });
 
+  group('receipt scan', () {
+    setUp(() {
+      when(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
+        ),
+      ).thenAnswer(
+        (_) async => const Attachment(
+          id: 'a1',
+          parentType: AttachmentParent.transaction,
+          parentId: 'p',
+          width: 1,
+          height: 1,
+          position: 0,
+        ),
+      );
+    });
+
+    setUpAll(() {
+      registerFallbackValue(XFile('x'));
+    });
+
+    test('fills the amount and date and attaches the photo', () async {
+      recognizer.lines = const [
+        RecognizedLine('KONZUM'),
+        RecognizedLine('ZA PLATITI 12,50 EUR'),
+        RecognizedLine('02.03.2026 10:15'),
+      ];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      final s = cubit.state as AddTransactionEditing;
+      expect(s.amountInput, '12,50');
+      expect(s.date, DateTime(2026, 3, 2));
+      expect(s.scanning, isFalse);
+      expect(s.scanFill!.amount, isTrue);
+      expect(s.scanFill!.date, isTrue);
+      expect(picker.lastForScan, isTrue);
+      expect(cubit.isDirty, isTrue);
+      verify(
+        () => attachments.addFromFile(
+          cubit.receiptParentId,
+          any(),
+          fromCamera: true,
+          parentType: AttachmentParent.transaction,
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    test('no total: leaves the amount empty but keeps the photo', () async {
+      recognizer.lines = const [RecognizedLine('Hvala na posjetu')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: false);
+
+      final s = cubit.state as AddTransactionEditing;
+      expect(s.amountInput, '');
+      expect(s.scanFill!.amount, isFalse);
+      expect(s.scanFill!.date, isFalse);
+      verify(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: false,
+          parentType: AttachmentParent.transaction,
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    test('a recogniser failure still attaches the photo', () async {
+      recognizer.failNext();
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: false);
+
+      final s = cubit.state as AddTransactionEditing;
+      expect(s.amountInput, '');
+      expect(s.scanFill!.amount, isFalse);
+      verify(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: false,
+          parentType: AttachmentParent.transaction,
+        ),
+      ).called(1);
+      await cubit.close();
+    });
+
+    test('cancelling the picker changes nothing', () async {
+      picker.cancelNext();
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      final s = cubit.state as AddTransactionEditing;
+      expect(s.scanFill, isNull);
+      expect(s.scanning, isFalse);
+      expect(cubit.isDirty, isFalse);
+      verifyNever(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
+        ),
+      );
+      await cubit.close();
+    });
+
+    test('rescales a euro total for a currency without decimals', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'JPY',
+        user1Id: 'u1',
+      );
+      recognizer.lines = const [RecognizedLine('TOTAL 1.234,00')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      expect((cubit.state as AddTransactionEditing).amountInput, '1234');
+      await cubit.close();
+    });
+
+    test('each scan gets a new serial', () async {
+      recognizer.lines = const [RecognizedLine('TOTAL 5,00')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+      final int first = (cubit.state as AddTransactionEditing).scanFill!.serial;
+      await cubit.scanReceipt(fromCamera: true);
+
+      expect(
+        (cubit.state as AddTransactionEditing).scanFill!.serial,
+        isNot(first),
+      );
+      await cubit.close();
+    });
+
+    test('the monthly budget preview follows a scanned amount', () async {
+      current.updateMonthlyBudgetCents(10000);
+      when(() => watchCategories()).thenAnswer(
+        (_) => Stream.value(const [
+          Category(
+            id: 'c1',
+            name: 'Groceries',
+            icon: 'cart',
+            color: '#4A6B5D',
+            kind: CategoryKind.expense,
+          ),
+        ]),
+      );
+      when(() => watchFunds()).thenAnswer((_) => Stream.value(const <Fund>[]));
+      when(() => watchTransactions(from: any(named: 'from')))
+          .thenAnswer((_) => Stream.value(const []));
+      recognizer.lines = const [RecognizedLine('ZA PLATITI 40,00')];
+      final cubit = buildCubit()..start();
+      await Future<void>.delayed(Duration.zero);
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      final s = cubit.state as AddTransactionEditing;
+      expect(s.budgetPreview!.projectedSpent, 4000);
+      expect(s.budgetPreview!.hasTypedAmount, isTrue);
+      await cubit.close();
+    });
+  });
+
   group('amount entry keys', () {
     test("a leading ',' reads as '0,'", () async {
       final cubit = buildCubit();
@@ -1136,18 +1323,15 @@ void main() {
     test('computes live preview for current-month expenses and hides for '
         'other months, non-expenses, or when unset', () async {
       current.updateMonthlyBudgetCents(10000); // €100
-      when(() => watchCategories()).thenAnswer((_) => Stream.value([groceries]));
+      when(() => watchCategories())
+          .thenAnswer((_) => Stream.value([groceries]));
       when(() => watchFunds()).thenAnswer((_) => Stream.value(const <Fund>[]));
       when(() => watchTransactions(from: any(named: 'from'))).thenAnswer(
         (_) => Stream.value([
-          _transaction(id: 't1').copyWith(
-            amount: 3000,
-            occurredOn: DateTime.utc(2026, 3, 5),
-          ),
-          _transaction(id: 'prev').copyWith(
-            amount: 9000,
-            occurredOn: DateTime.utc(2026, 2, 20),
-          ),
+          _transaction(id: 't1')
+              .copyWith(amount: 3000, occurredOn: DateTime.utc(2026, 3, 5)),
+          _transaction(id: 'prev')
+              .copyWith(amount: 9000, occurredOn: DateTime.utc(2026, 2, 20)),
         ]),
       );
 
@@ -1201,15 +1385,12 @@ void main() {
     test('editing an existing expense in the current month does not double '
         'count its stored amount', () async {
       current.updateMonthlyBudgetCents(10000); // €100
-      final Transaction t1 = _transaction(id: 't1').copyWith(
-        amount: 4000,
-        occurredOn: DateTime.utc(2026, 3, 5),
-      );
-      final Transaction t2 = _transaction(id: 't2').copyWith(
-        amount: 2000,
-        occurredOn: DateTime.utc(2026, 3, 10),
-      );
-      when(() => watchCategories()).thenAnswer((_) => Stream.value([groceries]));
+      final Transaction t1 = _transaction(id: 't1')
+          .copyWith(amount: 4000, occurredOn: DateTime.utc(2026, 3, 5));
+      final Transaction t2 = _transaction(id: 't2')
+          .copyWith(amount: 2000, occurredOn: DateTime.utc(2026, 3, 10));
+      when(() => watchCategories())
+          .thenAnswer((_) => Stream.value([groceries]));
       when(() => watchFunds()).thenAnswer((_) => Stream.value(const <Fund>[]));
       when(() => watchTransactions(from: any(named: 'from')))
           .thenAnswer((_) => Stream.value([t1, t2]));

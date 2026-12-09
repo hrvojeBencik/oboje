@@ -618,5 +618,16 @@
   "whatsNew110MomentsTitle": "Pequenos obrigados e resumo do mês",
   "whatsNew110MomentsBody": "Envie pequenos obrigados e relembre o tempo de vocês juntos no resumo mensal.",
   "whatsNew110CalendarFixesTitle": "Correções na agenda",
-  "whatsNew110CalendarFixesBody": "Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas."
+  "whatsNew110CalendarFixesBody": "Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.",
+  "plusBenefitScan": "Escanear comprovantes e listas",
+  "scanReceiptAction": "Escanear comprovante",
+  "scanListAction": "Escanear uma lista",
+  "scanReading": "Lendo…",
+  "scanReceiptFilledBoth": "Valor e data preenchidos a partir do comprovante. Confira antes de salvar.",
+  "scanReceiptFilledAmount": "Valor preenchido a partir do comprovante. Confira antes de salvar.",
+  "scanReceiptNoTotal": "Não encontramos o total no comprovante. Digite o valor; a foto fica guardada com a despesa.",
+  "scanListNoItems": "Não encontramos itens na foto. Tente uma foto mais nítida.",
+  "scanListReviewTitle": "Itens encontrados",
+  "scanListReviewHint": "Edite ou desmarque o que você não precisa.",
+  "scanListAddItems": "{count, plural, =1{Adicionar 1 item} other{Adicionar {count} itens}}"
 }

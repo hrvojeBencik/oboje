@@ -2227,4 +2227,50 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi.';
+
+  @override
+  String get plusBenefitScan => 'Scansione di scontrini e liste';
+
+  @override
+  String get scanReceiptAction => 'Scansiona scontrino';
+
+  @override
+  String get scanListAction => 'Scansiona una lista';
+
+  @override
+  String get scanReading => 'Lettura…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Importo e data compilati dallo scontrino. Controllali prima di salvare.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Importo compilato dallo scontrino. Controllalo prima di salvare.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Non abbiamo trovato il totale sullo scontrino. Inseriscilo tu; la foto resta con la spesa.';
+
+  @override
+  String get scanListNoItems =>
+      'Non abbiamo trovato articoli nella foto. Prova con una foto più nitida.';
+
+  @override
+  String get scanListReviewTitle => 'Articoli trovati';
+
+  @override
+  String get scanListReviewHint =>
+      'Modifica o deseleziona ciò che non ti serve.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiungi $count articoli',
+      one: 'Aggiungi 1 articolo',
+    );
+    return '$_temp0';
+  }
 }

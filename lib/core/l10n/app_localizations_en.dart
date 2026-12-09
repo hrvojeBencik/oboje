@@ -2207,4 +2207,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Events keep the date you picked, and countdowns are right.';
+
+  @override
+  String get plusBenefitScan => 'Scan receipts and shopping lists';
+
+  @override
+  String get scanReceiptAction => 'Scan receipt';
+
+  @override
+  String get scanListAction => 'Scan a list';
+
+  @override
+  String get scanReading => 'Reading…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Amount and date filled in from your receipt. Please check them before saving.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Amount filled in from your receipt. Please check it before saving.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'We couldn\'t find the total on this receipt. Type it in; the photo stays with the expense.';
+
+  @override
+  String get scanListNoItems =>
+      'We couldn\'t find any items in this photo. Try a clearer one.';
+
+  @override
+  String get scanListReviewTitle => 'Items found';
+
+  @override
+  String get scanListReviewHint => 'Edit or untick anything you don\'t need.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count items',
+      one: 'Add 1 item',
+    );
+    return '$_temp0';
+  }
 }
