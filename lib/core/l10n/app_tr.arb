@@ -618,5 +618,7 @@
   "whatsNew110MomentsTitle": "Küçük teşekkürler ve aylık özet",
   "whatsNew110MomentsBody": "Küçük teşekkürler gönder ve birlikte geçirdiğiniz ayın özetine göz at.",
   "whatsNew110CalendarFixesTitle": "Takvim düzeltmeleri",
-  "whatsNew110CalendarFixesBody": "Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor."
+  "whatsNew110CalendarFixesBody": "Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.",
+  "widgetNothingPlanned": "Planlanan bir şey yok",
+  "widgetAddDateHint": "Bir tarih ekle"
 }

@@ -618,5 +618,7 @@
   "whatsNew110MomentsTitle": "Pequenos obrigados e resumo do mês",
   "whatsNew110MomentsBody": "Envie pequenos obrigados e relembre o tempo de vocês juntos no resumo mensal.",
   "whatsNew110CalendarFixesTitle": "Correções na agenda",
-  "whatsNew110CalendarFixesBody": "Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas."
+  "whatsNew110CalendarFixesBody": "Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.",
+  "widgetNothingPlanned": "Nada planeado",
+  "widgetAddDateHint": "Adicionar uma data"
 }

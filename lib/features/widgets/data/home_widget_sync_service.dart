@@ -216,13 +216,17 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   }
 
   WidgetInput _pairedInput(DateTime now) {
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
     final List<EventOccurrence> upcoming =
         <EventOccurrence>[
           for (final Event event in _events ?? const <Event>[])
-            ?nextOccurrence(event, now),
-        ]..sort(
-          (EventOccurrence a, EventOccurrence b) => a.start.compareTo(b.start),
-        );
+            ?nextOccurrence(event, event.allDay ? startOfToday : now),
+        ]..sort((EventOccurrence a, EventOccurrence b) {
+          final int byDay = a.firstDay.compareTo(b.firstDay);
+          if (byDay != 0) return byDay;
+          if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+          return a.start.compareTo(b.start);
+        });
     final ShoppingList? list = _chosenList();
     final List<ListItem> open = <ListItem>[
       for (final ListItem item in _items ?? const <ListItem>[])
@@ -241,6 +245,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
             startsAt: o.start,
             allDay: o.allDay,
             location: o.event.location,
+            personal: o.event.isPersonal,
           ),
       ],
       list: list == null

@@ -2248,4 +2248,10 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.';
+
+  @override
+  String get widgetNothingPlanned => 'Ništa nije planirano';
+
+  @override
+  String get widgetAddDateHint => 'Dodaj datum';
 }

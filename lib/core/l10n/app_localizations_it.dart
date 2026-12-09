@@ -2227,4 +2227,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Gli eventi mantengono la data scelta e i conti alla rovescia sono precisi.';
+
+  @override
+  String get widgetNothingPlanned => 'Nulla in programma';
+
+  @override
+  String get widgetAddDateHint => 'Aggiungi una data';
 }

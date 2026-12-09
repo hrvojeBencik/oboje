@@ -618,5 +618,7 @@
   "whatsNew110MomentsTitle": "Pequeños agradecimientos y resumen mensual",
   "whatsNew110MomentsBody": "Envía pequeños agradecimientos y revive vuestro tiempo juntos en un resumen mensual.",
   "whatsNew110CalendarFixesTitle": "Correcciones en el calendario",
-  "whatsNew110CalendarFixesBody": "Los eventos conservan la fecha que elegiste y las cuentas atrás son exactas."
+  "whatsNew110CalendarFixesBody": "Los eventos conservan la fecha que elegiste y las cuentas atrás son exactas.",
+  "widgetNothingPlanned": "Nada planeado",
+  "widgetAddDateHint": "Añadir una fecha"
 }

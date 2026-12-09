@@ -2,6 +2,8 @@
 <resources>
     <string name="widget_next_date_name">Next date</string>
     <string name="widget_next_date_description">Your next shared date, counted down.</string>
+    <string name="widget_upcoming_name">Upcoming</string>
+    <string name="widget_upcoming_description">Your next calendar dates, grouped by day.</string>
     <string name="widget_quick_expense_name">Quick expense</string>
     <string name="widget_quick_expense_description">Add an expense in one tap.</string>
     <string name="widget_shopping_name">Shopping list</string>
@@ -10,7 +12,16 @@
     <string name="widget_preview_countdown">Tomorrow</string>
     <string name="widget_preview_event_title">Dinner at Nonna’s</string>
     <string name="widget_preview_event_date">Sat, 28 Nov · 19:30</string>
+    <string name="widget_preview_event_day">Sat, 28 Nov</string>
+    <string name="widget_preview_event_time">19:30</string>
     <string name="widget_preview_event_location">Nonna’s kitchen</string>
+    <string name="widget_preview_upcoming_header">Upcoming</string>
+    <string name="widget_preview_today">Today</string>
+    <string name="widget_preview_tomorrow">Tomorrow</string>
+    <string name="widget_preview_all_day">All day</string>
+    <string name="widget_preview_upcoming_e2">Weekend getaway</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Dentist appointment</string>
     <string name="widget_preview_add_expense">Add expense</string>
     <string name="widget_preview_list">Groceries</string>
     <string name="widget_preview_item1">Sourdough bread</string>

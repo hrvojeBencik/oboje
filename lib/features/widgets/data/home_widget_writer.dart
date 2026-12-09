@@ -23,6 +23,10 @@ const List<WidgetTarget> widgetTargets = <WidgetTarget>[
     androidClass: 'dev.hrvojebencik.oboje.NextDateWidgetProvider',
   ),
   (
+    iosKind: 'ObojeUpcomingWidget',
+    androidClass: 'dev.hrvojebencik.oboje.UpcomingWidgetProvider',
+  ),
+  (
     iosKind: 'ObojeQuickExpenseWidget',
     androidClass: 'dev.hrvojebencik.oboje.QuickExpenseWidgetProvider',
   ),

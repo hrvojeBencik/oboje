@@ -19,12 +19,14 @@ WidgetEventInput _event(
   String id = 'ev',
   bool allDay = false,
   String? location,
+  bool personal = false,
 }) => (
   id: id,
   title: title,
   startsAt: startsAt,
   allDay: allDay,
   location: location,
+  personal: personal,
 );
 
 Map<String, Object?> _map(Object? value) => value! as Map<String, Object?>;
@@ -76,7 +78,7 @@ void main() {
           for (final Object? e in s['events']! as List<Object?>) _map(e),
         ];
 
-    test('carries title, id, location, date and time', () {
+    test('carries title, id, location, date, time and personal flag', () {
       final Map<String, Object?> e = events(
         _build(
           withEvents(<WidgetEventInput>[
@@ -85,6 +87,7 @@ void main() {
               DateTime(2026, 11, 23, 18, 30),
               id: 'ev-1',
               location: 'Fiumicino',
+              personal: true,
             ),
           ]),
         ),
@@ -95,6 +98,7 @@ void main() {
       expect(e['date'], 'Mon, 23 Nov');
       expect(e['time'], '18:30');
       expect(e['allDay'], false);
+      expect(e['personal'], true);
       expect(e['day'], '2026-11-23');
     });
 
@@ -162,18 +166,37 @@ void main() {
       final List<Map<String, Object?>> out = events(
         _build(
           withEvents(<WidgetEventInput>[
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 12; i++)
               _event('E$i', DateTime(2026, 11, 18 + i), id: 'id$i'),
           ]),
         ),
       );
       expect(out.map((Map<String, Object?> e) => e['id']), <String>[
-        'id0',
-        'id1',
-        'id2',
-        'id3',
-        'id4',
+        for (int i = 0; i < widgetMaxEvents; i++) 'id$i',
       ]);
+      expect(out, hasLength(8));
+    });
+
+    test('carries Upcoming widget strings and day rollover labels', () {
+      final Map<String, Object?> strings = _map(
+        _build(WidgetInput(paired: true, now: _now))['strings'],
+      );
+      expect(strings['upcomingTitle'], 'Upcoming');
+      expect(strings['nothingPlanned'], 'Nothing planned');
+      expect(strings['addDateHint'], 'Add a date');
+      expect(strings['today'], 'Today');
+      expect(strings['tomorrow'], 'Tomorrow');
+      expect(strings['justMe'], 'Just me');
+
+      final Map<String, Object?> hrStrings = _map(
+        _build(WidgetInput(paired: true, now: _now), _hr)['strings'],
+      );
+      expect(hrStrings['upcomingTitle'], 'Nadolazeće');
+      expect(hrStrings['nothingPlanned'], 'Ništa nije planirano');
+      expect(hrStrings['addDateHint'], 'Dodaj datum');
+      expect(hrStrings['today'], 'Danas');
+      expect(hrStrings['tomorrow'], 'Sutra');
+      expect(hrStrings['justMe'], 'Samo ja');
     });
 
     test('no events leaves an empty list and the empty-state strings', () {

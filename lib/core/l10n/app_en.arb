@@ -1224,5 +1224,13 @@
   "whatsNew110CalendarFixesBody": "Events keep the date you picked, and countdowns are right.",
   "@whatsNew110CalendarFixesBody": {
     "description": "Release 1.1.0 highlight description for calendar date and countdown fixes."
+  },
+  "widgetNothingPlanned": "Nothing planned",
+  "@widgetNothingPlanned": {
+    "description": "Empty-state headline on the Upcoming calendar home-screen widget."
+  },
+  "widgetAddDateHint": "Add a date",
+  "@widgetAddDateHint": {
+    "description": "Action hint on the empty Upcoming calendar home-screen widget."
   }
 }

@@ -3833,6 +3833,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Events keep the date you picked, and countdowns are right.'**
   String get whatsNew110CalendarFixesBody;
+
+  /// Empty-state headline on the Upcoming calendar home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get widgetNothingPlanned;
+
+  /// Action hint on the empty Upcoming calendar home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date'**
+  String get widgetAddDateHint;
 }
 
 class _AppLocalizationsDelegate

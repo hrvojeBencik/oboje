@@ -2,6 +2,8 @@
 <resources>
     <string name="widget_next_date_name">Sljedeći datum</string>
     <string name="widget_next_date_description">Vaš sljedeći zajednički datum, s odbrojavanjem.</string>
+    <string name="widget_upcoming_name">Nadolazeće</string>
+    <string name="widget_upcoming_description">Vaši sljedeći datumi u kalendaru, grupirani po danu.</string>
     <string name="widget_quick_expense_name">Brzi trošak</string>
     <string name="widget_quick_expense_description">Dodajte trošak jednim dodirom.</string>
     <string name="widget_shopping_name">Popis za kupnju</string>
@@ -10,7 +12,16 @@
     <string name="widget_preview_countdown">Sutra</string>
     <string name="widget_preview_event_title">Večera kod bake</string>
     <string name="widget_preview_event_date">sub, 28 stu · 19:30</string>
+    <string name="widget_preview_event_day">sub, 28 stu</string>
+    <string name="widget_preview_event_time">19:30</string>
     <string name="widget_preview_event_location">Bakina kuhinja</string>
+    <string name="widget_preview_upcoming_header">Nadolazeće</string>
+    <string name="widget_preview_today">Danas</string>
+    <string name="widget_preview_tomorrow">Sutra</string>
+    <string name="widget_preview_all_day">Cijeli dan</string>
+    <string name="widget_preview_upcoming_e2">Vikend izlet</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Zubar</string>
     <string name="widget_preview_add_expense">Dodaj trošak</string>
     <string name="widget_preview_list">Namirnice</string>
     <string name="widget_preview_item1">Kruh</string>

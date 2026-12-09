@@ -27,6 +27,8 @@
 		D7F2BCF20A647803979723AB /* ShoppingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */; };
 		E1DC91704F6D9234D5FCD681 /* SchibstedGrotesk-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */; };
 		E36D090F4CE71AA4EE5DDFEA /* NextDateWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D842A45B5A53348166EF37 /* NextDateWidget.swift */; };
+		C4E700010000000000000002 /* UpcomingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E700010000000000000001 /* UpcomingWidget.swift */; };
+		C4E700020000000000000009 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C4E700020000000000000000 /* Localizable.strings */; };
 		B1A2C3D4E5F60718293A4B5C /* QuickExpenseWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */; };
 		F2C55B71E1811962E75878A2 /* OboejeAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */; };
 /* End PBXBuildFile section */
@@ -80,6 +82,15 @@
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		24A6FC55CFA6273FD68438F3 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		30D842A45B5A53348166EF37 /* NextDateWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NextDateWidget.swift; sourceTree = "<group>"; };
+		C4E700010000000000000001 /* UpcomingWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpcomingWidget.swift; sourceTree = "<group>"; };
+		C4E700020000000000000001 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000002 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000003 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000004 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000005 /* hr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000006 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000007 /* pt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700020000000000000008 /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickExpenseWidget.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -159,8 +170,10 @@
 				3CE19A088EE9F3396BE89D37 /* Snapshot.swift */,
 				AC78493B995EDE672DDA55AC /* Brand.swift */,
 				30D842A45B5A53348166EF37 /* NextDateWidget.swift */,
+				C4E700010000000000000001 /* UpcomingWidget.swift */,
 				C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */,
 				DA2EA9C2BF6960A5AF6CAD68 /* ShoppingWidget.swift */,
+				C4E700020000000000000000 /* Localizable.strings */,
 				3365A9CEE71616C76498661F /* SchibstedGrotesk-Variable.ttf */,
 				0A58A23F26E0B2088B8503ED /* OFL-SchibstedGrotesk.txt */,
 				24A6FC55CFA6273FD68438F3 /* Info.plist */,
@@ -322,6 +335,7 @@
 			knownRegions = (
 				en,
 				Base,
+				hr,
 				pt,
 				tr,
 				es,
@@ -357,6 +371,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E1DC91704F6D9234D5FCD681 /* SchibstedGrotesk-Variable.ttf in Resources */,
+				C4E700020000000000000009 /* Localizable.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -426,6 +441,7 @@
 				B5AB9106B76DFA98075FC1DD /* Snapshot.swift in Sources */,
 				4803E61DAA7D791B47D9D290 /* Brand.swift in Sources */,
 				E36D090F4CE71AA4EE5DDFEA /* NextDateWidget.swift in Sources */,
+				C4E700010000000000000002 /* UpcomingWidget.swift in Sources */,
 				B1A2C3D4E5F60718293A4B5C /* QuickExpenseWidget.swift in Sources */,
 				D7F2BCF20A647803979723AB /* ShoppingWidget.swift in Sources */,
 			);
@@ -471,6 +487,21 @@
 				56D9AA6EE3183DD0596936B0 /* fr */,
 			);
 			name = AppShortcuts.strings;
+			sourceTree = "<group>";
+		};
+		C4E700020000000000000000 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C4E700020000000000000001 /* en */,
+				C4E700020000000000000002 /* de */,
+				C4E700020000000000000003 /* es */,
+				C4E700020000000000000004 /* fr */,
+				C4E700020000000000000005 /* hr */,
+				C4E700020000000000000006 /* it */,
+				C4E700020000000000000007 /* pt */,
+				C4E700020000000000000008 /* tr */,
+			);
+			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {

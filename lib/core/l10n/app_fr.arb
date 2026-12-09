@@ -618,5 +618,7 @@
   "whatsNew110MomentsTitle": "Petits mercis et récap mensuel",
   "whatsNew110MomentsBody": "Envoie de petits mercis et retrouve chaque mois un récapitulatif de votre temps ensemble.",
   "whatsNew110CalendarFixesTitle": "Corrections de l’agenda",
-  "whatsNew110CalendarFixesBody": "Les événements gardent bien la date choisie et les comptes à rebours sont justes."
+  "whatsNew110CalendarFixesBody": "Les événements gardent bien la date choisie et les comptes à rebours sont justes.",
+  "widgetNothingPlanned": "Rien de prévu",
+  "widgetAddDateHint": "Ajouter une date"
 }

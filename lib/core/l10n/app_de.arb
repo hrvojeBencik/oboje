@@ -618,5 +618,7 @@
   "whatsNew110MomentsTitle": "Kleine Dankeschöns & Monatsrückblick",
   "whatsNew110MomentsBody": "Schick kleine Dankeschöns und schau jeden Monat auf eure gemeinsame Zeit zurück.",
   "whatsNew110CalendarFixesTitle": "Kalender-Korrekturen",
-  "whatsNew110CalendarFixesBody": "Termine behalten genau das gewählte Datum und Countdowns stimmen."
+  "whatsNew110CalendarFixesBody": "Termine behalten genau das gewählte Datum und Countdowns stimmen.",
+  "widgetNothingPlanned": "Nichts geplant",
+  "widgetAddDateHint": "Termin hinzufügen"
 }

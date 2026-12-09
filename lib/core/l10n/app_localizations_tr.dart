@@ -2208,4 +2208,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.';
+
+  @override
+  String get widgetNothingPlanned => 'Planlanan bir şey yok';
+
+  @override
+  String get widgetAddDateHint => 'Bir tarih ekle';
 }

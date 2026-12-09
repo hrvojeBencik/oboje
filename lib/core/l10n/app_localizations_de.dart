@@ -2220,4 +2220,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Termine behalten genau das gewählte Datum und Countdowns stimmen.';
+
+  @override
+  String get widgetNothingPlanned => 'Nichts geplant';
+
+  @override
+  String get widgetAddDateHint => 'Termin hinzufügen';
 }

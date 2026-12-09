@@ -8,23 +8,25 @@ import '../../../core/util/calendar_days.dart';
 /// How many unchecked items the shopping widget lists before "+N more".
 const int widgetMaxItems = 5;
 
-/// How many upcoming events the snapshot carries. The date widget shows the
-/// first one that is still ahead, so a few spare ones keep it right for days
-/// without the app running.
-const int widgetMaxEvents = 5;
+/// How many upcoming events the snapshot carries. The large Upcoming widget
+/// shows up to 6, and a couple of spare ones keep both calendar widgets right
+/// across midnight rollovers without the app running.
+const int widgetMaxEvents = 8;
 
 /// How many days ahead each event carries a ready countdown text for
 /// (`days`), so the widgets roll over at midnight on their own.
 const int widgetCountdownDays = 7;
 
-/// An upcoming occurrence the date widget can name. [id] is the event's id
-/// (the `oboje://calendar?event=<id>` tap target).
+/// An upcoming occurrence the calendar widgets can name. [id] is the event's
+/// id (the `oboje://calendar?event=<id>` tap target). [personal] marks a
+/// "Just me" personal event without leaking any user id or name.
 typedef WidgetEventInput = ({
   String id,
   String title,
   DateTime startsAt,
   bool allDay,
   String? location,
+  bool personal,
 });
 
 /// The list the shopping widget shows. [openItems] are the unchecked
@@ -83,6 +85,12 @@ abstract final class WidgetSnapshot {
           ? l10n.widgetNoUpcomingHintSolo
           : l10n.widgetNoUpcomingHint,
       'addExpense': l10n.addExpense,
+      'upcomingTitle': l10n.homeUpcoming,
+      'nothingPlanned': l10n.widgetNothingPlanned,
+      'addDateHint': l10n.widgetAddDateHint,
+      'today': l10n.widgetWhenToday,
+      'tomorrow': l10n.widgetWhenTomorrow,
+      'justMe': l10n.eventAudienceJustMe,
     };
     if (input.paired && input.locked) {
       // The native widgets already render `strings.notPaired` as their one
@@ -150,6 +158,7 @@ abstract final class WidgetSnapshot {
       'title': event.title,
       'location': event.location,
       'allDay': event.allDay,
+      'personal': event.personal,
       'day': _isoDay(eventDay),
       'date': DateFormat('EEE, d MMM', l10n.localeName).format(start),
       'time': event.allDay
