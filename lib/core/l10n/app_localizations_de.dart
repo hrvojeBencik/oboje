@@ -2152,4 +2152,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String monthlyBudgetSemantics(String spent, String limit, String status) {
     return 'Budget diesen Monat: $spent von $limit ausgegeben, $status';
   }
+
+  @override
+  String get settingsAboutSection => 'ÜBER OBOJE';
+
+  @override
+  String get whatsNewTitle => 'Was ist neu';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Neu in $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Verstanden';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Monatliches Ausgabenlimit';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Leg unter Geld ein Monatslimit fest und sieh beim Eintragen gleich, was übrig bleibt.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Belege scannen';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fotografier einen Beleg — Betrag und Datum werden ausgefüllt, das Foto bleibt bei der Ausgabe.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Einkaufsliste scannen';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Fotografier eine handgeschriebene Liste und die Punkte landen direkt auf deiner Liste.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Kalender-Widgets';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Euer nächster Termin im kleinen Widget, die kommende Woche im größeren.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Wochen-Check-in';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Jeden Sonntag ein kurzer Blick auf eure gemeinsame Woche.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Kleine Dankeschöns & Monatsrückblick';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Schick kleine Dankeschöns und schau jeden Monat auf eure gemeinsame Zeit zurück.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Kalender-Korrekturen';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Termine behalten genau das gewählte Datum und Countdowns stimmen.';
 }

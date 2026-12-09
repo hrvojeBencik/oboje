@@ -101,4 +101,8 @@ abstract final class AnalyticsEvent {
   static const String languageChanged = 'settings.language_changed';
   static const String hapticsToggled = 'settings.haptics_toggled';
   static const String currencyChanged = 'settings.currency_changed';
+
+  /// "What's new" sheet (auto after update) or history screen (Settings):
+  /// props `version`, `source` (`auto` | `settings`).
+  static const String whatsNewViewed = 'whats_new.viewed';
 }

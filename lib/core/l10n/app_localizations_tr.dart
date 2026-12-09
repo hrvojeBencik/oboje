@@ -2140,4 +2140,72 @@ class AppLocalizationsTr extends AppLocalizations {
   String monthlyBudgetSemantics(String spent, String limit, String status) {
     return 'Bu ayın bütçesi: $limit limitin $spent harcandı, $status';
   }
+
+  @override
+  String get settingsAboutSection => 'HAKKINDA';
+
+  @override
+  String get whatsNewTitle => 'Yenilikler';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return '$version yenilikleri';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Tamam';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Aylık harcama limiti';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Para sekmesinde aylık limit belirle, harcama eklerken ne kadar kaldığını gör.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Fiş tarama';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fişin fotoğrafını çek; tutar ve tarih otomatik dolsun, fotoğraf harcamayla kalsın.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Alışveriş listesi tarama';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'El yazısı bir listenin fotoğrafını çek, içindekiler hemen listene eklensin.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Takvim widget\'ları';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Küçük widget\'ta sıradaki tarih, büyük olanında önünüzdeki hafta.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Haftalık özet';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Her pazar, birlikte geçirdiğiniz haftaya kısa bir bakış.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Küçük teşekkürler ve aylık özet';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Küçük teşekkürler gönder ve birlikte geçirdiğiniz ayın özetine göz at.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Takvim düzeltmeleri';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.';
 }

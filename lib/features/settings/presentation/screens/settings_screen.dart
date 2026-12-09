@@ -14,6 +14,7 @@ import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
 import '../../../session/presentation/bloc/session_state.dart';
+import '../widgets/settings_about_section.dart';
 import '../widgets/settings_account_section.dart';
 import '../widgets/settings_appearance_section.dart';
 import '../widgets/settings_invite_section.dart';
@@ -162,6 +163,8 @@ class _SettingsList extends StatelessWidget {
             const SizedBox(height: AppSpacing.space4),
           ],
           const SettingsPhoneCalendarsSection(),
+          const SizedBox(height: AppSpacing.space4),
+          const SettingsAboutSection(),
           const SizedBox(height: AppSpacing.space4),
           const SettingsLegalSection(),
           const SizedBox(height: AppSpacing.space4),

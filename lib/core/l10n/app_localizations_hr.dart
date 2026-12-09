@@ -2180,4 +2180,72 @@ class AppLocalizationsHr extends AppLocalizations {
   String monthlyBudgetSemantics(String spent, String limit, String status) {
     return 'Budžet za ovaj mjesec: potrošeno $spent od $limit, $status';
   }
+
+  @override
+  String get settingsAboutSection => 'O APLIKACIJI';
+
+  @override
+  String get whatsNewTitle => 'Što je novo';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Što je novo u $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'U redu';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Verzija $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Mjesečni limit potrošnje';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Postavi mjesečni limit u Novcu i odmah vidi koliko je ostalo dok dodaješ troškove.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Skeniraj račune';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fotografiraj račun pa ćemo ispuniti iznos i datum, a slika ostaje uz trošak.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Skeniraj popis za kupovinu';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Fotografiraj rukom pisani popis i njegove će se stavke dodati u tvoj popis.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widgeti za kalendar';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Sljedeći datum na malom widgetu ili nadolazeći tjedan na većem.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Tjedni pregled';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Kratak pogled na vaš zajednički tjedan, svake nedjelje.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Male zahvale i mjesečni sažetak';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Pošalji malu zahvalu i podsjeti se zajedničkih trenutaka u mjesečnom sažetku.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Popravci kalendara';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.';
 }

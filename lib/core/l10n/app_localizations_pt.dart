@@ -2153,4 +2153,72 @@ class AppLocalizationsPt extends AppLocalizations {
   String monthlyBudgetSemantics(String spent, String limit, String status) {
     return 'Orçamento deste mês: $spent gastos de $limit, $status';
   }
+
+  @override
+  String get settingsAboutSection => 'SOBRE';
+
+  @override
+  String get whatsNewTitle => 'Novidades';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Novidades na $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Entendi';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Limite mensal de gastos';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Defina um limite mensal em Dinheiro e veja quanto resta enquanto registra despesas.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Escanear recibos';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fotografe um recibo para preencher o valor e a data; a foto fica salva com a despesa.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Escanear lista de compras';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Fotografe uma lista escrita à mão e os itens vão direto para a sua lista.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widgets da agenda';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'A próxima data em um widget pequeno, ou a semana seguinte em um maior.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Check-in semanal';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Um resumo rápido da semana de vocês, todo domingo.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Pequenos obrigados e resumo do mês';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Envie pequenos obrigados e relembre o tempo de vocês juntos no resumo mensal.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Correções na agenda';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.';
 }

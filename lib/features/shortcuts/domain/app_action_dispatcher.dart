@@ -34,35 +34,46 @@ class AppActionDispatcher {
   final LastUsedList _lastUsedList;
   final AppActionUi _ui;
 
+  int _pendingCount = 0;
+
+  /// True while a deep link, quick action or notification action is waiting
+  /// for the UI or executing, so launch sheets (e.g. What's new) hold off.
+  bool get hasPendingAction => _pendingCount > 0;
+
   /// How long to wait for the session to settle. `static` so tests can
   /// shorten it.
   static Duration sessionTimeout = const Duration(seconds: 20);
 
   /// Runs [action]; returns whether it was performed.
   Future<bool> dispatch(AppAction action) async {
-    if (!await _awaitReady()) return false;
-    await _ui.waitUntilReady();
-    switch (action) {
-      case AddItemAction(:final String? text, :final String? listId):
-        await _addItemAction(text, listId);
-      case LogExpenseAction():
-        _ui.showExpenseSheet();
-      case AddEventAction():
-        _ui.showEventSheet();
-      case StartShoppingAction(:final String? listId):
-        await _startShopping(listId);
-      case OpenListAction(:final String listId):
-        _ui.openList(listId);
-      case OpenFinanceAction():
-        _ui.openFinanceTab();
-      case OpenCalendarAction(:final String? eventId):
-        if (eventId == null) {
-          _ui.openCalendarTab();
-        } else {
-          _ui.openEvent(eventId);
-        }
+    _pendingCount++;
+    try {
+      if (!await _awaitReady()) return false;
+      await _ui.waitUntilReady();
+      switch (action) {
+        case AddItemAction(:final String? text, :final String? listId):
+          await _addItemAction(text, listId);
+        case LogExpenseAction():
+          _ui.showExpenseSheet();
+        case AddEventAction():
+          _ui.showEventSheet();
+        case StartShoppingAction(:final String? listId):
+          await _startShopping(listId);
+        case OpenListAction(:final String listId):
+          _ui.openList(listId);
+        case OpenFinanceAction():
+          _ui.openFinanceTab();
+        case OpenCalendarAction(:final String? eventId):
+          if (eventId == null) {
+            _ui.openCalendarTab();
+          } else {
+            _ui.openEvent(eventId);
+          }
+      }
+      return true;
+    } finally {
+      _pendingCount--;
     }
-    return true;
   }
 
   Future<bool> _awaitReady() async {

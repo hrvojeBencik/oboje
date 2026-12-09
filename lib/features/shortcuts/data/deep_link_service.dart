@@ -57,6 +57,10 @@ class DeepLinkService {
   /// new tap.
   bool _replayPending = false;
 
+  /// True while a launch deep link is currently being dispatched, so launch
+  /// overlays (e.g. What's new) never pop up on top of it.
+  bool get hasPendingInitialLink => _replayPending;
+
   void start() {
     if (_sub != null) return;
     _sub = _source.links.listen(

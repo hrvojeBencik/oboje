@@ -2139,4 +2139,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String monthlyBudgetSemantics(String spent, String limit, String status) {
     return 'This month\'s budget: $spent spent of $limit, $status';
   }
+
+  @override
+  String get settingsAboutSection => 'ABOUT';
+
+  @override
+  String get whatsNewTitle => 'What\'s new';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'What\'s new in $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Got it';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get whatsNew110BudgetTitle => 'Monthly spending limit';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Set a monthly limit in Money and see what\'s left as you add expenses.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Scan receipts';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Photograph a receipt to fill in the total and date — the photo stays with the expense.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Scan a shopping list';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Photograph a handwritten list and its items are added straight to yours.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Calendar widgets';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Your next date on a small widget, or the week ahead on a bigger one.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Weekly check-in';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'A short look at your week together, every Sunday.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Thank-yous & monthly recap';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Send little thank-yous and look back on a monthly recap of your time together.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Calendar fixes';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Events keep the date you picked, and countdowns are right.';
 }
