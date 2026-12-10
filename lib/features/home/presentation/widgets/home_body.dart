@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../checkin/presentation/widgets/weekly_checkin_card.dart';
 import '../../domain/home_data.dart';
 import '../bloc/home_cubit.dart';
 import '../bloc/home_state.dart';
@@ -61,6 +62,7 @@ class HomeBody extends StatelessWidget {
           ),
           HomeLoaded(:final data) => SliverList(
             delegate: SliverChildListDelegate([
+              const WeeklyCheckinCard(),
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
               if (context.isSolo) const HomeInviteCard(),

@@ -44,6 +44,8 @@ abstract final class DeepLinkParser {
       case 'expenses':
       case 'settle':
         return const OpenFinanceAction();
+      case 'checkin':
+        return const OpenCheckinAction();
       case 'calendar':
         return OpenCalendarAction(eventId: _param(uri, 'event'));
       default:

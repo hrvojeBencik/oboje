@@ -8,12 +8,14 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../push/domain/notification_prefs.dart';
 import '../../../push/presentation/bloc/notification_prefs_cubit.dart';
+import 'settings_checkin_row.dart';
 import 'settings_group.dart';
 
 /// The NOTIFICATIONS group: a master switch, one switch per kind of
 /// partner activity (list changes, expenses, calendar) and quiet
 /// hours (default 22:00 to 07:00). Stored server-side
-/// (`notification_prefs`), so the server skips what the user turned off.
+/// (`notification_prefs`), so the server skips what the user turned off. The
+/// weekly check-in reminder is a local notification and lives on the device.
 class SettingsNotificationsSection extends StatefulWidget {
   const SettingsNotificationsSection({super.key});
 
@@ -61,6 +63,7 @@ class _SettingsNotificationsSectionState
                   value: on,
                   onChanged: state.loaded ? _cubit.setEnabled : null,
                 ),
+                const SettingsCheckinRow(),
                 if (on) ...[
                   _SwitchRow(
                     rowKey: const Key('notifListsRow'),

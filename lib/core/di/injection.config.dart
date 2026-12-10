@@ -34,6 +34,7 @@ import 'package:oboje_app/core/plus/purchase_service.dart' as _i574;
 import 'package:oboje_app/core/plus/revenuecat_client.dart' as _i624;
 import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart' as _i282;
 import 'package:oboje_app/core/plus/store_entitlement.dart' as _i548;
+import 'package:oboje_app/core/prefs/checkin_prefs_store.dart' as _i291;
 import 'package:oboje_app/core/prefs/hint_store.dart' as _i504;
 import 'package:oboje_app/core/prefs/last_seen_version_store.dart' as _i938;
 import 'package:oboje_app/core/router/app_router.dart' as _i224;
@@ -51,6 +52,7 @@ import 'package:oboje_app/core/sync/sync_engine.dart' as _i951;
 import 'package:oboje_app/core/testing/fake_attachment_storage.dart' as _i534;
 import 'package:oboje_app/core/testing/fake_auth_repository.dart' as _i442;
 import 'package:oboje_app/core/testing/fake_avatar_storage.dart' as _i1043;
+import 'package:oboje_app/core/testing/fake_checkin_prefs_store.dart' as _i536;
 import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart'
     as _i1030;
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart'
@@ -147,6 +149,14 @@ import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit
     as _i613;
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
     as _i128;
+import 'package:oboje_app/features/checkin/data/drift_week_inputs_source.dart'
+    as _i523;
+import 'package:oboje_app/features/checkin/data/weekly_checkin_scheduler.dart'
+    as _i102;
+import 'package:oboje_app/features/checkin/domain/week_inputs_source.dart'
+    as _i607;
+import 'package:oboje_app/features/checkin/presentation/bloc/checkin_cubit.dart'
+    as _i954;
 import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart'
     as _i309;
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart'
@@ -418,6 +428,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i306.NoopAppleAuthApi(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i291.CheckinPrefsStore>(
+      () => _i536.FakeCheckinPrefsStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i797.LocaleStore>(
       () => _i490.FakeLocaleStore(),
       registerFor: {_test},
@@ -530,6 +544,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i5.HapticsStore>(
       () => _i5.FileHapticsStore(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i291.CheckinPrefsStore>(
+      () => _i291.FileCheckinPrefsStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i330.AvatarImageLoader>(
@@ -698,6 +716,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i857.PartnerJoinedAnnouncer(
         gh<_i372.RootNavigator>(),
         gh<_i674.AppDatabase>(),
+      ),
+    );
+    gh.lazySingleton<_i102.WeeklyCheckinScheduler>(
+      () => _i102.WeeklyCheckinScheduler(
+        gh<_i21.NotificationGateway>(),
+        gh<_i291.CheckinPrefsStore>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
@@ -932,6 +958,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i652.RecurringMaterializer>(),
       ),
     );
+    gh.lazySingleton<_i607.WeekInputsSource>(
+      () => _i523.DriftWeekInputsSource(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i818.EventsRepository>(),
+        gh<_i952.FinanceRepository>(),
+      ),
+    );
     gh.factory<_i120.MonthlyBudgetCubit>(
       () => _i120.MonthlyBudgetCubit(
         gh<_i777.WatchMonthTransactionsUseCase>(),
@@ -1010,6 +1044,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i251.WatchListsUseCase>(),
         gh<_i195.AddItemUseCase>(),
         gh<_i365.LastUsedList>(),
+      ),
+    );
+    gh.factory<_i954.CheckinCubit>(
+      () => _i954.CheckinCubit(
+        gh<_i607.WeekInputsSource>(),
+        gh<_i34.Clock>(),
+        gh<_i102.WeeklyCheckinScheduler>(),
       ),
     );
     gh.factory<_i809.ProfilePhotoCubit>(

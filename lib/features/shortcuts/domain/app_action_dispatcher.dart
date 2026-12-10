@@ -63,6 +63,8 @@ class AppActionDispatcher {
           _ui.openList(listId);
         case OpenFinanceAction():
           _ui.openFinanceTab();
+        case OpenCheckinAction():
+          _ui.openWeeklyCheckin();
         case OpenCalendarAction(:final String? eventId):
           if (eventId == null) {
             _ui.openCalendarTab();
