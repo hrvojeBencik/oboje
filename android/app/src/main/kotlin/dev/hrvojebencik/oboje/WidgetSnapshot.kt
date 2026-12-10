@@ -12,6 +12,8 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.roundToInt
 
 /** One upcoming event as the snapshot writes it, with its countdown for [today]. */
 class UpcomingEvent(
@@ -20,6 +22,10 @@ class UpcomingEvent(
     tomorrow: String = "",
     todayText: String? = null,
     tomorrowText: String? = null,
+    locale: String? = null,
+    inDaysOne: String? = null,
+    inDaysFew: String? = null,
+    inDaysOther: String? = null,
 ) {
     val id: String = json.optString("id")
     val title: String = json.optString("title")
@@ -47,20 +53,33 @@ class UpcomingEvent(
             else -> date
         }
 
-    /** "Today", "Tomorrow", "In 3 days" as it reads on [today]. */
+    /** "Today", "Tomorrow", "In 3 days" as it reads on [today], computed natively. */
     val countdown: String = run {
-        val days = json.optJSONArray("days")
-        var match: String? = null
-        if (days != null) {
-            for (i in 0 until days.length()) {
-                val entry = days.optJSONObject(i) ?: continue
-                if (entry.optString("day") == today) match = entry.optString("when")
-            }
+        val delta = WidgetSnapshot.daysBetween(today, day)
+        val native = when {
+            delta != null && delta <= 0 && effectiveEndDay >= today -> todayText
+            delta == 1 -> tomorrowText
+            delta != null && delta >= 2 -> WidgetSnapshot.formatInDays(
+                delta, locale, inDaysOne, inDaysFew, inDaysOther,
+            )
+            else -> null
         }
-        match ?: when {
-            todayText != null && day <= today && effectiveEndDay >= today -> todayText
-            tomorrowText != null && tomorrow.isNotEmpty() && day == tomorrow -> tomorrowText
-            else -> json.optString("when")
+        if (native != null) {
+            native
+        } else {
+            val days = json.optJSONArray("days")
+            var match: String? = null
+            if (days != null) {
+                for (i in 0 until days.length()) {
+                    val entry = days.optJSONObject(i) ?: continue
+                    if (entry.optString("day") == today) match = entry.optString("when")
+                }
+            }
+            match ?: when {
+                todayText != null && day <= today && effectiveEndDay >= today -> todayText
+                tomorrowText != null && tomorrow.isNotEmpty() && day == tomorrow -> tomorrowText
+                else -> json.optString("when")
+            }
         }
     }
 }
@@ -99,7 +118,19 @@ class WidgetSnapshot(private val json: JSONObject?) {
             val rawEndDay = if (event.isNull("endDay")) "" else event.optString("endDay")
             val effectiveEnd = rawEndDay.ifEmpty { event.optString("day") }
             if (effectiveEnd >= today) {
-                result.add(UpcomingEvent(event, today, tomorrow, todayText, tomorrowText))
+                result.add(
+                    UpcomingEvent(
+                        event,
+                        today,
+                        tomorrow,
+                        todayText,
+                        tomorrowText,
+                        locale,
+                        inDaysOne,
+                        inDaysFew,
+                        inDaysOther,
+                    ),
+                )
             }
         }
         return result
@@ -119,6 +150,9 @@ class WidgetSnapshot(private val json: JSONObject?) {
     private fun string(key: String, fallback: String): String =
         json?.optJSONObject("strings")?.optString(key)?.ifEmpty { null } ?: fallback
 
+    private fun optionalString(key: String): String? =
+        json?.optJSONObject("strings")?.let { if (it.isNull(key)) null else it.optString(key).ifEmpty { null } }
+
     val notPaired: String get() = string("notPaired", "Not paired yet")
     val noLists: String get() = string("noLists", "No lists yet")
     val listDone: String get() = string("listDone", "Nothing left to get")
@@ -131,6 +165,10 @@ class WidgetSnapshot(private val json: JSONObject?) {
     val todayText: String get() = string("today", "Today")
     val tomorrowText: String get() = string("tomorrow", "Tomorrow")
     val justMe: String get() = string("justMe", "Just me")
+    val locale: String? get() = optionalString("locale")
+    val inDaysOne: String? get() = optionalString("inDaysOne")
+    val inDaysFew: String? get() = optionalString("inDaysFew")
+    val inDaysOther: String? get() = optionalString("inDaysOther")
 
     companion object {
         private const val KEY = "oboje_widget_snapshot"
@@ -151,6 +189,50 @@ class WidgetSnapshot(private val json: JSONObject?) {
         fun tomorrow(): String {
             val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }
             return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+        }
+
+        /** DST-safe whole calendar days from [fromKey] to [toKey] (`yyyy-MM-dd`). */
+        fun daysBetween(fromKey: String, toKey: String): Int? {
+            val fromMs = parseUtcNoonMillis(fromKey) ?: return null
+            val toMs = parseUtcNoonMillis(toKey) ?: return null
+            return ((toMs - fromMs) / 86_400_000.0).roundToInt()
+        }
+
+        private fun parseUtcNoonMillis(key: String): Long? {
+            val parts = key.split("-")
+            if (parts.size != 3) return null
+            val year = parts[0].toIntOrNull() ?: return null
+            val month = parts[1].toIntOrNull() ?: return null
+            val day = parts[2].toIntOrNull() ?: return null
+            val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+                clear()
+                set(year, month - 1, day, 12, 0, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            return cal.timeInMillis
+        }
+
+        /** Formats "In N days" using the shipped localized plural templates. */
+        fun formatInDays(
+            count: Int,
+            locale: String?,
+            one: String?,
+            few: String?,
+            other: String?,
+        ): String? {
+            val lang = locale?.split('_', '-')?.firstOrNull()?.lowercase(Locale.US) ?: ""
+            val template = if (lang in setOf("hr", "bs", "sr", "ru", "uk", "be")) {
+                val mod10 = count % 10
+                val mod100 = count % 100
+                when {
+                    mod10 == 1 && mod100 != 11 -> one ?: other
+                    mod10 in 2..4 && mod100 !in 12..14 -> few ?: other
+                    else -> other
+                }
+            } else {
+                (if (count == 1) one else null) ?: other
+            }
+            return template?.replace("{n}", count.toString())
         }
 
         /** Deep link opening an event in the calendar (`oboje://calendar?event=<id>`). */

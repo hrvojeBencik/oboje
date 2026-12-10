@@ -243,7 +243,7 @@ void main() {
     expect(strings()['noUpcomingHint'], 'Plan something together.');
   });
 
-  test('a repeating event shows its next occurrence, not its first', () async {
+  test('a repeating event expands into upcoming occurrences, not just one', () async {
     when(() => upcoming(any())).thenAnswer(
       (_) => Stream<List<Event>>.value(<Event>[
         event('weekly', DateTime(2026, 10, 1, 18), repeat: RepeatRule.weekly),
@@ -252,11 +252,40 @@ void main() {
     pair();
     await settle();
 
-    final Map<String, Object?> e =
-        (lastSnapshot()['events']! as List<Object?>).single!
-            as Map<String, Object?>;
-    // 1 Oct 2026 is a Thursday, so the next one after Tue 17 Nov is 19 Nov.
-    expect(e['day'], '2026-11-19');
+    final List<Map<String, Object?>> evs = <Map<String, Object?>>[
+      for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+        e! as Map<String, Object?>,
+    ];
+    expect(evs, hasLength(widgetMaxEvents));
+    // 1 Oct 2026 is a Thursday, so after Tue 17 Nov we get 19 Nov, 26 Nov, ...
+    expect(evs[0]['day'], '2026-11-19');
+    expect(evs[1]['day'], '2026-11-26');
+    expect(evs[2]['day'], '2026-12-03');
+  });
+
+  test('expanded repeating occurrences interleave chronologically with one-offs', () async {
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event('daily', DateTime(2026, 11, 1, 8), repeat: RepeatRule.daily),
+        event('dinner', DateTime(2026, 11, 18, 19)),
+      ]),
+    );
+    pair();
+    await settle();
+
+    final List<Map<String, Object?>> evs = <Map<String, Object?>>[
+      for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+        e! as Map<String, Object?>,
+    ];
+    expect(evs, hasLength(widgetMaxEvents));
+    // clock is Nov 17 10:00 -> daily 08:00 starts tomorrow (Nov 18 08:00),
+    // followed by dinner on Nov 18 19:00, then daily Nov 19, 20, ...
+    expect(evs[0]['id'], 'daily');
+    expect(evs[0]['day'], '2026-11-18');
+    expect(evs[1]['id'], 'dinner');
+    expect(evs[1]['day'], '2026-11-18');
+    expect(evs[2]['id'], 'daily');
+    expect(evs[2]['day'], '2026-11-19');
   });
 
   test('a changed event rewrites the snapshot', () async {

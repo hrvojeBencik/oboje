@@ -92,6 +92,10 @@ abstract final class WidgetSnapshot {
       'today': l10n.widgetWhenToday,
       'tomorrow': l10n.widgetWhenTomorrow,
       'justMe': l10n.eventAudienceJustMe,
+      'locale': l10n.localeName,
+      'inDaysOne': _inDaysTemplate(l10n, 1),
+      'inDaysFew': _inDaysTemplate(l10n, 2),
+      'inDaysOther': _inDaysTemplate(l10n, 5),
     };
     if (input.paired && input.locked) {
       // The native widgets already render `strings.notPaired` as their one
@@ -190,6 +194,9 @@ abstract final class WidgetSnapshot {
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
+
+  static String _inDaysTemplate(AppLocalizations l10n, int sample) =>
+      l10n.widgetWhenInDays(sample).replaceFirst('$sample', '{n}');
 
   /// "Today", "Tomorrow" or "In N days" for [eventDay] as seen on [now]'s
   /// calendar day.

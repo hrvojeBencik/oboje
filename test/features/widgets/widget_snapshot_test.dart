@@ -230,6 +230,55 @@ void main() {
       expect(hrStrings['today'], 'Danas');
       expect(hrStrings['tomorrow'], 'Sutra');
       expect(hrStrings['justMe'], 'Samo ja');
+      expect(hrStrings['locale'], 'hr');
+      expect(hrStrings['inDaysOne'], 'Za {n} dan');
+      expect(hrStrings['inDaysFew'], 'Za {n} dana');
+      expect(hrStrings['inDaysOther'], 'Za {n} dana');
+    });
+
+    test('ships localized in-days plural templates matching every supported locale', () {
+      String applyNativeRule(Map<String, Object?> strings, int n) {
+        final String lang = ((strings['locale'] as String?) ?? '')
+            .split(RegExp('[_-]'))
+            .first
+            .toLowerCase();
+        final String? one = strings['inDaysOne'] as String?;
+        final String? few = strings['inDaysFew'] as String?;
+        final String? other = strings['inDaysOther'] as String?;
+        final String? template;
+        if (<String>{'hr', 'bs', 'sr', 'ru', 'uk', 'be'}.contains(lang)) {
+          final int mod10 = n % 10;
+          final int mod100 = n % 100;
+          if (mod10 == 1 && mod100 != 11) {
+            template = one ?? other;
+          } else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+            template = few ?? other;
+          } else {
+            template = other;
+          }
+        } else {
+          template = (n == 1 ? one : null) ?? other;
+        }
+        return template!.replaceAll('{n}', '$n');
+      }
+
+      const List<int> samples = <int>[
+        2, 3, 4, 5, 11, 12, 14, 21, 22, 24, 25, 101, 111, 121,
+      ];
+      for (final Locale locale in AppLocalizations.supportedLocales) {
+        final AppLocalizations l10n = lookupAppLocalizations(locale);
+        final Map<String, Object?> strings = _map(
+          _build(WidgetInput(paired: true, now: _now), l10n)['strings'],
+        );
+        expect(strings['locale'], l10n.localeName);
+        for (final int n in samples) {
+          expect(
+            applyNativeRule(strings, n),
+            l10n.widgetWhenInDays(n),
+            reason: '${locale.languageCode} for n=$n',
+          );
+        }
+      }
     });
 
     test('no events leaves an empty list and the empty-state strings', () {

@@ -4,6 +4,7 @@ import 'dart:ui' show Locale, PlatformDispatcher;
 import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/plus/plus_access.dart';
@@ -217,18 +218,38 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
 
   WidgetInput _pairedInput(DateTime now) {
     final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime horizon = DateTime(now.year + 2, now.month, now.day);
     final String? me = _current.userId;
-    final List<EventOccurrence> upcoming =
-        <EventOccurrence>[
-          for (final Event event in _events ?? const <Event>[])
-            if (!event.isPersonal || event.createdBy == me)
-              ?nextOccurrence(event, event.allDay ? startOfToday : now),
-        ]..sort((EventOccurrence a, EventOccurrence b) {
-          final int byDay = a.firstDay.compareTo(b.firstDay);
-          if (byDay != 0) return byDay;
-          if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
-          return a.start.compareTo(b.start);
-        });
+    final List<EventOccurrence> upcoming = <EventOccurrence>[];
+    for (final Event event in _events ?? const <Event>[]) {
+      if (event.isPersonal && event.createdBy != me) continue;
+      final DateTime from = event.allDay ? startOfToday : now;
+      if (event.repeatRule == RepeatRule.never) {
+        final EventOccurrence? occ = nextOccurrence(event, from);
+        if (occ != null) upcoming.add(occ);
+      } else {
+        int added = 0;
+        for (final EventOccurrence o in occurrencesInRange(
+          event,
+          from,
+          horizon,
+          maxOccurrences: widgetMaxEvents + 2,
+        )) {
+          final bool active = event.allDay
+              ? o.end.isAfter(startOfToday)
+              : !o.start.isBefore(now);
+          if (!active) continue;
+          upcoming.add(o);
+          if (++added >= widgetMaxEvents) break;
+        }
+      }
+    }
+    upcoming.sort((EventOccurrence a, EventOccurrence b) {
+      final int byDay = a.firstDay.compareTo(b.firstDay);
+      if (byDay != 0) return byDay;
+      if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+      return a.start.compareTo(b.start);
+    });
     final ShoppingList? list = _chosenList();
     final List<ListItem> open = <ListItem>[
       for (final ListItem item in _items ?? const <ListItem>[])
