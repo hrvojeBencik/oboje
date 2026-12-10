@@ -58,7 +58,8 @@ class _Cleaned {
 
 /// Turns the lines recognised on a photo of a paper list into one item per
 /// line: strips bullets, checkboxes, dashes and numbering, keeps quantities
-/// ("2 kg flour"), drops noise and the list's own heading. A line is joined
+/// ("2 kg flour"), drops noise and the list's own heading
+/// (a known word, the name of the list, or a title above bulleted lines). A line is joined
 /// to the one before only when that is very safe: the earlier one ends in a
 /// hyphen or a conjunction and the next starts in lower case.
 abstract final class ListTextParser {
@@ -75,6 +76,11 @@ abstract final class ListTextParser {
       final String key = _headingKey(c.text);
       if (_headings.contains(key) || (name != null && key == name)) continue;
       cleaned.add(c);
+    }
+    // An unmarked first line above bulleted ones is a title ("Za kupovinu").
+    if (cleaned.length >= 4 && !cleaned.first.marked) {
+      final int marked = cleaned.where((_Cleaned c) => c.marked).length;
+      if (marked * 3 >= (cleaned.length - 1) * 2) cleaned.removeAt(0);
     }
     final List<String> items = <String>[];
     bool previousOpen = false;
