@@ -50,16 +50,17 @@ Conditions d’utilisation (EULA): https://oboje.app/terms
 Politique de confidentialité: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (473/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (468/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Bienvenue dans Oboje, l'espace partagé à deux :
-• Listes partagées avec modèles et mode courses
-• Dépenses, objectifs d'épargne et paiements récurrents
-• Un calendrier pour vos rendez-vous, à deux ou seulement pour vous
-• Widgets sur l'écran d'accueil pour votre prochain rendez-vous, dépenses rapides et liste de courses
-Commencez seul et invitez votre partenaire quand vous voulez.
-Nouveau dans 1.0.1 : les événements gardent la date choisie et les décomptes sont justes.
+• Limite de dépenses mensuelle : voyez ce qu'il reste
+• Scannez un reçu : montant et date se remplissent (Plus)
+• Scannez une liste papier pour ajouter ses articles (Plus)
+• Widgets d'agenda : le prochain rendez-vous ou plusieurs (Plus)
+• Point de la semaine chaque dimanche
+• Un merci en un geste et un récap mensuel
+• Si votre partenaire supprime son compte, vous gardez l'espace partagé
+• Agenda : les événements gardent leur date, les comptes à rebours sont justes
 ```
 
 ### Google Play
