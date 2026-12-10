@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/util/clock.dart';
 import '../../data/weekly_checkin_scheduler.dart';
 import '../../domain/week_inputs_source.dart';
@@ -35,6 +36,7 @@ class CheckinCubit extends Cubit<CheckinState> {
   final WeekInputsSource _source;
   final Clock _clock;
   final WeeklyCheckinScheduler _scheduler;
+  bool _completed = false;
 
   Future<void> load() async {
     emit(const CheckinLoading());
@@ -51,7 +53,9 @@ class CheckinCubit extends Cubit<CheckinState> {
   /// The user reached the last page: the week is finished.
   Future<void> finish() async {
     final CheckinState current = state;
-    if (current is! CheckinReady) return;
+    if (current is! CheckinReady || _completed) return;
+    _completed = true;
     await _scheduler.weekDone(current.summary.week.key, askPermission: true);
+    Analytics.track(AnalyticsEvent.checkinCompleted);
   }
 }

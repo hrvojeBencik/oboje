@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:injectable/injectable.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/session/last_used_list.dart';
 import '../../lists/domain/entities/shopping_list.dart';
 import '../../lists/domain/usecases/add_item_use_case.dart';
@@ -66,6 +67,10 @@ class AppActionDispatcher {
         case OpenFinanceAction():
           _ui.openFinanceTab();
         case OpenCheckinAction():
+          Analytics.track(
+            AnalyticsEvent.checkinOpened,
+            props: const <String, Object?>{'source': 'notification'},
+          );
           _ui.openWeeklyCheckin();
         case OpenCalendarAction(:final String? eventId):
           if (eventId == null) {

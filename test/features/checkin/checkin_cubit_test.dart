@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart';
 import 'package:oboje_app/core/l10n/locale_cubit.dart';
 import 'package:oboje_app/core/testing/fake_locale_store.dart';
@@ -106,22 +107,30 @@ void main() {
     await cubit.close();
   });
 
-  test(
-    'finish records the week as done and requests notification permission',
-    () async {
-      final CheckinCubit cubit = CheckinCubit(
-        _FakeSource((_) async => const WeekInputs()),
-        FixedClock(sunday),
-        scheduler,
-      );
+  test('finish records the week as done, requests notification permission, and tracks checkin.completed once', () async {
+    final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+    Analytics.debugRecorder = records.add;
+    addTearDown(() => Analytics.debugRecorder = null);
 
-      await cubit.load();
-      await cubit.finish();
+    final CheckinCubit cubit = CheckinCubit(
+      _FakeSource((_) async => const WeekInputs()),
+      FixedClock(sunday),
+      scheduler,
+    );
 
-      expect(await prefs.doneWeekKey(), '2026-11-30');
-      expect(gateway.requestPermissionCallCount, 1);
+    await cubit.load();
+    await cubit.finish();
+    await cubit.finish();
 
-      await cubit.close();
-    },
-  );
+    expect(await prefs.doneWeekKey(), '2026-11-30');
+    expect(gateway.requestPermissionCallCount, 1);
+    expect(
+      records.where(
+        (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinCompleted,
+      ),
+      hasLength(1),
+    );
+
+    await cubit.close();
+  });
 }

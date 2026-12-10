@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/prefs/checkin_prefs_store.dart';
+import '../../../../core/prefs/hint_store.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
@@ -21,12 +23,19 @@ import '../../domain/checkin_week.dart';
 /// it back. Draws nothing until it knows whether it should show, so it never
 /// flashes in for someone who already finished.
 class WeeklyCheckinCard extends StatefulWidget {
-  const WeeklyCheckinCard({super.key, this.prefs, this.scheduler, this.clock});
+  const WeeklyCheckinCard({
+    super.key,
+    this.prefs,
+    this.scheduler,
+    this.clock,
+    this.hints,
+  });
 
   /// Default to the registered instances; tests pass their own.
   final CheckinPrefsStore? prefs;
   final WeeklyCheckinScheduler? scheduler;
   final Clock? clock;
+  final HintStore? hints;
 
   @override
   State<WeeklyCheckinCard> createState() => _WeeklyCheckinCardState();
@@ -48,6 +57,10 @@ class _WeeklyCheckinCardState extends State<WeeklyCheckinCard> {
       (getIt.isRegistered<WeeklyCheckinScheduler>()
           ? getIt<WeeklyCheckinScheduler>()
           : null);
+
+  HintStore? get _hints =>
+      widget.hints ??
+      (getIt.isRegistered<HintStore>() ? getIt<HintStore>() : null);
 
   DateTime _now() =>
       widget.clock?.now() ??
@@ -77,11 +90,24 @@ class _WeeklyCheckinCardState extends State<WeeklyCheckinCard> {
         prefs != null &&
         shouldShowCheckinCard(now: now, doneWeekKey: await prefs.doneWeekKey());
     if (mounted && _visible != visible) setState(() => _visible = visible);
+    if (mounted && visible) {
+      final String weekKey = CheckinWeek.reviewing(now).key;
+      unawaited(_trackCardShownOnce(weekKey));
+    }
+  }
+
+  Future<void> _trackCardShownOnce(String weekKey) async {
+    final HintStore? hints = _hints;
+    if (hints == null) return;
+    if (await hints.claim('checkin_card_shown_$weekKey')) {
+      Analytics.track(AnalyticsEvent.checkinCardShown);
+    }
   }
 
   void _dismiss() {
     AppHaptics.tap();
     setState(() => _visible = false);
+    Analytics.track(AnalyticsEvent.checkinDismissed);
     final String key = CheckinWeek.reviewing(_now()).key;
     final WeeklyCheckinScheduler? scheduler = _scheduler;
     if (scheduler != null) {
@@ -131,6 +157,10 @@ class _CardBody extends StatelessWidget {
 
   void _open(BuildContext context) {
     AppHaptics.tap();
+    Analytics.track(
+      AnalyticsEvent.checkinOpened,
+      props: const <String, Object?>{'source': 'card'},
+    );
     unawaited(context.router.push(const WeeklyCheckinRoute()));
   }
 

@@ -130,4 +130,21 @@ abstract final class AnalyticsEvent {
   /// Once per calendar month per device when spending first exceeds the
   /// monthly limit. No amounts.
   static const String budgetMonthlyExceeded = 'budget.monthly_exceeded';
+
+  // Weekly check-in (1.1).
+  /// Once per check-in week per device when the Home card is first shown.
+  static const String checkinCardShown = 'checkin.card_shown';
+
+  /// The weekly check-in screen was opened: prop `source`
+  /// (`card` | `notification`).
+  static const String checkinOpened = 'checkin.opened';
+
+  /// The user reached the last page of the weekly check-in.
+  static const String checkinCompleted = 'checkin.completed';
+
+  /// The Home weekly check-in card was dismissed.
+  static const String checkinDismissed = 'checkin.dismissed';
+
+  /// The Sunday check-in reminder switch in Settings changed: prop `on` (bool).
+  static const String checkinReminderToggled = 'checkin.reminder_toggled';
 }
