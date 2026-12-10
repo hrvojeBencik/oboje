@@ -1,6 +1,12 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
+import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/session/currency_scope.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/recap/domain/month_recap.dart';
@@ -63,6 +69,8 @@ void main() {
           currency: 'EUR',
           user1Id: 'me',
         );
+      getIt.registerSingleton<CurrentPartnership>(current);
+      addTearDown(getIt.reset);
       final RecapGate gate = RecapGate(
         _StubRepo(_fullRecap()),
         hints,
@@ -126,6 +134,66 @@ void main() {
       );
 
       expect(find.text('Your November'), findsOneWidget);
+    });
+
+    testWidgets('HomeRecapSection tracks recap.opened(card) when tapped', (
+      WidgetTester tester,
+    ) async {
+      final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+
+      final MemoryHintStore hints = MemoryHintStore();
+      final CurrentPartnership current = CurrentPartnership()
+        ..set(
+          partnershipId: 'p1',
+          userId: 'me',
+          partnerId: 'ana',
+          currency: 'EUR',
+          user1Id: 'me',
+        );
+      getIt.registerSingleton<CurrentPartnership>(current);
+      addTearDown(getIt.reset);
+      final RecapCardCubit cubit = RecapCardCubit(
+        RecapGate(
+          _StubRepo(_fullRecap()),
+          hints,
+          current,
+          FixedClock(DateTime(2026, 12, 2)),
+        ),
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      final _FakeStackRouter router = _FakeStackRouter();
+
+      await pumpThemed(
+        tester,
+        StackRouterScope(
+          controller: router,
+          stateHash: 0,
+          child: CurrencyScope(
+            child: BlocProvider<RecapCardCubit>.value(
+              value: cubit,
+              child: const HomeRecapSection(),
+            ),
+          ),
+        ),
+        brightness: Brightness.dark,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('recapHomeCard')));
+      await tester.pumpAndSettle();
+
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.recapOpened,
+            )
+            .props,
+        <String, Object?>{'source': 'card'},
+      );
     });
   });
 
@@ -231,5 +299,62 @@ void main() {
       expect(find.text('date on your calendar'), findsOneWidget);
       expect(find.byKey(const Key('recapDoneButton')), findsOneWidget);
     });
+
+    testWidgets(
+      'tracks recap.completed once when reaching the last slide, not before',
+      (WidgetTester tester) async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
+        final MonthRecap minimal = MonthRecap(
+          month: DateTime(2026, 11),
+          solo: true,
+          dates: 1,
+        );
+
+        await pumpThemed(
+          tester,
+          RecapScreen(recap: minimal, currency: 'EUR'),
+          brightness: Brightness.dark,
+          disableAnimations: true,
+        );
+        await tester.pumpAndSettle();
+
+        // Still on intro slide -> not completed.
+        expect(records, isEmpty);
+
+        // Swipe to last slide -> completed once.
+        await tester.drag(
+          find.byKey(const Key('recapPageView')),
+          const Offset(-600, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(records, hasLength(1));
+        expect(records.single.type, AnalyticsEvent.recapCompleted);
+        expect(records.single.props, isNull);
+
+        // Swiping back and forward again does not emit a second time.
+        await tester.drag(
+          find.byKey(const Key('recapPageView')),
+          const Offset(600, 0),
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(
+          find.byKey(const Key('recapPageView')),
+          const Offset(-600, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(records, hasLength(1));
+      },
+    );
   });
+}
+
+class _FakeStackRouter extends Fake implements StackRouter {
+  @override
+  Future<T?> push<T extends Object?>(
+    PageRouteInfo<Object?> route, {
+    OnNavigationFailure? onFailure,
+  }) async => null;
 }

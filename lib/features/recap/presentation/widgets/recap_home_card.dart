@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
@@ -24,6 +25,10 @@ class HomeRecapSection extends StatelessWidget {
   Future<void> _open(BuildContext context, MonthRecap recap) async {
     final RecapCardCubit cubit = context.read<RecapCardCubit>();
     final String currency = context.partnershipCurrency;
+    Analytics.track(
+      AnalyticsEvent.recapOpened,
+      props: const <String, Object?>{'source': 'card'},
+    );
     final Object? finished = await context.router.push(
       RecapRoute(recap: recap, currency: currency),
     );

@@ -152,4 +152,11 @@ abstract final class AnalyticsEvent {
   /// A thank-you was saved: prop `target` (`ThanksKind` name: `listItems` |
   /// `transaction` | `event`).
   static const String thanksSent = 'thanks.sent';
+
+  // Monthly recap (1.1).
+  /// The monthly recap screen was opened: prop `source` (`card`).
+  static const String recapOpened = 'recap.opened';
+
+  /// The user reached the last slide of the monthly recap.
+  static const String recapCompleted = 'recap.completed';
 }
