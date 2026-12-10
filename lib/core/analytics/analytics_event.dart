@@ -147,4 +147,9 @@ abstract final class AnalyticsEvent {
 
   /// The Sunday check-in reminder switch in Settings changed: prop `on` (bool).
   static const String checkinReminderToggled = 'checkin.reminder_toggled';
+
+  // Thanks (1.1).
+  /// A thank-you was saved: prop `target` (`ThanksKind` name: `listItems` |
+  /// `transaction` | `event`).
+  static const String thanksSent = 'thanks.sent';
 }
