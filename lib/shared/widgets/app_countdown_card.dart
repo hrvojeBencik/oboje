@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
+import '../../core/util/calendar_days.dart';
 import 'app_amount_text.dart';
 import 'app_card.dart';
 
@@ -35,7 +36,7 @@ class AppCountdownCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppColorTokens c = context.colors;
-    final int days = target.difference(now).inDays;
+    final int days = calendarDaysBetween(now, target);
     final String count = switch (days) {
       <= 0 => l10n.today,
       1 => l10n.countdownTomorrow,

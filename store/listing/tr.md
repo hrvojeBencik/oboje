@@ -50,7 +50,7 @@ Kullanım Koşulları (EULA): https://oboje.app/terms
 Gizlilik Politikası: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (367/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (442/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 Oboje'ye hoş geldiniz, ikiniz için ortak alan:
@@ -59,6 +59,7 @@ Oboje'ye hoş geldiniz, ikiniz için ortak alan:
 • Randevularınız için takvim, birlikte ya da yalnızca sizin için
 • Sonraki randevunuz, hızlı harcamalar ve alışveriş listeniz için ana ekran widget'ları
 Kendi başınıza başlayın, hazır olduğunuzda partnerinizi davet edin.
+1.0.1'de yeni: etkinlikler seçtiğiniz tarihi korur ve geri sayımlar doğru.
 ```
 
 ### Google Play

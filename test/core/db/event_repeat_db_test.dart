@@ -129,4 +129,56 @@ void main() {
     expect(row.repeatRule, RepeatRule.never);
     expect(row.repeatUntil, isNull);
   });
+
+  test(
+    'all-day event serializes as noon UTC so it lands on the same calendar '
+    'day across time zones, and round-trips to local midnight',
+    () async {
+      final AppDatabase db = AppDatabase.forTesting();
+      addTearDown(db.close);
+      await db.eventsDao.upsertEvent(
+        EventsCompanion.insert(
+          id: 'all-day-1',
+          partnershipId: 'p1',
+          createdBy: 'u1',
+          createdAt: now,
+          updatedAt: now,
+          title: 'Holiday',
+          startsAt: DateTime(2026, 6, 15),
+          endsAt: Value(DateTime(2026, 6, 17)),
+          allDay: const Value(true),
+        ),
+      );
+      final EventRow row = (await db.eventsDao.getEvent('all-day-1'))!;
+      final Map<String, Object?> json = row.toRemoteJson();
+      expect(json['starts_at'], '2026-06-15T12:00:00.000Z');
+      expect(json['ends_at'], '2026-06-17T12:00:00.000Z');
+
+      final EventRow back = RemoteJson.toEventRow(json);
+      expect(back.startsAt, DateTime(2026, 6, 15));
+      expect(back.endsAt, DateTime(2026, 6, 17));
+      expect(back.toRemoteJson(), json);
+
+      // Legacy 1.0.0 all-day row (e.g. Belgrade CEST midnight = 22:00Z)
+      // falls back to the local calendar day of that instant.
+      final DateTime legacyStartUtc = DateTime.utc(2026, 6, 14, 22);
+      final DateTime legacyEndUtc = DateTime.utc(2026, 6, 16, 22);
+      final Map<String, Object?> legacy = <String, Object?>{
+        ...json,
+        'starts_at': legacyStartUtc.toIso8601String(),
+        'ends_at': legacyEndUtc.toIso8601String(),
+      };
+      final EventRow legacyBack = RemoteJson.toEventRow(legacy);
+      final DateTime expectedStart = legacyStartUtc.toLocal();
+      final DateTime expectedEnd = legacyEndUtc.toLocal();
+      expect(
+        legacyBack.startsAt,
+        DateTime(expectedStart.year, expectedStart.month, expectedStart.day),
+      );
+      expect(
+        legacyBack.endsAt,
+        DateTime(expectedEnd.year, expectedEnd.month, expectedEnd.day),
+      );
+    },
+  );
 }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/util/calendar_days.dart';
 
 /// How many unchecked items the shopping widget lists before "+N more".
 const int widgetMaxItems = 5;
@@ -171,12 +172,7 @@ abstract final class WidgetSnapshot {
     DateTime now,
     AppLocalizations l10n,
   ) {
-    // Calendar days, not 24h blocks, so DST changes do not shift the count.
-    final int days = DateTime.utc(
-      eventDay.year,
-      eventDay.month,
-      eventDay.day,
-    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    final int days = calendarDaysBetween(now, eventDay);
     if (days <= 0) return l10n.widgetWhenToday;
     if (days == 1) return l10n.widgetWhenTomorrow;
     return l10n.widgetWhenInDays(days);

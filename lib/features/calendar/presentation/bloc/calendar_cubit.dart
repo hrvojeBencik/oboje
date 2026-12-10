@@ -17,6 +17,7 @@ import '../../domain/usecases/delete_event_use_case.dart';
 import '../../domain/usecases/set_pinned_use_case.dart';
 import '../../domain/usecases/watch_past_events_use_case.dart';
 import '../../domain/usecases/watch_all_events_use_case.dart';
+import '../selected_calendar_day.dart';
 import 'calendar_state.dart';
 import 'device_calendar_cubit.dart';
 
@@ -40,6 +41,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     this._clock,
     this._deviceCalendars,
     DeviceCalendarSource deviceSource,
+    this._selectedDayStore,
   ) : _deviceCache = DeviceEventsCache(deviceSource),
       super(const CalendarState.loading());
 
@@ -50,6 +52,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
   final Clock _clock;
   final DeviceCalendarCubit _deviceCalendars;
   final DeviceEventsCache _deviceCache;
+  final SelectedCalendarDayStore _selectedDayStore;
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
@@ -135,7 +138,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     final DeviceCalendarState device = _deviceCalendars.state;
     List<DeviceEvent> events = const <DeviceEvent>[];
     if (device.active && device.selectedIds.isNotEmpty) {
-      final DateTime now = _clock.now();
+      final DateTime now = _clock.now().toLocal();
       final DateTime today = dateOnly(now);
       final DateTime selected = _selectedDay ?? today;
       final Set<DateTime> anchors = <DateTime>{
@@ -208,16 +211,19 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
 
   /// Filters the agenda to [day] (any time of day) and marks it selected.
   void selectDay(DateTime day) {
-    _selectedDay = dateOnly(day);
+    final DateTime d = dateOnly(day.toLocal());
+    _selectedDay = d;
     _dayFiltered = true;
+    _selectedDayStore.set(d);
     if (state is CalendarLoaded) emit(_buildState());
-    showDeviceEventsAround(day);
+    showDeviceEventsAround(d);
   }
 
   /// Back to today with the full upcoming agenda.
   void goToToday() {
     _selectedDay = null;
     _dayFiltered = false;
+    _selectedDayStore.set(null);
     if (state is CalendarLoaded) emit(_buildState());
     unawaited(_refreshDeviceEvents());
   }
@@ -245,7 +251,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
             for (final Event event in _lastUpcoming)
               if (event.id != pending.id) event,
           ];
-    final DateTime now = _clock.now();
+    final DateTime now = _clock.now().toLocal();
     final DateTime today = dateOnly(now);
     final DateTime selected = _selectedDay ?? today;
 
@@ -335,6 +341,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
 
   @override
   Future<void> close() async {
+    _selectedDayStore.set(null);
     await _flushPendingDelete();
     if (_observing) WidgetsBinding.instance.removeObserver(this);
     await _deviceSubscription?.cancel();

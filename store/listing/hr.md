@@ -50,7 +50,7 @@ Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
-**What's New in 1.0** (347/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (448/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 Dobro došli u Oboje, zajednički prostor za dvoje:
@@ -59,6 +59,7 @@ Dobro došli u Oboje, zajednički prostor za dvoje:
 • Kalendar za vaše izlaske, zajednički ili samo za vas
 • Widgeti na početnom zaslonu za sljedeći izlazak, brze troškove i popis za kupnju
 Počnite sami i pozovite partnera kad budete spremni.
+Novo u 1.0.1: događaji zadržavaju datum koji ste odabrali, a odbrojavanja pokazuju točan broj dana.
 ```
 
 ### Google Play

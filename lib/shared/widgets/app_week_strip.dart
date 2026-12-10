@@ -5,6 +5,7 @@ import '../../core/haptics/app_haptics.dart';
 import '../../core/db/date_only.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/theme.dart';
+import '../../core/util/calendar_days.dart';
 import 'app_pressable.dart';
 
 /// What the strip shows under one day: up to three dots (one per person
@@ -175,7 +176,7 @@ class _AppWeekStripState extends State<AppWeekStrip> {
   }
 
   int _weekPageOf(DateTime day) =>
-      _basePage + (_daysBetween(_anchorWeek, _weekStart(day)) / 7).floor();
+      _basePage + (calendarDaysBetween(_anchorWeek, _weekStart(day)) / 7).floor();
 
   int _monthPageOf(DateTime day) =>
       _basePage +
@@ -194,7 +195,7 @@ class _AppWeekStripState extends State<AppWeekStrip> {
   void _onPageChanged(int page) {
     final DateTime shown = widget.monthView
         ? _monthOfPage(page)
-        : _weekStartOfPage(page).add(const Duration(days: 3));
+        : addCalendarDays(_weekStartOfPage(page), 3);
     _focus = dateOnly(shown);
     widget.onVisibleDayChanged?.call(_focus);
   }
@@ -244,13 +245,6 @@ class _AppWeekStripState extends State<AppWeekStrip> {
     );
   }
 }
-
-/// Whole calendar days from [a] to [b] (DST-safe).
-int _daysBetween(DateTime a, DateTime b) => DateTime.utc(
-  b.year,
-  b.month,
-  b.day,
-).difference(DateTime.utc(a.year, a.month, a.day)).inDays;
 
 /// The weekday letters above the grid.
 class _WeekdayHeader extends StatelessWidget {

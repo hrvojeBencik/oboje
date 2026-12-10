@@ -13,6 +13,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_check_row.dart';
@@ -258,10 +259,10 @@ class _ChipRow extends StatelessWidget {
   }
 
   String _dueLabel(AppLocalizations l10n, DateTime due) {
-    final DueDatePresets p = DueDatePresets.of(DateTime.now());
     final DateTime d = due.toLocal();
-    if (isSameDate(d, p.today)) return l10n.today;
-    if (isSameDate(d, p.tomorrow)) return l10n.dueTomorrow;
+    final int diff = calendarDaysBetween(DateTime.now(), d);
+    if (diff == 0) return l10n.today;
+    if (diff == 1) return l10n.dueTomorrow;
     return DateFormat('d MMM yyyy').format(d);
   }
 

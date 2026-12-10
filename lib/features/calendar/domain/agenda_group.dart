@@ -1,3 +1,4 @@
+import '../../../core/util/calendar_days.dart';
 import 'entities/event.dart';
 
 /// Which agenda section an [Event] falls into, matching `Calendar.dc.html`.
@@ -24,22 +25,15 @@ class AgendaGroup {
 ///   weekday [now] falls on.
 /// - LATER: everything after that.
 List<AgendaGroup> groupEventsForAgenda(List<Event> events, DateTime now) {
-  final DateTime today = DateTime(now.year, now.month, now.day);
-  final DateTime weekEnd = today.add(const Duration(days: 8));
-
   final List<Event> todayEvents = [];
   final List<Event> thisWeekEvents = [];
   final List<Event> laterEvents = [];
 
   for (final Event event in events) {
-    final DateTime day = DateTime(
-      event.startsAt.year,
-      event.startsAt.month,
-      event.startsAt.day,
-    );
-    if (!day.isAfter(today)) {
+    final int days = calendarDaysBetween(now, event.startsAt);
+    if (days <= 0) {
       todayEvents.add(event);
-    } else if (day.isBefore(weekEnd)) {
+    } else if (days <= 7) {
       thisWeekEvents.add(event);
     } else {
       laterEvents.add(event);

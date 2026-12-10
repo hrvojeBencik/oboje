@@ -9,6 +9,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../features/calendar/presentation/selected_calendar_day.dart';
 import '../../../../features/calendar/presentation/widgets/add_event_sheet.dart';
 import '../../../../features/finance/domain/entities/transaction.dart';
 import '../../../../features/finance/presentation/widgets/add_transaction_sheet.dart';
@@ -29,8 +30,9 @@ import '../../../../core/analytics/analytics.dart';
 /// `QuickAddItemSheet` depending on which shortcut was tapped.
 Future<void> _openQuickAdd(
   BuildContext context,
-  ValueNotifier<bool> sheetOpen,
-) async {
+  ValueNotifier<bool> sheetOpen, {
+  DateTime? calendarDay,
+}) async {
   sheetOpen.value = true;
   final QuickAddAction? action = await showQuickAddSheet(context);
   sheetOpen.value = false;
@@ -51,7 +53,7 @@ Future<void> _openQuickAdd(
     case QuickAddAction.listItem:
       await showQuickAddItemSheet(context);
     case QuickAddAction.event:
-      await showAddEventSheet(context);
+      await showAddEventSheet(context, initialDay: calendarDay);
     case null:
       break;
   }
@@ -140,7 +142,14 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
             builder: (BuildContext context, bool open, _) => AppTabBar(
               currentIndex: tabsRouter.activeIndex,
               onTap: tabsRouter.setActiveIndex,
-              onFabPressed: () => _openQuickAdd(context, _quickAddOpen),
+              onFabPressed: () => _openQuickAdd(
+                context,
+                _quickAddOpen,
+                // Index 3 is Calendar: respect the day picked on the strip.
+                calendarDay: tabsRouter.activeIndex == 3
+                    ? getIt<SelectedCalendarDayStore>().day
+                    : null,
+              ),
               fabOpen: open,
               fabSemanticLabel: l10n.add,
               items: [

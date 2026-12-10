@@ -99,4 +99,19 @@ void main() {
       startsWith('Every 2 weeks · from'),
     );
   });
+
+  test('DST spring-forward and UTC timestamps near midnight', () {
+    final DateTime beforeDst = DateTime(2026, 3, 28, 22, 0);
+    expect(
+      eventDayLabel(l10n, DateTime(2026, 3, 29, 10, 0), beforeDst),
+      'Tomorrow',
+    );
+    expect(
+      eventDayLabel(l10n, DateTime(2026, 3, 30, 10, 0), beforeDst),
+      'Mon 30 Mar',
+    );
+    // UTC instant whose local calendar day is tomorrow (00:30 local).
+    final DateTime tomorrowEarlyUtc = DateTime(2026, 3, 29, 0, 30).toUtc();
+    expect(eventDayLabel(l10n, tomorrowEarlyUtc, beforeDst), 'Tomorrow');
+  });
 }

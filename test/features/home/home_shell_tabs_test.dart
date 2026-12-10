@@ -6,6 +6,7 @@ import 'package:oboje_app/core/db/converters.dart'
     show ListType, PartnershipStatus;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/core/testing/fake_auth_repository.dart';
 import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
 import 'package:oboje_app/core/testing/fake_profile_repository.dart';
@@ -110,6 +111,71 @@ void main() {
       // See `home_shell_test.dart` for why the tree and background
       // services are torn down explicitly here, before the test body
       // returns.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+      await stopBackgroundServices();
+      await tester.pump(const Duration(milliseconds: 1));
+    },
+  );
+
+  testWidgets(
+    'picking a day on Calendar then tapping the center + FAB -> Event '
+    'opens AddEventSheet on that picked day',
+    (WidgetTester tester) async {
+      final DateTime fixedNow = DateTime(2026, 5, 10, 10, 15);
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(fixedNow));
+
+      await tester.pumpWidget(const ObojeApp());
+
+      (getIt<AuthRepository>() as FakeAuthRepository).setUser(
+        const AuthUser(id: 'test-user', email: 'test@oboje.test'),
+      );
+      (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
+        const Profile(userId: 'test-user', displayName: 'Mia'),
+      );
+      (getIt<PartnershipRepository>() as FakePartnershipRepository).setCurrent(
+        Partnership(
+          id: 'p1',
+          user1Id: 'test-user',
+          user2Id: 'partner',
+          inviteCode: 'TEST01',
+          inviteExpiresAt: DateTime.utc(2026, 9, 12),
+          status: PartnershipStatus.active,
+          currency: 'EUR',
+          connectedAt: DateTime.utc(2026, 9, 11),
+        ),
+      );
+
+      getIt<SessionCubit>().start();
+      await pumpBounded(tester);
+
+      // Switch to Calendar tab.
+      await tester.tap(find.text('Calendar'));
+      await pumpBounded(tester);
+
+      // Pick a day two days ahead (May 12) on the month grid.
+      await tester.tap(find.text('Month'));
+      await pumpBounded(tester);
+      await tester.tap(find.byKey(const Key('weekStripDay-2026-5-12')));
+      await pumpBounded(tester);
+
+      // Tap the bottom tab bar's center "+" FAB -> Event.
+      await tester.tap(find.bySemanticsLabel('Add'));
+      await pumpBounded(tester);
+      await tester.tap(find.text('Event'));
+      await pumpBounded(tester);
+
+      // AddEventSheet must open on Tue 12 May, not Today.
+      final Text whenText = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('event-when-line')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(whenText.data, startsWith('Tue 12 May'));
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(milliseconds: 1));
       await stopBackgroundServices();
