@@ -125,7 +125,7 @@ void main() {
       expect(rome.allDay, isTrue);
       expect(rome.isPinned, isTrue);
       expect(rome.startsAt, DateTime(2026, 11, 18 + 42));
-      expect(rome.endsAt!.difference(rome.startsAt).inDays, 3);
+      expect(rome.endsAt!.difference(rome.startsAt).inDays, 2);
       expect(
         (await db.eventsDao.getEvent('demo-event-anniversary'))!.repeatRule,
         RepeatRule.yearly,

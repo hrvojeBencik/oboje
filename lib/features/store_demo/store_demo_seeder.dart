@@ -604,12 +604,12 @@ class StoreDemoSeeder {
       createdBy: StoreDemoIds.luka,
       createdAt: _ago(const Duration(hours: 3)),
     );
-    // Three all-day days, ~6 weeks out; the end is exclusive.
+    // Three all-day days, ~6 weeks out; the end is the last day.
     await _event(
       id: 'demo-event-rome',
       title: _s.romeEvent,
       starts: _day(42),
-      ends: _day(45),
+      ends: _day(44),
       allDay: true,
       pinned: true,
     );
@@ -619,7 +619,7 @@ class StoreDemoSeeder {
       id: 'demo-event-anniversary',
       title: _s.anniversaryEvent,
       starts: DateTime(2022, next.month, next.day),
-      ends: DateTime(2022, next.month, next.day + 1),
+      ends: DateTime(2022, next.month, next.day),
       allDay: true,
       repeat: RepeatRule.yearly,
     );
