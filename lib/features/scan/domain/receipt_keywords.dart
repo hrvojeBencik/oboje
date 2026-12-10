@@ -144,7 +144,39 @@ const List<String> kTaxIncludedPhrases = <String>[
 /// total in euro and again in kuna: the kuna row must not win.
 const List<String> kLegacyCurrencyPhrases = <String>['HRK', 'KUNA', 'KN'];
 
-/// A single regex matching any of [phrases].
-RegExp anyPhrase(List<String> phrases) => RegExp(
-  '(?<![A-Z0-9])(?:${phrases.map((String p) => p.split(' ').map(RegExp.escape).join(r'\s*')).join('|')})(?![A-Z0-9])',
-);
+/// Serbian fiscal receipts are printed in Cyrillic, which ML Kit's Latin model
+/// (Android) spells with the Latin letters and digits that look alike:
+/// "Укупан износ" comes back as "YKynaH M3H0C". These patterns match those
+/// spellings, already folded, of the few words the fiscal layout uses.
+const String _n = '[HN]';
+const String _p = '[NP]';
+const String _i = '(?:[MNUVW]|VI|LI)';
+const String _o = '[O0]';
+const String _z = '[3Z]';
+
+/// "Укупан износ".
+const List<String> kStrongTotalLookalikes = <String>[
+  '[YV]K[YV]${_p}A$_n\\s*$_i$_z$_n$_o[CS]',
+];
+
+/// "Готовина", "Повраћај".
+const List<String> kNeverTotalLookalikes = <String>[
+  '[FGIL]${_o}T$_o[B8]$_i${_n}A',
+  '$_p$_o[B8S]PA[HTC]AJ',
+];
+
+/// "порез", "пореза".
+const List<String> kTaxLookalikes = <String>['$_p${_o}PE${_z}A?'];
+
+/// A single regex matching any of [phrases] or of the raw [patterns].
+RegExp anyPhrase(
+  List<String> phrases, [
+  List<String> patterns = const <String>[],
+]) {
+  final String any = <String>[
+    for (final String p in phrases)
+      p.split(' ').map(RegExp.escape).join(r'\s*'),
+    ...patterns,
+  ].join('|');
+  return RegExp('(?<![A-Z0-9])(?:$any)(?![A-Z0-9])');
+}

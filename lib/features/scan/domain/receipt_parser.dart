@@ -5,10 +5,10 @@ import 'receipt_rows.dart';
 import 'receipt_scan.dart';
 import 'recognized_line.dart';
 
-final RegExp _strong = anyPhrase(kStrongTotalPhrases);
+final RegExp _strong = anyPhrase(kStrongTotalPhrases, kStrongTotalLookalikes);
 final RegExp _weak = anyPhrase(kWeakTotalPhrases);
-final RegExp _never = anyPhrase(kNeverTotalPhrases);
-final RegExp _tax = anyPhrase(kTaxPhrases);
+final RegExp _never = anyPhrase(kNeverTotalPhrases, kNeverTotalLookalikes);
+final RegExp _tax = anyPhrase(kTaxPhrases, kTaxLookalikes);
 final RegExp _taxIncluded = anyPhrase(kTaxIncludedPhrases);
 final RegExp _legacy = anyPhrase(kLegacyCurrencyPhrases);
 final RegExp _currencyNoise = RegExp(
