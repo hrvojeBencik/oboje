@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/session/last_used_list.dart';
 import '../../../lists/domain/usecases/add_item_use_case.dart';
 import '../../domain/list_text_parser.dart';
@@ -43,12 +44,21 @@ class ScanListCubit extends Cubit<ScanListState> {
   final LastUsedList _lastUsedList;
 
   bool _scanning = false;
+  List<String> _scannedItems = const <String>[];
+
+  /// Buckets an item count into a coarse non-personal label for analytics.
+  static String itemCountBucket(int count) {
+    if (count <= 1) return '1';
+    if (count <= 5) return '2-5';
+    if (count <= 15) return '6-15';
+    return '16+';
+  }
 
   /// Reads [picked] on the device, parses items with [ListTextParser], and
   /// always deletes the temporary file afterwards (even if recognition fails
   /// or this cubit is closed mid-scan). Ignores concurrent calls while a scan
   /// is already running.
-  Future<void> scanFile(XFile picked) async {
+  Future<void> scanFile(XFile picked, {bool fromCamera = false}) async {
     if (_scanning || isClosed) {
       await deleteTempScanPhoto(picked.path);
       return;
@@ -56,18 +66,37 @@ class ScanListCubit extends Cubit<ScanListState> {
     _scanning = true;
     try {
       if (!isClosed) emit(const ScanListState.reading());
+      Analytics.track(
+        AnalyticsEvent.scanStarted,
+        props: <String, Object?>{
+          'kind': 'list',
+          'source': fromCamera ? 'camera' : 'gallery',
+        },
+      );
       List<String> parsed = const <String>[];
+      bool failed = false;
       try {
         final List<RecognizedLine> lines = await _recognizer.recognize(
           picked.path,
         );
         parsed = ListTextParser.parse(lines, listName: listName);
       } catch (_) {
+        failed = true;
         parsed = const <String>[];
       } finally {
         await deleteTempScanPhoto(picked.path);
       }
+      Analytics.track(
+        AnalyticsEvent.scanFinished,
+        props: <String, Object?>{
+          'kind': 'list',
+          'outcome': failed ? 'failed' : (parsed.isEmpty ? 'none' : 'found'),
+          if (!failed && parsed.isNotEmpty)
+            'items': itemCountBucket(parsed.length),
+        },
+      );
       if (isClosed) return;
+      _scannedItems = List<String>.unmodifiable(parsed);
       if (parsed.isEmpty) {
         emit(const ScanListState.empty());
         return;
@@ -137,9 +166,25 @@ class ScanListCubit extends Cubit<ScanListState> {
         await _addItem(listId, text);
       }
       _lastUsedList.set(listId);
+      Analytics.track(
+        AnalyticsEvent.scanApplied,
+        props: <String, Object?>{
+          'kind': 'list',
+          'items': itemCountBucket(texts.length),
+          'edited': _wereItemsEdited(texts),
+        },
+      );
       if (!isClosed) emit(ScanListState.added(count: texts.length));
     } catch (_) {
       if (!isClosed) emit(current.copyWith(adding: false, addFailed: true));
     }
+  }
+
+  bool _wereItemsEdited(List<String> texts) {
+    if (texts.length != _scannedItems.length) return true;
+    for (int i = 0; i < texts.length; i++) {
+      if (texts[i] != _scannedItems[i]) return true;
+    }
+    return false;
   }
 }

@@ -105,4 +105,20 @@ abstract final class AnalyticsEvent {
   /// "What's new" sheet (auto after update) or history screen (Settings):
   /// props `version`, `source` (`auto` | `settings`).
   static const String whatsNewViewed = 'whats_new.viewed';
+
+  // Scanning (1.1).
+  /// A photo was picked and on-device recognition started: props `kind`
+  /// (`receipt` | `list`), `source` (`camera` | `gallery`).
+  static const String scanStarted = 'scan.started';
+
+  /// On-device recognition finished: props `kind` (`receipt` | `list`),
+  /// `outcome` (`found` | `partial` | `none` | `failed` for receipts;
+  /// `found` | `none` | `failed` for lists), plus `items` bucket
+  /// (`1` | `2-5` | `6-15` | `16+`) for lists when `found`.
+  static const String scanFinished = 'scan.finished';
+
+  /// A scanned result was saved: prop `kind` (`receipt` | `list`), plus
+  /// `amountEdited` and `dateEdited` for receipts, or `items` bucket and
+  /// `edited` for lists.
+  static const String scanApplied = 'scan.applied';
 }
