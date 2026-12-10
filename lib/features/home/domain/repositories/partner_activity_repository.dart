@@ -32,4 +32,14 @@ abstract class PartnerActivityRepository {
     DateTime since, {
     required int limit,
   });
+
+  /// One per thank-you the partner sent to the signed-in user.
+  Stream<List<PartnerActivity>> watchThanksReceived(
+    DateTime since, {
+    required int limit,
+  });
+
+  /// Keys (`thanksKey`) of everything the signed-in user already thanked the
+  /// partner for, so rows can show "Thanked".
+  Stream<Set<String>> watchThankedKeys();
 }

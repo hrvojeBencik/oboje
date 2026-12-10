@@ -7837,6 +7837,634 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
   }
 }
 
+class $ThanksTable extends Thanks with TableInfo<$ThanksTable, ThanksRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ThanksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnershipIdMeta = const VerificationMeta(
+    'partnershipId',
+  );
+  @override
+  late final GeneratedColumn<String> partnershipId = GeneratedColumn<String>(
+    'partnership_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toUserMeta = const VerificationMeta('toUser');
+  @override
+  late final GeneratedColumn<String> toUser = GeneratedColumn<String>(
+    'to_user',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetKindMeta = const VerificationMeta(
+    'targetKind',
+  );
+  @override
+  late final GeneratedColumn<String> targetKind = GeneratedColumn<String>(
+    'target_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetLabelMeta = const VerificationMeta(
+    'targetLabel',
+  );
+  @override
+  late final GeneratedColumn<String> targetLabel = GeneratedColumn<String>(
+    'target_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    partnershipId,
+    createdBy,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    toUser,
+    targetKind,
+    targetId,
+    targetLabel,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'thanks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ThanksRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('partnership_id')) {
+      context.handle(
+        _partnershipIdMeta,
+        partnershipId.isAcceptableOrUnknown(
+          data['partnership_id']!,
+          _partnershipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partnershipIdMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('to_user')) {
+      context.handle(
+        _toUserMeta,
+        toUser.isAcceptableOrUnknown(data['to_user']!, _toUserMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toUserMeta);
+    }
+    if (data.containsKey('target_kind')) {
+      context.handle(
+        _targetKindMeta,
+        targetKind.isAcceptableOrUnknown(data['target_kind']!, _targetKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetKindMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('target_label')) {
+      context.handle(
+        _targetLabelMeta,
+        targetLabel.isAcceptableOrUnknown(
+          data['target_label']!,
+          _targetLabelMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ThanksRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ThanksRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      partnershipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partnership_id'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      toUser: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_user'],
+      )!,
+      targetKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_kind'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      targetLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_label'],
+      ),
+    );
+  }
+
+  @override
+  $ThanksTable createAlias(String alias) {
+    return $ThanksTable(attachedDatabase, alias);
+  }
+}
+
+class ThanksRow extends DataClass implements Insertable<ThanksRow> {
+  final String id;
+  final String partnershipId;
+  final String createdBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  /// The partner who is thanked.
+  final String toUser;
+
+  /// `list_items`, `transaction` or `event`.
+  final String targetKind;
+
+  /// The row being thanked: a list id for `list_items` (the activity line
+  /// names a list), a transaction id or an event id.
+  final String targetId;
+
+  /// What to call it in the partner's push and activity line ("Groceries").
+  final String? targetLabel;
+  const ThanksRow({
+    required this.id,
+    required this.partnershipId,
+    required this.createdBy,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.toUser,
+    required this.targetKind,
+    required this.targetId,
+    this.targetLabel,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['partnership_id'] = Variable<String>(partnershipId);
+    map['created_by'] = Variable<String>(createdBy);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['to_user'] = Variable<String>(toUser);
+    map['target_kind'] = Variable<String>(targetKind);
+    map['target_id'] = Variable<String>(targetId);
+    if (!nullToAbsent || targetLabel != null) {
+      map['target_label'] = Variable<String>(targetLabel);
+    }
+    return map;
+  }
+
+  ThanksCompanion toCompanion(bool nullToAbsent) {
+    return ThanksCompanion(
+      id: Value(id),
+      partnershipId: Value(partnershipId),
+      createdBy: Value(createdBy),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      toUser: Value(toUser),
+      targetKind: Value(targetKind),
+      targetId: Value(targetId),
+      targetLabel: targetLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetLabel),
+    );
+  }
+
+  factory ThanksRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ThanksRow(
+      id: serializer.fromJson<String>(json['id']),
+      partnershipId: serializer.fromJson<String>(json['partnershipId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      toUser: serializer.fromJson<String>(json['toUser']),
+      targetKind: serializer.fromJson<String>(json['targetKind']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      targetLabel: serializer.fromJson<String?>(json['targetLabel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'partnershipId': serializer.toJson<String>(partnershipId),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'toUser': serializer.toJson<String>(toUser),
+      'targetKind': serializer.toJson<String>(targetKind),
+      'targetId': serializer.toJson<String>(targetId),
+      'targetLabel': serializer.toJson<String?>(targetLabel),
+    };
+  }
+
+  ThanksRow copyWith({
+    String? id,
+    String? partnershipId,
+    String? createdBy,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? toUser,
+    String? targetKind,
+    String? targetId,
+    Value<String?> targetLabel = const Value.absent(),
+  }) => ThanksRow(
+    id: id ?? this.id,
+    partnershipId: partnershipId ?? this.partnershipId,
+    createdBy: createdBy ?? this.createdBy,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    toUser: toUser ?? this.toUser,
+    targetKind: targetKind ?? this.targetKind,
+    targetId: targetId ?? this.targetId,
+    targetLabel: targetLabel.present ? targetLabel.value : this.targetLabel,
+  );
+  ThanksRow copyWithCompanion(ThanksCompanion data) {
+    return ThanksRow(
+      id: data.id.present ? data.id.value : this.id,
+      partnershipId: data.partnershipId.present
+          ? data.partnershipId.value
+          : this.partnershipId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      toUser: data.toUser.present ? data.toUser.value : this.toUser,
+      targetKind: data.targetKind.present
+          ? data.targetKind.value
+          : this.targetKind,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      targetLabel: data.targetLabel.present
+          ? data.targetLabel.value
+          : this.targetLabel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThanksRow(')
+          ..write('id: $id, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('toUser: $toUser, ')
+          ..write('targetKind: $targetKind, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetLabel: $targetLabel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    partnershipId,
+    createdBy,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    toUser,
+    targetKind,
+    targetId,
+    targetLabel,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ThanksRow &&
+          other.id == this.id &&
+          other.partnershipId == this.partnershipId &&
+          other.createdBy == this.createdBy &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.toUser == this.toUser &&
+          other.targetKind == this.targetKind &&
+          other.targetId == this.targetId &&
+          other.targetLabel == this.targetLabel);
+}
+
+class ThanksCompanion extends UpdateCompanion<ThanksRow> {
+  final Value<String> id;
+  final Value<String> partnershipId;
+  final Value<String> createdBy;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> toUser;
+  final Value<String> targetKind;
+  final Value<String> targetId;
+  final Value<String?> targetLabel;
+  final Value<int> rowid;
+  const ThanksCompanion({
+    this.id = const Value.absent(),
+    this.partnershipId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.toUser = const Value.absent(),
+    this.targetKind = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ThanksCompanion.insert({
+    required String id,
+    required String partnershipId,
+    required String createdBy,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String toUser,
+    required String targetKind,
+    required String targetId,
+    this.targetLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       partnershipId = Value(partnershipId),
+       createdBy = Value(createdBy),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       toUser = Value(toUser),
+       targetKind = Value(targetKind),
+       targetId = Value(targetId);
+  static Insertable<ThanksRow> custom({
+    Expression<String>? id,
+    Expression<String>? partnershipId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? toUser,
+    Expression<String>? targetKind,
+    Expression<String>? targetId,
+    Expression<String>? targetLabel,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (partnershipId != null) 'partnership_id': partnershipId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (toUser != null) 'to_user': toUser,
+      if (targetKind != null) 'target_kind': targetKind,
+      if (targetId != null) 'target_id': targetId,
+      if (targetLabel != null) 'target_label': targetLabel,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ThanksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? partnershipId,
+    Value<String>? createdBy,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? toUser,
+    Value<String>? targetKind,
+    Value<String>? targetId,
+    Value<String?>? targetLabel,
+    Value<int>? rowid,
+  }) {
+    return ThanksCompanion(
+      id: id ?? this.id,
+      partnershipId: partnershipId ?? this.partnershipId,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      toUser: toUser ?? this.toUser,
+      targetKind: targetKind ?? this.targetKind,
+      targetId: targetId ?? this.targetId,
+      targetLabel: targetLabel ?? this.targetLabel,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (partnershipId.present) {
+      map['partnership_id'] = Variable<String>(partnershipId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (toUser.present) {
+      map['to_user'] = Variable<String>(toUser.value);
+    }
+    if (targetKind.present) {
+      map['target_kind'] = Variable<String>(targetKind.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (targetLabel.present) {
+      map['target_label'] = Variable<String>(targetLabel.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThanksCompanion(')
+          ..write('id: $id, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('toUser: $toUser, ')
+          ..write('targetKind: $targetKind, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetLabel: $targetLabel, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxRow> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -8595,6 +9223,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $RecurringRulesTable recurringRules = $RecurringRulesTable(this);
   late final $EventsTable events = $EventsTable(this);
+  late final $ThanksTable thanks = $ThanksTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index transactionsRecurringOccurred = Index(
@@ -8610,6 +9239,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final EventsDao eventsDao = EventsDao(this as AppDatabase);
+  late final ThanksDao thanksDao = ThanksDao(this as AppDatabase);
   late final PartnershipDao partnershipDao = PartnershipDao(
     this as AppDatabase,
   );
@@ -8630,6 +9260,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     recurringRules,
     events,
+    thanks,
     outbox,
     syncState,
     transactionsRecurringOccurred,
@@ -12320,6 +12951,308 @@ typedef $$EventsTableProcessedTableManager =
       EventRow,
       PrefetchHooks Function()
     >;
+typedef $$ThanksTableCreateCompanionBuilder = ThanksCompanion Function({
+  required String id,
+  required String partnershipId,
+  required String createdBy,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String toUser,
+  required String targetKind,
+  required String targetId,
+  Value<String?> targetLabel,
+  Value<int> rowid,
+});
+typedef $$ThanksTableUpdateCompanionBuilder = ThanksCompanion Function({
+  Value<String> id,
+  Value<String> partnershipId,
+  Value<String> createdBy,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> toUser,
+  Value<String> targetKind,
+  Value<String> targetId,
+  Value<String?> targetLabel,
+  Value<int> rowid,
+});
+
+class $$ThanksTableFilterComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toUser => $composableBuilder(
+    column: $table.toUser,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ThanksTableOrderingComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toUser => $composableBuilder(
+    column: $table.toUser,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ThanksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get toUser =>
+      $composableBuilder(column: $table.toUser, builder: (column) => column);
+
+  GeneratedColumn<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => column,
+  );
+}
+
+class $$ThanksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ThanksTable,
+          ThanksRow,
+          $$ThanksTableFilterComposer,
+          $$ThanksTableOrderingComposer,
+          $$ThanksTableAnnotationComposer,
+          $$ThanksTableCreateCompanionBuilder,
+          $$ThanksTableUpdateCompanionBuilder,
+          (ThanksRow, BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>),
+          ThanksRow,
+          PrefetchHooks Function()
+        > {
+  $$ThanksTableTableManager(_$AppDatabase db, $ThanksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ThanksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ThanksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ThanksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> partnershipId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> toUser = const Value.absent(),
+                Value<String> targetKind = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<String?> targetLabel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ThanksCompanion(
+                id: id,
+                partnershipId: partnershipId,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                toUser: toUser,
+                targetKind: targetKind,
+                targetId: targetId,
+                targetLabel: targetLabel,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String partnershipId,
+                required String createdBy,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String toUser,
+                required String targetKind,
+                required String targetId,
+                Value<String?> targetLabel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ThanksCompanion.insert(
+                id: id,
+                partnershipId: partnershipId,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                toUser: toUser,
+                targetKind: targetKind,
+                targetId: targetId,
+                targetLabel: targetLabel,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ThanksTable, ThanksRow>(table),
+                  BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ThanksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ThanksTable,
+      ThanksRow,
+      $$ThanksTableFilterComposer,
+      $$ThanksTableOrderingComposer,
+      $$ThanksTableAnnotationComposer,
+      $$ThanksTableCreateCompanionBuilder,
+      $$ThanksTableUpdateCompanionBuilder,
+      (ThanksRow, BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>),
+      ThanksRow,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> seq,
   required String targetTable,
@@ -12753,6 +13686,8 @@ class $AppDatabaseManager {
       $$RecurringRulesTableTableManager(_db, _db.recurringRules);
   $$EventsTableTableManager get events =>
       $$EventsTableTableManager(_db, _db.events);
+  $$ThanksTableTableManager get thanks =>
+      $$ThanksTableTableManager(_db, _db.thanks);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncStateTableTableManager get syncState =>

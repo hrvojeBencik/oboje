@@ -118,6 +118,21 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// `AddTransactionPrefill.existing`) rather than creating one.
   bool get isEditing => prefill?.editing != null;
 
+  /// Whether the sheet offers a "Thanks" for this expense: an existing
+  /// expense in a coupled space that the partner paid (or a shared expense
+  /// the partner logged). Solo users never see it.
+  bool get canThankPartner {
+    final Transaction? editing = prefill?.editing;
+    if (editing == null ||
+        editing.type != TransactionType.expense ||
+        _current.partnerId == null) {
+      return false;
+    }
+    if (editing.paidBy == partnerPayer) return true;
+    return editing.paidBy == Payer.shared &&
+        _current.authorKind(editing.createdBy) == AuthorKind.partner;
+  }
+
   /// Whether the sheet offers Repeat: only for a new expense, income or
   /// fund deposit, never an edit or a fund withdrawal.
   bool get canRepeat => !isEditing && !isWithdrawal;

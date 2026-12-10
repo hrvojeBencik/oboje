@@ -10,6 +10,7 @@ import 'daos/outbox_dao.dart';
 import 'daos/partnership_dao.dart';
 import 'daos/recurring_rules_dao.dart';
 import 'daos/sync_state_dao.dart';
+import 'daos/thanks_dao.dart';
 import 'tables/attachments.dart';
 import 'tables/categories.dart';
 import 'tables/events.dart';
@@ -21,6 +22,7 @@ import 'tables/partnerships.dart';
 import 'tables/profiles.dart';
 import 'tables/recurring_rules.dart';
 import 'tables/sync_state.dart';
+import 'tables/thanks.dart';
 import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
@@ -39,6 +41,7 @@ part 'app_database.g.dart';
     Transactions,
     RecurringRules,
     Events,
+    Thanks,
     Outbox,
     SyncState,
   ],
@@ -48,6 +51,7 @@ part 'app_database.g.dart';
     FinanceDao,
     RecurringRulesDao,
     EventsDao,
+    ThanksDao,
     PartnershipDao,
     OutboxDao,
     SyncStateDao,
@@ -60,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +104,10 @@ class AppDatabase extends _$AppDatabase {
         // Optional couple-level monthly spending limit (in minor units).
         await m.addColumn(partnerships, partnerships.monthlyBudgetCents);
       }
+      if (from < 10) {
+        // One-tap thank-yous between partners.
+        await m.createTable(thanks);
+      }
     },
   );
 
@@ -120,6 +128,7 @@ class AppDatabase extends _$AppDatabase {
         transactions,
         recurringRules,
         events,
+        thanks,
         outbox,
       ]) {
         await delete(table).go();

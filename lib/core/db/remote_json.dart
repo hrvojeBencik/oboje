@@ -262,6 +262,22 @@ extension EventRowRemoteJson on EventRow {
   };
 }
 
+/// Extension on [ThanksRow].
+extension ThanksRowRemoteJson on ThanksRow {
+  Map<String, Object?> toRemoteJson() => {
+    'id': id,
+    'partnership_id': partnershipId,
+    'created_by': createdBy,
+    'created_at': _iso(createdAt),
+    'updated_at': _iso(updatedAt),
+    'deleted_at': _isoOrNull(deletedAt),
+    'to_user': toUser,
+    'target_kind': targetKind,
+    'target_id': targetId,
+    'target_label': targetLabel,
+  };
+}
+
 /// Inverse of the `toRemoteJson()` extensions above: turns remote JSON
 /// (snake_case keys, ISO-8601 UTC timestamps) back into the generated
 /// Drift row class, for `SyncEngine.applyRemote`. One static method per
@@ -442,4 +458,17 @@ class RemoteJson {
       isPersonal: json['is_personal'] as bool? ?? false,
     );
   }
+
+  static ThanksRow toThanksRow(Map<String, Object?> json) => ThanksRow(
+    id: json['id']! as String,
+    partnershipId: json['partnership_id']! as String,
+    createdBy: json['created_by']! as String,
+    createdAt: _parseDate(json, 'created_at'),
+    updatedAt: _parseDate(json, 'updated_at'),
+    deletedAt: _parseDateOrNull(json, 'deleted_at'),
+    toUser: json['to_user']! as String,
+    targetKind: json['target_kind']! as String,
+    targetId: json['target_id']! as String,
+    targetLabel: json['target_label'] as String?,
+  );
 }

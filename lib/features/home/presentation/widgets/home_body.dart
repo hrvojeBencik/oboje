@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +8,9 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../recap/presentation/widgets/recap_home_card.dart';
 import '../../domain/home_data.dart';
+import '../../domain/partner_activity.dart';
 import '../bloc/home_cubit.dart';
 import '../bloc/home_state.dart';
 import 'home_activity_section.dart';
@@ -14,6 +18,7 @@ import 'home_countdown_section.dart';
 import 'home_invite_card.dart';
 import 'home_lists_strip.dart';
 import 'home_spend_hero.dart';
+import 'home_thanks.dart';
 import 'home_partner_strip.dart';
 import 'home_upcoming_card.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
@@ -47,6 +52,7 @@ class HomeBody extends StatelessWidget {
             hasScrollBody: false,
             child: Column(
               children: [
+                const HomeRecapSection(),
                 if (context.isSolo) const HomeInviteCard(),
                 Expanded(
                   child: AppEmptyState(
@@ -63,6 +69,7 @@ class HomeBody extends StatelessWidget {
             delegate: SliverChildListDelegate([
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
+              const HomeRecapSection(),
               if (context.isSolo) const HomeInviteCard(),
               HomeSpendHero(
                 summary: data.monthSpend,
@@ -73,7 +80,12 @@ class HomeBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.space4),
               HomeCountdownSection(countdown: data.countdown),
               const SizedBox(height: AppSpacing.space4),
-              HomeActivitySection(data: data),
+              HomeActivitySection(
+                data: data,
+                onThank: context.isSolo
+                    ? null
+                    : (PartnerActivity a) => unawaited(thankForActivity(a)),
+              ),
               if (data.activity.isNotEmpty)
                 const SizedBox(height: AppSpacing.space4),
               HomeListsStrip(lists: data.activeLists),

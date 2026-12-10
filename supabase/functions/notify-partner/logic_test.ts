@@ -10,6 +10,7 @@ import {
   isQuietHour,
   isReady,
   type Kind,
+  type Lang,
   langOf,
   localMinutes,
   type OutboxRow,
@@ -554,3 +555,136 @@ Deno.test("text: Italian counts the remaining lists naturally", () => {
     "3 voci in A, B e un’altra",
   );
 });
+
+// Thank-yous: the pref switch, the deep link, the single and plural
+// sentences in every language and their place in a mixed digest.
+Deno.test("thanks: pref switch defaults to on and can be muted", () => {
+  assert(prefAllows("thanks", DEFAULT_PREFS));
+  // A row saved before the column existed has no `thanks` key.
+  const { thanks: _omit, ...old } = DEFAULT_PREFS;
+  assert(prefAllows("thanks", old));
+  assert(!prefAllows("thanks", { ...DEFAULT_PREFS, thanks: false }));
+  assert(!prefAllows("thanks", { ...DEFAULT_PREFS, enabled: false }));
+  assert(prefAllows("list_add", { ...DEFAULT_PREFS, thanks: false }));
+});
+
+Deno.test("thanks: muted ones are dropped, quiet hours still apply", () => {
+  const prefs = new Map([["bob", { ...DEFAULT_PREFS, thanks: false }]]);
+  const t = row({ kind: "thanks", list_id: null, label: "Groceries" });
+  const { send, drop } = splitByPrefs([t, row({})], prefs, new Set(["bob"]));
+  assertEquals(drop, [t]);
+  assertEquals(send.length, 1);
+  assert(
+    isQuietHour(Date.parse("2026-12-12T23:00:00Z"), DEFAULT_PREFS),
+  );
+});
+
+Deno.test("thanks: text and link", () => {
+  const [g] = groupRows([
+    row({
+      kind: "thanks",
+      list_id: null,
+      entity_id: "T1",
+      label: "the groceries",
+    }),
+  ]);
+  const m = buildMessage(g, "Hrvoje", "en");
+  assertEquals(m.body, "Hrvoje says thanks for the groceries ♥");
+  assertEquals(m.link, "oboje://home");
+  assertEquals(m.kind, "thanks");
+  const [none] = groupRows([
+    row({ kind: "thanks", list_id: null, label: null }),
+  ]);
+  assertEquals(buildMessage(none, "Hrvoje", "en").body, "Hrvoje says thanks ♥");
+  const [many] = groupRows([
+    row({ kind: "thanks", list_id: null }),
+    row({ kind: "thanks", list_id: null }),
+  ]);
+  assertEquals(
+    buildMessage(many, "Hrvoje", "en").body,
+    "Hrvoje sent you 2 thank-yous ♥",
+  );
+});
+
+Deno.test("thanks: joins a digest with its own phrase and the home link", () => {
+  const [g] = groupRows([
+    row({}),
+    row({ kind: "thanks", list_id: null }),
+  ]);
+  const m = buildMessage(g, "Ana", "en");
+  assertEquals(m.body, "1 item in Groceries, 1 thank-you");
+  assertEquals(m.link, null);
+  const [only] = groupRows([
+    row({ kind: "thanks", list_id: null }),
+    row({ kind: "thanks", list_id: null, label: "Dinner" }),
+  ]);
+  assertEquals(buildMessage(only, "Ana", "en").link, "oboje://home");
+});
+
+const THANKS_LANG: Record<
+  Lang,
+  { one: string; none: string; many: string; digest: string }
+> = {
+  en: {
+    one: "Ana says thanks for Dinner ♥",
+    none: "Ana says thanks ♥",
+    many: "Ana sent you 3 thank-yous ♥",
+    digest: "1 item in Groceries, 2 thank-yous",
+  },
+  hr: {
+    one: "Ana ti zahvaljuje na „Dinner” ♥",
+    none: "Ana ti zahvaljuje ♥",
+    many: "Ana: 3 zahvale ♥",
+    digest: "1 stavka na popisu Groceries, 2 zahvale",
+  },
+  de: {
+    one: "Ana sagt Danke für Dinner ♥",
+    none: "Ana sagt Danke ♥",
+    many: "Ana hat dir 3-mal Danke gesagt ♥",
+    digest: "1 Eintrag in Groceries, 2 Dankeschöns",
+  },
+  es: {
+    one: "Ana te da las gracias por Dinner ♥",
+    none: "Ana te da las gracias ♥",
+    many: "Ana te dio las gracias 3 veces ♥",
+    digest: "1 elemento en Groceries, 2 agradecimientos",
+  },
+  fr: {
+    one: "Ana te remercie pour Dinner ♥",
+    none: "Ana te remercie ♥",
+    many: "Ana t’a remercié 3 fois ♥",
+    digest: "1 élément dans Groceries, 2 remerciements",
+  },
+  it: {
+    one: "Ana ti ringrazia per Dinner ♥",
+    none: "Ana ti ringrazia ♥",
+    many: "Ana ti ha ringraziato 3 volte ♥",
+    digest: "1 voce in Groceries, 2 ringraziamenti",
+  },
+  pt: {
+    one: "Ana agradece por Dinner ♥",
+    none: "Ana agradece ♥",
+    many: "Ana agradeceu 3 vezes ♥",
+    digest: "1 item em Groceries, 2 agradecimentos",
+  },
+  tr: {
+    one: "Ana, Dinner için teşekkür ediyor ♥",
+    none: "Ana teşekkür ediyor ♥",
+    many: "Ana sana 3 kez teşekkür etti ♥",
+    digest: "1 öğe: Groceries, 2 teşekkür",
+  },
+};
+
+for (const [lang, x] of Object.entries(THANKS_LANG)) {
+  Deno.test(`thanks in ${lang}: single, plain, plural and digest`, () => {
+    const l = lang as Lang;
+    const t = (over: Partial<OutboxRow> = {}) =>
+      row({ kind: "thanks", list_id: null, label: null, ...over });
+    const body = (rows: OutboxRow[]) =>
+      buildMessage(groupRows(rows)[0], "Ana", l).body;
+    assertEquals(body([t({ label: "Dinner" })]), x.one);
+    assertEquals(body([t()]), x.none);
+    assertEquals(body([t(), t(), t()]), x.many);
+    assertEquals(body([row({}), t(), t()]), x.digest);
+  });
+}

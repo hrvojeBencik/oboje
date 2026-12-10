@@ -11,7 +11,7 @@ import '../../../push/presentation/bloc/notification_prefs_cubit.dart';
 import 'settings_group.dart';
 
 /// The NOTIFICATIONS group: a master switch, one switch per kind of
-/// partner activity (list changes, expenses, calendar) and quiet
+/// partner activity (list changes, expenses, calendar, thank-yous) and quiet
 /// hours (default 22:00 to 07:00). Stored server-side
 /// (`notification_prefs`), so the server skips what the user turned off.
 class SettingsNotificationsSection extends StatefulWidget {
@@ -79,6 +79,12 @@ class _SettingsNotificationsSectionState
                     label: l10n.notifCalendar,
                     value: prefs.calendar,
                     onChanged: _cubit.setCalendar,
+                  ),
+                  _SwitchRow(
+                    rowKey: const Key('notifThanksRow'),
+                    label: l10n.notifThanks,
+                    value: prefs.thanks,
+                    onChanged: _cubit.setThanks,
                   ),
                   _TimeRow(
                     rowKey: const Key('notifQuietFromRow'),

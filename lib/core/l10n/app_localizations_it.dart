@@ -2242,4 +2242,167 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widgetAddDateHint => 'Aggiungi una data';
+
+  @override
+  String get thanksAction => 'Grazie';
+
+  @override
+  String get thanksDone => 'Ringraziato';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name ti ha ringraziato per $what';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name ti ha ringraziato';
+  }
+
+  @override
+  String get notifThanks => 'Ringraziamenti';
+
+  @override
+  String recapTitleTogether(String month) {
+    return 'Il vostro $month insieme';
+  }
+
+  @override
+  String recapTitleSolo(String month) {
+    return 'Il tuo $month';
+  }
+
+  @override
+  String get recapCardSubtitle => 'Guardate com’è andata';
+
+  @override
+  String get recapCardSubtitleSolo => 'Guarda com’è andata';
+
+  @override
+  String get recapDismiss => 'Nascondi riepilogo';
+
+  @override
+  String get recapIntroBody => 'Uno sguardo indietro solo per voi due.';
+
+  @override
+  String get recapIntroBodySolo => 'Uno sguardo indietro solo per te.';
+
+  @override
+  String recapDatesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'appuntamenti in calendario',
+      one: 'appuntamento in calendario',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapTickedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'voci completate',
+      one: 'voce completata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapListsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'liste completate',
+      one: 'lista completata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapSpentTogether => 'spesi insieme';
+
+  @override
+  String get recapSpent => 'spesi';
+
+  @override
+  String get recapWhereItWent => 'Dove sono andati';
+
+  @override
+  String recapChangeLess(int percent) {
+    return '$percent% in meno rispetto al mese prima';
+  }
+
+  @override
+  String recapChangeMore(int percent) {
+    return '$percent% in più rispetto al mese prima';
+  }
+
+  @override
+  String get recapChangeSame => 'Più o meno come il mese prima';
+
+  @override
+  String recapGoalAt(String name, int percent) {
+    return '$name è al $percent%';
+  }
+
+  @override
+  String recapGoalSaved(String amount) {
+    return '$amount risparmiati nel mese';
+  }
+
+  @override
+  String recapGoalReached(String name) {
+    return 'Obiettivo raggiunto: $name';
+  }
+
+  @override
+  String recapThanksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ringraziamenti scambiati',
+      one: 'ringraziamento scambiato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapHighlightBusiestWeek(String range) {
+    return 'La settimana più intensa è stata $range';
+  }
+
+  @override
+  String recapHighlightTopList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count voci',
+      one: '1 voce',
+    );
+    return 'Più completata: $name ($_temp0)';
+  }
+
+  @override
+  String get recapYou => 'Tu';
+
+  @override
+  String get recapDone => 'Fatto';
+
+  @override
+  String get goalCelebrationTitle => 'Obiettivo raggiunto!';
+
+  @override
+  String goalCelebrationBody(String name) {
+    return 'Avete raggiunto $name insieme.';
+  }
+
+  @override
+  String goalCelebrationBodySolo(String name) {
+    return 'Hai raggiunto $name.';
+  }
+
+  @override
+  String get goalCelebrationButton => 'Che bello';
 }

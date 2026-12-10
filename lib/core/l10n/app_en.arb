@@ -1245,5 +1245,231 @@
   "widgetAddDateHint": "Add a date",
   "@widgetAddDateHint": {
     "description": "Action hint on the empty Upcoming calendar home-screen widget."
+  },
+  "thanksAction": "Thanks",
+  "@thanksAction": {
+    "description": "Small heart button that sends the partner a thank-you."
+  },
+  "thanksDone": "Thanked",
+  "@thanksDone": {
+    "description": "The thank-you button after it was tapped."
+  },
+  "activityThankedYou": "{name} thanked you for {what}",
+  "@activityThankedYou": {
+    "description": "Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "activityThankedYouPlain": "{name} thanked you",
+  "@activityThankedYouPlain": {
+    "description": "Home activity line: the partner thanked you (no detail).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifThanks": "Thank-yous",
+  "@notifThanks": {
+    "description": "Notification setting: pushes when the partner says thanks."
+  },
+  "recapTitleTogether": "Your {month} together",
+  "@recapTitleTogether": {
+    "description": "Title of the monthly recap card and screen for a couple. {month} is the full month name.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapTitleSolo": "Your {month}",
+  "@recapTitleSolo": {
+    "description": "Title of the monthly recap card and screen for someone on their own.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCardSubtitle": "See how it went",
+  "@recapCardSubtitle": {
+    "description": "Subtitle of the recap card on Home (couple)."
+  },
+  "recapCardSubtitleSolo": "See how it went",
+  "@recapCardSubtitleSolo": {
+    "description": "Subtitle of the recap card on Home (solo)."
+  },
+  "recapDismiss": "Hide recap",
+  "@recapDismiss": {
+    "description": "Accessibility label of the button that hides the recap card."
+  },
+  "recapIntroBody": "A look back, just for the two of you.",
+  "@recapIntroBody": {
+    "description": "Intro slide of the recap (couple)."
+  },
+  "recapIntroBodySolo": "A look back, just for you.",
+  "@recapIntroBodySolo": {
+    "description": "Intro slide of the recap (solo)."
+  },
+  "recapDatesLabel": "{count, plural, =1{date on your calendar} other{dates on your calendar}}",
+  "@recapDatesLabel": {
+    "description": "Caption under the big number of calendar events in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapTickedLabel": "{count, plural, =1{item ticked off} other{items ticked off}}",
+  "@recapTickedLabel": {
+    "description": "Caption under the big number of list items ticked off in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapListsLabel": "{count, plural, =1{list completed} other{lists completed}}",
+  "@recapListsLabel": {
+    "description": "Caption under the big number of lists completed in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapSpentTogether": "spent together",
+  "@recapSpentTogether": {
+    "description": "Caption under the month's total shared spending (couple)."
+  },
+  "recapSpent": "spent",
+  "@recapSpent": {
+    "description": "Caption under the month's total spending (solo)."
+  },
+  "recapWhereItWent": "Where it went",
+  "@recapWhereItWent": {
+    "description": "Heading above the top spending categories."
+  },
+  "recapChangeLess": "{percent}% less than the month before",
+  "@recapChangeLess": {
+    "description": "Spending compared with the month before: less. {percent} is a whole number without the percent sign.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapChangeMore": "{percent}% more than the month before",
+  "@recapChangeMore": {
+    "description": "Spending compared with the month before: more.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapChangeSame": "About the same as the month before",
+  "@recapChangeSame": {
+    "description": "Spending about the same as the month before."
+  },
+  "recapGoalAt": "{name} is at {percent}%",
+  "@recapGoalAt": {
+    "description": "Savings goal progress line, e.g. Holiday is at 62%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapGoalSaved": "{amount} saved over the month",
+  "@recapGoalSaved": {
+    "description": "How much went into the goal during the month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapGoalReached": "Goal reached: {name}",
+  "@recapGoalReached": {
+    "description": "A savings goal was reached.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recapThanksLabel": "{count, plural, =1{thank-you exchanged} other{thank-yous exchanged}}",
+  "@recapThanksLabel": {
+    "description": "Caption under the big number of thank-yous exchanged in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapHighlightBusiestWeek": "Your busiest week was {range}",
+  "@recapHighlightBusiestWeek": {
+    "description": "Highlight: the busiest week. {range} is a day range like 9–15 Nov.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "recapHighlightTopList": "Most ticked off: {name} ({count, plural, =1{1 item} other{{count} items}})",
+  "@recapHighlightTopList": {
+    "description": "Highlight: the list with the most items ticked off.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapYou": "You",
+  "@recapYou": {
+    "description": "Label for the signed-in user next to their own count in the recap."
+  },
+  "recapDone": "Done",
+  "@recapDone": {
+    "description": "Button on the last recap slide."
+  },
+  "goalCelebrationTitle": "Goal reached!",
+  "@goalCelebrationTitle": {
+    "description": "Title of the sheet that celebrates a reached savings goal."
+  },
+  "goalCelebrationBody": "You reached {name} together.",
+  "@goalCelebrationBody": {
+    "description": "Body of the goal celebration for a couple.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalCelebrationBodySolo": "You reached {name}.",
+  "@goalCelebrationBodySolo": {
+    "description": "Body of the goal celebration for someone on their own.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalCelebrationButton": "Lovely",
+  "@goalCelebrationButton": {
+    "description": "Dismiss button of the goal celebration."
   }
 }

@@ -50,6 +50,7 @@ void main() {
       expect(_p('oboje://list'), isNull);
       expect(_p('oboje://expenses'), const OpenFinanceAction());
       expect(_p('oboje://settle'), const OpenFinanceAction());
+      expect(_p('oboje://home'), const OpenHomeAction());
       expect(_p('oboje://calendar'), const OpenCalendarAction());
       expect(
         _p('oboje://calendar?event=E1'),

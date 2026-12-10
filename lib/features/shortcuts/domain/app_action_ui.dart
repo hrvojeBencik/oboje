@@ -14,6 +14,9 @@ abstract class AppActionUi {
   /// Pops to the home shell and opens the list [listId].
   void openList(String listId);
 
+  /// Pops to the home shell and shows the Home tab.
+  void openHomeTab();
+
   /// Pops to the home shell and shows the Money tab.
   void openFinanceTab();
 

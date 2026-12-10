@@ -32,7 +32,8 @@ class HomeCountdownSection extends StatelessWidget {
     final Event? event = countdown;
     if (event == null) return const _PinHintCard();
     final DateTime reference =
-        now ?? (getIt.isRegistered<Clock>() ? getIt<Clock>().now() : DateTime.now());
+        now ??
+        (getIt.isRegistered<Clock>() ? getIt<Clock>().now() : DateTime.now());
     return GestureDetector(
       onTap: () => context.router.push(EventDetailRoute(eventId: event.id)),
       child: AppCountdownCard(

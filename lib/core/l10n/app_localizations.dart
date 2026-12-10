@@ -3857,6 +3857,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a date'**
   String get widgetAddDateHint;
+
+  /// Small heart button that sends the partner a thank-you.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks'**
+  String get thanksAction;
+
+  /// The thank-you button after it was tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanked'**
+  String get thanksDone;
+
+  /// Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you for {what}'**
+  String activityThankedYou(String name, String what);
+
+  /// Home activity line: the partner thanked you (no detail).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you'**
+  String activityThankedYouPlain(String name);
+
+  /// Notification setting: pushes when the partner says thanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-yous'**
+  String get notifThanks;
+
+  /// Title of the monthly recap card and screen for a couple. {month} is the full month name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} together'**
+  String recapTitleTogether(String month);
+
+  /// Title of the monthly recap card and screen for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month}'**
+  String recapTitleSolo(String month);
+
+  /// Subtitle of the recap card on Home (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get recapCardSubtitle;
+
+  /// Subtitle of the recap card on Home (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get recapCardSubtitleSolo;
+
+  /// Accessibility label of the button that hides the recap card.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide recap'**
+  String get recapDismiss;
+
+  /// Intro slide of the recap (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'A look back, just for the two of you.'**
+  String get recapIntroBody;
+
+  /// Intro slide of the recap (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'A look back, just for you.'**
+  String get recapIntroBodySolo;
+
+  /// Caption under the big number of calendar events in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{date on your calendar} other{dates on your calendar}}'**
+  String recapDatesLabel(int count);
+
+  /// Caption under the big number of list items ticked off in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{item ticked off} other{items ticked off}}'**
+  String recapTickedLabel(int count);
+
+  /// Caption under the big number of lists completed in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{list completed} other{lists completed}}'**
+  String recapListsLabel(int count);
+
+  /// Caption under the month's total shared spending (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'spent together'**
+  String get recapSpentTogether;
+
+  /// Caption under the month's total spending (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'spent'**
+  String get recapSpent;
+
+  /// Heading above the top spending categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get recapWhereItWent;
+
+  /// Spending compared with the month before: less. {percent} is a whole number without the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less than the month before'**
+  String recapChangeLess(int percent);
+
+  /// Spending compared with the month before: more.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% more than the month before'**
+  String recapChangeMore(int percent);
+
+  /// Spending about the same as the month before.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as the month before'**
+  String get recapChangeSame;
+
+  /// Savings goal progress line, e.g. Holiday is at 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is at {percent}%'**
+  String recapGoalAt(String name, int percent);
+
+  /// How much went into the goal during the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} saved over the month'**
+  String recapGoalSaved(String amount);
+
+  /// A savings goal was reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached: {name}'**
+  String recapGoalReached(String name);
+
+  /// Caption under the big number of thank-yous exchanged in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{thank-you exchanged} other{thank-yous exchanged}}'**
+  String recapThanksLabel(int count);
+
+  /// Highlight: the busiest week. {range} is a day range like 9–15 Nov.
+  ///
+  /// In en, this message translates to:
+  /// **'Your busiest week was {range}'**
+  String recapHighlightBusiestWeek(String range);
+
+  /// Highlight: the list with the most items ticked off.
+  ///
+  /// In en, this message translates to:
+  /// **'Most ticked off: {name} ({count, plural, =1{1 item} other{{count} items}})'**
+  String recapHighlightTopList(String name, int count);
+
+  /// Label for the signed-in user next to their own count in the recap.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get recapYou;
+
+  /// Button on the last recap slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get recapDone;
+
+  /// Title of the sheet that celebrates a reached savings goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached!'**
+  String get goalCelebrationTitle;
+
+  /// Body of the goal celebration for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached {name} together.'**
+  String goalCelebrationBody(String name);
+
+  /// Body of the goal celebration for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached {name}.'**
+  String goalCelebrationBodySolo(String name);
+
+  /// Dismiss button of the goal celebration.
+  ///
+  /// In en, this message translates to:
+  /// **'Lovely'**
+  String get goalCelebrationButton;
 }
 
 class _AppLocalizationsDelegate
