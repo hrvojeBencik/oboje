@@ -1394,6 +1394,23 @@ void main() {
       await cubit.close();
     });
 
+    test('parses a 3-decimal KWD receipt total without 1000x blowup', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'KWD',
+        user1Id: 'u1',
+      );
+      recognizer.lines = const [RecognizedLine('TOTAL 12.500')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      expect((cubit.state as AddTransactionEditing).amountInput, '12,500');
+      await cubit.close();
+    });
+
     test('each scan gets a new serial', () async {
       recognizer.lines = const [RecognizedLine('TOTAL 5,00')];
       final cubit = buildCubit();

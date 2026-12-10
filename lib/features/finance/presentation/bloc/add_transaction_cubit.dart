@@ -328,6 +328,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         scan = ReceiptParser.parse(
           await _recognizer.recognize(picked.path),
           today: _clock.now(),
+          currencyDigits: currencyDigits(_current.currency ?? 'EUR'),
         );
       } catch (_) {
         // Nothing readable: the photo is still kept as the receipt.
