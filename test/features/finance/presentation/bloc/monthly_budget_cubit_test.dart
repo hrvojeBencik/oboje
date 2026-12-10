@@ -23,6 +23,9 @@ class _MockWatchMonth extends Mock implements WatchMonthTransactionsUseCase {}
 
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 
+class _MockSetBudget extends Mock
+    implements SetPartnershipMonthlyBudgetUseCase {}
+
 class _MockSession extends Mock implements SessionCubit {}
 
 class _MutableClock implements Clock {
@@ -73,13 +76,8 @@ void main() {
     late StreamController<List<Transaction>> aprilTxns;
     late StreamController<List<Category>> categories;
 
-    MonthlyBudgetCubit buildCubit() => MonthlyBudgetCubit(
-      watchMonth,
-      watchCategories,
-      clock,
-      current,
-      db,
-    );
+    MonthlyBudgetCubit buildCubit() =>
+        MonthlyBudgetCubit(watchMonth, watchCategories, clock, current, db);
 
     setUp(() {
       watchMonth = _MockWatchMonth();
@@ -148,62 +146,119 @@ void main() {
       );
     });
 
-    test('updates when SyncEngine applies a newer partnerships row to Drift',
-        () async {
-      final DateTime t0 = DateTime.utc(2026, 3, 1);
-      await db.partnershipDao.applyRemote(
-        PartnershipRow(
-          id: 'p1',
-          user1Id: 'u1',
-          user2Id: 'u2',
-          inviteCode: 'ABC123',
-          inviteExpiresAt: t0,
-          status: PartnershipStatus.active,
-          currency: 'EUR',
-          monthlyBudgetCents: null,
-          createdAt: t0,
-          updatedAt: t0,
-        ),
-      );
-
-      final MonthlyBudgetCubit cubit = buildCubit()..start();
-      addTearDown(cubit.close);
-
-      marchTxns.add([_txn('e1', 20000)]);
-      categories.add([_cat('c1')]);
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(cubit.state, const MonthlyBudgetState.empty());
-
-      // Simulate partner updating limit -> SyncEngine applies to Drift.
-      await db.partnershipDao.applyRemote(
-        PartnershipRow(
-          id: 'p1',
-          user1Id: 'u1',
-          user2Id: 'u2',
-          inviteCode: 'ABC123',
-          inviteExpiresAt: t0,
-          status: PartnershipStatus.active,
-          currency: 'EUR',
-          monthlyBudgetCents: 80000,
-          createdAt: t0,
-          updatedAt: t0.add(const Duration(minutes: 5)),
-        ),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-
-      expect(current.monthlyBudgetCents, 80000);
-      expect(
-        cubit.state,
-        MonthlyBudgetState.active(
-          MonthlyBudget(
-            month: DateTime(2026, 3),
-            limit: 80000,
-            spent: 20000,
-            daysLeft: 12,
+    test(
+      'updates when SyncEngine applies a newer partnerships row to Drift',
+      () async {
+        final DateTime t0 = DateTime.utc(2026, 3, 1);
+        await db.partnershipDao.applyRemote(
+          PartnershipRow(
+            id: 'p1',
+            user1Id: 'u1',
+            user2Id: 'u2',
+            inviteCode: 'ABC123',
+            inviteExpiresAt: t0,
+            status: PartnershipStatus.active,
+            currency: 'EUR',
+            monthlyBudgetCents: null,
+            createdAt: t0,
+            updatedAt: t0,
           ),
-        ),
-      );
-    });
+        );
+
+        final MonthlyBudgetCubit cubit = buildCubit()..start();
+        addTearDown(cubit.close);
+
+        marchTxns.add([_txn('e1', 20000)]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(cubit.state, const MonthlyBudgetState.empty());
+
+        // Simulate partner updating limit -> SyncEngine applies to Drift.
+        await db.partnershipDao.applyRemote(
+          PartnershipRow(
+            id: 'p1',
+            user1Id: 'u1',
+            user2Id: 'u2',
+            inviteCode: 'ABC123',
+            inviteExpiresAt: t0,
+            status: PartnershipStatus.active,
+            currency: 'EUR',
+            monthlyBudgetCents: 80000,
+            createdAt: t0,
+            updatedAt: t0.add(const Duration(minutes: 5)),
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(current.monthlyBudgetCents, 80000);
+        expect(
+          cubit.state,
+          MonthlyBudgetState.active(
+            MonthlyBudget(
+              month: DateTime(2026, 3),
+              limit: 80000,
+              spent: 20000,
+              daysLeft: 12,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a limit pulled into Drift before the screen opened is shown',
+      () async {
+        final DateTime t0 = DateTime.utc(2026, 3, 1);
+        await db.partnershipDao.applyRemote(
+          PartnershipRow(
+            id: 'p1',
+            user1Id: 'u1',
+            user2Id: 'u2',
+            inviteCode: 'ABC123',
+            inviteExpiresAt: t0,
+            status: PartnershipStatus.active,
+            currency: 'EUR',
+            monthlyBudgetCents: 50000,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+        );
+        expect(current.monthlyBudgetCents, isNull);
+
+        final MonthlyBudgetCubit cubit = buildCubit()..start();
+        addTearDown(cubit.close);
+        marchTxns.add([_txn('e1', 20000)]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect((cubit.state as MonthlyBudgetActive).budget.limit, 50000);
+      },
+    );
+
+    test(
+      'a change after midnight on the 1st moves on to the new month',
+      () async {
+        current.updateMonthlyBudgetCents(60000);
+        final MonthlyBudgetCubit cubit = buildCubit()..start();
+        addTearDown(cubit.close);
+        marchTxns.add([_txn('e1', 30000)]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(Duration.zero);
+
+        // The app stays open: no resume, only new data.
+        clock.current = DateTime(2026, 4, 1, 0, 5);
+        marchTxns.add([_txn('e1', 30000), _txn('e2', 100)]);
+        await Future<void>.delayed(Duration.zero);
+        aprilTxns.add([_txn('e3', 4000, on: DateTime(2026, 4, 1))]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(Duration.zero);
+
+        final MonthlyBudget budget =
+            (cubit.state as MonthlyBudgetActive).budget;
+        expect(budget.month, DateTime(2026, 4));
+        expect(budget.spent, 4000);
+      },
+    );
 
     test('refreshIfDateChanged updates daysLeft on new day and rolls over on '
         'the 1st of the next month', () async {
@@ -319,21 +374,23 @@ void main() {
       expect(cubit.state.done, isTrue);
     });
 
-    test('reports offline error without calling RPC when session is offline',
-        () async {
-      when(() => session.isOffline).thenReturn(true);
-      final EditMonthlyBudgetCubit cubit = buildCubit();
-      addTearDown(cubit.close);
+    test(
+      'reports offline error without calling RPC when session is offline',
+      () async {
+        when(() => session.isOffline).thenReturn(true);
+        final EditMonthlyBudgetCubit cubit = buildCubit();
+        addTearDown(cubit.close);
 
-      cubit.keyPressed('5');
-      cubit.keyPressed('0');
-      cubit.keyPressed('0');
-      await cubit.save();
+        cubit.keyPressed('5');
+        cubit.keyPressed('0');
+        cubit.keyPressed('0');
+        await cubit.save();
 
-      expect(repository.setMonthlyBudgetCalls, isEmpty);
-      expect(cubit.state.errorCode, 'offline');
-      expect(cubit.state.done, isFalse);
-    });
+        expect(repository.setMonthlyBudgetCalls, isEmpty);
+        expect(cubit.state.errorCode, 'offline');
+        expect(cubit.state.done, isFalse);
+      },
+    );
 
     test('maps repository offline and generic failures cleanly', () async {
       repository.failWith = 'offline';
@@ -353,6 +410,39 @@ void main() {
       await cubit.save();
       expect(cubit.state.errorCode, 'failed');
       expect(cubit.state.done, isFalse);
+    });
+
+    test('a server that never answers gives the sheet back', () async {
+      final Duration before = EditMonthlyBudgetCubit.requestTimeout;
+      EditMonthlyBudgetCubit.requestTimeout = const Duration(milliseconds: 10);
+      addTearDown(() => EditMonthlyBudgetCubit.requestTimeout = before);
+      final _MockSetBudget stalled = _MockSetBudget();
+      when(() => stalled(any())).thenAnswer((_) => Completer<void>().future);
+      final EditMonthlyBudgetCubit cubit = EditMonthlyBudgetCubit(
+        stalled,
+        session,
+        current,
+      );
+      addTearDown(cubit.close);
+
+      cubit.keyPressed('5');
+      await cubit.save();
+
+      expect(cubit.state.isBusy, isFalse);
+      expect(cubit.state.errorCode, 'offline');
+    });
+
+    test('holding a digit key never overflows the amount', () {
+      final EditMonthlyBudgetCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      for (int i = 0; i < 25; i++) {
+        cubit.keyPressed('9');
+      }
+      expect(cubit.state.amountInput, '9999999999');
+      expect(cubit.parsedAmount, 999999999900);
+      cubit.keyPressed(',');
+      cubit.keyPressed('5');
+      expect(cubit.parsedAmount, 999999999950);
     });
   });
 }
