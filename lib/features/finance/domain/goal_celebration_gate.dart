@@ -18,6 +18,9 @@ class GoalCelebrationGate {
   final WatchFundsUseCase _watchFunds;
   final CurrentPartnership _current;
 
+  /// Set once the goals that were already reached have been recorded.
+  static const String stockTakenKey = 'goal_celebration_stock_taken';
+
   /// Local preference key for [fundId].
   static String keyFor(String fundId) => 'goal_celebrated:$fundId';
 
@@ -29,7 +32,19 @@ class GoalCelebrationGate {
 
   /// First fund in [funds] that has reached its goal and has not been
   /// celebrated on this device yet, or `null` when none are pending.
+  ///
+  /// The first call on a device only takes stock: goals reached before this
+  /// version are old news and are marked as celebrated without a sheet.
   Future<Fund?> nextPending(Iterable<Fund> funds) async {
+    if (await _hints.claim(stockTakenKey)) {
+      for (final Fund fund in funds) {
+        if (hasGoal(fund) &&
+            goalReached(balance: fund.balance, target: fund.targetAmount)) {
+          await _hints.claim(keyFor(fund.id));
+        }
+      }
+      return null;
+    }
     for (final Fund fund in funds) {
       if (!hasGoal(fund)) continue;
       if (!goalReached(balance: fund.balance, target: fund.targetAmount)) {

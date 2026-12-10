@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
@@ -102,7 +103,8 @@ class ReminderScheduler {
     });
   }
 
-  /// Cancels the subscription and any pending debounce timer.
+  /// Cancels the subscription, any pending debounce timer and every
+  /// scheduled reminder: after a sign-out nothing of the old space may fire.
   ///
   /// Deliberately does not `await` `_sub?.cancel()`: `watchUpcoming` is
   /// backed by a drift "watch" query in `DriftEventsRepository`, and
@@ -116,6 +118,34 @@ class ReminderScheduler {
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _started = false;
+    _latestEvents = null;
+    try {
+      await _enqueue(_cancelReminders);
+    } on Object catch (error) {
+      // Signing out must not fail because a notification could not be
+      // cancelled.
+      debugPrint('ReminderScheduler: cancelling reminders failed: $error');
+    }
+  }
+
+  /// The last queued job, `null` when idle.
+  Future<void>? _queue;
+
+  /// Runs [job] after the ones before it, so a pass that is still scheduling
+  /// never interleaves with the cancellation in [stop].
+  Future<void> _enqueue(Future<void> Function() job) {
+    final Future<void>? previous = _queue;
+    final Future<void> next = previous == null
+        ? job()
+        : previous.then((_) => job());
+    final Future<void> tail = next.catchError((Object _) {});
+    _queue = tail;
+    unawaited(
+      tail.whenComplete(() {
+        if (identical(_queue, tail)) _queue = null;
+      }),
+    );
+    return next;
   }
 
   /// Re-applies the last known event list immediately, without waiting for
@@ -130,7 +160,12 @@ class ReminderScheduler {
     await _apply(events);
   }
 
-  Future<void> _apply(List<Event> events) async {
+  Future<void> _apply(List<Event> events) => _enqueue(() async {
+    // Stopped while waiting in the queue: nothing may be scheduled any more.
+    if (_started) await _plan(events);
+  });
+
+  Future<void> _plan(List<Event> events) async {
     final DateTime now = _clock.now().toLocal();
     final DateTime horizonEnd = now.add(_horizon);
     // Repeating events contribute one reminder per occurrence inside the
@@ -172,6 +207,7 @@ class ReminderScheduler {
     if (_permissionDenied) return;
 
     for (final reminder in due) {
+      if (!_started) return;
       final Event event = reminder.event;
       await _gateway.schedule(
         id: _idFor(reminder),

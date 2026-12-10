@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/notifications/notification_tap_router.dart';
-import 'package:oboje_app/core/router/root_navigator.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/testing/fake_push_gateway.dart';
 import 'package:oboje_app/features/checkin/domain/checkin_notification.dart';
@@ -18,8 +17,7 @@ void main() {
     local = FakeNotificationGateway();
     h = DispatcherHarness();
     h.ready();
-    router = NotificationTapRouter(local, RootNavigator(), push, h.dispatcher)
-      ..start();
+    router = NotificationTapRouter(local, push, h.dispatcher)..start();
   });
 
   tearDown(() async => router.stop());
@@ -57,7 +55,6 @@ void main() {
     final DispatcherHarness cold = DispatcherHarness();
     final NotificationTapRouter coldRouter = NotificationTapRouter(
       local,
-      RootNavigator(),
       push,
       cold.dispatcher,
     )..start();
@@ -74,6 +71,12 @@ void main() {
     local.simulateTap('oboje://list?id=L2');
     await settle();
     expect(h.ui.calls, ['list:L2']);
+  });
+
+  test('tapping an event reminder opens the event', () async {
+    local.simulateTap('E7');
+    await settle();
+    expect(h.ui.calls, ['event:E7']);
   });
 
   test('tapping the weekly check-in notification opens the check-in', () async {

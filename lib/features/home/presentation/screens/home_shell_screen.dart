@@ -92,6 +92,9 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
     // Sample before `FirstRunGate` claims the onboarding key so a fresh
     // install is never mistaken for a 1.0.x upgrade.
     final bool hadPriorInstall = await whatsNew.hasPriorInstallSignal();
+    // Recorded before onboarding, which may be interrupted: the next launch
+    // must not take a new install for an update.
+    if (!hadPriorInstall) await whatsNew.recordFreshInstall();
     await _maybeFirstRun();
     if (!mounted) return;
     await maybeShowPushPrimer(context);
@@ -109,9 +112,11 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
       hasPriorInstall: hadPriorInstall,
     );
     if (release == null || !mounted || !_canShowWhatsNew()) return;
+    // Presented in the same step as the check, so no other sheet can slip in
+    // between; marked seen only once it really is on screen.
+    final Future<void> closed = showWhatsNewSheet(context, release: release);
     await gate.markSeen(release.version);
-    if (!mounted) return;
-    await showWhatsNewSheet(context, release: release);
+    await closed;
   }
 
   bool _canShowWhatsNew() {

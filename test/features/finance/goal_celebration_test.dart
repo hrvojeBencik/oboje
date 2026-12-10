@@ -52,6 +52,7 @@ void main() {
         ),
       ];
 
+      await getIt<HintStore>().claim(GoalCelebrationGate.stockTakenKey);
       final Fund? next = await gate.nextPending(funds);
       expect(next?.id, 'f3');
 
@@ -59,6 +60,29 @@ void main() {
       expect(await gate.claim('f3'), isFalse);
       expect(await gate.isCelebrated('f3'), isTrue);
       expect(await gate.nextPending(funds), isNull);
+    });
+
+    test('goals reached before the update are not celebrated', () async {
+      final GoalCelebrationGate gate = getIt<GoalCelebrationGate>();
+      const Fund old = Fund(
+        id: 'old',
+        name: 'Sofa',
+        icon: '🛋️',
+        targetAmount: 100,
+        balance: 100,
+      );
+      const Fund open = Fund(
+        id: 'open',
+        name: 'Lisbon',
+        icon: '✈️',
+        targetAmount: 100,
+        balance: 40,
+      );
+      expect(await gate.nextPending([old, open]), isNull);
+      expect(await gate.nextPending([old, open]), isNull);
+
+      final Fund reached = open.copyWith(balance: 100);
+      expect((await gate.nextPending([old, reached]))?.id, 'open');
     });
   });
 
@@ -118,6 +142,7 @@ void main() {
         currency: 'EUR',
         user1Id: 'u1',
       );
+      await getIt<HintStore>().claim(GoalCelebrationGate.stockTakenKey);
     });
 
     tearDown(() => getIt.reset());
@@ -230,26 +255,25 @@ void main() {
       },
     );
 
-    testWidgets(
-      'already-celebrated goal stays quiet on Home',
-      (WidgetTester tester) async {
-        await getIt<HintStore>().claim(GoalCelebrationGate.keyFor('f-sync'));
-        await tester.runAsync(() => syncReachedGoal(getIt<AppDatabase>()));
+    testWidgets('already-celebrated goal stays quiet on Home', (
+      WidgetTester tester,
+    ) async {
+      await getIt<HintStore>().claim(GoalCelebrationGate.keyFor('f-sync'));
+      await tester.runAsync(() => syncReachedGoal(getIt<AppDatabase>()));
 
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.dark,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const HomeScreen(),
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const HomeScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('goalCelebrationSheet')), findsNothing);
+      expect(find.byKey(const Key('goalCelebrationSheet')), findsNothing);
 
-        await disposeTree(tester);
-      },
-    );
+      await disposeTree(tester);
+    });
   });
 }

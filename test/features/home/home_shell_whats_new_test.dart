@@ -140,4 +140,21 @@ void main() {
       await teardownTree(tester);
     },
   );
+
+  testWidgets(
+    'a new install whose onboarding is interrupted is not taken for an update',
+    (WidgetTester tester) async {
+      await pairAndStart(tester);
+      await settleReal(tester);
+      // Onboarding is open and never finished: the version is recorded.
+      expect(find.text("Let's set up your space"), findsOneWidget);
+      expect(
+        (getIt<LastSeenVersionStore>() as FakeLastSeenVersionStore).saved,
+        '1.1.0',
+      );
+      expect(await getIt<WhatsNewGate>().pendingRelease(), isNull);
+
+      await teardownTree(tester);
+    },
+  );
 }

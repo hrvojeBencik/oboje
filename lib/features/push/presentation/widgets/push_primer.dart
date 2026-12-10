@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/root_navigator.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/first_name.dart';
@@ -24,6 +25,10 @@ Future<void> maybeShowPushPrimer(BuildContext context) async {
   if (!await coordinator.shouldShowPrimer()) return;
   if (!context.mounted) return;
   final String name = await _partnerFirstName();
+  // Another sheet (a goal celebration) may have opened meanwhile.
+  if (getIt.isRegistered<RootNavigator>()) {
+    await getIt<RootNavigator>().observer.whenNoPopup();
+  }
   if (!context.mounted) return;
   final AppLocalizations l10n = AppLocalizations.of(context);
   final bool? accepted = await AppBottomSheet.show<bool>(

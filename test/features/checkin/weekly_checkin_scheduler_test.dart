@@ -1,5 +1,10 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart';
+import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -31,6 +36,7 @@ void main() {
       prefs,
       FixedClock(now),
       current,
+      LocaleCubit(FakeLocaleStore()),
     );
   });
 
@@ -153,6 +159,26 @@ void main() {
       current.clear();
       await Future<void>.delayed(const Duration(milliseconds: 20));
       expect(gateway.scheduled, isEmpty);
+    },
+  );
+
+  test(
+    'is written in the language chosen in Settings, before any frame',
+    () async {
+      final LocaleCubit locale = LocaleCubit(FakeLocaleStore());
+      await locale.select(const Locale('hr'));
+      join();
+      await WeeklyCheckinScheduler(
+        gateway,
+        prefs,
+        FixedClock(now),
+        current,
+        locale,
+      ).reschedule();
+      expect(
+        gateway.scheduled.first.title,
+        lookupAppLocalizations(const Locale('hr')).checkinNotificationTitle,
+      );
     },
   );
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -28,6 +28,39 @@ const List<String> _knownFailureCodes = [
   'invalid_currency',
   'invalid_budget',
 ];
+
+/// Picks the newest pending-or-active row of [rows], if any; archived rows
+/// never count as "current".
+///
+/// The same partnership can be in [rows] twice: when the user moves from
+/// `user2_id` to `user1_id` (their partner deleted their account), the
+/// `user2_id` stream is never told its row left the filter and keeps the old
+/// one. Only the latest version of each partnership counts.
+@visibleForTesting
+Map<String, dynamic>? pickCurrentPartnership(List<Map<String, dynamic>> rows) {
+  DateTime at(Map<String, dynamic> r, String key) =>
+      DateTime.parse(r[key]! as String);
+  final Map<Object?, Map<String, dynamic>> latest =
+      <Object?, Map<String, dynamic>>{};
+  for (final Map<String, dynamic> r in rows) {
+    final Map<String, dynamic>? known = latest[r['id']];
+    if (known == null || at(r, 'updated_at').isAfter(at(known, 'updated_at'))) {
+      latest[r['id']] = r;
+    }
+  }
+  final List<Map<String, dynamic>> candidates =
+      latest.values
+          .where(
+            (Map<String, dynamic> r) =>
+                r['status'] == 'pending' || r['status'] == 'active',
+          )
+          .toList()
+        ..sort(
+          (Map<String, dynamic> a, Map<String, dynamic> b) =>
+              at(b, 'created_at').compareTo(at(a, 'created_at')),
+        );
+  return candidates.isEmpty ? null : candidates.first;
+}
 
 /// [PartnershipRepository] backed by Supabase: the pairing RPCs for
 /// mutations, `partnerships` realtime streams for [watchCurrent]. Every
@@ -68,10 +101,9 @@ class SupabasePartnershipRepository implements PartnershipRepository {
 
     void emitCombined() {
       if (!seen1 || !seen2) return;
-      final Map<String, dynamic>? row = _pickCurrent(<Map<String, dynamic>>[
-        ...rows1,
-        ...rows2,
-      ]);
+      final Map<String, dynamic>? row = pickCurrentPartnership(
+        <Map<String, dynamic>>[...rows1, ...rows2],
+      );
       controller.add(row == null ? null : _mirror(row));
     }
 
@@ -105,25 +137,6 @@ class SupabasePartnershipRepository implements PartnershipRepository {
       await sub2.cancel();
     };
     return controller.stream;
-  }
-
-  /// Picks the newest pending-or-active row, if any; archived rows never
-  /// count as "current".
-  Map<String, dynamic>? _pickCurrent(List<Map<String, dynamic>> rows) {
-    final List<Map<String, dynamic>> candidates =
-        rows
-            .where(
-              (Map<String, dynamic> r) =>
-                  r['status'] == 'pending' || r['status'] == 'active',
-            )
-            .toList()
-          ..sort(
-            (Map<String, dynamic> a, Map<String, dynamic> b) =>
-                (b['created_at']! as String).compareTo(
-                  a['created_at']! as String,
-                ),
-          );
-    return candidates.isEmpty ? null : candidates.first;
   }
 
   @override

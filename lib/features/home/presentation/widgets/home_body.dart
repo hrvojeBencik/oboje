@@ -53,6 +53,7 @@ class HomeBody extends StatelessWidget {
             hasScrollBody: false,
             child: Column(
               children: [
+                const WeeklyCheckinCard(),
                 const HomeRecapSection(),
                 if (context.isSolo) const HomeInviteCard(),
                 Expanded(

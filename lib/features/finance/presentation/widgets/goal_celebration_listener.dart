@@ -76,17 +76,19 @@ class _GoalCelebrationListenerState extends State<GoalCelebrationListener> {
     _checking = true;
     try {
       final Fund? fund = await gate.nextPending(_latestFunds);
-      if (fund == null || !_canShowHere()) return;
-      if (!await gate.claim(fund.id)) return;
-      if (!mounted) return;
+      if (fund == null || !mounted || !_canShowHere()) return;
       _showing = true;
       try {
-        await showGoalCelebrationSheet(
+        // Presented in the same step as the check, so it never stacks on
+        // another launch sheet; claimed once it is on screen.
+        final Future<void> closed = showGoalCelebrationSheet(
           context,
           fund: fund,
           currency: context.partnershipCurrency,
           solo: context.isSolo,
         );
+        await gate.claim(fund.id);
+        await closed;
       } finally {
         _showing = false;
       }

@@ -35,6 +35,8 @@ class PartnerJoinedAnnouncer {
     final String name = partnerId == null
         ? ''
         : firstName(await _partnerDisplayName(partnerId));
+    // A toast under an open sheet would be gone before anyone sees it.
+    await _rootNavigator.observer.whenNoPopup();
     final BuildContext? context = _rootNavigator.overlayContext;
     if (context == null || !context.mounted) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -64,6 +66,8 @@ class PartnerJoinedAnnouncer {
       final ProfileRow? row = await _db.partnershipDao.getProfile(partnerId);
       name = firstName(row?.displayName);
     }
+    // A toast under an open sheet would be gone before anyone sees it.
+    await _rootNavigator.observer.whenNoPopup();
     final BuildContext? context = _rootNavigator.overlayContext;
     if (context == null || !context.mounted) return;
     final AppLocalizations l10n = AppLocalizations.of(context);

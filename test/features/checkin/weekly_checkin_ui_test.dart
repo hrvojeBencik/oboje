@@ -5,6 +5,8 @@ import 'package:oboje_app/core/db/converters.dart'
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/session/solo_scope.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
@@ -47,8 +49,13 @@ void main() {
     currency: 'EUR',
   );
 
-  WeeklyCheckinScheduler schedulerAt(DateTime now) =>
-      WeeklyCheckinScheduler(gateway, prefs, FixedClock(now), current);
+  WeeklyCheckinScheduler schedulerAt(DateTime now) => WeeklyCheckinScheduler(
+    gateway,
+    prefs,
+    FixedClock(now),
+    current,
+    LocaleCubit(FakeLocaleStore()),
+  );
 
   setUp(() {
     current = CurrentPartnership();

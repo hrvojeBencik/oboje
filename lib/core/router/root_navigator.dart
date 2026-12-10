@@ -68,6 +68,13 @@ class PopupRouteObserver extends NavigatorObserver {
   /// drops from one back to zero).
   Stream<void> get popupsCleared => _popupsCleared.stream;
 
+  /// Completes once no [PopupRoute] is open; at once when none is.
+  Future<void> whenNoPopup() async {
+    while (popupOnTop) {
+      await popupsCleared.first;
+    }
+  }
+
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     if (route is PopupRoute) _count++;

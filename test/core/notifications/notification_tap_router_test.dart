@@ -1,131 +1,140 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
+import 'package:oboje_app/app.dart';
+import 'package:oboje_app/core/config/app_config.dart';
+import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
 import 'package:oboje_app/core/di/injection.dart';
-import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/notifications/notification_gateway.dart';
 import 'package:oboje_app/core/notifications/notification_tap_router.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/prefs/last_seen_version_store.dart';
 import 'package:oboje_app/core/router/app_router.dart';
-import 'package:oboje_app/core/router/root_navigator.dart';
-import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_auth_repository.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
-import 'package:oboje_app/core/theme/app_theme.dart';
-import 'package:oboje_app/features/calendar/domain/entities/event.dart';
-import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
+import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
+import 'package:oboje_app/core/testing/fake_profile_repository.dart';
+import 'package:oboje_app/core/testing/test_services.dart';
+import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
+import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/onboarding/domain/first_run_gate.dart';
+import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
+import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
+import 'package:oboje_app/features/profile/domain/entities/profile.dart';
+import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
+import 'package:oboje_app/features/push/data/push_coordinator.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
 
-/// A minimal two-route stack (Calendar -> EventDetail) so
-/// `NotificationTapRouter`'s real `context.router.push(EventDetailRoute(...))`
-/// can be exercised without booting all of `AppRouter`'s splash/session/shell
-/// routes — mirrors `_TestRouter` in
-/// `../../features/finance/presentation/screens/finance_funds_navigation_test.dart`.
-///
-/// Built with [RootNavigator.navigatorKey] itself (not a key of its own):
-/// [NotificationTapRouter] resolves its `BuildContext` via
-/// `RootNavigator.overlayContext`, which reads from that specific key.
-class _TestRouter extends RootStackRouter {
-  _TestRouter({required GlobalKey<NavigatorState> navigatorKey})
-    : super(navigatorKey: navigatorKey);
-
-  @override
-  List<AutoRoute> get routes => [
-    AutoRoute(page: CalendarRoute.page, initial: true),
-    AutoRoute(page: EventDetailRoute.page),
-  ];
-}
-
+/// Notification taps in the whole app. Which link opens what is covered by
+/// `test/features/push/push_tap_routing_test.dart`.
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
-    getIt<CurrentPartnership>().set(
-      partnershipId: 'p1',
-      userId: 'u1',
-      partnerId: 'u2',
-      currency: 'EUR',
-      user1Id: 'u1',
-    );
+    await getIt<HintStore>().claim(FirstRunGate.keyFor('test-user'));
+    await getIt<HintStore>().claim(PushCoordinator.primerKey);
+    await getIt<LastSeenVersionStore>().write(AppConfig.appVersion);
   });
 
   tearDown(() async {
+    await stopBackgroundServices();
     await getIt.reset();
   });
 
-  Future<void> disposeTree(WidgetTester tester) async {
+  void signIn() {
+    (getIt<AuthRepository>() as FakeAuthRepository).setUser(
+      const AuthUser(id: 'test-user', email: 'test@oboje.test'),
+    );
+    (getIt<ProfileRepository>() as FakeProfileRepository).setProfile(
+      const Profile(userId: 'test-user', displayName: 'Mia'),
+    );
+    (getIt<PartnershipRepository>() as FakePartnershipRepository).setCurrent(
+      Partnership(
+        id: 'p1',
+        user1Id: 'test-user',
+        user2Id: 'partner',
+        inviteCode: 'TEST01',
+        inviteExpiresAt: DateTime.utc(2026, 9, 12),
+        status: PartnershipStatus.active,
+        currency: 'EUR',
+        connectedAt: DateTime.utc(2026, 9, 11),
+      ),
+    );
+  }
+
+  void tap(String payload) =>
+      (getIt<NotificationGateway>() as FakeNotificationGateway).simulateTap(
+        payload,
+      );
+
+  int? activeTab() => getIt<AppRouter>()
+      .innerRouterOf<TabsRouter>(HomeShellRoute.name)
+      ?.activeIndex;
+
+  Future<void> teardownTree(WidgetTester tester) async {
+    unawaited(getIt<NotificationTapRouter>().stop());
     await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 1));
+    await stopBackgroundServices();
     await tester.pump(const Duration(milliseconds: 1));
   }
 
-  Future<String> seedEvent(WidgetTester tester) async {
-    final EventsRepository repository = getIt<EventsRepository>();
-    late Event event;
-    await tester.runAsync(() async {
-      event = await repository.addEvent(
-        title: 'Anniversary dinner',
-        startsAt: DateTime.now().add(const Duration(days: 12)),
-      );
-    });
-    return event.id;
-  }
+  String top() => getIt<AppRouter>().current.name;
 
-  Future<_TestRouter> pumpApp(WidgetTester tester) async {
-    final _TestRouter router = _TestRouter(
-      navigatorKey: getIt<RootNavigator>().navigatorKey,
-    );
-    await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router.config(),
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-      ),
-    );
+  testWidgets('acts at once, also with another screen on top of Home', (
+    tester,
+  ) async {
+    getIt<NotificationTapRouter>().start();
+    await tester.pumpWidget(const ObojeApp());
+    signIn();
+    getIt<SessionCubit>().start();
     await tester.pumpAndSettle();
-    return router;
-  }
+    unawaited(getIt<AppRouter>().push(const SettingsRoute()));
+    await tester.pumpAndSettle();
+    expect(top(), SettingsRoute.name);
 
-  testWidgets(
-    'a tap while the app is running pushes EventDetailRoute for its payload',
-    (tester) async {
-      final String eventId = await seedEvent(tester);
-      await pumpApp(tester);
+    tap('oboje://calendar');
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(top(), isNot(SettingsRoute.name));
+    expect(activeTab(), 3);
 
-      getIt<NotificationTapRouter>().start();
-      final FakeNotificationGateway gateway =
-          getIt<NotificationGateway>() as FakeNotificationGateway;
-      gateway.simulateTap(eventId);
-      await tester.pumpAndSettle();
+    await teardownTree(tester);
+  });
 
-      expect(find.text('Show countdown on Home'), findsOneWidget);
+  testWidgets('a tap that cold-starts the app waits for Home', (tester) async {
+    getIt<NotificationTapRouter>().start();
+    tap('oboje://calendar');
+    await tester.pumpWidget(const ObojeApp());
+    signIn();
+    getIt<SessionCubit>().start();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(activeTab(), 3);
 
-      await disposeTree(tester);
-    },
-  );
+    await teardownTree(tester);
+  });
 
-  testWidgets(
-    'a tap that arrives before the first frame is still routed once the '
-    "app's rendered (e.g. a cold-start launch payload)",
-    (tester) async {
-      final String eventId = await seedEvent(tester);
+  testWidgets('a leftover reminder tapped while signed out opens nothing', (
+    tester,
+  ) async {
+    getIt<NotificationTapRouter>().start();
+    await tester.pumpWidget(const ObojeApp());
+    (getIt<AuthRepository>() as FakeAuthRepository).setUser(null);
+    getIt<SessionCubit>().start();
+    // The welcome screen never settles: it has a looping animation.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 1));
+    final String before = top();
+    expect(before, isNot(HomeShellRoute.name));
 
-      // Subscribe and tap *before* the first frame — `overlayContext` is
-      // still null at this point, exercising the `addPostFrameCallback`
-      // fallback in `NotificationTapRouter._onTap`.
-      getIt<NotificationTapRouter>().start();
-      final FakeNotificationGateway gateway =
-          getIt<NotificationGateway>() as FakeNotificationGateway;
-      gateway.simulateTap(eventId);
+    tap('event-1');
+    await tester.pump(const Duration(seconds: 1));
+    expect(top(), before);
 
-      await pumpApp(tester);
-      // The `addPostFrameCallback` fallback fires after the *next* frame
-      // following the one that attaches `RootNavigator.navigatorKey`; if
-      // the tap's microtask ran mid-way through `pumpApp`'s own first
-      // frame, that registration lands too late for `pumpAndSettle` to
-      // have already drawn it. One more explicit frame covers it.
-      await tester.pumpAndSettle();
-
-      expect(find.text('Show countdown on Home'), findsOneWidget);
-
-      await disposeTree(tester);
-    },
-  );
+    await teardownTree(tester);
+  });
 }

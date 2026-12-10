@@ -49,8 +49,7 @@ class WhatsNewGate {
   /// upgrade apart from a fresh install when [LastSeenVersionStore] is empty.
   Future<bool> hasPriorInstallSignal() async {
     final String? userId = _current.userId;
-    if (userId != null &&
-        await _hints.isClaimed(FirstRunGate.keyFor(userId))) {
+    if (userId != null && await _hints.isClaimed(FirstRunGate.keyFor(userId))) {
       return true;
     }
     return _hints.isClaimed(PushCoordinator.primerKey);
@@ -98,6 +97,12 @@ class WhatsNewGate {
       return null;
     }
     return release;
+  }
+
+  /// Records the running version on a device that never ran the app before;
+  /// does nothing when a version is already stored.
+  Future<void> recordFreshInstall() async {
+    if (await _store.read() == null) await markSeen();
   }
 
   /// Persists [version] (defaulting to the running version) as seen.

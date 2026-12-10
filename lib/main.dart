@@ -17,6 +17,7 @@ import 'core/plus/purchase_service.dart';
 import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
+import 'features/calendar/data/reminder_scheduler.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/checkin/data/weekly_checkin_scheduler.dart';
 import 'features/push/data/push_coordinator.dart';
@@ -147,6 +148,13 @@ Future<void> _runApp({bool wrap = false}) async {
   final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();
   getIt<LifecycleSync>().addResumeHook(checkin.reschedule);
   checkin.start();
+  // Scheduled notifications carry their text: write them again in the new
+  // language, after the frame that applies it.
+  getIt<LocaleCubit>().stream.listen((_) async {
+    await WidgetsBinding.instance.endOfFrame;
+    await getIt<ReminderScheduler>().reschedule();
+    await checkin.reschedule();
+  });
   const Widget app = ObojeApp();
   runApp(wrap ? SentryWidget(child: app) : app);
 }

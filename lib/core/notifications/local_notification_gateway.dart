@@ -36,7 +36,9 @@ class LocalNotificationGateway implements NotificationGateway {
 
   static bool _timeZoneInitialized = false;
 
-  bool _pluginInitialized = false;
+  /// The one initialisation every caller waits for: scheduling or cancelling
+  /// while the plugin is still starting up would be lost.
+  Future<void>? _initialization;
 
   /// The payload of the notification that cold-started the app, if any;
   /// consumed (set back to `null`) the first time [taps] is listened to.
@@ -45,9 +47,9 @@ class LocalNotificationGateway implements NotificationGateway {
   final StreamController<String> _tapsController =
       StreamController<String>.broadcast();
 
-  Future<void> _ensureInitialized() async {
-    if (_pluginInitialized) return;
-    _pluginInitialized = true;
+  Future<void> _ensureInitialized() => _initialization ??= _initialize();
+
+  Future<void> _initialize() async {
     _ensureTimeZone();
 
     const AndroidInitializationSettings androidSettings =

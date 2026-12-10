@@ -338,4 +338,31 @@ void main() {
       expect(gateway.scheduled, isEmpty);
     });
   });
+
+  test('stop cancels the scheduled reminders but not the check-in', () async {
+    await gateway.schedule(
+      id: checkinNotificationIdBase,
+      title: 'Week',
+      body: '',
+      at: _now.add(const Duration(days: 2)),
+      payload: checkinNotificationPayload,
+    );
+    scheduler.start();
+    upcomingController.add([
+      _event(
+        'due',
+        startsAt: _now.add(const Duration(hours: 2)),
+        reminderMinutes: 60,
+      ),
+    ]);
+    await settle();
+    expect(gateway.scheduled, hasLength(2));
+
+    await scheduler.stop();
+    expect(gateway.scheduled.map((s) => s.id), [checkinNotificationIdBase]);
+
+    // A resume after signing out brings nothing back.
+    await scheduler.reschedule();
+    expect(gateway.scheduled, hasLength(1));
+  });
 }

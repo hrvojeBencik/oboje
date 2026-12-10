@@ -47,9 +47,11 @@ class RootAppActionUi implements AppActionUi {
   static const Duration _pollInterval = Duration(milliseconds: 100);
   static const Duration _readyTimeout = Duration(seconds: 10);
 
+  /// The home shell only has to be in the stack, not on top: with Settings or
+  /// a list open above it, a tapped notification or widget must act at once.
   bool get _ready =>
       _rootNavigator.overlayContext != null &&
-      _router.current.name == HomeShellRoute.name;
+      _router.stackData.any((RouteData<dynamic> r) => r.name == HomeShellRoute.name);
 
   @override
   Future<void> waitUntilReady() async {

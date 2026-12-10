@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart';
+import 'package:oboje_app/core/l10n/locale_cubit.dart';
+import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -40,47 +42,51 @@ void main() {
       prefs,
       FixedClock(sunday),
       current,
+      LocaleCubit(FakeLocaleStore()),
     );
   });
 
-  test('load emits CheckinLoading then CheckinReady with the computed summary', () async {
-    final CheckinCubit cubit = CheckinCubit(
-      _FakeSource(
-        (_) async => WeekInputs(
-          events: [
-            Event(
-              id: 'e1',
-              title: 'Dinner',
-              startsAt: DateTime(2026, 12, 3, 20),
-              createdBy: 'u1',
-              updatedAt: sunday,
-            ),
-          ],
-          myUserId: 'u1',
-          partnerUserId: 'u2',
+  test(
+    'load emits CheckinLoading then CheckinReady with the computed summary',
+    () async {
+      final CheckinCubit cubit = CheckinCubit(
+        _FakeSource(
+          (_) async => WeekInputs(
+            events: [
+              Event(
+                id: 'e1',
+                title: 'Dinner',
+                startsAt: DateTime(2026, 12, 3, 20),
+                createdBy: 'u1',
+                updatedAt: sunday,
+              ),
+            ],
+            myUserId: 'u1',
+            partnerUserId: 'u2',
+          ),
         ),
-      ),
-      FixedClock(sunday),
-      scheduler,
-    );
+        FixedClock(sunday),
+        scheduler,
+      );
 
-    expect(cubit.state, isA<CheckinLoading>());
-    final List<CheckinState> states = <CheckinState>[];
-    final sub = cubit.stream.listen(states.add);
+      expect(cubit.state, isA<CheckinLoading>());
+      final List<CheckinState> states = <CheckinState>[];
+      final sub = cubit.stream.listen(states.add);
 
-    await cubit.load();
-    await pumpEventQueue();
-    await sub.cancel();
+      await cubit.load();
+      await pumpEventQueue();
+      await sub.cancel();
 
-    expect(states, hasLength(2));
-    expect(states.first, isA<CheckinLoading>());
-    expect(states.last, isA<CheckinReady>());
-    final WeekSummary summary = (states.last as CheckinReady).summary;
-    expect(summary.week.key, '2026-11-30');
-    expect(summary.dateTitles, ['Dinner']);
+      expect(states, hasLength(2));
+      expect(states.first, isA<CheckinLoading>());
+      expect(states.last, isA<CheckinReady>());
+      final WeekSummary summary = (states.last as CheckinReady).summary;
+      expect(summary.week.key, '2026-11-30');
+      expect(summary.dateTitles, ['Dinner']);
 
-    await cubit.close();
-  });
+      await cubit.close();
+    },
+  );
 
   test('load emits CheckinFailed when the source throws', () async {
     final CheckinCubit cubit = CheckinCubit(
@@ -100,19 +106,22 @@ void main() {
     await cubit.close();
   });
 
-  test('finish records the week as done and requests notification permission', () async {
-    final CheckinCubit cubit = CheckinCubit(
-      _FakeSource((_) async => const WeekInputs()),
-      FixedClock(sunday),
-      scheduler,
-    );
+  test(
+    'finish records the week as done and requests notification permission',
+    () async {
+      final CheckinCubit cubit = CheckinCubit(
+        _FakeSource((_) async => const WeekInputs()),
+        FixedClock(sunday),
+        scheduler,
+      );
 
-    await cubit.load();
-    await cubit.finish();
+      await cubit.load();
+      await cubit.finish();
 
-    expect(await prefs.doneWeekKey(), '2026-11-30');
-    expect(gateway.requestPermissionCallCount, 1);
+      expect(await prefs.doneWeekKey(), '2026-11-30');
+      expect(gateway.requestPermissionCallCount, 1);
 
-    await cubit.close();
-  });
+      await cubit.close();
+    },
+  );
 }

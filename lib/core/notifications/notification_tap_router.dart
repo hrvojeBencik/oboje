@@ -1,22 +1,18 @@
 import 'dart:async';
 
-import 'package:auto_route/auto_route.dart';
-import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../features/push/domain/push_gateway.dart';
 import '../../features/shortcuts/domain/app_action.dart';
 import '../../features/shortcuts/domain/app_action_dispatcher.dart';
 import '../../features/shortcuts/domain/deep_link_parser.dart';
-import '../router/app_router.dart';
-import '../router/root_navigator.dart';
 import 'notification_gateway.dart';
 import '../analytics/analytics.dart';
 import '../../features/shortcuts/domain/app_action_analytics.dart';
 
 /// Routes notification taps.
 ///
-/// Local reminders: pushes `EventDetailRoute` when the user taps a reminder notification
+/// Local reminders: opens the event when the user taps a reminder notification
 /// (`ReminderScheduler`, `features/calendar/data/reminder_scheduler.dart`
 /// schedules them with the event id as payload). Started once from
 /// `main.dart`, right alongside `SessionCubit.start()` — unlike the
@@ -33,15 +29,9 @@ import '../../features/shortcuts/domain/app_action_analytics.dart';
 /// treated the same way.
 @lazySingleton
 class NotificationTapRouter {
-  NotificationTapRouter(
-    this._gateway,
-    this._rootNavigator,
-    this._push,
-    this._dispatcher,
-  );
+  NotificationTapRouter(this._gateway, this._push, this._dispatcher);
 
   final NotificationGateway _gateway;
-  final RootNavigator _rootNavigator;
   final PushGateway _push;
   final AppActionDispatcher _dispatcher;
 
@@ -91,31 +81,8 @@ class NotificationTapRouter {
       _onLink(payload);
       return;
     }
-    if (_tryPush(payload)) return;
-    // Cold-start tap: `taps` can replay the launch payload before
-    // `RootNavigator.navigatorKey` is attached to a working `Navigator`
-    // (this is subscribed to before `runApp`), so `overlayContext` isn't
-    // available yet. A *single* `addPostFrameCallback` isn't enough on its
-    // own: the app's very first drawn frame can still be a placeholder
-    // (e.g. the router resolving its initial route asynchronously) with
-    // no attached `Navigator` yet, and a post-frame callback only fires
-    // once. So retry on every subsequent frame until one finds a context.
-    _retryOnNextFrame(payload);
-  }
-
-  void _retryOnNextFrame(String payload) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_tryPush(payload)) return;
-      _retryOnNextFrame(payload);
-    });
-  }
-
-  /// Pushes `EventDetailRoute` if a usable [BuildContext] is available right
-  /// now; returns whether it did.
-  bool _tryPush(String payload) {
-    final BuildContext? context = _rootNavigator.overlayContext;
-    if (context == null) return false;
-    unawaited(context.router.push(EventDetailRoute(eventId: payload)));
-    return true;
+    // An event reminder: the dispatcher waits for a signed-in session and the
+    // home shell, so a cold start works and nothing opens while signed out.
+    unawaited(_dispatcher.dispatch(OpenCalendarAction(eventId: payload)));
   }
 }

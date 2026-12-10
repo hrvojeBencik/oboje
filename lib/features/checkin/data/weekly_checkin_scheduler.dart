@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
-import 'package:flutter/widgets.dart' show Locale;
 import 'package:injectable/injectable.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/notifications/notification_gateway.dart';
 import '../../../core/prefs/checkin_prefs_store.dart';
 import '../../../core/session/current_partnership.dart';
@@ -30,12 +29,14 @@ class WeeklyCheckinScheduler {
     this._prefs,
     this._clock,
     this._current,
+    this._locale,
   );
 
   final NotificationGateway _gateway;
   final CheckinPrefsStore _prefs;
   final Clock _clock;
   final CurrentPartnership _current;
+  final LocaleCubit _locale;
 
   bool _started = false;
 
@@ -134,14 +135,9 @@ class WeeklyCheckinScheduler {
     }
   }
 
-  /// The language the app is showing (`Intl.defaultLocale` follows it);
-  /// English if that language is not translated.
-  AppLocalizations _l10n() {
-    final Locale locale = Locale(
-      Intl.getCurrentLocale().split(RegExp('[_-]')).first,
-    );
-    return AppLocalizations.delegate.isSupported(locale)
-        ? lookupAppLocalizations(locale)
-        : lookupAppLocalizations(const Locale('en'));
-  }
+  /// The app's language, read from the setting and the phone rather than
+  /// `Intl.defaultLocale`: the first pass runs before the first frame, when
+  /// that is still English.
+  AppLocalizations _l10n() =>
+      lookupAppLocalizations(currentAppLocale(_locale.state));
 }

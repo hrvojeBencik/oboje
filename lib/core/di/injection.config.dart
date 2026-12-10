@@ -759,14 +759,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
-    gh.lazySingleton<_i102.WeeklyCheckinScheduler>(
-      () => _i102.WeeklyCheckinScheduler(
-        gh<_i21.NotificationGateway>(),
-        gh<_i291.CheckinPrefsStore>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-      ),
-    );
     gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
       (editing, initialDay) => _i602.AddEventCubit(
         editing,
@@ -1112,13 +1104,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i365.LastUsedList>(),
       ),
     );
-    gh.factory<_i954.CheckinCubit>(
-      () => _i954.CheckinCubit(
-        gh<_i607.WeekInputsSource>(),
-        gh<_i34.Clock>(),
-        gh<_i102.WeeklyCheckinScheduler>(),
-      ),
-    );
     gh.factory<_i809.ProfilePhotoCubit>(
       () => _i809.ProfilePhotoCubit(
         gh<_i222.ProfileRepository>(),
@@ -1199,6 +1184,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i342.SetPartnershipMonthlyBudgetUseCase>(),
         gh<_i350.SessionCubit>(),
         gh<_i606.CurrentPartnership>(),
+      ),
+    );
+    gh.lazySingleton<_i102.WeeklyCheckinScheduler>(
+      () => _i102.WeeklyCheckinScheduler(
+        gh<_i21.NotificationGateway>(),
+        gh<_i291.CheckinPrefsStore>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
       ),
     );
     gh.factory<_i1050.NotificationPrefsCubit>(
@@ -1315,6 +1309,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i350.SessionCubit>(),
       ),
     );
+    gh.factory<_i954.CheckinCubit>(
+      () => _i954.CheckinCubit(
+        gh<_i607.WeekInputsSource>(),
+        gh<_i34.Clock>(),
+        gh<_i102.WeeklyCheckinScheduler>(),
+      ),
+    );
     gh.factory<_i119.AuthCubit>(
       () => _i119.AuthCubit(
         gh<_i884.SignInWithAppleUseCase>(),
@@ -1357,7 +1358,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i56.NotificationTapRouter>(
       () => _i56.NotificationTapRouter(
         gh<_i21.NotificationGateway>(),
-        gh<_i372.RootNavigator>(),
         gh<_i595.PushGateway>(),
         gh<_i35.AppActionDispatcher>(),
       ),

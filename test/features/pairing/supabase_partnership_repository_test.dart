@@ -151,10 +151,7 @@ void main() {
       await repository.setMonthlyBudget(150000);
 
       rpcReturns(
-        () async => budgetRow(
-          cents: null,
-          updatedAt: '2026-12-10T00:05:00Z',
-        ),
+        () async => budgetRow(cents: null, updatedAt: '2026-12-10T00:05:00Z'),
       );
       await repository.setMonthlyBudget(null);
 
@@ -287,6 +284,77 @@ void main() {
             'no_pending_partnership',
           ),
         ),
+      );
+    });
+  });
+
+  group('pickCurrentPartnership', () {
+    Map<String, dynamic> row(
+      String id,
+      String status, {
+      required String created,
+      required String updated,
+    }) => <String, dynamic>{
+      'id': id,
+      'status': status,
+      'created_at': created,
+      'updated_at': updated,
+    };
+
+    test('an outdated copy of an archived space does not win', () {
+      final Map<String, dynamic>? current = pickCurrentPartnership([
+        row(
+          'old',
+          'archived',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-12-10T10:00:00+00:00',
+        ),
+        row(
+          'new',
+          'active',
+          created: '2026-10-01T10:00:00+00:00',
+          updated: '2026-12-10T10:00:00+00:00',
+        ),
+        // Still in the `user2_id` stream from before the partner left.
+        row(
+          'old',
+          'active',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-11-02T10:00:00+00:00',
+        ),
+      ]);
+      expect(current?['id'], 'new');
+    });
+
+    test('the latest version of a kept space is used', () {
+      final Map<String, dynamic>? current = pickCurrentPartnership([
+        row(
+          'p',
+          'active',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-11-02T10:00:00+00:00',
+        ),
+        row(
+          'p',
+          'pending',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-12-01T10:00:00.5+00:00',
+        ),
+      ]);
+      expect(current?['status'], 'pending');
+    });
+
+    test('nothing current when every space is archived', () {
+      expect(
+        pickCurrentPartnership([
+          row(
+            'p',
+            'archived',
+            created: '2026-11-01T10:00:00+00:00',
+            updated: '2026-12-01T10:00:00+00:00',
+          ),
+        ]),
+        isNull,
       );
     });
   });
