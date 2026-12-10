@@ -210,15 +210,16 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// dropped again with the others if the sheet is dismissed unsaved. A
   /// recogniser failure only means nothing gets filled in.
   Future<void> scanReceipt({required bool fromCamera}) async {
-    final AddTransactionState before = state;
-    if (before is! AddTransactionEditing) return;
+    if (state is! AddTransactionEditing) return;
     final XFile? picked = await _picker.pick(
       fromCamera ? ImageSource.camera : ImageSource.gallery,
       forScan: true,
     );
     if (picked == null || isClosed) return;
+    final AddTransactionState afterPick = state;
+    if (afterPick is! AddTransactionEditing) return;
     _touched = true;
-    emit(before.copyWith(scanning: true));
+    emit(afterPick.copyWith(scanning: true));
     ReceiptScan scan = const ReceiptScan();
     try {
       scan = ReceiptParser.parse(

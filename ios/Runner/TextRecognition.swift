@@ -66,7 +66,31 @@ final class TextRecognitionChannel {
           "height": Double(box.height),
         ])
       }
-      completion(lines, nil)
+      let sorted = lines.sorted { a, b in
+        let cyA = ((a["top"] as? Double) ?? 0) + ((a["height"] as? Double) ?? 0) / 2
+        let cyB = ((b["top"] as? Double) ?? 0) + ((b["height"] as? Double) ?? 0) / 2
+        return cyA < cyB
+      }
+      var rows: [[[String: Any]]] = []
+      for line in sorted {
+        let top = (line["top"] as? Double) ?? 0
+        let height = (line["height"] as? Double) ?? 0
+        if let anchor = rows.last?.first {
+          let anchorTop = (anchor["top"] as? Double) ?? 0
+          let anchorHeight = (anchor["height"] as? Double) ?? 0
+          let overlap = min(anchorTop + anchorHeight, top + height) - max(anchorTop, top)
+          let shorter = min(anchorHeight, height)
+          if shorter > 0 && overlap > shorter * 0.5 {
+            rows[rows.count - 1].append(line)
+            continue
+          }
+        }
+        rows.append([line])
+      }
+      let ordered = rows.flatMap { row in
+        row.sorted { ((($0["left"] as? Double) ?? 0) < (($1["left"] as? Double) ?? 0)) }
+      }
+      completion(ordered, nil)
     }
     request.recognitionLevel = .accurate
     request.usesLanguageCorrection = true

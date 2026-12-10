@@ -1,3 +1,4 @@
+import '../../../core/util/calendar_days.dart';
 import 'receipt_rows.dart';
 
 final RegExp _dayFirst = RegExp(
@@ -16,10 +17,9 @@ final RegExp _dateWord = RegExp(
 /// and dates after [today] are ignored. When several dates are found the one
 /// on a row with a time or a "date" word wins, otherwise the first.
 DateTime? findReceiptDate(List<ReceiptRow> rows, DateTime today) {
-  final DateTime day = DateTime(today.year, today.month, today.day);
   DateTime? first;
   for (final ReceiptRow row in rows) {
-    final List<DateTime> found = _datesIn(row.text, day);
+    final List<DateTime> found = _datesIn(row.text, today);
     if (found.isEmpty) continue;
     first ??= found.first;
     if (_time.hasMatch(row.text) || _dateWord.hasMatch(row.folded)) {
@@ -63,6 +63,6 @@ DateTime? _build(int year, int month, int day, DateTime today) {
   }
   final DateTime d = DateTime(year, month, day);
   if (d.month != month || d.day != day) return null;
-  if (d.isAfter(today)) return null;
+  if (calendarDaysBetween(today, d) > 0) return null;
   return d;
 }
