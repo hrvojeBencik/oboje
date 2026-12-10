@@ -53,9 +53,13 @@ int _dateFlash(ScanFill? fill) => (fill?.date ?? false) ? fill!.serial : 0;
 Future<Transaction?> showAddTransactionSheet(
   BuildContext context, {
   AddTransactionPrefill? prefill,
+  bool? initialScanFromCamera,
 }) {
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
+  if (initialScanFromCamera != null) {
+    unawaited(cubit.scanReceipt(fromCamera: initialScanFromCamera));
+  }
   return showAppModalSheet<Transaction>(
     context,
     useSafeArea: true,

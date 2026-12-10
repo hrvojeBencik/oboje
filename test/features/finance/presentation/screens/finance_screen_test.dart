@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
@@ -7,10 +9,15 @@ import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/attachments/data/attachment_files.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:oboje_app/features/finance/presentation/screens/finance_screen.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
+import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 
 import '../../../../support/plus_test_support.dart';
 
@@ -53,7 +60,16 @@ void main() {
       'paywall', (tester) async {
     usePlus(plus: false);
     await pumpFinance(tester);
-    expect(find.byKey(const Key('plusBadge')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.byIcon(Icons.donut_large_outlined),
+          matching: find.byType(Stack),
+        ),
+        matching: find.byKey(const Key('plusBadge')),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byIcon(Icons.donut_large_outlined));
     await tester.pumpAndSettle();
@@ -217,5 +233,99 @@ void main() {
     expect(find.text('Transaction deleted'), findsNothing);
 
     await disposeTree(tester);
+  });
+
+  group('scan receipt from Money tab', () {
+    testWidgets('free: scan receipt button opens paywall on scan benefit', (
+      tester,
+    ) async {
+      usePlus(plus: false);
+      await pumpFinance(tester);
+
+      await tester.tap(find.byKey(const Key('financeScanReceiptButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      final double scan = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_scan')))
+          .dy;
+      final double photos = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_photos')))
+          .dy;
+      expect(scan, lessThan(photos));
+
+      await tester.tap(find.byKey(const Key('plusCloseButton')));
+      await tester.pumpAndSettle();
+      await disposeTree(tester);
+    });
+
+    testWidgets(
+      'plus: scan receipt button opens AddTransactionSheet and fills amount and photo',
+      (tester) async {
+        usePlus(plus: true);
+        tester.view.physicalSize = const Size(393, 852) * 3;
+        tester.view.devicePixelRatio = 3;
+        addTearDown(tester.view.reset);
+
+        await tester.runAsync(() async {
+          final Directory tempDir = await Directory.systemTemp.createTemp(
+            'finance_screen_scan_',
+          );
+          getIt.unregister<AttachmentFiles>();
+          getIt.registerLazySingleton<AttachmentFiles>(
+            () => AttachmentFiles(dirProvider: () async => tempDir),
+          );
+          await getIt<FinanceRepository>().addCategory(
+            name: 'Groceries',
+            icon: '🛒',
+            color: '#FF8A65',
+            kind: CategoryKind.expense,
+          );
+        });
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines = const [
+          RecognizedLine('ZA PLATITI 19,95 EUR'),
+        ];
+
+        await pumpFinance(tester);
+        await tester.tap(find.byKey(const Key('financeScanReceiptButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Take photo'));
+        await tester.pump();
+        for (
+          int i = 0;
+          i < 200 &&
+              find.byKey(const Key('receiptScanBanner')).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AddTransactionSheet), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) => w is AppAmountText && w.text == '€19,95',
+          ),
+          findsOneWidget,
+        );
+        expect(find.byType(Image), findsOneWidget);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets('hidden on Funds segment', (tester) async {
+      await pumpFinance(tester);
+      expect(find.byKey(const Key('financeScanReceiptButton')), findsOneWidget);
+
+      await tester.tap(find.text('Funds'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('financeScanReceiptButton')), findsNothing);
+
+      await disposeTree(tester);
+    });
   });
 }

@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
+import '../widgets/finance_scan_button.dart';
 
 /// Finance tab: header with a segment-aware add action, month summary
 /// and the Transactions/Funds segments, matching
@@ -36,7 +37,7 @@ class _FinanceScaffold extends StatelessWidget {
     return Scaffold(
       body: AppLargeTitleScrollView(
         title: l10n.financeTitle,
-        actions: const [FinanceAddButton()],
+        actions: const [FinanceScanReceiptButton(), FinanceAddButton()],
         slivers: const [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
