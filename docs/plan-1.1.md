@@ -61,6 +61,8 @@ All eight items are merged into `release/1.1.0` (1.1.0+15). Item 1 is also on `r
 
 The site (`site/`) with the new privacy and delete-account texts was published on 2026-12-10.
 
+**Analytics.** Every 1.1 feature sends Pulse events (added after review, `feat/analytics-1.1`): `scan.*`, `budget.monthly_*`, `checkin.*`, `thanks.sent`, `recap.*`, `goal.celebrated`, `widgets.installed`; Plus purchase events carry `feature`. Names and props: `lib/core/analytics/analytics_event.dart`.
+
 **Local database.** Drift schema 8 → 11: monthly limit (9), thanks (10), all-day dates stored at 12:00 UTC so they don't move with the phone's time zone (11).
 
 **Accepted limitations**
