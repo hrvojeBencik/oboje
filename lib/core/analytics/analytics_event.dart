@@ -159,4 +159,8 @@ abstract final class AnalyticsEvent {
 
   /// The user reached the last slide of the monthly recap.
   static const String recapCompleted = 'recap.completed';
+
+  // Goal celebration (1.1).
+  /// A reached savings goal celebration sheet was shown on this device.
+  static const String goalCelebrated = 'goal.celebrated';
 }

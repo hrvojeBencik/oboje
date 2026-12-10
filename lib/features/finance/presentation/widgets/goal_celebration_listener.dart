@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/root_navigator.dart';
 import '../../../../core/session/currency_scope.dart';
@@ -87,7 +88,9 @@ class _GoalCelebrationListenerState extends State<GoalCelebrationListener> {
           currency: context.partnershipCurrency,
           solo: context.isSolo,
         );
-        await gate.claim(fund.id);
+        if (await gate.claim(fund.id)) {
+          Analytics.track(AnalyticsEvent.goalCelebrated);
+        }
         await closed;
       } finally {
         _showing = false;

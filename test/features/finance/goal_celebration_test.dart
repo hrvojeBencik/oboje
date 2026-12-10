@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart' show Environment;
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart' show Payer, TransactionType;
 import 'package:oboje_app/core/di/injection.dart';
@@ -186,6 +187,10 @@ void main() {
     testWidgets(
       'partner opening Home celebrates synced reached goal once, not twice',
       (WidgetTester tester) async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
         final List<String> haptics = recordHaptics(tester);
         await tester.runAsync(() => syncReachedGoal(getIt<AppDatabase>()));
 
@@ -203,6 +208,20 @@ void main() {
         expect(find.text('Goal reached!'), findsOneWidget);
         expect(find.text('You reached Lisbon together.'), findsOneWidget);
         expect(haptics, isNotEmpty);
+        expect(
+          records.where(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.goalCelebrated,
+          ),
+          hasLength(1),
+        );
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.goalCelebrated,
+              )
+              .props,
+          isNull,
+        );
 
         // Dismiss the sheet.
         await tester.tap(find.byKey(const Key('goalCelebrationButton')));
@@ -220,6 +239,12 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.byKey(const Key('goalCelebrationSheet')), findsNothing);
+        expect(
+          records.where(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.goalCelebrated,
+          ),
+          hasLength(1),
+        );
 
         await disposeTree(tester);
       },
@@ -258,6 +283,10 @@ void main() {
     testWidgets('already-celebrated goal stays quiet on Home', (
       WidgetTester tester,
     ) async {
+      final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+
       await getIt<HintStore>().claim(GoalCelebrationGate.keyFor('f-sync'));
       await tester.runAsync(() => syncReachedGoal(getIt<AppDatabase>()));
 
@@ -272,6 +301,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('goalCelebrationSheet')), findsNothing);
+      expect(
+        records.where(
+          (AnalyticsRecord r) => r.type == AnalyticsEvent.goalCelebrated,
+        ),
+        isEmpty,
+      );
 
       await disposeTree(tester);
     });
