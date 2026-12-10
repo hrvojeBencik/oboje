@@ -14,23 +14,25 @@ String _iso(DateTime value) => value.toUtc().toIso8601String();
 
 String? _isoOrNull(DateTime? value) => value == null ? null : _iso(value);
 
-/// Serialises an all-day event's calendar date at 12:00 UTC so it lands on the
-/// same local calendar day across time zones (and stays on that day on legacy
-/// 1.0 clients in UTC-11..UTC+11 while keeping Postgres `timestamptz` ordering).
-String _allDayIso(DateTime value) {
-  final DateTime local = value.toLocal();
-  return DateTime.utc(local.year, local.month, local.day, 12).toIso8601String();
+/// Serialises a Drift-stored all-day date (12:00 UTC of its calendar day) to
+/// `yyyy-MM-ddT12:00:00.000Z` so it lands on the same calendar day across
+/// time zones (and stays on that day on legacy 1.0 clients in UTC-11..UTC+11
+/// while keeping Postgres `timestamptz` ordering).
+String _allDayIso(DateTime stored) {
+  final DateTime utc = stored.toUtc();
+  return DateTime.utc(utc.year, utc.month, utc.day, 12).toIso8601String();
 }
 
 String? _allDayIsoOrNull(DateTime? value) =>
     value == null ? null : _allDayIso(value);
 
-/// Reads an all-day `timestamptz` back as local midnight of its calendar day.
+/// Reads an all-day `timestamptz` into Drift's storage shape: 12:00 UTC of its
+/// calendar day.
 ///
 /// 1.0.1+ clients encode all-day dates at exact 12:00:00.000Z, which maps to
-/// that UTC calendar date in every time zone (including UTC+12..+14). Legacy
-/// 1.0.0 rows were stored as the creator's local midnight in UTC (e.g.
-/// `22:00:00Z` in CEST), so anything else falls back to its local calendar day.
+/// that UTC calendar date in every time zone. Legacy 1.0.0 rows were stored as
+/// the creator's local midnight in UTC (e.g. `22:00:00Z` in CEST), so anything
+/// else falls back to its local calendar day at 12:00 UTC.
 DateTime _parseAllDayDate(Map<String, Object?> json, String key) {
   final DateTime utc = _parseDate(json, key);
   if (utc.hour == 12 &&
@@ -38,13 +40,24 @@ DateTime _parseAllDayDate(Map<String, Object?> json, String key) {
       utc.second == 0 &&
       utc.millisecond == 0 &&
       utc.microsecond == 0) {
-    return DateTime(utc.year, utc.month, utc.day);
+    return DateTime.utc(utc.year, utc.month, utc.day, 12);
   }
-  return dateOnly(utc.toLocal());
+  final DateTime local = utc.toLocal();
+  return DateTime.utc(local.year, local.month, local.day, 12);
 }
 
 DateTime? _parseAllDayDateOrNull(Map<String, Object?> json, String key) =>
     json[key] == null ? null : _parseAllDayDate(json, key);
+
+String _storedCalendarDateToJson(DateTime stored) {
+  final DateTime utc = stored.toUtc();
+  return formatDateOnly(utc.year, utc.month, utc.day);
+}
+
+DateTime _parseCalendarDateToStorage(String text) {
+  final parts = parseDateOnly(text);
+  return DateTime.utc(parts.year, parts.month, parts.day, 12);
+}
 
 /// Postgres `date` columns: calendar date, never converted through UTC.
 String? _dateOrNull(DateTime? value) =>
@@ -256,7 +269,9 @@ extension EventRowRemoteJson on EventRow {
     'category': category,
     'reminder_minutes': reminderMinutes,
     'repeat_rule': enumNameToSnakeCase(repeatRule.name),
-    'repeat_until': repeatUntil == null ? null : dateOnlyToJson(repeatUntil!),
+    'repeat_until': repeatUntil == null
+        ? null
+        : _storedCalendarDateToJson(repeatUntil!),
     'is_pinned': isPinned,
     'is_personal': isPersonal,
   };
@@ -452,7 +467,7 @@ class RemoteJson {
           : _parseEnum(RepeatRule.values, json, 'repeat_rule'),
       repeatUntil: json['repeat_until'] == null
           ? null
-          : dateOnlyFromJson(json['repeat_until']! as String),
+          : _parseCalendarDateToStorage(json['repeat_until']! as String),
       isPinned: json['is_pinned']! as bool,
       // Absent on rows a 1.0 client created before the column existed.
       isPersonal: json['is_personal'] as bool? ?? false,

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 import '../converters.dart';
+import '../date_only.dart';
 import '../remote_json.dart';
 import '../tables/events.dart';
 
@@ -16,14 +17,22 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
 
   /// Events for [partnershipId] starting or still running at or after [from],
   /// soonest first, excluding soft-deleted.
+  ///
+  /// All-day rows store 12:00 UTC of their calendar day, so they are compared
+  /// against 12:00 UTC of [from]'s local calendar day.
   Stream<List<EventRow>> watchUpcoming(String partnershipId, DateTime from) {
+    final DateTime fromAllDay = calendarDateToStorage(from.toLocal());
     return (select(events)
           ..where(
             (t) =>
                 t.partnershipId.equals(partnershipId) &
                 t.deletedAt.isNull() &
-                (t.startsAt.isBiggerOrEqualValue(from) |
-                    t.endsAt.isBiggerOrEqualValue(from) |
+                ((t.allDay.equals(true) &
+                        (t.startsAt.isBiggerOrEqualValue(fromAllDay) |
+                            t.endsAt.isBiggerOrEqualValue(fromAllDay))) |
+                    (t.allDay.equals(false) &
+                        (t.startsAt.isBiggerOrEqualValue(from) |
+                            t.endsAt.isBiggerOrEqualValue(from))) |
                     t.repeatRule.equalsValue(RepeatRule.never).not()),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))
@@ -83,12 +92,16 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
     DateTime before, {
     int limit = 20,
   }) {
+    final DateTime beforeAllDay = calendarDateToStorage(before.toLocal());
     return (select(events)
           ..where(
             (t) =>
                 t.partnershipId.equals(partnershipId) &
                 t.deletedAt.isNull() &
-                t.startsAt.isSmallerThanValue(before),
+                ((t.allDay.equals(true) &
+                        t.startsAt.isSmallerThanValue(beforeAllDay)) |
+                    (t.allDay.equals(false) &
+                        t.startsAt.isSmallerThanValue(before))),
           )
           ..orderBy([(t) => OrderingTerm.desc(t.startsAt)])
           ..limit(limit))

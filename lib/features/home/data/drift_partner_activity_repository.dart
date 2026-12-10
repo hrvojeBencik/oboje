@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/db/date_only.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../finance/data/mappers/finance_mappers.dart';
 import '../../thanks/domain/thanks_repository.dart';
@@ -108,7 +109,9 @@ class DriftPartnerActivityRepository implements PartnerActivityRepository {
                 targetId: r.id,
                 at: r.createdAt,
                 eventTitle: r.title,
-                eventStartsAt: r.startsAt,
+                eventStartsAt: r.allDay
+                    ? calendarDateFromStorage(r.startsAt)
+                    : r.startsAt.toLocal(),
               ),
           ],
         );

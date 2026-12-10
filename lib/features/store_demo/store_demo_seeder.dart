@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../core/db/app_database.dart';
 import '../../core/db/converters.dart';
+import '../../core/db/date_only.dart';
 import 'demo_strings/demo_strings.dart';
 import 'store_demo_ids.dart';
 
@@ -583,8 +584,10 @@ class StoreDemoSeeder {
         createdAt: created,
         updatedAt: created,
         title: title,
-        startsAt: starts,
-        endsAt: Value(ends),
+        startsAt: allDay ? calendarDateToStorage(starts) : starts,
+        endsAt: Value(
+          ends == null ? null : (allDay ? calendarDateToStorage(ends) : ends),
+        ),
         allDay: Value(allDay),
         repeatRule: Value(repeat),
         isPinned: Value(pinned),

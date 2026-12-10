@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show RepeatRule;
+import '../../../../core/db/date_only.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
@@ -83,14 +84,20 @@ class DriftEventsRepository implements EventsRepository {
         createdAt: now,
         updatedAt: now,
         title: title,
-        startsAt: startsAt,
-        endsAt: Value(endsAt),
+        startsAt: allDay ? calendarDateToStorage(startsAt) : startsAt,
+        endsAt: Value(
+          endsAt == null
+              ? null
+              : (allDay ? calendarDateToStorage(endsAt) : endsAt),
+        ),
         allDay: Value(allDay),
         location: Value(location),
         category: Value(category),
         reminderMinutes: Value(reminderMinutes),
         repeatRule: Value(repeatRule),
-        repeatUntil: Value(repeatUntil),
+        repeatUntil: Value(
+          repeatUntil == null ? null : calendarDateToStorage(repeatUntil),
+        ),
         isPinned: Value(isPinned),
         isPersonal: Value(isPersonal),
       ),
@@ -118,21 +125,34 @@ class DriftEventsRepository implements EventsRepository {
     bool? isPinned,
     bool? isPersonal,
   }) async {
-    final row = await _db.eventsDao.requireEvent(eventId);
+    final EventRow row = await _db.eventsDao.requireEvent(eventId);
+    final Event current = row.toEntity();
+    final bool nextAllDay = allDay ?? current.allDay;
+    final DateTime nextStartsAt = startsAt ?? current.startsAt;
+    final DateTime? nextEndsAt = clearEndsAt ? null : (endsAt ?? current.endsAt);
+    final DateTime? nextRepeatUntil = clearRepeatUntil
+        ? null
+        : (repeatUntil ?? current.repeatUntil);
+    final DateTime storedStartsAt =
+        nextAllDay ? calendarDateToStorage(nextStartsAt) : nextStartsAt;
+    final DateTime? storedEndsAt = nextEndsAt == null
+        ? null
+        : (nextAllDay ? calendarDateToStorage(nextEndsAt) : nextEndsAt);
+    final DateTime? storedRepeatUntil = nextRepeatUntil == null
+        ? null
+        : calendarDateToStorage(nextRepeatUntil);
     final updated = row.copyWith(
       title: title ?? row.title,
-      startsAt: startsAt ?? row.startsAt,
-      endsAt: clearEndsAt ? const Value(null) : optionalValue(endsAt),
-      allDay: allDay ?? row.allDay,
+      startsAt: storedStartsAt,
+      endsAt: Value(storedEndsAt),
+      allDay: nextAllDay,
       location: clearLocation ? const Value(null) : optionalValue(location),
       category: clearCategory ? const Value(null) : optionalValue(category),
       reminderMinutes: clearReminderMinutes
           ? const Value(null)
           : optionalValue(reminderMinutes),
       repeatRule: repeatRule ?? row.repeatRule,
-      repeatUntil: clearRepeatUntil
-          ? const Value(null)
-          : optionalValue(repeatUntil),
+      repeatUntil: Value(storedRepeatUntil),
       isPinned: isPinned ?? row.isPinned,
       isPersonal: isPersonal ?? row.isPersonal,
       updatedAt: _clock.now(),
