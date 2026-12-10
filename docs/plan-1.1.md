@@ -41,3 +41,35 @@ Not planned: AI chatbot, relationship coaching, bank sync.
 2. Merge 1 → `release/1.0.1` and `release/1.1.0`; merge 2–4 → `release/1.1.0`.
 3. Wave 2 in parallel on top of the merged branch: items 5–8 (6 needs 2's budget data).
 4. Apply migrations, deploy notify-partner, bump versions, full analyze and test run, owner tests on devices.
+
+## Outcome (2026-12-10)
+
+All eight items are merged into `release/1.1.0` (1.1.0+15). Item 1 is also on `release/1.0.1` (1.0.1+14). Neither is merged into `main` or submitted to a store.
+
+**Who built what.** Gemini Neon built most of it. When its quota ran out, Claude Sonnet did item 8 and the first parts of items 5, 6 and 7. Opus reviewed, merged and fixed. Gemini then reviewed the merged branch; its findings were fixed in `fix/review-money-scan`, `fix/review-calendar` (Gemini, finished by Opus) and directly on the release branch (Opus).
+
+**Live on production Supabase**
+
+| What | Contents |
+|---|---|
+| `20261210000100_monthly_budget` | monthly limit column and RPC |
+| `20261212000100_keep_space_on_account_delete` | the remaining partner keeps the space |
+| `20261212000150_join_kept_space` | a new partner never inherits the former partner's payments |
+| `20261212000200_thanks` | `thanks` table, its push, all-day format rule |
+| `20261212000300_review_fixes` | the same inheritance rule when a kept space is brought along, stricter `thanks` updates, all-day rule in both directions |
+| `notify-partner` version 9 | push for thank-yous |
+
+**Local database.** Drift schema 8 → 11: monthly limit (9), thanks (10), all-day dates stored at 12:00 UTC so they don't move with the phone's time zone (11).
+
+**Accepted limitations**
+
+- All-day events edited by a 1.0 client in UTC+12 or further east can land a day off.
+- ML Kit has no Cyrillic model: on Android, Serbian Cyrillic receipts are read through look-alike letters.
+- The "left this month" preview counts a backdated repeating expense once.
+
+**Before the release**
+
+1. Owner tests on real devices: camera scans of real receipts, widgets, notifications, Plus gating.
+2. Publish the site (`site/`): the live privacy and delete-account pages still describe the old deletion behaviour.
+3. Play Data safety: tick the Analytics purpose for "Device or other IDs".
+4. Fill in the EU representative in the privacy policy.
