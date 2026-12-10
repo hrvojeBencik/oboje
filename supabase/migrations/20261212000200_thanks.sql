@@ -92,7 +92,7 @@ alter table public.notification_prefs
   add column if not exists thanks boolean not null default true;
 
 -- enqueue_push(): body copied from 20261129000100_event_personal.sql; the
--- only change is the `thanks` branch.
+-- changes are the `thanks` branch and the all-day rule under events.
 create or replace function public.enqueue_push()
 returns trigger
 language plpgsql
@@ -108,6 +108,7 @@ declare
   v_list_name text;
   v_amount bigint;
   v_currency text;
+  v_entity_id uuid := new.id;
 begin
   if tg_table_name = 'list_items' then
     if new.deleted_at is not null then return new; end if;
@@ -148,8 +149,17 @@ begin
     if new.is_personal then return new; end if;
     if tg_op = 'INSERT' then
       v_kind := 'event_add';
-    elsif new.starts_at is distinct from old.starts_at
-          or new.title is distinct from old.title then
+    elsif new.title is distinct from old.title
+          -- 1.0.1 rewrites an all-day event's start from the creator's local
+          -- midnight to 12:00 UTC of the same day. That is not a move.
+          or (new.starts_at is distinct from old.starts_at
+              and not (
+                new.all_day and old.all_day
+                and (new.starts_at at time zone 'UTC')::time = '12:00'
+                and (old.starts_at at time zone 'UTC')::time <> '12:00'
+                and (new.starts_at at time zone 'UTC')::date
+                  = ((old.starts_at at time zone 'UTC') + interval '12 hours')::date
+              )) then
       v_kind := 'event_move';
     else
       return new;
@@ -162,6 +172,8 @@ begin
     v_kind := 'thanks';
     v_actor := coalesce(auth.uid(), new.created_by);
     v_label := new.target_label;
+    -- Read only in this branch: the other tables have no target_id.
+    v_entity_id := new.target_id;
   else
     return new;
   end if;
@@ -174,7 +186,7 @@ begin
     label, list_name, amount, currency
   ) values (
     new.partnership_id, v_actor, v_recipient, v_kind, v_list_id,
-    case when tg_table_name = 'thanks' then new.target_id else new.id end,
+    v_entity_id,
     v_label, v_list_name, v_amount, v_currency
   );
   return new;
