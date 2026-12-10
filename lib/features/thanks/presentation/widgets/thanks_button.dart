@@ -140,9 +140,21 @@ class _PoppingHeart extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColorTokens c = context.colors;
     final Animation<double> scale = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween<double>(begin: 1, end: 1.5), weight: 35),
-      TweenSequenceItem(tween: Tween<double>(begin: 1.5, end: 1), weight: 65),
-    ]).chain(CurveTween(curve: AppMotion.easeSpring)).animate(controller);
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 1,
+          end: 1.5,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 35,
+      ),
+      TweenSequenceItem(
+        tween: Tween<double>(
+          begin: 1.5,
+          end: 1,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 65,
+      ),
+    ]).animate(controller);
     return ScaleTransition(
       scale: scale,
       child: Icon(
