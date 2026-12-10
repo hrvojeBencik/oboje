@@ -121,4 +121,13 @@ abstract final class AnalyticsEvent {
   /// `amountEdited` and `dateEdited` for receipts, or `items` bucket and
   /// `edited` for lists.
   static const String scanApplied = 'scan.applied';
+
+  // Monthly budget (1.1).
+  /// The monthly spending limit was saved or cleared: prop `action`
+  /// (`set` | `changed` | `cleared`).
+  static const String budgetMonthlySet = 'budget.monthly_set';
+
+  /// Once per calendar month per device when spending first exceeds the
+  /// monthly limit. No amounts.
+  static const String budgetMonthlyExceeded = 'budget.monthly_exceeded';
 }

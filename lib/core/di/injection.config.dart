@@ -1009,15 +1009,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i952.FinanceRepository>(),
       ),
     );
-    gh.factory<_i120.MonthlyBudgetCubit>(
-      () => _i120.MonthlyBudgetCubit(
-        gh<_i777.WatchMonthTransactionsUseCase>(),
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-      ),
-    );
     gh.factory<_i1055.SpendingOverviewCubit>(
       () => _i1055.SpendingOverviewCubit(
         gh<_i777.WatchMonthTransactionsUseCase>(),
@@ -1115,6 +1106,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i501.WatchRulesUseCase>(),
         gh<_i76.WatchCategoriesUseCase>(),
         gh<_i31.WatchFundsUseCase>(),
+      ),
+    );
+    gh.factory<_i120.MonthlyBudgetCubit>(
+      () => _i120.MonthlyBudgetCubit(
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i504.HintStore>(),
       ),
     );
     gh.lazySingleton<_i161.AuthRepository>(
