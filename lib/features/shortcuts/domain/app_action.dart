@@ -136,6 +136,20 @@ final class OpenCalendarAction extends AppAction {
   String toString() => 'OpenCalendarAction(eventId: $eventId)';
 }
 
+/// Opens the weekly check-in (`oboje://checkin`, the Sunday notification).
+final class OpenCheckinAction extends AppAction {
+  const OpenCheckinAction();
+
+  @override
+  bool operator ==(Object other) => other is OpenCheckinAction;
+
+  @override
+  int get hashCode => (OpenCheckinAction).hashCode;
+
+  @override
+  String toString() => 'OpenCheckinAction()';
+}
+
 /// The identifiers of the home screen quick actions (`ShortcutItem.type`).
 abstract final class QuickActionType {
   static const String addItem = 'oboje.add_item';

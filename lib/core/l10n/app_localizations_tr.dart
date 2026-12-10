@@ -2381,4 +2381,173 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalCelebrationButton => 'Harika';
+
+  @override
+  String get checkinCardTitle => 'Birlikte geçen haftanız';
+
+  @override
+  String get checkinCardTitleSolo => 'Haftan';
+
+  @override
+  String get checkinCardBody =>
+      'Geçen haftaya ve gelecek haftaya bak. Sadece iki dakika sürer.';
+
+  @override
+  String get checkinCardAction => 'Başla';
+
+  @override
+  String get checkinSkip => 'Atla';
+
+  @override
+  String get checkinLoadError => 'Haftan hazırlanamadı. Birazdan tekrar dene.';
+
+  @override
+  String get checkinSectionGoals => 'Birikim hedefleri';
+
+  @override
+  String get checkinWeekHeadline => 'İşte birlikte geçen haftanız';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'İşte haftan';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etkinlik',
+      one: '1 etkinlik',
+    );
+    return 'Takvimde $_temp0';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count daha';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe işaretlendi',
+      one: '1 öğe işaretlendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Sen: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yeni öğe eklendi',
+      one: '1 yeni öğe eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return 'Bu hafta $amount harcandı';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count harcamada',
+      one: '1 harcamada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'En büyük kategori: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return '$month ayının geri kalanı için $amount kaldı, günde ≈ $perDay';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return '$month ayının geri kalanı için $amount kaldı';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$month ayı limiti $amount aşıldı';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return '$month ayı limiti doldu';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Hedeflerin nasıl gidiyor';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return 'Bu hafta $amount';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '%$percent tamamlandı';
+  }
+
+  @override
+  String get checkinGoalReached => 'Hedefe ulaşıldı';
+
+  @override
+  String get checkinGoalCrossed => 'Bu hafta ulaşıldı';
+
+  @override
+  String get checkinAheadHeadline => 'Gelecek haftaya bir bakış';
+
+  @override
+  String get checkinAheadEvents => 'Etkinlikler';
+
+  @override
+  String get checkinAheadPayments => 'Yaklaşan ödemeler';
+
+  @override
+  String get checkinAheadItems => 'Son tarihi olan öğeler';
+
+  @override
+  String get checkinQuietTitle => 'Sakin bir hafta';
+
+  @override
+  String get checkinQuietBody =>
+      'Anlatacak pek bir şey yok, ve bu gayet güzel. Sakinliğin tadını çıkar.';
+
+  @override
+  String get checkinDoneTitle => 'Her şey tamam';
+
+  @override
+  String get checkinDoneBody => 'Gelecek pazar görüşürüz.';
+
+  @override
+  String get checkinNotificationTitle => 'Birlikte geçen haftanız hazır';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Haftan hazır';
+
+  @override
+  String get checkinNotificationBody =>
+      'İki dakikanı ayırıp geriye ve ileriye bak.';
+
+  @override
+  String get notifWeeklyCheckin => 'Pazar günleri haftalık değerlendirme';
 }

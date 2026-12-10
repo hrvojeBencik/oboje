@@ -74,6 +74,11 @@ class FakeNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> cancel(int id) async {
+    scheduled.removeWhere((ScheduledNotification s) => s.id == id);
+  }
+
+  @override
   Future<List<int>> pendingIds() async => [for (final s in scheduled) s.id];
 
   @override

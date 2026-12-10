@@ -123,6 +123,12 @@ void main() {
       ]);
     });
 
+    test('open check-in opens the weekly check-in', () async {
+      ready();
+      await h.dispatcher.dispatch(const OpenCheckinAction());
+      expect(h.ui.calls, ['checkin']);
+    });
+
     test('start shopping prefers the last used list', () async {
       ready(lists: [list('a', 'A'), list('b', 'B')]);
       h.lastUsed.set('a');

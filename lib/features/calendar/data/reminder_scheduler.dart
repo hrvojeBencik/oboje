@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/notifications/notification_gateway.dart';
+import '../../checkin/domain/checkin_notification.dart';
 import '../../../core/util/clock.dart';
 import '../domain/entities/event.dart';
 import '../domain/event_occurrences.dart';
@@ -157,7 +158,7 @@ class ReminderScheduler {
     final List<_DueReminder> due = all.take(_maxScheduled).toList();
 
     if (due.isEmpty) {
-      await _gateway.cancelAll();
+      await _cancelReminders();
       return;
     }
 
@@ -167,7 +168,7 @@ class ReminderScheduler {
       _permissionDenied = !granted;
     }
 
-    await _gateway.cancelAll();
+    await _cancelReminders();
     if (_permissionDenied) return;
 
     for (final reminder in due) {
@@ -179,6 +180,14 @@ class ReminderScheduler {
         at: reminder.fireAt,
         payload: event.id,
       );
+    }
+  }
+
+  /// Cancels every pending event reminder. Unlike `cancelAll` this leaves
+  /// the weekly check-in notifications (`isCheckinNotificationId`) alone.
+  Future<void> _cancelReminders() async {
+    for (final int id in await _gateway.pendingIds()) {
+      if (!isCheckinNotificationId(id)) await _gateway.cancel(id);
     }
   }
 

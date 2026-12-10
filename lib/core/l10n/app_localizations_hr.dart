@@ -2430,4 +2430,178 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get goalCelebrationButton => 'Odlično';
+
+  @override
+  String get checkinCardTitle => 'Vaš tjedan zajedno';
+
+  @override
+  String get checkinCardTitleSolo => 'Tvoj tjedan';
+
+  @override
+  String get checkinCardBody =>
+      'Pogledaj tjedan iza sebe i onaj pred sobom. Treba samo dvije minute.';
+
+  @override
+  String get checkinCardAction => 'Započni';
+
+  @override
+  String get checkinSkip => 'Preskoči';
+
+  @override
+  String get checkinLoadError =>
+      'Nije bilo moguće sastaviti tvoj tjedan. Pokušaj ponovno za trenutak.';
+
+  @override
+  String get checkinSectionGoals => 'Ciljevi štednje';
+
+  @override
+  String get checkinWeekHeadline => 'Evo vašeg tjedna zajedno';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'Evo tvog tjedna';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja',
+      few: '$count događaja',
+      one: '$count događaj',
+    );
+    return '$_temp0 u kalendaru';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count više';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki označeno',
+      few: '$count stavke označene',
+      one: '$count stavka označena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Ti: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novih stavki dodano',
+      few: '$count nove stavke dodane',
+      one: '$count nova stavka dodana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return '$amount potrošeno ovaj tjedan';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count troškova',
+      few: '$count troška',
+      one: '$count trošak',
+    );
+    return 'kroz $_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'Najveća kategorija: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return '$month: još $amount do kraja mjeseca, ≈ $perDay dnevno';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return '$month: još $amount do kraja mjeseca';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$month: $amount preko limita';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return '$month: limit je potrošen';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Kako napreduju tvoji ciljevi';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return '$amount ovaj tjedan';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '$percent % postignuto';
+  }
+
+  @override
+  String get checkinGoalReached => 'Cilj postignut';
+
+  @override
+  String get checkinGoalCrossed => 'Postignut ovaj tjedan';
+
+  @override
+  String get checkinAheadHeadline => 'Pogled na idući tjedan';
+
+  @override
+  String get checkinAheadEvents => 'Događaji';
+
+  @override
+  String get checkinAheadPayments => 'Predstojeća plaćanja';
+
+  @override
+  String get checkinAheadItems => 'Stavke s rokom';
+
+  @override
+  String get checkinQuietTitle => 'Miran tjedan';
+
+  @override
+  String get checkinQuietBody =>
+      'Nema puno toga za izvijestiti, i to je sasvim u redu. Uživaj u miru.';
+
+  @override
+  String get checkinDoneTitle => 'Sve je pregledano';
+
+  @override
+  String get checkinDoneBody => 'Vidimo se iduće nedjelje.';
+
+  @override
+  String get checkinNotificationTitle => 'Vaš zajednički tjedan je spreman';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Tvoj tjedan je spreman';
+
+  @override
+  String get checkinNotificationBody =>
+      'Odvoji dvije minute za pogled unazad i unaprijed.';
+
+  @override
+  String get notifWeeklyCheckin => 'Tjedni pregled nedjeljom';
 }

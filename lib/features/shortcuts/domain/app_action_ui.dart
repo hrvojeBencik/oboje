@@ -26,6 +26,9 @@ abstract class AppActionUi {
   /// Pops to the home shell and opens the event [eventId].
   void openEvent(String eventId);
 
+  /// Opens the weekly check-in over the Home shell.
+  void openWeeklyCheckin();
+
   /// A small confirmation after an item was added from a link.
   void toastItemAdded({required String item, required String list});
 }

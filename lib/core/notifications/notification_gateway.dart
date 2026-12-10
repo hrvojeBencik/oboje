@@ -29,6 +29,9 @@ abstract class NotificationGateway {
   /// Cancels every pending scheduled notification.
   Future<void> cancelAll();
 
+  /// Cancels the pending notification with [id], if there is one.
+  Future<void> cancel(int id);
+
   /// Ids of notifications currently scheduled but not yet delivered.
   Future<List<int>> pendingIds();
 

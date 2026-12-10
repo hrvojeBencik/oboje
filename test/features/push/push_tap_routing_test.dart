@@ -3,6 +3,7 @@ import 'package:oboje_app/core/notifications/notification_tap_router.dart';
 import 'package:oboje_app/core/router/root_navigator.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/testing/fake_push_gateway.dart';
+import 'package:oboje_app/features/checkin/domain/checkin_notification.dart';
 
 import '../shortcuts/shortcuts_fakes.dart';
 
@@ -73,5 +74,11 @@ void main() {
     local.simulateTap('oboje://list?id=L2');
     await settle();
     expect(h.ui.calls, ['list:L2']);
+  });
+
+  test('tapping the weekly check-in notification opens the check-in', () async {
+    local.simulateTap(checkinNotificationPayload);
+    await settle();
+    expect(h.ui.calls, ['checkin']);
   });
 }

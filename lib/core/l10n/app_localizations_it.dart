@@ -2405,4 +2405,174 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalCelebrationButton => 'Che bello';
+
+  @override
+  String get checkinCardTitle => 'La vostra settimana insieme';
+
+  @override
+  String get checkinCardTitleSolo => 'La tua settimana';
+
+  @override
+  String get checkinCardBody =>
+      'Guarda la settimana appena passata e quella in arrivo. Bastano due minuti.';
+
+  @override
+  String get checkinCardAction => 'Inizia';
+
+  @override
+  String get checkinSkip => 'Salta';
+
+  @override
+  String get checkinLoadError =>
+      'Non siamo riusciti a preparare la tua settimana. Riprova tra un momento.';
+
+  @override
+  String get checkinSectionGoals => 'Obiettivi di risparmio';
+
+  @override
+  String get checkinWeekHeadline => 'Ecco la vostra settimana insieme';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'Ecco la tua settimana';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventi',
+      one: '1 evento',
+    );
+    return '$_temp0 in calendario';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count altri';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi spuntati',
+      one: '1 elemento spuntato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Tu: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuovi elementi aggiunti',
+      one: '1 nuovo elemento aggiunto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return '$amount spesi questa settimana';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese',
+      one: '1 spesa',
+    );
+    return 'in $_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'Categoria principale: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return 'Restano $amount per il resto di $month, ≈ $perDay al giorno';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return 'Restano $amount per il resto di $month';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$amount oltre il limite di $month';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return 'Il limite di $month è esaurito';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'A che punto sono i tuoi obiettivi';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return '$amount questa settimana';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '$percent% raggiunto';
+  }
+
+  @override
+  String get checkinGoalReached => 'Obiettivo raggiunto';
+
+  @override
+  String get checkinGoalCrossed => 'Raggiunto questa settimana';
+
+  @override
+  String get checkinAheadHeadline => 'Uno sguardo alla settimana in arrivo';
+
+  @override
+  String get checkinAheadEvents => 'Eventi';
+
+  @override
+  String get checkinAheadPayments => 'Pagamenti in scadenza';
+
+  @override
+  String get checkinAheadItems => 'Elementi in scadenza';
+
+  @override
+  String get checkinQuietTitle => 'Una settimana tranquilla';
+
+  @override
+  String get checkinQuietBody =>
+      'Non c’è molto da raccontare, e va benissimo così. Goditi la calma.';
+
+  @override
+  String get checkinDoneTitle => 'Tutto sotto controllo';
+
+  @override
+  String get checkinDoneBody => 'Ci vediamo domenica prossima.';
+
+  @override
+  String get checkinNotificationTitle => 'La vostra settimana insieme è pronta';
+
+  @override
+  String get checkinNotificationTitleSolo => 'La tua settimana è pronta';
+
+  @override
+  String get checkinNotificationBody =>
+      'Prenditi due minuti per guardare indietro e avanti.';
+
+  @override
+  String get notifWeeklyCheckin => 'Check-in settimanale la domenica';
 }

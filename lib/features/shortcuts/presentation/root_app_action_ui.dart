@@ -127,6 +127,12 @@ class RootAppActionUi implements AppActionUi {
   }
 
   @override
+  void openWeeklyCheckin() {
+    _router.popUntilRouteWithName(HomeShellRoute.name);
+    unawaited(_router.push(const WeeklyCheckinRoute()));
+  }
+
+  @override
   void toastItemAdded({required String item, required String list}) {
     final BuildContext? context = _rootNavigator.overlayContext;
     if (context == null) return;
