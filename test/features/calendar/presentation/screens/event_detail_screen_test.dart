@@ -223,4 +223,77 @@ void main() {
       await disposeTree(tester);
     },
   );
+
+  testWidgets(
+    'pinned ongoing multi-day event shows Today instead of negative days',
+    (tester) async {
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(DateTime(2026, 12, 12, 10)));
+      late Event event;
+      await tester.runAsync(() async {
+        event = await getIt<EventsRepository>().addEvent(
+          title: 'Ski trip',
+          startsAt: DateTime(2026, 12, 10),
+          endsAt: DateTime(2026, 12, 14),
+          allDay: true,
+          isPinned: true,
+        );
+      });
+
+      await pumpDetail(tester, event.id);
+
+      expect(find.text('PINNED · Today'), findsOneWidget);
+      expect(find.textContaining('-'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'pinned event happening today shows Today instead of 0 days',
+    (tester) async {
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(DateTime(2026, 12, 12, 10)));
+      late Event event;
+      await tester.runAsync(() async {
+        event = await getIt<EventsRepository>().addEvent(
+          title: 'Dinner',
+          startsAt: DateTime(2026, 12, 12, 19),
+          isPinned: true,
+        );
+      });
+
+      await pumpDetail(tester, event.id);
+
+      expect(find.text('PINNED · Today'), findsOneWidget);
+      expect(find.textContaining('0 days'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'past pinned event hides the countdown badge',
+    (tester) async {
+      getIt
+        ..unregister<Clock>()
+        ..registerSingleton<Clock>(FixedClock(DateTime(2026, 12, 12, 10)));
+      late Event event;
+      await tester.runAsync(() async {
+        event = await getIt<EventsRepository>().addEvent(
+          title: 'Old party',
+          startsAt: DateTime(2026, 12, 5, 19),
+          isPinned: true,
+        );
+      });
+
+      await pumpDetail(tester, event.id);
+
+      expect(find.textContaining('PINNED'), findsNothing);
+
+      await disposeTree(tester);
+    },
+  );
 }

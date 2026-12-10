@@ -56,15 +56,14 @@ class EventDetailContent extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: AppSpacing.space8),
                   children: [
-                    if (event.isPinned) ...[
-                      AppBadge(
-                        label: l10n.pinnedDays(
-                          _countdownDays(event, state.now),
+                    if (event.isPinned)
+                      if (_countdownDays(event, state.now) case final int days) ...[
+                        AppBadge(
+                          label: l10n.pinnedDays(days),
+                          tone: AppBadgeTone.neutral,
                         ),
-                        tone: AppBadgeTone.neutral,
-                      ),
-                      const SizedBox(height: AppSpacing.space3),
-                    ],
+                        const SizedBox(height: AppSpacing.space3),
+                      ],
                     Text(event.title, style: context.textStyles.title),
                     if (event.isPersonal) ...[
                       const SizedBox(height: AppSpacing.space2),
@@ -94,10 +93,11 @@ class EventDetailContent extends StatelessWidget {
     );
   }
 
-  static int _countdownDays(Event event, DateTime now) {
-    final DateTime target =
-        nextOccurrence(event, now)?.start ?? event.startsAt;
-    return calendarDaysBetween(now, target);
+  static int? _countdownDays(Event event, DateTime now) {
+    final EventOccurrence? occ = nextOccurrence(event, now);
+    if (occ == null) return null;
+    final int days = calendarDaysBetween(now, occ.start);
+    return days < 0 ? 0 : days;
   }
 
   static String _timeCaption(

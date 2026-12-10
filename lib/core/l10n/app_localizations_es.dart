@@ -1401,6 +1401,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$days días',
       many: '$days días',
       one: '$days día',
+      zero: 'Hoy',
     );
     return 'FIJADO · $_temp0';
   }

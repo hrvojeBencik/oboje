@@ -1404,6 +1404,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$days jours',
       many: '$days jours',
       one: '$days jour',
+      zero: 'Aujourd’hui',
     );
     return 'ÉPINGLÉ · $_temp0';
   }

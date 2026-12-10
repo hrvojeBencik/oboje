@@ -1400,6 +1400,7 @@ class AppLocalizationsHr extends AppLocalizations {
       other: '$days dana',
       few: '$days dana',
       one: '$days dan',
+      zero: 'Danas',
     );
     return 'ISTAKNUTO · $_temp0';
   }
