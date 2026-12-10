@@ -12,11 +12,13 @@ import 'core/analytics/session_analytics.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
+import 'core/sync/lifecycle_sync.dart';
 import 'core/plus/purchase_service.dart';
 import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
 import 'core/theme/theme_mode_cubit.dart';
+import 'features/checkin/data/weekly_checkin_scheduler.dart';
 import 'features/push/data/push_coordinator.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
@@ -140,6 +142,11 @@ Future<void> _runApp({bool wrap = false}) async {
   // Keeps the home-screen widgets' snapshot current (and clears it on
   // sign-out).
   getIt<HomeWidgetSyncService>().start();
+  // The Sunday 19:00 weekly check-in reminder: re-planned now, on every
+  // resume and when the partnership changes. Asks for no permission here.
+  final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();
+  getIt<LifecycleSync>().addResumeHook(checkin.reschedule);
+  checkin.start();
   const Widget app = ObojeApp();
   runApp(wrap ? SentryWidget(child: app) : app);
 }

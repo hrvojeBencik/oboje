@@ -162,6 +162,12 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> cancel(int id) async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: id);
+  }
+
+  @override
   Future<List<int>> pendingIds() async {
     await _ensureInitialized();
     final List<PendingNotificationRequest> pending = await _plugin
