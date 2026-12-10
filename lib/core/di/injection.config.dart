@@ -330,6 +330,8 @@ import 'package:oboje_app/features/push/presentation/root_push_ui.dart'
 import 'package:oboje_app/features/scan/data/channel_text_recognizer.dart'
     as _i1066;
 import 'package:oboje_app/features/scan/domain/text_recognizer.dart' as _i795;
+import 'package:oboje_app/features/scan/presentation/bloc/scan_list_cubit.dart'
+    as _i52;
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart'
     as _i350;
 import 'package:oboje_app/features/session/presentation/partner_joined_announcer.dart'
@@ -1076,6 +1078,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i365.LastUsedList>(),
         gh<_i331.SetListBudgetUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i52.ScanListCubit, String, String?>(
+      (listId, listName) => _i52.ScanListCubit(
+        listId,
+        listName,
+        gh<_i795.TextRecognizer>(),
+        gh<_i195.AddItemUseCase>(),
+        gh<_i365.LastUsedList>(),
       ),
     );
     gh.factory<_i541.WatchPartnerActivityUseCase>(

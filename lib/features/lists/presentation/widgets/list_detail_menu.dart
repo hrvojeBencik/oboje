@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/plus/plus_feature.dart';
 import '../../../plus/presentation/plus_gate.dart';
 import '../../../plus/presentation/widgets/plus_badge.dart';
+import '../../../scan/presentation/widgets/scan_list_review_sheet.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -105,12 +106,27 @@ class ListDetailMenu extends StatelessWidget {
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_horiz, color: context.colors.text),
       onSelected: (String value) {
+        if (value == 'scan') {
+          unawaited(
+            showScanListFlow(context, listId: list.id, listName: list.name),
+          );
+        }
         if (value == 'rename') unawaited(_rename(context));
         if (value == 'budget') unawaited(_editBudget(context));
         if (value == 'expense') unawaited(_logExpense(context));
         if (value == 'delete') unawaited(_delete(context));
       },
       itemBuilder: (BuildContext _) => [
+        PopupMenuItem(
+          value: 'scan',
+          child: Row(
+            spacing: AppSpacing.space2,
+            children: [
+              Text(l10n.scanListAction),
+              const PlusBadge(),
+            ],
+          ),
+        ),
         PopupMenuItem(value: 'rename', child: Text(l10n.renameList)),
         if (list.type == ListType.complex)
           PopupMenuItem(

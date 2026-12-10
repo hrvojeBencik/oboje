@@ -1,19 +1,28 @@
+import 'dart:io';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/db/converters.dart';
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/router/app_router.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
+import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:oboje_app/features/lists/presentation/bloc/list_detail_cubit.dart';
 import 'package:oboje_app/features/lists/presentation/screens/list_detail_screen.dart';
+import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
+import 'package:oboje_app/features/scan/presentation/widgets/scan_list_review_sheet.dart';
 
 import '../../../../support/plus_test_support.dart';
 
@@ -359,7 +368,16 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.more_horiz));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('plusBadge')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Edit budget'),
+            matching: find.byType(PopupMenuItem<String>),
+          ),
+          matching: find.byKey(const Key('plusBadge')),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Edit budget'));
       await tester.pumpAndSettle();
 
@@ -468,5 +486,145 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('startShoppingButton')), findsNothing);
     await disposeTree(tester);
+  });
+
+  group('scan a list', () {
+    testWidgets('free: tapping Scan a list opens the paywall on scan benefit', (
+      tester,
+    ) async {
+      usePlus(plus: false);
+      await pumpDetail(tester);
+
+      await tester.tap(find.byKey(const Key('scanListButton')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      final double scan = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_scan')))
+          .dy;
+      final double photos = tester
+          .getTopLeft(find.byKey(const Key('plusBenefit_photos')))
+          .dy;
+      expect(scan, lessThan(photos));
+      expect(find.text('Take photo'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('plusCloseButton')));
+      await tester.pumpAndSettle();
+      await disposeTree(tester);
+    });
+
+    testWidgets(
+      'plus: scanning from add bar reviews items, adds them in order and deletes temp photo',
+      (tester) async {
+        usePlus(plus: true);
+        final FakeTextRecognizer recognizer =
+            getIt<TextRecognizer>() as FakeTextRecognizer;
+        recognizer.lines = const <RecognizedLine>[
+          RecognizedLine('Groceries'),
+          RecognizedLine('1. Milk'),
+          RecognizedLine('2. Eggs'),
+        ];
+
+        final ShoppingList list = await pumpDetail(tester);
+
+        await tester.tap(find.byKey(const Key('scanListButton')));
+        await tester.pumpAndSettle();
+        expect(find.text('Choose from library'), findsOneWidget);
+
+        await tester.tap(find.text('Choose from library'));
+        await tester.pump();
+        for (
+          int i = 0;
+          i < 100 &&
+              find.byKey(const Key('scanListAddButton')).evaluate().isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ScanListReviewSheet), findsOneWidget);
+        expect(find.text('Add 2 items'), findsOneWidget);
+        expect(
+          (getIt<PhotoPicker>() as FakePhotoPicker).lastSource,
+          ImageSource.gallery,
+        );
+        // The temporary list photo is deleted after recognition.
+        expect(recognizer.lastPath, isNotNull);
+        expect(File(recognizer.lastPath!).existsSync(), isFalse);
+
+        await tester.tap(find.byKey(const Key('scanListAddButton')));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ScanListReviewSheet), findsNothing);
+        expect(find.text('Milk'), findsOneWidget);
+        expect(find.text('Eggs'), findsOneWidget);
+
+        late List<ListItem> items;
+        await tester.runAsync(() async {
+          items = await getIt<ListsRepository>().watchItems(list.id).first;
+        });
+        expect(items.map((ListItem i) => i.text), <String>['Milk', 'Eggs']);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets('plus: Scan a list is also available in the overflow menu', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines = const [
+        RecognizedLine('Apples'),
+      ];
+      await pumpDetail(tester);
+
+      await tester.tap(find.byIcon(Icons.more_horiz));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Scan a list'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Take photo'), findsOneWidget);
+      await tester.tap(find.text('Take photo'));
+      await tester.pump();
+      for (
+        int i = 0;
+        i < 100 &&
+            find.byKey(const Key('scanListAddButton')).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add 1 item'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('scanListAddButton')));
+      await tester.pumpAndSettle();
+      expect(find.text('Apples'), findsOneWidget);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('cancelling the photo picker does not open the review sheet', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      (getIt<PhotoPicker>() as FakePhotoPicker).cancelNext();
+      await pumpDetail(tester);
+
+      await tester.tap(find.byKey(const Key('scanListButton')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Take photo'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ScanListReviewSheet), findsNothing);
+      await disposeTree(tester);
+    });
   });
 }
