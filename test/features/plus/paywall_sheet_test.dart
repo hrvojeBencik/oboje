@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
+import 'package:oboje_app/features/plus/presentation/plus_gate.dart';
 import 'package:oboje_app/features/plus/presentation/widgets/plus_benefit_list.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/links/link_opener.dart';
@@ -71,7 +73,7 @@ void main() {
     tester.view.physicalSize = const Size(393 * 2, 1000 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
-    final PaywallCubit cubit = PaywallCubit(service);
+    final PaywallCubit cubit = PaywallCubit(service, feature: feature);
     addTearDown(cubit.close);
     await cubit.load();
     await tester.pumpWidget(
@@ -309,6 +311,119 @@ void main() {
     await tester.pump();
     expect(opacityOf(const Key('plusReassurance')), 1);
     expect(opacityOf(const Key('plusBenefit_photos')), 1);
+  });
+
+  group('purchase feature attribution', () {
+    late List<AnalyticsRecord> records;
+
+    setUp(() {
+      records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+    });
+
+    tearDown(() {
+      Analytics.debugRecorder = null;
+    });
+
+    testWidgets(
+      'showPlusPaywall forwards feature to purchase_started and purchase_result',
+      (tester) async {
+        tester.view.physicalSize = const Size(393 * 2, 1000 * 2);
+        tester.view.devicePixelRatio = 2;
+        addTearDown(tester.view.reset);
+
+        final _FakeStore store = _FakeStore(
+          purchaseOutcome: PurchaseOutcome.success,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Builder(
+                builder: (BuildContext context) => TextButton(
+                  onPressed: () => showPlusPaywall(
+                    context,
+                    feature: PlusFeature.scan,
+                    purchaseService: store,
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('plusStartTrialButton')));
+        await tester.pumpAndSettle();
+
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.paywallViewed,
+              )
+              .props,
+          <String, Object?>{'feature': 'scan'},
+        );
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.purchaseStarted,
+              )
+              .props,
+          <String, Object?>{'product': PlusProducts.yearly, 'feature': 'scan'},
+        );
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.purchaseResult,
+              )
+              .props,
+          <String, Object?>{
+            'product': PlusProducts.yearly,
+            'outcome': 'success',
+            'feature': 'scan',
+          },
+        );
+      },
+    );
+
+    testWidgets('general open reports feature=none on purchase events', (
+      tester,
+    ) async {
+      final _FakeStore store = _FakeStore(
+        purchaseOutcome: PurchaseOutcome.cancelled,
+      );
+      await pumpPaywall(tester, service: store);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('plusStartTrialButton')));
+      await tester.pumpAndSettle();
+
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.purchaseStarted,
+            )
+            .props,
+        <String, Object?>{'product': PlusProducts.yearly, 'feature': 'none'},
+      );
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.purchaseResult,
+            )
+            .props,
+        <String, Object?>{
+          'product': PlusProducts.yearly,
+          'outcome': 'cancelled',
+          'feature': 'none',
+        },
+      );
+    });
   });
 }
 
