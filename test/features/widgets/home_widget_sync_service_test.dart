@@ -263,30 +263,33 @@ void main() {
     expect(evs[2]['day'], '2026-12-03');
   });
 
-  test('expanded repeating occurrences interleave chronologically with one-offs', () async {
-    when(() => upcoming(any())).thenAnswer(
-      (_) => Stream<List<Event>>.value(<Event>[
-        event('daily', DateTime(2026, 11, 1, 8), repeat: RepeatRule.daily),
-        event('dinner', DateTime(2026, 11, 18, 19)),
-      ]),
-    );
-    pair();
-    await settle();
+  test(
+    'expanded repeating occurrences interleave chronologically with one-offs',
+    () async {
+      when(() => upcoming(any())).thenAnswer(
+        (_) => Stream<List<Event>>.value(<Event>[
+          event('daily', DateTime(2026, 11, 1, 8), repeat: RepeatRule.daily),
+          event('dinner', DateTime(2026, 11, 18, 19)),
+        ]),
+      );
+      pair();
+      await settle();
 
-    final List<Map<String, Object?>> evs = <Map<String, Object?>>[
-      for (final Object? e in lastSnapshot()['events']! as List<Object?>)
-        e! as Map<String, Object?>,
-    ];
-    expect(evs, hasLength(widgetMaxEvents));
-    // clock is Nov 17 10:00 -> daily 08:00 starts tomorrow (Nov 18 08:00),
-    // followed by dinner on Nov 18 19:00, then daily Nov 19, 20, ...
-    expect(evs[0]['id'], 'daily');
-    expect(evs[0]['day'], '2026-11-18');
-    expect(evs[1]['id'], 'dinner');
-    expect(evs[1]['day'], '2026-11-18');
-    expect(evs[2]['id'], 'daily');
-    expect(evs[2]['day'], '2026-11-19');
-  });
+      final List<Map<String, Object?>> evs = <Map<String, Object?>>[
+        for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+          e! as Map<String, Object?>,
+      ];
+      expect(evs, hasLength(widgetMaxEvents));
+      // clock is Nov 17 10:00 -> daily 08:00 starts tomorrow (Nov 18 08:00),
+      // followed by dinner on Nov 18 19:00, then daily Nov 19, 20, ...
+      expect(evs[0]['id'], 'daily');
+      expect(evs[0]['day'], '2026-11-18');
+      expect(evs[1]['id'], 'dinner');
+      expect(evs[1]['day'], '2026-11-18');
+      expect(evs[2]['id'], 'daily');
+      expect(evs[2]['day'], '2026-11-19');
+    },
+  );
 
   test('a changed event rewrites the snapshot', () async {
     final StreamController<List<Event>> events =
@@ -309,11 +312,7 @@ void main() {
     when(() => upcoming(any())).thenAnswer(
       (_) => Stream<List<Event>>.value(<Event>[
         event('today-allday', DateTime(2026, 11, 17), allDay: true),
-        event(
-          'today-personal',
-          DateTime(2026, 11, 17, 18),
-          isPersonal: true,
-        ),
+        event('today-personal', DateTime(2026, 11, 17, 18), isPersonal: true),
         for (int i = 1; i <= 8; i++)
           event('future-$i', DateTime(2026, 11, 17 + i, 12)),
       ]),
@@ -344,29 +343,82 @@ void main() {
     expect(refreshedIos, contains('ObojeNextDateWidget'));
   });
 
-  test('ongoing multi-day all-day event stays in the widget snapshot with endDay', () async {
-    // clock is 2026-11-17 10:00; trip started yesterday and runs through Nov 20.
+  test('a timed event over several days keeps its real last day', () async {
     when(() => upcoming(any())).thenAnswer(
       (_) => Stream<List<Event>>.value(<Event>[
         event(
           'trip',
-          DateTime(2026, 11, 16),
-          endsAt: DateTime(2026, 11, 20),
-          allDay: true,
+          DateTime(2026, 11, 18, 18),
+          endsAt: DateTime(2026, 11, 20, 10),
+        ),
+        event(
+          'party',
+          DateTime(2026, 11, 21, 20),
+          endsAt: DateTime(2026, 11, 22),
         ),
       ]),
     );
     pair();
     await settle();
 
-    final Map<String, Object?> e =
-        (lastSnapshot()['events']! as List<Object?>).single!
-            as Map<String, Object?>;
-    expect(e['id'], 'trip');
-    expect(e['day'], '2026-11-16');
-    expect(e['endDay'], '2026-11-20');
-    expect(e['when'], 'Today');
+    final List<Object?> shown = lastSnapshot()['events']! as List<Object?>;
+    expect((shown[0]! as Map<String, Object?>)['endDay'], '2026-11-20');
+    // Ends at midnight: the next day is not part of it.
+    expect((shown[1]! as Map<String, Object?>)['endDay'], isNull);
   });
+
+  test('a timed event over several days stays until it ends', () async {
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event(
+          'trip',
+          DateTime(2026, 11, 16, 18),
+          endsAt: DateTime(2026, 11, 18, 10),
+        ),
+        event(
+          'over',
+          DateTime(2026, 11, 15, 18),
+          endsAt: DateTime(2026, 11, 17, 9),
+        ),
+        event(
+          'meeting',
+          DateTime(2026, 11, 17, 9),
+          endsAt: DateTime(2026, 11, 17, 11),
+        ),
+      ]),
+    );
+    pair();
+    await settle();
+
+    expect(shownIds(), <String>['trip']);
+  });
+
+  test(
+    'ongoing multi-day all-day event stays in the widget snapshot with endDay',
+    () async {
+      // clock is 2026-11-17 10:00; trip started yesterday and runs through Nov 20.
+      when(() => upcoming(any())).thenAnswer(
+        (_) => Stream<List<Event>>.value(<Event>[
+          event(
+            'trip',
+            DateTime(2026, 11, 16),
+            endsAt: DateTime(2026, 11, 20),
+            allDay: true,
+          ),
+        ]),
+      );
+      pair();
+      await settle();
+
+      final Map<String, Object?> e =
+          (lastSnapshot()['events']! as List<Object?>).single!
+              as Map<String, Object?>;
+      expect(e['id'], 'trip');
+      expect(e['day'], '2026-11-16');
+      expect(e['endDay'], '2026-11-20');
+      expect(e['when'], 'Today');
+    },
+  );
 
   test('excludes partner personal events from widgets while keeping mine and shared', () async {
     when(() => upcoming(any())).thenAnswer(

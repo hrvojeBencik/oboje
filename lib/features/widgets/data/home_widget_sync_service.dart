@@ -219,29 +219,26 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   WidgetInput _pairedInput(DateTime now) {
     final DateTime startOfToday = DateTime(now.year, now.month, now.day);
     final DateTime horizon = DateTime(now.year + 2, now.month, now.day);
+    final DateTime farFuture = DateTime(now.year + 100);
     final String? me = _current.userId;
     final List<EventOccurrence> upcoming = <EventOccurrence>[];
     for (final Event event in _events ?? const <Event>[]) {
       if (event.isPersonal && event.createdBy != me) continue;
       final DateTime from = event.allDay ? startOfToday : now;
-      if (event.repeatRule == RepeatRule.never) {
-        final EventOccurrence? occ = nextOccurrence(event, from);
-        if (occ != null) upcoming.add(occ);
-      } else {
-        int added = 0;
-        for (final EventOccurrence o in occurrencesInRange(
-          event,
-          from,
-          horizon,
-          maxOccurrences: widgetMaxEvents + 2,
-        )) {
-          final bool active = event.allDay
-              ? o.end.isAfter(startOfToday)
-              : !o.start.isBefore(now);
-          if (!active) continue;
-          upcoming.add(o);
-          if (++added >= widgetMaxEvents) break;
-        }
+      int added = 0;
+      for (final EventOccurrence o in occurrencesInRange(
+        event,
+        from,
+        event.repeatRule == RepeatRule.never ? farFuture : horizon,
+        maxOccurrences: widgetMaxEvents + 2,
+      )) {
+        // Something over several days stays until it ends; a timed event
+        // within one day leaves once it has started.
+        final bool active =
+            event.allDay || o.isMultiDay || !o.start.isBefore(now);
+        if (!active) continue;
+        upcoming.add(o);
+        if (++added >= widgetMaxEvents) break;
       }
     }
     upcoming.sort((EventOccurrence a, EventOccurrence b) {
@@ -266,7 +263,12 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
             id: o.event.id,
             title: o.event.title,
             startsAt: o.start,
-            endsAt: o.isMultiDay ? o.lastDay : null,
+            // The snapshot turns a timed end into its last day itself.
+            endsAt: !o.isMultiDay
+                ? null
+                : o.allDay
+                ? o.lastDay
+                : o.end,
             allDay: o.allDay,
             location: o.event.location,
             personal: o.event.isPersonal,
