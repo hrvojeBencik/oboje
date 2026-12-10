@@ -2,6 +2,7 @@ package dev.hrvojebencik.oboje
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
@@ -21,6 +22,14 @@ import es.antonborri.home_widget.HomeWidgetProvider
  *   ("Today" / "Tomorrow") shift without the app running.
  */
 class UpcomingWidgetProvider : HomeWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (WidgetSnapshot.isClockChange(intent)) {
+            WidgetSnapshot.requestUpdate(context, UpcomingWidgetProvider::class.java)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
     private data class SlotIds(
         val container: Int,
         val day: Int,

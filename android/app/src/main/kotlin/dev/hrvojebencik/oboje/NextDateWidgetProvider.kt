@@ -2,6 +2,7 @@ package dev.hrvojebencik.oboje
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
@@ -17,6 +18,14 @@ import es.antonborri.home_widget.HomeWidgetProvider
  * `oboje://calendar?event=<id>`, or the calendar when there is none.
  */
 class NextDateWidgetProvider : HomeWidgetProvider() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (WidgetSnapshot.isClockChange(intent)) {
+            WidgetSnapshot.requestUpdate(context, NextDateWidgetProvider::class.java)
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -44,7 +53,9 @@ class NextDateWidgetProvider : HomeWidgetProvider() {
                 views.setTextViewText(R.id.title, event.title)
                 val showLocation = !compact && event.location != null
                 views.setInt(R.id.title, "setMaxLines", if (showLocation) 1 else 2)
-                if (compact) {
+                // The "just me" lock sits in the time row, so a personal event
+                // keeps that row at every size.
+                if (compact || event.personal) {
                     views.setTextViewText(R.id.date_line, event.date)
                     views.setViewVisibility(R.id.time_row, View.VISIBLE)
                     views.setTextViewText(R.id.time_line, event.time)
@@ -52,16 +63,15 @@ class NextDateWidgetProvider : HomeWidgetProvider() {
                         R.id.personal_icon,
                         if (event.personal) View.VISIBLE else View.GONE,
                     )
-                    views.setViewVisibility(R.id.location_row, View.GONE)
                 } else {
                     views.setTextViewText(R.id.date_line, event.dateLine)
                     views.setViewVisibility(R.id.time_row, View.GONE)
-                    views.setViewVisibility(
-                        R.id.location_row,
-                        if (showLocation) View.VISIBLE else View.GONE,
-                    )
-                    event.location?.let { views.setTextViewText(R.id.location, it) }
                 }
+                views.setViewVisibility(
+                    R.id.location_row,
+                    if (showLocation) View.VISIBLE else View.GONE,
+                )
+                if (showLocation) views.setTextViewText(R.id.location, event.location)
             } else if (showEmpty) {
                 views.setTextViewText(R.id.empty_title, snapshot.noUpcoming)
                 views.setTextViewText(R.id.empty_hint, snapshot.noUpcomingHint)

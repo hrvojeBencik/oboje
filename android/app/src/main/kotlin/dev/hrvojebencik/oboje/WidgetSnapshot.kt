@@ -235,6 +235,24 @@ class WidgetSnapshot(private val json: JSONObject?) {
             return template?.replace("{n}", count.toString())
         }
 
+        /** The user changed the phone's time zone, time or date. */
+        fun isClockChange(intent: Intent): Boolean =
+            intent.action == Intent.ACTION_TIMEZONE_CHANGED ||
+                intent.action == Intent.ACTION_TIME_CHANGED
+
+        /** Redraws [provider]'s widgets now, which also re-arms the midnight alarm. */
+        fun requestUpdate(context: Context, provider: Class<*>) {
+            val ids = AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(ComponentName(context, provider))
+            if (ids.isEmpty()) return
+            context.sendBroadcast(
+                Intent(context, provider).apply {
+                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
+                },
+            )
+        }
+
         /** Deep link opening an event in the calendar (`oboje://calendar?event=<id>`). */
         fun eventUri(eventId: String): Uri =
             Uri.parse("oboje://calendar").buildUpon().appendQueryParameter("event", eventId).build()
