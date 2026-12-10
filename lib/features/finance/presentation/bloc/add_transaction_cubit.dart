@@ -19,6 +19,8 @@ import '../../../scan/domain/receipt_parser.dart';
 import '../../../scan/domain/receipt_scan.dart';
 import '../../../scan/domain/scan_fill.dart';
 import '../../../scan/domain/text_recognizer.dart';
+import '../../../scan/presentation/bloc/scan_list_cubit.dart'
+    show deleteTempScanPhoto;
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/category_hint_matcher.dart';
@@ -111,11 +113,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   int? _baseSpent;
   bool _listeningToBudget = false;
   StreamSubscription<List<Attachment>>? _receiptsSubscription;
+  final List<_StagedReceipt> _stagedReceipts = <_StagedReceipt>[];
   bool _saved = false;
 
-  /// The id receipts attach to: the edited transaction's own id, or, on a
-  /// new transaction, a provisional id that `submit` moves onto the saved
-  /// transaction (and that `close` clears again if nothing was saved).
+  /// The id receipts attach to when editing an existing transaction; on a
+  /// new transaction receipts stay staged locally until `submit` succeeds.
   late final String receiptParentId = prefill?.editing?.id ?? newId();
 
   /// The `Payer` value representing the signed-in user.
@@ -195,44 +197,85 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           );
         });
     unawaited(_receiptsSubscription?.cancel());
-    _receiptsSubscription = _attachments
-        .watchForTransaction(receiptParentId)
-        .listen((List<Attachment> receipts) {
-          final AddTransactionState current = state;
-          if (current is AddTransactionEditing) {
-            emit(current.copyWith(receipts: receipts));
-          }
-        });
+    if (isEditing) {
+      _receiptsSubscription = _attachments
+          .watchForTransaction(receiptParentId)
+          .listen((List<Attachment> receipts) {
+            final AddTransactionState current = state;
+            if (current is AddTransactionEditing) {
+              emit(current.copyWith(receipts: receipts));
+            }
+          });
+    }
     unawaited(_loadPartnerName());
     unawaited(_loadFundBalance());
   }
 
-  /// Picks a receipt photo (camera or library) and attaches it.
+  List<Attachment> _stagedAttachments() => <Attachment>[
+    for (int i = 0; i < _stagedReceipts.length; i++)
+      _stagedReceipts[i].toAttachment(receiptParentId, i),
+  ];
+
+  /// Picks a receipt photo (camera or library). On an existing transaction
+  /// (edit mode) it persists immediately; on a new transaction it stays
+  /// staged locally until Save succeeds, and the temp file is deleted on
+  /// discard, removal, or save.
   Future<void> addReceipt({required bool fromCamera}) async {
-    _touched = true;
-    await _attachments.addFromPicker(
-      receiptParentId,
-      fromCamera: fromCamera,
-      parentType: AttachmentParent.transaction,
+    final AddTransactionState initial = state;
+    if (initial is! AddTransactionEditing || initial.submitting) return;
+    final XFile? picked = await _picker.pick(
+      fromCamera ? ImageSource.camera : ImageSource.gallery,
     );
+    if (picked == null) return;
+    final AddTransactionState afterPick = state;
+    if (isClosed ||
+        afterPick is! AddTransactionEditing ||
+        afterPick.submitting) {
+      await deleteTempScanPhoto(picked.path);
+      return;
+    }
+    _touched = true;
+    if (isEditing) {
+      try {
+        await _attachments.addFromFile(
+          receiptParentId,
+          picked,
+          fromCamera: fromCamera,
+          parentType: AttachmentParent.transaction,
+        );
+      } finally {
+        await deleteTempScanPhoto(picked.path);
+      }
+      return;
+    }
+    _stagedReceipts.add(
+      _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
+    );
+    emit(afterPick.copyWith(receipts: _stagedAttachments()));
   }
 
   int _scanSerial = 0;
 
   /// Picks a receipt photo, reads it on the device and fills in the amount
   /// and date it shows (the user still reviews everything and saves as
-  /// usual). The photo is attached as the receipt whatever the result, and
-  /// dropped again with the others if the sheet is dismissed unsaved. A
-  /// recogniser failure only means nothing gets filled in.
+  /// usual). The photo is staged locally until Save succeeds and deleted
+  /// again if removed or dismissed unsaved. A recogniser failure only means
+  /// nothing gets filled in.
   Future<void> scanReceipt({required bool fromCamera}) async {
-    if (state is! AddTransactionEditing) return;
+    final AddTransactionState initial = state;
+    if (initial is! AddTransactionEditing || initial.submitting) return;
     final XFile? picked = await _picker.pick(
       fromCamera ? ImageSource.camera : ImageSource.gallery,
       forScan: true,
     );
-    if (picked == null || isClosed) return;
+    if (picked == null) return;
     final AddTransactionState afterPick = state;
-    if (afterPick is! AddTransactionEditing) return;
+    if (isClosed ||
+        afterPick is! AddTransactionEditing ||
+        afterPick.submitting) {
+      await deleteTempScanPhoto(picked.path);
+      return;
+    }
     _touched = true;
     emit(afterPick.copyWith(scanning: true));
     ReceiptScan scan = const ReceiptScan();
@@ -244,19 +287,32 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     } catch (_) {
       // Nothing readable: the photo is still kept as the receipt.
     }
-    try {
-      await _attachments.addFromFile(
-        receiptParentId,
-        picked,
-        fromCamera: fromCamera,
-        parentType: AttachmentParent.transaction,
-      );
-    } finally {
-      final AddTransactionState now = state;
-      if (!isClosed && now is AddTransactionEditing) {
-        emit(_withScan(now, scan));
-      }
+    final AddTransactionState now = state;
+    if (isClosed || now is! AddTransactionEditing || now.submitting) {
+      await deleteTempScanPhoto(picked.path);
+      return;
     }
+    if (isEditing) {
+      try {
+        await _attachments.addFromFile(
+          receiptParentId,
+          picked,
+          fromCamera: fromCamera,
+          parentType: AttachmentParent.transaction,
+        );
+      } finally {
+        await deleteTempScanPhoto(picked.path);
+        final AddTransactionState latest = state;
+        if (!isClosed && latest is AddTransactionEditing) {
+          emit(_withScan(latest, scan));
+        }
+      }
+      return;
+    }
+    _stagedReceipts.add(
+      _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
+    );
+    emit(_withScan(now.copyWith(receipts: _stagedAttachments()), scan));
   }
 
   AddTransactionEditing _withScan(AddTransactionEditing s, ReceiptScan scan) {
@@ -281,10 +337,34 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     );
   }
 
-  Future<void> removeReceipt(String id) => _attachments.remove(id);
+  Future<void> removeReceipt(String id) async {
+    if (!isEditing) {
+      final int idx = _stagedReceipts.indexWhere(
+        (_StagedReceipt r) => r.id == id,
+      );
+      if (idx == -1) return;
+      final _StagedReceipt removed = _stagedReceipts.removeAt(idx);
+      final AddTransactionState current = state;
+      if (!isClosed && current is AddTransactionEditing) {
+        emit(current.copyWith(receipts: _stagedAttachments()));
+      }
+      await deleteTempScanPhoto(removed.file.path);
+      return;
+    }
+    await _attachments.remove(id);
+  }
 
-  Future<File?> receiptFile(Attachment attachment) =>
-      _attachments.fileFor(attachment);
+  Future<File?> receiptFile(Attachment attachment) {
+    if (!isEditing) {
+      for (final _StagedReceipt staged in _stagedReceipts) {
+        if (staged.id == attachment.id) {
+          return Future<File?>.value(File(staged.file.path));
+        }
+      }
+      return Future<File?>.value(null);
+    }
+    return _attachments.fileFor(attachment);
+  }
 
   bool _touched = false;
 
@@ -459,7 +539,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// so the amount/category/note/etc the user typed survive the failure.
   Future<void> submit() async {
     final AddTransactionState current = state;
-    if (current is! AddTransactionEditing) return;
+    if (current is! AddTransactionEditing ||
+        current.submitting ||
+        current.scanning) {
+      return;
+    }
     final int? amount = parseMoney(
       current.amountInput,
       currency: _current.currency,
@@ -505,19 +589,21 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           ),
         ]).timeout(submitTimeout);
         _saved = true;
-        emit(
-          AddTransactionState.saved(
-            editing.copyWith(
-              amount: amount,
-              type: type,
-              categoryId: categoryId,
-              fundId: fundId,
-              paidBy: paidBy,
-              occurredOn: current.date,
-              note: note,
+        if (!isClosed) {
+          emit(
+            AddTransactionState.saved(
+              editing.copyWith(
+                amount: amount,
+                type: type,
+                categoryId: categoryId,
+                fundId: fundId,
+                paidBy: paidBy,
+                occurredOn: current.date,
+                note: note,
+              ),
             ),
-          ),
-        );
+          );
+        }
         return;
       }
       final Transaction transaction = await Future.any([
@@ -534,22 +620,45 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         ),
       ]).timeout(submitTimeout);
       _saved = true;
-      try {
-        await _attachments.reparentTransactionAttachments(
-          receiptParentId,
-          transaction.id,
-        );
-      } catch (_) {
-        // The transaction is saved; a receipt that failed to move must not
-        // turn that into a failure.
+      bool receiptAttachFailed = false;
+      final List<_StagedReceipt> staged = List<_StagedReceipt>.of(
+        _stagedReceipts,
+      );
+      _stagedReceipts.clear();
+      for (final _StagedReceipt receipt in staged) {
+        try {
+          await _attachments.addFromFile(
+            transaction.id,
+            receipt.file,
+            fromCamera: receipt.fromCamera,
+            parentType: AttachmentParent.transaction,
+          );
+        } catch (_) {
+          receiptAttachFailed = true;
+        } finally {
+          await deleteTempScanPhoto(receipt.file.path);
+        }
       }
-      emit(AddTransactionState.saved(transaction));
+      if (!isClosed) {
+        emit(
+          AddTransactionState.saved(
+            transaction,
+            receiptAttachFailed: receiptAttachFailed,
+          ),
+        );
+      }
     } on TimeoutException {
-      emit(current.copyWith(submitting: false, errorCode: 'timeout'));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: 'timeout'));
+      }
     } on FinanceFailure catch (e) {
-      emit(current.copyWith(submitting: false, errorCode: e.code));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: e.code));
+      }
     } catch (_) {
-      emit(current.copyWith(submitting: false, errorCode: 'unknown'));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: 'unknown'));
+      }
     }
   }
 
@@ -564,13 +673,19 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     try {
       await _deleteTransaction(editing.id).timeout(submitTimeout);
       _saved = true;
-      emit(const AddTransactionState.deleted());
+      if (!isClosed) emit(const AddTransactionState.deleted());
     } on TimeoutException {
-      emit(current.copyWith(submitting: false, errorCode: 'timeout'));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: 'timeout'));
+      }
     } on FinanceFailure catch (e) {
-      emit(current.copyWith(submitting: false, errorCode: e.code));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: e.code));
+      }
     } catch (_) {
-      emit(current.copyWith(submitting: false, errorCode: 'unknown'));
+      if (!isClosed) {
+        emit(current.copyWith(submitting: false, errorCode: 'unknown'));
+      }
     }
   }
 
@@ -580,7 +695,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         ? null
         : await _db.partnershipDao.getProfile(partnerId);
     final AddTransactionState current = state;
-    if (current is AddTransactionEditing) {
+    if (!isClosed && current is AddTransactionEditing) {
       emit(
         current.copyWith(partnerName: firstNameOrNull(partner?.displayName)),
       );
@@ -600,7 +715,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (fundId == null) return;
     final Fund? fund = await _watchFund(fundId).first;
     final AddTransactionState current = state;
-    if (current is AddTransactionEditing) {
+    if (!isClosed && current is AddTransactionEditing) {
       emit(current.copyWith(fundBalance: fund?.balance));
     }
   }
@@ -665,10 +780,37 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     }
     await _subscription?.cancel();
     await _receiptsSubscription?.cancel();
-    if (!_saved && !isEditing) {
-      // Dismissed without saving: drop the provisional receipts.
-      await _attachments.removeAllForTransaction(receiptParentId);
+    final List<_StagedReceipt> staged = List<_StagedReceipt>.of(
+      _stagedReceipts,
+    );
+    _stagedReceipts.clear();
+    for (final _StagedReceipt receipt in staged) {
+      await deleteTempScanPhoto(receipt.file.path);
     }
     return super.close();
   }
+}
+
+/// A picked or scanned receipt photo held locally in [AddTransactionCubit]
+/// until the new transaction is actually saved.
+class _StagedReceipt {
+  const _StagedReceipt({
+    required this.id,
+    required this.file,
+    required this.fromCamera,
+  });
+
+  final String id;
+  final XFile file;
+  final bool fromCamera;
+
+  Attachment toAttachment(String parentId, int position) => Attachment(
+    id: id,
+    parentType: AttachmentParent.transaction,
+    parentId: parentId,
+    localPath: file.path,
+    width: 0,
+    height: 0,
+    position: position,
+  );
 }

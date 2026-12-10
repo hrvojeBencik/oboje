@@ -63,8 +63,10 @@ sealed class AddTransactionState with _$AddTransactionState {
     ScanFill? scanFill,
   }) = AddTransactionEditing;
 
-  const factory AddTransactionState.saved(Transaction transaction) =
-      AddTransactionSaved;
+  const factory AddTransactionState.saved(
+    Transaction transaction, {
+    @Default(false) bool receiptAttachFailed,
+  }) = AddTransactionSaved;
 
   /// The transaction being edited was deleted from inside the sheet.
   const factory AddTransactionState.deleted() = AddTransactionDeleted;

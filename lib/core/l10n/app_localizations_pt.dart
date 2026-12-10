@@ -2614,4 +2614,8 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Salvo, mas não foi possível anexar a foto do comprovante.';
 }

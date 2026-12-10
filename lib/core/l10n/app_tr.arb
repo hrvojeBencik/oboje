@@ -704,5 +704,6 @@
   "scanListNoItems": "Fotoğrafta hiç ürün bulamadık. Daha net bir fotoğraf dene.",
   "scanListReviewTitle": "Bulunan ürünler",
   "scanListReviewHint": "Düzenle ya da ihtiyacın olmayanların işaretini kaldır.",
-  "scanListAddItems": "{count, plural, =1{1 ürün ekle} other{{count} ürün ekle}}"
+  "scanListAddItems": "{count, plural, =1{1 ürün ekle} other{{count} ürün ekle}}",
+  "receiptAttachFailed": "Kaydedildi, ancak fiş fotoğrafı eklenemedi."
 }

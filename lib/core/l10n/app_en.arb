@@ -1569,5 +1569,7 @@
   "scanListReviewHint": "Edit or untick anything you don't need.",
   "@scanListReviewHint": {"description": "Explains that the found items can be edited or unticked before adding."},
   "scanListAddItems": "{count, plural, =1{Add 1 item} other{Add {count} items}}",
-  "@scanListAddItems": {"description": "Button that adds the ticked scanned items to the list.", "placeholders": {"count": {"type": "int"}}}
+  "@scanListAddItems": {"description": "Button that adds the ticked scanned items to the list.", "placeholders": {"count": {"type": "int"}}},
+  "receiptAttachFailed": "Saved, but the receipt photo couldn't be attached.",
+  "@receiptAttachFailed": {"description": "SnackBar shown when an expense was saved but attaching one of its receipt photos failed."}
 }

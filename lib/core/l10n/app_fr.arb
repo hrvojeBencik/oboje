@@ -704,5 +704,6 @@
   "scanListNoItems": "Nous n'avons trouvé aucun article sur cette photo. Essaie avec une photo plus nette.",
   "scanListReviewTitle": "Articles trouvés",
   "scanListReviewHint": "Modifie ou décoche ce dont tu n'as pas besoin.",
-  "scanListAddItems": "{count, plural, =1{Ajouter 1 article} other{Ajouter {count} articles}}"
+  "scanListAddItems": "{count, plural, =1{Ajouter 1 article} other{Ajouter {count} articles}}",
+  "receiptAttachFailed": "Enregistré, mais la photo du reçu n'a pas pu être jointe."
 }

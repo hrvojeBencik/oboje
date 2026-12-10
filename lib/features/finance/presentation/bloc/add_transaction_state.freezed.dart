@@ -123,11 +123,11 @@ return deleted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)?  editing,TResult Function( Transaction transaction)?  saved,TResult Function()?  deleted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)?  editing,TResult Function( Transaction transaction,  bool receiptAttachFailed)?  saved,TResult Function()?  deleted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.repeat,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts,_that.budgetPreview,_that.scanning,_that.scanFill);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case AddTransactionDeleted() when deleted != null:
+return saved(_that.transaction,_that.receiptAttachFailed);case AddTransactionDeleted() when deleted != null:
 return deleted();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return deleted();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)  editing,required TResult Function( Transaction transaction)  saved,required TResult Function()  deleted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)  editing,required TResult Function( Transaction transaction,  bool receiptAttachFailed)  saved,required TResult Function()  deleted,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing():
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.repeat,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts,_that.budgetPreview,_that.scanning,_that.scanFill);case AddTransactionSaved():
-return saved(_that.transaction);case AddTransactionDeleted():
+return saved(_that.transaction,_that.receiptAttachFailed);case AddTransactionDeleted():
 return deleted();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return deleted();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)?  editing,TResult? Function( Transaction transaction)?  saved,TResult? Function()?  deleted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AddTransactionType type,  String amountInput,  String? categoryId,  String? fundId,  Payer payer,  DateTime date,  String note,  Frequency? repeat,  bool submitting,  List<Category> categories,  List<Fund> funds,  String? partnerName,  int? fundBalance,  String? errorCode,  List<Attachment> receipts,  MonthlyBudgetPreview? budgetPreview,  bool scanning,  ScanFill? scanFill)?  editing,TResult? Function( Transaction transaction,  bool receiptAttachFailed)?  saved,TResult? Function()?  deleted,}) {final _that = this;
 switch (_that) {
 case AddTransactionEditing() when editing != null:
 return editing(_that.type,_that.amountInput,_that.categoryId,_that.fundId,_that.payer,_that.date,_that.note,_that.repeat,_that.submitting,_that.categories,_that.funds,_that.partnerName,_that.fundBalance,_that.errorCode,_that.receipts,_that.budgetPreview,_that.scanning,_that.scanFill);case AddTransactionSaved() when saved != null:
-return saved(_that.transaction);case AddTransactionDeleted() when deleted != null:
+return saved(_that.transaction,_that.receiptAttachFailed);case AddTransactionDeleted() when deleted != null:
 return deleted();case _:
   return null;
 
@@ -302,10 +302,11 @@ as ScanFill?,
 
 
 class AddTransactionSaved implements AddTransactionState {
-  const AddTransactionSaved(this.transaction);
+  const AddTransactionSaved(this.transaction, {this.receiptAttachFailed = false});
   
 
  final  Transaction transaction;
+@JsonKey() final  bool receiptAttachFailed;
 
 /// Create a copy of AddTransactionState
 /// with the given fields replaced by the non-null parameter values.
@@ -317,18 +318,18 @@ $AddTransactionSavedCopyWith<AddTransactionSaved> get copyWith => _$AddTransacti
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionSaved&&(identical(other.transaction, transaction) || other.transaction == transaction));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AddTransactionSaved&&(identical(other.transaction, transaction) || other.transaction == transaction)&&(identical(other.receiptAttachFailed, receiptAttachFailed) || other.receiptAttachFailed == receiptAttachFailed));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,transaction);
+    return Object.hash(runtimeType,transaction,receiptAttachFailed);
 }
 
 @override
 String toString() {
-    return 'AddTransactionState.saved(transaction: $transaction)';
+    return 'AddTransactionState.saved(transaction: $transaction, receiptAttachFailed: $receiptAttachFailed)';
 }
 
 
@@ -339,7 +340,7 @@ abstract mixin class $AddTransactionSavedCopyWith<$Res> implements $AddTransacti
   factory $AddTransactionSavedCopyWith(AddTransactionSaved value, $Res Function(AddTransactionSaved) _then) = _$AddTransactionSavedCopyWithImpl;
 @useResult
 $Res call({
- Transaction transaction
+ Transaction transaction, bool receiptAttachFailed
 });
 
 
@@ -356,10 +357,11 @@ class _$AddTransactionSavedCopyWithImpl<$Res>
 
 /// Create a copy of AddTransactionState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? transaction = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? transaction = null,Object? receiptAttachFailed = null,}) {
   return _then(AddTransactionSaved(
 null == transaction ? _self.transaction : transaction // ignore: cast_nullable_to_non_nullable
-as Transaction,
+as Transaction,receiptAttachFailed: null == receiptAttachFailed ? _self.receiptAttachFailed : receiptAttachFailed // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

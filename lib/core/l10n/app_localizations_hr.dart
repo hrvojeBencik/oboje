@@ -2650,4 +2650,8 @@ class AppLocalizationsHr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Spremljeno, ali slika računa nije mogla biti priložena.';
 }

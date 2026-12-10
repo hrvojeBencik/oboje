@@ -2600,4 +2600,8 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Saved, but the receipt photo couldn\'t be attached.';
 }

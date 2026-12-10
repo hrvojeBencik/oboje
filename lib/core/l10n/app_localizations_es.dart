@@ -2620,4 +2620,8 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Guardado, pero no se pudo adjuntar la foto del recibo.';
 }

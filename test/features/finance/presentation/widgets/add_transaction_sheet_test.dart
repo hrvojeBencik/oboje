@@ -1,14 +1,18 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/util/money.dart';
+import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
+import 'package:oboje_app/features/attachments/domain/repositories/attachments_repository.dart';
 import 'package:oboje_app/shared/widgets/app_amount_numpad.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/db/converters.dart'
-    show CategoryKind, Frequency, Payer, TransactionType;
+    show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -672,6 +676,146 @@ void main() {
       expect(find.byKey(const Key('scanReceiptChip')), findsNothing);
       await disposeTree(tester);
     });
+
+    testWidgets('Save is disabled while a scan is running', (tester) async {
+      usePlus(plus: true);
+      await seedCategory(tester, 'Groceries');
+      final ocrCompleter = Completer<List<RecognizedLine>>();
+      getIt.unregister<TextRecognizer>();
+      getIt.registerSingleton<TextRecognizer>(
+        _PausedTextRecognizer(ocrCompleter),
+      );
+
+      await pumpSheetOpener(tester);
+      await typeKeys(tester, ['5']);
+      expect(button(tester, 'Add expense').onPressed, isNotNull);
+
+      await tapChip(tester, 'scanReceiptChip');
+      await tester.tap(find.text('Take photo'));
+      // Let the chooser bottom sheet close and FakePhotoPicker's real file IO
+      // finish so the cubit enters `scanning: true`.
+      for (
+        var i = 0;
+        i < 100 && button(tester, 'Add expense').onPressed != null;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(button(tester, 'Add expense').onPressed, isNull);
+
+      ocrCompleter.complete(const [RecognizedLine('TOTAL 12,50')]);
+      for (
+        var i = 0;
+        i < 100 && button(tester, 'Add expense').onPressed == null;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      expect(button(tester, 'Add expense').onPressed, isNotNull);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets(
+      'dismissing without saving inserts no attachments and deletes temp file',
+      (tester) async {
+        usePlus(plus: true);
+        await useTempAttachments(tester);
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+        await pumpSheetOpener(tester);
+
+        await scanAndWait(tester);
+        final String tempPath =
+            (getIt<TextRecognizer>() as FakeTextRecognizer).lastPath!;
+        expect(File(tempPath).existsSync(), isTrue);
+
+        // No rows inserted into Drift before Save.
+        final List<AttachmentRow> beforeClose =
+            await tester.runAsync(
+                  () => getIt<AppDatabase>()
+                      .select(getIt<AppDatabase>().attachments)
+                      .get(),
+                )
+                as List<AttachmentRow>;
+        expect(beforeClose, isEmpty);
+
+        await tester.tap(find.byKey(const Key('closeTransactionButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 100 && File(tempPath).existsSync(); i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+
+        final List<AttachmentRow> afterClose =
+            await tester.runAsync(
+                  () => getIt<AppDatabase>()
+                      .select(getIt<AppDatabase>().attachments)
+                      .get(),
+                )
+                as List<AttachmentRow>;
+        expect(afterClose, isEmpty);
+        expect(File(tempPath).existsSync(), isFalse);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets(
+      'if attaching a receipt fails on save, the expense stays and the user is told',
+      (tester) async {
+        usePlus(plus: true);
+        await seedCategory(tester, 'Groceries');
+        final AttachmentsRepository realAttachments =
+            getIt<AttachmentsRepository>();
+        getIt.unregister<AttachmentsRepository>();
+        getIt.registerSingleton<AttachmentsRepository>(
+          _FailingAddFromFileAttachments(realAttachments),
+        );
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+
+        await pumpSheetOpener(tester);
+        await scanAndWait(tester);
+
+        final AppLocalizations l10n = AppLocalizations.of(
+          tester.element(find.byType(AddTransactionSheet)),
+        );
+
+        await tester.tap(primaryButton('Add expense'));
+        for (
+          var i = 0;
+          i < 100 && find.byType(AddTransactionSheet).evaluate().isNotEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AddTransactionSheet), findsNothing);
+        expect(find.text(l10n.receiptAttachFailed), findsOneWidget);
+        final List<Transaction> txns = await savedTransactions(tester);
+        expect(txns, hasLength(1));
+        expect(txns.single.amount, 1250);
+
+        await disposeTree(tester);
+      },
+    );
   });
 
   testWidgets('hides the system "Settle up" category from the picker', (
@@ -1055,4 +1199,65 @@ class _AlwaysInsufficientFunds implements AddTransactionUseCase {
     String? sourceItemId,
     Frequency? repeat,
   }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));
+}
+
+class _PausedTextRecognizer implements TextRecognizer {
+  _PausedTextRecognizer(this.completer);
+
+  final Completer<List<RecognizedLine>> completer;
+
+  @override
+  Future<List<RecognizedLine>> recognize(String imagePath) => completer.future;
+}
+
+class _FailingAddFromFileAttachments implements AttachmentsRepository {
+  _FailingAddFromFileAttachments(this._delegate);
+
+  final AttachmentsRepository _delegate;
+
+  @override
+  Stream<List<Attachment>> watchForItem(String itemId) =>
+      _delegate.watchForItem(itemId);
+
+  @override
+  Stream<List<Attachment>> watchForTransaction(String transactionId) =>
+      _delegate.watchForTransaction(transactionId);
+
+  @override
+  Future<Attachment?> addFromPicker(
+    String itemId, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  }) => _delegate.addFromPicker(
+    itemId,
+    fromCamera: fromCamera,
+    parentType: parentType,
+  );
+
+  @override
+  Future<Attachment> addFromFile(
+    String parentId,
+    XFile photo, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  }) => Future<Attachment>.error(StateError('attach failed'));
+
+  @override
+  Future<void> reparentTransactionAttachments(
+    String fromTransactionId,
+    String toTransactionId,
+  ) => _delegate.reparentTransactionAttachments(
+    fromTransactionId,
+    toTransactionId,
+  );
+
+  @override
+  Future<void> removeAllForTransaction(String transactionId) =>
+      _delegate.removeAllForTransaction(transactionId);
+
+  @override
+  Future<void> remove(String id) => _delegate.remove(id);
+
+  @override
+  Future<File?> fileFor(Attachment attachment) => _delegate.fileFor(attachment);
 }

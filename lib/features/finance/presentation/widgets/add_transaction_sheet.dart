@@ -173,8 +173,13 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   void _onState(BuildContext context, AddTransactionState state) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     switch (state) {
-      case AddTransactionSaved(:final transaction):
+      case AddTransactionSaved(:final transaction, :final receiptAttachFailed):
         AppHaptics.success();
+        if (receiptAttachFailed) {
+          ScaffoldMessenger.maybeOf(
+            context,
+          )?.showSnackBar(SnackBar(content: Text(l10n.receiptAttachFailed)));
+        }
         Navigator.of(context).pop(transaction);
       case AddTransactionDeleted():
         AppHaptics.success();
@@ -249,6 +254,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         amount > 0 &&
         (isFund ? state.fundId != null : state.categoryId != null) &&
         !state.submitting &&
+        !state.scanning &&
         !exceeds;
     final bool keyboardMode = _titleFocus.hasFocus;
     final String saveLabel = cubit.isEditing
