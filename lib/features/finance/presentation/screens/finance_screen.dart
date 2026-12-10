@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
+import '../widgets/goal_celebration_listener.dart';
 
 /// Finance tab: header with a segment-aware add action, month summary
 /// and the Transactions/Funds segments, matching
@@ -22,7 +23,7 @@ class FinanceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider<FinanceCubit>(
       create: (_) => getIt<FinanceCubit>()..start(),
-      child: const _FinanceScaffold(),
+      child: const GoalCelebrationListener(child: _FinanceScaffold()),
     );
   }
 }
