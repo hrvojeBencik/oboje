@@ -17,6 +17,7 @@ WidgetEventInput _event(
   String title,
   DateTime startsAt, {
   String id = 'ev',
+  DateTime? endsAt,
   bool allDay = false,
   String? location,
   bool personal = false,
@@ -24,6 +25,7 @@ WidgetEventInput _event(
   id: id,
   title: title,
   startsAt: startsAt,
+  endsAt: endsAt,
   allDay: allDay,
   location: location,
   personal: personal,
@@ -112,6 +114,37 @@ void main() {
       ).single;
       expect(e['time'], 'All day');
       expect(e['allDay'], true);
+      expect(e.containsKey('endDay'), isFalse);
+    });
+
+    test('an ongoing multi-day all-day event carries endDay and Today across remaining days', () {
+      // _now is 2026-11-17 10:00; trip runs 2026-11-16 through 2026-11-19.
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            _event(
+              'Trip',
+              DateTime(2026, 11, 16),
+              endsAt: DateTime(2026, 11, 19),
+              allDay: true,
+            ),
+          ]),
+        ),
+      ).single;
+      expect(e['day'], '2026-11-16');
+      expect(e['endDay'], '2026-11-19');
+      expect(e['when'], 'Today');
+      final List<Object?> days = e['days']! as List<Object?>;
+      expect(days.map((Object? d) => _map(d)['day']).toList(), <String>[
+        '2026-11-17',
+        '2026-11-18',
+        '2026-11-19',
+      ]);
+      expect(days.map((Object? d) => _map(d)['when']).toList(), <String>[
+        'Today',
+        'Today',
+        'Today',
+      ]);
     });
 
     test('counts calendar days: today, tomorrow, in N days', () {

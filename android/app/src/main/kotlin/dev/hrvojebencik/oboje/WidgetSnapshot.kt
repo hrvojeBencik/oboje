@@ -25,6 +25,8 @@ class UpcomingEvent(
     val title: String = json.optString("title")
     val location: String? = if (json.isNull("location")) null else json.optString("location").ifEmpty { null }
     val day: String = json.optString("day")
+    val endDay: String? = if (json.isNull("endDay")) null else json.optString("endDay").ifEmpty { null }
+    val effectiveEndDay: String get() = endDay ?: day
     val date: String = json.optString("date")
     val time: String = json.optString("time")
     val allDay: Boolean = json.optBoolean("allDay", false)
@@ -33,9 +35,13 @@ class UpcomingEvent(
     /** "Mon, 23 Nov · 18:30" (or "· All day"). */
     val dateLine: String = "$date · $time"
 
+    /** Ongoing multi-day events group under [today] instead of a past start day. */
+    fun displayDay(today: String): String =
+        if (day < today && effectiveEndDay >= today) today else day
+
     /** "Today", "Tomorrow", or the formatted calendar date ("Wed, 16 Dec"). */
     fun dayLabel(today: String, tomorrow: String, todayText: String, tomorrowText: String): String =
-        when (day) {
+        when (displayDay(today)) {
             today -> todayText
             tomorrow -> tomorrowText
             else -> date
@@ -52,7 +58,7 @@ class UpcomingEvent(
             }
         }
         match ?: when {
-            todayText != null && day == today -> todayText
+            todayText != null && day <= today && effectiveEndDay >= today -> todayText
             tomorrowText != null && tomorrow.isNotEmpty() && day == tomorrow -> tomorrowText
             else -> json.optString("when")
         }
@@ -90,7 +96,9 @@ class WidgetSnapshot(private val json: JSONObject?) {
         for (i in 0 until array.length()) {
             if (result.size >= limit) break
             val event = array.optJSONObject(i) ?: continue
-            if (event.optString("day") >= today) {
+            val rawEndDay = if (event.isNull("endDay")) "" else event.optString("endDay")
+            val effectiveEnd = rawEndDay.ifEmpty { event.optString("day") }
+            if (effectiveEnd >= today) {
                 result.add(UpcomingEvent(event, today, tomorrow, todayText, tomorrowText))
             }
         }

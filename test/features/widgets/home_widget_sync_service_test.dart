@@ -145,19 +145,22 @@ void main() {
   Event event(
     String id,
     DateTime startsAt, {
+    DateTime? endsAt,
     bool allDay = false,
     RepeatRule repeat = RepeatRule.never,
     String? location,
     bool isPersonal = false,
+    String createdBy = 'u1',
   }) => Event(
     id: id,
     title: 'Title $id',
     startsAt: startsAt,
+    endsAt: endsAt,
     allDay: allDay,
     location: location,
     repeatRule: repeat,
     isPersonal: isPersonal,
-    createdBy: 'u1',
+    createdBy: createdBy,
     updatedAt: DateTime(2026, 11),
   );
 
@@ -310,6 +313,30 @@ void main() {
         .toList();
     expect(refreshedIos, contains('ObojeUpcomingWidget'));
     expect(refreshedIos, contains('ObojeNextDateWidget'));
+  });
+
+  test('ongoing multi-day all-day event stays in the widget snapshot with endDay', () async {
+    // clock is 2026-11-17 10:00; trip started yesterday and runs through Nov 20.
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event(
+          'trip',
+          DateTime(2026, 11, 16),
+          endsAt: DateTime(2026, 11, 20),
+          allDay: true,
+        ),
+      ]),
+    );
+    pair();
+    await settle();
+
+    final Map<String, Object?> e =
+        (lastSnapshot()['events']! as List<Object?>).single!
+            as Map<String, Object?>;
+    expect(e['id'], 'trip');
+    expect(e['day'], '2026-11-16');
+    expect(e['endDay'], '2026-11-20');
+    expect(e['when'], 'Today');
   });
 }
 

@@ -108,7 +108,8 @@ class UpcomingWidgetProvider : HomeWidgetProvider() {
                         continue
                     }
 
-                    val startsNewDay = event.day != lastDay
+                    val eventDay = event.displayDay(today)
+                    val startsNewDay = eventDay != lastDay
                     val dayHeaderCost = if (startsNewDay) 19 else 0
                     val showLocation = tall && !event.location.isNullOrEmpty()
                     val rowCost = if (showLocation) 34 else 22
@@ -122,7 +123,7 @@ class UpcomingWidgetProvider : HomeWidgetProvider() {
 
                     remainingDp -= (dayHeaderCost + rowCost)
                     rendered++
-                    lastDay = event.day
+                    lastDay = eventDay
 
                     views.setViewVisibility(slot.container, View.VISIBLE)
                     if (startsNewDay) {
@@ -131,7 +132,7 @@ class UpcomingWidgetProvider : HomeWidgetProvider() {
                             slot.day,
                             event.dayLabel(today, tomorrow, snapshot.todayText, snapshot.tomorrowText),
                         )
-                        views.setTextColor(slot.day, if (event.day == today) accentColor else mutedColor)
+                        views.setTextColor(slot.day, if (eventDay == today) accentColor else mutedColor)
                     } else {
                         views.setViewVisibility(slot.day, View.GONE)
                     }

@@ -14,8 +14,8 @@ part 'events_dao.g.dart';
 class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
   EventsDao(super.db);
 
-  /// Events for [partnershipId] starting at or after [from], soonest
-  /// first, excluding soft-deleted.
+  /// Events for [partnershipId] starting or still running at or after [from],
+  /// soonest first, excluding soft-deleted.
   Stream<List<EventRow>> watchUpcoming(String partnershipId, DateTime from) {
     return (select(events)
           ..where(
@@ -23,6 +23,7 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
                 t.partnershipId.equals(partnershipId) &
                 t.deletedAt.isNull() &
                 (t.startsAt.isBiggerOrEqualValue(from) |
+                    t.endsAt.isBiggerOrEqualValue(from) |
                     t.repeatRule.equalsValue(RepeatRule.never).not()),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.startsAt)]))

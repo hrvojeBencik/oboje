@@ -26,6 +26,8 @@ struct Snapshot: Codable {
         let personal: Bool?
         /// The event's own day, yyyy-MM-dd, device-local.
         let day: String
+        /// For multi-day events, the inclusive last covered day (yyyy-MM-dd).
+        let endDay: String?
         let date: String
         /// "18:30", or "All day" for an all-day event.
         let time: String
@@ -36,6 +38,13 @@ struct Snapshot: Codable {
         let days: [Day]
 
         var isPersonal: Bool { personal ?? false }
+        var effectiveEndDay: String { endDay ?? day }
+
+        /// The day this event should appear under on [todayKey]: ongoing
+        /// multi-day events clamp to today instead of showing a past start day.
+        func displayDay(on todayKey: String) -> String {
+            day < todayKey && effectiveEndDay >= todayKey ? todayKey : day
+        }
 
         /// The countdown for [date]'s calendar day.
         func when(on date: Date, strings: Strings? = nil) -> String {
@@ -44,7 +53,7 @@ struct Snapshot: Codable {
                 return exact
             }
             if let strings {
-                if day == key { return strings.todayText }
+                if day <= key && effectiveEndDay >= key { return strings.todayText }
                 if day == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
             }
             return when
@@ -52,8 +61,10 @@ struct Snapshot: Codable {
 
         /// Relative day label on [date]: "Today", "Tomorrow", or formatted date ("Wed, 16 Dec").
         func dayLabel(on date: Date, strings: Strings) -> String {
-            if day == Snapshot.dayKey(date) { return strings.todayText }
-            if day == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
+            let todayKey = Snapshot.dayKey(date)
+            let shown = displayDay(on: todayKey)
+            if shown == todayKey { return strings.todayText }
+            if shown == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
             return self.date
         }
 
@@ -115,17 +126,17 @@ struct Snapshot: Codable {
     let list: ShoppingList?
     let strings: Strings
 
-    /// The first event whose day has not passed on [date]'s calendar day,
+    /// The first event whose last day has not passed on [date]'s calendar day,
     /// so the widget moves on to the following one by itself.
     func upcoming(on date: Date) -> Event? {
         let key = Snapshot.dayKey(date)
-        return events.first(where: { $0.day >= key })
+        return events.first(where: { $0.effectiveEndDay >= key })
     }
 
-    /// Up to [limit] events whose day has not passed on [date]'s calendar day.
+    /// Up to [limit] events whose last day has not passed on [date]'s calendar day.
     func upcomingEvents(on date: Date, limit: Int) -> [Event] {
         let key = Snapshot.dayKey(date)
-        return Array(events.filter { $0.day >= key }.prefix(limit))
+        return Array(events.filter { $0.effectiveEndDay >= key }.prefix(limit))
     }
 
     /// Up to [limit] upcoming events grouped in order by calendar day.
@@ -134,7 +145,8 @@ struct Snapshot: Codable {
         let list = upcomingEvents(on: date, limit: limit)
         var groups: [DayGroup] = []
         for event in list {
-            if let last = groups.last, last.dayKey == event.day {
+            let eventDay = event.displayDay(on: todayKey)
+            if let last = groups.last, last.dayKey == eventDay {
                 groups[groups.count - 1] = DayGroup(
                     dayKey: last.dayKey,
                     label: last.label,
@@ -144,9 +156,9 @@ struct Snapshot: Codable {
             } else {
                 groups.append(
                     DayGroup(
-                        dayKey: event.day,
+                        dayKey: eventDay,
                         label: event.dayLabel(on: date, strings: strings),
-                        isToday: event.day == todayKey,
+                        isToday: eventDay == todayKey,
                         events: [event]
                     )
                 )

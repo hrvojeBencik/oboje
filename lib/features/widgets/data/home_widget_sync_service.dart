@@ -243,6 +243,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
             id: o.event.id,
             title: o.event.title,
             startsAt: o.start,
+            endsAt: o.isMultiDay ? o.lastDay : null,
             allDay: o.allDay,
             location: o.event.location,
             personal: o.event.isPersonal,

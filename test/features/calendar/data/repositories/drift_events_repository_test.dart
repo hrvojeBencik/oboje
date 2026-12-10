@@ -174,4 +174,30 @@ void main() {
       expect(upcoming.map((e) => e.id), [series.id]);
     },
   );
+
+  test(
+    'watchUpcoming keeps an ongoing multi-day event on day 2+ until after endsAt',
+    () async {
+      final DateTime day1 = DateTime(2026, 12, 10);
+      final DateTime day2 = DateTime(2026, 12, 11);
+      final DateTime day5 = DateTime(2026, 12, 14);
+      final DateTime day6 = DateTime(2026, 12, 15);
+      final trip = await repository.addEvent(
+        title: 'Vienna trip',
+        startsAt: day1,
+        endsAt: day5,
+        allDay: true,
+      );
+
+      expect(
+        (await repository.watchUpcoming(day2).first).map((e) => e.id),
+        [trip.id],
+      );
+      expect(
+        (await repository.watchUpcoming(day5).first).map((e) => e.id),
+        [trip.id],
+      );
+      expect(await repository.watchUpcoming(day6).first, isEmpty);
+    },
+  );
 }
