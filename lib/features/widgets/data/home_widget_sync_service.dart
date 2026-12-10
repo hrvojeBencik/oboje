@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
+import 'package:home_widget/home_widget.dart' show HomeWidgetInfo;
 import 'package:injectable/injectable.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/plus/plus_access.dart';
+import '../../../core/prefs/hint_store.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../../core/session/last_used_list.dart';
 import '../../../core/util/clock.dart';
@@ -47,6 +50,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     this._locale,
     this._clock,
     this._plus,
+    this._hints,
   );
 
   final SessionCubit _session;
@@ -59,8 +63,10 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   final LocaleCubit _locale;
   final Clock _clock;
   final PlusAccess _plus;
+  final HintStore _hints;
 
   bool _started = false;
+  bool _reportingInstalled = false;
   String? _attachedPartnershipId;
   StreamSubscription<SessionState>? _sessionSub;
   StreamSubscription<List<Event>>? _eventsSub;
@@ -192,7 +198,38 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     // so a half-loaded state never reads as "no dates" or "no lists".
     if (_events == null || _lists == null) return;
     if (_itemsListId != null && _items == null) return;
-    _writer.schedule(() => _encode(_Paired(this)));
+    _writer.schedule(
+      () => _encode(_Paired(this)),
+      onWritten: _reportInstalledWidgets,
+    );
+  }
+
+  void _reportInstalledWidgets() {
+    if (_reportingInstalled || _attachedPartnershipId == null) return;
+    _reportingInstalled = true;
+    unawaited(_doReportInstalledWidgets());
+  }
+
+  Future<void> _doReportInstalledWidgets() async {
+    try {
+      final DateTime now = _clock.now();
+      final String day =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final String key = 'widgets_installed_$day';
+      if (await _hints.isClaimed(key)) return;
+      final List<HomeWidgetInfo>? installed = await _writer
+          .getInstalledWidgets();
+      if (installed == null) return;
+      if (!await _hints.claim(key)) return;
+      Analytics.track(
+        AnalyticsEvent.widgetsInstalled,
+        props: installedWidgetCounts(installed),
+      );
+    } catch (_) {
+      // Never block or throw.
+    } finally {
+      _reportingInstalled = false;
+    }
   }
 
   /// Rewrites the snapshot right away, e.g. when the app goes to the

@@ -163,4 +163,10 @@ abstract final class AnalyticsEvent {
   // Goal celebration (1.1).
   /// A reached savings goal celebration sheet was shown on this device.
   static const String goalCelebrated = 'goal.celebrated';
+
+  // Widgets (1.1).
+  /// At most once per calendar day per device: counts of installed Oboje
+  /// home-screen widgets (`nextDate`, `upcoming`, `shopping`, `quickExpense`,
+  /// and `total`).
+  static const String widgetsInstalled = 'widgets.installed';
 }

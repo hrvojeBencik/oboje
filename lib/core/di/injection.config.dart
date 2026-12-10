@@ -1202,20 +1202,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i996.PushRegistrar>(),
       ),
     );
-    gh.lazySingleton<_i514.HomeWidgetSyncService>(
-      () => _i514.HomeWidgetSyncService(
-        gh<_i350.SessionCubit>(),
-        gh<_i888.HomeWidgetWriter>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i216.WatchItemsUseCase>(),
-        gh<_i365.LastUsedList>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i303.LocaleCubit>(),
-        gh<_i34.Clock>(),
-        gh<_i926.PlusAccess>(),
-      ),
-    );
     gh.factoryParam<_i382.ItemDetailCubit, String, dynamic>(
       (itemId, _) => _i382.ItemDetailCubit(
         itemId,
@@ -1275,6 +1261,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i886.AttachmentsRepository>(),
         gh<_i101.PhotoPicker>(),
         gh<_i795.TextRecognizer>(),
+      ),
+    );
+    gh.lazySingleton<_i514.HomeWidgetSyncService>(
+      () => _i514.HomeWidgetSyncService(
+        gh<_i350.SessionCubit>(),
+        gh<_i888.HomeWidgetWriter>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i216.WatchItemsUseCase>(),
+        gh<_i365.LastUsedList>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i504.HintStore>(),
       ),
     );
     gh.factory<_i145.ProfileSetupCubit>(
