@@ -3833,6 +3833,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Events keep the date you picked, and countdowns are right.'**
   String get whatsNew110CalendarFixesBody;
+
+  /// Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week together'**
+  String get checkinCardTitle;
+
+  /// Title of the Home card that opens the weekly check-in, for someone using the app on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week'**
+  String get checkinCardTitleSolo;
+
+  /// Body of the Home card that opens the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back at the week and ahead to the next. It takes two minutes.'**
+  String get checkinCardBody;
+
+  /// Button on the Home card that starts the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get checkinCardAction;
+
+  /// Button in the weekly check-in that skips ahead to the last page.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get checkinSkip;
+
+  /// Shown in the weekly check-in when the week could not be put together.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not put your week together. Try again in a moment.'**
+  String get checkinLoadError;
+
+  /// Small heading above the savings goals page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get checkinSectionGoals;
+
+  /// Headline of the first page of the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your week together'**
+  String get checkinWeekHeadline;
+
+  /// Headline of the first page of the weekly check-in, for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your week'**
+  String get checkinWeekHeadlineSolo;
+
+  /// Number of calendar events that happened in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}} on the calendar'**
+  String checkinEvents(int count);
+
+  /// Shown after a short list of titles when there are more, e.g. +2 more.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String checkinMore(int count);
+
+  /// Number of list items ticked off in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item ticked off} other{{count} items ticked off}}'**
+  String checkinTicked(int count);
+
+  /// Who ticked off how many items: the user first, then the partner by first name.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {me} · {name}: {partner}'**
+  String checkinTickedSplit(int me, int partner, String name);
+
+  /// Number of new list items added in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new item added} other{{count} new items added}}'**
+  String checkinAdded(int count);
+
+  /// Total spent in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent this week'**
+  String checkinMoneyHeadline(String amount);
+
+  /// How many expenses the weekly total is made of.
+  ///
+  /// In en, this message translates to:
+  /// **'across {count, plural, =1{1 expense} other{{count} expenses}}'**
+  String checkinMoneyExpenses(int count);
+
+  /// The category with the most spending in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest category: {category} ({amount})'**
+  String checkinMoneyTop(String category, String amount);
+
+  /// Position against the monthly spending limit while money is left; month is the full month name.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left for the rest of {month}, ≈ {perDay} a day'**
+  String checkinBudgetLeft(String amount, String month, String perDay);
+
+  /// Position against the monthly spending limit when too little is left for a daily figure.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left for the rest of {month}'**
+  String checkinBudgetLeftOnly(String amount, String month);
+
+  /// Shown when spending is above the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over your limit for {month}'**
+  String checkinBudgetOver(String amount, String month);
+
+  /// Shown when spending is exactly at the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your limit for {month} is used up'**
+  String checkinBudgetUsedUp(String month);
+
+  /// Headline of the savings goals page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'How your goals are doing'**
+  String get checkinGoalsHeadline;
+
+  /// Signed amount a savings goal moved in the past week, e.g. +€20,00.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this week'**
+  String checkinGoalDelta(String amount);
+
+  /// How far along a savings goal is.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the way there'**
+  String checkinGoalProgress(int percent);
+
+  /// A savings goal that has reached its target.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get checkinGoalReached;
+
+  /// A savings goal that reached its target during the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached this week'**
+  String get checkinGoalCrossed;
+
+  /// Headline of the next-week page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'A look at the week ahead'**
+  String get checkinAheadHeadline;
+
+  /// Label above next week’s calendar events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get checkinAheadEvents;
+
+  /// Label above next week’s recurring payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments due'**
+  String get checkinAheadPayments;
+
+  /// Label above next week’s list items that have a due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Items due'**
+  String get checkinAheadItems;
+
+  /// Title of the weekly check-in page shown when almost nothing happened.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet week'**
+  String get checkinQuietTitle;
+
+  /// Friendly line shown instead of zeros when almost nothing happened.
+  ///
+  /// In en, this message translates to:
+  /// **'Not much to report, and that is perfectly fine. Enjoy the calm.'**
+  String get checkinQuietBody;
+
+  /// Title of the last page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get checkinDoneTitle;
+
+  /// Closing line of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'See you next Sunday.'**
+  String get checkinDoneBody;
+
+  /// Title of the Sunday notification that opens the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week together is ready'**
+  String get checkinNotificationTitle;
+
+  /// Title of the Sunday notification that opens the weekly check-in, for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is ready'**
+  String get checkinNotificationTitleSolo;
+
+  /// Body of the Sunday weekly check-in notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Take two minutes to look back and ahead.'**
+  String get checkinNotificationBody;
+
+  /// Settings switch for the Sunday 19:00 weekly check-in reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in on Sundays'**
+  String get notifWeeklyCheckin;
 }
 
 class _AppLocalizationsDelegate

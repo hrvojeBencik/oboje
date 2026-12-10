@@ -2221,4 +2221,174 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get whatsNew110CalendarFixesBody =>
       'Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.';
+
+  @override
+  String get checkinCardTitle => 'A semana de vocês';
+
+  @override
+  String get checkinCardTitleSolo => 'Sua semana';
+
+  @override
+  String get checkinCardBody =>
+      'Olhe para a semana que passou e para a próxima. Leva só dois minutos.';
+
+  @override
+  String get checkinCardAction => 'Começar';
+
+  @override
+  String get checkinSkip => 'Pular';
+
+  @override
+  String get checkinLoadError =>
+      'Não foi possível montar sua semana. Tente de novo daqui a pouco.';
+
+  @override
+  String get checkinSectionGoals => 'Metas de economia';
+
+  @override
+  String get checkinWeekHeadline => 'Veja a semana de vocês';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'Veja sua semana';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return '$_temp0 no calendário';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count mais';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens concluídos',
+      one: '1 item concluído',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Você: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens novos adicionados',
+      one: '1 item novo adicionado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return '$amount gastos esta semana';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count despesas',
+      one: '1 despesa',
+    );
+    return 'em $_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'Maior categoria: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return 'Restam $amount para o resto de $month, ≈ $perDay por dia';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return 'Restam $amount para o resto de $month';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$amount acima do limite de $month';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return 'O limite de $month foi atingido';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Como estão suas metas';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return '$amount esta semana';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '$percent% alcançado';
+  }
+
+  @override
+  String get checkinGoalReached => 'Meta alcançada';
+
+  @override
+  String get checkinGoalCrossed => 'Alcançada esta semana';
+
+  @override
+  String get checkinAheadHeadline => 'Uma olhada na semana que vem';
+
+  @override
+  String get checkinAheadEvents => 'Eventos';
+
+  @override
+  String get checkinAheadPayments => 'Pagamentos a vencer';
+
+  @override
+  String get checkinAheadItems => 'Itens com prazo';
+
+  @override
+  String get checkinQuietTitle => 'Uma semana tranquila';
+
+  @override
+  String get checkinQuietBody =>
+      'Não há muito a contar, e está tudo bem. Aproveite a calma.';
+
+  @override
+  String get checkinDoneTitle => 'Tudo em dia';
+
+  @override
+  String get checkinDoneBody => 'Até domingo que vem.';
+
+  @override
+  String get checkinNotificationTitle => 'A semana de vocês está pronta';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Sua semana está pronta';
+
+  @override
+  String get checkinNotificationBody =>
+      'Reserve dois minutos para olhar para trás e para a frente.';
+
+  @override
+  String get notifWeeklyCheckin => 'Check-in semanal aos domingos';
 }

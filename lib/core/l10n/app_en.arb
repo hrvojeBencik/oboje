@@ -1224,5 +1224,248 @@
   "whatsNew110CalendarFixesBody": "Events keep the date you picked, and countdowns are right.",
   "@whatsNew110CalendarFixesBody": {
     "description": "Release 1.1.0 highlight description for calendar date and countdown fixes."
+  },
+  "checkinCardTitle": "Your week together",
+  "@checkinCardTitle": {
+    "description": "Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple."
+  },
+  "checkinCardTitleSolo": "Your week",
+  "@checkinCardTitleSolo": {
+    "description": "Title of the Home card that opens the weekly check-in, for someone using the app on their own."
+  },
+  "checkinCardBody": "Look back at the week and ahead to the next. It takes two minutes.",
+  "@checkinCardBody": {
+    "description": "Body of the Home card that opens the weekly check-in."
+  },
+  "checkinCardAction": "Start",
+  "@checkinCardAction": {
+    "description": "Button on the Home card that starts the weekly check-in."
+  },
+  "checkinSkip": "Skip",
+  "@checkinSkip": {
+    "description": "Button in the weekly check-in that skips ahead to the last page."
+  },
+  "checkinLoadError": "Could not put your week together. Try again in a moment.",
+  "@checkinLoadError": {
+    "description": "Shown in the weekly check-in when the week could not be put together."
+  },
+  "checkinSectionGoals": "Savings goals",
+  "@checkinSectionGoals": {
+    "description": "Small heading above the savings goals page of the weekly check-in."
+  },
+  "checkinWeekHeadline": "Here is your week together",
+  "@checkinWeekHeadline": {
+    "description": "Headline of the first page of the weekly check-in, for a couple."
+  },
+  "checkinWeekHeadlineSolo": "Here is your week",
+  "@checkinWeekHeadlineSolo": {
+    "description": "Headline of the first page of the weekly check-in, for someone on their own."
+  },
+  "checkinEvents": "{count, plural, =1{1 event} other{{count} events}} on the calendar",
+  "@checkinEvents": {
+    "description": "Number of calendar events that happened in the past week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinMore": "+{count} more",
+  "@checkinMore": {
+    "description": "Shown after a short list of titles when there are more, e.g. +2 more.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinTicked": "{count, plural, =1{1 item ticked off} other{{count} items ticked off}}",
+  "@checkinTicked": {
+    "description": "Number of list items ticked off in the past week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinTickedSplit": "You: {me} · {name}: {partner}",
+  "@checkinTickedSplit": {
+    "description": "Who ticked off how many items: the user first, then the partner by first name.",
+    "placeholders": {
+      "me": {
+        "type": "int"
+      },
+      "partner": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinAdded": "{count, plural, =1{1 new item added} other{{count} new items added}}",
+  "@checkinAdded": {
+    "description": "Number of new list items added in the past week.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinMoneyHeadline": "{amount} spent this week",
+  "@checkinMoneyHeadline": {
+    "description": "Total spent in the past week.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinMoneyExpenses": "across {count, plural, =1{1 expense} other{{count} expenses}}",
+  "@checkinMoneyExpenses": {
+    "description": "How many expenses the weekly total is made of.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinMoneyTop": "Biggest category: {category} ({amount})",
+  "@checkinMoneyTop": {
+    "description": "The category with the most spending in the past week.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinBudgetLeft": "{amount} left for the rest of {month}, ≈ {perDay} a day",
+  "@checkinBudgetLeft": {
+    "description": "Position against the monthly spending limit while money is left; month is the full month name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "perDay": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinBudgetLeftOnly": "{amount} left for the rest of {month}",
+  "@checkinBudgetLeftOnly": {
+    "description": "Position against the monthly spending limit when too little is left for a daily figure.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinBudgetOver": "{amount} over your limit for {month}",
+  "@checkinBudgetOver": {
+    "description": "Shown when spending is above the monthly limit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinBudgetUsedUp": "Your limit for {month} is used up",
+  "@checkinBudgetUsedUp": {
+    "description": "Shown when spending is exactly at the monthly limit.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinGoalsHeadline": "How your goals are doing",
+  "@checkinGoalsHeadline": {
+    "description": "Headline of the savings goals page of the weekly check-in."
+  },
+  "checkinGoalDelta": "{amount} this week",
+  "@checkinGoalDelta": {
+    "description": "Signed amount a savings goal moved in the past week, e.g. +€20,00.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "checkinGoalProgress": "{percent}% of the way there",
+  "@checkinGoalProgress": {
+    "description": "How far along a savings goal is.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "checkinGoalReached": "Goal reached",
+  "@checkinGoalReached": {
+    "description": "A savings goal that has reached its target."
+  },
+  "checkinGoalCrossed": "Goal reached this week",
+  "@checkinGoalCrossed": {
+    "description": "A savings goal that reached its target during the past week."
+  },
+  "checkinAheadHeadline": "A look at the week ahead",
+  "@checkinAheadHeadline": {
+    "description": "Headline of the next-week page of the weekly check-in."
+  },
+  "checkinAheadEvents": "Events",
+  "@checkinAheadEvents": {
+    "description": "Label above next week’s calendar events."
+  },
+  "checkinAheadPayments": "Payments due",
+  "@checkinAheadPayments": {
+    "description": "Label above next week’s recurring payments."
+  },
+  "checkinAheadItems": "Items due",
+  "@checkinAheadItems": {
+    "description": "Label above next week’s list items that have a due date."
+  },
+  "checkinQuietTitle": "A quiet week",
+  "@checkinQuietTitle": {
+    "description": "Title of the weekly check-in page shown when almost nothing happened."
+  },
+  "checkinQuietBody": "Not much to report, and that is perfectly fine. Enjoy the calm.",
+  "@checkinQuietBody": {
+    "description": "Friendly line shown instead of zeros when almost nothing happened."
+  },
+  "checkinDoneTitle": "All caught up",
+  "@checkinDoneTitle": {
+    "description": "Title of the last page of the weekly check-in."
+  },
+  "checkinDoneBody": "See you next Sunday.",
+  "@checkinDoneBody": {
+    "description": "Closing line of the weekly check-in."
+  },
+  "checkinNotificationTitle": "Your week together is ready",
+  "@checkinNotificationTitle": {
+    "description": "Title of the Sunday notification that opens the weekly check-in, for a couple."
+  },
+  "checkinNotificationTitleSolo": "Your week is ready",
+  "@checkinNotificationTitleSolo": {
+    "description": "Title of the Sunday notification that opens the weekly check-in, for someone on their own."
+  },
+  "checkinNotificationBody": "Take two minutes to look back and ahead.",
+  "@checkinNotificationBody": {
+    "description": "Body of the Sunday weekly check-in notification."
+  },
+  "notifWeeklyCheckin": "Weekly check-in on Sundays",
+  "@notifWeeklyCheckin": {
+    "description": "Settings switch for the Sunday 19:00 weekly check-in reminder."
   }
 }
