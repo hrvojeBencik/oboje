@@ -29,3 +29,42 @@ extension ReminderOptionMinutes on ReminderOption {
     _ => ReminderOption.none,
   };
 }
+
+/// Local hour (09:00) at which reminders for all-day events fire.
+const int allDayReminderHour = 9;
+
+/// Computes the local wall-clock instant a reminder should fire for one
+/// occurrence starting at [occurrenceStart].
+///
+/// - Whole-day leads (e.g. 1 day, 1 week) use calendar-day arithmetic so DST
+///   transitions never shift the reminder by an hour or an extra day.
+/// - All-day events anchor at [allDayReminderHour]:00 local, with the lead
+///   counted in whole days before; sub-day leads ("15 min", "1 hour") fire at
+///   09:00 on the event's own day.
+DateTime reminderFireTime({
+  required DateTime occurrenceStart,
+  required bool allDay,
+  required int reminderMinutes,
+}) {
+  final DateTime local = occurrenceStart.toLocal();
+  if (allDay) {
+    final int daysBefore = reminderMinutes ~/ 1440;
+    return DateTime(
+      local.year,
+      local.month,
+      local.day - daysBefore,
+      allDayReminderHour,
+    );
+  }
+  if (reminderMinutes >= 1440 && reminderMinutes % 1440 == 0) {
+    final int daysBefore = reminderMinutes ~/ 1440;
+    return DateTime(
+      local.year,
+      local.month,
+      local.day - daysBefore,
+      local.hour,
+      local.minute,
+    );
+  }
+  return local.subtract(Duration(minutes: reminderMinutes));
+}

@@ -145,10 +145,14 @@ class ReminderScheduler {
       for (final EventOccurrence o in occurrencesInRange(
         event,
         now,
-        horizonEnd.add(lead).add(const Duration(minutes: 1)),
+        horizonEnd.add(lead).add(const Duration(days: 1)),
         maxOccurrences: _maxScheduled,
       )) {
-        final DateTime fireAt = o.start.subtract(lead);
+        final DateTime fireAt = reminderFireTime(
+          occurrenceStart: o.start,
+          allDay: event.allDay,
+          reminderMinutes: minutes,
+        );
         if (fireAt.isAfter(now) && !fireAt.isAfter(horizonEnd)) {
           all.add(_DueReminder(event, o.start, fireAt, repeats));
         }
@@ -212,6 +216,17 @@ class ReminderScheduler {
     final AppLocalizations l10n = AppLocalizations.delegate.isSupported(locale)
         ? lookupAppLocalizations(locale)
         : lookupAppLocalizations(const Locale('en'));
+    if (event.allDay) {
+      final int daysBefore = (event.reminderMinutes ?? 0) ~/ 1440;
+      if (daysBefore <= 0) {
+        return '${l10n.today} · ${l10n.allDay}';
+      }
+      final String label = _reminderLabel(
+        l10n,
+        ReminderOptionMinutes.fromMinutes(event.reminderMinutes),
+      );
+      return l10n.reminderBody(label, l10n.allDay);
+    }
     final String label = _reminderLabel(
       l10n,
       ReminderOptionMinutes.fromMinutes(event.reminderMinutes),
