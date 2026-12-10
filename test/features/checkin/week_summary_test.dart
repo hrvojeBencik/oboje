@@ -19,13 +19,16 @@ Event _event(
   DateTime at, {
   bool allDay = false,
   RepeatRule repeat = RepeatRule.never,
+  bool isPersonal = false,
+  String createdBy = _me,
 }) => Event(
   id: title,
   title: title,
   startsAt: at,
   allDay: allDay,
   repeatRule: repeat,
-  createdBy: _me,
+  isPersonal: isPersonal,
+  createdBy: createdBy,
   updatedAt: _now,
 );
 
@@ -296,6 +299,49 @@ void main() {
       final WeekSummary s = buildWeekSummary(_inputs(partner: null), now: _now);
       expect(s.solo, isTrue);
       expect(buildWeekSummary(_inputs(), now: _now).solo, isFalse);
+    });
+
+    test('excludes partner personal events from this week and next week', () {
+      final WeekSummary s = buildWeekSummary(
+        _inputs(
+          events: [
+            _event(
+              'Partner dentist',
+              DateTime(2026, 12, 2, 10),
+              isPersonal: true,
+              createdBy: _partner,
+            ),
+            _event(
+              'My run',
+              DateTime(2026, 12, 3, 7),
+              isPersonal: true,
+              createdBy: _me,
+            ),
+            _event(
+              'Shared dinner',
+              DateTime(2026, 12, 4, 20),
+              isPersonal: false,
+              createdBy: _partner,
+            ),
+            _event(
+              'Partner next week',
+              DateTime(2026, 12, 9, 10),
+              isPersonal: true,
+              createdBy: _partner,
+            ),
+            _event(
+              'Shared next week',
+              DateTime(2026, 12, 10, 19),
+              isPersonal: false,
+              createdBy: _partner,
+            ),
+          ],
+        ),
+        now: _now,
+      );
+      expect(s.dateCount, 2);
+      expect(s.dateTitles, ['My run', 'Shared dinner']);
+      expect(s.ahead.events.map((e) => e.title), ['Shared next week']);
     });
   });
 

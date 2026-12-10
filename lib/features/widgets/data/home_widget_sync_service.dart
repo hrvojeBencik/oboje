@@ -217,10 +217,12 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
 
   WidgetInput _pairedInput(DateTime now) {
     final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final String? me = _current.userId;
     final List<EventOccurrence> upcoming =
         <EventOccurrence>[
           for (final Event event in _events ?? const <Event>[])
-            ?nextOccurrence(event, event.allDay ? startOfToday : now),
+            if (!event.isPersonal || event.createdBy == me)
+              ?nextOccurrence(event, event.allDay ? startOfToday : now),
         ]..sort((EventOccurrence a, EventOccurrence b) {
           final int byDay = a.firstDay.compareTo(b.firstDay);
           if (byDay != 0) return byDay;

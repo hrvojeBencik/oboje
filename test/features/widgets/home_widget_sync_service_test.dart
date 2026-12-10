@@ -338,6 +338,41 @@ void main() {
     expect(e['endDay'], '2026-11-20');
     expect(e['when'], 'Today');
   });
+
+  test('excludes partner personal events from widgets while keeping mine and shared', () async {
+    when(() => upcoming(any())).thenAnswer(
+      (_) => Stream<List<Event>>.value(<Event>[
+        event(
+          'partner-personal',
+          DateTime(2026, 11, 18, 9),
+          isPersonal: true,
+          createdBy: 'u2',
+        ),
+        event(
+          'my-personal',
+          DateTime(2026, 11, 18, 12),
+          isPersonal: true,
+          createdBy: 'u1',
+        ),
+        event(
+          'shared-by-partner',
+          DateTime(2026, 11, 18, 19),
+          isPersonal: false,
+          createdBy: 'u2',
+        ),
+      ]),
+    );
+    pair();
+    await settle();
+
+    expect(shownIds(), <String>['my-personal', 'shared-by-partner']);
+    final List<Map<String, Object?>> evs = <Map<String, Object?>>[
+      for (final Object? e in lastSnapshot()['events']! as List<Object?>)
+        e! as Map<String, Object?>,
+    ];
+    expect(evs[0]['personal'], true);
+    expect(evs[1]['personal'], false);
+  });
 }
 
 const AuthUser _user = AuthUser(id: 'u1', email: 'a@b.c');

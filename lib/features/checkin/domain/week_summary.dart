@@ -245,9 +245,14 @@ WeekSummary buildWeekSummary(WeekInputs inputs, {required DateTime now}) {
   final DateTime start = week.start;
   final DateTime end = week.end;
 
-  // Dates this week.
+  // Dates this week (a partner's personal event is not counted, matching
+  // the monthly recap).
+  final List<Event> visibleEvents = <Event>[
+    for (final Event e in inputs.events)
+      if (!e.isPersonal || e.createdBy == inputs.myUserId) e,
+  ];
   final List<EventOccurrence> thisWeek = _occurrences(
-    inputs.events,
+    visibleEvents,
     start,
     end,
   );
@@ -362,7 +367,7 @@ WeekSummary buildWeekSummary(WeekInputs inputs, {required DateTime now}) {
   // Next week.
   final List<AheadEvent> ahead = <AheadEvent>[
     for (final EventOccurrence o in _occurrences(
-      inputs.events,
+      visibleEvents,
       week.aheadStart,
       week.aheadEnd,
     ))
