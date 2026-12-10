@@ -17,6 +17,7 @@ final DateTime _now = DateTime.utc(2026, 3, 15, 9);
 Event _event(
   String id, {
   required DateTime startsAt,
+  bool allDay = false,
   int? reminderMinutes,
   String title = 'Event',
   RepeatRule repeatRule = RepeatRule.never,
@@ -25,6 +26,7 @@ Event _event(
   id: id,
   title: title,
   startsAt: startsAt,
+  allDay: allDay,
   reminderMinutes: reminderMinutes,
   repeatRule: repeatRule,
   repeatUntil: repeatUntil,
@@ -268,7 +270,9 @@ void main() {
   group('repeating events', () {
     Event weekly({DateTime? until}) => _event(
       'weekly',
-      startsAt: _now.add(const Duration(days: -21, hours: 2)),
+      // The half hour keeps today's reminder in the future where the clocks
+      // changed since the first start (New York, 8 March).
+      startsAt: _now.add(const Duration(days: -21, hours: 2, minutes: 30)),
       reminderMinutes: 60,
       repeatRule: RepeatRule.weekly,
       repeatUntil: until,
@@ -280,12 +284,12 @@ void main() {
       await settle();
 
       // First start was 3 weeks ago; occurrences at +0d, +7d, +14d, +21d, +28d
-      // (+2h), reminders 1h before.
+      // (+2h30), reminders 1h before.
       expect(gateway.scheduled, hasLength(5));
       // Weekly steps keep local wall-clock time (tolerate a DST hour).
       for (int i = 0; i < 5; i++) {
         final Duration off = gateway.scheduled[i].at.difference(
-          _now.add(Duration(days: 7 * i, hours: 1)),
+          _now.add(Duration(days: 7 * i, hours: 1, minutes: 30)),
         );
         expect(off.inMinutes.abs(), lessThanOrEqualTo(60));
       }
@@ -364,5 +368,132 @@ void main() {
     // A resume after signing out brings nothing back.
     await scheduler.reschedule();
     expect(gateway.scheduled, hasLength(1));
+  });
+
+  group('all-day reminders and calendar-day DST leads', () {
+    test('all-day 1-day lead fires at 09:00 the day before across DST without 00:00', () async {
+      // EU spring-forward is 2026-03-29; event is all-day on 2026-03-30.
+      final ReminderScheduler dstScheduler = ReminderScheduler(
+        events,
+        gateway,
+        FixedClock(DateTime(2026, 3, 25, 10)),
+        debounce: const Duration(milliseconds: 5),
+      );
+      addTearDown(dstScheduler.stop);
+      dstScheduler.start();
+      upcomingController.add([
+        _event(
+          'holiday',
+          title: 'Holiday',
+          startsAt: DateTime(2026, 3, 30),
+          allDay: true,
+          reminderMinutes: 1440,
+        ),
+      ]);
+      await settle();
+
+      expect(gateway.scheduled, hasLength(1));
+      final scheduled = gateway.scheduled.single;
+      expect(scheduled.at, DateTime(2026, 3, 29, 9, 0));
+      expect(scheduled.body, 'in 1 day · All day');
+      expect(scheduled.body, isNot(contains('00:00')));
+    });
+
+    test(
+      'all-day 1-week lead fires at 09:00 seven calendar days before',
+      () async {
+        final ReminderScheduler s = ReminderScheduler(
+          events,
+          gateway,
+          FixedClock(DateTime(2026, 3, 15, 10)),
+          debounce: const Duration(milliseconds: 5),
+        );
+        addTearDown(s.stop);
+        s.start();
+        upcomingController.add([
+          _event(
+            'trip',
+            title: 'Trip',
+            startsAt: DateTime(2026, 3, 30),
+            allDay: true,
+            reminderMinutes: 10080,
+          ),
+        ]);
+        await settle();
+
+        expect(gateway.scheduled, hasLength(1));
+        expect(gateway.scheduled.single.at, DateTime(2026, 3, 23, 9, 0));
+        expect(gateway.scheduled.single.body, 'in 1 week · All day');
+      },
+    );
+
+    test(
+      'all-day sub-day leads (15 min / 1 hour) fire at 09:00 on the day itself',
+      () async {
+        // At 08:00 on the day of an all-day event, a 15-min or 1-hour reminder
+        // fires at 09:00 today rather than 23:45 / 23:00 the night before.
+        final ReminderScheduler s = ReminderScheduler(
+          events,
+          gateway,
+          FixedClock(DateTime(2026, 3, 30, 8, 0)),
+          debounce: const Duration(milliseconds: 5),
+        );
+        addTearDown(s.stop);
+        s.start();
+        upcomingController.add([
+          _event(
+            'bday15',
+            title: 'Birthday',
+            startsAt: DateTime(2026, 3, 30),
+            allDay: true,
+            reminderMinutes: 15,
+          ),
+          _event(
+            'bday60',
+            title: 'Anniversary',
+            startsAt: DateTime(2026, 3, 30),
+            allDay: true,
+            reminderMinutes: 60,
+          ),
+        ]);
+        await settle();
+
+        expect(gateway.scheduled, hasLength(2));
+        for (final scheduled in gateway.scheduled) {
+          expect(scheduled.at, DateTime(2026, 3, 30, 9, 0));
+          expect(scheduled.body, 'Today · All day');
+          expect(scheduled.body, isNot(contains('00:00')));
+        }
+      },
+    );
+
+    test(
+      'timed 1-day lead keeps local wall-clock hour across DST spring-forward',
+      () async {
+        // 2026-03-29 10:00 is on EU spring-forward day; 1 calendar day before
+        // is 2026-03-28 10:00 (not 09:00 from subtracting 24 hours).
+        final ReminderScheduler s = ReminderScheduler(
+          events,
+          gateway,
+          FixedClock(DateTime(2026, 3, 25, 10)),
+          debounce: const Duration(milliseconds: 5),
+        );
+        addTearDown(s.stop);
+        s.start();
+        upcomingController.add([
+          _event(
+            'brunch',
+            title: 'Brunch',
+            startsAt: DateTime(2026, 3, 29, 10, 0),
+            reminderMinutes: 1440,
+          ),
+        ]);
+        await settle();
+
+        expect(gateway.scheduled, hasLength(1));
+        expect(gateway.scheduled.single.at, DateTime(2026, 3, 28, 10, 0));
+        expect(gateway.scheduled.single.body, 'in 1 day · 10:00');
+      },
+    );
   });
 }

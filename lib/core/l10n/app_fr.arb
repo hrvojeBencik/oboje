@@ -400,7 +400,7 @@
   "calendarNothingThisDay": "Rien de prévu ce jour",
   "calendarDayLabel": "{date}, {count, plural, =0{aucun événement} one{{count} événement} many{{count} événements} other{{count} événements}}",
   "calendarDayHeader": "{date} · {count}",
-  "pinnedDays": "ÉPINGLÉ · {days, plural, one{{days} jour} many{{days} jours} other{{days} jours}}",
+  "pinnedDays": "ÉPINGLÉ · {days, plural, =0{Aujourd’hui} one{{days} jour} many{{days} jours} other{{days} jours}}",
   "seeAll": "Tout voir",
   "homeActiveLists": "Listes actives",
   "homeUpcoming": "À venir",

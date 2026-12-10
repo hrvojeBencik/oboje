@@ -64,7 +64,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +107,60 @@ class AppDatabase extends _$AppDatabase {
       if (from < 10) {
         // One-tap thank-yous between partners.
         await m.createTable(thanks);
+      }
+      if (from < 11) {
+        // Store all-day event dates (starts_at, ends_at) and repeat_until at
+        // 12:00 UTC of their calendar day so changing time zones never shifts
+        // cached dates. Existing rows stored local midnight in the phone's
+        // zone; convert them using the current local zone.
+        final hasEvents = await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'events'",
+        ).get();
+        if (hasEvents.isNotEmpty) {
+          final rows = await customSelect(
+            'SELECT id, all_day, starts_at, ends_at, repeat_until FROM events '
+            'WHERE all_day = 1 OR repeat_until IS NOT NULL',
+          ).get();
+          int toUtcNoonSec(int epochSec) {
+            final DateTime local = DateTime.fromMillisecondsSinceEpoch(
+              epochSec * 1000,
+            );
+            return DateTime.utc(
+                  local.year,
+                  local.month,
+                  local.day,
+                  12,
+                ).millisecondsSinceEpoch ~/
+                1000;
+          }
+
+          for (final row in rows) {
+            final String id = row.read<String>('id');
+            final bool isAllDay = row.read<int>('all_day') != 0;
+            final int startsSec = row.read<int>('starts_at');
+            final int? endsSec = row.readNullable<int>('ends_at');
+            final int? untilSec = row.readNullable<int>('repeat_until');
+
+            final int nextStarts =
+                isAllDay ? toUtcNoonSec(startsSec) : startsSec;
+            final int? nextEnds =
+                isAllDay && endsSec != null ? toUtcNoonSec(endsSec) : endsSec;
+            final int? nextUntil =
+                untilSec != null ? toUtcNoonSec(untilSec) : null;
+
+            await customUpdate(
+              'UPDATE events SET starts_at = ?, ends_at = ?, repeat_until = ? '
+              'WHERE id = ?',
+              variables: [
+                Variable<int>(nextStarts),
+                Variable<int>(nextEnds),
+                Variable<int>(nextUntil),
+                Variable<String>(id),
+              ],
+              updates: {events},
+            );
+          }
+        }
       }
     },
   );

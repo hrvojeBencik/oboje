@@ -11,6 +11,7 @@ import 'package:oboje_app/core/sync/remote_store.dart';
 import 'package:oboje_app/core/testing/fake_auth_repository.dart';
 import 'package:oboje_app/core/testing/test_services.dart';
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/calendar/data/mappers/event_mappers.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 import 'package:oboje_app/features/store_demo/store_demo.dart';
@@ -124,8 +125,8 @@ void main() {
       final EventRow rome = (await db.eventsDao.getEvent('demo-event-rome'))!;
       expect(rome.allDay, isTrue);
       expect(rome.isPinned, isTrue);
-      expect(rome.startsAt, DateTime(2026, 11, 18 + 42));
-      expect(rome.endsAt!.difference(rome.startsAt).inDays, 2);
+      expect(rome.toEntity().startsAt, DateTime(2026, 11, 18 + 42));
+      expect(rome.toEntity().endsAt, DateTime(2026, 11, 18 + 44));
       expect(
         (await db.eventsDao.getEvent('demo-event-anniversary'))!.repeatRule,
         RepeatRule.yearly,

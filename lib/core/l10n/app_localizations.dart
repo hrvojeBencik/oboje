@@ -2518,7 +2518,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinnedDays.
   ///
   /// In en, this message translates to:
-  /// **'PINNED · {days, plural, one{{days} day} other{{days} days}}'**
+  /// **'PINNED · {days, plural, =0{Today} one{{days} day} other{{days} days}}'**
   String pinnedDays(int days);
 
   /// No description provided for @seeAll.

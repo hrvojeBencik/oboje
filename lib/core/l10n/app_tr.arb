@@ -400,7 +400,7 @@
   "calendarNothingThisDay": "Bu gün için plan yok",
   "calendarDayLabel": "{date}, {count, plural, =0{etkinlik yok} =1{1 etkinlik} other{{count} etkinlik}}",
   "calendarDayHeader": "{date} · {count}",
-  "pinnedDays": "SABİTLENDİ · {days, plural, one{{days} gün} other{{days} gün}}",
+  "pinnedDays": "SABİTLENDİ · {days, plural, =0{Bugün} one{{days} gün} other{{days} gün}}",
   "seeAll": "Tümünü gör",
   "homeActiveLists": "Aktif listeler",
   "homeUpcoming": "Yaklaşanlar",

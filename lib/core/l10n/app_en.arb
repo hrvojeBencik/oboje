@@ -639,7 +639,7 @@
       "count": { "type": "int" }
     }
   },
-  "pinnedDays": "PINNED · {days, plural, one{{days} day} other{{days} days}}",
+  "pinnedDays": "PINNED · {days, plural, =0{Today} one{{days} day} other{{days} days}}",
   "@pinnedDays": {
     "placeholders": {
       "days": { "type": "int" }

@@ -1385,6 +1385,7 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other: '$days gün',
       one: '$days gün',
+      zero: 'Bugün',
     );
     return 'SABİTLENDİ · $_temp0';
   }

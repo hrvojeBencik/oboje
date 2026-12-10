@@ -219,6 +219,47 @@ void main() {
         expect(state.earlierEvents.map((e) => e.id), ['past1']);
       },
     );
+
+    blocTest<CalendarCubit, CalendarState>(
+      'active yearly event > 90 days away appears in upcoming Later and not under Earlier',
+      build: buildCubit,
+      act: (cubit) async {
+        // _now is 2026-03-15; 90-day horizon ends mid-June.
+        // Anniversary started July 2025 -> next occurrence is July 2026 (> 90d away).
+        final Event anniversary = Event(
+          id: 'anniv',
+          title: 'Anniversary',
+          startsAt: DateTime(2025, 7, 10),
+          allDay: true,
+          repeatRule: RepeatRule.yearly,
+          createdBy: 'u1',
+          updatedAt: _now,
+        );
+        final Event endedYearly = Event(
+          id: 'ended-yearly',
+          title: 'Old subscription',
+          startsAt: DateTime(2024, 7, 10),
+          allDay: true,
+          repeatRule: RepeatRule.yearly,
+          repeatUntil: DateTime(2025, 12, 31),
+          createdBy: 'u1',
+          updatedAt: _now,
+        );
+        cubit.start();
+        upcomingController.add([anniversary, endedYearly]);
+        await Future<void>.delayed(Duration.zero);
+        cubit.loadEarlier();
+        pastController.add([anniversary, endedYearly]);
+      },
+      verify: (cubit) {
+        final state = cubit.state as CalendarLoaded;
+        final List<Event> shown =
+            state.groups.expand((g) => g.events).toList();
+        expect(shown.map((e) => e.id), ['anniv']);
+        expect(shown.single.startsAt, DateTime(2026, 7, 10));
+        expect(state.earlierEvents.map((e) => e.id), ['ended-yearly']);
+      },
+    );
   });
 
   group('pin', () {

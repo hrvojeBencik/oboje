@@ -1386,6 +1386,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$days days',
       one: '$days day',
+      zero: 'Today',
     );
     return 'PINNED · $_temp0';
   }

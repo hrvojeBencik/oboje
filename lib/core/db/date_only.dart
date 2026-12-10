@@ -43,3 +43,17 @@ DateTime dateOnlyFromJson(String text) {
 /// date-only value in the app must have this shape.
 DateTime dateOnly(DateTime value) =>
     DateTime(value.year, value.month, value.day);
+
+/// Encodes a calendar date as 12:00 UTC of its own year/month/day for
+/// timezone-independent storage in Drift `DateTimeColumn`s (all-day event
+/// `starts_at`/`ends_at` and `repeat_until`).
+DateTime calendarDateToStorage(DateTime value) =>
+    DateTime.utc(value.year, value.month, value.day, 12);
+
+/// Decodes a calendar date stored at 12:00 UTC in Drift back to local midnight
+/// of that UTC calendar day, so changing the phone's time zone never shifts
+/// the date in any zone (UTC-12..UTC+14).
+DateTime calendarDateFromStorage(DateTime stored) {
+  final DateTime utc = stored.toUtc();
+  return DateTime(utc.year, utc.month, utc.day);
+}

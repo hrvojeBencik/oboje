@@ -1395,6 +1395,7 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: '$days Tage',
       one: '$days Tag',
+      zero: 'Heute',
     );
     return 'ANGEHEFTET · $_temp0';
   }

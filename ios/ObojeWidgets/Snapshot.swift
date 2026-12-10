@@ -18,7 +18,12 @@ struct Snapshot: Codable {
             let when: String
         }
 
-        let id: String
+        enum CodingKeys: String, CodingKey {
+            case eventId = "id"
+            case title, location, allDay, personal, day, endDay, date, time, when, days
+        }
+
+        let eventId: String
         let title: String
         let location: String?
         let allDay: Bool
@@ -26,6 +31,8 @@ struct Snapshot: Codable {
         let personal: Bool?
         /// The event's own day, yyyy-MM-dd, device-local.
         let day: String
+        /// For multi-day events, the inclusive last covered day (yyyy-MM-dd).
+        let endDay: String?
         let date: String
         /// "18:30", or "All day" for an all-day event.
         let time: String
@@ -35,16 +42,33 @@ struct Snapshot: Codable {
         /// own day, so "Tomorrow" turns into "Today" without the app.
         let days: [Day]
 
+        /// Unique per occurrence so expanded repeating events never collide in ForEach.
+        var id: String { "\(eventId)-\(day)" }
         var isPersonal: Bool { personal ?? false }
+        var effectiveEndDay: String { endDay ?? day }
 
-        /// The countdown for [date]'s calendar day.
+        /// The day this event should appear under on [todayKey]: ongoing
+        /// multi-day events clamp to today instead of showing a past start day.
+        func displayDay(on todayKey: String) -> String {
+            day < todayKey && effectiveEndDay >= todayKey ? todayKey : day
+        }
+
+        /// The countdown for [date]'s calendar day, computed natively from
+        /// calendar days between [date] and [day] so it never jumps back after 7 days.
         func when(on date: Date, strings: Strings? = nil) -> String {
             let key = Snapshot.dayKey(date)
+            if let strings, let delta = Snapshot.daysBetween(key, day) {
+                if delta <= 0 && effectiveEndDay >= key { return strings.todayText }
+                if delta == 1 { return strings.tomorrowText }
+                if delta >= 2, let formatted = strings.formatInDays(delta) {
+                    return formatted
+                }
+            }
             if let exact = days.first(where: { $0.day == key })?.when {
                 return exact
             }
             if let strings {
-                if day == key { return strings.todayText }
+                if day <= key && effectiveEndDay >= key { return strings.todayText }
                 if day == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
             }
             return when
@@ -52,8 +76,10 @@ struct Snapshot: Codable {
 
         /// Relative day label on [date]: "Today", "Tomorrow", or formatted date ("Wed, 16 Dec").
         func dayLabel(on date: Date, strings: Strings) -> String {
-            if day == Snapshot.dayKey(date) { return strings.todayText }
-            if day == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
+            let todayKey = Snapshot.dayKey(date)
+            let shown = displayDay(on: todayKey)
+            if shown == todayKey { return strings.todayText }
+            if shown == Snapshot.tomorrowKey(from: date) { return strings.tomorrowText }
             return self.date
         }
 
@@ -62,7 +88,7 @@ struct Snapshot: Codable {
             var components = URLComponents()
             components.scheme = "oboje"
             components.host = "calendar"
-            components.queryItems = [URLQueryItem(name: "event", value: id)]
+            components.queryItems = [URLQueryItem(name: "event", value: eventId)]
             return components.url
         }
     }
@@ -100,6 +126,10 @@ struct Snapshot: Codable {
         let today: String?
         let tomorrow: String?
         let justMe: String?
+        let locale: String?
+        let inDaysOne: String?
+        let inDaysFew: String?
+        let inDaysOther: String?
 
         var upcomingTitleText: String { upcomingTitle ?? "Upcoming" }
         var nothingPlannedText: String { nothingPlanned ?? "Nothing planned" }
@@ -107,6 +137,26 @@ struct Snapshot: Codable {
         var todayText: String { today ?? "Today" }
         var tomorrowText: String { tomorrow ?? "Tomorrow" }
         var justMeText: String { justMe ?? "Just me" }
+
+        /// Formats "In N days" using the shipped localized plural templates.
+        func formatInDays(_ count: Int) -> String? {
+            let lang = (locale ?? "").split(whereSeparator: { $0 == "_" || $0 == "-" }).first?.lowercased() ?? ""
+            let template: String?
+            if ["hr", "bs", "sr", "ru", "uk", "be"].contains(lang) {
+                let mod10 = count % 10
+                let mod100 = count % 100
+                if mod10 == 1 && mod100 != 11 {
+                    template = inDaysOne ?? inDaysOther
+                } else if (2...4).contains(mod10) && !(12...14).contains(mod100) {
+                    template = inDaysFew ?? inDaysOther
+                } else {
+                    template = inDaysOther
+                }
+            } else {
+                template = (count == 1 ? inDaysOne : nil) ?? inDaysOther
+            }
+            return template?.replacingOccurrences(of: "{n}", with: "\(count)")
+        }
     }
 
     let paired: Bool
@@ -115,17 +165,17 @@ struct Snapshot: Codable {
     let list: ShoppingList?
     let strings: Strings
 
-    /// The first event whose day has not passed on [date]'s calendar day,
+    /// The first event whose last day has not passed on [date]'s calendar day,
     /// so the widget moves on to the following one by itself.
     func upcoming(on date: Date) -> Event? {
         let key = Snapshot.dayKey(date)
-        return events.first(where: { $0.day >= key })
+        return events.first(where: { $0.effectiveEndDay >= key })
     }
 
-    /// Up to [limit] events whose day has not passed on [date]'s calendar day.
+    /// Up to [limit] events whose last day has not passed on [date]'s calendar day.
     func upcomingEvents(on date: Date, limit: Int) -> [Event] {
         let key = Snapshot.dayKey(date)
-        return Array(events.filter { $0.day >= key }.prefix(limit))
+        return Array(events.filter { $0.effectiveEndDay >= key }.prefix(limit))
     }
 
     /// Up to [limit] upcoming events grouped in order by calendar day.
@@ -134,7 +184,8 @@ struct Snapshot: Codable {
         let list = upcomingEvents(on: date, limit: limit)
         var groups: [DayGroup] = []
         for event in list {
-            if let last = groups.last, last.dayKey == event.day {
+            let eventDay = event.displayDay(on: todayKey)
+            if let last = groups.last, last.dayKey == eventDay {
                 groups[groups.count - 1] = DayGroup(
                     dayKey: last.dayKey,
                     label: last.label,
@@ -144,9 +195,9 @@ struct Snapshot: Codable {
             } else {
                 groups.append(
                     DayGroup(
-                        dayKey: event.day,
+                        dayKey: eventDay,
                         label: event.dayLabel(on: date, strings: strings),
-                        isToday: event.day == todayKey,
+                        isToday: eventDay == todayKey,
                         events: [event]
                     )
                 )
@@ -165,6 +216,24 @@ struct Snapshot: Codable {
         return dayKey(tomorrow)
     }
 
+    /// DST-safe whole calendar days from [fromKey] to [toKey] (`yyyy-MM-dd`).
+    static func daysBetween(_ fromKey: String, _ toKey: String) -> Int? {
+        guard let from = parseUtcNoon(fromKey), let to = parseUtcNoon(toKey) else { return nil }
+        return Int((to.timeIntervalSince(from) / 86_400.0).rounded())
+    }
+
+    private static func parseUtcNoon(_ key: String) -> Date? {
+        let parts = key.split(separator: "-")
+        guard parts.count == 3,
+              let year = Int(parts[0]),
+              let month = Int(parts[1]),
+              let day = Int(parts[2])
+        else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0)!
+        return cal.date(from: DateComponents(year: year, month: month, day: day, hour: 12))
+    }
+
     /// Shown before the app has ever written (or after sign-out).
     static let placeholder = Snapshot(
         paired: false, events: [], list: nil,
@@ -174,7 +243,8 @@ struct Snapshot: Codable {
             noUpcomingHint: "Add a date to see it here.", addExpense: "Add expense",
             upcomingTitle: "Upcoming", nothingPlanned: "Nothing planned",
             addDateHint: "Add a date", today: "Today", tomorrow: "Tomorrow",
-            justMe: "Just me"))
+            justMe: "Just me", locale: "en",
+            inDaysOne: "In {n} day", inDaysFew: "In {n} days", inDaysOther: "In {n} days"))
 
     static func load() -> Snapshot {
         guard

@@ -1400,6 +1400,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$days giorni',
       many: '$days giorni',
       one: '$days giorno',
+      zero: 'Oggi',
     );
     return 'FISSATO · $_temp0';
   }

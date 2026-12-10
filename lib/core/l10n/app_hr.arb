@@ -400,7 +400,7 @@
   "calendarNothingThisDay": "Ovaj dan nema ničeg planiranog",
   "calendarDayLabel": "{date}, {count, plural, =0{nema događaja} one{{count} događaj} few{{count} događaja} other{{count} događaja}}",
   "calendarDayHeader": "{date} · {count}",
-  "pinnedDays": "ISTAKNUTO · {days, plural, one{{days} dan} few{{days} dana} other{{days} dana}}",
+  "pinnedDays": "ISTAKNUTO · {days, plural, =0{Danas} one{{days} dan} few{{days} dana} other{{days} dana}}",
   "seeAll": "Prikaži sve",
   "homeActiveLists": "Aktivni popisi",
   "homeUpcoming": "Nadolazeće",

@@ -1398,6 +1398,7 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$days dias',
       one: '$days dia',
+      zero: 'Hoje',
     );
     return 'FIXADO · $_temp0';
   }

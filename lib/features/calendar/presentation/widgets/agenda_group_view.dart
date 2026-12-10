@@ -84,7 +84,10 @@ class AgendaGroupView extends StatelessWidget {
                 if (isDeviceEventId(group.events[i].id) ||
                     !group.events[i].isEditableBy(userId))
                   AgendaEventRow(
-                    key: ValueKey<String>(group.events[i].id),
+                    key: ValueKey<String>(
+                      '${group.events[i].id}-'
+                      '${group.events[i].startsAt.millisecondsSinceEpoch}',
+                    ),
                     event: group.events[i],
                     isPinned: pinnedIds.contains(group.events[i].id),
                     deviceEvent: deviceById[group.events[i].id],

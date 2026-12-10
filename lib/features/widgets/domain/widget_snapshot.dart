@@ -24,6 +24,7 @@ typedef WidgetEventInput = ({
   String id,
   String title,
   DateTime startsAt,
+  DateTime? endsAt,
   bool allDay,
   String? location,
   bool personal,
@@ -91,6 +92,10 @@ abstract final class WidgetSnapshot {
       'today': l10n.widgetWhenToday,
       'tomorrow': l10n.widgetWhenTomorrow,
       'justMe': l10n.eventAudienceJustMe,
+      'locale': l10n.localeName,
+      'inDaysOne': _inDaysTemplate(l10n, 1),
+      'inDaysFew': _inDaysTemplate(l10n, 2),
+      'inDaysOther': _inDaysTemplate(l10n, 5),
     };
     if (input.paired && input.locked) {
       // The native widgets already render `strings.notPaired` as their one
@@ -140,14 +145,29 @@ abstract final class WidgetSnapshot {
   ) {
     final DateTime start = event.startsAt.toLocal();
     final DateTime eventDay = DateTime(start.year, start.month, start.day);
+    DateTime lastDay = eventDay;
+    if (event.endsAt != null) {
+      final DateTime endLocal = event.endsAt!.toLocal();
+      final DateTime endDate =
+          (!event.allDay &&
+              endLocal.isAfter(start) &&
+              endLocal.hour == 0 &&
+              endLocal.minute == 0 &&
+              endLocal.second == 0 &&
+              endLocal.millisecond == 0 &&
+              endLocal.microsecond == 0)
+          ? DateTime(endLocal.year, endLocal.month, endLocal.day - 1)
+          : DateTime(endLocal.year, endLocal.month, endLocal.day);
+      if (endDate.isAfter(eventDay)) lastDay = endDate;
+    }
     // The countdown as seen on each coming day (today first), up to the
-    // event's own day. The widgets show the entry for the current date and
-    // move on to the next event once the day has passed, without the app
-    // running. `when` is the fallback beyond the listed days.
+    // event's last covered day. The widgets show the entry for the current
+    // date and move on to the next event once the day has passed, without
+    // the app running. `when` is the fallback beyond the listed days.
     final List<Map<String, Object?>> days = <Map<String, Object?>>[];
     for (int i = 0; i < widgetCountdownDays; i++) {
       final DateTime day = DateTime(now.year, now.month, now.day + i);
-      if (day.isAfter(eventDay)) break;
+      if (day.isAfter(lastDay)) break;
       days.add(<String, Object?>{
         'day': _isoDay(day),
         'when': _countdown(eventDay, day, l10n),
@@ -160,6 +180,7 @@ abstract final class WidgetSnapshot {
       'allDay': event.allDay,
       'personal': event.personal,
       'day': _isoDay(eventDay),
+      if (lastDay.isAfter(eventDay)) 'endDay': _isoDay(lastDay),
       'date': DateFormat('EEE, d MMM', l10n.localeName).format(start),
       'time': event.allDay
           ? l10n.allDay
@@ -173,6 +194,9 @@ abstract final class WidgetSnapshot {
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
+
+  static String _inDaysTemplate(AppLocalizations l10n, int sample) =>
+      l10n.widgetWhenInDays(sample).replaceFirst('$sample', '{n}');
 
   /// "Today", "Tomorrow" or "In N days" for [eventDay] as seen on [now]'s
   /// calendar day.

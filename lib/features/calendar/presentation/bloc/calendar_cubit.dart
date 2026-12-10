@@ -265,15 +265,24 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     );
     final DateTime horizon = from.add(repeatHorizon);
     final DateTime farFuture = DateTime(now.year + 100);
-    final List<Event> upcoming = <Event>[
-      for (final Event event in visible)
-        for (final EventOccurrence o in occurrencesInRange(
-          event,
-          from,
-          event.repeatRule == RepeatRule.never ? farFuture : horizon,
-        ))
-          o.toEvent(),
-    ];
+    final List<Event> upcoming = <Event>[];
+    for (final Event event in visible) {
+      final List<EventOccurrence> occs = occurrencesInRange(
+        event,
+        from,
+        event.repeatRule == RepeatRule.never ? farFuture : horizon,
+      );
+      if (occs.isNotEmpty) {
+        for (final EventOccurrence o in occs) {
+          upcoming.add(o.toEvent());
+        }
+      } else if (event.repeatRule == RepeatRule.yearly) {
+        // Yearly events more than 90 days away would otherwise vanish from the
+        // agenda and fall through to "Earlier" as a past event.
+        final EventOccurrence? next = nextOccurrence(event, from);
+        if (next != null) upcoming.add(next.toEvent());
+      }
+    }
     final Map<String, DeviceEvent> deviceById = <String, DeviceEvent>{};
     for (final DeviceEvent e in _deviceEvents) {
       final Event stand = deviceEventAsEvent(e);
@@ -314,7 +323,10 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
       showEarlier: _showEarlier,
       earlierEvents: [
         for (final Event event in _earlierEvents)
-          if (!upcomingIds.contains(event.id)) event,
+          if (!upcomingIds.contains(event.id) &&
+              (event.repeatRule == RepeatRule.never ||
+                  nextOccurrence(event, from) == null))
+            event,
       ],
       today: now,
       events: visible,

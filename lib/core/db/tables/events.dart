@@ -7,7 +7,12 @@ import 'synced_table.dart';
 @DataClassName('EventRow')
 class Events extends Table with SyncedColumns {
   TextColumn get title => text()();
+  /// Start instant for timed events; 12:00 UTC of the calendar day when
+  /// [allDay] is true (decoded to local midnight in the app layer).
   DateTimeColumn get startsAt => dateTime()();
+
+  /// Optional end instant for timed events; 12:00 UTC of the inclusive last
+  /// calendar day when [allDay] is true.
   DateTimeColumn get endsAt => dateTime().nullable()();
   BoolColumn get allDay => boolean().withDefault(const Constant(false))();
   TextColumn get location => text().nullable()();
@@ -19,8 +24,8 @@ class Events extends Table with SyncedColumns {
   TextColumn get repeatRule =>
       text().map(repeatRuleConverter).withDefault(const Constant('never'))();
 
-  /// Last day (inclusive, date-only: local midnight) a repeating event may
-  /// occur on; `null` repeats forever.
+  /// Last day (inclusive, stored at 12:00 UTC of the calendar day) a repeating
+  /// event may occur on; `null` repeats forever.
   DateTimeColumn get repeatUntil => dateTime().nullable()();
   BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
 
