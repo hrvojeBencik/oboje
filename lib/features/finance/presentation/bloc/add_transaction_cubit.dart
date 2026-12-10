@@ -216,42 +216,68 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       _stagedReceipts[i].toAttachment(receiptParentId, i),
   ];
 
+  bool _photoOpInFlight = false;
+  int _scanEpoch = 0;
+
   /// Picks a receipt photo (camera or library). On an existing transaction
   /// (edit mode) it persists immediately; on a new transaction it stays
   /// staged locally until Save succeeds, and the temp file is deleted on
   /// discard, removal, or save.
   Future<void> addReceipt({required bool fromCamera}) async {
     final AddTransactionState initial = state;
-    if (initial is! AddTransactionEditing || initial.submitting) return;
-    final XFile? picked = await _picker.pick(
-      fromCamera ? ImageSource.camera : ImageSource.gallery,
-    );
-    if (picked == null) return;
-    final AddTransactionState afterPick = state;
-    if (isClosed ||
-        afterPick is! AddTransactionEditing ||
-        afterPick.submitting) {
-      await deleteTempScanPhoto(picked.path);
+    if (_photoOpInFlight ||
+        initial is! AddTransactionEditing ||
+        initial.submitting) {
       return;
     }
-    _touched = true;
-    if (isEditing) {
+    _photoOpInFlight = true;
+    try {
+      XFile? picked;
       try {
-        await _attachments.addFromFile(
-          receiptParentId,
-          picked,
-          fromCamera: fromCamera,
-          parentType: AttachmentParent.transaction,
+        picked = await _picker.pick(
+          fromCamera ? ImageSource.camera : ImageSource.gallery,
         );
-      } finally {
-        await deleteTempScanPhoto(picked.path);
+      } catch (_) {
+        final AddTransactionState current = state;
+        if (!isClosed && current is AddTransactionEditing) {
+          emit(current.copyWith(errorCode: 'unknown'));
+        }
+        return;
       }
-      return;
+      if (picked == null) return;
+      final AddTransactionState afterPick = state;
+      if (isClosed ||
+          afterPick is! AddTransactionEditing ||
+          afterPick.submitting) {
+        await deleteTempScanPhoto(picked.path);
+        return;
+      }
+      _touched = true;
+      if (isEditing) {
+        try {
+          await _attachments.addFromFile(
+            receiptParentId,
+            picked,
+            fromCamera: fromCamera,
+            parentType: AttachmentParent.transaction,
+          );
+        } catch (_) {
+          final AddTransactionState latest = state;
+          if (!isClosed && latest is AddTransactionEditing) {
+            emit(latest.copyWith(errorCode: 'unknown'));
+          }
+        } finally {
+          await deleteTempScanPhoto(picked.path);
+        }
+        return;
+      }
+      _stagedReceipts.add(
+        _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
+      );
+      emit(afterPick.copyWith(receipts: _stagedAttachments()));
+    } finally {
+      _photoOpInFlight = false;
     }
-    _stagedReceipts.add(
-      _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
-    );
-    emit(afterPick.copyWith(receipts: _stagedAttachments()));
   }
 
   int _scanSerial = 0;
@@ -263,56 +289,91 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   /// nothing gets filled in.
   Future<void> scanReceipt({required bool fromCamera}) async {
     final AddTransactionState initial = state;
-    if (initial is! AddTransactionEditing || initial.submitting) return;
-    final XFile? picked = await _picker.pick(
-      fromCamera ? ImageSource.camera : ImageSource.gallery,
-      forScan: true,
-    );
-    if (picked == null) return;
-    final AddTransactionState afterPick = state;
-    if (isClosed ||
-        afterPick is! AddTransactionEditing ||
-        afterPick.submitting) {
-      await deleteTempScanPhoto(picked.path);
+    if (_photoOpInFlight ||
+        initial is! AddTransactionEditing ||
+        initial.submitting ||
+        initial.type != AddTransactionType.expense) {
       return;
     }
-    _touched = true;
-    emit(afterPick.copyWith(scanning: true));
-    ReceiptScan scan = const ReceiptScan();
+    _photoOpInFlight = true;
+    final int epoch = _scanEpoch;
     try {
-      scan = ReceiptParser.parse(
-        await _recognizer.recognize(picked.path),
-        today: _clock.now(),
-      );
-    } catch (_) {
-      // Nothing readable: the photo is still kept as the receipt.
-    }
-    final AddTransactionState now = state;
-    if (isClosed || now is! AddTransactionEditing || now.submitting) {
-      await deleteTempScanPhoto(picked.path);
-      return;
-    }
-    if (isEditing) {
+      XFile? picked;
       try {
-        await _attachments.addFromFile(
-          receiptParentId,
-          picked,
-          fromCamera: fromCamera,
-          parentType: AttachmentParent.transaction,
+        picked = await _picker.pick(
+          fromCamera ? ImageSource.camera : ImageSource.gallery,
+          forScan: true,
         );
-      } finally {
+      } catch (_) {
+        final AddTransactionState current = state;
+        if (!isClosed && current is AddTransactionEditing) {
+          emit(current.copyWith(scanning: false, errorCode: 'unknown'));
+        }
+        return;
+      }
+      if (picked == null) return;
+      final AddTransactionState afterPick = state;
+      if (isClosed ||
+          afterPick is! AddTransactionEditing ||
+          afterPick.submitting ||
+          afterPick.type != AddTransactionType.expense ||
+          _scanEpoch != epoch) {
         await deleteTempScanPhoto(picked.path);
+        return;
+      }
+      _touched = true;
+      emit(afterPick.copyWith(scanning: true));
+      ReceiptScan scan = const ReceiptScan();
+      try {
+        scan = ReceiptParser.parse(
+          await _recognizer.recognize(picked.path),
+          today: _clock.now(),
+        );
+      } catch (_) {
+        // Nothing readable: the photo is still kept as the receipt.
+      }
+      final AddTransactionState now = state;
+      if (isClosed ||
+          now is! AddTransactionEditing ||
+          now.submitting ||
+          now.type != AddTransactionType.expense ||
+          _scanEpoch != epoch) {
+        await deleteTempScanPhoto(picked.path);
+        if (!isClosed && now is AddTransactionEditing && now.scanning) {
+          emit(now.copyWith(scanning: false));
+        }
+        return;
+      }
+      if (isEditing) {
+        try {
+          await _attachments.addFromFile(
+            receiptParentId,
+            picked,
+            fromCamera: fromCamera,
+            parentType: AttachmentParent.transaction,
+          );
+        } catch (_) {
+          final AddTransactionState latest = state;
+          if (!isClosed && latest is AddTransactionEditing) {
+            emit(latest.copyWith(scanning: false, errorCode: 'unknown'));
+          }
+          return;
+        } finally {
+          await deleteTempScanPhoto(picked.path);
+        }
         final AddTransactionState latest = state;
         if (!isClosed && latest is AddTransactionEditing) {
           emit(_withScan(latest, scan));
         }
+        return;
       }
-      return;
+      _stagedReceipts.add(
+        _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
+      );
+      emit(_withScan(now.copyWith(receipts: _stagedAttachments()), scan));
+    } finally {
+      _photoOpInFlight = false;
     }
-    _stagedReceipts.add(
-      _StagedReceipt(id: newId(), file: picked, fromCamera: fromCamera),
-    );
-    emit(_withScan(now.copyWith(receipts: _stagedAttachments()), scan));
   }
 
   AddTransactionEditing _withScan(AddTransactionEditing s, ReceiptScan scan) {
@@ -388,10 +449,20 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
+    final bool changed = type != current.type;
+    if (changed) _scanEpoch++;
     emit(
       _withBudgetPreview(
         _withDefaults(
-          current.copyWith(type: type, categoryId: null, fundId: null),
+          current.copyWith(
+            type: type,
+            categoryId: null,
+            fundId: null,
+            scanning: changed ? false : current.scanning,
+            scanFill: changed || type != AddTransactionType.expense
+                ? null
+                : current.scanFill,
+          ),
         ),
       ),
     );

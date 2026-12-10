@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 import 'package:oboje_app/features/lists/domain/usecases/add_item_use_case.dart';
 import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 import 'package:oboje_app/features/scan/presentation/bloc/scan_list_cubit.dart';
 import 'package:oboje_app/features/scan/presentation/bloc/scan_list_state.dart';
 
@@ -208,4 +210,46 @@ void main() {
     cubit.clearError();
     expect((cubit.state as ScanListReview).addFailed, isFalse);
   });
+
+  test('concurrent scanFile is ignored and still deletes its temp file', () async {
+    final completer = Completer<List<RecognizedLine>>();
+    final paused = _PausedListRecognizer(completer);
+    final ScanListCubit cubit = ScanListCubit(
+      'list-1',
+      'Groceries',
+      paused,
+      addItem,
+      lastUsedList,
+    );
+    addTearDown(cubit.close);
+
+    final XFile first = await _createTempPhoto();
+    final XFile second = await _createTempPhoto();
+
+    final Future<void> firstScan = cubit.scanFile(first);
+    final Future<void> secondScan = cubit.scanFile(second);
+    await secondScan;
+
+    expect(paused.calls, 1);
+    expect(File(second.path).existsSync(), isFalse);
+
+    completer.complete(const <RecognizedLine>[RecognizedLine('Milk')]);
+    await firstScan;
+
+    expect(File(first.path).existsSync(), isFalse);
+    expect((cubit.state as ScanListReview).items.single.text, 'Milk');
+  });
+}
+
+class _PausedListRecognizer implements TextRecognizer {
+  _PausedListRecognizer(this.completer);
+
+  final Completer<List<RecognizedLine>> completer;
+  int calls = 0;
+
+  @override
+  Future<List<RecognizedLine>> recognize(String imagePath) {
+    calls++;
+    return completer.future;
+  }
 }

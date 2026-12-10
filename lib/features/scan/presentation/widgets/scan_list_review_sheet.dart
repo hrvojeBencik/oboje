@@ -17,6 +17,10 @@ import '../bloc/scan_list_cubit.dart';
 import '../bloc/scan_list_state.dart';
 import 'scan_list_item_row.dart';
 
+final Expando<bool> _scanListPickingByNavigator = Expando<bool>(
+  'scanListPicking',
+);
+
 /// Runs the Plus-gated "Scan a list" flow: opens the Camera / Library chooser,
 /// picks a photo, runs on-device text recognition and presents
 /// [ScanListReviewSheet] so the user can edit or untick items before adding
@@ -27,31 +31,38 @@ Future<int?> showScanListFlow(
   required String listId,
   String? listName,
 }) async {
-  int? added;
+  final NavigatorState navigator = Navigator.of(context);
+  if (_scanListPickingByNavigator[navigator] == true) return null;
+  _scanListPickingByNavigator[navigator] = true;
+  XFile? picked;
   final AppLocalizations l10n = AppLocalizations.of(context);
-  await choosePhotoSource(
+  try {
+    await choosePhotoSource(
+      context,
+      (bool fromCamera) async {
+        picked = await getIt<PhotoPicker>().pick(
+          fromCamera ? ImageSource.camera : ImageSource.gallery,
+          forScan: true,
+        );
+      },
+      feature: PlusFeature.scan,
+      title: l10n.scanListAction,
+    );
+  } finally {
+    _scanListPickingByNavigator[navigator] = false;
+  }
+  final XFile? file = picked;
+  if (file == null) return null;
+  if (!context.mounted) {
+    await deleteTempScanPhoto(file.path);
+    return null;
+  }
+  return showScanListReviewSheet(
     context,
-    (bool fromCamera) async {
-      final XFile? picked = await getIt<PhotoPicker>().pick(
-        fromCamera ? ImageSource.camera : ImageSource.gallery,
-        forScan: true,
-      );
-      if (picked == null) return;
-      if (!context.mounted) {
-        await deleteTempScanPhoto(picked.path);
-        return;
-      }
-      added = await showScanListReviewSheet(
-        context,
-        listId: listId,
-        listName: listName,
-        picked: picked,
-      );
-    },
-    feature: PlusFeature.scan,
-    title: l10n.scanListAction,
+    listId: listId,
+    listName: listName,
+    picked: file,
   );
-  return added;
 }
 
 /// Opens [ScanListReviewSheet] for an already-picked [picked] image. Resolves
@@ -80,29 +91,42 @@ Future<int?> showScanListReviewSheet(
 /// Modal review sheet showing the items recognised on a photo of a paper list:
 /// editable rows with checkboxes (all ticked initially) and a full-width
 /// "Add N items" button.
-class ScanListReviewSheet extends StatelessWidget {
+class ScanListReviewSheet extends StatefulWidget {
   const ScanListReviewSheet({super.key});
 
-  Future<void> _retryScan(BuildContext context) {
+  @override
+  State<ScanListReviewSheet> createState() => _ScanListReviewSheetState();
+}
+
+class _ScanListReviewSheetState extends State<ScanListReviewSheet> {
+  bool _retrying = false;
+
+  Future<void> _retryScan(BuildContext context) async {
+    if (_retrying) return;
+    _retrying = true;
     final ScanListCubit cubit = context.read<ScanListCubit>();
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return choosePhotoSource(
-      context,
-      (bool fromCamera) async {
-        final XFile? picked = await getIt<PhotoPicker>().pick(
-          fromCamera ? ImageSource.camera : ImageSource.gallery,
-          forScan: true,
-        );
-        if (picked == null) return;
-        if (cubit.isClosed) {
-          await deleteTempScanPhoto(picked.path);
-          return;
-        }
-        await cubit.scanFile(picked);
-      },
-      feature: PlusFeature.scan,
-      title: l10n.scanListAction,
-    );
+    try {
+      await choosePhotoSource(
+        context,
+        (bool fromCamera) async {
+          final XFile? picked = await getIt<PhotoPicker>().pick(
+            fromCamera ? ImageSource.camera : ImageSource.gallery,
+            forScan: true,
+          );
+          if (picked == null) return;
+          if (cubit.isClosed) {
+            await deleteTempScanPhoto(picked.path);
+            return;
+          }
+          await cubit.scanFile(picked);
+        },
+        feature: PlusFeature.scan,
+        title: l10n.scanListAction,
+      );
+    } finally {
+      _retrying = false;
+    }
   }
 
   @override

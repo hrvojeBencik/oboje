@@ -1270,6 +1270,92 @@ void main() {
       await scanning;
     });
 
+    test('concurrent scanReceipt while picker is open only picks once', () async {
+      final pickCompleter = Completer<XFile?>();
+      final countingPicker = _CountingCompleterPhotoPicker(pickCompleter);
+      final cubit = buildCubit(photoPicker: countingPicker);
+
+      final Future<void> first = cubit.scanReceipt(fromCamera: true);
+      final Future<void> second = cubit.scanReceipt(fromCamera: true);
+      expect(countingPicker.calls, 1);
+
+      pickCompleter.complete(null);
+      await Future.wait([first, second]);
+      expect(countingPicker.calls, 1);
+      await cubit.close();
+    });
+
+    test(
+      'scanReceipt catches picker error and emits errorCode instead of throwing',
+      () async {
+        final cubit = buildCubit(photoPicker: _ThrowingPhotoPicker());
+
+        await cubit.scanReceipt(fromCamera: true);
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.scanning, isFalse);
+        expect(s.errorCode, 'unknown');
+        await cubit.close();
+      },
+    );
+
+    test(
+      'addReceipt catches picker error and emits errorCode instead of throwing',
+      () async {
+        final cubit = buildCubit(photoPicker: _ThrowingPhotoPicker());
+
+        await cubit.addReceipt(fromCamera: true);
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.errorCode, 'unknown');
+        await cubit.close();
+      },
+    );
+
+    test(
+      'switching to Income while OCR runs drops scan result, clears banner, and deletes temp file',
+      () async {
+        final ocrCompleter = Completer<List<RecognizedLine>>();
+        final pausedRecognizer = _CompleterTextRecognizer(ocrCompleter);
+        final cubit = buildCubit(textRecognizer: pausedRecognizer);
+
+        final Future<void> scanning = cubit.scanReceipt(fromCamera: true);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final String tempPath = pausedRecognizer.lastPath!;
+        expect((cubit.state as AddTransactionEditing).scanning, isTrue);
+
+        cubit.typeChanged(AddTransactionType.income);
+        expect((cubit.state as AddTransactionEditing).scanning, isFalse);
+        expect((cubit.state as AddTransactionEditing).scanFill, isNull);
+
+        ocrCompleter.complete(const [
+          RecognizedLine('ZA PLATITI 99,00 EUR'),
+          RecognizedLine('01.02.2026'),
+        ]);
+        await scanning;
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.type, AddTransactionType.income);
+        expect(s.amountInput, '');
+        expect(s.scanFill, isNull);
+        expect(s.receipts, isEmpty);
+        expect(File(tempPath).existsSync(), isFalse);
+        await cubit.close();
+      },
+    );
+
+    test('switching to Fund after a scan clears scanFill', () async {
+      recognizer.lines = const [RecognizedLine('TOTAL 12,50')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+      expect((cubit.state as AddTransactionEditing).scanFill, isNotNull);
+
+      cubit.typeChanged(AddTransactionType.fund);
+      expect((cubit.state as AddTransactionEditing).scanFill, isNull);
+      await cubit.close();
+    });
+
     test('cancelling the picker changes nothing', () async {
       picker.cancelNext();
       final cubit = buildCubit();
@@ -1684,6 +1770,25 @@ class _CompleterPhotoPicker implements PhotoPicker {
   @override
   Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
       completer.future;
+}
+
+class _CountingCompleterPhotoPicker implements PhotoPicker {
+  _CountingCompleterPhotoPicker(this.completer);
+
+  final Completer<XFile?> completer;
+  int calls = 0;
+
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) {
+    calls++;
+    return completer.future;
+  }
+}
+
+class _ThrowingPhotoPicker implements PhotoPicker {
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
+      Future<XFile?>.error(StateError('camera denied'));
 }
 
 class _CompleterTextRecognizer implements TextRecognizer {

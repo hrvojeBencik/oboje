@@ -78,6 +78,7 @@ void main() {
   Future<void> pumpSheetOpener(
     WidgetTester tester, {
     AddTransactionPrefill? prefill,
+    bool? initialScanFromCamera,
     Size size = const Size(393, 852),
     double textScale = 1,
   }) async {
@@ -96,8 +97,11 @@ void main() {
           builder: (BuildContext context) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () =>
-                    showAddTransactionSheet(context, prefill: prefill),
+                onPressed: () => showAddTransactionSheet(
+                  context,
+                  prefill: prefill,
+                  initialScanFromCamera: initialScanFromCamera,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -816,6 +820,44 @@ void main() {
         await disposeTree(tester);
       },
     );
+
+    testWidgets(
+      'initialScanFromCamera picker error surfaces inline error instead of unhandled exception',
+      (tester) async {
+        getIt.unregister<PhotoPicker>();
+        getIt.registerSingleton<PhotoPicker>(_ThrowingSheetPhotoPicker());
+
+        await pumpSheetOpener(tester, initialScanFromCamera: true);
+
+        final AppLocalizations l10n = AppLocalizations.of(
+          tester.element(find.byType(AddTransactionSheet)),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('transactionError')), findsOneWidget);
+        expect(find.text(l10n.genericError), findsOneWidget);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets(
+      'switching to Income hides the receipt scan banner',
+      (tester) async {
+        usePlus(plus: true);
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+        await pumpSheetOpener(tester);
+
+        await scanAndWait(tester);
+        expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
+
+        await tester.tap(find.text('Income'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('receiptScanBanner')), findsNothing);
+
+        await disposeTree(tester);
+      },
+    );
   });
 
   testWidgets('hides the system "Settle up" category from the picker', (
@@ -1208,6 +1250,12 @@ class _PausedTextRecognizer implements TextRecognizer {
 
   @override
   Future<List<RecognizedLine>> recognize(String imagePath) => completer.future;
+}
+
+class _ThrowingSheetPhotoPicker implements PhotoPicker {
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
+      Future<XFile?>.error(StateError('camera permission denied'));
 }
 
 class _FailingAddFromFileAttachments implements AttachmentsRepository {

@@ -16,8 +16,36 @@ import 'add_transaction_sheet.dart';
 /// Header action on the Money tab's Transactions segment: opens the Plus-gated
 /// camera / library chooser and hands the receipt straight into
 /// `AddTransactionSheet`. Hidden on the Funds segment.
-class FinanceScanReceiptButton extends StatelessWidget {
+class FinanceScanReceiptButton extends StatefulWidget {
   const FinanceScanReceiptButton({super.key});
+
+  @override
+  State<FinanceScanReceiptButton> createState() =>
+      _FinanceScanReceiptButtonState();
+}
+
+class _FinanceScanReceiptButtonState extends State<FinanceScanReceiptButton> {
+  bool _inFlight = false;
+
+  Future<void> _onTap(BuildContext context) async {
+    if (_inFlight) return;
+    _inFlight = true;
+    AppHaptics.tap();
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    try {
+      await choosePhotoSource(
+        context,
+        (bool fromCamera) => showAddTransactionSheet(
+          context,
+          initialScanFromCamera: fromCamera,
+        ),
+        feature: PlusFeature.scan,
+        title: l10n.scanReceiptAction,
+      );
+    } finally {
+      _inFlight = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,20 +69,7 @@ class FinanceScanReceiptButton extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 tooltip: l10n.scanReceiptAction,
                 icon: const Icon(Icons.document_scanner_outlined),
-                onPressed: () {
-                  AppHaptics.tap();
-                  unawaited(
-                    choosePhotoSource(
-                      context,
-                      (bool fromCamera) => showAddTransactionSheet(
-                        context,
-                        initialScanFromCamera: fromCamera,
-                      ),
-                      feature: PlusFeature.scan,
-                      title: l10n.scanReceiptAction,
-                    ),
-                  );
-                },
+                onPressed: () => unawaited(_onTap(context)),
               ),
               const Positioned(
                 right: 5,

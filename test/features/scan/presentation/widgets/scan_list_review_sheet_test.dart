@@ -237,4 +237,37 @@ void main() {
 
     await disposeTree(tester);
   });
+
+  testWidgets('rapid double-tap on showScanListFlow opens only one chooser', (
+    tester,
+  ) async {
+    final ShoppingList list = await seedList(tester, 'Groceries');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (BuildContext context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  showScanListFlow(context, listId: list.id, listName: list.name);
+                  showScanListFlow(context, listId: list.id, listName: list.name);
+                },
+                child: const Text('scan'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('scan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Take photo'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
 }

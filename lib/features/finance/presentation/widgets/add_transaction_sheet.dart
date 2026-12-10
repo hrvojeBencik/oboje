@@ -60,9 +60,6 @@ Future<Transaction?> showAddTransactionSheet(
 }) {
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
-  if (initialScanFromCamera != null) {
-    unawaited(cubit.scanReceipt(fromCamera: initialScanFromCamera));
-  }
   return showAppModalSheet<Transaction>(
     context,
     useSafeArea: true,
@@ -71,7 +68,9 @@ Future<Transaction?> showAddTransactionSheet(
     builder: (BuildContext sheetContext) =>
         BlocProvider<AddTransactionCubit>.value(
           value: cubit,
-          child: const AddTransactionSheet(),
+          child: AddTransactionSheet(
+            initialScanFromCamera: initialScanFromCamera,
+          ),
         ),
   ).whenComplete(() => unawaited(cubit.close()));
 }
@@ -145,7 +144,11 @@ String? _thanksLabel(AddTransactionEditing state) {
 /// itself with the saved transaction once `AddTransactionCubit` emits
 /// `saved`.
 class AddTransactionSheet extends StatefulWidget {
-  const AddTransactionSheet({super.key});
+  const AddTransactionSheet({super.key, this.initialScanFromCamera});
+
+  /// When non-null, immediately triggers a receipt scan from camera (`true`)
+  /// or library (`false`) once the sheet has mounted and subscribed to errors.
+  final bool? initialScanFromCamera;
 
   @override
   State<AddTransactionSheet> createState() => _AddTransactionSheetState();
@@ -159,6 +162,17 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   void initState() {
     super.initState();
     _titleFocus.addListener(_onFocusChanged);
+    final bool? fromCamera = widget.initialScanFromCamera;
+    if (fromCamera != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(
+          context.read<AddTransactionCubit>().scanReceipt(
+            fromCamera: fromCamera,
+          ),
+        );
+      });
+    }
   }
 
   @override
@@ -307,7 +321,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                         currency: currency,
                       ),
                       if (!cubit.isEditing &&
-                          state.type == AddTransactionType.expense)
+                          state.type == AddTransactionType.expense) ...[
                         Padding(
                           padding: const EdgeInsets.only(
                             bottom: AppSpacing.space1,
@@ -317,7 +331,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                             onPressed: () => unawaited(_scanReceipt(cubit)),
                           ),
                         ),
-                      ReceiptScanBanner(fill: state.scanFill),
+                        ReceiptScanBanner(fill: state.scanFill),
+                      ],
                       TransactionTitleField(
                         initialValue: state.note,
                         onChanged: cubit.noteChanged,
