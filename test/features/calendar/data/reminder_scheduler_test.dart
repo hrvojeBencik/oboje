@@ -7,6 +7,7 @@ import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart';
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/checkin/domain/checkin_notification.dart';
 import 'package:oboje_app/features/calendar/domain/repositories/events_repository.dart';
 
 class _MockEventsRepository extends Mock implements EventsRepository {}
@@ -113,6 +114,46 @@ void main() {
 
     // 'first' was cancelled, not left scheduled alongside 'second'.
     expect(gateway.scheduled.map((s) => s.payload), ['second']);
+  });
+
+  test('leaves the weekly check-in notifications alone', () async {
+    final DateTime sunday = DateTime(2026, 3, 22, 19);
+    await gateway.schedule(
+      id: checkinNotificationIdBase,
+      title: 'week',
+      body: 'ready',
+      at: sunday,
+      payload: checkinNotificationPayload,
+    );
+    scheduler.start();
+    upcomingController.add([
+      _event(
+        'first',
+        startsAt: _now.add(const Duration(hours: 2)),
+        reminderMinutes: 60,
+      ),
+    ]);
+    await settle();
+    upcomingController.add([
+      _event(
+        'second',
+        startsAt: _now.add(const Duration(hours: 3)),
+        reminderMinutes: 60,
+      ),
+    ]);
+    await settle();
+
+    expect(gateway.scheduled.map((s) => s.payload), [
+      checkinNotificationPayload,
+      'second',
+    ]);
+
+    // Even when no reminder is left, the check-in stays.
+    upcomingController.add(const <Event>[]);
+    await settle();
+    expect(gateway.scheduled.map((s) => s.payload), [
+      checkinNotificationPayload,
+    ]);
   });
 
   test('the same event always maps to the same notification id', () async {

@@ -93,6 +93,9 @@ class RecordingUi implements AppActionUi {
   void openEvent(String eventId) => calls.add('event:$eventId');
 
   @override
+  void openWeeklyCheckin() => calls.add('checkin');
+
+  @override
   void toastItemAdded({required String item, required String list}) =>
       calls.add('toast:$item:$list');
 }
