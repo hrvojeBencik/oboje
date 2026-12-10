@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/analytics/analytics.dart';
+import 'package:oboje_app/core/db/converters.dart' show Payer, TransactionType;
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:oboje_app/features/auth/domain/usecases/send_password_reset_use_case.dart';
 import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_apple_use_case.dart';
@@ -9,6 +10,9 @@ import 'package:oboje_app/features/auth/domain/usecases/sign_in_with_google_use_
 import 'package:oboje_app/features/auth/domain/usecases/sign_out_use_case.dart';
 import 'package:oboje_app/features/auth/domain/usecases/sign_up_with_email_use_case.dart';
 import 'package:oboje_app/features/auth/presentation/bloc/auth_cubit.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
+import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
+import 'package:oboje_app/features/finance/domain/usecases/add_transaction_use_case.dart';
 import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
 import 'package:oboje_app/features/lists/domain/usecases/add_item_use_case.dart';
@@ -18,6 +22,8 @@ import 'package:oboje_app/features/shortcuts/domain/app_action.dart';
 import 'package:oboje_app/features/shortcuts/domain/app_action_analytics.dart';
 
 class _MockListsRepository extends Mock implements ListsRepository {}
+
+class _MockFinanceRepository extends Mock implements FinanceRepository {}
 
 class _MockSignInWithApple extends Mock implements SignInWithAppleUseCase {}
 
@@ -105,6 +111,56 @@ void main() {
 
       expect(recorded.single.type, AnalyticsEvent.itemUpdated);
       expect(recorded.single.props, <String, Object?>{'field': 'description'});
+    });
+
+    test('AddTransactionUseCase records transaction.added without stale split prop', () async {
+      final _MockFinanceRepository finance = _MockFinanceRepository();
+      final DateTime date = DateTime(2026, 12, 10);
+      when(
+        () => finance.addTransaction(
+          amount: 1250,
+          type: TransactionType.expense,
+          categoryId: 'c1',
+          fundId: null,
+          paidBy: Payer.user1,
+          occurredOn: date,
+          user1ShareBps: 5000,
+          note: 'Coffee',
+          sourceItemId: null,
+        ),
+      ).thenAnswer(
+        (_) async => Transaction(
+          id: 't1',
+          amount: 1250,
+          type: TransactionType.expense,
+          categoryId: 'c1',
+          paidBy: Payer.user1,
+          occurredOn: date,
+          note: 'Coffee',
+          createdBy: 'u1',
+          updatedAt: date,
+        ),
+      );
+
+      await AddTransactionUseCase(finance)(
+        amount: 1250,
+        type: TransactionType.expense,
+        categoryId: 'c1',
+        paidBy: Payer.user1,
+        occurredOn: date,
+        note: 'Coffee',
+      );
+
+      expect(recorded.single.type, AnalyticsEvent.transactionAdded);
+      expect(recorded.single.props, <String, Object?>{
+        'type': 'expense',
+        'paidBy': 'user1',
+        'category': true,
+        'fund': false,
+        'note': true,
+        'fromList': false,
+      });
+      expect(recorded.single.props!.containsKey('split'), isFalse);
     });
   });
 

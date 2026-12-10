@@ -55,7 +55,6 @@ class AddTransactionUseCase {
       props: <String, Object?>{
         'type': type.name,
         'paidBy': paidBy.name,
-        'split': user1ShareBps == 5000 ? 'even' : 'custom',
         'category': categoryId != null,
         'fund': fundId != null,
         'note': note != null && note.isNotEmpty,
