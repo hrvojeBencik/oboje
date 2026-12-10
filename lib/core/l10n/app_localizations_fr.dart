@@ -2625,4 +2625,8 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Enregistré, mais la photo du reçu n\'a pas pu être jointe.';
 }

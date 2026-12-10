@@ -50,7 +50,6 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
   DateTime _day = DateTime(0);
   _MonthData? _data;
   DateTime? _lastDriftUpdatedAt;
-  bool _hasSeenDriftRow = false;
 
   /// Starts watching the current calendar month's spending and the couple's
   /// monthly limit. Safe to call again; previous subscriptions are cancelled.
@@ -107,7 +106,6 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
   void _watchPartnershipRow() {
     unawaited(_partnershipSub?.cancel());
     _partnershipSub = null;
-    _hasSeenDriftRow = false;
     _lastDriftUpdatedAt = null;
     final String? userId = _current.userId;
     if (userId == null) return;
@@ -115,11 +113,8 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
       PartnershipRow? row,
     ) {
       if (row == null || row.id != _current.partnershipId) return;
-      if (!_hasSeenDriftRow) {
-        _hasSeenDriftRow = true;
-        _lastDriftUpdatedAt = row.updatedAt;
-        return;
-      }
+      // The first row counts too: a limit the partner set while this screen
+      // was closed may have been pulled into Drift only.
       if (_lastDriftUpdatedAt == row.updatedAt) return;
       _lastDriftUpdatedAt = row.updatedAt;
       if (row.monthlyBudgetCents != _current.monthlyBudgetCents) {
@@ -131,11 +126,18 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
   void _emitBuilt() {
     final _MonthData? data = _data;
     if (data == null || isClosed) return;
+    final DateTime today = _clock.now();
+    if (today.year != _month.year || today.month != _month.month) {
+      // Midnight passed into a new month with the app open: [data] is last
+      // month's.
+      refreshIfDateChanged();
+      return;
+    }
     final MonthlyBudget? budget = computeMonthlyBudget(
       limit: _current.monthlyBudgetCents,
       transactions: data.transactions,
       categories: data.categories,
-      today: _clock.now(),
+      today: today,
     );
     if (budget == null) {
       emit(const MonthlyBudgetState.empty());

@@ -4349,6 +4349,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
   String scanListAddItems(int count);
+
+  /// SnackBar shown when an expense was saved but attaching one of its receipt photos failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but the receipt photo couldn\'t be attached.'**
+  String get receiptAttachFailed;
 }
 
 class _AppLocalizationsDelegate

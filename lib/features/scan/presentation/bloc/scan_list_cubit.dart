@@ -42,35 +42,47 @@ class ScanListCubit extends Cubit<ScanListState> {
   final AddItemUseCase _addItem;
   final LastUsedList _lastUsedList;
 
+  bool _scanning = false;
+
   /// Reads [picked] on the device, parses items with [ListTextParser], and
   /// always deletes the temporary file afterwards (even if recognition fails
-  /// or this cubit is closed mid-scan).
+  /// or this cubit is closed mid-scan). Ignores concurrent calls while a scan
+  /// is already running.
   Future<void> scanFile(XFile picked) async {
-    if (!isClosed) emit(const ScanListState.reading());
-    List<String> parsed = const <String>[];
-    try {
-      final List<RecognizedLine> lines = await _recognizer.recognize(
-        picked.path,
-      );
-      parsed = ListTextParser.parse(lines, listName: listName);
-    } catch (_) {
-      parsed = const <String>[];
-    } finally {
+    if (_scanning || isClosed) {
       await deleteTempScanPhoto(picked.path);
-    }
-    if (isClosed) return;
-    if (parsed.isEmpty) {
-      emit(const ScanListState.empty());
       return;
     }
-    emit(
-      ScanListState.review(
-        items: <ScannedListItem>[
-          for (int i = 0; i < parsed.length; i++)
-            ScannedListItem(id: i, text: parsed[i]),
-        ],
-      ),
-    );
+    _scanning = true;
+    try {
+      if (!isClosed) emit(const ScanListState.reading());
+      List<String> parsed = const <String>[];
+      try {
+        final List<RecognizedLine> lines = await _recognizer.recognize(
+          picked.path,
+        );
+        parsed = ListTextParser.parse(lines, listName: listName);
+      } catch (_) {
+        parsed = const <String>[];
+      } finally {
+        await deleteTempScanPhoto(picked.path);
+      }
+      if (isClosed) return;
+      if (parsed.isEmpty) {
+        emit(const ScanListState.empty());
+        return;
+      }
+      emit(
+        ScanListState.review(
+          items: <ScannedListItem>[
+            for (int i = 0; i < parsed.length; i++)
+              ScannedListItem(id: i, text: parsed[i]),
+          ],
+        ),
+      );
+    } finally {
+      _scanning = false;
+    }
   }
 
   /// Toggles whether item [id] will be added.

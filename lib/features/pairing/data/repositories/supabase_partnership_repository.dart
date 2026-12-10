@@ -218,7 +218,11 @@ class SupabasePartnershipRepository implements PartnershipRepository {
       );
       // Mirror the server's row at once; the partner receives it through
       // the `partnerships` realtime stream / pull.
-      await _db.partnershipDao.applyRemote(RemoteJson.toPartnershipRow(json));
+      // `force`: this is the server's answer, whatever the local clock said.
+      await _db.partnershipDao.applyRemote(
+        RemoteJson.toPartnershipRow(json),
+        force: true,
+      );
     } on PostgrestException catch (e) {
       throw _mapError(e);
     } on PairingFailure {

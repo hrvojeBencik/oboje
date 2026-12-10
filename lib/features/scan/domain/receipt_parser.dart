@@ -18,10 +18,10 @@ final RegExp _currencyNoise = RegExp(
 enum _Tier { legacy, weak, strong }
 
 class _Candidate {
-  _Candidate(this.tier, this.cents, this.index);
+  _Candidate(this.tier, this.minor, this.index);
 
   final _Tier tier;
-  final int cents;
+  final int minor;
   final int index;
 }
 
@@ -35,31 +35,56 @@ class _Candidate {
 /// biggest wins. Without a keyword the biggest plausible amount in the lower
 /// half of the text is used, with low confidence.
 abstract final class ReceiptParser {
-  static ReceiptScan parse(List<RecognizedLine> lines, {DateTime? today}) {
+  static ReceiptScan parse(
+    List<RecognizedLine> lines, {
+    DateTime? today,
+    int currencyDigits = 2,
+  }) {
     final List<ReceiptRow> rows = groupReceiptRows(lines);
     if (rows.isEmpty) return const ReceiptScan();
     final DateTime now = today ?? DateTime.now();
     final DateTime? date = findReceiptDate(rows, now);
 
-    final _Candidate? keyed = _keywordTotal(rows);
+    final _Candidate? keyed = _keywordTotal(
+      rows,
+      currencyDigits: currencyDigits,
+    );
     int? total;
     double confidence = 0;
     if (keyed != null) {
-      total = keyed.cents;
+      total = keyed.minor;
       confidence = keyed.tier == _Tier.strong
           ? 0.9
           : keyed.tier == _Tier.weak
           ? 0.75
           : 0.5;
     } else {
-      total = _fallbackTotal(rows);
+      total = _fallbackTotal(rows, currencyDigits: currencyDigits);
       if (total != null) confidence = 0.4;
     }
     if (date != null) confidence = confidence == 0 ? 0.1 : confidence + 0.05;
-    return ReceiptScan(totalCents: total, date: date, confidence: confidence);
+    return ReceiptScan(
+      totalCents: total == null
+          ? null
+          : _toCents(total, currencyDigits: currencyDigits),
+      parsedMinor: total,
+      currencyDigits: currencyDigits,
+      date: date,
+      confidence: confidence,
+    );
   }
 
-  static _Candidate? _keywordTotal(List<ReceiptRow> rows) {
+  static int _toCents(int minor, {required int currencyDigits}) =>
+      switch (currencyDigits) {
+        0 => minor * 100,
+        3 => (minor / 10).round(),
+        _ => minor,
+      };
+
+  static _Candidate? _keywordTotal(
+    List<ReceiptRow> rows, {
+    required int currencyDigits,
+  }) {
     final List<_Candidate> candidates = <_Candidate>[];
     for (final ReceiptRow row in rows) {
       final bool isStrong = _strong.hasMatch(row.folded);
@@ -68,8 +93,16 @@ abstract final class ReceiptParser {
       if (_tax.hasMatch(row.folded) && !_taxIncluded.hasMatch(row.folded)) {
         continue;
       }
-      final ReceiptAmount? amount = _amountFor(rows, row, isStrong);
-      if (amount == null || !_plausible(amount.cents)) continue;
+      final ReceiptAmount? amount = _amountFor(
+        rows,
+        row,
+        isStrong,
+        currencyDigits: currencyDigits,
+      );
+      if (amount == null ||
+          !_plausible(amount.minor, currencyDigits: currencyDigits)) {
+        continue;
+      }
       final bool legacy = _legacy.hasMatch(row.folded);
       candidates.add(
         _Candidate(
@@ -78,7 +111,7 @@ abstract final class ReceiptParser {
               : isStrong
               ? _Tier.strong
               : _Tier.weak,
-          amount.cents,
+          amount.minor,
           row.index,
         ),
       );
@@ -93,24 +126,29 @@ abstract final class ReceiptParser {
       if (tier == _Tier.strong) return inTier.last;
       _Candidate best = inTier.first;
       for (final _Candidate c in inTier) {
-        if (c.cents >= best.cents) best = c;
+        if (c.minor >= best.minor) best = c;
       }
       return best;
     }
     return null;
   }
 
-  /// The amount belonging to the keyword row: the first amount after the
-  /// keyword, else any on the row, else one on a row right below that holds
-  /// nothing but an amount.
+  /// The amount belonging to the keyword row: the rightmost amount after the
+  /// keyword (so multi-column "net | tax | gross" rows pick gross), else any
+  /// on the row, else one on a row right below that holds nothing but an
+  /// amount.
   static ReceiptAmount? _amountFor(
     List<ReceiptRow> rows,
     ReceiptRow row,
-    bool isStrong,
-  ) {
+    bool isStrong, {
+    required int currencyDigits,
+  }) {
     final RegExp keyword = isStrong ? _strong : _weak;
     final RegExpMatch? match = keyword.firstMatch(row.folded);
-    final List<ReceiptAmount> all = findAmounts(row.text);
+    final List<ReceiptAmount> all = findAmounts(
+      row.text,
+      currencyDigits: currencyDigits,
+    );
     // Positions in the folded text match the original: folding is 1:1
     // except for the sharp s, which only shifts later offsets by one.
     final int keywordEnd = match?.end ?? 0;
@@ -119,19 +157,22 @@ abstract final class ReceiptParser {
         if (a.end >= keywordEnd) a,
     ];
     for (final List<ReceiptAmount> pool in <List<ReceiptAmount>>[after, all]) {
-      for (final ReceiptAmount a in pool) {
-        if (a.hasDecimals) return a;
+      for (int i = pool.length - 1; i >= 0; i--) {
+        if (pool[i].hasDecimals) return pool[i];
       }
     }
-    if (after.isNotEmpty) return after.first;
-    if (all.isNotEmpty) return all.first;
+    if (after.isNotEmpty) return after.last;
+    if (all.isNotEmpty) return all.last;
     for (int step = 1; step <= 2; step++) {
       final int i = row.index + step;
       if (i >= rows.length) break;
       final ReceiptRow next = rows[i];
       if (_onlyAmount(next.folded)) {
-        final List<ReceiptAmount> found = findAmounts(next.text);
-        if (found.isNotEmpty) return found.first;
+        final List<ReceiptAmount> found = findAmounts(
+          next.text,
+          currencyDigits: currencyDigits,
+        );
+        if (found.isNotEmpty) return found.last;
       }
     }
     return null;
@@ -145,19 +186,27 @@ abstract final class ReceiptParser {
     return rest.isEmpty;
   }
 
-  static int? _fallbackTotal(List<ReceiptRow> rows) {
+  static int? _fallbackTotal(
+    List<ReceiptRow> rows, {
+    required int currencyDigits,
+  }) {
     int? best;
     for (final ReceiptRow row in rows) {
       if (row.relativeY < 0.5) continue;
       if (_never.hasMatch(row.folded)) continue;
       if (_tax.hasMatch(row.folded)) continue;
-      for (final ReceiptAmount a in findAmounts(row.text)) {
-        if (!a.hasDecimals || !_plausible(a.cents)) continue;
-        if (best == null || a.cents > best) best = a.cents;
+      for (final ReceiptAmount a in findAmounts(
+        row.text,
+        currencyDigits: currencyDigits,
+      )) {
+        if (currencyDigits > 0 && !a.hasDecimals) continue;
+        if (!_plausible(a.minor, currencyDigits: currencyDigits)) continue;
+        if (best == null || a.minor > best) best = a.minor;
       }
     }
     return best;
   }
 
-  static bool _plausible(int cents) => cents > 0 && cents < kMaxReceiptCents;
+  static bool _plausible(int minor, {required int currencyDigits}) =>
+      minor > 0 && minor < maxReceiptMinor(currencyDigits);
 }

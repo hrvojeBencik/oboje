@@ -47,6 +47,10 @@ class AddPhotoTile extends StatelessWidget {
   }
 }
 
+final Expando<bool> _chooserOpenByNavigator = Expando<bool>(
+  'photoSourceChooser',
+);
+
 /// Opens the Camera / Library action sheet and hands the choice to
 /// [onPick] (`true` = camera); shared by [AddPhotoTile] and the
 /// transaction sheet's "Add receipt" row. Errors from [onPick] become a
@@ -59,36 +63,44 @@ Future<void> choosePhotoSource(
   PlusFeature feature = PlusFeature.photos,
   String? title,
 }) async {
-  // Adding photos is a Plus feature; existing ones stay viewable.
-  if (!await requirePlus(context, feature)) return;
-  if (!context.mounted) return;
-  final AppLocalizations l10n = AppLocalizations.of(context);
-  // The action sheet's own options pop it with a `Builder`-scoped
-  // context (rather than this method's outer `context`), so the pop
-  // always targets this specific modal route regardless of what else
-  // is on the navigator stack.
-  final bool? fromCamera = await AppBottomSheet.show<bool>(
-    context,
-    title: title ?? l10n.addPhoto,
-    child: Builder(
-      builder: (sheetContext) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SourceOption(
-            icon: Icons.camera_alt_outlined,
-            label: l10n.takePhoto,
-            onTap: () => Navigator.of(sheetContext).pop(true),
-          ),
-          const SizedBox(height: AppSpacing.space2),
-          _SourceOption(
-            icon: Icons.photo_library_outlined,
-            label: l10n.chooseFromLibrary,
-            onTap: () => Navigator.of(sheetContext).pop(false),
-          ),
-        ],
+  final NavigatorState navigator = Navigator.of(context);
+  if (_chooserOpenByNavigator[navigator] == true) return;
+  _chooserOpenByNavigator[navigator] = true;
+  bool? fromCamera;
+  try {
+    // Adding photos is a Plus feature; existing ones stay viewable.
+    if (!await requirePlus(context, feature)) return;
+    if (!context.mounted) return;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    // The action sheet's own options pop it with a `Builder`-scoped
+    // context (rather than this method's outer `context`), so the pop
+    // always targets this specific modal route regardless of what else
+    // is on the navigator stack.
+    fromCamera = await AppBottomSheet.show<bool>(
+      context,
+      title: title ?? l10n.addPhoto,
+      child: Builder(
+        builder: (sheetContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _SourceOption(
+              icon: Icons.camera_alt_outlined,
+              label: l10n.takePhoto,
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+            const SizedBox(height: AppSpacing.space2),
+            _SourceOption(
+              icon: Icons.photo_library_outlined,
+              label: l10n.chooseFromLibrary,
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  } finally {
+    _chooserOpenByNavigator[navigator] = false;
+  }
   if (fromCamera == null) return;
   // `AppBottomSheet.show`'s Future only resolves once the sheet's
   // closing animation has fully finished, so the source picker (native
@@ -100,8 +112,9 @@ Future<void> choosePhotoSource(
   } catch (_) {
     if (!context.mounted) return;
     final AppLocalizations errorL10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
   }
 }
 

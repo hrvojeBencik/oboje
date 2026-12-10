@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -10,6 +11,7 @@ import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_photo_picker.dart';
 import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
 import 'package:oboje_app/features/attachments/domain/repositories/attachments_repository.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
@@ -28,6 +30,7 @@ import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_cub
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_state.dart';
 import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 
@@ -79,23 +82,26 @@ void main() {
   final now = DateTime.utc(2026, 3, 15);
   final defaultSubmitTimeout = AddTransactionCubit.submitTimeout;
 
-  AddTransactionCubit buildCubit({AddTransactionPrefill? prefill}) =>
-      AddTransactionCubit(
-        prefill,
-        watchCategories,
-        watchFunds,
-        watchFund,
-        watchTransactions,
-        addTransaction,
-        updateTransaction,
-        deleteTransaction,
-        FixedClock(now),
-        current,
-        db,
-        attachments,
-        picker,
-        recognizer,
-      );
+  AddTransactionCubit buildCubit({
+    AddTransactionPrefill? prefill,
+    PhotoPicker? photoPicker,
+    TextRecognizer? textRecognizer,
+  }) => AddTransactionCubit(
+    prefill,
+    watchCategories,
+    watchFunds,
+    watchFund,
+    watchTransactions,
+    addTransaction,
+    updateTransaction,
+    deleteTransaction,
+    FixedClock(now),
+    current,
+    db,
+    attachments,
+    photoPicker ?? picker,
+    textRecognizer ?? recognizer,
+  );
 
   setUp(() {
     watchCategories = _MockWatchCategories();
@@ -863,70 +869,213 @@ void main() {
       ).thenAnswer((_) async => _transaction(id: 'saved'));
     }
 
+    void stubAddAttachment() {
+      when(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
+        ),
+      ).thenAnswer(
+        (_) async => const Attachment(
+          id: 'a1',
+          parentType: AttachmentParent.transaction,
+          parentId: 'saved',
+          width: 1,
+          height: 1,
+          position: 0,
+        ),
+      );
+    }
+
+    setUpAll(() {
+      registerFallbackValue(XFile('x'));
+    });
+
     test(
-      'saving a new transaction moves its provisional receipts onto it',
+      'addReceipt stages locally on a new transaction and only attaches on Save',
       () async {
         stubAdd();
+        stubAddAttachment();
         final cubit = buildCubit();
-        final String draft = cubit.receiptParentId;
+
+        await cubit.addReceipt(fromCamera: true);
+
+        final editing = cubit.state as AddTransactionEditing;
+        expect(editing.receipts, hasLength(1));
+        final String tempPath = editing.receipts.single.localPath!;
+        expect(File(tempPath).existsSync(), isTrue);
+        expect((await cubit.receiptFile(editing.receipts.single))?.path, tempPath);
+        verifyNever(
+          () => attachments.addFromFile(
+            any(),
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        );
+        verifyNever(
+          () => attachments.addFromPicker(
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        );
 
         await fillAndSubmit(cubit);
         await cubit.close();
 
-        verify(() => attachments.reparentTransactionAttachments(draft, 'saved'))
-            .called(1);
+        verify(
+          () => attachments.addFromFile(
+            'saved',
+            any(that: isA<XFile>().having((f) => f.path, 'path', tempPath)),
+            fromCamera: true,
+            parentType: AttachmentParent.transaction,
+          ),
+        ).called(1);
+        expect(File(tempPath).existsSync(), isFalse);
         verifyNever(() => attachments.removeAllForTransaction(any()));
       },
     );
 
     test(
-      'dismissing an unsaved new transaction discards its receipts',
+      'dismissing an unsaved new transaction never inserts attachments and deletes temp files',
       () async {
         final cubit = buildCubit();
-        final String draft = cubit.receiptParentId;
+
+        await cubit.addReceipt(fromCamera: false);
+        await cubit.scanReceipt(fromCamera: true);
+        final editing = cubit.state as AddTransactionEditing;
+        expect(editing.receipts, hasLength(2));
+        final List<String> paths = [
+          for (final Attachment a in editing.receipts) a.localPath!,
+        ];
+        for (final String path in paths) {
+          expect(File(path).existsSync(), isTrue);
+        }
 
         await cubit.close();
 
-        verify(() => attachments.removeAllForTransaction(draft)).called(1);
+        for (final String path in paths) {
+          expect(File(path).existsSync(), isFalse);
+        }
+        verifyNever(
+          () => attachments.addFromFile(
+            any(),
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        );
+        verifyNever(() => attachments.removeAllForTransaction(any()));
       },
     );
 
     test(
-      'editing attaches to the transaction itself and never discards',
+      'removing a staged receipt drops it from state and deletes its temp file',
       () async {
+        final cubit = buildCubit();
+
+        await cubit.addReceipt(fromCamera: true);
+        final Attachment staged =
+            (cubit.state as AddTransactionEditing).receipts.single;
+        final String path = staged.localPath!;
+        expect(File(path).existsSync(), isTrue);
+
+        await cubit.removeReceipt(staged.id);
+
+        expect((cubit.state as AddTransactionEditing).receipts, isEmpty);
+        expect(File(path).existsSync(), isFalse);
+        verifyNever(() => attachments.remove(any()));
+        await cubit.close();
+      },
+    );
+
+    test(
+      'if saving succeeds but attaching a staged photo fails, the expense stays and receiptAttachFailed is true',
+      () async {
+        stubAdd();
+        when(
+          () => attachments.addFromFile(
+            any(),
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        ).thenThrow(StateError('disk full'));
+        final cubit = buildCubit();
+
+        await cubit.addReceipt(fromCamera: true);
+        final String tempPath =
+            (cubit.state as AddTransactionEditing).receipts.single.localPath!;
+
+        await fillAndSubmit(cubit);
+
+        expect(
+          cubit.state,
+          AddTransactionState.saved(
+            _transaction(id: 'saved'),
+            receiptAttachFailed: true,
+          ),
+        );
+        expect(File(tempPath).existsSync(), isFalse);
+        await cubit.close();
+      },
+    );
+
+    test(
+      'editing attaches immediately to the transaction, deletes temp file, and never discards',
+      () async {
+        stubAddAttachment();
         final existing = _transaction(id: 't9');
         final cubit = buildCubit(
           prefill: AddTransactionPrefill.existing(existing),
         );
         expect(cubit.receiptParentId, 't9');
 
-        await cubit.close();
+        await cubit.addReceipt(fromCamera: true);
 
+        final captured = verify(
+          () => attachments.addFromFile(
+            't9',
+            captureAny(),
+            fromCamera: true,
+            parentType: AttachmentParent.transaction,
+          ),
+        ).captured;
+        final XFile picked = captured.single as XFile;
+        expect(File(picked.path).existsSync(), isFalse);
+
+        await cubit.close();
         verifyNever(() => attachments.removeAllForTransaction(any()));
       },
     );
 
-    test('addReceipt picks for the transaction parent', () async {
-      when(
-        () => attachments.addFromPicker(
-          any(),
-          fromCamera: any(named: 'fromCamera'),
-          parentType: any(named: 'parentType'),
-        ),
-      ).thenAnswer((_) async => null);
-      final cubit = buildCubit();
+    test(
+      'closing while addReceipt picker is in flight deletes temp file and never inserts',
+      () async {
+        final completer = Completer<XFile?>();
+        final pausedPicker = _CompleterPhotoPicker(completer);
+        final File tempFile = await _createTempFile('add_receipt_closed');
+        final cubit = buildCubit(photoPicker: pausedPicker);
 
-      await cubit.addReceipt(fromCamera: true);
+        final Future<void> pending = cubit.addReceipt(fromCamera: true);
+        await cubit.close();
+        completer.complete(XFile(tempFile.path));
+        await pending;
 
-      verify(
-        () => attachments.addFromPicker(
-          cubit.receiptParentId,
-          fromCamera: true,
-          parentType: AttachmentParent.transaction,
-        ),
-      ).called(1);
-      await cubit.close();
-    });
+        expect(tempFile.existsSync(), isFalse);
+        verifyNever(
+          () => attachments.addFromFile(
+            any(),
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        );
+      },
+    );
   });
 
   group('receipt scan', () {
@@ -954,7 +1103,20 @@ void main() {
       registerFallbackValue(XFile('x'));
     });
 
-    test('fills the amount and date and attaches the photo', () async {
+    test('fills the amount and date and stages the photo until save', () async {
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      ).thenAnswer((_) async => _transaction(id: 'saved-scan'));
       recognizer.lines = const [
         RecognizedLine('KONZUM'),
         RecognizedLine('ZA PLATITI 12,50 EUR'),
@@ -972,18 +1134,33 @@ void main() {
       expect(s.scanFill!.date, isTrue);
       expect(picker.lastForScan, isTrue);
       expect(cubit.isDirty, isTrue);
+      expect(s.receipts, hasLength(1));
+      final String tempPath = s.receipts.single.localPath!;
+      expect(File(tempPath).existsSync(), isTrue);
+      verifyNever(
+        () => attachments.addFromFile(
+          any(),
+          any(),
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
+        ),
+      );
+
+      cubit.selectCategory('c1');
+      await cubit.submit();
       verify(
         () => attachments.addFromFile(
-          cubit.receiptParentId,
-          any(),
+          'saved-scan',
+          any(that: isA<XFile>().having((f) => f.path, 'path', tempPath)),
           fromCamera: true,
           parentType: AttachmentParent.transaction,
         ),
       ).called(1);
+      expect(File(tempPath).existsSync(), isFalse);
       await cubit.close();
     });
 
-    test('no total: leaves the amount empty but keeps the photo', () async {
+    test('no total: leaves the amount empty but stages the photo', () async {
       recognizer.lines = const [RecognizedLine('Hvala na posjetu')];
       final cubit = buildCubit();
 
@@ -993,18 +1170,22 @@ void main() {
       expect(s.amountInput, '');
       expect(s.scanFill!.amount, isFalse);
       expect(s.scanFill!.date, isFalse);
-      verify(
+      expect(s.receipts, hasLength(1));
+      final String tempPath = s.receipts.single.localPath!;
+      expect(File(tempPath).existsSync(), isTrue);
+      verifyNever(
         () => attachments.addFromFile(
           any(),
           any(),
-          fromCamera: false,
-          parentType: AttachmentParent.transaction,
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
         ),
-      ).called(1);
+      );
       await cubit.close();
+      expect(File(tempPath).existsSync(), isFalse);
     });
 
-    test('a recogniser failure still attaches the photo', () async {
+    test('a recogniser failure still stages the photo and deletes on close', () async {
       recognizer.failNext();
       final cubit = buildCubit();
 
@@ -1013,14 +1194,165 @@ void main() {
       final s = cubit.state as AddTransactionEditing;
       expect(s.amountInput, '');
       expect(s.scanFill!.amount, isFalse);
-      verify(
+      expect(s.receipts, hasLength(1));
+      final String tempPath = s.receipts.single.localPath!;
+      expect(File(tempPath).existsSync(), isTrue);
+      verifyNever(
         () => attachments.addFromFile(
           any(),
           any(),
-          fromCamera: false,
-          parentType: AttachmentParent.transaction,
+          fromCamera: any(named: 'fromCamera'),
+          parentType: any(named: 'parentType'),
         ),
-      ).called(1);
+      );
+      await cubit.close();
+      expect(File(tempPath).existsSync(), isFalse);
+    });
+
+    test(
+      'closing while OCR is running never inserts an attachment and deletes temp file',
+      () async {
+        final ocrCompleter = Completer<List<RecognizedLine>>();
+        final pausedRecognizer = _CompleterTextRecognizer(ocrCompleter);
+        final cubit = buildCubit(textRecognizer: pausedRecognizer);
+
+        final Future<void> scanning = cubit.scanReceipt(fromCamera: true);
+        // Let pick() finish and recognize() start.
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final String tempPath = pausedRecognizer.lastPath!;
+        expect(File(tempPath).existsSync(), isTrue);
+        expect((cubit.state as AddTransactionEditing).scanning, isTrue);
+
+        await cubit.close();
+        ocrCompleter.complete(const [RecognizedLine('TOTAL 12,50')]);
+        await scanning;
+
+        expect(File(tempPath).existsSync(), isFalse);
+        verifyNever(
+          () => attachments.addFromFile(
+            any(),
+            any(),
+            fromCamera: any(named: 'fromCamera'),
+            parentType: any(named: 'parentType'),
+          ),
+        );
+      },
+    );
+
+    test('submit is ignored while a scan is running', () async {
+      final ocrCompleter = Completer<List<RecognizedLine>>();
+      final pausedRecognizer = _CompleterTextRecognizer(ocrCompleter);
+      final cubit = buildCubit(textRecognizer: pausedRecognizer);
+      cubit.keyPressed('9');
+      cubit.selectCategory('c1');
+
+      final Future<void> scanning = cubit.scanReceipt(fromCamera: true);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect((cubit.state as AddTransactionEditing).scanning, isTrue);
+
+      await cubit.submit();
+      verifyNever(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+        ),
+      );
+
+      await cubit.close();
+      ocrCompleter.complete(const []);
+      await scanning;
+    });
+
+    test('concurrent scanReceipt while picker is open only picks once', () async {
+      final pickCompleter = Completer<XFile?>();
+      final countingPicker = _CountingCompleterPhotoPicker(pickCompleter);
+      final cubit = buildCubit(photoPicker: countingPicker);
+
+      final Future<void> first = cubit.scanReceipt(fromCamera: true);
+      final Future<void> second = cubit.scanReceipt(fromCamera: true);
+      expect(countingPicker.calls, 1);
+
+      pickCompleter.complete(null);
+      await Future.wait([first, second]);
+      expect(countingPicker.calls, 1);
+      await cubit.close();
+    });
+
+    test(
+      'scanReceipt catches picker error and emits errorCode instead of throwing',
+      () async {
+        final cubit = buildCubit(photoPicker: _ThrowingPhotoPicker());
+
+        await cubit.scanReceipt(fromCamera: true);
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.scanning, isFalse);
+        expect(s.errorCode, 'unknown');
+        await cubit.close();
+      },
+    );
+
+    test(
+      'addReceipt catches picker error and emits errorCode instead of throwing',
+      () async {
+        final cubit = buildCubit(photoPicker: _ThrowingPhotoPicker());
+
+        await cubit.addReceipt(fromCamera: true);
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.errorCode, 'unknown');
+        await cubit.close();
+      },
+    );
+
+    test(
+      'switching to Income while OCR runs drops scan result, clears banner, and deletes temp file',
+      () async {
+        final ocrCompleter = Completer<List<RecognizedLine>>();
+        final pausedRecognizer = _CompleterTextRecognizer(ocrCompleter);
+        final cubit = buildCubit(textRecognizer: pausedRecognizer);
+
+        final Future<void> scanning = cubit.scanReceipt(fromCamera: true);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final String tempPath = pausedRecognizer.lastPath!;
+        expect((cubit.state as AddTransactionEditing).scanning, isTrue);
+
+        cubit.typeChanged(AddTransactionType.income);
+        expect((cubit.state as AddTransactionEditing).scanning, isFalse);
+        expect((cubit.state as AddTransactionEditing).scanFill, isNull);
+
+        ocrCompleter.complete(const [
+          RecognizedLine('ZA PLATITI 99,00 EUR'),
+          RecognizedLine('01.02.2026'),
+        ]);
+        await scanning;
+
+        final s = cubit.state as AddTransactionEditing;
+        expect(s.type, AddTransactionType.income);
+        expect(s.amountInput, '');
+        expect(s.scanFill, isNull);
+        expect(s.receipts, isEmpty);
+        expect(File(tempPath).existsSync(), isFalse);
+        await cubit.close();
+      },
+    );
+
+    test('switching to Fund after a scan clears scanFill', () async {
+      recognizer.lines = const [RecognizedLine('TOTAL 12,50')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+      expect((cubit.state as AddTransactionEditing).scanFill, isNotNull);
+
+      cubit.typeChanged(AddTransactionType.fund);
+      expect((cubit.state as AddTransactionEditing).scanFill, isNull);
       await cubit.close();
     });
 
@@ -1059,6 +1391,23 @@ void main() {
       await cubit.scanReceipt(fromCamera: true);
 
       expect((cubit.state as AddTransactionEditing).amountInput, '1234');
+      await cubit.close();
+    });
+
+    test('parses a 3-decimal KWD receipt total without 1000x blowup', () async {
+      current.set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'KWD',
+        user1Id: 'u1',
+      );
+      recognizer.lines = const [RecognizedLine('TOTAL 12.500')];
+      final cubit = buildCubit();
+
+      await cubit.scanReceipt(fromCamera: true);
+
+      expect((cubit.state as AddTransactionEditing).amountInput, '12,500');
       await cubit.close();
     });
 
@@ -1421,4 +1770,53 @@ void main() {
       await cubit.close();
     });
   });
+}
+
+Future<File> _createTempFile(String prefix) async {
+  final Directory dir = await Directory.systemTemp.createTemp('${prefix}_');
+  final File file = File('${dir.path}/photo.jpg');
+  await file.writeAsBytes(const <int>[1, 2, 3]);
+  return file;
+}
+
+class _CompleterPhotoPicker implements PhotoPicker {
+  _CompleterPhotoPicker(this.completer);
+
+  final Completer<XFile?> completer;
+
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
+      completer.future;
+}
+
+class _CountingCompleterPhotoPicker implements PhotoPicker {
+  _CountingCompleterPhotoPicker(this.completer);
+
+  final Completer<XFile?> completer;
+  int calls = 0;
+
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) {
+    calls++;
+    return completer.future;
+  }
+}
+
+class _ThrowingPhotoPicker implements PhotoPicker {
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
+      Future<XFile?>.error(StateError('camera denied'));
+}
+
+class _CompleterTextRecognizer implements TextRecognizer {
+  _CompleterTextRecognizer(this.completer);
+
+  final Completer<List<RecognizedLine>> completer;
+  String? lastPath;
+
+  @override
+  Future<List<RecognizedLine>> recognize(String imagePath) {
+    lastPath = imagePath;
+    return completer.future;
+  }
 }

@@ -704,5 +704,6 @@
   "scanListNoItems": "Não encontramos itens na foto. Tente uma foto mais nítida.",
   "scanListReviewTitle": "Itens encontrados",
   "scanListReviewHint": "Edite ou desmarque o que você não precisa.",
-  "scanListAddItems": "{count, plural, =1{Adicionar 1 item} other{Adicionar {count} itens}}"
+  "scanListAddItems": "{count, plural, =1{Adicionar 1 item} other{Adicionar {count} itens}}",
+  "receiptAttachFailed": "Salvo, mas não foi possível anexar a foto do comprovante."
 }

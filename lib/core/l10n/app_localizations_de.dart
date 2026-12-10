@@ -2614,4 +2614,8 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Gespeichert, aber das Belegfoto konnte nicht angehängt werden.';
 }

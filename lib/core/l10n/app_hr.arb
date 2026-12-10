@@ -704,5 +704,6 @@
   "scanListNoItems": "Na slici nismo pronašli nijednu stavku. Pokušaj s jasnijom slikom.",
   "scanListReviewTitle": "Pronađene stavke",
   "scanListReviewHint": "Uredi ili odznači sve što ti ne treba.",
-  "scanListAddItems": "{count, plural, one{Dodaj {count} stavku} few{Dodaj {count} stavke} other{Dodaj {count} stavki}}"
+  "scanListAddItems": "{count, plural, one{Dodaj {count} stavku} few{Dodaj {count} stavke} other{Dodaj {count} stavki}}",
+  "receiptAttachFailed": "Spremljeno, ali slika računa nije mogla biti priložena."
 }

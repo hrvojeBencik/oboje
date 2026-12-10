@@ -704,5 +704,6 @@
   "scanListNoItems": "Auf dem Foto haben wir keine Einträge gefunden. Versuche es mit einem schärferen Foto.",
   "scanListReviewTitle": "Gefundene Einträge",
   "scanListReviewHint": "Bearbeite oder wähle ab, was du nicht brauchst.",
-  "scanListAddItems": "{count, plural, =1{1 Eintrag hinzufügen} other{{count} Einträge hinzufügen}}"
+  "scanListAddItems": "{count, plural, =1{1 Eintrag hinzufügen} other{{count} Einträge hinzufügen}}",
+  "receiptAttachFailed": "Gespeichert, aber das Belegfoto konnte nicht angehängt werden."
 }

@@ -2621,4 +2621,8 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get receiptAttachFailed =>
+      'Salvato, ma non è stato possibile allegare la foto dello scontrino.';
 }

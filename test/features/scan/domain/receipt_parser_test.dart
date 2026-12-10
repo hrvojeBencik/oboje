@@ -389,4 +389,134 @@ void main() {
       expect(r.foundAnything, isTrue);
     });
   });
+
+  group('5.3 edge cases and currency precision', () {
+    test('2-digit-year date is never parsed as a decimal total', () {
+      final ReceiptScan r = parse(<String>[
+        'Kafić',
+        'KAVA 2,50',
+        'KROASAN 1,80',
+        '12.05.26 14:32',
+      ]);
+      // Lower half has KROASAN 1,80 and date 12.05.26; the date must not win
+      // as 1.205,26.
+      expect(r.totalCents, 180);
+      expect(r.date, DateTime(2026, 5, 12));
+    });
+
+    test('malformed dot groupings like 99.05.26 or 1.2.34 are rejected', () {
+      final ReceiptScan r = parse(<String>[
+        'Header',
+        'Line 1',
+        'Item 4,20',
+        'Ref 99.05.26',
+        'Code 1.2.34',
+      ]);
+      expect(r.totalCents, 420);
+    });
+
+    test('ignores cash tendered and discounts in ES, IT, PT, DE, FR, HR', () {
+      expect(
+        parse(<String>['TOTAL 18,50', 'TOTAL EFECTIVO 50,00']).totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['TOTALE 18,50', 'TOTALE CONTANTI 50,00']).totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['TOTAL 18,50', 'DINHEIRO 50,00', 'TROCO 31,50'])
+            .totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['TOTAL 18,50', 'TOTAL DESCONTO 20,00']).totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['SUMME 18,50', 'SUMME BARGELD 50,00']).totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['TOTAL 18,50', 'TOTAL MONNAIE 31,50']).totalCents,
+        1850,
+      );
+      expect(
+        parse(<String>['UKUPNO 18,50', 'UKUPNO RABAT 25,00']).totalCents,
+        1850,
+      );
+    });
+
+    test('multi-column total row picks the rightmost (gross) amount', () {
+      final ReceiptScan r = parse(<String>[
+        'UKUPNO S PDV: 10,00  2,50  12,50',
+      ]);
+      expect(r.totalCents, 1250);
+    });
+
+    test('negative-prefixed amounts are rejected', () {
+      expect(
+        parse(<String>['TOTAL 12,50', 'TOTAL -50,00', 'TOTAL −60,00'])
+            .totalCents,
+        1250,
+      );
+      expect(
+        parse(<String>['Item 3,00', 'Item 4,00', 'Refund -99,00']).totalCents,
+        400,
+      );
+    });
+
+    test('3-decimal currency (KWD) parses 3-decimal totals without 1000x blowup', () {
+      final ReceiptScan r = ReceiptParser.parse(
+        plain(<String>['ITEM 12.500', 'TOTAL 12.500 KWD']),
+        today: today,
+        currencyDigits: 3,
+      );
+      expect(r.totalMinor(3), 12500);
+
+      final ReceiptScan subUnit = ReceiptParser.parse(
+        plain(<String>['TOTAL 0.750 KWD']),
+        today: today,
+        currencyDigits: 3,
+      );
+      expect(subUnit.totalMinor(3), 750);
+
+      final ReceiptScan thousands = ReceiptParser.parse(
+        plain(<String>['TOTAL 1,234.500 KWD']),
+        today: today,
+        currencyDigits: 3,
+      );
+      expect(thousands.totalMinor(3), 1234500);
+    });
+
+    test('0-decimal currency (JPY/VND/KRW) supports integer fallback and >1M totals', () {
+      final ReceiptScan jpyFallback = ReceiptParser.parse(
+        plain(<String>[
+          'カフェ',
+          'コーヒー 500',
+          'ケーキ 1,000',
+          '合計 ¥1,500',
+          '2026/05/12 14:32',
+        ]),
+        today: today,
+        currencyDigits: 0,
+      );
+      expect(jpyFallback.totalMinor(0), 1500);
+      expect(jpyFallback.date, DateTime(2026, 5, 12));
+
+      final ReceiptScan vndLarge = ReceiptParser.parse(
+        plain(<String>['TOTAL 1.500.000 VND']),
+        today: today,
+        currencyDigits: 0,
+      );
+      expect(vndLarge.totalMinor(0), 1500000);
+
+      final ReceiptScan vndSpace = ReceiptParser.parse(
+        plain(<String>['TOTAL 2 500 000 VND']),
+        today: today,
+        currencyDigits: 0,
+      );
+      expect(vndSpace.totalMinor(0), 2500000);
+    });
+  });
 }

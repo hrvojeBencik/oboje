@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -95,6 +97,10 @@ class EditMonthlyBudgetCubit extends Cubit<EditMonthlyBudgetState> {
   final SessionCubit _session;
   final CurrentPartnership _current;
 
+  /// How long to wait for the server before giving the sheet back. Mutable
+  /// only so tests can shorten it.
+  static Duration requestTimeout = const Duration(seconds: 15);
+
   /// Parses [EditMonthlyBudgetState.amountInput] in the partnership's currency.
   int? get parsedAmount =>
       parseMoney(state.amountInput, currency: _current.currency);
@@ -128,7 +134,7 @@ class EditMonthlyBudgetCubit extends Cubit<EditMonthlyBudgetState> {
     }
     emit(state.copyWith(saving: true, clearError: true));
     try {
-      await _setBudget(amount);
+      await _setBudget(amount).timeout(requestTimeout);
       if (!isClosed) emit(state.copyWith(saving: false, done: true));
     } on PairingFailure catch (failure) {
       if (!isClosed) {
@@ -138,6 +144,10 @@ class EditMonthlyBudgetCubit extends Cubit<EditMonthlyBudgetState> {
             errorCode: failure.code == 'offline' ? 'offline' : 'failed',
           ),
         );
+      }
+    } on TimeoutException {
+      if (!isClosed) {
+        emit(state.copyWith(saving: false, errorCode: 'offline'));
       }
     } on Object {
       if (!isClosed) {
@@ -155,7 +165,7 @@ class EditMonthlyBudgetCubit extends Cubit<EditMonthlyBudgetState> {
     }
     emit(state.copyWith(removing: true, clearError: true));
     try {
-      await _setBudget(null);
+      await _setBudget(null).timeout(requestTimeout);
       if (!isClosed) emit(state.copyWith(removing: false, done: true));
     } on PairingFailure catch (failure) {
       if (!isClosed) {
@@ -165,6 +175,10 @@ class EditMonthlyBudgetCubit extends Cubit<EditMonthlyBudgetState> {
             errorCode: failure.code == 'offline' ? 'offline' : 'failed',
           ),
         );
+      }
+    } on TimeoutException {
+      if (!isClosed) {
+        emit(state.copyWith(removing: false, errorCode: 'offline'));
       }
     } on Object {
       if (!isClosed) {
