@@ -121,10 +121,7 @@ class ListDetailMenu extends StatelessWidget {
           value: 'scan',
           child: Row(
             spacing: AppSpacing.space2,
-            children: [
-              Text(l10n.scanListAction),
-              const PlusBadge(),
-            ],
+            children: [Text(l10n.scanListAction), const PlusBadge()],
           ),
         ),
         PopupMenuItem(value: 'rename', child: Text(l10n.renameList)),

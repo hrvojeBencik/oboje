@@ -96,7 +96,11 @@ MonthlyBudget? computeMonthlyBudget({
   if (limit == null || limit <= 0) return null;
   final DateTime localToday = dateOnly(today);
   final DateTime month = DateTime(localToday.year, localToday.month);
-  final int daysInMonth = DateTime(localToday.year, localToday.month + 1, 0).day;
+  final int daysInMonth = DateTime(
+    localToday.year,
+    localToday.month + 1,
+    0,
+  ).day;
   final int daysLeft = daysInMonth - localToday.day + 1;
   final SpendingOverview overview = computeSpendingOverview(
     transactions,
@@ -154,8 +158,7 @@ class MonthlyBudgetPreview {
 
   int get overBy => isOver ? projectedSpent - limit : 0;
 
-  bool get isWarning =>
-      !isOver && limit > 0 && projectedSpent * 5 >= limit * 4;
+  bool get isWarning => !isOver && limit > 0 && projectedSpent * 5 >= limit * 4;
 
   MonthlyBudgetTone get tone => isOver
       ? MonthlyBudgetTone.over

@@ -57,9 +57,9 @@ class FinanceScanReceiptButton extends StatelessWidget {
                 },
               ),
               const Positioned(
-                right: -2,
-                bottom: 0,
-                child: IgnorePointer(child: PlusBadge()),
+                right: 5,
+                top: 5,
+                child: IgnorePointer(child: PlusBadge.mark()),
               ),
             ],
           ),

@@ -251,9 +251,9 @@ class _ScanListButton extends StatelessWidget {
             ),
           ),
           const Positioned(
-            right: -4,
-            top: -6,
-            child: IgnorePointer(child: PlusBadge()),
+            right: -2,
+            top: -2,
+            child: IgnorePointer(child: PlusBadge.mark()),
           ),
         ],
       ),
