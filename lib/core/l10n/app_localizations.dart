@@ -4283,6 +4283,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly check-in on Sundays'**
   String get notifWeeklyCheckin;
+
+  /// Paywall benefit row for scanning receipts and shopping lists from a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipts and shopping lists'**
+  String get plusBenefitScan;
+
+  /// Button in the add-expense sheet (and the title of the camera or library chooser) that reads a receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get scanReceiptAction;
+
+  /// Button inside a list (and the title of the camera or library chooser) that reads a photo of a paper list.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a list'**
+  String get scanListAction;
+
+  /// Shown while a photo is being read on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get scanReading;
+
+  /// Hint after a receipt scan filled in both the amount and the date.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount and date filled in from your receipt. Please check them before saving.'**
+  String get scanReceiptFilledBoth;
+
+  /// Hint after a receipt scan filled in the amount only.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount filled in from your receipt. Please check it before saving.'**
+  String get scanReceiptFilledAmount;
+
+  /// Hint when a receipt scan could not find the total; the photo is still attached as the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the total on this receipt. Type it in; the photo stays with the expense.'**
+  String get scanReceiptNoTotal;
+
+  /// Message when a list photo contained no readable items.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find any items in this photo. Try a clearer one.'**
+  String get scanListNoItems;
+
+  /// Title of the sheet that lists the items found in a photo of a paper list.
+  ///
+  /// In en, this message translates to:
+  /// **'Items found'**
+  String get scanListReviewTitle;
+
+  /// Explains that the found items can be edited or unticked before adding.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit or untick anything you don\'t need.'**
+  String get scanListReviewHint;
+
+  /// Button that adds the ticked scanned items to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
+  String scanListAddItems(int count);
 }
 
 class _AppLocalizationsDelegate

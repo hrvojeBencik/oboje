@@ -13,6 +13,9 @@ import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
+import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 import 'package:oboje_app/features/attachments/data/attachment_files.dart';
 import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
@@ -567,6 +570,109 @@ void main() {
       await disposeTree(tester);
     },
   );
+
+  group('scan receipt', () {
+    Future<void> useTempAttachments(WidgetTester tester) =>
+        tester.runAsync(() async {
+          final Directory tempDir = await Directory.systemTemp.createTemp(
+            'add_transaction_sheet_scan_',
+          );
+          getIt.unregister<AttachmentFiles>();
+          getIt.registerLazySingleton<AttachmentFiles>(
+            () => AttachmentFiles(dirProvider: () async => tempDir),
+          );
+        });
+
+    Future<void> scanAndWait(WidgetTester tester) async {
+      await tapChip(tester, 'scanReceiptChip');
+      expect(find.text('Take photo'), findsOneWidget);
+      await tester.tap(find.text('Take photo'));
+      await tester.pump();
+      for (
+        var i = 0;
+        i < 200 &&
+            find.byKey(const Key('receiptScanBanner')).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('fills the amount and date from the receipt', (tester) async {
+      usePlus(plus: true);
+      await useTempAttachments(tester);
+      final DateTime today = DateTime.now();
+      final String d = today.day.toString().padLeft(2, '0');
+      final String m = today.month.toString().padLeft(2, '0');
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines = <RecognizedLine>[
+        const RecognizedLine('ZA PLATITI 12,50 EUR'),
+        RecognizedLine('$d.$m.${today.year}. 12:30'),
+      ];
+      await pumpSheetOpener(tester);
+
+      await scanAndWait(tester);
+
+      expect(amountText('€12,50'), findsOneWidget);
+      expect(inChip('dateChip', 'Today'), findsOneWidget);
+      expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(
+        (getIt<PhotoPicker>() as FakePhotoPicker).lastSource,
+        ImageSource.camera,
+      );
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('no total found: hint, empty amount, photo kept', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      await useTempAttachments(tester);
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines = <RecognizedLine>[
+        const RecognizedLine('Hvala na posjetu'),
+      ];
+      await pumpSheetOpener(tester);
+
+      await scanAndWait(tester);
+
+      final AppLocalizations l10n = AppLocalizations.of(
+        tester.element(find.byType(AddTransactionSheet)),
+      );
+      expect(find.text(l10n.scanReceiptNoTotal), findsOneWidget);
+      expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('without Plus the paywall opens instead of the chooser', (
+      tester,
+    ) async {
+      usePlus(plus: false);
+      await pumpSheetOpener(tester);
+
+      await tapChip(tester, 'scanReceiptChip');
+
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      expect(find.text('Take photo'), findsNothing);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('is not offered when editing or for income', (tester) async {
+      await pumpSheetOpener(tester);
+      expect(find.byKey(const Key('scanReceiptChip')), findsOneWidget);
+      await tester.tap(find.text('Income'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('scanReceiptChip')), findsNothing);
+      await disposeTree(tester);
+    });
+  });
 
   testWidgets('hides the system "Settle up" category from the picker', (
     tester,

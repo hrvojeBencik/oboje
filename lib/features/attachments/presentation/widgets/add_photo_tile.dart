@@ -50,13 +50,17 @@ class AddPhotoTile extends StatelessWidget {
 /// Opens the Camera / Library action sheet and hands the choice to
 /// [onPick] (`true` = camera); shared by [AddPhotoTile] and the
 /// transaction sheet's "Add receipt" row. Errors from [onPick] become a
-/// generic-error SnackBar.
+/// generic-error SnackBar. [feature] is the Plus feature that gates the
+/// action (photos by default; the scan flows pass `PlusFeature.scan`) and
+/// [title] the sheet's heading (default "Add photo").
 Future<void> choosePhotoSource(
   BuildContext context,
-  Future<void> Function(bool fromCamera) onPick,
-) async {
+  Future<void> Function(bool fromCamera) onPick, {
+  PlusFeature feature = PlusFeature.photos,
+  String? title,
+}) async {
   // Adding photos is a Plus feature; existing ones stay viewable.
-  if (!await requirePlus(context, PlusFeature.photos)) return;
+  if (!await requirePlus(context, feature)) return;
   if (!context.mounted) return;
   final AppLocalizations l10n = AppLocalizations.of(context);
   // The action sheet's own options pop it with a `Builder`-scoped
@@ -65,7 +69,7 @@ Future<void> choosePhotoSource(
   // is on the navigator stack.
   final bool? fromCamera = await AppBottomSheet.show<bool>(
     context,
-    title: l10n.addPhoto,
+    title: title ?? l10n.addPhoto,
     child: Builder(
       builder: (sheetContext) => Column(
         mainAxisSize: MainAxisSize.min,

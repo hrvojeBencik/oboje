@@ -693,5 +693,16 @@
   "checkinNotificationTitle": "Votre semaine à deux est prête",
   "checkinNotificationTitleSolo": "Ta semaine est prête",
   "checkinNotificationBody": "Prends deux minutes pour regarder en arrière et en avant.",
-  "notifWeeklyCheckin": "Bilan hebdomadaire le dimanche"
+  "notifWeeklyCheckin": "Bilan hebdomadaire le dimanche",
+  "plusBenefitScan": "Scan des tickets et des listes",
+  "scanReceiptAction": "Scanner un ticket",
+  "scanListAction": "Scanner une liste",
+  "scanReading": "Lecture…",
+  "scanReceiptFilledBoth": "Montant et date remplis d'après le ticket. Vérifie-les avant d'enregistrer.",
+  "scanReceiptFilledAmount": "Montant rempli d'après le ticket. Vérifie-le avant d'enregistrer.",
+  "scanReceiptNoTotal": "Nous n'avons pas trouvé le total sur ce ticket. Saisis-le toi-même ; la photo reste avec la dépense.",
+  "scanListNoItems": "Nous n'avons trouvé aucun article sur cette photo. Essaie avec une photo plus nette.",
+  "scanListReviewTitle": "Articles trouvés",
+  "scanListReviewHint": "Modifie ou décoche ce dont tu n'as pas besoin.",
+  "scanListAddItems": "{count, plural, =1{Ajouter 1 article} other{Ajouter {count} articles}}"
 }

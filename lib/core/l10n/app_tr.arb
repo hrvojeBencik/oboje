@@ -693,5 +693,16 @@
   "checkinNotificationTitle": "Birlikte geçen haftanız hazır",
   "checkinNotificationTitleSolo": "Haftan hazır",
   "checkinNotificationBody": "İki dakikanı ayırıp geriye ve ileriye bak.",
-  "notifWeeklyCheckin": "Pazar günleri haftalık değerlendirme"
+  "notifWeeklyCheckin": "Pazar günleri haftalık değerlendirme",
+  "plusBenefitScan": "Fişleri ve listeleri tarama",
+  "scanReceiptAction": "Fişi tara",
+  "scanListAction": "Listeyi tara",
+  "scanReading": "Okunuyor…",
+  "scanReceiptFilledBoth": "Tutar ve tarih fişten dolduruldu. Kaydetmeden önce kontrol et.",
+  "scanReceiptFilledAmount": "Tutar fişten dolduruldu. Kaydetmeden önce kontrol et.",
+  "scanReceiptNoTotal": "Fişte toplam tutarı bulamadık. Kendin gir; fotoğraf harcamayla birlikte saklanır.",
+  "scanListNoItems": "Fotoğrafta hiç ürün bulamadık. Daha net bir fotoğraf dene.",
+  "scanListReviewTitle": "Bulunan ürünler",
+  "scanListReviewHint": "Düzenle ya da ihtiyacın olmayanların işaretini kaldır.",
+  "scanListAddItems": "{count, plural, =1{1 ürün ekle} other{{count} ürün ekle}}"
 }

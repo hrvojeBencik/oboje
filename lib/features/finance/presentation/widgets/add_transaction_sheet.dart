@@ -18,11 +18,16 @@ import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
+import '../../../../core/plus/plus_feature.dart';
+import '../../../../shared/widgets/app_flash_highlight.dart';
 import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
 import '../../../thanks/domain/thanks_target.dart';
 import '../../../thanks/presentation/widgets/thanks_target_button.dart';
 import '../../domain/entities/category.dart';
+import '../../../scan/domain/scan_fill.dart';
+import '../../../scan/presentation/widgets/receipt_scan_banner.dart';
+import '../../../scan/presentation/widgets/scan_receipt_button.dart';
 import '../../domain/entities/transaction.dart';
 import '../../domain/monthly_budget.dart';
 import '../bloc/add_transaction_cubit.dart';
@@ -31,6 +36,10 @@ import '../bloc/add_transaction_state.dart';
 import 'expense_amount_display.dart';
 import 'transaction_chip_row.dart';
 import 'transaction_title_field.dart';
+
+/// The flash trigger for the date chip: the scan's serial when it filled the
+/// date, otherwise 0 (no flash).
+int _dateFlash(ScanFill? fill) => (fill?.date ?? false) ? fill!.serial : 0;
 
 /// Opens the add/edit transaction screen. Resolves once it is dismissed,
 /// with the saved `Transaction` if Save succeeded (used by
@@ -47,9 +56,13 @@ import 'transaction_title_field.dart';
 Future<Transaction?> showAddTransactionSheet(
   BuildContext context, {
   AddTransactionPrefill? prefill,
+  bool? initialScanFromCamera,
 }) {
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
+  if (initialScanFromCamera != null) {
+    unawaited(cubit.scanReceipt(fromCamera: initialScanFromCamera));
+  }
   return showAppModalSheet<Transaction>(
     context,
     useSafeArea: true,
@@ -192,6 +205,17 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     if (confirmed) unawaited(cubit.delete());
   }
 
+  /// Opens the camera / library chooser and lets the cubit read the receipt.
+  Future<void> _scanReceipt(AddTransactionCubit cubit) {
+    _titleFocus.unfocus();
+    return choosePhotoSource(
+      context,
+      (bool fromCamera) => cubit.scanReceipt(fromCamera: fromCamera),
+      feature: PlusFeature.scan,
+      title: AppLocalizations.of(context).scanReceiptAction,
+    );
+  }
+
   void _submit(AddTransactionCubit cubit) {
     setState(() => _error = null);
     unawaited(cubit.submit());
@@ -262,15 +286,32 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   ),
                   child: Column(
                     children: [
-                      ExpenseAmountDisplay(
-                        amountInput: state.amountInput,
-                        currency: currency,
-                        onTap: _titleFocus.unfocus,
+                      AppFlashHighlight(
+                        trigger: (state.scanFill?.amount ?? false)
+                            ? state.scanFill!.serial
+                            : 0,
+                        child: ExpenseAmountDisplay(
+                          amountInput: state.amountInput,
+                          currency: currency,
+                          onTap: _titleFocus.unfocus,
+                        ),
                       ),
                       _BudgetPreviewLine(
                         preview: state.budgetPreview,
                         currency: currency,
                       ),
+                      if (!cubit.isEditing &&
+                          state.type == AddTransactionType.expense)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.space1,
+                          ),
+                          child: ScanReceiptButton(
+                            scanning: state.scanning,
+                            onPressed: () => unawaited(_scanReceipt(cubit)),
+                          ),
+                        ),
+                      ReceiptScanBanner(fill: state.scanFill),
                       TransactionTitleField(
                         initialValue: state.note,
                         onChanged: cubit.noteChanged,
@@ -294,6 +335,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   state: state,
                   cubit: cubit,
                   currency: currency,
+                  dateFlash: _dateFlash(state.scanFill),
                   onReceiptTap: () => choosePhotoSource(
                     context,
                     (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),

@@ -693,5 +693,16 @@
   "checkinNotificationTitle": "Vaš zajednički tjedan je spreman",
   "checkinNotificationTitleSolo": "Tvoj tjedan je spreman",
   "checkinNotificationBody": "Odvoji dvije minute za pogled unazad i unaprijed.",
-  "notifWeeklyCheckin": "Tjedni pregled nedjeljom"
+  "notifWeeklyCheckin": "Tjedni pregled nedjeljom",
+  "plusBenefitScan": "Skeniranje računa i popisa",
+  "scanReceiptAction": "Skeniraj račun",
+  "scanListAction": "Skeniraj popis",
+  "scanReading": "Čitam…",
+  "scanReceiptFilledBoth": "Iznos i datum popunjeni su s računa. Provjeri ih prije spremanja.",
+  "scanReceiptFilledAmount": "Iznos je popunjen s računa. Provjeri ga prije spremanja.",
+  "scanReceiptNoTotal": "Na računu nismo pronašli ukupni iznos. Upiši ga ručno; slika ostaje uz trošak.",
+  "scanListNoItems": "Na slici nismo pronašli nijednu stavku. Pokušaj s jasnijom slikom.",
+  "scanListReviewTitle": "Pronađene stavke",
+  "scanListReviewHint": "Uredi ili odznači sve što ti ne treba.",
+  "scanListAddItems": "{count, plural, one{Dodaj {count} stavku} few{Dodaj {count} stavke} other{Dodaj {count} stavki}}"
 }

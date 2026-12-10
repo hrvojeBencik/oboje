@@ -2569,4 +2569,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notifWeeklyCheckin => 'Check-in semanal aos domingos';
+
+  @override
+  String get plusBenefitScan => 'Escanear comprovantes e listas';
+
+  @override
+  String get scanReceiptAction => 'Escanear comprovante';
+
+  @override
+  String get scanListAction => 'Escanear uma lista';
+
+  @override
+  String get scanReading => 'Lendo…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Valor e data preenchidos a partir do comprovante. Confira antes de salvar.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Valor preenchido a partir do comprovante. Confira antes de salvar.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Não encontramos o total no comprovante. Digite o valor; a foto fica guardada com a despesa.';
+
+  @override
+  String get scanListNoItems =>
+      'Não encontramos itens na foto. Tente uma foto mais nítida.';
+
+  @override
+  String get scanListReviewTitle => 'Itens encontrados';
+
+  @override
+  String get scanListReviewHint => 'Edite ou desmarque o que você não precisa.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count itens',
+      one: 'Adicionar 1 item',
+    );
+    return '$_temp0';
+  }
 }

@@ -2550,4 +2550,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notifWeeklyCheckin => 'Pazar günleri haftalık değerlendirme';
+
+  @override
+  String get plusBenefitScan => 'Fişleri ve listeleri tarama';
+
+  @override
+  String get scanReceiptAction => 'Fişi tara';
+
+  @override
+  String get scanListAction => 'Listeyi tara';
+
+  @override
+  String get scanReading => 'Okunuyor…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Tutar ve tarih fişten dolduruldu. Kaydetmeden önce kontrol et.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Tutar fişten dolduruldu. Kaydetmeden önce kontrol et.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Fişte toplam tutarı bulamadık. Kendin gir; fotoğraf harcamayla birlikte saklanır.';
+
+  @override
+  String get scanListNoItems =>
+      'Fotoğrafta hiç ürün bulamadık. Daha net bir fotoğraf dene.';
+
+  @override
+  String get scanListReviewTitle => 'Bulunan ürünler';
+
+  @override
+  String get scanListReviewHint =>
+      'Düzenle ya da ihtiyacın olmayanların işaretini kaldır.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ürün ekle',
+      one: '1 ürün ekle',
+    );
+    return '$_temp0';
+  }
 }

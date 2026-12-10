@@ -37,6 +37,10 @@ import '../../../../core/theme/theme.dart';
     icon: Icons.apps_outlined,
     title: l10n.plusBenefitAppIcons,
   ),
+  PlusFeature.scan => (
+    icon: Icons.document_scanner_outlined,
+    title: l10n.plusBenefitScan,
+  ),
 };
 
 /// Features not built yet: gated already, but not advertised on the

@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show ListType;
 import '../../../../core/di/injection.dart';
+import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
 import '../bloc/item_suggestions_cubit.dart';
 import '../bloc/item_suggestions_state.dart';
 
@@ -26,6 +28,7 @@ class ItemAddBar extends StatefulWidget {
     required this.existing,
     this.listId,
     this.listType,
+    this.onScan,
   });
 
   final ValueChanged<String> onAdd;
@@ -34,6 +37,9 @@ class ItemAddBar extends StatefulWidget {
   /// The list being added to and its type, which steer the suggestions.
   final String? listId;
   final ListType? listType;
+
+  /// When set, shows a "Scan a list" icon button beside the add field.
+  final VoidCallback? onScan;
 
   @override
   State<ItemAddBar> createState() => _ItemAddBarState();
@@ -122,17 +128,34 @@ class _ItemAddBarState extends State<ItemAddBar> {
               );
             },
           ),
-          AppTextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            hint: l10n.addItem,
-            leading: Icon(
-              Icons.add,
-              color: context.colors.accentText,
-              size: AppSizing.iconSmall,
-            ),
-            textInputAction: TextInputAction.done,
-            onSubmitted: _add,
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  hint: l10n.addItem,
+                  leading: Icon(
+                    Icons.add,
+                    color: context.colors.accentText,
+                    size: AppSizing.iconSmall,
+                  ),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: _add,
+                ),
+              ),
+              if (widget.onScan != null) ...[
+                const SizedBox(width: AppSpacing.space2),
+                _ScanListButton(
+                  tooltip: l10n.scanListAction,
+                  onPressed: () {
+                    _focusNode.unfocus();
+                    AppHaptics.tap();
+                    widget.onScan!();
+                  },
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -179,6 +202,61 @@ class _SuggestionStrip extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.space1),
       ],
+    );
+  }
+}
+
+/// Square icon button matching `AppTextField`'s 48px height and chrome,
+/// sitting beside the add-item input to start scanning a paper list.
+class _ScanListButton extends StatelessWidget {
+  const _ScanListButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorTokens c = context.colors;
+    return SizedBox(
+      width: AppSizing.field,
+      height: AppSizing.field,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Material(
+            color: c.surface,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: c.line, width: AppSizing.hairline),
+              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+            ),
+            child: InkWell(
+              key: const Key('scanListButton'),
+              borderRadius: BorderRadius.circular(AppRadius.radiusSm),
+              onTap: onPressed,
+              child: Tooltip(
+                message: tooltip,
+                child: Semantics(
+                  button: true,
+                  label: tooltip,
+                  child: Center(
+                    child: Icon(
+                      Icons.document_scanner_outlined,
+                      color: c.accentText,
+                      size: AppSizing.icon,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const Positioned(
+            right: -4,
+            top: -6,
+            child: IgnorePointer(child: PlusBadge()),
+          ),
+        ],
+      ),
     );
   }
 }

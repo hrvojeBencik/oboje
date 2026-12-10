@@ -73,6 +73,7 @@ import 'package:oboje_app/core/testing/fake_photo_picker.dart' as _i285;
 import 'package:oboje_app/core/testing/fake_profile_repository.dart' as _i529;
 import 'package:oboje_app/core/testing/fake_push_gateway.dart' as _i389;
 import 'package:oboje_app/core/testing/fake_remote_photo_fetcher.dart' as _i71;
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart' as _i533;
 import 'package:oboje_app/core/testing/fake_theme_mode_store.dart' as _i889;
 import 'package:oboje_app/core/theme/theme_mode_cubit.dart' as _i7;
 import 'package:oboje_app/core/theme/theme_mode_store.dart' as _i233;
@@ -344,6 +345,11 @@ import 'package:oboje_app/features/recap/domain/recap_gate.dart' as _i315;
 import 'package:oboje_app/features/recap/domain/recap_repository.dart' as _i558;
 import 'package:oboje_app/features/recap/presentation/bloc/recap_card_cubit.dart'
     as _i1026;
+import 'package:oboje_app/features/scan/data/channel_text_recognizer.dart'
+    as _i1066;
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart' as _i795;
+import 'package:oboje_app/features/scan/presentation/bloc/scan_list_cubit.dart'
+    as _i52;
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart'
     as _i350;
 import 'package:oboje_app/features/session/presentation/partner_joined_announcer.dart'
@@ -433,6 +439,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1059.PlusSyncApi>(
       () => _i1059.SupabasePlusSyncApi(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i795.TextRecognizer>(
+      () => _i533.FakeTextRecognizer(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i55.AvatarStorage>(
       () => _i569.SupabaseAvatarStorage(gh<_i454.SupabaseClient>()),
@@ -658,6 +668,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i34.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i795.TextRecognizer>(
+      () => _i1066.ChannelTextRecognizer(),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i160.PartnershipRepository>(
       () => _i811.SupabasePartnershipRepository(
@@ -1127,26 +1141,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.factoryParam<
-      _i826.AddTransactionCubit,
-      _i163.AddTransactionPrefill?,
-      dynamic
-    >(
-      (prefill, _) => _i826.AddTransactionCubit(
-        prefill,
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i31.WatchFundsUseCase>(),
-        gh<_i830.WatchFundUseCase>(),
-        gh<_i127.WatchTransactionsUseCase>(),
-        gh<_i552.AddTransactionUseCase>(),
-        gh<_i116.UpdateTransactionUseCase>(),
-        gh<_i758.DeleteTransactionUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i886.AttachmentsRepository>(),
-      ),
-    );
     gh.lazySingleton<_i350.SessionCubit>(
       () => _i350.SessionCubit(
         gh<_i161.AuthRepository>(),
@@ -1177,6 +1171,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i365.LastUsedList>(),
         gh<_i331.SetListBudgetUseCase>(),
+      ),
+    );
+    gh.factoryParam<_i52.ScanListCubit, String, String?>(
+      (listId, listName) => _i52.ScanListCubit(
+        listId,
+        listName,
+        gh<_i795.TextRecognizer>(),
+        gh<_i195.AddItemUseCase>(),
+        gh<_i365.LastUsedList>(),
       ),
     );
     gh.factory<_i74.HomeCubit>(
@@ -1256,6 +1259,28 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1026.RecapCardCubit>(
       () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
+    );
+    gh.factoryParam<
+      _i826.AddTransactionCubit,
+      _i163.AddTransactionPrefill?,
+      dynamic
+    >(
+      (prefill, _) => _i826.AddTransactionCubit(
+        prefill,
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i31.WatchFundsUseCase>(),
+        gh<_i830.WatchFundUseCase>(),
+        gh<_i127.WatchTransactionsUseCase>(),
+        gh<_i552.AddTransactionUseCase>(),
+        gh<_i116.UpdateTransactionUseCase>(),
+        gh<_i758.DeleteTransactionUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i886.AttachmentsRepository>(),
+        gh<_i101.PhotoPicker>(),
+        gh<_i795.TextRecognizer>(),
+      ),
     );
     gh.factory<_i145.ProfileSetupCubit>(
       () => _i145.ProfileSetupCubit(

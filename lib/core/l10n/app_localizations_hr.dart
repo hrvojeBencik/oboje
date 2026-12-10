@@ -2604,4 +2604,50 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get notifWeeklyCheckin => 'Tjedni pregled nedjeljom';
+
+  @override
+  String get plusBenefitScan => 'Skeniranje računa i popisa';
+
+  @override
+  String get scanReceiptAction => 'Skeniraj račun';
+
+  @override
+  String get scanListAction => 'Skeniraj popis';
+
+  @override
+  String get scanReading => 'Čitam…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Iznos i datum popunjeni su s računa. Provjeri ih prije spremanja.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Iznos je popunjen s računa. Provjeri ga prije spremanja.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Na računu nismo pronašli ukupni iznos. Upiši ga ručno; slika ostaje uz trošak.';
+
+  @override
+  String get scanListNoItems =>
+      'Na slici nismo pronašli nijednu stavku. Pokušaj s jasnijom slikom.';
+
+  @override
+  String get scanListReviewTitle => 'Pronađene stavke';
+
+  @override
+  String get scanListReviewHint => 'Uredi ili odznači sve što ti ne treba.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodaj $count stavki',
+      few: 'Dodaj $count stavke',
+      one: 'Dodaj $count stavku',
+    );
+    return '$_temp0';
+  }
 }

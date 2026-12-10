@@ -2579,4 +2579,50 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get notifWeeklyCheckin => 'Bilan hebdomadaire le dimanche';
+
+  @override
+  String get plusBenefitScan => 'Scan des tickets et des listes';
+
+  @override
+  String get scanReceiptAction => 'Scanner un ticket';
+
+  @override
+  String get scanListAction => 'Scanner une liste';
+
+  @override
+  String get scanReading => 'Lecture…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Montant et date remplis d\'après le ticket. Vérifie-les avant d\'enregistrer.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Montant rempli d\'après le ticket. Vérifie-le avant d\'enregistrer.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Nous n\'avons pas trouvé le total sur ce ticket. Saisis-le toi-même ; la photo reste avec la dépense.';
+
+  @override
+  String get scanListNoItems =>
+      'Nous n\'avons trouvé aucun article sur cette photo. Essaie avec une photo plus nette.';
+
+  @override
+  String get scanListReviewTitle => 'Articles trouvés';
+
+  @override
+  String get scanListReviewHint =>
+      'Modifie ou décoche ce dont tu n\'as pas besoin.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ajouter $count articles',
+      one: 'Ajouter 1 article',
+    );
+    return '$_temp0';
+  }
 }

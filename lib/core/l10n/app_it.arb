@@ -693,5 +693,16 @@
   "checkinNotificationTitle": "La vostra settimana insieme è pronta",
   "checkinNotificationTitleSolo": "La tua settimana è pronta",
   "checkinNotificationBody": "Prenditi due minuti per guardare indietro e avanti.",
-  "notifWeeklyCheckin": "Check-in settimanale la domenica"
+  "notifWeeklyCheckin": "Check-in settimanale la domenica",
+  "plusBenefitScan": "Scansione di scontrini e liste",
+  "scanReceiptAction": "Scansiona scontrino",
+  "scanListAction": "Scansiona una lista",
+  "scanReading": "Lettura…",
+  "scanReceiptFilledBoth": "Importo e data compilati dallo scontrino. Controllali prima di salvare.",
+  "scanReceiptFilledAmount": "Importo compilato dallo scontrino. Controllalo prima di salvare.",
+  "scanReceiptNoTotal": "Non abbiamo trovato il totale sullo scontrino. Inseriscilo tu; la foto resta con la spesa.",
+  "scanListNoItems": "Non abbiamo trovato articoli nella foto. Prova con una foto più nitida.",
+  "scanListReviewTitle": "Articoli trovati",
+  "scanListReviewHint": "Modifica o deseleziona ciò che non ti serve.",
+  "scanListAddItems": "{count, plural, =1{Aggiungi 1 articolo} other{Aggiungi {count} articoli}}"
 }

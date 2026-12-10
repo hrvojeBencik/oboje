@@ -693,5 +693,16 @@
   "checkinNotificationTitle": "Eure Woche zusammen ist bereit",
   "checkinNotificationTitleSolo": "Deine Woche ist bereit",
   "checkinNotificationBody": "Nimm dir zwei Minuten für Rück- und Ausblick.",
-  "notifWeeklyCheckin": "Wöchentlicher Check-in am Sonntag"
+  "notifWeeklyCheckin": "Wöchentlicher Check-in am Sonntag",
+  "plusBenefitScan": "Belege und Listen scannen",
+  "scanReceiptAction": "Beleg scannen",
+  "scanListAction": "Liste scannen",
+  "scanReading": "Wird gelesen …",
+  "scanReceiptFilledBoth": "Betrag und Datum wurden aus dem Beleg übernommen. Bitte prüfe sie vor dem Speichern.",
+  "scanReceiptFilledAmount": "Der Betrag wurde aus dem Beleg übernommen. Bitte prüfe ihn vor dem Speichern.",
+  "scanReceiptNoTotal": "Auf dem Beleg konnten wir keine Gesamtsumme finden. Gib sie selbst ein; das Foto bleibt bei der Ausgabe.",
+  "scanListNoItems": "Auf dem Foto haben wir keine Einträge gefunden. Versuche es mit einem schärferen Foto.",
+  "scanListReviewTitle": "Gefundene Einträge",
+  "scanListReviewHint": "Bearbeite oder wähle ab, was du nicht brauchst.",
+  "scanListAddItems": "{count, plural, =1{1 Eintrag hinzufügen} other{{count} Einträge hinzufügen}}"
 }
