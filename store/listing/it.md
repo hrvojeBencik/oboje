@@ -50,7 +50,7 @@ Condizioni d’uso (EULA): https://oboje.app/terms
 Informativa sulla privacy: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (353/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.0** (447/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 Benvenuti in Oboje, lo spazio condiviso per due:
@@ -59,6 +59,7 @@ Benvenuti in Oboje, lo spazio condiviso per due:
 • Un calendario per gli appuntamenti, in coppia o solo per te
 • Widget nella schermata Home per il prossimo appuntamento, spese rapide e lista della spesa
 Inizia da solo e invita il partner quando vuoi.
+Novità della 1.0.1: gli eventi mantengono la data scelta e i conti alla rovescia sono giusti.
 ```
 
 ### Google Play
