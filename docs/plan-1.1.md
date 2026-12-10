@@ -59,6 +59,8 @@ All eight items are merged into `release/1.1.0` (1.1.0+15). Item 1 is also on `r
 | `20261212000300_review_fixes` | the same inheritance rule when a kept space is brought along, stricter `thanks` updates, all-day rule in both directions |
 | `notify-partner` version 9 | push for thank-yous |
 
+The site (`site/`) with the new privacy and delete-account texts was published on 2026-12-10.
+
 **Local database.** Drift schema 8 → 11: monthly limit (9), thanks (10), all-day dates stored at 12:00 UTC so they don't move with the phone's time zone (11).
 
 **Accepted limitations**
@@ -70,6 +72,5 @@ All eight items are merged into `release/1.1.0` (1.1.0+15). Item 1 is also on `r
 **Before the release**
 
 1. Owner tests on real devices: camera scans of real receipts, widgets, notifications, Plus gating.
-2. Publish the site (`site/`): the live privacy and delete-account pages still describe the old deletion behaviour.
-3. Play Data safety: tick the Analytics purpose for "Device or other IDs".
-4. Fill in the EU representative in the privacy policy.
+2. Play Data safety: tick the Analytics purpose for "Device or other IDs".
+3. Fill in the EU representative in the privacy policy.
