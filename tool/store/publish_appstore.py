@@ -13,7 +13,7 @@ import asc
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 APP_ID = "6835644050"
-VERSION = "1.0"
+VERSION = "1.0.1"
 DISPLAY_TYPE = "APP_IPHONE_67"  # the API has no APP_IPHONE_69; 1320x2868 is accepted as 67
 LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR"}
 LIMITS = dict(name=30, subtitle=30, promo=170, description=4000, keywords=100)
