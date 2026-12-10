@@ -233,10 +233,7 @@ void main() {
       (getIt<PhotoPicker>() as FakePhotoPicker).lastSource,
       ImageSource.camera,
     );
-    expect(
-      (getIt<PhotoPicker>() as FakePhotoPicker).lastForScan,
-      isTrue,
-    );
+    expect((getIt<PhotoPicker>() as FakePhotoPicker).lastForScan, isTrue);
 
     await disposeTree(tester);
   });

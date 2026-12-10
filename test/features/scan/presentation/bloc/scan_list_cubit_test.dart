@@ -56,49 +56,49 @@ void main() {
     String? listName = 'Groceries',
   }) => ScanListCubit(listId, listName, recognizer, addItem, lastUsedList);
 
-  test(
-    'scanFile parses lines, drops list heading, selects all items and deletes temp file',
-    () async {
-      recognizer.lines = const <RecognizedLine>[
-        RecognizedLine('Groceries'),
-        RecognizedLine('1. Milk'),
-        RecognizedLine('2. 2 kg flour'),
-        RecognizedLine('- Eggs'),
-      ];
-      final XFile photo = await _createTempPhoto();
-      expect(File(photo.path).existsSync(), isTrue);
-
-      final ScanListCubit cubit = buildCubit();
-      addTearDown(cubit.close);
-
-      await cubit.scanFile(photo);
-
-      expect(File(photo.path).existsSync(), isFalse);
-      final ScanListReview review = cubit.state as ScanListReview;
-      expect(review.items.map((ScannedListItem i) => i.text), <String>[
-        'Milk',
-        '2 kg flour',
-        'Eggs',
-      ]);
-      expect(review.items.every((ScannedListItem i) => i.selected), isTrue);
-      expect(review.selectedCount, 3);
-    },
-  );
-
-  test('scanFile emits empty and deletes temp file when no items found', () async {
+  test('scanFile parses lines, drops list heading, selects all items and deletes temp file', () async {
     recognizer.lines = const <RecognizedLine>[
-      RecognizedLine('---'),
-      RecognizedLine('a'),
+      RecognizedLine('Groceries'),
+      RecognizedLine('1. Milk'),
+      RecognizedLine('2. 2 kg flour'),
+      RecognizedLine('- Eggs'),
     ];
     final XFile photo = await _createTempPhoto();
+    expect(File(photo.path).existsSync(), isTrue);
+
     final ScanListCubit cubit = buildCubit();
     addTearDown(cubit.close);
 
     await cubit.scanFile(photo);
 
     expect(File(photo.path).existsSync(), isFalse);
-    expect(cubit.state, const ScanListState.empty());
+    final ScanListReview review = cubit.state as ScanListReview;
+    expect(review.items.map((ScannedListItem i) => i.text), <String>[
+      'Milk',
+      '2 kg flour',
+      'Eggs',
+    ]);
+    expect(review.items.every((ScannedListItem i) => i.selected), isTrue);
+    expect(review.selectedCount, 3);
   });
+
+  test(
+    'scanFile emits empty and deletes temp file when no items found',
+    () async {
+      recognizer.lines = const <RecognizedLine>[
+        RecognizedLine('---'),
+        RecognizedLine('a'),
+      ];
+      final XFile photo = await _createTempPhoto();
+      final ScanListCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      await cubit.scanFile(photo);
+
+      expect(File(photo.path).existsSync(), isFalse);
+      expect(cubit.state, const ScanListState.empty());
+    },
+  );
 
   test(
     'scanFile emits empty and still deletes temp file when recognizer throws',
@@ -115,64 +115,64 @@ void main() {
     },
   );
 
-  test('toggleItem and editItem update selectedCount and selectedTexts', () async {
-    recognizer.lines = const <RecognizedLine>[
-      RecognizedLine('Milk'),
-      RecognizedLine('Bread'),
-      RecognizedLine('Butter'),
-    ];
-    final XFile photo = await _createTempPhoto();
-    final ScanListCubit cubit = buildCubit();
-    addTearDown(cubit.close);
-    await cubit.scanFile(photo);
-
-    cubit.toggleItem(1);
-    ScanListReview review = cubit.state as ScanListReview;
-    expect(review.selectedCount, 2);
-    expect(review.selectedTexts, <String>['Milk', 'Butter']);
-
-    cubit.editItem(0, '  Oat milk  ');
-    cubit.editItem(2, '   ');
-    review = cubit.state as ScanListReview;
-    expect(review.selectedCount, 1);
-    expect(review.selectedTexts, <String>['Oat milk']);
-
-    cubit.toggleItem(1);
-    review = cubit.state as ScanListReview;
-    expect(review.selectedCount, 2);
-    expect(review.selectedTexts, <String>['Oat milk', 'Bread']);
-  });
-
   test(
-    'addSelected adds checked non-empty items in order and updates lastUsedList',
+    'toggleItem and editItem update selectedCount and selectedTexts',
     () async {
       recognizer.lines = const <RecognizedLine>[
         RecognizedLine('Milk'),
         RecognizedLine('Bread'),
-        RecognizedLine('Eggs'),
+        RecognizedLine('Butter'),
       ];
       final XFile photo = await _createTempPhoto();
-      final ScanListCubit cubit = buildCubit(listId: 'list-42');
+      final ScanListCubit cubit = buildCubit();
       addTearDown(cubit.close);
       await cubit.scanFile(photo);
 
-      cubit.toggleItem(1); // untick Bread
-      cubit.editItem(0, 'Whole milk');
+      cubit.toggleItem(1);
+      ScanListReview review = cubit.state as ScanListReview;
+      expect(review.selectedCount, 2);
+      expect(review.selectedTexts, <String>['Milk', 'Butter']);
 
-      final List<String> addedOrder = <String>[];
-      when(() => addItem('list-42', any())).thenAnswer((Invocation inv) async {
-        final String text = inv.positionalArguments[1] as String;
-        addedOrder.add(text);
-        return _fakeItem('list-42', text, addedOrder.length);
-      });
+      cubit.editItem(0, '  Oat milk  ');
+      cubit.editItem(2, '   ');
+      review = cubit.state as ScanListReview;
+      expect(review.selectedCount, 1);
+      expect(review.selectedTexts, <String>['Oat milk']);
 
-      await cubit.addSelected();
-
-      expect(addedOrder, <String>['Whole milk', 'Eggs']);
-      verify(() => lastUsedList.set('list-42')).called(1);
-      expect(cubit.state, const ScanListState.added(count: 2));
+      cubit.toggleItem(1);
+      review = cubit.state as ScanListReview;
+      expect(review.selectedCount, 2);
+      expect(review.selectedTexts, <String>['Oat milk', 'Bread']);
     },
   );
+
+  test('addSelected adds checked non-empty items in order and updates lastUsedList', () async {
+    recognizer.lines = const <RecognizedLine>[
+      RecognizedLine('Milk'),
+      RecognizedLine('Bread'),
+      RecognizedLine('Eggs'),
+    ];
+    final XFile photo = await _createTempPhoto();
+    final ScanListCubit cubit = buildCubit(listId: 'list-42');
+    addTearDown(cubit.close);
+    await cubit.scanFile(photo);
+
+    cubit.toggleItem(1); // untick Bread
+    cubit.editItem(0, 'Whole milk');
+
+    final List<String> addedOrder = <String>[];
+    when(() => addItem('list-42', any())).thenAnswer((Invocation inv) async {
+      final String text = inv.positionalArguments[1] as String;
+      addedOrder.add(text);
+      return _fakeItem('list-42', text, addedOrder.length);
+    });
+
+    await cubit.addSelected();
+
+    expect(addedOrder, <String>['Whole milk', 'Eggs']);
+    verify(() => lastUsedList.set('list-42')).called(1);
+    expect(cubit.state, const ScanListState.added(count: 2));
+  });
 
   test('addSelected does nothing when nothing is selected', () async {
     recognizer.lines = const <RecognizedLine>[RecognizedLine('Milk')];

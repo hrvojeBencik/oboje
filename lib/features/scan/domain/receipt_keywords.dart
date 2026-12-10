@@ -62,6 +62,7 @@ const List<String> kNeverTotalPhrases = <String>[
   'SOUSTOTAL',
   'ARA TOPLAM',
   'POVRAT',
+  'POVRACAJ',
   'KUSUR',
   'GOTOVINA',
   'GOTOVINOM',
@@ -106,6 +107,7 @@ const List<String> kNeverTotalPhrases = <String>[
 const List<String> kTaxPhrases = <String>[
   'PDV',
   'POREZ',
+  'POREZA',
   'MWST',
   'UST',
   'STEUER',

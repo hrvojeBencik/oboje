@@ -81,7 +81,10 @@ class ScanListCubit extends Cubit<ScanListState> {
       current.copyWith(
         items: <ScannedListItem>[
           for (final ScannedListItem item in current.items)
-            if (item.id == id) item.copyWith(selected: !item.selected) else item,
+            if (item.id == id)
+              item.copyWith(selected: !item.selected)
+            else
+              item,
         ],
       ),
     );

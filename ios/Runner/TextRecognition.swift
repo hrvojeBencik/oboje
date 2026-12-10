@@ -45,10 +45,9 @@ final class TextRecognitionChannel {
       return
     }
     let request = VNRecognizeTextRequest { request, error in
-      if let error = error {
-        completion(nil, error)
-        return
-      }
+      // `perform` below throws the same error; reporting it here as well
+      // would answer the channel twice.
+      if error != nil { return }
       let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
       var lines: [[String: Any]] = []
       for observation in observations {
