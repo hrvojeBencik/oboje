@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../repositories/partnership_repository.dart';
 
@@ -15,7 +16,15 @@ class SetPartnershipMonthlyBudgetUseCase {
   final CurrentPartnership _current;
 
   Future<void> call(int? cents) async {
+    final int? previous = _current.monthlyBudgetCents;
     await _repository.setMonthlyBudget(cents);
     _current.updateMonthlyBudgetCents(cents);
+    final String action = cents == null
+        ? 'cleared'
+        : (previous == null ? 'set' : 'changed');
+    Analytics.track(
+      AnalyticsEvent.budgetMonthlySet,
+      props: <String, Object?>{'action': action},
+    );
   }
 }

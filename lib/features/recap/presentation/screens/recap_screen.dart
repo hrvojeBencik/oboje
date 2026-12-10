@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
@@ -16,11 +17,7 @@ import '../widgets/recap_slides.dart';
 /// closed early.
 @RoutePage()
 class RecapScreen extends StatefulWidget {
-  const RecapScreen({
-    super.key,
-    required this.recap,
-    required this.currency,
-  });
+  const RecapScreen({super.key, required this.recap, required this.currency});
 
   final MonthRecap recap;
   final String currency;
@@ -36,8 +33,21 @@ class _RecapScreenState extends State<RecapScreen> {
     currency: widget.currency,
   );
   int _index = 0;
+  bool _completed = false;
 
   bool get _isLast => _index >= _slides.length - 1;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isLast) _markCompleted();
+  }
+
+  void _markCompleted() {
+    if (_completed) return;
+    _completed = true;
+    Analytics.track(AnalyticsEvent.recapCompleted);
+  }
 
   @override
   void dispose() {
@@ -126,8 +136,12 @@ class _RecapScreenState extends State<RecapScreen> {
                         key: const Key('recapPageView'),
                         controller: _controller,
                         itemCount: _slides.length,
-                        onPageChanged: (int i) => setState(() => _index = i),
-                        itemBuilder: (BuildContext context, int i) => _slides[i],
+                        onPageChanged: (int i) {
+                          setState(() => _index = i);
+                          if (_isLast) _markCompleted();
+                        },
+                        itemBuilder: (BuildContext context, int i) =>
+                            _slides[i],
                       ),
                     ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/notifications/notification_tap_router.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/testing/fake_push_gateway.dart';
@@ -80,8 +81,20 @@ void main() {
   });
 
   test('tapping the weekly check-in notification opens the check-in', () async {
+    final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+    Analytics.debugRecorder = records.add;
+    addTearDown(() => Analytics.debugRecorder = null);
+
     local.simulateTap(checkinNotificationPayload);
     await settle();
     expect(h.ui.calls, ['checkin']);
+    expect(
+      records
+          .singleWhere(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.notificationOpened,
+          )
+          .props,
+      <String, Object?>{'kind': 'checkin'},
+    );
   });
 }

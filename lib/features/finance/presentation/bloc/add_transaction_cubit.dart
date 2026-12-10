@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
     show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
@@ -281,6 +282,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   }
 
   int _scanSerial = 0;
+  int? _scannedAmount;
+  DateTime? _scannedDate;
 
   /// Picks a receipt photo, reads it on the device and fills in the amount
   /// and date it shows (the user still reviews everything and saves as
@@ -323,16 +326,40 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       }
       _touched = true;
       emit(afterPick.copyWith(scanning: true));
+      Analytics.track(
+        AnalyticsEvent.scanStarted,
+        props: <String, Object?>{
+          'kind': 'receipt',
+          'source': fromCamera ? 'camera' : 'gallery',
+        },
+      );
       ReceiptScan scan = const ReceiptScan();
+      bool failed = false;
+      final int digits = currencyDigits(_current.currency ?? 'EUR');
       try {
         scan = ReceiptParser.parse(
           await _recognizer.recognize(picked.path),
           today: _clock.now(),
-          currencyDigits: currencyDigits(_current.currency ?? 'EUR'),
+          currencyDigits: digits,
         );
       } catch (_) {
+        failed = true;
         // Nothing readable: the photo is still kept as the receipt.
       }
+      final int? minor = scan.totalMinor(digits);
+      final bool foundAmount = minor != null && minor > 0;
+      final bool foundDate = scan.date != null;
+      final String outcome = failed
+          ? 'failed'
+          : (foundAmount && foundDate)
+          ? 'found'
+          : (foundAmount || foundDate)
+          ? 'partial'
+          : 'none';
+      Analytics.track(
+        AnalyticsEvent.scanFinished,
+        props: <String, Object?>{'kind': 'receipt', 'outcome': outcome},
+      );
       final AddTransactionState now = state;
       if (isClosed ||
           now is! AddTransactionEditing ||
@@ -383,6 +410,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     );
     final bool fillAmount = minor != null && minor > 0;
     final bool fillDate = scan.date != null;
+    _scannedAmount = fillAmount ? minor : null;
+    _scannedDate = fillDate ? scan.date : null;
     return _withBudgetPreview(
       s.copyWith(
         scanning: false,
@@ -451,7 +480,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
     final bool changed = type != current.type;
-    if (changed) _scanEpoch++;
+    if (changed) {
+      _scanEpoch++;
+      _scannedAmount = null;
+      _scannedDate = null;
+    }
     emit(
       _withBudgetPreview(
         _withDefaults(
@@ -661,6 +694,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           ),
         ]).timeout(submitTimeout);
         _saved = true;
+        _trackScanAppliedIfNeeded(current, amount);
         if (!isClosed) {
           emit(
             AddTransactionState.saved(
@@ -692,6 +726,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         ),
       ]).timeout(submitTimeout);
       _saved = true;
+      _trackScanAppliedIfNeeded(current, amount);
       bool receiptAttachFailed = false;
       final List<_StagedReceipt> staged = List<_StagedReceipt>.of(
         _stagedReceipts,
@@ -759,6 +794,26 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         emit(current.copyWith(submitting: false, errorCode: 'unknown'));
       }
     }
+  }
+
+  void _trackScanAppliedIfNeeded(AddTransactionEditing current, int amount) {
+    if (_scannedAmount == null && _scannedDate == null) return;
+    final DateTime? scannedDate = _scannedDate;
+    final bool amountEdited =
+        _scannedAmount != null && amount != _scannedAmount;
+    final bool dateEdited =
+        scannedDate != null &&
+        (current.date.year != scannedDate.year ||
+            current.date.month != scannedDate.month ||
+            current.date.day != scannedDate.day);
+    Analytics.track(
+      AnalyticsEvent.scanApplied,
+      props: <String, Object?>{
+        'kind': 'receipt',
+        'amountEdited': amountEdited,
+        'dateEdited': dateEdited,
+      },
+    );
   }
 
   Future<void> _loadPartnerName() async {

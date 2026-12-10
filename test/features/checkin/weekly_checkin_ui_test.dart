@@ -1,10 +1,14 @@
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/converters.dart'
     show CategoryKind, Frequency, Payer, TransactionType;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
 import 'package:oboje_app/core/l10n/locale_cubit.dart';
 import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -163,6 +167,76 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('weeklyCheckinCard')), findsNothing);
     });
+
+    testWidgets(
+      'tracks checkin.card_shown once per week, checkin.opened(card), and checkin.dismissed',
+      (tester) async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
+        final MemoryHintStore hints = MemoryHintStore();
+        final _MockStackRouter router = _MockStackRouter();
+        registerFallbackValue(const PageRouteInfo<void>('fallback'));
+        when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+
+        Widget buildCard() => StackRouterScope(
+          controller: router,
+          stateHash: 0,
+          child: _app(
+            WeeklyCheckinCard(
+              prefs: prefs,
+              scheduler: schedulerAt(_sunday),
+              clock: FixedClock(_sunday),
+              hints: hints,
+            ),
+          ),
+        );
+
+        await tester.pumpWidget(buildCard());
+        await tester.pumpAndSettle();
+        expect(
+          records.where(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinCardShown,
+          ),
+          hasLength(1),
+        );
+        expect(await hints.isClaimed('checkin_card_shown_2026-11-30'), isTrue);
+
+        // Showing again in the same week does not emit checkin.card_shown again.
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(buildCard());
+        await tester.pumpAndSettle();
+        expect(
+          records.where(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinCardShown,
+          ),
+          hasLength(1),
+        );
+
+        // Opening from the card tracks checkin.opened(source: card).
+        await tester.tap(find.byKey(const Key('weeklyCheckinStart')));
+        await tester.pumpAndSettle();
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinOpened,
+              )
+              .props,
+          <String, Object?>{'source': 'card'},
+        );
+
+        // Dismissing via close mark tracks checkin.dismissed.
+        await tester.tap(find.byKey(const Key('weeklyCheckinDismiss')));
+        await tester.pumpAndSettle();
+        expect(
+          records.where(
+            (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinDismissed,
+          ),
+          hasLength(1),
+        );
+      },
+    );
   });
 
   group('CheckinFlow', () {
@@ -473,6 +547,10 @@ void main() {
 
   group('SettingsCheckinRow', () {
     testWidgets('defaults on and toggles the reminder', (tester) async {
+      final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+
       space();
       final WeeklyCheckinScheduler scheduler = schedulerAt(_wednesday);
       await tester.pumpWidget(
@@ -497,9 +575,21 @@ void main() {
       });
       expect(prefs.enabled, isTrue);
       expect(gateway.scheduled, hasLength(4));
+
+      final List<AnalyticsRecord> toggles = records
+          .where(
+            (AnalyticsRecord r) =>
+                r.type == AnalyticsEvent.checkinReminderToggled,
+          )
+          .toList();
+      expect(toggles, hasLength(2));
+      expect(toggles[0].props, <String, Object?>{'on': false});
+      expect(toggles[1].props, <String, Object?>{'on': true});
     });
   });
 }
+
+class _MockStackRouter extends Mock implements StackRouter {}
 
 class _CallbackSource implements WeekInputsSource {
   const _CallbackSource(this.handler);

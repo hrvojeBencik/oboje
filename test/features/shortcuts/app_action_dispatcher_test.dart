@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
@@ -123,11 +124,26 @@ void main() {
       ]);
     });
 
-    test('open check-in opens the weekly check-in', () async {
-      ready();
-      await h.dispatcher.dispatch(const OpenCheckinAction());
-      expect(h.ui.calls, ['checkin']);
-    });
+    test(
+      'open check-in opens the weekly check-in and tracks checkin.opened',
+      () async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
+        ready();
+        await h.dispatcher.dispatch(const OpenCheckinAction());
+        expect(h.ui.calls, ['checkin']);
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinOpened,
+              )
+              .props,
+          <String, Object?>{'source': 'notification'},
+        );
+      },
+    );
 
     test('start shopping prefers the last used list', () async {
       ready(lists: [list('a', 'A'), list('b', 'B')]);

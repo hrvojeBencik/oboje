@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/remote_json.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
@@ -90,6 +91,48 @@ void main() {
     );
     expect(await repo.watchSentKeys().first, {'event:e1'});
   });
+
+  test(
+    'tracks thanks.sent with target kind once per saved thank-you',
+    () async {
+      final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+
+      await repo.thank(kind: ThanksKind.listItems, targetId: 'i1');
+      await repo.thank(kind: ThanksKind.transaction, targetId: 't1');
+      await repo.thank(
+        kind: ThanksKind.transaction,
+        targetId: 't1',
+      ); // duplicate
+      await repo.thank(kind: ThanksKind.event, targetId: 'e1');
+
+      expect(records.map((AnalyticsRecord r) => r.type).toList(), <String>[
+        AnalyticsEvent.thanksSent,
+        AnalyticsEvent.thanksSent,
+        AnalyticsEvent.thanksSent,
+      ]);
+      expect(
+        records.map((AnalyticsRecord r) => r.props).toList(),
+        <Map<String, Object?>?>[
+          <String, Object?>{'target': 'listItems'},
+          <String, Object?>{'target': 'transaction'},
+          <String, Object?>{'target': 'event'},
+        ],
+      );
+
+      // Solo user does not save or record.
+      records.clear();
+      current.set(
+        partnershipId: 'p1',
+        userId: 'me',
+        partnerId: null,
+        currency: 'EUR',
+      );
+      await repo.thank(kind: ThanksKind.event, targetId: 'e2');
+      expect(records, isEmpty);
+    },
+  );
 
   group('remote json and sync', () {
     test('round-trips', () {

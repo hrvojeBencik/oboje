@@ -35,11 +35,13 @@ Future<int?> showScanListFlow(
   if (_scanListPickingByNavigator[navigator] == true) return null;
   _scanListPickingByNavigator[navigator] = true;
   XFile? picked;
+  bool pickedFromCamera = false;
   final AppLocalizations l10n = AppLocalizations.of(context);
   try {
     await choosePhotoSource(
       context,
       (bool fromCamera) async {
+        pickedFromCamera = fromCamera;
         picked = await getIt<PhotoPicker>().pick(
           fromCamera ? ImageSource.camera : ImageSource.gallery,
           forScan: true,
@@ -62,6 +64,7 @@ Future<int?> showScanListFlow(
     listId: listId,
     listName: listName,
     picked: file,
+    fromCamera: pickedFromCamera,
   );
 }
 
@@ -72,12 +75,13 @@ Future<int?> showScanListReviewSheet(
   required String listId,
   String? listName,
   required XFile picked,
+  bool fromCamera = false,
 }) {
   final ScanListCubit cubit = getIt<ScanListCubit>(
     param1: listId,
     param2: listName,
   );
-  unawaited(cubit.scanFile(picked));
+  unawaited(cubit.scanFile(picked, fromCamera: fromCamera));
   return showAppModalSheet<int>(
     context,
     useSafeArea: true,
@@ -119,7 +123,7 @@ class _ScanListReviewSheetState extends State<ScanListReviewSheet> {
             await deleteTempScanPhoto(picked.path);
             return;
           }
-          await cubit.scanFile(picked);
+          await cubit.scanFile(picked, fromCamera: fromCamera);
         },
         feature: PlusFeature.scan,
         title: l10n.scanListAction,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:injectable/injectable.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/notifications/notification_gateway.dart';
@@ -114,6 +115,10 @@ class WeeklyCheckinScheduler {
     await _prefs.setNotificationEnabled(enabled);
     if (enabled) await _gateway.requestPermission();
     await reschedule();
+    Analytics.track(
+      AnalyticsEvent.checkinReminderToggled,
+      props: <String, Object?>{'on': enabled},
+    );
   }
 
   /// The user finished (or swiped away) the week: remember it and drop this

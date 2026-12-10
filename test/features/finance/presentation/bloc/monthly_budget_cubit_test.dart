@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -72,12 +74,19 @@ void main() {
     late _MutableClock clock;
     late CurrentPartnership current;
     late AppDatabase db;
+    late MemoryHintStore hints;
     late StreamController<List<Transaction>> marchTxns;
     late StreamController<List<Transaction>> aprilTxns;
     late StreamController<List<Category>> categories;
 
-    MonthlyBudgetCubit buildCubit() =>
-        MonthlyBudgetCubit(watchMonth, watchCategories, clock, current, db);
+    MonthlyBudgetCubit buildCubit() => MonthlyBudgetCubit(
+      watchMonth,
+      watchCategories,
+      clock,
+      current,
+      db,
+      hints,
+    );
 
     setUp(() {
       watchMonth = _MockWatchMonth();
@@ -92,6 +101,7 @@ void main() {
           user1Id: 'u1',
         );
       db = AppDatabase.forTesting();
+      hints = MemoryHintStore();
       marchTxns = StreamController<List<Transaction>>.broadcast();
       aprilTxns = StreamController<List<Transaction>>.broadcast();
       categories = StreamController<List<Category>>.broadcast();
@@ -299,6 +309,47 @@ void main() {
         ),
       );
     });
+
+    test(
+      'tracks budget.monthly_exceeded once per calendar month in HintStore',
+      () async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
+        current.updateMonthlyBudgetCents(50000);
+        final MonthlyBudgetCubit cubit = buildCubit()..start();
+        addTearDown(cubit.close);
+
+        // Within limit -> no event.
+        marchTxns.add([_txn('e1', 50000)]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(Duration.zero);
+        expect(records, isEmpty);
+
+        // Above limit -> fires once for 2026-03.
+        marchTxns.add([_txn('e1', 50000), _txn('e2', 100)]);
+        await Future<void>.delayed(Duration.zero);
+        expect(records, hasLength(1));
+        expect(records.single.type, AnalyticsEvent.budgetMonthlyExceeded);
+        expect(records.single.props, isNull);
+        expect(await hints.isClaimed('budget_exceeded_2026-03'), isTrue);
+
+        // Further spending in the same month does not fire again.
+        marchTxns.add([_txn('e1', 50000), _txn('e2', 100), _txn('e3', 200)]);
+        await Future<void>.delayed(Duration.zero);
+        expect(records, hasLength(1));
+
+        // Next month exceeding fires once for 2026-04.
+        clock.current = DateTime(2026, 4, 2);
+        cubit.refreshIfDateChanged();
+        aprilTxns.add([_txn('e4', 60000, on: DateTime(2026, 4, 2))]);
+        categories.add([_cat('c1')]);
+        await Future<void>.delayed(Duration.zero);
+        expect(records, hasLength(2));
+        expect(await hints.isClaimed('budget_exceeded_2026-04'), isTrue);
+      },
+    );
   });
 
   group('EditMonthlyBudgetCubit', () {
@@ -443,6 +494,51 @@ void main() {
       cubit.keyPressed(',');
       cubit.keyPressed('5');
       expect(cubit.parsedAmount, 999999999950);
+    });
+
+    test('tracks budget.monthly_set for set, changed, and cleared', () async {
+      final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+
+      // Set initial limit.
+      final EditMonthlyBudgetCubit first = buildCubit();
+      addTearDown(first.close);
+      first.keyPressed('5');
+      first.keyPressed('0');
+      first.keyPressed('0');
+      await first.save();
+      expect(records.single.type, AnalyticsEvent.budgetMonthlySet);
+      expect(records.single.props, <String, Object?>{'action': 'set'});
+
+      // Change existing limit.
+      final EditMonthlyBudgetCubit second = buildCubit();
+      addTearDown(second.close);
+      second.keyPressed('clear');
+      second.keyPressed('7');
+      second.keyPressed('0');
+      second.keyPressed('0');
+      await second.save();
+      expect(records.last.type, AnalyticsEvent.budgetMonthlySet);
+      expect(records.last.props, <String, Object?>{'action': 'changed'});
+
+      // Clear existing limit.
+      final EditMonthlyBudgetCubit third = buildCubit();
+      addTearDown(third.close);
+      await third.remove();
+      expect(records.last.type, AnalyticsEvent.budgetMonthlySet);
+      expect(records.last.props, <String, Object?>{'action': 'cleared'});
+
+      // Failed save does not record.
+      records.clear();
+      repository.failWith = 'offline';
+      final EditMonthlyBudgetCubit failed = buildCubit();
+      addTearDown(failed.close);
+      failed.keyPressed('1');
+      failed.keyPressed('0');
+      failed.keyPressed('0');
+      await failed.save();
+      expect(records, isEmpty);
     });
   });
 }

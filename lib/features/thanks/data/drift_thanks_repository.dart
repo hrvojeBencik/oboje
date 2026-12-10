@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:injectable/injectable.dart';
 
+import '../../../core/analytics/analytics.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../../core/util/clock.dart';
@@ -62,6 +63,10 @@ class DriftThanksRepository implements ThanksRepository {
         targetId: targetId,
         targetLabel: Value(trimmed.isEmpty ? null : trimmed),
       ),
+    );
+    Analytics.track(
+      AnalyticsEvent.thanksSent,
+      props: <String, Object?>{'target': kind.name},
     );
   }
 }

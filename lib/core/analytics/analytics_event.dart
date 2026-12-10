@@ -105,4 +105,68 @@ abstract final class AnalyticsEvent {
   /// "What's new" sheet (auto after update) or history screen (Settings):
   /// props `version`, `source` (`auto` | `settings`).
   static const String whatsNewViewed = 'whats_new.viewed';
+
+  // Scanning (1.1).
+  /// A photo was picked and on-device recognition started: props `kind`
+  /// (`receipt` | `list`), `source` (`camera` | `gallery`).
+  static const String scanStarted = 'scan.started';
+
+  /// On-device recognition finished: props `kind` (`receipt` | `list`),
+  /// `outcome` (`found` | `partial` | `none` | `failed` for receipts;
+  /// `found` | `none` | `failed` for lists), plus `items` bucket
+  /// (`1` | `2-5` | `6-15` | `16+`) for lists when `found`.
+  static const String scanFinished = 'scan.finished';
+
+  /// A scanned result was saved: prop `kind` (`receipt` | `list`), plus
+  /// `amountEdited` and `dateEdited` for receipts, or `items` bucket and
+  /// `edited` for lists.
+  static const String scanApplied = 'scan.applied';
+
+  // Monthly budget (1.1).
+  /// The monthly spending limit was saved or cleared: prop `action`
+  /// (`set` | `changed` | `cleared`).
+  static const String budgetMonthlySet = 'budget.monthly_set';
+
+  /// Once per calendar month per device when spending first exceeds the
+  /// monthly limit. No amounts.
+  static const String budgetMonthlyExceeded = 'budget.monthly_exceeded';
+
+  // Weekly check-in (1.1).
+  /// Once per check-in week per device when the Home card is first shown.
+  static const String checkinCardShown = 'checkin.card_shown';
+
+  /// The weekly check-in screen was opened: prop `source`
+  /// (`card` | `notification`).
+  static const String checkinOpened = 'checkin.opened';
+
+  /// The user reached the last page of the weekly check-in.
+  static const String checkinCompleted = 'checkin.completed';
+
+  /// The Home weekly check-in card was dismissed.
+  static const String checkinDismissed = 'checkin.dismissed';
+
+  /// The Sunday check-in reminder switch in Settings changed: prop `on` (bool).
+  static const String checkinReminderToggled = 'checkin.reminder_toggled';
+
+  // Thanks (1.1).
+  /// A thank-you was saved: prop `target` (`ThanksKind` name: `listItems` |
+  /// `transaction` | `event`).
+  static const String thanksSent = 'thanks.sent';
+
+  // Monthly recap (1.1).
+  /// The monthly recap screen was opened: prop `source` (`card`).
+  static const String recapOpened = 'recap.opened';
+
+  /// The user reached the last slide of the monthly recap.
+  static const String recapCompleted = 'recap.completed';
+
+  // Goal celebration (1.1).
+  /// A reached savings goal celebration sheet was shown on this device.
+  static const String goalCelebrated = 'goal.celebrated';
+
+  // Widgets (1.1).
+  /// At most once per calendar day per device: counts of installed Oboje
+  /// home-screen widgets (`nextDate`, `upcoming`, `shopping`, `quickExpense`,
+  /// and `total`).
+  static const String widgetsInstalled = 'widgets.installed';
 }

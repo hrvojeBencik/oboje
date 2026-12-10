@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/session/last_used_list.dart';
 import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
@@ -211,33 +212,199 @@ void main() {
     expect((cubit.state as ScanListReview).addFailed, isFalse);
   });
 
-  test('concurrent scanFile is ignored and still deletes its temp file', () async {
-    final completer = Completer<List<RecognizedLine>>();
-    final paused = _PausedListRecognizer(completer);
-    final ScanListCubit cubit = ScanListCubit(
-      'list-1',
-      'Groceries',
-      paused,
-      addItem,
-      lastUsedList,
+  test(
+    'concurrent scanFile is ignored and still deletes its temp file',
+    () async {
+      final completer = Completer<List<RecognizedLine>>();
+      final paused = _PausedListRecognizer(completer);
+      final ScanListCubit cubit = ScanListCubit(
+        'list-1',
+        'Groceries',
+        paused,
+        addItem,
+        lastUsedList,
+      );
+      addTearDown(cubit.close);
+
+      final XFile first = await _createTempPhoto();
+      final XFile second = await _createTempPhoto();
+
+      final Future<void> firstScan = cubit.scanFile(first);
+      final Future<void> secondScan = cubit.scanFile(second);
+      await secondScan;
+
+      expect(paused.calls, 1);
+      expect(File(second.path).existsSync(), isFalse);
+
+      completer.complete(const <RecognizedLine>[RecognizedLine('Milk')]);
+      await firstScan;
+
+      expect(File(first.path).existsSync(), isFalse);
+      expect((cubit.state as ScanListReview).items.single.text, 'Milk');
+    },
+  );
+
+  group('analytics', () {
+    late List<AnalyticsRecord> records;
+
+    setUp(() {
+      records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+    });
+
+    tearDown(() {
+      Analytics.debugRecorder = null;
+    });
+
+    test('records scan.started, scan.finished with items bucket, and scan.applied unedited', () async {
+      recognizer.lines = const <RecognizedLine>[
+        RecognizedLine('Milk'),
+        RecognizedLine('Bread'),
+        RecognizedLine('Eggs'),
+      ];
+      final XFile photo = await _createTempPhoto();
+      final ScanListCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      await cubit.scanFile(photo, fromCamera: true);
+      await cubit.addSelected();
+
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.scanStarted,
+            )
+            .props,
+        <String, Object?>{'kind': 'list', 'source': 'camera'},
+      );
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.scanFinished,
+            )
+            .props,
+        <String, Object?>{'kind': 'list', 'outcome': 'found', 'items': '2-5'},
+      );
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.scanApplied,
+            )
+            .props,
+        <String, Object?>{'kind': 'list', 'items': '2-5', 'edited': false},
+      );
+    });
+
+    test(
+      'records scan.applied with edited=true when items are removed or changed',
+      () async {
+        recognizer.lines = const <RecognizedLine>[
+          RecognizedLine('Milk'),
+          RecognizedLine('Bread'),
+        ];
+        final XFile photo = await _createTempPhoto();
+        final ScanListCubit cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        await cubit.scanFile(photo, fromCamera: false);
+        cubit.toggleItem(1);
+        await cubit.addSelected();
+
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.scanStarted,
+              )
+              .props,
+          <String, Object?>{'kind': 'list', 'source': 'gallery'},
+        );
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.scanApplied,
+              )
+              .props,
+          <String, Object?>{'kind': 'list', 'items': '1', 'edited': true},
+        );
+      },
     );
-    addTearDown(cubit.close);
 
-    final XFile first = await _createTempPhoto();
-    final XFile second = await _createTempPhoto();
+    test(
+      'records edited=true when item text is changed without removing items',
+      () async {
+        recognizer.lines = const <RecognizedLine>[RecognizedLine('Milk')];
+        final XFile photo = await _createTempPhoto();
+        final ScanListCubit cubit = buildCubit();
+        addTearDown(cubit.close);
 
-    final Future<void> firstScan = cubit.scanFile(first);
-    final Future<void> secondScan = cubit.scanFile(second);
-    await secondScan;
+        await cubit.scanFile(photo);
+        cubit.editItem(0, 'Oat milk');
+        await cubit.addSelected();
 
-    expect(paused.calls, 1);
-    expect(File(second.path).existsSync(), isFalse);
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.scanApplied,
+              )
+              .props,
+          <String, Object?>{'kind': 'list', 'items': '1', 'edited': true},
+        );
+      },
+    );
 
-    completer.complete(const <RecognizedLine>[RecognizedLine('Milk')]);
-    await firstScan;
+    test('records scan.finished outcome=none and outcome=failed without items prop', () async {
+      recognizer.lines = const <RecognizedLine>[RecognizedLine('---')];
+      final ScanListCubit cubit = buildCubit();
+      addTearDown(cubit.close);
 
-    expect(File(first.path).existsSync(), isFalse);
-    expect((cubit.state as ScanListReview).items.single.text, 'Milk');
+      await cubit.scanFile(await _createTempPhoto());
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.scanFinished,
+            )
+            .props,
+        <String, Object?>{'kind': 'list', 'outcome': 'none'},
+      );
+
+      records.clear();
+      recognizer.failNext();
+      await cubit.scanFile(await _createTempPhoto());
+      expect(
+        records
+            .singleWhere(
+              (AnalyticsRecord r) => r.type == AnalyticsEvent.scanFinished,
+            )
+            .props,
+        <String, Object?>{'kind': 'list', 'outcome': 'failed'},
+      );
+    });
+
+    test('itemCountBucket maps 1, 2-5, 6-15, and 16+', () {
+      expect(ScanListCubit.itemCountBucket(1), '1');
+      expect(ScanListCubit.itemCountBucket(2), '2-5');
+      expect(ScanListCubit.itemCountBucket(5), '2-5');
+      expect(ScanListCubit.itemCountBucket(6), '6-15');
+      expect(ScanListCubit.itemCountBucket(15), '6-15');
+      expect(ScanListCubit.itemCountBucket(16), '16+');
+    });
+
+    test('does not record scan.applied when addSelected fails', () async {
+      recognizer.lines = const <RecognizedLine>[RecognizedLine('Milk')];
+      final ScanListCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+      await cubit.scanFile(await _createTempPhoto());
+      when(() => addItem(any(), any())).thenThrow(StateError('db error'));
+
+      await cubit.addSelected();
+
+      expect(
+        records.where(
+          (AnalyticsRecord r) => r.type == AnalyticsEvent.scanApplied,
+        ),
+        isEmpty,
+      );
+    });
   });
 }
 

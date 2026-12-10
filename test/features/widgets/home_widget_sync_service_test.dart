@@ -6,10 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/l10n/locale_cubit.dart';
 import 'package:oboje_app/core/plus/plus_access.dart';
 import 'package:oboje_app/core/plus/store_entitlement.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/session/last_used_list.dart';
 import 'package:oboje_app/core/testing/fake_locale_store.dart';
@@ -53,6 +55,7 @@ void main() {
   late CurrentPartnership current;
   late PlusAccess plus;
   late _MutableClock clock;
+  late MemoryHintStore hints;
 
   setUp(() {
     calls = <MethodCall>[];
@@ -78,6 +81,7 @@ void main() {
       FixedClock(DateTime(2026, 11, 17, 10)),
       StoreEntitlement(),
     );
+    hints = MemoryHintStore();
     service = HomeWidgetSyncService(
       session,
       HomeWidgetWriter(debounce: const Duration(milliseconds: 10)),
@@ -89,6 +93,7 @@ void main() {
       LocaleCubit(FakeLocaleStore()),
       clock,
       plus,
+      hints,
     );
   });
 
@@ -453,6 +458,127 @@ void main() {
     ];
     expect(evs[0]['personal'], true);
     expect(evs[1]['personal'], false);
+  });
+
+  group('widgets.installed analytics', () {
+    late List<AnalyticsRecord> records;
+
+    setUp(() {
+      records = <AnalyticsRecord>[];
+      Analytics.debugRecorder = records.add;
+    });
+
+    tearDown(() {
+      Analytics.debugRecorder = null;
+    });
+
+    test(
+      'reports iOS installed widget counts at most once per calendar day',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(_channel, (MethodCall call) async {
+              calls.add(call);
+              if (call.method == 'getInstalledWidgets') {
+                return <Map<String, Object?>>[
+                  <String, Object?>{'kind': 'ObojeNextDateWidget'},
+                  <String, Object?>{'kind': 'ObojeShoppingWidget'},
+                  <String, Object?>{'kind': 'ObojeShoppingWidget'},
+                ];
+              }
+              return true;
+            });
+
+        final StreamController<List<Event>> events =
+            StreamController<List<Event>>.broadcast();
+        addTearDown(events.close);
+        when(() => upcoming(any())).thenAnswer((_) => events.stream);
+        pair();
+        await settle();
+        events.add(<Event>[event('a', DateTime(2026, 11, 18, 10))]);
+        await settle();
+
+        expect(records, hasLength(1));
+        expect(records.single.type, AnalyticsEvent.widgetsInstalled);
+        expect(records.single.props, <String, Object?>{
+          'shopping': 2,
+          'nextDate': 1,
+          'upcoming': 0,
+          'quickExpense': 0,
+          'total': 3,
+        });
+        expect(await hints.isClaimed('widgets_installed_2026-11-17'), isTrue);
+
+        // Second snapshot on the same day does not report again.
+        events.add(<Event>[event('b', DateTime(2026, 11, 19, 10))]);
+        await settle();
+        expect(records, hasLength(1));
+
+        // Next calendar day reports again.
+        clock.value = DateTime(2026, 11, 18, 9);
+        events.add(<Event>[event('c', DateTime(2026, 11, 20, 10))]);
+        await settle();
+        expect(records, hasLength(2));
+        expect(await hints.isClaimed('widgets_installed_2026-11-18'), isTrue);
+      },
+    );
+
+    test('maps Android short and qualified provider class names', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_channel, (MethodCall call) async {
+            calls.add(call);
+            if (call.method == 'getInstalledWidgets') {
+              return <Map<String, Object?>>[
+                <String, Object?>{
+                  'widgetId': 1,
+                  'androidClassName': '.UpcomingWidgetProvider',
+                },
+                <String, Object?>{
+                  'widgetId': 2,
+                  'androidClassName':
+                      'dev.hrvojebencik.oboje.QuickExpenseWidgetProvider',
+                },
+              ];
+            }
+            return true;
+          });
+
+      when(() => upcoming(any()))
+          .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+      pair();
+      await settle();
+
+      expect(records, hasLength(1));
+      expect(records.single.type, AnalyticsEvent.widgetsInstalled);
+      expect(records.single.props, <String, Object?>{
+        'shopping': 0,
+        'nextDate': 0,
+        'upcoming': 1,
+        'quickExpense': 1,
+        'total': 2,
+      });
+    });
+
+    test(
+      'skips silently when getInstalledWidgets throws or is unsupported',
+      () async {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(_channel, (MethodCall call) async {
+              calls.add(call);
+              if (call.method == 'getInstalledWidgets') {
+                throw MissingPluginException('unsupported');
+              }
+              return true;
+            });
+
+        when(() => upcoming(any()))
+            .thenAnswer((_) => Stream<List<Event>>.value(const <Event>[]));
+        pair();
+        await settle();
+
+        expect(records, isEmpty);
+        expect(await hints.isClaimed('widgets_installed_2026-11-17'), isFalse);
+      },
+    );
   });
 }
 

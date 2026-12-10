@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/analytics/analytics.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/date_only.dart';
+import '../../../../core/prefs/hint_store.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/clock.dart';
 import '../../data/combine_latest.dart';
@@ -35,6 +37,7 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
     this._clock,
     this._current,
     this._db,
+    this._hints,
   ) : super(const MonthlyBudgetState.loading());
 
   final WatchMonthTransactionsUseCase _watchMonth;
@@ -42,6 +45,7 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
   final Clock _clock;
   final CurrentPartnership _current;
   final AppDatabase _db;
+  final HintStore _hints;
 
   StreamSubscription<_MonthData>? _dataSub;
   StreamSubscription<PartnershipRow?>? _partnershipSub;
@@ -143,6 +147,17 @@ class MonthlyBudgetCubit extends Cubit<MonthlyBudgetState> {
       emit(const MonthlyBudgetState.empty());
     } else {
       emit(MonthlyBudgetState.active(budget));
+      if (budget.isOver) {
+        unawaited(_trackExceededOnce(budget.month));
+      }
+    }
+  }
+
+  Future<void> _trackExceededOnce(DateTime month) async {
+    final String key =
+        'budget_exceeded_${month.year}-${month.month.toString().padLeft(2, '0')}';
+    if (await _hints.claim(key)) {
+      Analytics.track(AnalyticsEvent.budgetMonthlyExceeded);
     }
   }
 

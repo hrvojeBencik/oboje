@@ -23,6 +23,7 @@ Future<void> showPlusPaywall(
 }) {
   final PaywallCubit cubit = PaywallCubit(
     purchaseService ?? getIt<PurchaseService>(),
+    feature: feature,
   );
   Analytics.track(
     AnalyticsEvent.paywallViewed,

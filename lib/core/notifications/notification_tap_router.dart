@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:injectable/injectable.dart';
 
+import '../../features/checkin/domain/checkin_notification.dart';
 import '../../features/push/domain/push_gateway.dart';
 import '../../features/shortcuts/domain/app_action.dart';
 import '../../features/shortcuts/domain/app_action_dispatcher.dart';
@@ -69,15 +70,17 @@ class NotificationTapRouter {
   }
 
   void _onTap(String payload) {
+    final bool isLink = payload.startsWith('${DeepLinkParser.scheme}://');
+    final String kind = payload == checkinNotificationPayload
+        ? 'checkin'
+        : isLink
+        ? 'link'
+        : 'event_reminder';
     Analytics.track(
       AnalyticsEvent.notificationOpened,
-      props: <String, Object?>{
-        'kind': payload.startsWith('${DeepLinkParser.scheme}://')
-            ? 'link'
-            : 'event_reminder',
-      },
+      props: <String, Object?>{'kind': kind},
     );
-    if (payload.startsWith('${DeepLinkParser.scheme}://')) {
+    if (isLink) {
       _onLink(payload);
       return;
     }
