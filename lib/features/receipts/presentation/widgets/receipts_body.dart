@@ -58,12 +58,15 @@ class _ReceiptsBodyState extends State<ReceiptsBody> {
     final String currency = context.partnershipCurrency;
     for (final ReceiptEntry e in state.allPhotos) {
       if (e.transaction.id == id) {
-        await openReceiptViewer(
+        final bool opened = await openReceiptViewer(
           context,
           entry: e,
           fileFor: cubit.fileFor,
           currency: currency,
         );
+        // The photo could not be loaded (offline): still open the expense so
+        // the notification tap leads somewhere.
+        if (!opened && mounted) await _openExpense(e.transaction);
         return;
       }
     }
@@ -102,7 +105,10 @@ class _ReceiptsBodyState extends State<ReceiptsBody> {
         : l10n.tabFinance;
     return BlocConsumer<ReceiptsCubit, ReceiptsState>(
       listener: (_, ReceiptsState state) {
-        if (state is ReceiptsLoaded) _maybeFocus(state);
+        if (state is ReceiptsLoaded) {
+          if (state.query.isEmpty && _search.text.isNotEmpty) _search.clear();
+          _maybeFocus(state);
+        }
       },
       builder: (BuildContext context, ReceiptsState state) {
         if (state is ReceiptsLoaded) _maybeFocus(state);

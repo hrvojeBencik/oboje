@@ -230,4 +230,24 @@ void main() {
       expect(clearPayload['warranty_until'], isNull);
     });
   });
+
+  group('getTransaction scoping', () {
+    test(
+      'returns only live, non-settlement rows of the current space',
+      () async {
+        await insertTx('mine', occurredOn: DateTime(2026, 12, 1));
+        await insertTx('other', p: 'p2', occurredOn: DateTime(2026, 12, 1));
+        await insertTx(
+          'settle',
+          type: TransactionType.settlement,
+          occurredOn: DateTime(2026, 12, 1),
+        );
+
+        expect((await receiptsRepo.getTransaction('mine'))?.id, 'mine');
+        expect(await receiptsRepo.getTransaction('other'), isNull);
+        expect(await receiptsRepo.getTransaction('settle'), isNull);
+        expect(await receiptsRepo.getTransaction('missing'), isNull);
+      },
+    );
+  });
 }

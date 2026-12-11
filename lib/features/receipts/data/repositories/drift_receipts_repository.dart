@@ -1,6 +1,7 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/app_database.dart';
+import '../../../../core/db/converters.dart';
 import '../../../../core/db/daos/attachments_dao.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../attachments/data/mappers/attachment_mappers.dart';
@@ -56,6 +57,11 @@ class DriftReceiptsRepository implements ReceiptsRepository {
     final TransactionRow? row = await _db.financeDao.getTransaction(
       transactionId,
     );
-    return row?.toEntity();
+    if (row == null ||
+        row.partnershipId != _current.partnershipId ||
+        row.type == TransactionType.settlement) {
+      return null;
+    }
+    return row.toEntity();
   }
 }
