@@ -31,15 +31,8 @@ class WhatsNewEntryRow extends StatelessWidget {
           width: _iconBadgeSize,
           height: _iconBadgeSize,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: background,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            entry.icon,
-            size: AppSizing.iconSmall,
-            color: foreground,
-          ),
+          decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+          child: Icon(entry.icon, size: AppSizing.iconSmall, color: foreground),
         ),
         const SizedBox(width: AppSpacing.space4),
         Expanded(

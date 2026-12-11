@@ -2173,6 +2173,27 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get whatsNew110CalendarSyncTitle => 'Telefon takvimiyle eşitleme';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Ortak etkinlikler seçtiğin takvime eklenir, orada yaptığın değişiklikler Oboje\'ye geri gelir.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Daha akıllı bütçe';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Kategori bütçeleri ve %80 ile %100\'de uyarı, aylar boyunca eğilimler ve CSV dışa aktarma.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Fiş arşivi';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Tüm fişler tek yerde; garanti bitiş tarihi ve bitmeden bir ay önce hatırlatma.';
+
+  @override
   String get whatsNew110BudgetTitle => 'Aylık harcama limiti';
 
   @override

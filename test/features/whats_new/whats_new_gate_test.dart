@@ -201,10 +201,10 @@ void main() {
   });
 
   group('WhatsNewRegistry', () {
-    test('ships 1.1.0 with 7 entries localized in every supported locale', () {
+    test('ships 1.1.0 with 10 entries localized in every supported locale', () {
       final WhatsNewRelease? r = WhatsNewRegistry.forVersion('1.1.0');
       expect(r, isNotNull);
-      expect(r!.entries, hasLength(7));
+      expect(r!.entries, hasLength(10));
       expect(WhatsNewRegistry.forVersion('1.0.0'), isNull);
 
       for (final Locale locale in AppLocalizations.supportedLocales) {

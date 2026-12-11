@@ -57,7 +57,7 @@ void main() {
       expect(find.text('February 2027'), findsOneWidget);
       expect(find.text('Version 1.1.0'), findsOneWidget);
       expect(find.text('December 2026'), findsOneWidget);
-      expect(find.byType(WhatsNewEntryRow), findsNWidgets(8));
+      expect(find.byType(WhatsNewEntryRow), findsNWidgets(11));
 
       final double top120 = tester.getTopLeft(find.text('Version 1.2.0')).dy;
       final double top110 = tester.getTopLeft(find.text('Version 1.1.0')).dy;

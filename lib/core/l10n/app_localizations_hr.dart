@@ -2212,6 +2212,28 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get whatsNew110CalendarSyncTitle =>
+      'Sinkronizacija s kalendarom na mobitelu';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Zajednički događaji idu u kalendar koji odabereš, a promjene koje ondje napraviš vraćaju se u Oboje.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Pametniji novac';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Budžeti po kategoriji s upozorenjem na 80 % i 100 %, trendovi kroz mjesece i izvoz u CSV.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Arhiva računa';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Svi računi na jednom mjestu, uz rok garancije i podsjetnik mjesec dana prije isteka.';
+
+  @override
   String get whatsNew110BudgetTitle => 'Mjesečni limit potrošnje';
 
   @override

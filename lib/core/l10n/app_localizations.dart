@@ -3762,6 +3762,42 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String whatsNewVersionLabel(String version);
 
+  /// Release 1.1.0 highlight title for CalendarSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your phone\'s calendar'**
+  String get whatsNew110CalendarSyncTitle;
+
+  /// Release 1.1.0 highlight body for CalendarSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared events go to the calendar you pick, and changes you make there come back to Oboje.'**
+  String get whatsNew110CalendarSyncBody;
+
+  /// Release 1.1.0 highlight title for MoneyTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Smarter money'**
+  String get whatsNew110MoneyToolsTitle;
+
+  /// Release 1.1.0 highlight body for MoneyTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets per category with alerts at 80% and 100%, trends across months, and CSV export.'**
+  String get whatsNew110MoneyToolsBody;
+
+  /// Release 1.1.0 highlight title for ReceiptArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt archive'**
+  String get whatsNew110ReceiptArchiveTitle;
+
+  /// Release 1.1.0 highlight body for ReceiptArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Every receipt in one place, plus warranty dates with a reminder a month before they end.'**
+  String get whatsNew110ReceiptArchiveBody;
+
   /// Release 1.1.0 highlight title for monthly spending limit.
   ///
   /// In en, this message translates to:

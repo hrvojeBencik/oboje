@@ -1182,6 +1182,30 @@
       "version": { "type": "String" }
     }
   },
+  "whatsNew110CalendarSyncTitle": "Sync with your phone's calendar",
+  "@whatsNew110CalendarSyncTitle": {
+    "description": "Release 1.1.0 highlight title for CalendarSync."
+  },
+  "whatsNew110CalendarSyncBody": "Shared events go to the calendar you pick, and changes you make there come back to Oboje.",
+  "@whatsNew110CalendarSyncBody": {
+    "description": "Release 1.1.0 highlight body for CalendarSync."
+  },
+  "whatsNew110MoneyToolsTitle": "Smarter money",
+  "@whatsNew110MoneyToolsTitle": {
+    "description": "Release 1.1.0 highlight title for MoneyTools."
+  },
+  "whatsNew110MoneyToolsBody": "Budgets per category with alerts at 80% and 100%, trends across months, and CSV export.",
+  "@whatsNew110MoneyToolsBody": {
+    "description": "Release 1.1.0 highlight body for MoneyTools."
+  },
+  "whatsNew110ReceiptArchiveTitle": "Receipt archive",
+  "@whatsNew110ReceiptArchiveTitle": {
+    "description": "Release 1.1.0 highlight title for ReceiptArchive."
+  },
+  "whatsNew110ReceiptArchiveBody": "Every receipt in one place, plus warranty dates with a reminder a month before they end.",
+  "@whatsNew110ReceiptArchiveBody": {
+    "description": "Release 1.1.0 highlight body for ReceiptArchive."
+  },
   "whatsNew110BudgetTitle": "Monthly spending limit",
   "@whatsNew110BudgetTitle": {
     "description": "Release 1.1.0 highlight title for monthly spending limit."

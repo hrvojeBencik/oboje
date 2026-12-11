@@ -2171,6 +2171,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get whatsNew110CalendarSyncTitle => 'Sync with your phone\'s calendar';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Shared events go to the calendar you pick, and changes you make there come back to Oboje.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Smarter money';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Budgets per category with alerts at 80% and 100%, trends across months, and CSV export.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Receipt archive';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Every receipt in one place, plus warranty dates with a reminder a month before they end.';
+
+  @override
   String get whatsNew110BudgetTitle => 'Monthly spending limit';
 
   @override

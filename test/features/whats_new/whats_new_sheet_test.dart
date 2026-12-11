@@ -48,7 +48,7 @@ void main() {
   }
 
   testWidgets(
-    'displays version title, date badge, all 7 entries and dismisses on Got it',
+    'displays version title, date badge, all 10 entries and dismisses on Got it',
     (WidgetTester tester) async {
       await pumpHost(tester, theme: AppTheme.dark);
 
@@ -57,7 +57,7 @@ void main() {
 
       expect(find.text("What's new in 1.1.0"), findsOneWidget);
       expect(find.text('December 2026'), findsOneWidget);
-      expect(find.byType(WhatsNewEntryRow), findsNWidgets(7));
+      expect(find.byType(WhatsNewEntryRow), findsNWidgets(10));
       expect(find.text('Monthly spending limit'), findsOneWidget);
       expect(find.text('Scan receipts'), findsOneWidget);
       expect(find.text('Scan a shopping list'), findsOneWidget);

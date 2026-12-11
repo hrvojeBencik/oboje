@@ -23,7 +23,8 @@ int compareVersions(String a, String b) {
   return 0;
 }
 
-List<int> _parseParts(String version) => normalizeVersion(version)
-    .split('.')
-    .map((String part) => int.tryParse(part) ?? 0)
-    .toList(growable: false);
+List<int> _parseParts(String version) =>
+    normalizeVersion(version)
+        .split('.')
+        .map((String part) => int.tryParse(part) ?? 0)
+        .toList(growable: false);
