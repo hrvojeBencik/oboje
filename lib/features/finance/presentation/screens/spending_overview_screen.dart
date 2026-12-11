@@ -44,9 +44,11 @@ class SpendingOverviewScreen extends StatelessWidget {
                 AppLargeTitleHeader(
                   title: l10n.overviewTitle,
                   backLabel: l10n.tabFinance,
-                  actions: const [OverviewReceiptsAction()],
+                  actions: const [
+                    OverviewReceiptsAction(),
+                    OverviewExportButton(),
+                  ],
                   titleInset: 0,
-                  actions: const [OverviewExportButton()],
                 ),
                 const SizedBox(height: AppSpacing.space2),
                 const Expanded(child: SpendingOverviewView()),
