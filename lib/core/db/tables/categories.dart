@@ -12,4 +12,8 @@ class Categories extends Table with SyncedColumns {
   /// Hex color, e.g. `#FF8A65`.
   TextColumn get color => text()();
   TextColumn get kind => text().map(categoryKindConverter)();
+
+  /// Optional monthly spending budget for this (expense) category, in minor
+  /// units; `null` means none. Oboje Plus.
+  IntColumn get monthlyBudgetMinor => integer().nullable()();
 }

@@ -35,10 +35,8 @@ class _FinanceScanReceiptButtonState extends State<FinanceScanReceiptButton> {
     try {
       await choosePhotoSource(
         context,
-        (bool fromCamera) => showAddTransactionSheet(
-          context,
-          initialScanFromCamera: fromCamera,
-        ),
+        (bool fromCamera) =>
+            showAddTransactionSheet(context, initialScanFromCamera: fromCamera),
         feature: PlusFeature.scan,
         title: l10n.scanReceiptAction,
       );

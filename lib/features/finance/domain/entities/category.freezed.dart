@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Category {
 
- String get id; String get name; String get icon; String get color; CategoryKind get kind;
+ String get id; String get name; String get icon; String get color; CategoryKind get kind;/// Monthly budget in minor units, `null` for none (Oboje Plus).
+ int? get monthlyBudgetMinor;
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $CategoryCopyWith<Category> get copyWith => _$CategoryCopyWithImpl<Category>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Category;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Category&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.kind, _this.kind) || other.kind == _this.kind));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Category&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.monthlyBudgetMinor, _this.monthlyBudgetMinor) || other.monthlyBudgetMinor == _this.monthlyBudgetMinor));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Category;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.color,_this.kind);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.color,_this.kind,_this.monthlyBudgetMinor);
 }
 
 @override
 String toString() {
   final _this = this as Category;
-  return 'Category(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, color: ${_this.color}, kind: ${_this.kind})';
+  return 'Category(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, color: ${_this.color}, kind: ${_this.kind}, monthlyBudgetMinor: ${_this.monthlyBudgetMinor})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $CategoryCopyWith<$Res>  {
   factory $CategoryCopyWith(Category value, $Res Function(Category) _then) = _$CategoryCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String icon, String color, CategoryKind kind
+ String id, String name, String icon, String color, CategoryKind kind, int? monthlyBudgetMinor
 });
 
 
@@ -68,14 +69,15 @@ class _$CategoryCopyWithImpl<$Res>
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? color = null,Object? kind = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? color = null,Object? kind = null,Object? monthlyBudgetMinor = freezed,}) {
   return _then(Category(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as CategoryKind,
+as CategoryKind,monthlyBudgetMinor: freezed == monthlyBudgetMinor ? _self.monthlyBudgetMinor : monthlyBudgetMinor // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -160,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  String color,  CategoryKind kind)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  String color,  CategoryKind kind,  int? monthlyBudgetMinor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
+return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind,_that.monthlyBudgetMinor);case _:
   return orElse();
 
 }
@@ -181,10 +183,10 @@ return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  String color,  CategoryKind kind)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  String color,  CategoryKind kind,  int? monthlyBudgetMinor)  $default,) {final _that = this;
 switch (_that) {
 case _Category():
-return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
+return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind,_that.monthlyBudgetMinor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +203,10 @@ return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  String color,  CategoryKind kind)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  String color,  CategoryKind kind,  int? monthlyBudgetMinor)?  $default,) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
+return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind,_that.monthlyBudgetMinor);case _:
   return null;
 
 }
@@ -216,7 +218,7 @@ return $default(_that.id,_that.name,_that.icon,_that.color,_that.kind);case _:
 
 
 class _Category extends Category {
-  const _Category({required this.id, required this.name, required this.icon, required this.color, required this.kind}): super._();
+  const _Category({required this.id, required this.name, required this.icon, required this.color, required this.kind, this.monthlyBudgetMinor}): super._();
   
 
 @override final  String id;
@@ -224,6 +226,8 @@ class _Category extends Category {
 @override final  String icon;
 @override final  String color;
 @override final  CategoryKind kind;
+/// Monthly budget in minor units, `null` for none (Oboje Plus).
+@override final  int? monthlyBudgetMinor;
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
@@ -235,18 +239,18 @@ _$CategoryCopyWith<_Category> get copyWith => __$CategoryCopyWithImpl<_Category>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&(identical(other.kind, kind) || other.kind == kind));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.color, color) || other.color == color)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.monthlyBudgetMinor, monthlyBudgetMinor) || other.monthlyBudgetMinor == monthlyBudgetMinor));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,icon,color,kind);
+    return Object.hash(runtimeType,id,name,icon,color,kind,monthlyBudgetMinor);
 }
 
 @override
 String toString() {
-    return 'Category(id: $id, name: $name, icon: $icon, color: $color, kind: $kind)';
+    return 'Category(id: $id, name: $name, icon: $icon, color: $color, kind: $kind, monthlyBudgetMinor: $monthlyBudgetMinor)';
 }
 
 
@@ -257,7 +261,7 @@ abstract mixin class _$CategoryCopyWith<$Res> implements $CategoryCopyWith<$Res>
   factory _$CategoryCopyWith(_Category value, $Res Function(_Category) _then) = __$CategoryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String icon, String color, CategoryKind kind
+ String id, String name, String icon, String color, CategoryKind kind, int? monthlyBudgetMinor
 });
 
 
@@ -274,14 +278,15 @@ class __$CategoryCopyWithImpl<$Res>
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? color = null,Object? kind = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? color = null,Object? kind = null,Object? monthlyBudgetMinor = freezed,}) {
   return _then(_Category(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as CategoryKind,
+as CategoryKind,monthlyBudgetMinor: freezed == monthlyBudgetMinor ? _self.monthlyBudgetMinor : monthlyBudgetMinor // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

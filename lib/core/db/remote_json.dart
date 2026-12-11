@@ -189,6 +189,7 @@ extension CategoryRowRemoteJson on CategoryRow {
     'icon': icon,
     'color': color,
     'kind': enumNameToSnakeCase(kind.name),
+    'monthly_budget_minor': monthlyBudgetMinor,
   };
 }
 
@@ -227,6 +228,7 @@ extension TransactionRowRemoteJson on TransactionRow {
     'recurring_rule_id': recurringRuleId,
     'source_item_id': sourceItemId,
     'user1_share_bps': user1ShareBps,
+    'warranty_until': _dateOrNull(warrantyUntil),
   };
 }
 
@@ -386,6 +388,7 @@ class RemoteJson {
     icon: json['icon']! as String,
     color: json['color']! as String,
     kind: _parseEnum(CategoryKind.values, json, 'kind'),
+    monthlyBudgetMinor: (json['monthly_budget_minor'] as num?)?.toInt(),
   );
 
   static FundRow toFundRow(Map<String, Object?> json) => FundRow(
@@ -419,6 +422,7 @@ class RemoteJson {
         recurringRuleId: json['recurring_rule_id'] as String?,
         sourceItemId: json['source_item_id'] as String?,
         user1ShareBps: (json['user1_share_bps'] as int?) ?? 5000,
+        warrantyUntil: _parseDateOnlyOrNull(json, 'warranty_until'),
       );
 
   static RecurringRuleRow toRecurringRuleRow(Map<String, Object?> json) =>

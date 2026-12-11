@@ -7,6 +7,7 @@ import 'synced_table.dart';
 @DataClassName('EventRow')
 class Events extends Table with SyncedColumns {
   TextColumn get title => text()();
+
   /// Start instant for timed events; 12:00 UTC of the calendar day when
   /// [allDay] is true (decoded to local midnight in the app layer).
   DateTimeColumn get startsAt => dateTime()();

@@ -10,8 +10,14 @@ import '../../domain/entities/transaction.dart' as domain;
 
 /// Extension on [CategoryRow].
 extension CategoryRowMapper on CategoryRow {
-  Category toEntity() =>
-      Category(id: id, name: name, icon: icon, color: color, kind: kind);
+  Category toEntity() => Category(
+    id: id,
+    name: name,
+    icon: icon,
+    color: color,
+    kind: kind,
+    monthlyBudgetMinor: monthlyBudgetMinor,
+  );
 }
 
 /// Extension on [FundRow].
@@ -43,6 +49,7 @@ extension TransactionRowMapper on TransactionRow {
     note: note,
     recurringRuleId: recurringRuleId,
     sourceItemId: sourceItemId,
+    warrantyUntil: warrantyUntil,
     createdBy: createdBy,
     updatedAt: updatedAt,
   );

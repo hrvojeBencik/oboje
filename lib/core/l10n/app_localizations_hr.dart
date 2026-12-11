@@ -2015,10 +2015,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusBenefitPhotos => 'Fotografije uz stavke i računi';
 
   @override
-  String get plusBenefitBudgets => 'Budžeti lista';
+  String get plusBenefitBudgets => 'Budžeti lista i kategorija';
 
   @override
-  String get plusBenefitOverview => 'Mjesečni pregled potrošnje';
+  String get plusBenefitOverview => 'Pregled potrošnje, trendovi i izvoz u CSV';
 
   @override
   String get plusBenefitGoals => 'Više od jednog cilja štednje';
@@ -2027,7 +2027,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusBenefitWidgets => 'Widgeti na početnom zaslonu';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Kalendari s telefona';
+  String get plusBenefitPhoneCalendars =>
+      'Dvosmjerna sinkronizacija s kalendarom na mobitelu';
 
   @override
   String get plusBenefitAppIcons => 'Alternativne ikone aplikacije';
@@ -2608,6 +2609,9 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get plusBenefitScan => 'Skeniranje računa i popisa';
+
+  @override
+  String get plusBenefitReceipts => 'Arhiva računa i podsjetnici za garanciju';
 
   @override
   String get scanReceiptAction => 'Skeniraj račun';

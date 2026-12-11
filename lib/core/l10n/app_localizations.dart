@@ -3453,13 +3453,13 @@ abstract class AppLocalizations {
   /// No description provided for @plusBenefitBudgets.
   ///
   /// In en, this message translates to:
-  /// **'List budgets'**
+  /// **'List and category budgets'**
   String get plusBenefitBudgets;
 
   /// No description provided for @plusBenefitOverview.
   ///
   /// In en, this message translates to:
-  /// **'Monthly spending overview'**
+  /// **'Spending overview, trends and CSV export'**
   String get plusBenefitOverview;
 
   /// No description provided for @plusBenefitGoals.
@@ -3477,7 +3477,7 @@ abstract class AppLocalizations {
   /// No description provided for @plusBenefitPhoneCalendars.
   ///
   /// In en, this message translates to:
-  /// **'Phone calendars'**
+  /// **'Two-way sync with your phone\'s calendar'**
   String get plusBenefitPhoneCalendars;
 
   /// No description provided for @plusBenefitAppIcons.
@@ -4289,6 +4289,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scan receipts and shopping lists'**
   String get plusBenefitScan;
+
+  /// Paywall benefit row for the receipt archive and warranty reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt archive and warranty reminders'**
+  String get plusBenefitReceipts;
 
   /// Button in the add-expense sheet (and the title of the camera or library chooser) that reads a receipt photo.
   ///

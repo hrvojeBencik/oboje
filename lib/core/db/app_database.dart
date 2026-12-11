@@ -22,6 +22,7 @@ import 'tables/partnerships.dart';
 import 'tables/profiles.dart';
 import 'tables/recurring_rules.dart';
 import 'tables/sync_state.dart';
+import 'tables/phone_calendar_links.dart';
 import 'tables/thanks.dart';
 import 'tables/transactions.dart';
 
@@ -42,6 +43,7 @@ part 'app_database.g.dart';
     RecurringRules,
     Events,
     Thanks,
+    PhoneCalendarLinks,
     Outbox,
     SyncState,
   ],
@@ -64,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -141,12 +143,15 @@ class AppDatabase extends _$AppDatabase {
             final int? endsSec = row.readNullable<int>('ends_at');
             final int? untilSec = row.readNullable<int>('repeat_until');
 
-            final int nextStarts =
-                isAllDay ? toUtcNoonSec(startsSec) : startsSec;
-            final int? nextEnds =
-                isAllDay && endsSec != null ? toUtcNoonSec(endsSec) : endsSec;
-            final int? nextUntil =
-                untilSec != null ? toUtcNoonSec(untilSec) : null;
+            final int nextStarts = isAllDay
+                ? toUtcNoonSec(startsSec)
+                : startsSec;
+            final int? nextEnds = isAllDay && endsSec != null
+                ? toUtcNoonSec(endsSec)
+                : endsSec;
+            final int? nextUntil = untilSec != null
+                ? toUtcNoonSec(untilSec)
+                : null;
 
             await customUpdate(
               'UPDATE events SET starts_at = ?, ends_at = ?, repeat_until = ? '
@@ -161,6 +166,22 @@ class AppDatabase extends _$AppDatabase {
             );
           }
         }
+      }
+      if (from < 12) {
+        // Oboje Plus: category budgets, warranties and the phone calendar
+        // sync's device-only links.
+        // (Older migration tests build only some tables, so check first.)
+        Future<bool> has(String table) async => (await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+          variables: <Variable<Object>>[Variable<String>(table)],
+        ).get()).isNotEmpty;
+        if (await has('categories')) {
+          await m.addColumn(categories, categories.monthlyBudgetMinor);
+        }
+        if (await has('transactions')) {
+          await m.addColumn(transactions, transactions.warrantyUntil);
+        }
+        await m.createTable(phoneCalendarLinks);
       }
     },
   );

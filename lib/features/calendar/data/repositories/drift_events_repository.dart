@@ -129,12 +129,15 @@ class DriftEventsRepository implements EventsRepository {
     final Event current = row.toEntity();
     final bool nextAllDay = allDay ?? current.allDay;
     final DateTime nextStartsAt = startsAt ?? current.startsAt;
-    final DateTime? nextEndsAt = clearEndsAt ? null : (endsAt ?? current.endsAt);
+    final DateTime? nextEndsAt = clearEndsAt
+        ? null
+        : (endsAt ?? current.endsAt);
     final DateTime? nextRepeatUntil = clearRepeatUntil
         ? null
         : (repeatUntil ?? current.repeatUntil);
-    final DateTime storedStartsAt =
-        nextAllDay ? calendarDateToStorage(nextStartsAt) : nextStartsAt;
+    final DateTime storedStartsAt = nextAllDay
+        ? calendarDateToStorage(nextStartsAt)
+        : nextStartsAt;
     final DateTime? storedEndsAt = nextEndsAt == null
         ? null
         : (nextAllDay ? calendarDateToStorage(nextEndsAt) : nextEndsAt);

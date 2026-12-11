@@ -1976,10 +1976,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusBenefitPhotos => 'Öğelere fotoğraf ve fişler';
 
   @override
-  String get plusBenefitBudgets => 'Liste bütçeleri';
+  String get plusBenefitBudgets => 'Liste ve kategori bütçeleri';
 
   @override
-  String get plusBenefitOverview => 'Aylık harcama özeti';
+  String get plusBenefitOverview =>
+      'Harcama özeti, eğilimler ve CSV dışa aktarma';
 
   @override
   String get plusBenefitGoals => 'Birden fazla birikim hedefi';
@@ -1988,7 +1989,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusBenefitWidgets => 'Ana ekran widget’ları';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Telefon takvimleri';
+  String get plusBenefitPhoneCalendars =>
+      'Telefon takvimiyle iki yönlü eşitleme';
 
   @override
   String get plusBenefitAppIcons => 'Alternatif uygulama simgeleri';
@@ -2554,6 +2556,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusBenefitScan => 'Fişleri ve listeleri tarama';
+
+  @override
+  String get plusBenefitReceipts => 'Fiş arşivi ve garanti hatırlatıcıları';
 
   @override
   String get scanReceiptAction => 'Fişi tara';

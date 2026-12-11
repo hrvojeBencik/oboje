@@ -1987,10 +1987,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plusBenefitPhotos => 'Fotos bei Einträgen und Belegen';
 
   @override
-  String get plusBenefitBudgets => 'Listenbudgets';
+  String get plusBenefitBudgets => 'Budgets für Listen und Kategorien';
 
   @override
-  String get plusBenefitOverview => 'Monatliche Ausgabenübersicht';
+  String get plusBenefitOverview => 'Ausgabenübersicht, Trends und CSV-Export';
 
   @override
   String get plusBenefitGoals => 'Mehr als ein Sparziel';
@@ -1999,7 +1999,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plusBenefitWidgets => 'Widgets auf dem Home-Bildschirm';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Kalender vom Telefon';
+  String get plusBenefitPhoneCalendars =>
+      'Synchronisierung mit dem Telefonkalender in beide Richtungen';
 
   @override
   String get plusBenefitAppIcons => 'Alternative App-Symbole';
@@ -2572,6 +2573,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusBenefitScan => 'Belege und Listen scannen';
+
+  @override
+  String get plusBenefitReceipts => 'Belegarchiv und Garantie-Erinnerungen';
 
   @override
   String get scanReceiptAction => 'Beleg scannen';

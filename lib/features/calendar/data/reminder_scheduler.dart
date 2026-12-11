@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/notifications/notification_gateway.dart';
-import '../../checkin/domain/checkin_notification.dart';
+import '../../../core/notifications/notification_ids.dart';
 import '../../../core/util/clock.dart';
 import '../domain/entities/event.dart';
 import '../domain/event_occurrences.dart';
@@ -224,10 +224,11 @@ class ReminderScheduler {
   }
 
   /// Cancels every pending event reminder. Unlike `cancelAll` this leaves
-  /// the weekly check-in notifications (`isCheckinNotificationId`) alone.
+  /// every other feature's notifications (check-ins, warranties, budget
+  /// alerts: `notification_ids.dart`) alone.
   Future<void> _cancelReminders() async {
     for (final int id in await _gateway.pendingIds()) {
-      if (!isCheckinNotificationId(id)) await _gateway.cancel(id);
+      if (isEventReminderNotificationId(id)) await _gateway.cancel(id);
     }
   }
 
@@ -236,12 +237,10 @@ class ReminderScheduler {
   /// distinct), so re-scheduling replaces rather than duplicates, and the
   /// sign bit is never set (the plugin's `id` is a signed 32-bit int on
   /// Android).
-  int _idFor(_DueReminder r) =>
-      (r.repeats
-              ? '${r.event.id}@${r.start.millisecondsSinceEpoch}'
-              : r.event.id)
-          .hashCode &
-      0x7fffffff;
+  int _idFor(_DueReminder r) => eventReminderNotificationId(
+    (r.repeats ? '${r.event.id}@${r.start.millisecondsSinceEpoch}' : r.event.id)
+        .hashCode,
+  );
 
   String _body(Event event, DateTime start) {
     // The language the app is showing (`Intl.defaultLocale` follows it, see

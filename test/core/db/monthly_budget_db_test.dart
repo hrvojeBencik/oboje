@@ -24,9 +24,8 @@ void main() {
       );
 
   test('monthly_budget_cents round-trips through remote JSON', () {
-    final Map<String, Object?> json = row(
-      monthlyBudgetCents: 150000,
-    ).toRemoteJson();
+    final Map<String, Object?> json = row(monthlyBudgetCents: 150000)
+        .toRemoteJson();
     expect(json['monthly_budget_cents'], 150000);
     final PartnershipRow back = RemoteJson.toPartnershipRow(json);
     expect(back.monthlyBudgetCents, 150000);

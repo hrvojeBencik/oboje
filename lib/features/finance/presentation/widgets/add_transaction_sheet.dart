@@ -190,9 +190,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       case AddTransactionSaved(:final transaction, :final receiptAttachFailed):
         AppHaptics.success();
         if (receiptAttachFailed) {
-          ScaffoldMessenger.maybeOf(
-            context,
-          )?.showSnackBar(SnackBar(content: Text(l10n.receiptAttachFailed)));
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(l10n.receiptAttachFailed)));
         }
         Navigator.of(context).pop(transaction);
       case AddTransactionDeleted():

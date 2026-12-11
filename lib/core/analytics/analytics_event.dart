@@ -169,4 +169,85 @@ abstract final class AnalyticsEvent {
   /// home-screen widgets (`nextDate`, `upcoming`, `shopping`, `quickExpense`,
   /// and `total`).
   static const String widgetsInstalled = 'widgets.installed';
+
+  // Category budgets (1.1 Plus).
+  /// A category's monthly budget was saved or removed: prop `action`
+  /// (`set` | `changed` | `cleared`).
+  static const String budgetCategorySet = 'budget.category_set';
+
+  /// A category budget alert was shown on this device: prop `threshold`
+  /// (`80` | `100`).
+  static const String budgetCategoryAlert = 'budget.category_alert';
+
+  // Spending trends (1.1 Plus).
+  /// The trends chart was shown (once per overview visit): prop `range`
+  /// (`6` | `12`).
+  static const String trendsViewed = 'trends.viewed';
+
+  /// The trends chart was narrowed to one category, or back to all: prop
+  /// `scope` (`category` | `all`).
+  static const String trendsFiltered = 'trends.filtered';
+
+  /// A month bar was tapped to open that month.
+  static const String trendsMonthTapped = 'trends.month_tapped';
+
+  // CSV export (1.1 Plus).
+  /// The export sheet's range was confirmed: prop `range` (`month` |
+  /// `quarter` | `year` | `all`).
+  static const String exportStarted = 'export.started';
+
+  /// The export ended: props `range`, `rows` bucket (`0` | `1-10` |
+  /// `11-100` | `101+`) and `outcome` (`shared` | `cancelled` | `failed`).
+  static const String exportFinished = 'export.finished';
+
+  // Receipt archive and warranties (1.1 Plus).
+  /// The receipt archive was opened: prop `source` (`money` | `overview` |
+  /// `notification`).
+  static const String receiptsOpened = 'receipts.opened';
+
+  /// A filter changed in the archive: prop `by` (`category` | `month`).
+  static const String receiptsFiltered = 'receipts.filtered';
+
+  /// A receipt photo was opened full screen.
+  static const String receiptsPhotoOpened = 'receipts.photo_opened';
+
+  /// "Open expense" was tapped from the archive or its photo viewer.
+  static const String receiptsExpenseOpened = 'receipts.expense_opened';
+
+  /// A warranty end date was saved on an expense: prop `preset` (`1y` |
+  /// `2y` | `3y` | `custom`).
+  static const String warrantySet = 'warranty.set';
+
+  /// A warranty was removed from an expense.
+  static const String warrantyCleared = 'warranty.cleared';
+
+  /// A warranty reminder notification was tapped.
+  static const String warrantyReminderOpened = 'warranty.reminder_opened';
+
+  // Phone calendar sync (1.1 Plus).
+  /// "Add Oboje events to my calendar" was switched: prop `on` (bool).
+  static const String phoneCalendarExportToggled =
+      'phone_calendar.export_toggled';
+
+  /// A target calendar was chosen: props `kind` (`new` | `existing`) and
+  /// `account` (`icloud` | `google` | `local` | `exchange` | `other`).
+  static const String phoneCalendarTargetChosen =
+      'phone_calendar.target_chosen';
+
+  /// Oboje changed the phone calendar (at most once an hour per device, only
+  /// when something changed): props `created`, `updated`, `deleted` as
+  /// buckets (`0` | `1-5` | `6-20` | `21+`).
+  static const String phoneCalendarPushed = 'phone_calendar.pushed';
+
+  /// Changes made in the phone calendar were brought into Oboje: props
+  /// `edits` and `deletes` as buckets.
+  static const String phoneCalendarPulled = 'phone_calendar.pulled';
+
+  /// The sync paused itself: prop `reason` (`calendar_missing` |
+  /// `mass_delete` | `permission`).
+  static const String phoneCalendarPaused = 'phone_calendar.paused';
+
+  /// A phone calendar call failed: prop `stage` (`create` | `update` |
+  /// `delete` | `read`).
+  static const String phoneCalendarError = 'phone_calendar.error';
 }

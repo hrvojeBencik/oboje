@@ -41,4 +41,8 @@ class Transactions extends Table with SyncedColumns {
       .withDefault(const Constant(5000))
       // ignore: recursive_getters
       .check(user1ShareBps.isBetweenValues(0, 10000))();
+
+  /// Last day (inclusive) of the warranty for what this expense bought, a
+  /// date-only value like [occurredOn]; `null` means none. Oboje Plus.
+  DateTimeColumn get warrantyUntil => dateTime().nullable()();
 }

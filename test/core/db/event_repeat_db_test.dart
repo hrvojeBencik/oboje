@@ -133,97 +133,91 @@ void main() {
     expect(row.repeatUntil, isNull);
   });
 
-  test(
-    'all-day event stores as noon UTC in Drift, serializes as noon UTC, '
-    'and exposes local midnight in the domain entity',
-    () async {
-      final AppDatabase db = AppDatabase.forTesting();
-      addTearDown(db.close);
-      await db.eventsDao.upsertEvent(
-        EventsCompanion.insert(
-          id: 'all-day-1',
-          partnershipId: 'p1',
-          createdBy: 'u1',
-          createdAt: now,
-          updatedAt: now,
-          title: 'Holiday',
-          startsAt: calendarDateToStorage(DateTime(2026, 6, 15)),
-          endsAt: Value(calendarDateToStorage(DateTime(2026, 6, 17))),
-          allDay: const Value(true),
-        ),
-      );
-      final EventRow row = (await db.eventsDao.getEvent('all-day-1'))!;
-      expect(row.startsAt.toUtc(), DateTime.utc(2026, 6, 15, 12));
-      expect(row.endsAt?.toUtc(), DateTime.utc(2026, 6, 17, 12));
-      expect(row.toEntity().startsAt, DateTime(2026, 6, 15));
-      expect(row.toEntity().endsAt, DateTime(2026, 6, 17));
+  test('all-day event stores as noon UTC in Drift, serializes as noon UTC, '
+      'and exposes local midnight in the domain entity', () async {
+    final AppDatabase db = AppDatabase.forTesting();
+    addTearDown(db.close);
+    await db.eventsDao.upsertEvent(
+      EventsCompanion.insert(
+        id: 'all-day-1',
+        partnershipId: 'p1',
+        createdBy: 'u1',
+        createdAt: now,
+        updatedAt: now,
+        title: 'Holiday',
+        startsAt: calendarDateToStorage(DateTime(2026, 6, 15)),
+        endsAt: Value(calendarDateToStorage(DateTime(2026, 6, 17))),
+        allDay: const Value(true),
+      ),
+    );
+    final EventRow row = (await db.eventsDao.getEvent('all-day-1'))!;
+    expect(row.startsAt.toUtc(), DateTime.utc(2026, 6, 15, 12));
+    expect(row.endsAt?.toUtc(), DateTime.utc(2026, 6, 17, 12));
+    expect(row.toEntity().startsAt, DateTime(2026, 6, 15));
+    expect(row.toEntity().endsAt, DateTime(2026, 6, 17));
 
-      final Map<String, Object?> json = row.toRemoteJson();
-      expect(json['starts_at'], '2026-06-15T12:00:00.000Z');
-      expect(json['ends_at'], '2026-06-17T12:00:00.000Z');
+    final Map<String, Object?> json = row.toRemoteJson();
+    expect(json['starts_at'], '2026-06-15T12:00:00.000Z');
+    expect(json['ends_at'], '2026-06-17T12:00:00.000Z');
 
-      final EventRow back = RemoteJson.toEventRow(json);
-      expect(back.startsAt.toUtc(), DateTime.utc(2026, 6, 15, 12));
-      expect(back.endsAt?.toUtc(), DateTime.utc(2026, 6, 17, 12));
-      expect(back.toEntity().startsAt, DateTime(2026, 6, 15));
-      expect(back.toEntity().endsAt, DateTime(2026, 6, 17));
-      expect(back.toRemoteJson(), json);
+    final EventRow back = RemoteJson.toEventRow(json);
+    expect(back.startsAt.toUtc(), DateTime.utc(2026, 6, 15, 12));
+    expect(back.endsAt?.toUtc(), DateTime.utc(2026, 6, 17, 12));
+    expect(back.toEntity().startsAt, DateTime(2026, 6, 15));
+    expect(back.toEntity().endsAt, DateTime(2026, 6, 17));
+    expect(back.toRemoteJson(), json);
 
-      // Legacy 1.0.0 all-day row (e.g. Belgrade CEST midnight = 22:00Z)
-      // falls back to the local calendar day stored at 12:00 UTC.
-      final DateTime legacyStartUtc = DateTime.utc(2026, 6, 14, 22);
-      final DateTime legacyEndUtc = DateTime.utc(2026, 6, 16, 22);
-      final Map<String, Object?> legacy = <String, Object?>{
-        ...json,
-        'starts_at': legacyStartUtc.toIso8601String(),
-        'ends_at': legacyEndUtc.toIso8601String(),
-      };
-      final EventRow legacyBack = RemoteJson.toEventRow(legacy);
-      final DateTime expectedStart = legacyStartUtc.toLocal();
-      final DateTime expectedEnd = legacyEndUtc.toLocal();
-      expect(
-        legacyBack.startsAt.toUtc(),
-        DateTime.utc(
-          expectedStart.year,
-          expectedStart.month,
-          expectedStart.day,
-          12,
-        ),
-      );
-      expect(
-        legacyBack.endsAt?.toUtc(),
-        DateTime.utc(expectedEnd.year, expectedEnd.month, expectedEnd.day, 12),
-      );
-      expect(
-        legacyBack.toEntity().startsAt,
-        DateTime(expectedStart.year, expectedStart.month, expectedStart.day),
-      );
-      expect(
-        legacyBack.toEntity().endsAt,
-        DateTime(expectedEnd.year, expectedEnd.month, expectedEnd.day),
-      );
-    },
-  );
+    // Legacy 1.0.0 all-day row (e.g. Belgrade CEST midnight = 22:00Z)
+    // falls back to the local calendar day stored at 12:00 UTC.
+    final DateTime legacyStartUtc = DateTime.utc(2026, 6, 14, 22);
+    final DateTime legacyEndUtc = DateTime.utc(2026, 6, 16, 22);
+    final Map<String, Object?> legacy = <String, Object?>{
+      ...json,
+      'starts_at': legacyStartUtc.toIso8601String(),
+      'ends_at': legacyEndUtc.toIso8601String(),
+    };
+    final EventRow legacyBack = RemoteJson.toEventRow(legacy);
+    final DateTime expectedStart = legacyStartUtc.toLocal();
+    final DateTime expectedEnd = legacyEndUtc.toLocal();
+    expect(
+      legacyBack.startsAt.toUtc(),
+      DateTime.utc(
+        expectedStart.year,
+        expectedStart.month,
+        expectedStart.day,
+        12,
+      ),
+    );
+    expect(
+      legacyBack.endsAt?.toUtc(),
+      DateTime.utc(expectedEnd.year, expectedEnd.month, expectedEnd.day, 12),
+    );
+    expect(
+      legacyBack.toEntity().startsAt,
+      DateTime(expectedStart.year, expectedStart.month, expectedStart.day),
+    );
+    expect(
+      legacyBack.toEntity().endsAt,
+      DateTime(expectedEnd.year, expectedEnd.month, expectedEnd.day),
+    );
+  });
 
-  test(
-    'schema migration 10 -> 11 converts all-day dates and repeat_until to '
-    '12:00 UTC while leaving timed events untouched',
-    () async {
-      final int allDayStartSec =
-          DateTime(2026, 12, 15).millisecondsSinceEpoch ~/ 1000;
-      final int allDayEndSec =
-          DateTime(2026, 12, 17).millisecondsSinceEpoch ~/ 1000;
-      final int untilSec =
-          DateTime(2027, 6, 30).millisecondsSinceEpoch ~/ 1000;
-      final int timedStartSec =
-          DateTime(2026, 12, 15, 19, 30).millisecondsSinceEpoch ~/ 1000;
-      final int timedEndSec =
-          DateTime(2026, 12, 15, 21, 0).millisecondsSinceEpoch ~/ 1000;
+  test('schema migration 10 -> 11 converts all-day dates and repeat_until to '
+      '12:00 UTC while leaving timed events untouched', () async {
+    final int allDayStartSec =
+        DateTime(2026, 12, 15).millisecondsSinceEpoch ~/ 1000;
+    final int allDayEndSec =
+        DateTime(2026, 12, 17).millisecondsSinceEpoch ~/ 1000;
+    final int untilSec = DateTime(2027, 6, 30).millisecondsSinceEpoch ~/ 1000;
+    final int timedStartSec =
+        DateTime(2026, 12, 15, 19, 30).millisecondsSinceEpoch ~/ 1000;
+    final int timedEndSec =
+        DateTime(2026, 12, 15, 21, 0).millisecondsSinceEpoch ~/ 1000;
 
-      final AppDatabase db = AppDatabase(
-        NativeDatabase.memory(
-          setup: (raw) {
-            raw.execute('''
+    final AppDatabase db = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
               CREATE TABLE events (
                 id TEXT NOT NULL PRIMARY KEY,
                 partnership_id TEXT NOT NULL,
@@ -244,43 +238,36 @@ void main() {
                 is_personal INTEGER NOT NULL DEFAULT 0
               )
             ''');
-            raw.execute(
-              'INSERT INTO events (id, partnership_id, created_by, created_at, '
-              'updated_at, title, starts_at, ends_at, all_day, repeat_rule, '
-              'repeat_until) VALUES '
-              "('allday','p','u',1,1,'Trip',$allDayStartSec,$allDayEndSec,1,'yearly',$untilSec), "
-              "('timed-rep','p','u',1,1,'Gym',$timedStartSec,$timedEndSec,0,'weekly',$untilSec), "
-              "('timed-one','p','u',1,1,'Dinner',$timedStartSec,$timedEndSec,0,'never',NULL)",
-            );
-            raw.execute('PRAGMA user_version = 10');
-          },
-        ),
-      );
-      addTearDown(db.close);
+          raw.execute(
+            'INSERT INTO events (id, partnership_id, created_by, created_at, '
+            'updated_at, title, starts_at, ends_at, all_day, repeat_rule, '
+            'repeat_until) VALUES '
+            "('allday','p','u',1,1,'Trip',$allDayStartSec,$allDayEndSec,1,'yearly',$untilSec), "
+            "('timed-rep','p','u',1,1,'Gym',$timedStartSec,$timedEndSec,0,'weekly',$untilSec), "
+            "('timed-one','p','u',1,1,'Dinner',$timedStartSec,$timedEndSec,0,'never',NULL)",
+          );
+          raw.execute('PRAGMA user_version = 10');
+        },
+      ),
+    );
+    addTearDown(db.close);
 
-      final EventRow allday = (await db.eventsDao.getEvent('allday'))!;
-      expect(allday.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
-      expect(allday.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
-      expect(allday.repeatUntil?.toUtc(), DateTime.utc(2027, 6, 30, 12));
-      expect(allday.toEntity().startsAt, DateTime(2026, 12, 15));
-      expect(allday.toEntity().endsAt, DateTime(2026, 12, 17));
-      expect(allday.toEntity().repeatUntil, DateTime(2027, 6, 30));
+    final EventRow allday = (await db.eventsDao.getEvent('allday'))!;
+    expect(allday.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
+    expect(allday.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
+    expect(allday.repeatUntil?.toUtc(), DateTime.utc(2027, 6, 30, 12));
+    expect(allday.toEntity().startsAt, DateTime(2026, 12, 15));
+    expect(allday.toEntity().endsAt, DateTime(2026, 12, 17));
+    expect(allday.toEntity().repeatUntil, DateTime(2027, 6, 30));
 
-      final EventRow timedRep = (await db.eventsDao.getEvent('timed-rep'))!;
-      expect(
-        timedRep.startsAt.millisecondsSinceEpoch ~/ 1000,
-        timedStartSec,
-      );
-      expect(timedRep.endsAt!.millisecondsSinceEpoch ~/ 1000, timedEndSec);
-      expect(timedRep.repeatUntil?.toUtc(), DateTime.utc(2027, 6, 30, 12));
-      expect(timedRep.toEntity().repeatUntil, DateTime(2027, 6, 30));
+    final EventRow timedRep = (await db.eventsDao.getEvent('timed-rep'))!;
+    expect(timedRep.startsAt.millisecondsSinceEpoch ~/ 1000, timedStartSec);
+    expect(timedRep.endsAt!.millisecondsSinceEpoch ~/ 1000, timedEndSec);
+    expect(timedRep.repeatUntil?.toUtc(), DateTime.utc(2027, 6, 30, 12));
+    expect(timedRep.toEntity().repeatUntil, DateTime(2027, 6, 30));
 
-      final EventRow timedOne = (await db.eventsDao.getEvent('timed-one'))!;
-      expect(
-        timedOne.startsAt.millisecondsSinceEpoch ~/ 1000,
-        timedStartSec,
-      );
-      expect(timedOne.repeatUntil, isNull);
-    },
-  );
+    final EventRow timedOne = (await db.eventsDao.getEvent('timed-one'))!;
+    expect(timedOne.startsAt.millisecondsSinceEpoch ~/ 1000, timedStartSec);
+    expect(timedOne.repeatUntil, isNull);
+  });
 }
