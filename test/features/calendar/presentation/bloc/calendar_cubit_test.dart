@@ -15,6 +15,8 @@ import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_cas
 import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_use_case.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_link_store.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_cubit.dart';
 import 'package:oboje_app/features/calendar/presentation/bloc/calendar_state.dart';
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart';
@@ -43,6 +45,13 @@ Event _event(
   updatedAt: _now,
 );
 
+/// No exported copies.
+class _NoLinks extends Fake implements PhoneCalendarLinkStore {
+  @override
+  Future<Set<String>> deviceEventIdsOf(String partnershipId) async =>
+      const <String>{};
+}
+
 void main() {
   setUpAll(() {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -66,6 +75,8 @@ void main() {
     DeviceCalendarCubit(deviceSource, FakeDeviceCalendarPrefsStore()),
     deviceSource,
     SelectedCalendarDayStore(),
+    _NoLinks(),
+    CurrentPartnership(),
   );
 
   setUp(() {
@@ -358,6 +369,8 @@ void main() {
         DeviceCalendarCubit(deviceSource, FakeDeviceCalendarPrefsStore()),
         deviceSource,
         store,
+        _NoLinks(),
+        CurrentPartnership(),
       );
       cubit.start();
       upcomingController.add(const <Event>[]);

@@ -60,8 +60,12 @@ class DeviceCalendarState {
 
   bool get active => enabled && access == DeviceCalendarAccess.granted;
 
-  /// The user turned it on (or it is on) but the phone says no.
-  bool get blocked => access == DeviceCalendarAccess.denied;
+  /// The user turned it on (or it is on) but the phone says no. Write-only
+  /// access counts: it lets nothing be read, and once the upgrade to full
+  /// access was declined only the system settings can give it.
+  bool get blocked =>
+      access == DeviceCalendarAccess.denied ||
+      access == DeviceCalendarAccess.writeOnly;
 
   DeviceCalendarState copyWith({
     bool? enabled,

@@ -4,6 +4,7 @@ import '../sync/sync_engine.dart';
 import '../../features/attachments/data/attachment_uploader.dart';
 import '../../features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import '../../features/calendar/data/reminder_scheduler.dart';
+import '../../features/calendar/presentation/phone_deletion_toasts.dart';
 import '../../features/receipts/data/warranty_reminder_scheduler.dart';
 import '../../features/finance/data/category_budget_watcher.dart';
 
@@ -11,7 +12,7 @@ import '../../features/finance/data/category_budget_watcher.dart';
 /// `SessionState.ready` — [SyncEngine] (whose `pollInterval` timer is the
 /// one that trips flutter_test's "pending timer" check), [LifecycleSync],
 /// [AttachmentUploader] and [ReminderScheduler] (and the phone calendar
-/// sync `main.dart` starts).
+/// sync and its deletion toasts, which `main.dart` starts).
 ///
 /// A widget test that drives `SessionCubit` to `ready` (directly, or via
 /// pumping `ObojeApp` and calling `getIt<SessionCubit>().start()`)
@@ -51,6 +52,9 @@ Future<void> stopBackgroundServices() async {
   }
   if (getIt.isRegistered<LifecycleSync>()) {
     getIt<LifecycleSync>().stop();
+  }
+  if (getIt.isRegistered<PhoneDeletionToasts>()) {
+    await getIt<PhoneDeletionToasts>().stop();
   }
   if (getIt.isRegistered<PhoneCalendarSyncService>()) {
     await getIt<PhoneCalendarSyncService>().stop();

@@ -5,10 +5,12 @@ import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
 import 'package:oboje_app/features/settings/presentation/widgets/phone_export/phone_export_block.dart';
 import 'package:oboje_app/shared/widgets/app_picker_row.dart';
@@ -202,12 +204,29 @@ void main() {
         exportCalendarId: 'g',
         exportPausedReason: 'massDelete',
       );
+      // The sync as main.dart starts it: the pause is over only once a run
+      // has put the missing events back.
+      getIt<CurrentPartnership>().set(
+        partnershipId: 'p1',
+        userId: 'me',
+        partnerId: null,
+        currency: 'EUR',
+      );
+      final PhoneCalendarSyncService sync = getIt<PhoneCalendarSyncService>()
+        ..start();
       await pump(tester);
 
       expect(find.byKey(const Key('phoneExportPaused')), findsOneWidget);
       expect(find.textContaining('Nothing was deleted'), findsOneWidget);
       await tester.tap(find.byKey(const Key('phoneExportPausedAction')));
+      for (int i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
       await tester.pumpAndSettle();
+      await tester.runAsync(sync.stop);
 
       expect((await store.read()).exportPausedReason, isNull);
       expect(find.byKey(const Key('phoneExportPaused')), findsNothing);
@@ -229,6 +248,29 @@ void main() {
         find.byKey(const Key('phoneExportWaitingForPlus')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('without Plus a paused sync says it is waiting, and choosing '
+        'another calendar opens the paywall', (tester) async {
+      usePlus(plus: false);
+      store.saved = const DeviceCalendarPrefs(
+        exportEnabled: true,
+        exportCalendarId: 'g',
+        exportPausedReason: 'massDelete',
+      );
+      await pump(tester);
+
+      expect(
+        find.byKey(const Key('phoneExportWaitingForPlus')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('phoneExportPaused')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('phoneExportStatusRow')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      expect(find.byKey(const Key('phoneExportPicker')), findsNothing);
+      expect((await store.read()).exportCalendarId, 'g');
     });
 
     testWidgets('turning it off removes the events', (tester) async {

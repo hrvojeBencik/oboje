@@ -181,12 +181,22 @@ class SavePhoneLink extends PhoneSyncAction {
 }
 
 /// Brings the phone's edit of [event] into Oboje, then saves [link] with
-/// the fingerprints of both sides after it.
+/// the fingerprints of both sides after it. With [writeNotes] (the copy
+/// lost its marker) the copy is written again as Oboje now has it, with
+/// the marker added to [notes].
 class ApplyPhoneEdit extends PhoneSyncAction {
-  const ApplyPhoneEdit(this.event, this.patch, this.link);
+  const ApplyPhoneEdit(
+    this.event,
+    this.patch,
+    this.link, {
+    this.writeNotes = false,
+    this.notes,
+  });
   final Event event;
   final ObojePatch patch;
   final PhoneLink link;
+  final bool writeNotes;
+  final String? notes;
 }
 
 /// The copy was deleted in the phone and every guard holds: delete

@@ -32,16 +32,10 @@ class PhoneExportDetails extends StatelessWidget {
     final PhoneSyncPauseReason? paused = state.status.paused;
     final bool waiting = !state.status.plusActive;
     final Divider divider = Divider(height: 1, color: context.colors.line);
+    // Without Plus nothing runs, paused or not: "waiting for Plus" first.
     return Column(
       children: [
-        if (paused != null) ...[
-          divider,
-          PhoneExportPausedNotice(
-            reason: paused,
-            onAction: () =>
-                unawaited(run(() => resumePhoneExport(context, cubit, paused))),
-          ),
-        ] else if (waiting) ...[
+        if (waiting) ...[
           divider,
           Padding(
             key: const Key('phoneExportWaitingForPlus'),
@@ -50,6 +44,13 @@ class PhoneExportDetails extends StatelessWidget {
               AppLocalizations.of(context).phoneExportPlusLapsed,
               style: context.textStyles.caption,
             ),
+          ),
+        ] else if (paused != null) ...[
+          divider,
+          PhoneExportPausedNotice(
+            reason: paused,
+            onAction: () =>
+                unawaited(run(() => resumePhoneExport(context, cubit, paused))),
           ),
         ],
         divider,

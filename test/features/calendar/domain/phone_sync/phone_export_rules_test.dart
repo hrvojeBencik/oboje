@@ -134,6 +134,29 @@ void main() {
     expect(obojeHasEnded(e, DateTime(2026, 3, 15, 11)), isTrue);
   });
 
+  test('a repeating all-day event ends at midnight after its until day, '
+      'across DST changes too', () {
+    // Every until day of a year, so the zone's DST days are among them
+    // whatever zone the test runs in.
+    for (int day = 0; day < 366; day++) {
+      final DateTime until = DateTime(2026, 1, 1 + day);
+      for (final int length in <int>[1, 3]) {
+        final Event e = _event(
+          start: DateTime(2025, 12, 1),
+          end: length == 1 ? null : DateTime(2025, 12, length),
+          allDay: true,
+          rule: RepeatRule.daily,
+          until: until,
+        );
+        expect(
+          obojeLastEnd(e),
+          DateTime(until.year, until.month, until.day + length),
+          reason: 'until $until, $length day(s)',
+        );
+      }
+    }
+  });
+
   test('an event has ended once its end has passed', () {
     final Event e = _event(start: DateTime(2026, 3, 15, 10));
     expect(obojeHasEnded(e, _now), isTrue);
