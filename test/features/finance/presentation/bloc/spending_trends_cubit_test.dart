@@ -178,4 +178,274 @@ void main() {
 
     await cubit.close();
   });
+
+  List<String> eventNames() => <String>[for (final e in events) e.type];
+
+  Future<SpendingTrendsCubit> loaded(
+    List<Transaction> txns, {
+    List<Category>? cats,
+    DateTime? focusMonth,
+  }) async {
+    final SpendingTrendsCubit cubit = buildCubit()
+      ..start(focusMonth: focusMonth);
+    await pump();
+    catCtrl.add(
+      cats ?? <Category>[_cat('c1', 'Groceries'), _cat('c2', 'Dining')],
+    );
+    rangeCtrl.add(txns);
+    await pump();
+    return cubit;
+  }
+
+  SpendingTrends trendsOf(SpendingTrendsCubit cubit) =>
+      (cubit.state as SpendingTrendsLoaded).trends;
+
+  test(
+    'trends.viewed waits for data and fires once per visit with range 6',
+    () async {
+      final SpendingTrendsCubit cubit = buildCubit()..start();
+      await pump();
+      expect(cubit.state, isA<SpendingTrendsLoading>());
+      expect(eventNames(), isEmpty);
+
+      catCtrl.add(<Category>[_cat('c1', 'Groceries')]);
+      rangeCtrl.add(<Transaction>[_exp('a', 100, DateTime(2026, 6, 2))]);
+      await pump();
+      rangeCtrl.add(<Transaction>[_exp('a', 200, DateTime(2026, 6, 2))]);
+      await pump();
+      cubit.setFocusMonth(DateTime(2026, 5));
+      cubit.selectCategory('c1');
+      cubit.setRange(12);
+      await pump();
+
+      expect(
+        events
+            .where((e) => e.type == AnalyticsEvent.trendsViewed)
+            .map((e) => e.props),
+        <Map<String, Object?>>[
+          <String, Object?>{'range': 6},
+        ],
+      );
+      await cubit.close();
+
+      // A new visit (a new cubit) reports again.
+      final SpendingTrendsCubit second = buildCubit()..start();
+      await pump();
+      catCtrl.add(<Category>[_cat('c1', 'Groceries')]);
+      rangeCtrl.add(const <Transaction>[]);
+      await pump();
+      expect(
+        events.where((e) => e.type == AnalyticsEvent.trendsViewed),
+        hasLength(2),
+      );
+      await second.close();
+    },
+  );
+
+  test('range change tracks once per real change and ignores repeats and '
+      'unsupported values', () async {
+    final SpendingTrendsCubit cubit = await loaded(const <Transaction>[]);
+    events.clear();
+
+    cubit.setRange(6); // already 6
+    cubit.setRange(3); // not offered
+    expect(eventNames(), isEmpty);
+
+    cubit.setRange(12);
+    catCtrl.add(<Category>[_cat('c1', 'Groceries')]);
+    rangeCtrl.add(const <Transaction>[]);
+    await pump();
+    cubit.setRange(12);
+    cubit.setRange(6);
+    await pump();
+
+    expect(
+      events.map((e) => (e.type, e.props?['range'])).toList(),
+      <(String, Object?)>[
+        (AnalyticsEvent.trendsRangeChanged, 12),
+        (AnalyticsEvent.trendsRangeChanged, 6),
+      ],
+    );
+    await cubit.close();
+  });
+
+  test('range toggle resubscribes to a window of 6 or 12 months', () async {
+    final List<DateTime> froms = <DateTime>[];
+    when(
+      () => repo.watchExpensesInRange(
+        from: any(named: 'from'),
+        toExclusive: any(named: 'toExclusive'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).thenAnswer((Invocation inv) {
+      froms.add(inv.namedArguments[#from] as DateTime);
+      expect(inv.namedArguments[#toExclusive] as DateTime, DateTime(2026, 7));
+      return rangeCtrl.stream;
+    });
+    final SpendingTrendsCubit cubit = buildCubit()..start();
+    await pump();
+    cubit.setRange(12);
+    await pump();
+    expect(froms, <DateTime>[DateTime(2026, 1), DateTime(2025, 7)]);
+    await cubit.close();
+  });
+
+  test('filter tracks all/category scope only when it changes', () async {
+    final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+      _exp('a', 100, DateTime(2026, 6, 2)),
+    ]);
+    events.clear();
+    cubit.selectCategory(null); // already All
+    expect(eventNames(), isEmpty);
+    cubit.selectCategory('c1');
+    cubit.selectCategory('c1');
+    cubit.selectCategory(null);
+    expect(
+      events.map((e) => (e.type, e.props?['scope'])).toList(),
+      <(String, Object?)>[
+        (AnalyticsEvent.trendsFiltered, 'category'),
+        (AnalyticsEvent.trendsFiltered, 'all'),
+      ],
+    );
+    await cubit.close();
+  });
+
+  test('filter does not leak a category name or id into analytics', () async {
+    final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+      _exp('a', 100, DateTime(2026, 6, 2)),
+    ]);
+    events.clear();
+    cubit.selectCategory('c1');
+    cubit.trackMonthTapped();
+    expect(
+      events.map((e) => e.props.toString()).join(),
+      isNot(anyOf(contains('c1'), contains('Groceries'))),
+    );
+    await cubit.close();
+  });
+
+  test(
+    'a filter that has no spend in the new range falls back to All',
+    () async {
+      final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+        _exp('a', 100, DateTime(2026, 6, 2)),
+        _exp('b', 900, DateTime(2025, 8, 2), categoryId: 'c2'),
+      ]);
+      cubit.setRange(12);
+      catCtrl.add(<Category>[_cat('c1', 'Groceries'), _cat('c2', 'Dining')]);
+      rangeCtrl.add(<Transaction>[
+        _exp('a', 100, DateTime(2026, 6, 2)),
+        _exp('b', 900, DateTime(2025, 8, 2), categoryId: 'c2'),
+      ]);
+      await pump();
+      cubit.selectCategory('c2');
+      expect(trendsOf(cubit).selectedCategoryId, 'c2');
+
+      cubit.setRange(6);
+      catCtrl.add(<Category>[_cat('c1', 'Groceries'), _cat('c2', 'Dining')]);
+      rangeCtrl.add(<Transaction>[_exp('a', 100, DateTime(2026, 6, 2))]);
+      await pump();
+      expect(trendsOf(cubit).selectedCategoryId, isNull);
+      expect(trendsOf(cubit).months.last.total, 100);
+      await cubit.close();
+    },
+  );
+
+  test('tapping a month moves the focus and the average comparison without '
+      'a new query', () async {
+    final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+      _exp('a', 3000, DateTime(2026, 6, 2)),
+      _exp('b', 600, DateTime(2026, 3, 2)),
+    ]);
+    verify(
+      () => repo.watchExpensesInRange(
+        from: any(named: 'from'),
+        toExclusive: any(named: 'toExclusive'),
+        categoryId: any(named: 'categoryId'),
+      ),
+    ).called(1);
+
+    // Average is 600; June is 2400 above it.
+    expect(trendsOf(cubit).average, 600);
+    expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.more);
+    expect(trendsOf(cubit).differenceFromAverage, 2400);
+
+    cubit.setFocusMonth(DateTime(2026, 3, 14));
+    expect(trendsOf(cubit).focusMonth, DateTime(2026, 3));
+    expect(trendsOf(cubit).focusAmount, 600);
+    expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.same);
+
+    cubit.setFocusMonth(DateTime(2026, 4));
+    expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.less);
+    expect(trendsOf(cubit).differenceFromAverage, 600);
+
+    await cubit.close();
+  });
+
+  test('starting on an earlier month focuses it', () async {
+    final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+      _exp('a', 3000, DateTime(2026, 6, 2)),
+      _exp('b', 600, DateTime(2026, 4, 2)),
+    ], focusMonth: DateTime(2026, 4, 20));
+    expect(trendsOf(cubit).focusMonth, DateTime(2026, 4));
+    expect(trendsOf(cubit).focusAmount, 600);
+    expect(trendsOf(cubit).currentMonth, DateTime(2026, 6));
+    await cubit.close();
+  });
+
+  test(
+    'trends are loaded even when the current month has no spending',
+    () async {
+      final SpendingTrendsCubit cubit = await loaded(<Transaction>[
+        _exp('a', 900, DateTime(2026, 5, 2)),
+      ]);
+      expect(cubit.state, isA<SpendingTrendsLoaded>());
+      expect(trendsOf(cubit).focusAmount, 0);
+      expect(trendsOf(cubit).isEmpty, isFalse);
+      expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.less);
+      await cubit.close();
+    },
+  );
+
+  test('no spending at all is loaded and empty, not an error', () async {
+    final SpendingTrendsCubit cubit = await loaded(const <Transaction>[]);
+    expect(trendsOf(cubit).isEmpty, isTrue);
+    expect(trendsOf(cubit).months, hasLength(6));
+    await cubit.close();
+  });
+
+  test('deleted rows and settlement spending disappear on the next '
+      'emission', () async {
+    final SpendingTrendsCubit cubit = await loaded(
+      <Transaction>[
+        _exp('a', 900, DateTime(2026, 6, 2)),
+        _exp('b', 400, DateTime(2026, 6, 3), categoryId: 'sys'),
+      ],
+      cats: <Category>[
+        _cat('c1', 'Groceries'),
+        const Category(
+          id: 'sys',
+          name: 'Settle up',
+          icon: 'wallet',
+          color: '#4A6B5D',
+          kind: CategoryKind.expense,
+        ),
+      ],
+    );
+    expect(trendsOf(cubit).months.last.total, 900);
+    rangeCtrl.add(const <Transaction>[]);
+    await pump();
+    expect(trendsOf(cubit).isEmpty, isTrue);
+    await cubit.close();
+  });
+
+  test('a stream error shows the error state', () async {
+    final SpendingTrendsCubit cubit = buildCubit()..start();
+    await pump();
+    rangeCtrl.addError(StateError('db closed'));
+    catCtrl.add(<Category>[_cat('c1', 'Groceries')]);
+    await pump();
+    expect(cubit.state, isA<SpendingTrendsError>());
+    await cubit.close();
+  });
 }

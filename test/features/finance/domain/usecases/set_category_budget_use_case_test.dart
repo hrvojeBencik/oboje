@@ -114,4 +114,67 @@ void main() {
     expect(() => useCase(cat.id, -100), throwsArgumentError);
     expect(events, isEmpty);
   });
+
+  test('only the budget column changes: name, icon and other categories '
+      'stay untouched', () async {
+    final Category a = await repository.addCategory(
+      name: 'Groceries',
+      icon: 'cart',
+      color: '#4A6B5D',
+      kind: CategoryKind.expense,
+    );
+    final Category b = await repository.addCategory(
+      name: 'Dining',
+      icon: 'fork',
+      color: '#112233',
+      kind: CategoryKind.expense,
+    );
+    await useCase(a.id, 12345);
+    final Category after = (await repository.getCategory(a.id))!;
+    expect(after.name, 'Groceries');
+    expect(after.icon, 'cart');
+    expect(after.color, '#4A6B5D');
+    expect(after.monthlyBudgetMinor, 12345);
+    expect((await repository.getCategory(b.id))!.monthlyBudgetMinor, isNull);
+  });
+
+  test('setting the same amount again is a change, clearing twice is cleared '
+      'both times', () async {
+    final Category cat = await repository.addCategory(
+      name: 'Groceries',
+      icon: 'cart',
+      color: '#4A6B5D',
+      kind: CategoryKind.expense,
+    );
+    await useCase(cat.id, 100);
+    await useCase(cat.id, 100);
+    await useCase(cat.id, null);
+    await useCase(cat.id, null);
+    expect(events.map((e) => e.props?['action']).toList(), <Object?>[
+      'set',
+      'changed',
+      'cleared',
+      'cleared',
+    ]);
+  });
+
+  test(
+    'the event carries only the action, never the category or amount',
+    () async {
+      final Category cat = await repository.addCategory(
+        name: 'Groceries',
+        icon: 'cart',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+      );
+      await useCase(cat.id, 30000);
+      expect(events.single.props, <String, Object?>{'action': 'set'});
+      expect(events.single.value, isNull);
+    },
+  );
+
+  test('an unknown category fails and tracks nothing', () async {
+    await expectLater(useCase('missing', 100), throwsA(anything));
+    expect(events, isEmpty);
+  });
 }
