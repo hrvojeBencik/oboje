@@ -807,15 +807,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i763.ThanksRepository>(),
       ),
     );
-    gh.factory<_i354.PhoneExportCubit>(
-      () => _i354.PhoneExportCubit(
-        gh<_i662.PhoneCalendarSyncService>(),
-        gh<_i322.PhoneCalendarLinkStore>(),
-        gh<_i792.DeviceCalendarSource>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i23.DeviceCalendarCubit>(),
-      ),
-    );
     gh.lazySingleton<_i309.PurchaseToExpenseBridge>(
       () => _i309.PurchaseToExpenseBridge(
         gh<_i283.AppEventBus>(),
@@ -842,6 +833,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i818.EventsRepository>(),
         gh<_i21.NotificationGateway>(),
         gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i354.PhoneExportCubit>(
+      () => _i354.PhoneExportCubit(
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i23.DeviceCalendarCubit>(),
       ),
     );
     gh.factory<_i84.ThanksCubit>(

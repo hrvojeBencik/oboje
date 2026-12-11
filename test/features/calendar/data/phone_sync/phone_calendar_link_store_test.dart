@@ -46,17 +46,13 @@ void main() {
     expect(await store.all(), isEmpty);
   });
 
-  test('counts the links of one space and lists the phone ids', () async {
+  test('counts the links of one space', () async {
     await store.save(_link('a'));
     await store.save(_link('b'));
     await store.save(_link('c', space: 'p2'));
 
-    expect(await store.watchCount('p1').first, 2);
-    expect(await store.watchDeviceEventIds().first, {
-      'dev-a',
-      'dev-b',
-      'dev-c',
-    });
+    expect(await store.count('p1'), 2);
+    expect(await store.count('p3'), 0);
   });
 
   test('leaving a space clears the links', () async {

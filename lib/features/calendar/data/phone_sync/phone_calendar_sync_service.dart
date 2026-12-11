@@ -82,6 +82,7 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
   Timer? _pushTimer;
   bool _pushQueued = false;
   DateTime? _lastPull;
+  int _count = 0;
   final PhoneSyncCounts _unreported = PhoneSyncCounts();
   Future<void> _tail = Future<void>.value();
 
@@ -234,6 +235,7 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
       lastSyncAt: p.exportLastSyncAt,
       running: _status.value.running,
       plusActive: _plus.canUsePhoneCalendars,
+      count: p.exportEnabled ? _count : 0,
     );
   }
 
@@ -323,6 +325,7 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
     } on PhoneSyncAbort catch (abort) {
       return await _pause(abort.reason);
     }
+    _count = await _links.count(partnershipId);
     await _finishRun(executor.counts, now);
   }
 
@@ -505,6 +508,7 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
       }
     }
     await _links.removeAll();
+    _count = 0;
     final String? id = prefs.exportCalendarId;
     if (!granted || keepCalendar || !prefs.exportCalendarCreatedByApp) return;
     if (id == null) return;

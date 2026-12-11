@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../../../core/session/current_partnership.dart';
-import '../../data/phone_sync/phone_calendar_link_store.dart';
 import '../../data/phone_sync/phone_calendar_sync_service.dart';
 import '../../domain/device_calendar_source.dart';
 import '../../domain/phone_sync/phone_export_status.dart';
@@ -14,58 +12,41 @@ import 'device_calendar_cubit.dart';
 class PhoneExportViewState {
   const PhoneExportViewState({
     this.status = const PhoneExportStatus(),
-    this.count = 0,
     this.calendarName,
   });
 
   final PhoneExportStatus status;
 
   /// How many of this space's events are in the phone.
-  final int count;
+  int get count => status.count;
 
   /// The target calendar's name, once read.
   final String? calendarName;
 
   PhoneExportViewState copyWith({
     PhoneExportStatus? status,
-    int? count,
     String? calendarName,
   }) => PhoneExportViewState(
     status: status ?? this.status,
-    count: count ?? this.count,
     calendarName: calendarName ?? this.calendarName,
   );
 }
 
 /// Drives the export rows in Settings: follows the sync service's status
-/// and the number of linked events, and passes the user's choices on.
-/// Asks the phone for nothing until the user acts.
+/// and passes the user's choices on. Asks the phone for nothing until the
+/// user acts (or the export is on and the calendar's name is wanted).
 @injectable
 class PhoneExportCubit extends Cubit<PhoneExportViewState> {
-  PhoneExportCubit(
-    this._sync,
-    this._links,
-    this._source,
-    this._current,
-    this._deviceCalendars,
-  ) : super(PhoneExportViewState(status: _sync.status.value)) {
+  PhoneExportCubit(this._sync, this._source, this._deviceCalendars)
+    : super(PhoneExportViewState(status: _sync.status.value)) {
     _sync.status.addListener(_onStatus);
-    final String? space = _current.partnershipId;
-    if (space != null) {
-      _countSub = _links.watchCount(space).listen((int n) {
-        if (!isClosed) emit(state.copyWith(count: n));
-      });
-    }
     _onStatus();
     unawaited(_sync.refreshStatus());
   }
 
   final PhoneCalendarSyncService _sync;
-  final PhoneCalendarLinkStore _links;
   final DeviceCalendarSource _source;
-  final CurrentPartnership _current;
   final DeviceCalendarCubit _deviceCalendars;
-  StreamSubscription<int>? _countSub;
   String? _namedId;
 
   void _onStatus() {
@@ -115,9 +96,8 @@ class PhoneExportCubit extends Cubit<PhoneExportViewState> {
   Future<void> openSystemSettings() => _source.openSystemSettings();
 
   @override
-  Future<void> close() async {
+  Future<void> close() {
     _sync.status.removeListener(_onStatus);
-    await _countSub?.cancel();
     return super.close();
   }
 }

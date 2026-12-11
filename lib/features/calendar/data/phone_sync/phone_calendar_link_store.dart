@@ -29,25 +29,15 @@ class PhoneCalendarLinkStore {
       _toLink(r),
   ];
 
-  /// How many events of [partnershipId] are in the phone, live.
-  Stream<int> watchCount(String partnershipId) {
+  /// How many events of [partnershipId] are in the phone.
+  Future<int> count(String partnershipId) async {
     final Expression<int> count = _db.phoneCalendarLinks.eventId.count();
     final JoinedSelectStatement<HasResultSet, dynamic> query =
         _db.selectOnly(_db.phoneCalendarLinks)
           ..addColumns(<Expression<Object>>[count])
           ..where(_db.phoneCalendarLinks.partnershipId.equals(partnershipId));
-    return query.watchSingle().map((TypedResult r) => r.read(count) ?? 0);
+    return (await query.getSingle()).read(count) ?? 0;
   }
-
-  /// The phone event ids Oboje wrote, live: the agenda skips them.
-  Stream<Set<String>> watchDeviceEventIds() => _db
-      .select(_db.phoneCalendarLinks)
-      .watch()
-      .map(
-        (List<PhoneCalendarLinkRow> rows) => <String>{
-          for (final PhoneCalendarLinkRow r in rows) r.deviceEventId,
-        },
-      );
 
   Future<void> save(PhoneLink link) => _db
       .into(_db.phoneCalendarLinks)

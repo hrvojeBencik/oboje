@@ -11,6 +11,7 @@ class PhoneExportStatus {
     this.lastSyncAt,
     this.running = false,
     this.plusActive = true,
+    this.count = 0,
   });
 
   final bool enabled;
@@ -27,6 +28,9 @@ class PhoneExportStatus {
   /// Plus is active; without it the sync waits and leaves the copies be.
   final bool plusActive;
 
+  /// How many of this space's events are in the phone, as of the last run.
+  final int count;
+
   PhoneExportStatus copyWith({bool? running, bool? plusActive}) =>
       PhoneExportStatus(
         enabled: enabled,
@@ -36,6 +40,7 @@ class PhoneExportStatus {
         lastSyncAt: lastSyncAt,
         running: running ?? this.running,
         plusActive: plusActive ?? this.plusActive,
+        count: count,
       );
 
   @override
@@ -47,7 +52,8 @@ class PhoneExportStatus {
       other.paused == paused &&
       other.lastSyncAt == lastSyncAt &&
       other.running == running &&
-      other.plusActive == plusActive;
+      other.plusActive == plusActive &&
+      other.count == count;
 
   @override
   int get hashCode => Object.hash(
@@ -58,6 +64,7 @@ class PhoneExportStatus {
     lastSyncAt,
     running,
     plusActive,
+    count,
   );
 }
 

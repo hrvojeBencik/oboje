@@ -65,6 +65,7 @@ void main() {
       );
       expect(h.service.status.value.enabled, isTrue);
       expect(h.service.status.value.calendarId, calendar);
+      expect(h.service.status.value.count, 1);
       expect(
         h.tracked(AnalyticsEvent.phoneCalendarExportToggled).single.props,
         {'on': true},
@@ -558,6 +559,7 @@ void main() {
         expect(h.phone.writes, contains('deleteCalendar:$calendar'));
         expect(await h.allLinks(), isEmpty);
         expect((await h.prefs.read()).exportEnabled, isFalse);
+        expect(h.service.status.value.count, 0);
         expect(
           h.tracked(AnalyticsEvent.phoneCalendarExportToggled).last.props,
           {'on': false},
