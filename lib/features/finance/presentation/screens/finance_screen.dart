@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_scroll_view.dart';
+import '../../../receipts/presentation/widgets/finance_receipts_button.dart';
 import '../bloc/finance_cubit.dart';
 import '../widgets/finance_add_button.dart';
 import '../widgets/finance_body.dart';
@@ -38,7 +39,11 @@ class _FinanceScaffold extends StatelessWidget {
     return Scaffold(
       body: AppLargeTitleScrollView(
         title: l10n.financeTitle,
-        actions: const [FinanceScanReceiptButton(), FinanceAddButton()],
+        actions: const [
+          FinanceReceiptsButton(),
+          FinanceScanReceiptButton(),
+          FinanceAddButton(),
+        ],
         slivers: const [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(

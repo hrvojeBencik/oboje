@@ -23,6 +23,7 @@ class AddTransactionPrefill {
     this.fixedType,
     this.payer,
     this.occurredOn,
+    this.warrantyUntil,
     this.editing,
   });
 
@@ -52,6 +53,7 @@ class AddTransactionPrefill {
   final TransactionType? fixedType;
   final Payer? payer;
   final DateTime? occurredOn;
+  final DateTime? warrantyUntil;
 
   /// Set by [existing]: `submit()` calls `updateTransaction` on this
   /// transaction's id instead of `addTransaction`.
@@ -80,6 +82,7 @@ class AddTransactionPrefill {
         fixedType: transaction.type,
         payer: transaction.paidBy,
         occurredOn: transaction.occurredOn,
+        warrantyUntil: transaction.warrantyUntil,
         editing: transaction,
       );
 }

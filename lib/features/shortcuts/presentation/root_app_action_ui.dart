@@ -5,12 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/l10n/app_localizations.dart';
+import '../../../core/plus/plus_access.dart';
+import '../../../core/plus/plus_feature.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/router/root_navigator.dart';
 import '../../../shared/widgets/app_snack_bar.dart';
 import '../../calendar/presentation/widgets/add_event_sheet.dart';
 import '../../finance/presentation/widgets/add_transaction_sheet.dart';
 import '../../lists/presentation/widgets/quick_add_item_sheet.dart';
+import '../../plus/presentation/plus_gate.dart';
 import '../domain/app_action_ui.dart';
 
 /// What opening shopping mode for a list does, given the page on top.
@@ -34,10 +37,11 @@ ShoppingNavigation shoppingNavigation(
 /// [RootNavigator]'s overlay context, so no widget has to host them.
 @LazySingleton(as: AppActionUi)
 class RootAppActionUi implements AppActionUi {
-  RootAppActionUi(this._rootNavigator, this._router);
+  RootAppActionUi(this._rootNavigator, this._router, this._plus);
 
   final RootNavigator _rootNavigator;
   final AppRouter _router;
+  final PlusAccess _plus;
 
   /// The lists tab in `HomeShellScreen`'s `AutoTabsRouter`.
   static const int _listsTabIndex = 1;
@@ -51,7 +55,9 @@ class RootAppActionUi implements AppActionUi {
   /// a list open above it, a tapped notification or widget must act at once.
   bool get _ready =>
       _rootNavigator.overlayContext != null &&
-      _router.stackData.any((RouteData<dynamic> r) => r.name == HomeShellRoute.name);
+      _router.stackData.any(
+        (RouteData<dynamic> r) => r.name == HomeShellRoute.name,
+      );
 
   @override
   Future<void> waitUntilReady() async {
@@ -132,6 +138,26 @@ class RootAppActionUi implements AppActionUi {
   void openWeeklyCheckin() {
     _router.popUntilRouteWithName(HomeShellRoute.name);
     unawaited(_router.push(const WeeklyCheckinRoute()));
+  }
+
+  @override
+  void openReceipts({String? transactionId}) {
+    _showTab(_financeTabIndex);
+    if (!_plus.canUseReceipts) {
+      final BuildContext? context = _rootNavigator.overlayContext;
+      if (context != null) {
+        unawaited(showPlusPaywall(context, feature: PlusFeature.receipts));
+      }
+      return;
+    }
+    unawaited(
+      _router.push(
+        ReceiptsRoute(
+          source: 'notification',
+          initialTransactionId: transactionId,
+        ),
+      ),
+    );
   }
 
   @override

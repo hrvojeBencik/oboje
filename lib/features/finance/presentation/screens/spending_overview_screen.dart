@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_header.dart';
+import '../../../receipts/presentation/widgets/overview_receipts_action.dart';
 import '../bloc/spending_overview_cubit.dart';
 import '../widgets/spending_overview_view.dart';
 
@@ -34,6 +35,7 @@ class SpendingOverviewScreen extends StatelessWidget {
                 AppLargeTitleHeader(
                   title: l10n.overviewTitle,
                   backLabel: l10n.tabFinance,
+                  actions: const [OverviewReceiptsAction()],
                   titleInset: 0,
                 ),
                 const SizedBox(height: AppSpacing.space2),

@@ -345,6 +345,14 @@ import 'package:oboje_app/features/recap/domain/recap_gate.dart' as _i315;
 import 'package:oboje_app/features/recap/domain/recap_repository.dart' as _i558;
 import 'package:oboje_app/features/recap/presentation/bloc/recap_card_cubit.dart'
     as _i1026;
+import 'package:oboje_app/features/receipts/data/repositories/drift_receipts_repository.dart'
+    as _i25;
+import 'package:oboje_app/features/receipts/data/warranty_reminder_scheduler.dart'
+    as _i168;
+import 'package:oboje_app/features/receipts/domain/repositories/receipts_repository.dart'
+    as _i359;
+import 'package:oboje_app/features/receipts/presentation/bloc/receipts_cubit.dart'
+    as _i369;
 import 'package:oboje_app/features/scan/data/channel_text_recognizer.dart'
     as _i1066;
 import 'package:oboje_app/features/scan/domain/text_recognizer.dart' as _i795;
@@ -669,6 +677,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.lazySingleton<_i274.AppActionUi>(
+      () => _i783.RootAppActionUi(
+        gh<_i372.RootNavigator>(),
+        gh<_i224.AppRouter>(),
+        gh<_i926.PlusAccess>(),
+      ),
+    );
     gh.lazySingleton<_i795.TextRecognizer>(
       () => _i1066.ChannelTextRecognizer(),
       registerFor: {_prod},
@@ -713,12 +728,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i778.WatchUpcomingEventsUseCase>(
       () => _i778.WatchUpcomingEventsUseCase(gh<_i818.EventsRepository>()),
-    );
-    gh.lazySingleton<_i274.AppActionUi>(
-      () => _i783.RootAppActionUi(
-        gh<_i372.RootNavigator>(),
-        gh<_i224.AppRouter>(),
-      ),
     );
     gh.factory<_i467.WhatsNewGate>(
       () => _i467.WhatsNewGate(
@@ -879,6 +888,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i303.LocaleCubit>(
       () => _i303.LocaleCubit(gh<_i797.LocaleStore>()),
     );
+    gh.lazySingleton<_i359.ReceiptsRepository>(
+      () => _i25.DriftReceiptsRepository(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i886.AttachmentsRepository>(
       () => _i914.DriftAttachmentsRepository(
         gh<_i674.AppDatabase>(),
@@ -1026,6 +1041,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i303.LocaleCubit>(),
       ),
     );
+    gh.factory<_i369.ReceiptsCubit>(
+      () => _i369.ReceiptsCubit(
+        gh<_i359.ReceiptsRepository>(),
+        gh<_i886.AttachmentsRepository>(),
+        gh<_i34.Clock>(),
+      ),
+    );
     gh.factory<_i855.FirstRunGate>(
       () => _i855.FirstRunGate(
         gh<_i504.HintStore>(),
@@ -1049,6 +1071,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i558.RecapRepository>(),
         gh<_i504.HintStore>(),
         gh<_i606.CurrentPartnership>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i168.WarrantyReminderScheduler>(
+      () => _i168.WarrantyReminderScheduler(
+        gh<_i674.AppDatabase>(),
+        gh<_i21.NotificationGateway>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
         gh<_i34.Clock>(),
       ),
     );

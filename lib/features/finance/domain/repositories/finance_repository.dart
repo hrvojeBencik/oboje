@@ -98,6 +98,7 @@ abstract class FinanceRepository {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
   });
 
   /// [addTransaction] for an expense, income or fund deposit that repeats
@@ -112,6 +113,7 @@ abstract class FinanceRepository {
     required DateTime occurredOn,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     required Frequency frequency,
   });
 
@@ -128,6 +130,8 @@ abstract class FinanceRepository {
     int? user1ShareBps,
     String? note,
     bool clearNote = false,
+    DateTime? warrantyUntil,
+    bool clearWarranty = false,
   });
 
   Future<void> deleteTransaction(String transactionId);
