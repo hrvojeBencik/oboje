@@ -18,6 +18,9 @@ abstract class FinanceRepository {
   /// (soft-deleted) ones.
   Stream<List<Category>> watchCategories();
 
+  /// Single category lookup, or `null` when missing or soft-deleted.
+  Future<Category?> getCategory(String categoryId);
+
   Future<Category> addCategory({
     required String name,
     required String icon,
@@ -26,6 +29,10 @@ abstract class FinanceRepository {
   });
 
   Future<void> renameCategory(String categoryId, String name);
+
+  /// Sets or clears (`null`) a category's monthly budget in minor units.
+  /// Throws [ArgumentError] when a non-null amount is not positive.
+  Future<void> setCategoryBudget(String categoryId, int? monthlyBudgetMinor);
 
   /// Soft-deletes the category. Throws `FinanceFailure('category_in_use')`
   /// when any transaction or recurring rule still references it.
@@ -84,6 +91,15 @@ abstract class FinanceRepository {
   /// `[first of month, first of next month)`), live, newest first. One
   /// bounded query: the source for the spending overview.
   Stream<List<Transaction>> watchTransactionsInMonth(DateTime month);
+
+  /// Non-deleted expense transactions in the half-open local range
+  /// `[from, toExclusive)`, optionally filtered by [categoryId]. One query
+  /// backing spending trends.
+  Stream<List<Transaction>> watchExpensesInRange({
+    required DateTime from,
+    required DateTime toExclusive,
+    String? categoryId,
+  });
 
   /// Records a money movement. Throws
   /// `FinanceFailure('insufficient_funds')` when [type] is

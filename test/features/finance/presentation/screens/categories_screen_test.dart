@@ -138,6 +138,9 @@ void main() {
     await tester.tap(find.text('Groceries'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('categoryActionRename')));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byType(TextField), 'Food');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();

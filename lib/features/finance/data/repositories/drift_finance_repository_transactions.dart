@@ -40,6 +40,22 @@ mixin _TransactionsMixin {
         .map(_visible);
   }
 
+  Stream<List<Transaction>> watchExpensesInRange({
+    required DateTime from,
+    required DateTime toExclusive,
+    String? categoryId,
+  }) {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchExpensesInRange(
+          partnershipId,
+          from: from,
+          toExclusive: toExclusive,
+          categoryId: categoryId,
+        )
+        .map(_visible);
+  }
+
   /// Settlements (1.0's "Settle up" transfers) still sync and stay in the
   /// database, but the app no longer shows them anywhere.
   static List<Transaction> _visible(List<TransactionRow> rows) => [

@@ -1,15 +1,21 @@
+import 'dart:async';
+
+import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/session/currency_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../../shared/widgets/app_pressable.dart';
+import '../../../plus/presentation/widgets/plus_badge.dart';
 import '../bloc/edit_monthly_budget_cubit.dart';
 import 'expense_amount_display.dart';
 
@@ -104,9 +110,69 @@ class MonthlyBudgetSheet extends StatelessWidget {
                 haptic: false,
                 onPressed: state.isBusy ? null : cubit.remove,
               ),
+            _CategoryBudgetsLink(
+              onTap: () {
+                final RoutingController? controller = context
+                    .findAncestorWidgetOfExactType<RouterScope>()
+                    ?.controller;
+                Navigator.of(context).pop();
+                if (controller is StackRouter) {
+                  unawaited(controller.push(const CategoriesRoute()));
+                }
+              },
+            ),
           ],
         );
       },
+    );
+  }
+}
+
+class _CategoryBudgetsLink extends StatelessWidget {
+  const _CategoryBudgetsLink({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorTokens c = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Divider(height: 1, thickness: 1, color: c.line),
+        AppPressable(
+          key: const Key('monthlyBudgetCategoryLink'),
+          onTap: () {
+            AppHaptics.tap();
+            onTap();
+          },
+          builder: (BuildContext context, AppPressState _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.space3),
+            child: Row(
+              spacing: AppSpacing.space2,
+              children: [
+                Icon(
+                  Icons.tune_outlined,
+                  size: AppSizing.iconSmall,
+                  color: c.textMuted,
+                ),
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context).categoryBudgetsTitle,
+                    style: context.textStyles.label,
+                  ),
+                ),
+                const PlusBadge(),
+                Icon(
+                  Icons.chevron_right,
+                  size: AppSizing.iconSmall,
+                  color: c.textMuted,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

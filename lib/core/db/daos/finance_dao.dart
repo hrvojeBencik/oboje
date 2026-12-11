@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../app_database.dart';
 import '../converters.dart';
+import '../date_only.dart';
 import '../remote_json.dart';
 import '../tables/categories.dart';
 import '../tables/funds.dart';
@@ -16,6 +17,10 @@ part 'finance_dao.g.dart';
 /// of an occurrence that was already inserted, rather than some other
 /// failure.
 const _sqliteConstraintUnique = 2067;
+
+/// One calendar month's expense total (minor units). [month] is the 1st of
+/// the month at local midnight.
+typedef MonthlyTotal = ({DateTime month, int total});
 
 /// Reads and writes [Transactions], [Funds] and [Categories], plus the
 /// derived values computed from them (fund balance, monthly
@@ -115,6 +120,51 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           ),
       ],
     );
+  }
+
+  /// One-shot read of non-deleted transactions for [partnershipId],
+  /// optionally bounded to `[from, toExclusive)`. Used by CSV export instead
+  /// of `.watch().first`.
+  Future<List<TransactionRow>> getTransactionsInRange(
+    String partnershipId, {
+    DateTime? from,
+    DateTime? toExclusive,
+  }) {
+    final query = select(transactions)
+      ..where(
+        (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+      );
+    if (from != null) {
+      query.where((t) => t.occurredOn.isBiggerOrEqualValue(from));
+    }
+    if (toExclusive != null) {
+      query.where((t) => t.occurredOn.isSmallerThanValue(toExclusive));
+    }
+    query.orderBy([
+      (t) => OrderingTerm.asc(t.occurredOn),
+      (t) => OrderingTerm.asc(t.createdAt),
+    ]);
+    return query.get();
+  }
+
+  /// One-shot read of non-deleted categories for [partnershipId].
+  Future<List<CategoryRow>> getCategories(String partnershipId) {
+    return (select(categories)
+          ..where(
+            (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  /// One-shot read of non-deleted funds for [partnershipId].
+  Future<List<FundRow>> getFunds(String partnershipId) {
+    return (select(funds)
+          ..where(
+            (t) => t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
   }
 
   /// The transaction with [id], or `null` if it doesn't exist or is
@@ -275,6 +325,68 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
           t.occurredOn.isBiggerOrEqualValue(start) &
           t.occurredOn.isSmallerThanValue(end),
     );
+  }
+
+  /// Non-deleted expense rows for [partnershipId] in the half-open local
+  /// range `[from, toExclusive)`, optionally narrowed to [categoryId]. One
+  /// range query backing spending trends.
+  Stream<List<TransactionRow>> watchExpensesInRange(
+    String partnershipId, {
+    required DateTime from,
+    required DateTime toExclusive,
+    String? categoryId,
+  }) {
+    final query = select(transactions)
+      ..where(
+        (t) =>
+            t.partnershipId.equals(partnershipId) &
+            t.deletedAt.isNull() &
+            t.type.equalsValue(TransactionType.expense) &
+            t.occurredOn.isBiggerOrEqualValue(from) &
+            t.occurredOn.isSmallerThanValue(toExclusive),
+      );
+    if (categoryId != null) {
+      query.where((t) => t.categoryId.equals(categoryId));
+    }
+    query.orderBy([(t) => OrderingTerm.asc(t.occurredOn)]);
+    return query.watch();
+  }
+
+  /// Monthly expense totals across [monthCount] calendar months starting at
+  /// [fromMonth] (inclusive). Uses one SQL range query and groups by local
+  /// `(year, month)` in Dart so `occurred_on` (local midnight) is never
+  /// shifted across month boundaries by UTC SQL formatting. Empty months
+  /// emit with `total: 0`.
+  Stream<List<MonthlyTotal>> watchMonthlyTotals(
+    String partnershipId, {
+    required DateTime fromMonth,
+    required int monthCount,
+    String? categoryId,
+    Set<String> excludedCategoryIds = const <String>{},
+  }) {
+    final DateTime start = DateTime(fromMonth.year, fromMonth.month);
+    final DateTime end = DateTime(fromMonth.year, fromMonth.month + monthCount);
+    return watchExpensesInRange(
+      partnershipId,
+      from: start,
+      toExclusive: end,
+      categoryId: categoryId,
+    ).map((List<TransactionRow> rows) {
+      final Map<(int, int), int> sums = <(int, int), int>{};
+      for (final TransactionRow row in rows) {
+        if (excludedCategoryIds.contains(row.categoryId)) continue;
+        final DateTime day = dateOnly(row.occurredOn);
+        final (int, int) key = (day.year, day.month);
+        sums[key] = (sums[key] ?? 0) + row.amount;
+      }
+      return <MonthlyTotal>[
+        for (int i = 0; i < monthCount; i++)
+          () {
+            final DateTime m = DateTime(start.year, start.month + i);
+            return (month: m, total: sums[(m.year, m.month)] ?? 0);
+          }(),
+      ];
+    });
   }
 
   Future<int> _sumTransactions(

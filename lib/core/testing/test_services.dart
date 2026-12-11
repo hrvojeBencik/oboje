@@ -4,6 +4,7 @@ import '../sync/sync_engine.dart';
 import '../../features/attachments/data/attachment_uploader.dart';
 import '../../features/calendar/data/reminder_scheduler.dart';
 import '../../features/receipts/data/warranty_reminder_scheduler.dart';
+import '../../features/finance/data/category_budget_watcher.dart';
 
 /// Stops every background service `SessionCubit` starts once it reaches
 /// `SessionState.ready` — [SyncEngine] (whose `pollInterval` timer is the
@@ -42,6 +43,9 @@ Future<void> stopBackgroundServices() async {
   }
   if (getIt.isRegistered<WarrantyReminderScheduler>()) {
     await getIt<WarrantyReminderScheduler>().stop();
+  }
+  if (getIt.isRegistered<CategoryBudgetWatcher>()) {
+    await getIt<CategoryBudgetWatcher>().stop();
   }
   if (getIt.isRegistered<LifecycleSync>()) {
     getIt<LifecycleSync>().stop();
