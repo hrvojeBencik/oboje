@@ -2745,4 +2745,170 @@ class AppLocalizationsDe extends AppLocalizations {
   String warrantyNotificationBody(String title, String date) {
     return 'Garantie für $title endet am $date';
   }
+
+  @override
+  String get categoryActionRename => 'Umbenennen';
+
+  @override
+  String get categoryActionSetBudget => 'Monatsbudget festlegen';
+
+  @override
+  String get categoryActionEditBudget => 'Monatsbudget bearbeiten';
+
+  @override
+  String get categoryActionDelete => 'Löschen';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Budget für $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Budget entfernen';
+
+  @override
+  String get categoryBudgetsTitle => 'Kategoriebudgets';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Alle anzeigen';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: $amount diesen Monat übrig';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: danach $amount übrig';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount darüber';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Budget-Hinweis';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: 80 % des Monatsbudgets verbraucht';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: 100 % des Monatsbudgets erreicht';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Budget-Hinweise';
+
+  @override
+  String get trendsTitle => 'Trends';
+
+  @override
+  String get trendsRange6 => '6 Monate';
+
+  @override
+  String get trendsRange12 => '12 Monate';
+
+  @override
+  String get trendsAllCategories => 'Alle';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount mehr als euer $months-Monats-Schnitt';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount weniger als euer $months-Monats-Schnitt';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Genau im $months-Monats-Schnitt';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Ø $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Keine Ausgaben in den letzten $months Monaten';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Transaktionen exportieren';
+
+  @override
+  String get exportRangeThisMonth => 'Dieser Monat';
+
+  @override
+  String get exportRangeLast3Months => 'Letzte 3 Monate';
+
+  @override
+  String get exportRangeThisYear => 'Dieses Jahr';
+
+  @override
+  String get exportRangeEverything => 'Alles';
+
+  @override
+  String get exportFailed =>
+      'Exportdatei konnte nicht erstellt werden. Versuch es noch einmal.';
+
+  @override
+  String get csvColDate => 'Datum';
+
+  @override
+  String get csvColType => 'Typ';
+
+  @override
+  String get csvColCategory => 'Kategorie';
+
+  @override
+  String get csvColNote => 'Titel / Notiz';
+
+  @override
+  String get csvColAmount => 'Betrag';
+
+  @override
+  String get csvColCurrency => 'Währung';
+
+  @override
+  String get csvColPaidBy => 'Bezahlt von';
+
+  @override
+  String get csvColFund => 'Topf';
+
+  @override
+  String get csvColReceipt => 'Beleg';
+
+  @override
+  String get csvColWarrantyUntil => 'Garantie bis';
+
+  @override
+  String get csvTypeExpense => 'Ausgabe';
+
+  @override
+  String get csvTypeIncome => 'Einnahme';
+
+  @override
+  String get csvTypeFundDeposit => 'Einzahlung';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Auszahlung';
+
+  @override
+  String get csvYes => 'Ja';
+
+  @override
+  String get csvNo => 'Nein';
 }

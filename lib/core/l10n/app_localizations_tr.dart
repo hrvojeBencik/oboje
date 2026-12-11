@@ -2727,4 +2727,170 @@ class AppLocalizationsTr extends AppLocalizations {
   String warrantyNotificationBody(String title, String date) {
     return '$title garantisi $date tarihinde bitiyor';
   }
+
+  @override
+  String get categoryActionRename => 'Yeniden adlandır';
+
+  @override
+  String get categoryActionSetBudget => 'Aylık bütçe belirle';
+
+  @override
+  String get categoryActionEditBudget => 'Aylık bütçeyi düzenle';
+
+  @override
+  String get categoryActionDelete => 'Sil';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return '$category bütçesi';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Bütçeyi kaldır';
+
+  @override
+  String get categoryBudgetsTitle => 'Kategori bütçeleri';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Tümünü gör';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: bu ay $amount kaldı';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: bundan sonra $amount kalacak';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount aşıldı';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Bütçe uyarısı';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: bu ayki bütçenin %80\'i kullanıldı';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: bu ayki bütçenin %100\'üne ulaşıldı';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Bütçe uyarıları';
+
+  @override
+  String get trendsTitle => 'Eğilimler';
+
+  @override
+  String get trendsRange6 => '6 ay';
+
+  @override
+  String get trendsRange12 => '12 ay';
+
+  @override
+  String get trendsAllCategories => 'Tümü';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$months aylık ortalamanızdan $amount daha fazla';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$months aylık ortalamanızdan $amount daha az';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Tam $months aylık ortalamanızda';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Ort. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Son $months ayda harcama yok';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'İşlemleri dışa aktar';
+
+  @override
+  String get exportRangeThisMonth => 'Bu ay';
+
+  @override
+  String get exportRangeLast3Months => 'Son 3 ay';
+
+  @override
+  String get exportRangeThisYear => 'Bu yıl';
+
+  @override
+  String get exportRangeEverything => 'Tümü';
+
+  @override
+  String get exportFailed =>
+      'Dışa aktarma dosyası oluşturulamadı. Tekrar dene.';
+
+  @override
+  String get csvColDate => 'Tarih';
+
+  @override
+  String get csvColType => 'Tür';
+
+  @override
+  String get csvColCategory => 'Kategori';
+
+  @override
+  String get csvColNote => 'Başlık / Not';
+
+  @override
+  String get csvColAmount => 'Tutar';
+
+  @override
+  String get csvColCurrency => 'Para birimi';
+
+  @override
+  String get csvColPaidBy => 'Ödeyen';
+
+  @override
+  String get csvColFund => 'Fon';
+
+  @override
+  String get csvColReceipt => 'Fiş';
+
+  @override
+  String get csvColWarrantyUntil => 'Garanti bitişi';
+
+  @override
+  String get csvTypeExpense => 'Harcama';
+
+  @override
+  String get csvTypeIncome => 'Gelir';
+
+  @override
+  String get csvTypeFundDeposit => 'Fona yatırma';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Fondan çekme';
+
+  @override
+  String get csvYes => 'Evet';
+
+  @override
+  String get csvNo => 'Hayır';
 }
