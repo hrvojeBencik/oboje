@@ -523,6 +523,131 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessun calendario trovato su questo telefono.';
 
   @override
+  String get phoneExport => 'Aggiungi gli eventi di Oboje al mio calendario';
+
+  @override
+  String get phoneExportHint =>
+      'I tuoi eventi compaiono nel calendario del telefono e restano allineati in entrambe le direzioni.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'I tuoi eventi Oboje, nel tuo calendario';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje aggiunge i vostri eventi condivisi, e i tuoi «Solo io», a un calendario di questo telefono. Gli eventi «Solo io» del tuo partner restano privati.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Cambia lì il titolo, l’orario o il luogo e Oboje lo aggiorna per entrambi. Se ne elimini uno lì, viene eliminato anche in Oboje, con un attimo per annullare.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Disattivalo quando vuoi e Oboje toglie i suoi eventi dal tuo calendario.';
+
+  @override
+  String get phoneExportContinue => 'Continua';
+
+  @override
+  String get phoneExportPickTitle => 'Scegli un calendario';
+
+  @override
+  String get phoneExportNewCalendar => 'Nuovo calendario «Oboje»';
+
+  @override
+  String get phoneExportNewCalendarHint => 'Tiene insieme gli eventi di Oboje';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Solo su questo telefono';
+
+  @override
+  String get phoneExportUseCalendar => 'Usa questo calendario';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Questo telefono non è riuscito a creare un nuovo calendario. Scegline uno dei tuoi.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'Quel calendario non accetta nuovi eventi. Scegline un altro.';
+
+  @override
+  String get phoneExportAccountLocal => 'Su questo telefono';
+
+  @override
+  String get phoneExportAccountOther => 'Altri';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventi',
+      one: '1 evento',
+    );
+    return 'Calendario: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'sincronizzato $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Sincronizzazione…';
+
+  @override
+  String get phoneExportSyncNow => 'Sincronizza ora';
+
+  @override
+  String get phoneExportChangeHint => 'Scegli un altro calendario';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'In pausa: molti eventi di Oboje sono spariti dal tuo calendario tutti insieme. In Oboje non è stato eliminato nulla.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'In pausa: il calendario usato da Oboje non c’è più. Scegline un altro per continuare.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'In pausa: Oboje non riesce più ad accedere al tuo calendario.';
+
+  @override
+  String get phoneExportResume => 'Rimettili';
+
+  @override
+  String get phoneExportChooseCalendar => 'Scegli un calendario';
+
+  @override
+  String get phoneExportAllowAccess => 'Consenti accesso';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'In attesa di Plus. I tuoi eventi restano nel calendario così come sono.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje ha bisogno dell’accesso completo ai tuoi calendari per aggiungere eventi. Puoi consentirlo nelle impostazioni del telefono.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Gli eventi di Oboje sono stati tolti dal tuo calendario.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '«$title» è stato eliminato nel calendario del telefono';
+  }
+
+  @override
+  String get phoneExportBannerTitle =>
+      'Sincronizzazione del calendario in pausa';
+
+  @override
+  String get phoneExportBannerReview => 'Controlla';
+
+  @override
   String get fromYourPhone => 'Dal tuo telefono';
 
   @override

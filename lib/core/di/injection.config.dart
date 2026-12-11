@@ -116,6 +116,10 @@ import 'package:oboje_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i119;
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart'
     as _i965;
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_link_store.dart'
+    as _i322;
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart'
+    as _i662;
 import 'package:oboje_app/features/calendar/data/plugin_device_calendar_source.dart'
     as _i524;
 import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart'
@@ -154,6 +158,10 @@ import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cu
     as _i23;
 import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i613;
+import 'package:oboje_app/features/calendar/presentation/bloc/phone_export_cubit.dart'
+    as _i354;
+import 'package:oboje_app/features/calendar/presentation/phone_deletion_toasts.dart'
+    as _i798;
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
     as _i128;
 import 'package:oboje_app/features/checkin/data/drift_week_inputs_source.dart'
@@ -808,6 +816,9 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i322.PhoneCalendarLinkStore>(
+      () => _i322.PhoneCalendarLinkStore(gh<_i674.AppDatabase>()),
+    );
     gh.lazySingleton<_i857.PartnerJoinedAnnouncer>(
       () => _i857.PartnerJoinedAnnouncer(
         gh<_i372.RootNavigator>(),
@@ -832,6 +843,17 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i709.HapticsCubit>(
       () => _i709.HapticsCubit(gh<_i5.HapticsStore>()),
+    );
+    gh.lazySingleton<_i662.PhoneCalendarSyncService>(
+      () => _i662.PhoneCalendarSyncService(
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i965.DeviceCalendarPrefsStore>(),
+        gh<_i322.PhoneCalendarLinkStore>(),
+        gh<_i818.EventsRepository>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i34.Clock>(),
+      ),
     );
     gh.lazySingleton<_i946.PartnerActivityRepository>(
       () => _i905.DriftPartnerActivityRepository(
@@ -866,6 +888,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i818.EventsRepository>(),
         gh<_i21.NotificationGateway>(),
         gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i354.PhoneExportCubit>(
+      () => _i354.PhoneExportCubit(
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i23.DeviceCalendarCubit>(),
       ),
     );
     gh.factory<_i84.ThanksCubit>(
@@ -1108,6 +1137,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i303.LocaleCubit>(),
       ),
     );
+    gh.lazySingleton<_i798.PhoneDeletionToasts>(
+      () => _i798.PhoneDeletionToasts(
+        gh<_i372.RootNavigator>(),
+        gh<_i662.PhoneCalendarSyncService>(),
+      ),
+    );
     gh.factory<_i369.ReceiptsCubit>(
       () => _i369.ReceiptsCubit(
         gh<_i359.ReceiptsRepository>(),
@@ -1218,21 +1253,6 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.lazySingleton<_i350.SessionCubit>(
-      () => _i350.SessionCubit(
-        gh<_i161.AuthRepository>(),
-        gh<_i222.ProfileRepository>(),
-        gh<_i160.PartnershipRepository>(),
-        gh<_i951.SyncEngine>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i210.AttachmentUploader>(),
-        gh<_i92.LifecycleSync>(),
-        gh<_i652.RecurringMaterializer>(),
-        gh<_i309.PurchaseToExpenseBridge>(),
-        gh<_i612.ReminderScheduler>(),
-      ),
-    );
     gh.factoryParam<_i801.ListDetailCubit, String, dynamic>(
       (listId, _) => _i801.ListDetailCubit(
         listId,
@@ -1279,13 +1299,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
-    gh.factory<_i326.EditMonthlyBudgetCubit>(
-      () => _i326.EditMonthlyBudgetCubit(
-        gh<_i342.SetPartnershipMonthlyBudgetUseCase>(),
-        gh<_i350.SessionCubit>(),
-        gh<_i606.CurrentPartnership>(),
-      ),
-    );
     gh.lazySingleton<_i102.WeeklyCheckinScheduler>(
       () => _i102.WeeklyCheckinScheduler(
         gh<_i21.NotificationGateway>(),
@@ -1323,12 +1336,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i471.DeleteItemUseCase>(),
       ),
     );
-    gh.lazySingleton<_i993.SessionAnalytics>(
-      () => _i993.SessionAnalytics(
-        gh<_i350.SessionCubit>(),
-        gh<_i926.PlusAccess>(),
-      ),
-    );
     gh.lazySingleton<_i574.PurchaseService>(
       () => _i282.RevenueCatPurchaseService(
         gh<_i624.RevenueCatClient>(),
@@ -1348,6 +1355,22 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1026.RecapCardCubit>(
       () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
+    );
+    gh.lazySingleton<_i350.SessionCubit>(
+      () => _i350.SessionCubit(
+        gh<_i161.AuthRepository>(),
+        gh<_i222.ProfileRepository>(),
+        gh<_i160.PartnershipRepository>(),
+        gh<_i951.SyncEngine>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i210.AttachmentUploader>(),
+        gh<_i92.LifecycleSync>(),
+        gh<_i652.RecurringMaterializer>(),
+        gh<_i309.PurchaseToExpenseBridge>(),
+        gh<_i612.ReminderScheduler>(),
+        gh<_i662.PhoneCalendarSyncService>(),
+      ),
     );
     gh.factory<_i805.CategoriesCubit>(
       () => _i805.CategoriesCubit(
@@ -1489,11 +1512,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i326.EditMonthlyBudgetCubit>(
+      () => _i326.EditMonthlyBudgetCubit(
+        gh<_i342.SetPartnershipMonthlyBudgetUseCase>(),
+        gh<_i350.SessionCubit>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i56.NotificationTapRouter>(
       () => _i56.NotificationTapRouter(
         gh<_i21.NotificationGateway>(),
         gh<_i595.PushGateway>(),
         gh<_i35.AppActionDispatcher>(),
+      ),
+    );
+    gh.lazySingleton<_i993.SessionAnalytics>(
+      () => _i993.SessionAnalytics(
+        gh<_i350.SessionCubit>(),
+        gh<_i926.PlusAccess>(),
       ),
     );
     gh.factory<_i1044.DeleteAccountCubit>(

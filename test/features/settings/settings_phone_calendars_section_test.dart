@@ -46,8 +46,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Switch theSwitch(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch));
+  Switch theSwitch(WidgetTester tester) => tester.widget<Switch>(
+    find.byKey(const Key('settingsPhoneCalendarsSwitch')),
+  );
 
   testWidgets('is off by default and shows the screen without asking '
       'for permission', (tester) async {
@@ -63,7 +64,7 @@ void main() {
       'with colour dots, birthdays ticked', (tester) async {
     await pumpSection(tester);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('settingsPhoneCalendarsSwitch')));
     await tester.pumpAndSettle();
 
     expect(source.requestCalls, 1);
@@ -79,7 +80,7 @@ void main() {
 
   testWidgets('ticking a calendar is saved on this device', (tester) async {
     await pumpSection(tester);
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('settingsPhoneCalendarsSwitch')));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Work'));
@@ -94,7 +95,7 @@ void main() {
     source.promptAnswer = DeviceCalendarAccess.denied;
     await pumpSection(tester);
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('settingsPhoneCalendarsSwitch')));
     await tester.pumpAndSettle();
 
     expect(theSwitch(tester).value, isFalse);

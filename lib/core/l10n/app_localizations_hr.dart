@@ -521,6 +521,132 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsPhoneCalendarsNone => 'Na ovom mobitelu nema kalendara.';
 
   @override
+  String get phoneExport => 'Dodaj događaje iz Oboje u moj kalendar';
+
+  @override
+  String get phoneExportHint =>
+      'Tvoji se događaji pojavljuju u kalendaru na mobitelu i usklađuju u oba smjera.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Tvoji događaji iz Oboje, u tvom kalendaru';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje dodaje vaše zajedničke događaje i tvoje „samo ja” događaje u kalendar na ovom mobitelu. Partnerovi „samo ja” događaji ostaju privatni.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Promijeni naslov, vrijeme ili mjesto ondje i Oboje to ažurira za oboje. Obrišeš li događaj ondje, briše se i u Oboje, uz trenutak za poništavanje.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Isključi kad god želiš i Oboje će ukloniti svoje događaje iz tvog kalendara.';
+
+  @override
+  String get phoneExportContinue => 'Nastavi';
+
+  @override
+  String get phoneExportPickTitle => 'Odaberi kalendar';
+
+  @override
+  String get phoneExportNewCalendar => 'Novi kalendar „Oboje”';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Drži događaje iz Oboje na jednom mjestu';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Samo na ovom mobitelu';
+
+  @override
+  String get phoneExportUseCalendar => 'Koristi ovaj kalendar';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Ovaj mobitel nije mogao napraviti novi kalendar. Odaberi jedan od svojih.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'U taj kalendar ne mogu se dodavati događaji. Odaberi drugi.';
+
+  @override
+  String get phoneExportAccountLocal => 'Na ovom mobitelu';
+
+  @override
+  String get phoneExportAccountOther => 'Ostalo';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja',
+      few: '$count događaja',
+      one: '1 događaj',
+    );
+    return 'Kalendar: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'usklađeno $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Usklađivanje…';
+
+  @override
+  String get phoneExportSyncNow => 'Uskladi sada';
+
+  @override
+  String get phoneExportChangeHint => 'Odaberi drugi kalendar';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Pauzirano: puno događaja iz Oboje odjednom je nestalo iz tvog kalendara. U Oboje ništa nije obrisano.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Pauzirano: kalendar koji je Oboje koristio više ne postoji. Odaberi drugi za nastavak.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Pauzirano: Oboje više ne može pristupiti tvom kalendaru.';
+
+  @override
+  String get phoneExportResume => 'Vrati ih';
+
+  @override
+  String get phoneExportChooseCalendar => 'Odaberi kalendar';
+
+  @override
+  String get phoneExportAllowAccess => 'Dopusti pristup';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Čeka se Plus. Tvoji događaji ostaju u kalendaru kakvi jesu.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje treba puni pristup tvojim kalendarima da bi dodavao događaje. Možeš ga dopustiti u postavkama mobitela.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Događaji iz Oboje uklonjeni su iz tvog kalendara.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '„$title” je obrisan u kalendaru na mobitelu';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Usklađivanje kalendara pauzirano';
+
+  @override
+  String get phoneExportBannerReview => 'Pogledaj';
+
+  @override
   String get fromYourPhone => 'S tvog mobitela';
 
   @override

@@ -11,6 +11,7 @@ import '../bloc/calendar_cubit.dart';
 import '../selected_calendar_day.dart';
 import '../widgets/add_event_sheet.dart';
 import '../widgets/calendar_body.dart';
+import '../widgets/phone_sync_paused_banner.dart';
 
 /// Calendar tab: header with a "+" that opens `AddEventSheet`, then the
 /// agenda ([CalendarBody]), matching `Calendar.dc.html` /
@@ -59,7 +60,12 @@ class _CalendarScaffold extends StatelessWidget {
               AppSpacing.space4,
               AppSpacing.space4,
             ),
-            sliver: CalendarBody(),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: PhoneSyncPausedBanner()),
+                CalendarBody(),
+              ],
+            ),
           ),
         ],
       ),

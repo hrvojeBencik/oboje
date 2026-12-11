@@ -528,6 +528,130 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Kalender auf diesem Handy gefunden.';
 
   @override
+  String get phoneExport => 'Oboje-Termine in meinen Kalender eintragen';
+
+  @override
+  String get phoneExportHint =>
+      'Deine Termine erscheinen im Kalender deines Handys und bleiben in beide Richtungen abgeglichen.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Deine Oboje-Termine in deinem Kalender';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje trägt eure gemeinsamen Termine und deine eigenen „Nur ich“-Termine in einen Kalender auf diesem Handy ein. Die „Nur ich“-Termine deines Partners bleiben privat.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Ändere dort Titel, Zeit oder Ort, und Oboje aktualisiert es für euch beide. Löschst du dort einen Termin, wird er auch in Oboje gelöscht – mit einem Moment zum Rückgängigmachen.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Schalte es jederzeit aus, und Oboje nimmt seine Termine wieder aus deinem Kalender.';
+
+  @override
+  String get phoneExportContinue => 'Weiter';
+
+  @override
+  String get phoneExportPickTitle => 'Kalender wählen';
+
+  @override
+  String get phoneExportNewCalendar => 'Neuer Kalender „Oboje“';
+
+  @override
+  String get phoneExportNewCalendarHint => 'Hält die Oboje-Termine beisammen';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Nur auf diesem Handy';
+
+  @override
+  String get phoneExportUseCalendar => 'Diesen Kalender verwenden';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Dieses Handy konnte keinen neuen Kalender anlegen. Wähle stattdessen einen deiner Kalender.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'In diesen Kalender können keine Termine eingetragen werden. Wähle einen anderen.';
+
+  @override
+  String get phoneExportAccountLocal => 'Auf diesem Handy';
+
+  @override
+  String get phoneExportAccountOther => 'Andere';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Termine',
+      one: '1 Termin',
+    );
+    return 'Kalender: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'abgeglichen $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Wird abgeglichen…';
+
+  @override
+  String get phoneExportSyncNow => 'Jetzt abgleichen';
+
+  @override
+  String get phoneExportChangeHint => 'Anderen Kalender wählen';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Pausiert: Viele Oboje-Termine sind auf einmal aus deinem Kalender verschwunden. In Oboje wurde nichts gelöscht.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Pausiert: Der Kalender, den Oboje genutzt hat, ist weg. Wähle einen anderen, um weiterzumachen.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Pausiert: Oboje kann deinen Kalender nicht mehr erreichen.';
+
+  @override
+  String get phoneExportResume => 'Wieder eintragen';
+
+  @override
+  String get phoneExportChooseCalendar => 'Kalender wählen';
+
+  @override
+  String get phoneExportAllowAccess => 'Zugriff erlauben';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Wartet auf Plus. Deine Termine bleiben so in deinem Kalender, wie sie sind.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje braucht vollen Zugriff auf deine Kalender, um Termine einzutragen. Du kannst ihn in den Einstellungen deines Handys erlauben.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Die Oboje-Termine wurden aus deinem Kalender entfernt.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '„$title“ wurde im Kalender deines Handys gelöscht';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Kalenderabgleich pausiert';
+
+  @override
+  String get phoneExportBannerReview => 'Ansehen';
+
+  @override
   String get fromYourPhone => 'Von deinem Handy';
 
   @override

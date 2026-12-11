@@ -184,14 +184,22 @@ void main() {
           getIt<DeviceCalendarSource>() as FakeDeviceCalendarSource;
       await tester.pumpWidget(_app(const SettingsPhoneCalendarsSection()));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('plusBadge')), findsOneWidget);
+      // One on "Phone calendars", one on "Add Oboje events to my calendar".
+      expect(find.byKey(const Key('plusBadge')), findsNWidgets(2));
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byKey(const Key('settingsPhoneCalendarsSwitch')));
       await tester.pumpAndSettle();
 
       _expectHighlighted(tester, PlusFeature.phoneCalendars);
       expect(source.requestCalls, 0);
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(
+        tester
+            .widget<Switch>(
+              find.byKey(const Key('settingsPhoneCalendarsSwitch')),
+            )
+            .value,
+        isFalse,
+      );
     });
   });
 

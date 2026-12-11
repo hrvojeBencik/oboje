@@ -1028,6 +1028,204 @@ abstract class AppLocalizations {
   /// **'No calendars found on this phone.'**
   String get settingsPhoneCalendarsNone;
 
+  /// Settings > Phone calendars: switch that adds Oboje's events to a calendar on the phone and keeps them in step both ways (Plus).
+  ///
+  /// In en, this message translates to:
+  /// **'Add Oboje events to my calendar'**
+  String get phoneExport;
+
+  /// No description provided for @phoneExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your events show up in your phone\'s calendar and stay in step both ways.'**
+  String get phoneExportHint;
+
+  /// No description provided for @phoneExportExplainerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Oboje events, in your calendar'**
+  String get phoneExportExplainerTitle;
+
+  /// Explainer sheet before turning the export on. “Just me” is the name of the personal-event option.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje adds your shared events, and your own “just me” ones, to a calendar on this phone. Your partner\'s “just me” events stay private.'**
+  String get phoneExportExplainerShared;
+
+  /// No description provided for @phoneExportExplainerBothWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the title, time or place there and Oboje updates it for both of you. Delete one there and it\'s deleted in Oboje too, with a moment to undo.'**
+  String get phoneExportExplainerBothWays;
+
+  /// No description provided for @phoneExportExplainerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off any time and Oboje takes its events out of your calendar again.'**
+  String get phoneExportExplainerOff;
+
+  /// No description provided for @phoneExportContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get phoneExportContinue;
+
+  /// No description provided for @phoneExportPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calendar'**
+  String get phoneExportPickTitle;
+
+  /// No description provided for @phoneExportNewCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'New calendar “Oboje”'**
+  String get phoneExportNewCalendar;
+
+  /// No description provided for @phoneExportNewCalendarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps Oboje\'s events together'**
+  String get phoneExportNewCalendarHint;
+
+  /// Caption under the 'New calendar' option on Android: the new calendar is not backed up to an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get phoneExportNewCalendarLocal;
+
+  /// No description provided for @phoneExportUseCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this calendar'**
+  String get phoneExportUseCalendar;
+
+  /// No description provided for @phoneExportCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone couldn\'t make a new calendar. Pick one of yours instead.'**
+  String get phoneExportCreateFailed;
+
+  /// No description provided for @phoneExportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That calendar can\'t take new events. Pick another one.'**
+  String get phoneExportUnavailable;
+
+  /// No description provided for @phoneExportAccountLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get phoneExportAccountLocal;
+
+  /// No description provided for @phoneExportAccountOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get phoneExportAccountOther;
+
+  /// Status row under the export switch, e.g. 'Calendar: Oboje · 14 events'. Tapping it changes the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar: {name} · {count, plural, =1{1 event} other{{count} events}}'**
+  String phoneExportStatus(String name, int count);
+
+  /// Appended to the status row, e.g. 'synced 2 min ago'; {time} is a relative time such as '2 min ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'synced {time}'**
+  String phoneExportSynced(String time);
+
+  /// No description provided for @phoneExportSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get phoneExportSyncing;
+
+  /// No description provided for @phoneExportSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get phoneExportSyncNow;
+
+  /// No description provided for @phoneExportChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another calendar'**
+  String get phoneExportChangeHint;
+
+  /// Shown when the sync paused itself because many copies vanished from the phone calendar at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: many Oboje events disappeared from your calendar at once. Nothing was deleted in Oboje.'**
+  String get phoneExportPausedMassDelete;
+
+  /// No description provided for @phoneExportPausedCalendarMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the calendar Oboje used is gone. Choose another one to carry on.'**
+  String get phoneExportPausedCalendarMissing;
+
+  /// No description provided for @phoneExportPausedPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: Oboje can no longer reach your calendar.'**
+  String get phoneExportPausedPermission;
+
+  /// No description provided for @phoneExportResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them back'**
+  String get phoneExportResume;
+
+  /// No description provided for @phoneExportChooseCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calendar'**
+  String get phoneExportChooseCalendar;
+
+  /// No description provided for @phoneExportAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get phoneExportAllowAccess;
+
+  /// No description provided for @phoneExportPlusLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Plus. Your events stay in your calendar as they are.'**
+  String get phoneExportPlusLapsed;
+
+  /// No description provided for @phoneExportNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje needs full access to your calendars to add events. You can allow it in your phone\'s settings.'**
+  String get phoneExportNeedsAccess;
+
+  /// No description provided for @phoneExportRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje\'s events were taken out of your calendar.'**
+  String get phoneExportRemoved;
+
+  /// Snackbar with Undo when an Oboje event was deleted because its copy was deleted in the phone calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” was deleted in your phone calendar'**
+  String phoneExportDeletedInPhone(String title);
+
+  /// No description provided for @phoneExportBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar sync paused'**
+  String get phoneExportBannerTitle;
+
+  /// Button on the Calendar tab's paused banner; opens Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get phoneExportBannerReview;
+
   /// No description provided for @fromYourPhone.
   ///
   /// In en, this message translates to:

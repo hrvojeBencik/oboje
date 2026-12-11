@@ -521,6 +521,129 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsPhoneCalendarsNone => 'Bu telefonda takvim bulunamadı.';
 
   @override
+  String get phoneExport => 'Oboje etkinliklerini takvimime ekle';
+
+  @override
+  String get phoneExportHint =>
+      'Etkinliklerin telefonunun takviminde görünür ve iki yönde de eşit kalır.';
+
+  @override
+  String get phoneExportExplainerTitle => 'Oboje etkinliklerin, takviminde';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje ortak etkinliklerinizi ve kendi “Sadece ben” etkinliklerini bu telefondaki bir takvime ekler. Partnerinin “Sadece ben” etkinlikleri gizli kalır.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Başlığı, saati ya da yeri orada değiştir, Oboje ikiniz için de günceller. Orada bir etkinliği silersen Oboje\'de de silinir; geri almak için kısa bir süre olur.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'İstediğin zaman kapat, Oboje etkinliklerini takviminden yeniden çıkarır.';
+
+  @override
+  String get phoneExportContinue => 'Devam';
+
+  @override
+  String get phoneExportPickTitle => 'Bir takvim seç';
+
+  @override
+  String get phoneExportNewCalendar => 'Yeni takvim “Oboje”';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Oboje etkinliklerini bir arada tutar';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Yalnızca bu telefonda';
+
+  @override
+  String get phoneExportUseCalendar => 'Bu takvimi kullan';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Bu telefon yeni bir takvim oluşturamadı. Bunun yerine kendi takvimlerinden birini seç.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'O takvime yeni etkinlik eklenemiyor. Başka birini seç.';
+
+  @override
+  String get phoneExportAccountLocal => 'Bu telefonda';
+
+  @override
+  String get phoneExportAccountOther => 'Diğer';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etkinlik',
+      one: '1 etkinlik',
+    );
+    return 'Takvim: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'eşitlendi: $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Eşitleniyor…';
+
+  @override
+  String get phoneExportSyncNow => 'Şimdi eşitle';
+
+  @override
+  String get phoneExportChangeHint => 'Başka bir takvim seç';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Duraklatıldı: Pek çok Oboje etkinliği takviminden bir anda kayboldu. Oboje\'de hiçbir şey silinmedi.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Duraklatıldı: Oboje\'nin kullandığı takvim artık yok. Devam etmek için başka birini seç.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Duraklatıldı: Oboje takvimine artık erişemiyor.';
+
+  @override
+  String get phoneExportResume => 'Geri ekle';
+
+  @override
+  String get phoneExportChooseCalendar => 'Bir takvim seç';
+
+  @override
+  String get phoneExportAllowAccess => 'Erişime izin ver';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Plus bekleniyor. Etkinliklerin takviminde olduğu gibi kalır.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje\'nin etkinlik ekleyebilmesi için takvimlerine tam erişim gerekiyor. Telefonunun ayarlarından izin verebilirsin.';
+
+  @override
+  String get phoneExportRemoved => 'Oboje etkinlikleri takviminden çıkarıldı.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '“$title” telefonunun takviminde silindi';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Takvim eşitleme duraklatıldı';
+
+  @override
+  String get phoneExportBannerReview => 'İncele';
+
+  @override
   String get fromYourPhone => 'Telefonundan';
 
   @override

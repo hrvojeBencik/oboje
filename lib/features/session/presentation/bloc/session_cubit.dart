@@ -16,6 +16,7 @@ import '../../../../core/util/currency_catalogue.dart';
 import '../../../attachments/data/attachment_uploader.dart';
 import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import '../../../calendar/data/reminder_scheduler.dart';
 import '../../../finance/data/purchase_to_expense_bridge.dart';
 import '../../../finance/data/recurring_materializer.dart';
@@ -68,6 +69,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._recurringMaterializer,
     this._purchaseToExpenseBridge,
     this._reminderScheduler,
+    this._phoneCalendarSync,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -81,6 +83,11 @@ class SessionCubit extends Cubit<SessionState> {
   final RecurringMaterializer _recurringMaterializer;
   final PurchaseToExpenseBridge _purchaseToExpenseBridge;
   final ReminderScheduler _reminderScheduler;
+  final PhoneCalendarSyncService _phoneCalendarSync;
+
+  /// How long a sign-out or a change of space waits for Oboje's copies to
+  /// be removed from the phone calendar before wiping anyway.
+  static Duration phoneCleanupTimeout = const Duration(seconds: 5);
 
   /// How long to wait for a remote profile/partnership read to answer
   /// before falling back to (or staying on) the state derived from Drift.
@@ -228,6 +235,7 @@ class SessionCubit extends Cubit<SessionState> {
         userInitiated: userInitiated,
         pendingChanges: pending,
       )) {
+        await _removePhoneCopies(signOut: true);
         await _db.clearAll();
       } else {
         // Session expired with changes not yet synced: keep the local
@@ -262,6 +270,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (shouldWipeForSignIn(ownerUserId: owner, signedInUserId: user.id)) {
       await _stopSync();
       _currentPartnership.clear();
+      await _removePhoneCopies(signOut: true);
       await _db.clearAll();
     }
     if (owner != user.id) await _db.syncStateDao.setOwnerUserId(user.id);
@@ -396,6 +405,7 @@ class SessionCubit extends Cubit<SessionState> {
     if (storedId != null && storedId != partnership.id) {
       await _stopSync();
       _currentPartnership.clear();
+      await _removePhoneCopies(signOut: false);
       await _db.clearPartnershipData();
     }
     if (storedId != partnership.id) {
@@ -529,6 +539,19 @@ class SessionCubit extends Cubit<SessionState> {
     unawaited(_partnerProfileSub?.cancel());
     _partnerProfileSub = null;
     _watchedPartnerId = null;
+  }
+
+  /// Removes Oboje's copies from the phone calendar while the links that
+  /// find them still exist (the wipe that follows deletes them). Time-
+  /// limited, never throws: a sign-out must not hang on the phone.
+  Future<void> _removePhoneCopies({required bool signOut}) async {
+    try {
+      await _phoneCalendarSync
+          .removeAll(signOut: signOut)
+          .timeout(phoneCleanupTimeout);
+    } catch (error) {
+      debugPrint('SessionCubit: removing phone calendar copies failed: $error');
+    }
   }
 
   Future<void> _stopSync() async {

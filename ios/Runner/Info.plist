@@ -67,9 +67,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Oboje shows events from your phone's calendars next to your shared ones. They stay on this phone.</string>
+	<string>Oboje shows events from your phone's calendars next to your shared ones, and, if you turn it on, adds your shared events to a calendar you choose and keeps them up to date.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Oboje shows events from your phone's calendars next to your shared ones. They stay on this phone.</string>
+	<string>Oboje shows events from your phone's calendars next to your shared ones, and, if you turn it on, adds your shared events to a calendar you choose and keeps them up to date.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Oboje uses the camera to scan receipts and shopping lists, take photos for list items, and set your profile picture.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

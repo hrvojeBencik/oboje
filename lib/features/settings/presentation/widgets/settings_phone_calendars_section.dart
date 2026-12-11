@@ -13,12 +13,15 @@ import '../../../calendar/domain/device_calendar_source.dart';
 import '../../../calendar/presentation/bloc/device_calendar_cubit.dart';
 import '../../../plus/presentation/plus_gate.dart';
 import '../../../plus/presentation/widgets/plus_badge.dart';
+import 'phone_export/phone_export_block.dart';
 import 'settings_group.dart';
 
 /// The PHONE CALENDARS group: a switch (off by default) that, when turned
 /// on, asks the phone for calendar access and then lists its calendars to
 /// tick. If access is refused it explains calmly and offers the system
 /// settings. Nothing here asks for permission until the switch is used.
+/// Below, "Add Oboje events to my calendar" ([PhoneExportBlock]); the
+/// calendar Oboje created for that is left out of the list.
 class SettingsPhoneCalendarsSection extends StatefulWidget {
   const SettingsPhoneCalendarsSection({super.key});
 
@@ -84,6 +87,7 @@ class _SettingsPhoneCalendarsSectionState
                   ),
                   const SizedBox(width: AppSpacing.space3),
                   Switch(
+                    key: const Key('settingsPhoneCalendarsSwitch'),
                     value: state.enabled,
                     onChanged: state.busy ? null : _setEnabled,
                   ),
@@ -93,6 +97,7 @@ class _SettingsPhoneCalendarsSectionState
             if (state.blocked)
               _DeniedRow(onOpenSettings: _cubit.openSystemSettings),
             if (state.active) ..._calendarRows(context, l10n, state),
+            const PhoneExportBlock(),
           ],
         );
       },
@@ -104,7 +109,7 @@ class _SettingsPhoneCalendarsSectionState
     AppLocalizations l10n,
     DeviceCalendarState state,
   ) {
-    if (state.calendars.isEmpty) {
+    if (state.visibleCalendars.isEmpty) {
       return [
         Padding(
           padding: const EdgeInsets.all(AppSpacing.space4),
@@ -132,7 +137,7 @@ class _SettingsPhoneCalendarsSectionState
           ),
         ),
       ),
-      for (final DeviceCalendarInfo calendar in state.calendars)
+      for (final DeviceCalendarInfo calendar in state.visibleCalendars)
         _CalendarRow(
           key: ValueKey<String>('phoneCalendar:${calendar.id}'),
           calendar: calendar,
