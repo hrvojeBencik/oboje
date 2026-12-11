@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2385/4000 characters)
+**Description** (3206/4000 characters)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -22,13 +22,16 @@ GEMEINSAME LISTEN
 Einkauf, Aufgaben, Wunschlisten, Reisegepäck. Hakt Dinge gemeinsam ab, ergänzt Preise, legt ein Budget für eine Liste fest und hängt Fotos an. Niemand muss mehr fragen: „Haben wir das schon gekauft?“
 
 AUSGABEN, GEMEINSAM
-Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
+Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an. Mit Plus legst du monatliche Budgets pro Kategorie fest, bekommst Hinweise bei 80 % und 100 %, verfolgst die Ausgabentrends über 6 oder 12 Monate und exportierst deine Buchungen als CSV-Datei.
+
+BELEGARCHIV UND GARANTIE
+Mit Plus liegen alle Belegfotos an einem Ort, durchsuchbar und filterbar. Hinterlege bei einer Ausgabe das Garantieende, und ihr beide werdet einen Monat vorher erinnert.
 
 SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen.
 
 EIN KALENDER
-Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys an, nur lesbar und ohne Upload.
+Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys neben euren an. Mit Plus trägt Oboje eure gemeinsamen Termine (und deine Termine nur für dich) außerdem in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
 Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
@@ -50,17 +53,18 @@ Nutzungsbedingungen (EULA): https://oboje.app/terms
 Datenschutzerklärung: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (451/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (475/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
+• Kalender mit dem Handy in beide Richtungen abgleichen (Plus)
+• Budgets pro Kategorie, Ausgabentrends und CSV-Export (Plus)
+• Belegarchiv mit Erinnerung vor Garantieende (Plus)
 • Monatliches Ausgabenlimit: sieh beim Eintragen, was übrig ist
-• Beleg scannen: Betrag und Datum werden ausgefüllt (Plus)
-• Papierliste scannen und Punkte übernehmen (Plus)
-• Kalender-Widgets für den nächsten oder mehrere Termine (Plus)
-• Wochen-Check-in jeden Sonntag
-• Danke sagen mit einem Tipp, dazu ein Monatsrückblick
+• Belege und Papierlisten scannen (Plus)
+• Kalender-Widgets (Plus)
+• Wochen-Check-in, Danke mit einem Tipp, Monatsrückblick
 • Löscht dein Partner sein Konto, bleibt dir der gemeinsame Bereich
-• Kalender: Termine behalten ihr Datum, Countdowns stimmen
+• Kalender: richtige Daten und Countdowns
 ```
 
 ### Google Play
@@ -70,7 +74,7 @@ Datenschutzerklärung: https://oboje.app/privacy
 | Title | 30 | 30 | Oboje: Listen & Geld für Paare |
 | Short description | 80 | 77 | Gemeinsame Listen, Ausgaben, Sparziele und Kalender für zwei, immer synchron. |
 
-**Full description** (2385/4000 characters; same text as the App Store description)
+**Full description** (3206/4000 characters; same text as the App Store description)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -81,13 +85,16 @@ GEMEINSAME LISTEN
 Einkauf, Aufgaben, Wunschlisten, Reisegepäck. Hakt Dinge gemeinsam ab, ergänzt Preise, legt ein Budget für eine Liste fest und hängt Fotos an. Niemand muss mehr fragen: „Haben wir das schon gekauft?“
 
 AUSGABEN, GEMEINSAM
-Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an.
+Erfasse, was ihr gemeinsam ausgebt, wähle eine Kategorie und halte fest, wer bezahlt hat. Sieh jeden Monat, wohin euer Geld geht, lege Dauerbuchungen wie Miete oder Abos an und hänge ein Foto vom Beleg an. Mit Plus legst du monatliche Budgets pro Kategorie fest, bekommst Hinweise bei 80 % und 100 %, verfolgst die Ausgabentrends über 6 oder 12 Monate und exportierst deine Buchungen als CSV-Datei.
+
+BELEGARCHIV UND GARANTIE
+Mit Plus liegen alle Belegfotos an einem Ort, durchsuchbar und filterbar. Hinterlege bei einer Ausgabe das Garantieende, und ihr beide werdet einen Monat vorher erinnert.
 
 SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen.
 
 EIN KALENDER
-Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys an, nur lesbar und ohne Upload.
+Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys neben euren an. Mit Plus trägt Oboje eure gemeinsamen Termine (und deine Termine nur für dich) außerdem in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
 Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.

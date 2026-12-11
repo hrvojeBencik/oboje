@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2226/4000 characters)
+**Description** (2909/4000 characters)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -22,13 +22,16 @@ SHARED LISTS
 Groceries, to-dos, wish lists, trip packing. Check things off together, add prices and set a budget for a list, and attach photos. Neither of you has to ask "did we already buy it?" again.
 
 EXPENSES, TOGETHER
-Log what you spend together, pick a category and note who paid. See where your money goes each month, add recurring expenses like rent or subscriptions, and attach a photo of the receipt.
+Log what you spend together, pick a category and note who paid. See where your money goes each month, add recurring expenses like rent or subscriptions, and attach a photo of the receipt. With Plus, set monthly budgets per category with alerts at 80% and 100%, follow spending trends over 6 or 12 months and export your transactions as a CSV file.
+
+RECEIPTS AND WARRANTIES
+With Plus, every receipt photo lives in one archive you can search and filter. Add a warranty end date to an expense and you both get a reminder a month before it ends.
 
 SAVINGS GOALS
 Create funds for the things you are saving towards, a holiday, a sofa, a rainy day, and watch them grow together.
 
 ONE CALENDAR
-Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can also show events from your phone's calendar next to your own, read-only and never uploaded.
+Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can show events from your phone's calendar next to your own. With Plus, it can also add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje and your partner. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS
 Get reminders for what matters, and keep this month's spending or your shopping list on your home screen with widgets.
@@ -50,17 +53,18 @@ Terms of Use (EULA): https://oboje.app/terms
 Privacy Policy: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (472/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (457/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
+• Two-way sync with your phone's calendar (Plus)
+• Category budgets, spending trends and CSV export (Plus)
+• Receipt archive with warranty reminders (Plus)
 • Monthly spending limit: see what's left as you add expenses
-• Scan a receipt to fill in the total and date (Plus)
-• Scan a paper list to add its items (Plus)
-• Calendar widgets: your next date, or more of what's coming (Plus)
-• Weekly check-in every Sunday
-• Say thank you with one tap, and look back with a monthly recap
+• Scan a receipt or a paper list (Plus)
+• Calendar widgets (Plus)
+• Weekly check-in, one-tap thank-you and monthly recap
 • If your partner deletes their account, your shared space stays with you
-• Calendar fixes: events keep the date you picked and countdowns are right
+• Calendar fixes: right dates and countdowns
 ```
 
 ### Google Play
@@ -70,7 +74,7 @@ Privacy Policy: https://oboje.app/privacy
 | Title | 30 | 28 | Oboje: Couples Lists & Money |
 | Short description | 80 | 71 | Shared lists, expenses, savings and a calendar for two, always in sync. |
 
-**Full description** (2226/4000 characters; same text as the App Store description)
+**Full description** (2909/4000 characters; same text as the App Store description)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -81,13 +85,16 @@ SHARED LISTS
 Groceries, to-dos, wish lists, trip packing. Check things off together, add prices and set a budget for a list, and attach photos. Neither of you has to ask "did we already buy it?" again.
 
 EXPENSES, TOGETHER
-Log what you spend together, pick a category and note who paid. See where your money goes each month, add recurring expenses like rent or subscriptions, and attach a photo of the receipt.
+Log what you spend together, pick a category and note who paid. See where your money goes each month, add recurring expenses like rent or subscriptions, and attach a photo of the receipt. With Plus, set monthly budgets per category with alerts at 80% and 100%, follow spending trends over 6 or 12 months and export your transactions as a CSV file.
+
+RECEIPTS AND WARRANTIES
+With Plus, every receipt photo lives in one archive you can search and filter. Add a warranty end date to an expense and you both get a reminder a month before it ends.
 
 SAVINGS GOALS
 Create funds for the things you are saving towards, a holiday, a sofa, a rainy day, and watch them grow together.
 
 ONE CALENDAR
-Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can also show events from your phone's calendar next to your own, read-only and never uploaded.
+Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can show events from your phone's calendar next to your own. With Plus, it can also add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje and your partner. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS
 Get reminders for what matters, and keep this month's spending or your shopping list on your home screen with widgets.

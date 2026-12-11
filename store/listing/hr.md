@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2291/4000 characters)
+**Description** (2963/4000 characters)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -22,13 +22,16 @@ ZAJEDNIČKE LISTE
 Namirnice, obveze, popisi želja, pakiranje za put. Označavajte stavke zajedno, dodajte cijene, postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
 ZAJEDNIČKI TROŠKOVI
-Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
+Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa. Uz Plus postavite mjesečne budžete po kategorijama s upozorenjima na 80 % i 100 %, pratite trendove potrošnje kroz 6 ili 12 mjeseci i izvezite transakcije u CSV datoteku.
+
+RAČUNI I JAMSTVA
+Uz Plus sve fotografije računa nalaze se u jednoj arhivi s pretraživanjem i filtrima. Trošku možete dodati datum isteka jamstva, a oboje dobivate podsjetnik mjesec dana prije isteka.
 
 CILJEVI ŠTEDNJE
 Izradite fondove za ono za što štedite, godišnji odmor, kauč, rezervu za crne dane, i zajedno gledajte kako rastu.
 
 JEDAN KALENDAR
-Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu, samo za čitanje i bez slanja na poslužitelj.
+Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu uz vaše. Uz Plus može i dodati vaše zajedničke događaje (i one samo za vas) u kalendar koji odaberete na mobitelu, primjerice Google ili iCloud kalendar ili novi kalendar Oboje, te promjene i brisanja vratiti u Oboje i partneru. Svatko bira za svoj mobitel. Prijava Googleom nije potrebna, a događaji s vašeg mobitela nikada se ne šalju u Oboje.
 
 PODSJETNICI I WIDGETI
 Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
@@ -50,17 +53,18 @@ Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
-**What's New in 1.1** (457/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (489/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
+• Dvosmjerna sinkronizacija s kalendarom mobitela (Plus)
+• Budžeti po kategorijama, trendovi potrošnje i CSV izvoz (Plus)
+• Arhiva računa s podsjetnikom na kraj jamstva (Plus)
 • Mjesečni limit potrošnje: vidi koliko je ostalo dok dodaješ troškove
-• Skeniraj račun i iznos i datum se ispune sami (Plus)
-• Skeniraj papirnati popis i dodaj njegove stavke (Plus)
-• Widgeti za kalendar: sljedeći događaj ili više njih (Plus)
-• Tjedni pregled svake nedjelje
-• Zahvala jednim dodirom i mjesečni sažetak
+• Skeniraj račun ili papirnati popis (Plus)
+• Widgeti za kalendar (Plus)
+• Tjedni pregled, zahvala jednim dodirom i mjesečni sažetak
 • Ako partner izbriše račun, zajednički prostor ostaje tebi
-• Popravci kalendara: događaji čuvaju odabrani datum, a odbrojavanja su točna
+• Popravci kalendara: točni datumi i odbrojavanja
 ```
 
 ### Google Play
@@ -70,7 +74,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 | Title | 30 | 29 | Oboje: popisi i novac u dvoje |
 | Short description | 80 | 74 | Zajedničke liste, troškovi, štednja i kalendar za dvoje, uvijek usklađeni. |
 
-**Full description** (2291/4000 characters; same text as the App Store description)
+**Full description** (2963/4000 characters; same text as the App Store description)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -81,13 +85,16 @@ ZAJEDNIČKE LISTE
 Namirnice, obveze, popisi želja, pakiranje za put. Označavajte stavke zajedno, dodajte cijene, postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
 ZAJEDNIČKI TROŠKOVI
-Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa.
+Bilježite što zajedno trošite, odaberite kategoriju i zabilježite tko je platio. Pratite kamo vam svaki mjesec odlazi novac, dodajte ponavljajuće troškove poput stanarine ili pretplata te priložite fotografiju računa. Uz Plus postavite mjesečne budžete po kategorijama s upozorenjima na 80 % i 100 %, pratite trendove potrošnje kroz 6 ili 12 mjeseci i izvezite transakcije u CSV datoteku.
+
+RAČUNI I JAMSTVA
+Uz Plus sve fotografije računa nalaze se u jednoj arhivi s pretraživanjem i filtrima. Trošku možete dodati datum isteka jamstva, a oboje dobivate podsjetnik mjesec dana prije isteka.
 
 CILJEVI ŠTEDNJE
 Izradite fondove za ono za što štedite, godišnji odmor, kauč, rezervu za crne dane, i zajedno gledajte kako rastu.
 
 JEDAN KALENDAR
-Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu, samo za čitanje i bez slanja na poslužitelj.
+Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu uz vaše. Uz Plus može i dodati vaše zajedničke događaje (i one samo za vas) u kalendar koji odaberete na mobitelu, primjerice Google ili iCloud kalendar ili novi kalendar Oboje, te promjene i brisanja vratiti u Oboje i partneru. Svatko bira za svoj mobitel. Prijava Googleom nije potrebna, a događaji s vašeg mobitela nikada se ne šalju u Oboje.
 
 PODSJETNICI I WIDGETI
 Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.

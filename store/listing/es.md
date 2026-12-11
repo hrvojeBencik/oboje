@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2465/4000 characters)
+**Description** (3172/4000 characters)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -22,13 +22,16 @@ LISTAS COMPARTIDAS
 Compra, tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos, añade precios y define un presupuesto para una lista, y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
 
 GASTOS EN PAREJA
-Registra lo que gastan juntos, elige una categoría e indica quién pagó. Mira cada mes adónde va su dinero, añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo.
+Registra lo que gastan juntos, elige una categoría e indica quién pagó. Mira cada mes adónde va su dinero, añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo. Con Plus pueden fijar presupuestos mensuales por categoría con avisos al 80 % y al 100 %, ver la evolución de los gastos en 6 o 12 meses y exportar las transacciones a un archivo CSV.
+
+ARCHIVO DE RECIBOS Y GARANTÍAS
+Con Plus, todas las fotos de recibos están en un solo archivo con búsqueda y filtros. Añade a un gasto la fecha de fin de la garantía y los dos recibirán un aviso un mes antes.
 
 METAS DE AHORRO
 Crea fondos para aquello que quieren lograr, unas vacaciones, un sofá, un colchón para imprevistos, y vean cómo crecen juntos.
 
 UN SOLO CALENDARIO
-Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos, solo lectura y sin subirse nunca a ningún sitio.
+Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos. Con Plus, además añade sus eventos compartidos (y los tuyos personales) a un calendario que elijas en tu móvil, como tu calendario de Google o iCloud o uno nuevo de Oboje, y trae de vuelta los cambios y borrados a Oboje y a tu pareja. Cada uno elige para su propio móvil. No hace falta iniciar sesión con Google, y los eventos de tu móvil nunca se suben a Oboje.
 
 RECORDATORIOS Y WIDGETS
 Recibe recordatorios de lo importante y ten el gasto del mes o tu lista de la compra en la pantalla de inicio con los widgets.
@@ -50,17 +53,18 @@ Términos de uso (EULA): https://oboje.app/terms
 Política de privacidad: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (469/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (493/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-• Límite de gasto mensual: ve cuánto queda al añadir gastos
-• Escanea un recibo para rellenar el total y la fecha (Plus)
-• Escanea una lista en papel y añade sus artículos (Plus)
-• Widgets de calendario: la próxima cita o varias (Plus)
-• Resumen semanal cada domingo
-• Da las gracias con un toque y revive el mes en un resumen
+• Sincroniza en ambos sentidos con el calendario del móvil (Plus)
+• Presupuestos por categoría, tendencias y exportación CSV (Plus)
+• Archivo de recibos con aviso antes de que acabe la garantía (Plus)
+• Límite de gasto mensual: ve cuánto queda
+• Escanea un recibo o una lista en papel (Plus)
+• Widgets de calendario (Plus)
+• Resumen semanal, gracias con un toque y resumen del mes
 • Si tu pareja elimina su cuenta, conservas el espacio compartido
-• Calendario: los eventos conservan su fecha y las cuentas atrás son exactas
+• Calendario: fechas y cuentas atrás correctas
 ```
 
 ### Google Play
@@ -70,7 +74,7 @@ Política de privacidad: https://oboje.app/privacy
 | Title | 30 | 29 | Oboje: Listas y Dinero de Dos |
 | Short description | 80 | 69 | Listas, gastos, ahorros y calendario para dos, siempre sincronizados. |
 
-**Full description** (2465/4000 characters; same text as the App Store description)
+**Full description** (3172/4000 characters; same text as the App Store description)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -81,13 +85,16 @@ LISTAS COMPARTIDAS
 Compra, tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos, añade precios y define un presupuesto para una lista, y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
 
 GASTOS EN PAREJA
-Registra lo que gastan juntos, elige una categoría e indica quién pagó. Mira cada mes adónde va su dinero, añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo.
+Registra lo que gastan juntos, elige una categoría e indica quién pagó. Mira cada mes adónde va su dinero, añade gastos recurrentes como el alquiler o las suscripciones, y adjunta una foto del recibo. Con Plus pueden fijar presupuestos mensuales por categoría con avisos al 80 % y al 100 %, ver la evolución de los gastos en 6 o 12 meses y exportar las transacciones a un archivo CSV.
+
+ARCHIVO DE RECIBOS Y GARANTÍAS
+Con Plus, todas las fotos de recibos están en un solo archivo con búsqueda y filtros. Añade a un gasto la fecha de fin de la garantía y los dos recibirán un aviso un mes antes.
 
 METAS DE AHORRO
 Crea fondos para aquello que quieren lograr, unas vacaciones, un sofá, un colchón para imprevistos, y vean cómo crecen juntos.
 
 UN SOLO CALENDARIO
-Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos, solo lectura y sin subirse nunca a ningún sitio.
+Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos. Con Plus, además añade sus eventos compartidos (y los tuyos personales) a un calendario que elijas en tu móvil, como tu calendario de Google o iCloud o uno nuevo de Oboje, y trae de vuelta los cambios y borrados a Oboje y a tu pareja. Cada uno elige para su propio móvil. No hace falta iniciar sesión con Google, y los eventos de tu móvil nunca se suben a Oboje.
 
 RECORDATORIOS Y WIDGETS
 Recibe recordatorios de lo importante y ten el gasto del mes o tu lista de la compra en la pantalla de inicio con los widgets.
