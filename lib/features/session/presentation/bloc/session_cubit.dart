@@ -239,7 +239,7 @@ class SessionCubit extends Cubit<SessionState> {
         pendingChanges: pending,
       )) {
         await _removePhoneCopies(signOut: true);
-        await _exports.pruneTempExports();
+        unawaited(_exports.pruneTempExports());
         await _db.clearAll();
       } else {
         // Session expired with changes not yet synced: keep the local
@@ -275,7 +275,7 @@ class SessionCubit extends Cubit<SessionState> {
       await _stopSync();
       _currentPartnership.clear();
       await _removePhoneCopies(signOut: true);
-      await _exports.pruneTempExports();
+      unawaited(_exports.pruneTempExports());
       await _db.clearAll();
     }
     if (owner != user.id) await _db.syncStateDao.setOwnerUserId(user.id);
@@ -411,7 +411,7 @@ class SessionCubit extends Cubit<SessionState> {
       await _stopSync();
       _currentPartnership.clear();
       await _removePhoneCopies(signOut: false);
-      await _exports.pruneTempExports();
+      unawaited(_exports.pruneTempExports());
       await _db.clearPartnershipData();
     }
     if (storedId != partnership.id) {
