@@ -26,9 +26,10 @@ class PhoneExportViewState {
   PhoneExportViewState copyWith({
     PhoneExportStatus? status,
     String? calendarName,
+    bool clearCalendarName = false,
   }) => PhoneExportViewState(
     status: status ?? this.status,
-    calendarName: calendarName ?? this.calendarName,
+    calendarName: clearCalendarName ? null : calendarName ?? this.calendarName,
   );
 }
 
@@ -47,27 +48,52 @@ class PhoneExportCubit extends Cubit<PhoneExportViewState> {
   final PhoneCalendarSyncService _sync;
   final DeviceCalendarSource _source;
   final DeviceCalendarCubit _deviceCalendars;
+
+  /// The calendar whose name [PhoneExportViewState.calendarName] holds (or
+  /// was looked up with access granted).
   String? _namedId;
+
+  /// The calendar whose name is being read.
+  String? _readingId;
 
   void _onStatus() {
     if (isClosed) return;
     final PhoneExportStatus status = _sync.status.value;
-    emit(state.copyWith(status: status));
     final String? id = status.calendarId;
+    final String? wanted = status.enabled ? id : null;
+    final bool stale = wanted != _namedId;
+    if (stale) _namedId = null;
+    // Another calendar's name is never shown for this one.
+    emit(
+      state.copyWith(
+        status: status,
+        clearCalendarName: stale && wanted != null,
+      ),
+    );
     // The calendar Oboje created is not offered as one to show.
     _deviceCalendars.setExportCalendar(
       status.enabled && status.createdByApp ? id : null,
     );
-    if (status.enabled && id != null && id != _namedId) {
-      _namedId = id;
-      unawaited(_readName(id));
+    if (wanted != null && stale && wanted != _readingId) {
+      unawaited(_readName(wanted));
     }
   }
 
+  /// Reads [id]'s name. Without calendar access it is tried again on the
+  /// next status change (after access is granted and the sync resumes).
   Future<void> _readName(String id) async {
-    if (await _source.access() != DeviceCalendarAccess.granted) return;
-    for (final DeviceCalendarInfo c in await _source.calendars()) {
-      if (c.id == id && !isClosed) emit(state.copyWith(calendarName: c.name));
+    _readingId = id;
+    try {
+      if (await _source.access() != DeviceCalendarAccess.granted) return;
+      final List<DeviceCalendarInfo> calendars = await _source.calendars();
+      final PhoneExportStatus now = _sync.status.value;
+      if (isClosed || !now.enabled || now.calendarId != id) return;
+      _namedId = id;
+      for (final DeviceCalendarInfo c in calendars) {
+        if (c.id == id) emit(state.copyWith(calendarName: c.name));
+      }
+    } finally {
+      if (_readingId == id) _readingId = null;
     }
   }
 
