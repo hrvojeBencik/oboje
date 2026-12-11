@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
@@ -408,6 +409,116 @@ void main() {
         'reason': 'permission',
       });
     });
+  });
+
+  group('dates and series', () {
+    test(
+      'an all-day event moved in the phone round-trips without echo',
+      () async {
+        final Event trip = await h.add(
+          'Trip',
+          start: DateTime(2026, 3, 20),
+          end: DateTime(2026, 3, 22),
+          allDay: true,
+        );
+        await h.settle();
+        await enableNew();
+        final FakePhoneEvent copy = await copyFor(trip.id);
+        expect(copy.allDay, isTrue);
+        expect(copy.start, DateTime(2026, 3, 20));
+        expect(copy.end, DateTime(2026, 3, 23), reason: 'exclusive end');
+
+        copy
+          ..start = DateTime(2026, 3, 27)
+          ..end = DateTime(2026, 3, 28);
+        await h.service.syncNow();
+        await h.settle();
+
+        final Event after = (await h.event(trip.id))!;
+        expect(after.allDay, isTrue);
+        expect(after.startsAt, DateTime(2026, 3, 27));
+        expect(after.endsAt, isNull, reason: 'one day now');
+        final int writes = h.phone.writes.length;
+        final int outbox = await h.outboxCount();
+        await h.service.syncNow();
+        await h.settle();
+        expect(h.phone.writes.length, writes);
+        expect(await h.outboxCount(), outbox);
+      },
+    );
+
+    test('a timed move in the phone round-trips without echo', () async {
+      final Event dinner = await h.add('Dinner');
+      await h.settle();
+      await enableNew();
+      (await copyFor(dinner.id))
+        ..start = DateTime(2026, 3, 21, 20, 30)
+        ..end = DateTime(2026, 3, 21, 22);
+      await h.service.syncNow();
+      await h.settle();
+      final Event after = (await h.event(dinner.id))!;
+      expect(after.startsAt, DateTime(2026, 3, 21, 20, 30));
+      expect(after.endsAt, DateTime(2026, 3, 21, 22));
+
+      final int writes = h.phone.writes.length;
+      await h.service.syncNow();
+      await h.settle();
+      expect(h.phone.writes.length, writes);
+    });
+
+    test('a repeating event goes out as a series; edits there do not come '
+        'back, edits in Oboje do', () async {
+      final Event gym = await h.add('Gym', rule: RepeatRule.weekly);
+      await h.settle();
+      await enableNew();
+      final FakePhoneEvent copy = await copyFor(gym.id);
+      expect(copy.repeat?.frequency, DeviceRepeatFrequency.weekly);
+
+      copy.title = 'Gym (changed in phone)';
+      await h.service.syncNow();
+      await h.settle();
+      expect((await h.event(gym.id))!.title, 'Gym');
+
+      await h.repo.updateEvent(gym.id, title: 'Climbing');
+      await h.settle();
+      expect((await copyFor(gym.id)).title, 'Climbing');
+      expect(h.phone.writes, contains('series:${copy.eventId}'));
+    });
+
+    test(
+      'deleting the whole series in the phone deletes it in Oboje',
+      () async {
+        final Event gym = await h.add('Gym', rule: RepeatRule.weekly);
+        await h.add('Dinner');
+        await h.add('Lunch');
+        await h.settle();
+        await enableNew();
+
+        h.phone.stored.remove((await h.linkOf(gym.id)).deviceEventId);
+        await h.service.syncNow();
+        await h.settle();
+
+        expect(await h.isDeleted(gym.id), isTrue);
+      },
+    );
+
+    test(
+      'turning a one-off into a repeating event writes the copy again',
+      () async {
+        final Event gym = await h.add('Gym');
+        await h.settle();
+        await enableNew();
+        final String before = (await h.linkOf(gym.id)).deviceEventId;
+
+        await h.repo.updateEvent(gym.id, repeatRule: RepeatRule.weekly);
+        await h.settle();
+
+        final PhoneLink link = await h.linkOf(gym.id);
+        expect(link.deviceEventId, isNot(before));
+        expect(h.phone.stored, isNot(contains(before)));
+        expect(h.copyOf(link.deviceEventId).repeat, isNotNull);
+      },
+    );
   });
 
   group('Plus', () {
