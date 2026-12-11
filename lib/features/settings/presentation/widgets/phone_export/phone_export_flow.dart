@@ -27,12 +27,15 @@ Future<void> turnOnPhoneExport(
 
 /// Picks the calendar and turns the export on there (or moves it). A
 /// calendar the phone cannot create, or one that takes no events, opens
-/// the picker again with a word of explanation.
+/// the picker again with a word of explanation. Needs Plus (the paywall
+/// otherwise): without it a move would only remove the copies.
 Future<void> choosePhoneExportCalendar(
   BuildContext context,
   PhoneExportCubit cubit, {
   String? current,
 }) async {
+  if (!await requirePlus(context, PlusFeature.phoneCalendars)) return;
+  if (!context.mounted) return;
   if (!await cubit.ensureAccess()) {
     if (context.mounted) _needsAccess(context, cubit);
     return;
@@ -61,6 +64,12 @@ Future<void> choosePhoneExportCalendar(
       case PhoneExportOutcome.permission:
         if (context.mounted) _needsAccess(context, cubit);
         return;
+      case PhoneExportOutcome.needsPlus:
+        // Plus lapsed while the picker was open.
+        if (context.mounted) {
+          await requirePlus(context, PlusFeature.phoneCalendars);
+        }
+        return;
     }
   }
 }
@@ -76,12 +85,14 @@ Future<void> turnOffPhoneExport(
 }
 
 /// The paused notice's action: add the missing events back, choose a
-/// calendar, or ask for access again.
+/// calendar, or ask for access again. Needs Plus (the paywall otherwise).
 Future<void> resumePhoneExport(
   BuildContext context,
   PhoneExportCubit cubit,
   PhoneSyncPauseReason reason,
 ) async {
+  if (!await requirePlus(context, PlusFeature.phoneCalendars)) return;
+  if (!context.mounted) return;
   switch (reason) {
     case PhoneSyncPauseReason.massDelete:
       await cubit.resume();

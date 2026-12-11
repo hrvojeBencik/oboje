@@ -105,4 +105,7 @@ enum PhoneExportOutcome {
 
   /// The chosen calendar is gone or does not accept events.
   calendarUnavailable,
+
+  /// Plus is not active: nothing was changed.
+  needsPlus,
 }

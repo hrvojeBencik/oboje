@@ -3,6 +3,7 @@ import 'package:oboje_app/core/db/converters.dart' show RepeatRule;
 import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
 import 'package:oboje_app/features/calendar/domain/phone_sync/phone_export_status.dart';
@@ -633,6 +634,95 @@ void main() {
     );
   });
 
+  group('Plus lapsed', () {
+    void lapse() =>
+        h.store.until = h.clock.value.subtract(const Duration(days: 1));
+    void renew() => h.store.until = h.clock.value.add(const Duration(days: 30));
+
+    test('choosing another calendar changes nothing', () async {
+      final Event dinner = await h.add('Dinner');
+      await h.settle();
+      final String calendar = await enableNew();
+      lapse();
+
+      expect(
+        await h.service.enable(const ExistingCalendar('work')),
+        PhoneExportOutcome.needsPlus,
+      );
+      await h.settle();
+
+      expect((await copyFor(dinner.id)).calendarId, calendar);
+      expect((await h.prefs.read()).exportCalendarId, calendar);
+      expect(h.phone.storedIn('work'), isEmpty);
+    });
+
+    test(
+      'resuming waits for Plus, and then restores instead of deleting',
+      () async {
+        final Event dinner = await h.add('Dinner');
+        await h.add('Lunch');
+        await h.add('Cinema');
+        await h.settle();
+        final String calendar = await enableNew();
+        h.phone.currentAccess = DeviceCalendarAccess.denied;
+        await h.service.syncNow();
+        await h.settle();
+        expect(h.service.status.value.paused, PhoneSyncPauseReason.permission);
+
+        // While paused the copy is gone from the phone; access comes back
+        // while Plus has lapsed.
+        h.phone.stored.remove((await h.linkOf(dinner.id)).deviceEventId);
+        h.phone.currentAccess = DeviceCalendarAccess.granted;
+        lapse();
+        await h.service.resume();
+        await h.settle();
+        expect(h.service.status.value.paused, PhoneSyncPauseReason.permission);
+        expect(h.tracked(AnalyticsEvent.phoneCalendarResumed), isEmpty);
+
+        renew();
+        await h.settle();
+        expect(await h.isDeleted(dinner.id), isFalse);
+        expect(h.service.status.value.paused, PhoneSyncPauseReason.permission);
+
+        await h.service.resume();
+        await h.settle();
+        expect(await h.isDeleted(dinner.id), isFalse);
+        expect(h.phone.storedIn(calendar), hasLength(3));
+        expect(h.service.status.value.paused, isNull);
+      },
+    );
+
+    test('the event count is read from the links, also when paused after a '
+        'cold start', () async {
+      await h.add('Dinner');
+      await h.add('Lunch');
+      await h.settle();
+      await enableNew();
+      expect(h.service.status.value.count, 2);
+      lapse();
+      await h.service.stop();
+
+      final PhoneCalendarSyncService coldStart = PhoneCalendarSyncService(
+        h.phone,
+        h.prefs,
+        h.links,
+        h.repo,
+        h.current,
+        h.plus,
+        h.clock,
+        debounce: Duration.zero,
+        pullInterval: Duration.zero,
+      );
+      addTearDown(coldStart.stop);
+      coldStart.start();
+      await h.settle();
+      await coldStart.idle();
+
+      expect(coldStart.status.value.plusActive, isFalse);
+      expect(coldStart.status.value.count, 2);
+    });
+  });
+
   group('Plus', () {
     test('when Plus lapses the sync waits and leaves the copies', () async {
       final Event dinner = await h.add('Dinner');
@@ -741,6 +831,22 @@ void main() {
       expect(h.phone.storedIn(calendar), isEmpty);
       expect(h.phone.writes, isNot(contains('deleteCalendar:$calendar')));
       expect((await h.prefs.read()).exportEnabled, isTrue);
+    });
+
+    test('picking the Oboje calendar again keeps it Oboje\'s', () async {
+      await h.add('Dinner');
+      await h.settle();
+      final String calendar = await enableNew();
+
+      await h.service.enable(ExistingCalendar(calendar));
+      await h.settle();
+      expect((await h.prefs.read()).exportCalendarCreatedByApp, isTrue);
+      expect(h.service.status.value.createdByApp, isTrue);
+      expect(h.phone.storedIn(calendar), hasLength(1));
+
+      await h.service.disable();
+      await h.settle();
+      expect(h.phone.writes, contains('deleteCalendar:$calendar'));
     });
 
     test('moving to another calendar moves the copies', () async {

@@ -82,7 +82,6 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
   Timer? _pushTimer;
   bool _pushQueued = false;
   DateTime? _lastPull;
-  int _count = 0;
   final PhoneSyncCounts _unreported = PhoneSyncCounts();
   Future<void> _tail = Future<void>.value();
 
@@ -227,6 +226,12 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
 
   Future<void> _publish() async {
     final DeviceCalendarPrefs p = await _prefs.read();
+    final String? partnershipId = _current.partnershipId;
+    // From the links, not the last run: after a cold start while paused or
+    // without Plus no run has counted them yet.
+    final int count = p.exportEnabled && partnershipId != null
+        ? await _links.count(partnershipId)
+        : 0;
     _status.value = PhoneExportStatus(
       enabled: p.exportEnabled,
       calendarId: p.exportCalendarId,
@@ -235,7 +240,7 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
       lastSyncAt: p.exportLastSyncAt,
       running: _status.value.running,
       plusActive: _plus.canUsePhoneCalendars,
-      count: p.exportEnabled ? _count : 0,
+      count: count,
     );
   }
 
@@ -325,7 +330,14 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
     } on PhoneSyncAbort catch (abort) {
       return await _pause(abort.reason);
     }
-    _count = await _links.count(partnershipId);
+    if (restore && prefs.exportPausedReason != null) {
+      // Only now, with the missing copies back, is the pause over: a resume
+      // that could not run stays paused, so no later run can take the
+      // missing copies for deletions.
+      await _prefs.update(
+        (DeviceCalendarPrefs p) => p.copyWith(exportPausedReason: null),
+      );
+    }
     await _finishRun(executor.counts, now);
   }
 
@@ -364,13 +376,15 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
       });
 
   Future<PhoneExportOutcome> _enable(PhoneExportTarget target) async {
+    // Without Plus a run would stop before adding anything: a move would
+    // only remove the copies.
+    if (!_plus.canUsePhoneCalendars) return PhoneExportOutcome.needsPlus;
     if (await _source.access() != DeviceCalendarAccess.granted) {
       return PhoneExportOutcome.permission;
     }
     final DeviceCalendarPrefs before = await _prefs.read();
     List<DeviceCalendarInfo> calendars = await _source.calendars();
     String calendarId;
-    final bool created = target is NewObojeCalendar;
     switch (target) {
       case NewObojeCalendar():
         try {
@@ -389,15 +403,22 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
           return PhoneExportOutcome.calendarUnavailable;
         }
     }
-    final bool moving =
-        before.exportEnabled && before.exportCalendarId != calendarId;
+    final bool same = before.exportCalendarId == calendarId;
+    // The calendar Oboje made stays Oboje's when it is picked again.
+    final bool created =
+        target is NewObojeCalendar ||
+        (same && before.exportCalendarCreatedByApp);
+    final bool moving = before.exportEnabled && !same;
     if (moving) await _removeCopies(before);
     await _prefs.update(
       (DeviceCalendarPrefs p) => p.copyWith(
         exportEnabled: true,
         exportCalendarId: calendarId,
         exportCalendarCreatedByApp: created,
-        exportPausedReason: null,
+        // A pause stays until the first run below has restored the copies.
+        exportPausedReason: moving || !before.exportEnabled
+            ? null
+            : p.exportPausedReason,
       ),
     );
     if (!before.exportEnabled) {
@@ -454,9 +475,8 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
   Future<void> resume() => _serial(() async {
     final DeviceCalendarPrefs prefs = await _prefs.read();
     if (prefs.exportPausedReason == null) return;
-    await _prefs.update(
-      (DeviceCalendarPrefs p) => p.copyWith(exportPausedReason: null),
-    );
+    // Without Plus nothing could be restored: it stays paused.
+    if (!_plus.canUsePhoneCalendars) return _publish();
     Analytics.track(AnalyticsEvent.phoneCalendarResumed);
     _lastPull = _clock.now();
     await _guarded(() => _run(pull: true, restore: true));
@@ -508,7 +528,6 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
       }
     }
     await _links.removeAll();
-    _count = 0;
     final String? id = prefs.exportCalendarId;
     if (!granted || keepCalendar || !prefs.exportCalendarCreatedByApp) return;
     if (id == null) return;
