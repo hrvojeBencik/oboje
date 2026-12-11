@@ -12,6 +12,7 @@ import 'package:oboje_app/features/finance/domain/finance_failure.dart';
 import 'package:oboje_app/features/finance/domain/usecases/add_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/delete_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/rename_category_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/set_category_budget_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/watch_categories_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/categories_cubit.dart';
@@ -26,6 +27,8 @@ class _MockAddCategory extends Mock implements AddCategoryUseCase {}
 class _MockRenameCategory extends Mock implements RenameCategoryUseCase {}
 
 class _MockDeleteCategory extends Mock implements DeleteCategoryUseCase {}
+
+class _MockSetBudget extends Mock implements SetCategoryBudgetUseCase {}
 
 const Category _groceries = Category(
   id: 'c1',
@@ -46,6 +49,7 @@ void main() {
   late _MockAddCategory addCategory;
   late _MockRenameCategory renameCategory;
   late _MockDeleteCategory deleteCategory;
+  late _MockSetBudget setBudget;
   late StreamController<List<Category>> categoriesController;
   late StreamController<List<Transaction>> monthController;
 
@@ -55,6 +59,7 @@ void main() {
     addCategory,
     renameCategory,
     deleteCategory,
+    setBudget,
     FixedClock(DateTime(2026, 3, 15)),
   );
 
@@ -64,6 +69,8 @@ void main() {
     addCategory = _MockAddCategory();
     renameCategory = _MockRenameCategory();
     deleteCategory = _MockDeleteCategory();
+    setBudget = _MockSetBudget();
+    when(() => setBudget(any(), any())).thenAnswer((_) async {});
     categoriesController = StreamController<List<Category>>.broadcast();
     monthController = StreamController<List<Transaction>>.broadcast();
     when(() => watchCategories())
@@ -186,6 +193,55 @@ void main() {
         await cubit.close();
       },
     );
+
+    test(
+      'undoDelete restores the monthly budget on the new category',
+      () async {
+        const Category budgeted = Category(
+          id: 'c1',
+          name: 'Groceries',
+          icon: 'piggy-bank',
+          color: '#7A6F68',
+          kind: CategoryKind.expense,
+          monthlyBudgetMinor: 25000,
+        );
+        when(() => deleteCategory('c1')).thenAnswer((_) async {});
+        when(
+          () => addCategory(
+            name: 'Groceries',
+            icon: 'piggy-bank',
+            color: '#7A6F68',
+            kind: CategoryKind.expense,
+          ),
+        ).thenAnswer((_) async => budgeted.copyWith(id: 'c2'));
+        final cubit = buildCubit();
+
+        expect(await cubit.deleteCategory(budgeted), isTrue);
+        await cubit.undoDelete();
+
+        verify(() => setBudget('c2', 25000)).called(1);
+        await cubit.close();
+      },
+    );
+
+    test('undoDelete sets no budget for a category that had none', () async {
+      when(() => deleteCategory('c1')).thenAnswer((_) async {});
+      when(
+        () => addCategory(
+          name: any(named: 'name'),
+          icon: any(named: 'icon'),
+          color: any(named: 'color'),
+          kind: any(named: 'kind'),
+        ),
+      ).thenAnswer((_) async => _groceries.copyWith(id: 'c2'));
+      final cubit = buildCubit();
+
+      expect(await cubit.deleteCategory(_groceries), isTrue);
+      await cubit.undoDelete();
+
+      verifyNever(() => setBudget(any(), any()));
+      await cubit.close();
+    });
 
     test('undoDelete is a no-op once undoDelay has elapsed', () async {
       when(() => deleteCategory('c1')).thenAnswer((_) async {});

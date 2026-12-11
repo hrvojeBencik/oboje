@@ -1257,6 +1257,17 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.factory<_i805.CategoriesCubit>(
+      () => _i805.CategoriesCubit(
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i635.AddCategoryUseCase>(),
+        gh<_i298.RenameCategoryUseCase>(),
+        gh<_i491.DeleteCategoryUseCase>(),
+        gh<_i706.SetCategoryBudgetUseCase>(),
+        gh<_i34.Clock>(),
+      ),
+    );
     gh.factoryParam<_i801.ListDetailCubit, String, dynamic>(
       (listId, _) => _i801.ListDetailCubit(
         listId,
@@ -1359,16 +1370,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1026.RecapCardCubit>(
       () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
-    );
-    gh.factory<_i805.CategoriesCubit>(
-      () => _i805.CategoriesCubit(
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i777.WatchMonthTransactionsUseCase>(),
-        gh<_i635.AddCategoryUseCase>(),
-        gh<_i298.RenameCategoryUseCase>(),
-        gh<_i491.DeleteCategoryUseCase>(),
-        gh<_i34.Clock>(),
-      ),
     );
     gh.factoryParam<
       _i826.AddTransactionCubit,

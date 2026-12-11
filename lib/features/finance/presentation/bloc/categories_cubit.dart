@@ -15,6 +15,7 @@ import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_category_use_case.dart';
 import '../../domain/usecases/delete_category_use_case.dart';
 import '../../domain/usecases/rename_category_use_case.dart';
+import '../../domain/usecases/set_category_budget_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_month_transactions_use_case.dart';
 import 'categories_state.dart';
@@ -35,6 +36,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     this._addCategory,
     this._renameCategory,
     this._deleteCategory,
+    this._setCategoryBudget,
     this._clock,
   ) : super(const CategoriesState.loading());
 
@@ -43,6 +45,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   final AddCategoryUseCase _addCategory;
   final RenameCategoryUseCase _renameCategory;
   final DeleteCategoryUseCase _deleteCategory;
+  final SetCategoryBudgetUseCase _setCategoryBudget;
   final Clock _clock;
 
   /// Delay before "Undo" stops working after a successful delete, same
@@ -129,12 +132,14 @@ class CategoriesCubit extends Cubit<CategoriesState> {
     _undoTimer?.cancel();
     _undoTimer = null;
     _pendingUndo = null;
-    await _addCategory(
+    final Category restored = await _addCategory(
       name: pending.name,
       icon: pending.icon,
       color: pending.color,
       kind: pending.kind,
     );
+    final int? budget = pending.monthlyBudgetMinor;
+    if (budget != null) await _setCategoryBudget(restored.id, budget);
   }
 
   @override
