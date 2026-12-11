@@ -1360,22 +1360,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1026.RecapCardCubit>(
       () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
     );
-    gh.lazySingleton<_i350.SessionCubit>(
-      () => _i350.SessionCubit(
-        gh<_i161.AuthRepository>(),
-        gh<_i222.ProfileRepository>(),
-        gh<_i160.PartnershipRepository>(),
-        gh<_i951.SyncEngine>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i210.AttachmentUploader>(),
-        gh<_i92.LifecycleSync>(),
-        gh<_i652.RecurringMaterializer>(),
-        gh<_i309.PurchaseToExpenseBridge>(),
-        gh<_i612.ReminderScheduler>(),
-        gh<_i662.PhoneCalendarSyncService>(),
-      ),
-    );
     gh.factory<_i805.CategoriesCubit>(
       () => _i805.CategoriesCubit(
         gh<_i76.WatchCategoriesUseCase>(),
@@ -1408,26 +1392,28 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.TextRecognizer>(),
       ),
     );
-    gh.lazySingleton<_i514.HomeWidgetSyncService>(
-      () => _i514.HomeWidgetSyncService(
-        gh<_i350.SessionCubit>(),
-        gh<_i888.HomeWidgetWriter>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i216.WatchItemsUseCase>(),
-        gh<_i365.LastUsedList>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i303.LocaleCubit>(),
-        gh<_i34.Clock>(),
-        gh<_i926.PlusAccess>(),
-        gh<_i504.HintStore>(),
-      ),
-    );
     gh.factory<_i145.ProfileSetupCubit>(
       () => _i145.ProfileSetupCubit(
         gh<_i222.ProfileRepository>(),
         gh<_i411.AvatarPhotoSource>(),
         gh<_i161.AuthRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i350.SessionCubit>(
+      () => _i350.SessionCubit(
+        gh<_i161.AuthRepository>(),
+        gh<_i222.ProfileRepository>(),
+        gh<_i160.PartnershipRepository>(),
+        gh<_i951.SyncEngine>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i210.AttachmentUploader>(),
+        gh<_i92.LifecycleSync>(),
+        gh<_i652.RecurringMaterializer>(),
+        gh<_i309.PurchaseToExpenseBridge>(),
+        gh<_i612.ReminderScheduler>(),
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i445.ExportTransactionsService>(),
       ),
     );
     gh.factory<_i19.SendPasswordResetUseCase>(
@@ -1535,6 +1521,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i993.SessionAnalytics(
         gh<_i350.SessionCubit>(),
         gh<_i926.PlusAccess>(),
+      ),
+    );
+    gh.lazySingleton<_i514.HomeWidgetSyncService>(
+      () => _i514.HomeWidgetSyncService(
+        gh<_i350.SessionCubit>(),
+        gh<_i888.HomeWidgetWriter>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i216.WatchItemsUseCase>(),
+        gh<_i365.LastUsedList>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i504.HintStore>(),
       ),
     );
     gh.factory<_i1044.DeleteAccountCubit>(
