@@ -168,6 +168,10 @@ class DriftEventsRepository implements EventsRepository {
       _db.eventsDao.softDeleteEvent(eventId, _clock.now());
 
   @override
+  Future<void> restoreEvent(String eventId) =>
+      _db.eventsDao.restoreEvent(eventId, _clock.now());
+
+  @override
   Future<void> setPinned(String eventId, bool isPinned) =>
       updateEvent(eventId, isPinned: isPinned);
 }

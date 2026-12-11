@@ -15,6 +15,7 @@ import 'package:oboje_app/features/attachments/data/attachment_uploader.dart';
 import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart';
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart';
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
@@ -45,6 +46,8 @@ class _MockPurchaseToExpenseBridge extends Mock
 
 class _MockReminderScheduler extends Mock implements ReminderScheduler {}
 
+class _MockPhoneCalendarSync extends Mock implements PhoneCalendarSyncService {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -63,6 +66,7 @@ void main() {
   late _MockRecurringMaterializer recurringMaterializer;
   late _MockPurchaseToExpenseBridge purchaseToExpenseBridge;
   late _MockReminderScheduler reminderScheduler;
+  late _MockPhoneCalendarSync phoneCalendarSync;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -101,6 +105,9 @@ void main() {
     recurringMaterializer = _MockRecurringMaterializer();
     purchaseToExpenseBridge = _MockPurchaseToExpenseBridge();
     reminderScheduler = _MockReminderScheduler();
+    phoneCalendarSync = _MockPhoneCalendarSync();
+    when(() => phoneCalendarSync.removeAll(signOut: any(named: 'signOut')))
+        .thenAnswer((_) async {});
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -149,6 +156,7 @@ void main() {
     recurringMaterializer,
     purchaseToExpenseBridge,
     reminderScheduler,
+    phoneCalendarSync,
   );
 
   test('initial state is loading', () {
@@ -181,6 +189,47 @@ void main() {
       expect(currentPartnership.isActive, isFalse);
     },
   );
+
+  test(
+    'signing out removes the phone calendar copies before the wipe',
+    () async {
+      final List<String> order = <String>[];
+      when(
+        () => phoneCalendarSync.removeAll(signOut: any(named: 'signOut')),
+      ).thenAnswer((Invocation i) async {
+        order.add('removeAll:${i.namedArguments[#signOut]}');
+        // The links are still there while the copies are removed.
+        order.add('syncState:${(await db.select(db.syncState).get()).length}');
+      });
+      await db
+          .into(db.syncState)
+          .insert(SyncStateCompanion.insert(targetTable: 'lists'));
+
+      final cubit = buildCubit();
+      cubit.start();
+      authController.add(null);
+      await _flush();
+
+      expect(order, <String>['removeAll:true', 'syncState:1']);
+      expect(await db.select(db.syncState).get(), isEmpty);
+    },
+  );
+
+  test('a phone calendar cleanup that hangs never blocks sign-out', () async {
+    final Duration saved = SessionCubit.phoneCleanupTimeout;
+    SessionCubit.phoneCleanupTimeout = const Duration(milliseconds: 10);
+    addTearDown(() => SessionCubit.phoneCleanupTimeout = saved);
+    when(() => phoneCalendarSync.removeAll(signOut: any(named: 'signOut')))
+        .thenAnswer((_) => Completer<void>().future);
+
+    final cubit = buildCubit();
+    cubit.start();
+    authController.add(null);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await _flush();
+
+    expect(cubit.state, const SessionState.signedOut());
+  });
 
   test('user with an empty display name emits needsProfile', () async {
     final cubit = buildCubit();
@@ -411,9 +460,9 @@ void main() {
     expect(currentPartnership.isSolo, isTrue);
     verify(() => syncEngine.start('p1')).called(1);
     verifyNever(() => syncEngine.stop());
-    verifyNever(() => partnershipRepository.create(
-      currency: any(named: 'currency'),
-    ));
+    verifyNever(
+      () => partnershipRepository.create(currency: any(named: 'currency')),
+    );
     expect(await db.listsDao.getLists('p1'), hasLength(1));
   });
 

@@ -79,6 +79,7 @@ PhoneSyncPlan _plan({
   List<PhoneLink> links = const <PhoneLink>[],
   Map<String, DeviceEvent?> reads = const <String, DeviceEvent?>{},
   Map<String, DeviceEvent> markers = const <String, DeviceEvent>{},
+  Set<String> elsewhere = const <String>{},
   bool calendarExists = true,
   bool restore = false,
 }) => planPhoneSync(
@@ -92,6 +93,7 @@ PhoneSyncPlan _plan({
     links: links,
     reads: reads,
     markerCopies: markers,
+    foundElsewhere: elsewhere,
     restoreMissing: restore,
   ),
 );
@@ -343,6 +345,22 @@ void main() {
       final SavePhoneLink save = plan.actions.single as SavePhoneLink;
       expect(save.link.calendarId, 'work');
       expect(save.link.deviceEventId, 'd-e1');
+    });
+
+    test('a copy seen only in another calendar is neither adopted nor '
+        'deleted', () {
+      final Event linked = _event('linked');
+      final Event unlinked = _event('unlinked');
+      final PhoneSyncPlan plan = _plan(
+        events: [linked, unlinked],
+        links: [_link(linked)],
+        reads: {linked.id: null},
+        markers: {unlinked.id: _copyOf(unlinked, calendar: 'shared')},
+        elsewhere: {linked.id, unlinked.id},
+      );
+      expect(plan.actions.whereType<DeleteFromPhone>(), isEmpty);
+      expect(plan.actions.whereType<SavePhoneLink>(), isEmpty);
+      expect(plan.actions.single, isA<CreatePhoneCopy>());
     });
 
     test('a stray copy of an unlinked event is adopted, not duplicated', () {

@@ -158,6 +158,30 @@ class EventsDao extends DatabaseAccessor<AppDatabase> with _$EventsDaoMixin {
     });
   }
 
+  /// Brings back the soft-deleted event with [id] (an undo) and enqueues
+  /// the change, so it comes back for the partner too. Does nothing if the
+  /// event does not exist or is not deleted.
+  Future<void> restoreEvent(String id, DateTime now) async {
+    await transaction(() async {
+      final before = await (select(
+        events,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      if (before == null || before.deletedAt == null) return;
+      await (update(events)..where((t) => t.id.equals(id))).write(
+        EventsCompanion(deletedAt: const Value(null), updatedAt: Value(now)),
+      );
+      final row = await (select(
+        events,
+      )..where((t) => t.id.equals(id))).getSingle();
+      await db.outboxDao.enqueueWrite(
+        tableName: 'events',
+        rowId: id,
+        before: before.toRemoteJson(),
+        after: row.toRemoteJson(),
+      );
+    });
+  }
+
   /// Applies an incoming remote event with last-write-wins semantics.
   /// Never enqueues.
   Future<void> applyRemoteEvent(EventRow row, {bool force = false}) async {

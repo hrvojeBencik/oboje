@@ -9,6 +9,8 @@ import '../../domain/device_calendar_selection.dart';
 import '../../domain/device_calendar_source.dart';
 import '../../../../core/analytics/analytics.dart';
 
+const Object _keepExport = Object();
+
 /// State of the "Phone calendars" setting.
 ///
 /// [enabled] is the user's switch; [access] what the phone currently
@@ -24,6 +26,7 @@ class DeviceCalendarState {
     this.selectedIds = const <String>{},
     this.busy = false,
     this.generation = 0,
+    this.exportCalendarId,
   });
 
   final bool enabled;
@@ -34,6 +37,23 @@ class DeviceCalendarState {
   /// Waiting for the permission prompt or the calendar list.
   final bool busy;
   final int generation;
+
+  /// The calendar Oboje adds its own events to: never offered here and
+  /// never read into the agenda (its events are Oboje's already).
+  final String? exportCalendarId;
+
+  /// [calendars] without the export target.
+  List<DeviceCalendarInfo> get visibleCalendars => <DeviceCalendarInfo>[
+    for (final DeviceCalendarInfo c in calendars)
+      if (c.id != exportCalendarId) c,
+  ];
+
+  /// The calendars the agenda reads: [selectedIds] without the export
+  /// target.
+  Set<String> get shownIds => <String>{
+    for (final String id in selectedIds)
+      if (id != exportCalendarId) id,
+  };
 
   bool get active => enabled && access == DeviceCalendarAccess.granted;
 
@@ -47,6 +67,7 @@ class DeviceCalendarState {
     Set<String>? selectedIds,
     bool? busy,
     int? generation,
+    Object? exportCalendarId = _keepExport,
   }) => DeviceCalendarState(
     enabled: enabled ?? this.enabled,
     access: access ?? this.access,
@@ -54,6 +75,9 @@ class DeviceCalendarState {
     selectedIds: selectedIds ?? this.selectedIds,
     busy: busy ?? this.busy,
     generation: generation ?? this.generation,
+    exportCalendarId: identical(exportCalendarId, _keepExport)
+        ? this.exportCalendarId
+        : exportCalendarId as String?,
   );
 }
 
@@ -79,6 +103,11 @@ class DeviceCalendarCubit extends Cubit<DeviceCalendarState>
   Future<void> _load() async {
     final DeviceCalendarPrefs prefs = await _store.read();
     if (isClosed) return;
+    emit(
+      state.copyWith(
+        exportCalendarId: prefs.exportEnabled ? prefs.exportCalendarId : null,
+      ),
+    );
     if (!_loaded) {
       _loaded = true;
       WidgetsBinding.instance.addObserver(this);
@@ -183,13 +212,26 @@ class DeviceCalendarCubit extends Cubit<DeviceCalendarState>
 
   Future<void> openSystemSettings() => _source.openSystemSettings();
 
+  /// The export now writes to [calendarId] (`null`: export off): hides it
+  /// from the list and the agenda.
+  void setExportCalendar(String? calendarId) {
+    if (isClosed || calendarId == state.exportCalendarId) return;
+    emit(
+      state.copyWith(
+        exportCalendarId: calendarId,
+        generation: state.generation + 1,
+      ),
+    );
+  }
+
   Future<void> _save({
     required bool enabled,
     required Set<String> selected,
   }) async {
     try {
-      await _store.write(
-        DeviceCalendarPrefs(enabled: enabled, selectedIds: selected),
+      await _store.update(
+        (DeviceCalendarPrefs p) =>
+            p.copyWith(enabled: enabled, selectedIds: selected),
       );
     } catch (error) {
       debugPrint('DeviceCalendarCubit: saving failed: $error');

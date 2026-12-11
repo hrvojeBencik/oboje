@@ -213,7 +213,10 @@ class PhoneSyncPlan {
 /// What one run knows. [reads] holds, per Oboje event id, the copy read
 /// back from the phone this run (`null` value: not found); an absent key
 /// was not read (a push-only run, or the read failed). [markerCopies]
-/// holds copies found by url or marker in the phone, by Oboje event id.
+/// holds copies found by url or marker in the target calendar, by Oboje
+/// event id; [foundElsewhere] the Oboje ids whose url or marker turned up
+/// in another calendar (maybe the partner's copy in a shared calendar:
+/// never adopted, but such an event is never deleted either).
 class PhoneSyncInput {
   const PhoneSyncInput({
     required this.now,
@@ -225,6 +228,7 @@ class PhoneSyncInput {
     this.calendarExists = true,
     this.reads = const <String, DeviceEvent?>{},
     this.markerCopies = const <String, DeviceEvent>{},
+    this.foundElsewhere = const <String>{},
     this.restoreMissing = false,
   });
 
@@ -243,6 +247,7 @@ class PhoneSyncInput {
   final List<PhoneLink> links;
   final Map<String, DeviceEvent?> reads;
   final Map<String, DeviceEvent> markerCopies;
+  final Set<String> foundElsewhere;
 
   /// After a pause: copies missing from the phone are added again, never
   /// deleted in Oboje.

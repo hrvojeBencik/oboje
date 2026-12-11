@@ -175,83 +175,103 @@ void main() {
     },
   );
 
-  test(
-    'watchUpcoming keeps an ongoing multi-day event on day 2+ until after endsAt',
-    () async {
-      final DateTime day1 = DateTime(2026, 12, 10);
-      final DateTime day2 = DateTime(2026, 12, 11);
-      final DateTime day5 = DateTime(2026, 12, 14);
-      final DateTime day6 = DateTime(2026, 12, 15);
-      final trip = await repository.addEvent(
-        title: 'Vienna trip',
-        startsAt: day1,
-        endsAt: day5,
-        allDay: true,
-      );
+  test('watchUpcoming keeps an ongoing multi-day event on day 2+ until after endsAt', () async {
+    final DateTime day1 = DateTime(2026, 12, 10);
+    final DateTime day2 = DateTime(2026, 12, 11);
+    final DateTime day5 = DateTime(2026, 12, 14);
+    final DateTime day6 = DateTime(2026, 12, 15);
+    final trip = await repository.addEvent(
+      title: 'Vienna trip',
+      startsAt: day1,
+      endsAt: day5,
+      allDay: true,
+    );
 
-      expect(
-        (await repository.watchUpcoming(day2).first).map((e) => e.id),
-        [trip.id],
-      );
-      expect(
-        (await repository.watchUpcoming(day5).first).map((e) => e.id),
-        [trip.id],
-      );
-      expect(await repository.watchUpcoming(day6).first, isEmpty);
-    },
-  );
+    expect((await repository.watchUpcoming(day2).first).map((e) => e.id), [
+      trip.id,
+    ]);
+    expect((await repository.watchUpcoming(day5).first).map((e) => e.id), [
+      trip.id,
+    ]);
+    expect(await repository.watchUpcoming(day6).first, isEmpty);
+  });
 
-  test(
-    'all-day events store 12:00 UTC in Drift, expose local midnight, and '
-    'stay on the right side of watchUpcoming / watchPast all day',
-    () async {
-      final created = await repository.addEvent(
-        title: 'Holiday',
-        startsAt: DateTime(2026, 12, 15),
-        endsAt: DateTime(2026, 12, 17),
-        allDay: true,
-        repeatRule: RepeatRule.yearly,
-        repeatUntil: DateTime(2028, 12, 31),
-      );
-      // Domain entity exposes local midnight.
-      expect(created.startsAt, DateTime(2026, 12, 15));
-      expect(created.endsAt, DateTime(2026, 12, 17));
-      expect(created.repeatUntil, DateTime(2028, 12, 31));
+  test('all-day events store 12:00 UTC in Drift, expose local midnight, and '
+      'stay on the right side of watchUpcoming / watchPast all day', () async {
+    final created = await repository.addEvent(
+      title: 'Holiday',
+      startsAt: DateTime(2026, 12, 15),
+      endsAt: DateTime(2026, 12, 17),
+      allDay: true,
+      repeatRule: RepeatRule.yearly,
+      repeatUntil: DateTime(2028, 12, 31),
+    );
+    // Domain entity exposes local midnight.
+    expect(created.startsAt, DateTime(2026, 12, 15));
+    expect(created.endsAt, DateTime(2026, 12, 17));
+    expect(created.repeatUntil, DateTime(2028, 12, 31));
 
-      // Raw Drift row stores 12:00 UTC (immune to timezone shifts).
-      final raw = (await db.eventsDao.getEvent(created.id))!;
-      expect(raw.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
-      expect(raw.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
-      expect(raw.repeatUntil?.toUtc(), DateTime.utc(2028, 12, 31, 12));
+    // Raw Drift row stores 12:00 UTC (immune to timezone shifts).
+    final raw = (await db.eventsDao.getEvent(created.id))!;
+    expect(raw.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
+    expect(raw.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
+    expect(raw.repeatUntil?.toUtc(), DateTime.utc(2028, 12, 31, 12));
 
-      // Even late in the day (after 12:00 UTC), a same-day one-off all-day
-      // event is still upcoming and not in past.
-      final single = await repository.addEvent(
-        title: 'Birthday',
-        startsAt: DateTime(2026, 12, 15),
-        allDay: true,
-      );
-      final lateOnDay = DateTime(2026, 12, 15, 23, 30);
-      expect(
-        (await repository.watchUpcoming(lateOnDay).first).map((e) => e.id),
-        contains(single.id),
-      );
-      expect(
-        (await repository.watchPast(lateOnDay).first).map((e) => e.id),
-        isNot(contains(single.id)),
-      );
-      expect(
-        (await repository.watchPast(DateTime(2026, 12, 16, 0, 1)).first)
-            .map((e) => e.id),
-        contains(single.id),
-      );
+    // Even late in the day (after 12:00 UTC), a same-day one-off all-day
+    // event is still upcoming and not in past.
+    final single = await repository.addEvent(
+      title: 'Birthday',
+      startsAt: DateTime(2026, 12, 15),
+      allDay: true,
+    );
+    final lateOnDay = DateTime(2026, 12, 15, 23, 30);
+    expect(
+      (await repository.watchUpcoming(lateOnDay).first).map((e) => e.id),
+      contains(single.id),
+    );
+    expect(
+      (await repository.watchPast(lateOnDay).first).map((e) => e.id),
+      isNot(contains(single.id)),
+    );
+    expect(
+      (await repository.watchPast(DateTime(2026, 12, 16, 0, 1)).first).map(
+        (e) => e.id,
+      ),
+      contains(single.id),
+    );
 
-      // Editing title only preserves exact 12:00 UTC dates.
-      await repository.updateEvent(created.id, title: 'Winter holiday');
-      final rawAfter = (await db.eventsDao.getEvent(created.id))!;
-      expect(rawAfter.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
-      expect(rawAfter.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
-      expect(rawAfter.repeatUntil?.toUtc(), DateTime.utc(2028, 12, 31, 12));
-    },
-  );
+    // Editing title only preserves exact 12:00 UTC dates.
+    await repository.updateEvent(created.id, title: 'Winter holiday');
+    final rawAfter = (await db.eventsDao.getEvent(created.id))!;
+    expect(rawAfter.startsAt.toUtc(), DateTime.utc(2026, 12, 15, 12));
+    expect(rawAfter.endsAt?.toUtc(), DateTime.utc(2026, 12, 17, 12));
+    expect(rawAfter.repeatUntil?.toUtc(), DateTime.utc(2028, 12, 31, 12));
+  });
+
+  test('restoreEvent brings a deleted event back and sends it out', () async {
+    final event = await repository.addEvent(
+      title: 'Dinner',
+      startsAt: now.add(const Duration(days: 2)),
+    );
+    await repository.deleteEvent(event.id);
+    expect(await repository.watchEvent(event.id).first, isNull);
+    final int before = (await db.outboxDao.pending(limit: 100)).length;
+
+    await repository.restoreEvent(event.id);
+
+    expect((await repository.watchEvent(event.id).first)?.title, 'Dinner');
+    final pending = await db.outboxDao.pending(limit: 100);
+    expect(pending.length, greaterThan(before));
+    expect(pending.last.payload, contains('"deleted_at":null'));
+  });
+
+  test('restoreEvent leaves a live event alone', () async {
+    final event = await repository.addEvent(
+      title: 'Dinner',
+      startsAt: now.add(const Duration(days: 2)),
+    );
+    final int before = (await db.outboxDao.pending(limit: 100)).length;
+    await repository.restoreEvent(event.id);
+    expect((await db.outboxDao.pending(limit: 100)).length, before);
+  });
 }

@@ -204,6 +204,7 @@ class AppDatabase extends _$AppDatabase {
         recurringRules,
         events,
         thanks,
+        phoneCalendarLinks,
         outbox,
       ]) {
         await delete(table).go();

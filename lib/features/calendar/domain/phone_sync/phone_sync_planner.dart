@@ -26,7 +26,8 @@ bool phoneDeletionsAllowed(int vanished, int checked) =>
 ///   deletion of the whole series comes back.
 /// - A copy missing from the phone deletes the Oboje event only when the
 ///   calendar exists, the event has not ended, the copy is not found by id
-///   or by its marker, Oboje did not change it, and fewer than max(3,
+///   or by its marker in any calendar, Oboje did not change it, and fewer
+///   than max(3,
 ///   20 %) of the checked copies vanished. Anything else keeps the event.
 PhoneSyncPlan planPhoneSync(PhoneSyncInput input) {
   if (!input.calendarExists) {
@@ -96,7 +97,7 @@ PhoneSyncPlan planPhoneSync(PhoneSyncInput input) {
       continue;
     }
     final DeviceEvent? stray = input.markerCopies[event.id];
-    if (stray != null) {
+    if (stray != null && stray.calendarId == input.calendarId) {
       // A copy from before a reinstall (or an interrupted run): adopt it
       // and let Oboje's version win.
       final PhoneLink adopted = PhoneLink(
@@ -154,6 +155,8 @@ _LinkStep _planLinked(
     final bool keep =
         input.restoreMissing || obojeChanged || !event.isEditableBy(input.me);
     if (keep) return _LinkStep(action: RecreatePhoneCopy(event, link));
+    // A copy of it in another calendar: not clearly deleted, keep it.
+    if (input.foundElsewhere.contains(event.id)) return const _LinkStep();
     if (obojeHasEnded(event, input.now)) {
       return _LinkStep(action: ForgetPhoneLink(link));
     }

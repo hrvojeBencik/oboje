@@ -11,6 +11,7 @@ import 'package:oboje_app/features/attachments/data/attachment_uploader.dart';
 import 'package:oboje_app/features/auth/domain/entities/auth_user.dart';
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart';
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart';
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
@@ -41,6 +42,8 @@ class _MockPurchaseToExpenseBridge extends Mock
 
 class _MockReminderScheduler extends Mock implements ReminderScheduler {}
 
+class _MockPhoneCalendarSync extends Mock implements PhoneCalendarSyncService {}
+
 /// Lets buffered stream events and the `await`s inside `SessionCubit`'s
 /// handlers drain before we assert on `cubit.state` / verify mock calls.
 Future<void> _flush() async {
@@ -59,6 +62,7 @@ void main() {
   late _MockRecurringMaterializer recurringMaterializer;
   late _MockPurchaseToExpenseBridge purchaseToExpenseBridge;
   late _MockReminderScheduler reminderScheduler;
+  late _MockPhoneCalendarSync phoneCalendarSync;
   late CurrentPartnership currentPartnership;
   late AppDatabase db;
   late StreamController<AuthUser?> authController;
@@ -101,6 +105,9 @@ void main() {
     recurringMaterializer = _MockRecurringMaterializer();
     purchaseToExpenseBridge = _MockPurchaseToExpenseBridge();
     reminderScheduler = _MockReminderScheduler();
+    phoneCalendarSync = _MockPhoneCalendarSync();
+    when(() => phoneCalendarSync.removeAll(signOut: any(named: 'signOut')))
+        .thenAnswer((_) async {});
     currentPartnership = CurrentPartnership();
     db = AppDatabase.forTesting();
 
@@ -149,6 +156,7 @@ void main() {
     recurringMaterializer,
     purchaseToExpenseBridge,
     reminderScheduler,
+    phoneCalendarSync,
   );
 
   test('profile + active partnership already mirrored in Drift emit ready '
