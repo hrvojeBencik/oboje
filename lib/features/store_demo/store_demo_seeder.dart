@@ -4,6 +4,7 @@ import '../../core/db/app_database.dart';
 import '../../core/db/converters.dart';
 import '../../core/db/date_only.dart';
 import 'demo_strings/demo_strings.dart';
+import 'store_demo.dart';
 import 'store_demo_ids.dart';
 
 /// Writes the believable demo couple's data (Ana and Luka) through the
@@ -76,6 +77,7 @@ class StoreDemoSeeder {
         connectedAt: connected,
         createdAt: connected,
         updatedAt: connected,
+        plusUntil: StoreDemo.plus ? _now.add(const Duration(days: 365)) : null,
       ),
     );
   }
