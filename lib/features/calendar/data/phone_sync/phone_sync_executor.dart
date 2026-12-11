@@ -70,10 +70,9 @@ class PhoneSyncExecutor {
       case DeleteFromPhone(:final Event event, :final PhoneLink link):
         await _deleteInOboje(event, link);
       case UpdatePhoneCopy():
-        await _update(action);
+        if (await _update(action)) counts.updated++;
       case RecreatePhoneCopy(:final Event event, :final PhoneLink link):
-        await deleteCopy(link, stage: 'delete');
-        if (await _create(event)) counts.created++;
+        if (await _recreate(event, link, stage: 'delete')) counts.created++;
       case CreatePhoneCopy(:final Event event):
         if (await _create(event)) counts.created++;
     }
@@ -90,17 +89,47 @@ class PhoneSyncExecutor {
 
   /// Deletes the copy [link] points at (a series as a whole). True when it
   /// is gone from the phone afterwards.
-  Future<bool> deleteCopy(PhoneLink link, {required String stage}) async {
+  Future<bool> deleteCopy(PhoneLink link, {required String stage}) async =>
+      (await _deleteCopy(link, stage: stage)).gone;
+
+  /// [deleteCopy], also handing back the copy's notes as they were.
+  Future<({bool gone, String? notes})> _deleteCopy(
+    PhoneLink link, {
+    required String stage,
+  }) async {
+    String? notes;
     try {
       final DeviceEvent? copy = await source.getEvent(link.deviceEventId);
-      if (copy == null) return true;
+      if (copy == null) return (gone: true, notes: null);
+      notes = copy.description;
       await source.deleteEvent(copy.eventId, recurring: copy.isRecurring);
-      return true;
+      return (gone: true, notes: notes);
     } on DeviceCalendarFailure catch (failure) {
-      if (failure.kind == DeviceCalendarFailureKind.notFound) return true;
+      if (failure.kind == DeviceCalendarFailureKind.notFound) {
+        return (gone: true, notes: notes);
+      }
       _fail(failure, stage);
-      return false;
+      return (gone: false, notes: notes);
     }
+  }
+
+  /// Writes [event] as a new copy in place of the one [link] points at,
+  /// keeping the user's lines in its notes ([notes] when the old copy has
+  /// none to read). When the old copy cannot be deleted nothing is created
+  /// (it would stay behind as a duplicate) and the link is kept for the
+  /// next run.
+  Future<bool> _recreate(
+    Event event,
+    PhoneLink link, {
+    required String stage,
+    String? notes,
+  }) async {
+    final ({bool gone, String? notes}) old = await _deleteCopy(
+      link,
+      stage: stage,
+    );
+    if (!old.gone) return false;
+    return _create(event, notes: old.notes ?? notes);
   }
 
   /// The fingerprint of the copy [deviceEventId] as the phone now has it,
@@ -129,8 +158,8 @@ class PhoneSyncExecutor {
     );
   }
 
-  Future<bool> _create(Event event) async {
-    final DeviceEventDraft draft = deviceDraftFor(event);
+  Future<bool> _create(Event event, {String? notes}) async {
+    final DeviceEventDraft draft = deviceDraftFor(event, notes: notes);
     try {
       final String id = await source.createEvent(calendarId, draft);
       await links.save(
@@ -155,7 +184,8 @@ class PhoneSyncExecutor {
     }
   }
 
-  Future<void> _update(UpdatePhoneCopy action) async {
+  /// Rewrites the copy; true when the phone has [action]'s version now.
+  Future<bool> _update(UpdatePhoneCopy action) async {
     final Event event = action.event;
     final PhoneLink link = action.link;
     final DeviceEventDraft full = deviceDraftFor(event, notes: action.notes);
@@ -170,9 +200,7 @@ class PhoneSyncExecutor {
             repeat: full.repeat,
           );
     if (action.mode == PhoneUpdateMode.recreate) {
-      await deleteCopy(link, stage: 'update');
-      if (await _create(event)) counts.updated++;
-      return;
+      return _recreate(event, link, stage: 'update', notes: action.notes);
     }
     try {
       if (action.mode == PhoneUpdateMode.series) {
@@ -185,12 +213,10 @@ class PhoneSyncExecutor {
           failure.kind == DeviceCalendarFailureKind.invalid) {
         // Gone, or a change the phone cannot make in place: Oboje wins,
         // the copy is written again.
-        await deleteCopy(link, stage: 'update');
-        if (await _create(event)) counts.updated++;
-        return;
+        return _recreate(event, link, stage: 'update', notes: action.notes);
       }
       _fail(failure, 'update');
-      return;
+      return false;
     }
     await links.save(
       link.copyWith(
@@ -199,7 +225,7 @@ class PhoneSyncExecutor {
         syncedAt: now,
       ),
     );
-    counts.updated++;
+    return true;
   }
 
   Future<void> _applyEdit(ApplyPhoneEdit action) async {
@@ -220,8 +246,22 @@ class PhoneSyncExecutor {
     } on StateError {
       return; // Deleted in Oboje meanwhile: the next run removes the copy.
     }
-    await links.save(action.link);
     counts.edits++;
+    if (action.writeNotes) {
+      // The copy lost its marker: written again as Oboje now has it (the
+      // same fields the phone shows) with the marker back in its notes.
+      final bool written = await _update(
+        UpdatePhoneCopy(
+          p.applyTo(event),
+          action.link,
+          PhoneUpdateMode.oneOff,
+          writeNotes: true,
+          notes: action.notes,
+        ),
+      );
+      if (written) return;
+    }
+    await links.save(action.link);
   }
 
   Future<void> _deleteInOboje(Event event, PhoneLink link) async {

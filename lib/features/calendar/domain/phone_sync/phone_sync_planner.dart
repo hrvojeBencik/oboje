@@ -190,24 +190,33 @@ _LinkStep _planLinked(
     );
   }
   if (!phoneChanged) return _LinkStep(relinked: relinked);
+  // Oboje's version written back over the phone's, with the marker again
+  // when it was lost (the user's other lines in the notes stay).
+  final UpdatePhoneCopy pushBack = UpdatePhoneCopy(
+    event,
+    current,
+    _mode(event, current, copy),
+    writeNotes: lostMarker,
+    notes: copy.description,
+  );
   final PhoneSyncFields? last = PhoneSyncFields.decodeDevice(link.deviceFp);
   if (repeats || copy.isRecurring) {
-    // One-way: the phone's series edits stay in the phone.
-    return _LinkStep(relinked: relinked);
-  }
-  if (last == null || !event.isEditableBy(input.me)) {
+    // One-way: the phone's series edits stay in the phone. But a copy that
+    // lost its marker could not be told apart from the user's own events
+    // again (Google does not sync the url), so then Oboje's series is
+    // written back with the marker.
+    final bool sameKind = repeats == copy.isRecurring;
     return _LinkStep(
       relinked: relinked,
-      action: UpdatePhoneCopy(
-        event,
-        current,
-        _mode(event, current, copy),
-        writeNotes: lostMarker,
-        notes: copy.description,
-      ),
+      action: lostMarker && sameKind ? pushBack : null,
     );
   }
+  if (last == null || !event.isEditableBy(input.me)) {
+    return _LinkStep(relinked: relinked, action: pushBack);
+  }
   final ObojePatch patch = obojePatchFromPhone(event, last, copy);
+  // Nothing Oboje takes (an emptied title): the phone gets Oboje's back.
+  if (patch.isEmpty) return _LinkStep(relinked: relinked, action: pushBack);
   final Event after = patch.applyTo(event);
   return _LinkStep(
     action: ApplyPhoneEdit(
@@ -218,6 +227,8 @@ _LinkStep _planLinked(
         deviceFp: deviceFp,
         syncedAt: input.now,
       ),
+      writeNotes: lostMarker,
+      notes: copy.description,
     ),
   );
 }
@@ -262,7 +273,10 @@ ObojePatch obojePatchFromPhone(
     endsAt = lastDay.isAfter(startsAt) ? lastDay : null;
   } else if (timesChanged) {
     startsAt = copy.start;
-    if (endChanged || allDayChanged) {
+    // Without an end, Oboje's end follows the start: moving only the start
+    // in the phone must keep the end the phone shows, so it counts as an
+    // end change too.
+    if (endChanged || allDayChanged || event.endsAt == null) {
       final Duration length = copy.end.difference(copy.start);
       final bool defaultHour =
           !event.allDay &&

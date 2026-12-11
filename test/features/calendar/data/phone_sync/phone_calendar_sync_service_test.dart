@@ -313,6 +313,49 @@ void main() {
       expect(h.tracked(AnalyticsEvent.phoneCalendarDeleteUndone), hasLength(1));
     });
 
+    test('an emptied title in the phone gets Oboje\'s back and sends '
+        'nothing', () async {
+      final Event dinner = await h.add('Dinner');
+      await h.settle();
+      await enableNew();
+      final int outbox = await h.outboxCount();
+
+      (await copyFor(dinner.id)).title = '';
+      await h.service.syncNow();
+      await h.settle();
+
+      expect((await copyFor(dinner.id)).title, 'Dinner');
+      expect((await h.event(dinner.id))!.title, 'Dinner');
+      expect(await h.outboxCount(), outbox);
+      expect(h.tracked(AnalyticsEvent.phoneCalendarPulled), isEmpty);
+    });
+
+    test('an edit that also cleared the notes is pulled and the marker '
+        'written back, keeping the user\'s lines', () async {
+      final Event dinner = await h.add('Dinner');
+      await h.settle();
+      await enableNew();
+
+      (await copyFor(dinner.id))
+        ..title = 'Supper'
+        ..description = 'Bring wine'
+        ..url = null;
+      await h.service.syncNow();
+      await h.settle();
+
+      expect((await h.event(dinner.id))!.title, 'Supper');
+      final FakePhoneEvent copy = await copyFor(dinner.id);
+      expect(copy.title, 'Supper');
+      expect(
+        copy.description,
+        'Bring wine\nOboje · oboje://calendar?event=${dinner.id}',
+      );
+      final int writes = h.phone.writes.length;
+      await h.service.syncNow();
+      await h.settle();
+      expect(h.phone.writes.length, writes, reason: 'no echo');
+    });
+
     test('a copy that moved to another calendar is not a deletion', () async {
       final Event dinner = await h.add('Dinner');
       await h.settle();
@@ -486,6 +529,28 @@ void main() {
       expect(h.phone.writes, contains('series:${copy.eventId}'));
     });
 
+    test('a series edited in the phone with its notes cleared gets its '
+        'marker back', () async {
+      final Event gym = await h.add('Gym', rule: RepeatRule.weekly);
+      await h.settle();
+      await enableNew();
+
+      (await copyFor(gym.id))
+        ..title = 'Gym (phone)'
+        ..description = 'Bring towel'
+        ..url = null;
+      await h.service.syncNow();
+      await h.settle();
+
+      final FakePhoneEvent copy = await copyFor(gym.id);
+      expect(copy.isRecurring, isTrue);
+      expect(
+        copy.description,
+        'Bring towel\nOboje · oboje://calendar?event=${gym.id}',
+      );
+      expect((await h.event(gym.id))!.title, 'Gym', reason: 'one-way');
+    });
+
     test(
       'deleting the whole series in the phone deletes it in Oboje',
       () async {
@@ -517,6 +582,52 @@ void main() {
         final PhoneLink link = await h.linkOf(gym.id);
         expect(link.deviceEventId, isNot(before));
         expect(h.phone.stored, isNot(contains(before)));
+        expect(h.copyOf(link.deviceEventId).repeat, isNotNull);
+      },
+    );
+
+    test('writing a copy again keeps the user\'s notes', () async {
+      final Event gym = await h.add('Gym');
+      await h.settle();
+      await enableNew();
+      final FakePhoneEvent old = await copyFor(gym.id);
+      old.description = 'Locker 12\n${old.description}';
+      await h.service.syncNow();
+      await h.settle();
+
+      await h.repo.updateEvent(gym.id, repeatRule: RepeatRule.weekly);
+      await h.settle();
+
+      expect(
+        (await copyFor(gym.id)).description,
+        'Locker 12\nOboje · oboje://calendar?event=${gym.id}',
+      );
+    });
+
+    test(
+      'when the old copy cannot be deleted no second copy is made',
+      () async {
+        final Event gym = await h.add('Gym');
+        await h.settle();
+        final String calendar = await enableNew();
+        final String before = (await h.linkOf(gym.id)).deviceEventId;
+
+        h.phone.failNext['delete'] = DeviceCalendarFailureKind.other;
+        await h.repo.updateEvent(gym.id, repeatRule: RepeatRule.weekly);
+        await h.settle();
+
+        expect(h.phone.storedIn(calendar), hasLength(1));
+        expect((await h.linkOf(gym.id)).deviceEventId, before);
+        expect(h.tracked(AnalyticsEvent.phoneCalendarError).single.props, {
+          'stage': 'update',
+        });
+
+        // The next run tries again.
+        await h.service.syncNow();
+        await h.settle();
+        final PhoneLink link = await h.linkOf(gym.id);
+        expect(link.deviceEventId, isNot(before));
+        expect(h.phone.storedIn(calendar), hasLength(1));
         expect(h.copyOf(link.deviceEventId).repeat, isNotNull);
       },
     );

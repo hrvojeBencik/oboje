@@ -99,6 +99,20 @@ void main() {
     expect(after.endsAt, DateTime(2026, 3, 20, 22));
   });
 
+  test('moving only the start of an event without an end keeps the end the '
+      'phone shows', () {
+    // 19:00 without an end is 19:00-20:00 in the phone; the start moved to
+    // 19:30 there, the end stayed.
+    final Event e = _event();
+    final (ObojePatch p, Event after) = _pull(
+      e,
+      _copy(e, start: DateTime(2026, 3, 20, 19, 30)),
+    );
+    expect(p.timesChanged, isTrue);
+    expect(after.startsAt, DateTime(2026, 3, 20, 19, 30));
+    expect(after.endsAt, DateTime(2026, 3, 20, 20));
+  });
+
   test('moving only the start keeps the end', () {
     final Event e = _event(end: DateTime(2026, 3, 20, 22));
     final (_, Event after) = _pull(

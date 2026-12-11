@@ -43,6 +43,7 @@ DeviceEvent _copyOf(
   bool? allDay,
   String? location,
   bool marker = true,
+  String? notes,
   bool canceled = false,
 }) {
   final DeviceEventDraft d = deviceDraftFor(e);
@@ -56,7 +57,7 @@ DeviceEvent _copyOf(
     end: end ?? d.end,
     allDay: allDay ?? d.allDay,
     location: location ?? d.location,
-    description: marker ? d.description : null,
+    description: marker ? d.description : notes,
     url: marker ? d.url : null,
     isRecurring: d.repeat != null,
     canceled: canceled,
@@ -320,6 +321,50 @@ void main() {
       final UpdatePhoneCopy update = plan.actions.single as UpdatePhoneCopy;
       expect(update.writeNotes, isTrue);
       expect(update.mode, PhoneUpdateMode.oneOff);
+    });
+
+    test('an emptied title in the phone is not pulled: Oboje\'s goes back', () {
+      final Event e = _event('e1');
+      final PhoneSyncPlan plan = _plan(
+        events: [e],
+        links: [_link(e)],
+        reads: {e.id: _copyOf(e, title: '  ')},
+      );
+      final UpdatePhoneCopy update = plan.actions.single as UpdatePhoneCopy;
+      expect(update.event.title, 'Dinner');
+      expect(update.mode, PhoneUpdateMode.oneOff);
+      expect(update.writeNotes, isFalse);
+    });
+
+    test('a phone edit that also lost the marker writes the marker back', () {
+      final Event e = _event('e1');
+      final PhoneSyncPlan plan = _plan(
+        events: [e],
+        links: [_link(e)],
+        reads: {
+          e.id: _copyOf(e, title: 'Lunch', marker: false, notes: 'Bring wine'),
+        },
+      );
+      final ApplyPhoneEdit apply = plan.actions.single as ApplyPhoneEdit;
+      expect(apply.patch.title, 'Lunch');
+      expect(apply.writeNotes, isTrue);
+      expect(apply.notes, 'Bring wine');
+    });
+
+    test('a series edited in the phone that lost its marker gets Oboje\'s '
+        'series back with the marker, keeping the notes', () {
+      final Event e = _event('e1', rule: RepeatRule.weekly);
+      final PhoneSyncPlan plan = _plan(
+        events: [e],
+        links: [_link(e)],
+        reads: {
+          e.id: _copyOf(e, title: 'Gym!', marker: false, notes: 'Bring towel'),
+        },
+      );
+      final UpdatePhoneCopy update = plan.actions.single as UpdatePhoneCopy;
+      expect(update.mode, PhoneUpdateMode.series);
+      expect(update.writeNotes, isTrue);
+      expect(update.notes, 'Bring towel');
     });
 
     test('a copy found under a new id is relinked, not deleted', () {
