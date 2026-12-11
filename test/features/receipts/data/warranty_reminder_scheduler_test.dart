@@ -266,4 +266,25 @@ void main() {
     expect(gateway.requestPermissionCallCount, 1);
     expect(gateway.scheduled, hasLength(1));
   });
+
+  test(
+    'after stop() a reschedule (resume/locale hook) schedules nothing',
+    () async {
+      setSession();
+      await insertExpense(
+        'tx-stop',
+        warrantyUntil: DateTime(2027, 3, 15),
+        note: 'Phone',
+      );
+      scheduler.start();
+      await scheduler.reschedule();
+      expect(gateway.scheduled, hasLength(1));
+
+      await scheduler.stop();
+      expect(gateway.scheduled, isEmpty);
+      await scheduler.reschedule();
+
+      expect(gateway.scheduled, isEmpty);
+    },
+  );
 }

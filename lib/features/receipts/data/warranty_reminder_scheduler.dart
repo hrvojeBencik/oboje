@@ -52,6 +52,9 @@ class WarrantyReminderScheduler {
   final Duration _debounceDuration;
 
   bool _started = false;
+
+  /// True after [stop]; in-flight and queued plans must not schedule anything.
+  bool _stopped = false;
   String? _attachedPartnershipId;
   StreamSubscription<List<WarrantyTransactionRow>>? _sub;
   Timer? _debounceTimer;
@@ -62,6 +65,7 @@ class WarrantyReminderScheduler {
   void start() {
     if (_started) return;
     _started = true;
+    _stopped = false;
     _current.partnershipIdListenable.addListener(_onSessionChanged);
     _plus.listenable.addListener(_onPlusChanged);
     _onSessionChanged();
@@ -73,6 +77,7 @@ class WarrantyReminderScheduler {
     _current.partnershipIdListenable.removeListener(_onSessionChanged);
     _plus.listenable.removeListener(_onPlusChanged);
     _started = false;
+    _stopped = true;
     _detachStream();
     try {
       await _enqueue(_cancelOwn);
@@ -155,14 +160,17 @@ class WarrantyReminderScheduler {
   }
 
   Future<void> _plan() async {
+    if (_stopped) return;
     await _cancelOwn();
     final String? partnershipId = _current.partnershipId;
-    if (partnershipId == null || !_plus.canUseReceipts) return;
+    if (_stopped || partnershipId == null || !_plus.canUseReceipts) return;
 
     final List<WarrantyTransactionRow> rows =
         _latestRows ??
         await _db.attachmentsDao.getWarrantyTransactions(partnershipId);
-    if (_current.partnershipId != partnershipId || !_plus.canUseReceipts) {
+    if (_stopped ||
+        _current.partnershipId != partnershipId ||
+        !_plus.canUseReceipts) {
       return;
     }
 
@@ -186,7 +194,9 @@ class WarrantyReminderScheduler {
     );
 
     for (int i = 0; i < planned.length; i++) {
-      if (_current.partnershipId != partnershipId || !_plus.canUseReceipts) {
+      if (_stopped ||
+          _current.partnershipId != partnershipId ||
+          !_plus.canUseReceipts) {
         await _cancelOwn();
         return;
       }
