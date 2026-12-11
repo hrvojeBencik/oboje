@@ -37,38 +37,38 @@ class ReceiptsFilterBar extends StatelessWidget {
 
     return SizedBox(
       height: AppSizing.buttonSmall,
-      child: ListView(
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        children: [
-          AppChip(
-            key: const Key('receiptsMonthChip'),
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: monthLabel,
-            selected: selectedMonth != null,
-            onTap: () => showReceiptMonthPickerSheet(
-              context,
-              months: months,
-              selectedMonth: selectedMonth,
-              onSelected: onMonthSelected,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.space2),
-          AppChip(
-            key: const Key('receiptsCategoryAllChip'),
-            label: l10n.filterAll,
-            selected: selectedCategoryId == null,
-            onTap: () => onCategorySelected(null),
-          ),
-          for (final Category category in categories) ...[
-            const SizedBox(width: AppSpacing.space2),
+        child: Row(
+          spacing: AppSpacing.space2,
+          children: [
             AppChip(
-              key: Key('receiptsCategory_${category.id}'),
-              label: category.name,
-              selected: category.id == selectedCategoryId,
-              onTap: () => onCategorySelected(category.id),
+              key: const Key('receiptsMonthChip'),
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: monthLabel,
+              selected: selectedMonth != null,
+              onTap: () => showReceiptMonthPickerSheet(
+                context,
+                months: months,
+                selectedMonth: selectedMonth,
+                onSelected: onMonthSelected,
+              ),
             ),
+            AppChip(
+              key: const Key('receiptsCategoryAllChip'),
+              label: l10n.filterAll,
+              selected: selectedCategoryId == null,
+              onTap: () => onCategorySelected(null),
+            ),
+            for (final Category category in categories)
+              AppChip(
+                key: Key('receiptsCategory_${category.id}'),
+                label: category.name,
+                selected: category.id == selectedCategoryId,
+                onTap: () => onCategorySelected(category.id),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }

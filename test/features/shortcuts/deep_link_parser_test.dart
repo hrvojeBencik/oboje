@@ -57,6 +57,15 @@ void main() {
         _p('oboje://calendar?event=E1'),
         const OpenCalendarAction(eventId: 'E1'),
       );
+      expect(_p('oboje://receipts'), const OpenReceiptsAction());
+      expect(
+        _p('oboje://receipts?transaction=T1'),
+        const OpenReceiptsAction(transactionId: 'T1'),
+      );
+      expect(
+        _p('oboje://receipts?transaction=T1&from=warranty'),
+        const OpenReceiptsAction(transactionId: 'T1'),
+      );
     });
 
     test('ignores other schemes and unknown actions', () {

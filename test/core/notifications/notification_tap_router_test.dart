@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/app.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/config/app_config.dart';
 import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
 import 'package:oboje_app/core/di/injection.dart';
@@ -26,7 +27,10 @@ import 'package:oboje_app/features/pairing/domain/repositories/partnership_repos
 import 'package:oboje_app/features/profile/domain/entities/profile.dart';
 import 'package:oboje_app/features/profile/domain/repositories/profile_repository.dart';
 import 'package:oboje_app/features/push/data/push_coordinator.dart';
+import 'package:oboje_app/features/receipts/domain/warranty_notification.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+
+import '../../support/plus_test_support.dart';
 
 /// Notification taps in the whole app. Which link opens what is covered by
 /// `test/features/push/push_tap_routing_test.dart`.
@@ -137,4 +141,48 @@ void main() {
 
     await teardownTree(tester);
   });
+
+  testWidgets(
+    'warranty reminder tap tracks warranty.reminder_opened and opens Receipts',
+    (tester) async {
+      final List<AnalyticsRecord> events = <AnalyticsRecord>[];
+      Analytics.debugRecorder = events.add;
+      addTearDown(() => Analytics.debugRecorder = null);
+      usePlus(plus: true);
+
+      getIt<NotificationTapRouter>().start();
+      await tester.pumpWidget(const ObojeApp());
+      signIn();
+      getIt<SessionCubit>().start();
+      await tester.pumpAndSettle();
+
+      tap(warrantyNotificationPayload('tx-warranty-1'));
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(top(), ReceiptsRoute.name);
+      expect(
+        events.where((e) => e.type == AnalyticsEvent.warrantyReminderOpened),
+        hasLength(1),
+      );
+      expect(
+        events.where(
+          (e) =>
+              e.type == AnalyticsEvent.notificationOpened &&
+              e.props?['kind'] == 'warranty',
+        ),
+        hasLength(1),
+      );
+      expect(
+        events.where(
+          (e) =>
+              e.type == AnalyticsEvent.receiptsOpened &&
+              e.props?['source'] == 'notification',
+        ),
+        hasLength(1),
+      );
+
+      await teardownTree(tester);
+    },
+  );
 }
