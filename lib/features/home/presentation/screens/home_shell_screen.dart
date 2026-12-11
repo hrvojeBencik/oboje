@@ -10,6 +10,7 @@ import '../../../../core/router/root_navigator.dart';
 import '../../../../core/sync/sync_engine.dart';
 import '../../../../core/sync/sync_status.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import '../../../../features/calendar/presentation/selected_calendar_day.dart';
 import '../../../../features/calendar/presentation/widgets/add_event_sheet.dart';
 import '../../../../features/finance/domain/entities/transaction.dart';
@@ -78,6 +79,32 @@ class HomeShellScreen extends StatefulWidget {
 
 class _HomeShellScreenState extends State<HomeShellScreen> {
   final ValueNotifier<bool> _quickAddOpen = ValueNotifier<bool>(false);
+
+  /// The Calendar tab's index.
+  static const int _calendarTab = 3;
+  TabsRouter? _tabs;
+  int? _tabIndex;
+
+  /// Follows [tabs] so opening the Calendar tab (by tap, deep link or
+  /// shortcut) asks the phone calendar sync for the phone's changes; the
+  /// tabs stay mounted, so the tab itself cannot tell.
+  void _followTabs(TabsRouter tabs) {
+    if (identical(tabs, _tabs)) return;
+    _tabs?.removeListener(_onTabChanged);
+    _tabs = tabs..addListener(_onTabChanged);
+    _tabIndex = tabs.activeIndex;
+  }
+
+  void _onTabChanged() {
+    final int? index = _tabs?.activeIndex;
+    if (index == _tabIndex) return;
+    _tabIndex = index;
+    if (index == _calendarTab &&
+        getIt.isRegistered<PhoneCalendarSyncService>()) {
+      // Rate-limited by the service.
+      getIt<PhoneCalendarSyncService>().requestPull();
+    }
+  }
 
   @override
   void initState() {
@@ -169,6 +196,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
 
   @override
   void dispose() {
+    _tabs?.removeListener(_onTabChanged);
     _quickAddOpen.dispose();
     super.dispose();
   }
@@ -187,6 +215,7 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
       ],
       builder: (BuildContext context, Widget child) {
         final TabsRouter tabsRouter = AutoTabsRouter.of(context);
+        _followTabs(tabsRouter);
         return Scaffold(
           body: _ShellSyncStatusBar(child: child),
           bottomNavigationBar: ValueListenableBuilder<bool>(
@@ -197,8 +226,8 @@ class _HomeShellScreenState extends State<HomeShellScreen> {
               onFabPressed: () => _openQuickAdd(
                 context,
                 _quickAddOpen,
-                // Index 3 is Calendar: respect the day picked on the strip.
-                calendarDay: tabsRouter.activeIndex == 3
+                // Respect the day picked on the Calendar tab's strip.
+                calendarDay: tabsRouter.activeIndex == _calendarTab
                     ? getIt<SelectedCalendarDayStore>().day
                     : null,
               ),

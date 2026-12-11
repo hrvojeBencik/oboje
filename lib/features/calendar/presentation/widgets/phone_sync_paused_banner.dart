@@ -13,10 +13,11 @@ import '../../domain/phone_sync/phone_export_status.dart';
 import '../../domain/phone_sync/phone_sync_models.dart';
 import '../phone_export_texts.dart';
 
-/// On the Calendar tab, while the phone calendar sync has paused itself:
-/// why, and "Review" (Settings). Dismissible until the next pause. Opening
-/// the tab also asks the sync for the phone's changes (at most a minute
-/// apart).
+/// On the Calendar tab, while the phone calendar sync has paused itself
+/// (and Plus is active): why, and "Review" (Settings). Dismissible until
+/// the next pause. Building it also asks the sync for the phone's changes
+/// (at most a minute apart); `HomeShellScreen` asks again each time the
+/// Calendar tab is opened.
 class PhoneSyncPausedBanner extends StatefulWidget {
   const PhoneSyncPausedBanner({super.key});
 
@@ -31,7 +32,20 @@ class _PhoneSyncPausedBannerState extends State<PhoneSyncPausedBanner> {
   @override
   void initState() {
     super.initState();
+    _sync.status.addListener(_onStatus);
     _sync.requestPull();
+  }
+
+  /// Once the pause is over, a later one shows again even for the same
+  /// reason.
+  void _onStatus() {
+    if (_sync.status.value.paused == null) _dismissed = null;
+  }
+
+  @override
+  void dispose() {
+    _sync.status.removeListener(_onStatus);
+    super.dispose();
   }
 
   @override
@@ -39,7 +53,8 @@ class _PhoneSyncPausedBannerState extends State<PhoneSyncPausedBanner> {
     return ValueListenableBuilder<PhoneExportStatus>(
       valueListenable: _sync.status,
       builder: (BuildContext context, PhoneExportStatus status, _) {
-        final PhoneSyncPauseReason? reason = status.enabled
+        // Without Plus the sync waits; Settings says so, not this banner.
+        final PhoneSyncPauseReason? reason = status.enabled && status.plusActive
             ? status.paused
             : null;
         final bool show = reason != null && reason != _dismissed;
