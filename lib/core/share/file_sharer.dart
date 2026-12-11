@@ -19,6 +19,17 @@ abstract class FileSharer {
   });
 }
 
+/// Maps the plugin's result. `unavailable` is not a failure: on Android (and
+/// other platforms that cannot report the outcome) the sheet did open, we just
+/// do not know what the user picked. Real failures throw and are caught by the
+/// caller.
+FileShareOutcome fileShareOutcomeFor(ShareResultStatus status) =>
+    switch (status) {
+      ShareResultStatus.success => FileShareOutcome.shared,
+      ShareResultStatus.dismissed => FileShareOutcome.cancelled,
+      ShareResultStatus.unavailable => FileShareOutcome.shared,
+    };
+
 @LazySingleton(as: FileSharer, env: [Environment.prod])
 class SharePlusFileSharer implements FileSharer {
   @override
@@ -36,11 +47,7 @@ class SharePlusFileSharer implements FileSharer {
           sharePositionOrigin: origin,
         ),
       );
-      return switch (result.status) {
-        ShareResultStatus.success => FileShareOutcome.shared,
-        ShareResultStatus.dismissed => FileShareOutcome.cancelled,
-        ShareResultStatus.unavailable => FileShareOutcome.failed,
-      };
+      return fileShareOutcomeFor(result.status);
     } on Object {
       return FileShareOutcome.failed;
     }
