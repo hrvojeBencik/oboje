@@ -820,5 +820,6 @@
   "csvTypeFundDeposit": "Uplata u fond",
   "csvTypeFundWithdrawal": "Isplata iz fonda",
   "csvYes": "Da",
-  "csvNo": "Ne"
+  "csvNo": "Ne",
+  "trendsTooNewCaption": "Trend će se popuniti kako mjeseci prolaze"
 }

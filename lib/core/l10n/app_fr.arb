@@ -820,5 +820,6 @@
   "csvTypeFundDeposit": "Dépôt en cagnotte",
   "csvTypeFundWithdrawal": "Retrait de cagnotte",
   "csvYes": "Oui",
-  "csvNo": "Non"
+  "csvNo": "Non",
+  "trendsTooNewCaption": "Votre tendance se dessine au fil des mois"
 }

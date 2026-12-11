@@ -820,5 +820,6 @@
   "csvTypeFundDeposit": "Depósito no fundo",
   "csvTypeFundWithdrawal": "Levantamento do fundo",
   "csvYes": "Sim",
-  "csvNo": "Não"
+  "csvNo": "Não",
+  "trendsTooNewCaption": "A sua tendência vai-se completando com os meses"
 }

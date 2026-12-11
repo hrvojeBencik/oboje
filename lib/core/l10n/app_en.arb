@@ -1822,5 +1822,7 @@
   "csvYes": "Yes",
   "@csvYes": {"description": "CSV value when a receipt is attached."},
   "csvNo": "No",
-  "@csvNo": {"description": "CSV value when no receipt is attached."}
+  "@csvNo": {"description": "CSV value when no receipt is attached."},
+  "trendsTooNewCaption": "Your trend fills in as the months go by",
+  "@trendsTooNewCaption": {"description": "Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet."}
 }

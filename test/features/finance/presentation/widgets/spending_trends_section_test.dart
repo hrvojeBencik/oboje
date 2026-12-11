@@ -125,34 +125,36 @@ void main() {
 
   testWidgets('caption and average label compare the month to the average, '
       'and follow the bar you tap', (tester) async {
-    // 6-month sum 18000 -> average 3000.
-    await seed(
-      tester,
-      <int, int>{0: 6000, 1: 3000, 3: 3000},
-      <int, int>{2: 6000},
-    );
+    // Four months from the first one with spending (3 months ago), sum
+    // 12000 -> average 3000. Two months ago is a gap that counts as zero.
+    await seed(tester, <int, int>{0: 6000, 1: 3000, 3: 3000});
     await pumpScreen(tester);
 
-    expect(caption(tester), '€30,00 more than your 6-month average');
+    expect(caption(tester), '€30,00 more than your 4-month average');
     expect(find.text('Avg €30,00'), findsOneWidget);
 
     // Equal to the average.
     await tapBar(tester, 1);
-    expect(caption(tester), 'Right on your 6-month average');
+    expect(caption(tester), 'Right on your 4-month average');
     expect(overviewShows('€30,00'), isTrue);
 
-    // An empty month is below the average by the whole average.
+    // A month before the first spending is below the average by the whole
+    // average.
     await tapBar(tester, 4);
-    expect(caption(tester), '€30,00 less than your 6-month average');
+    expect(caption(tester), '€30,00 less than your 4-month average');
+
+    // The gap month counts as zero.
+    await tapBar(tester, 2);
+    expect(caption(tester), '€30,00 less than your 4-month average');
 
     // Back to a month above the average.
-    await tapBar(tester, 2);
-    expect(caption(tester), '€30,00 more than your 6-month average');
+    await tapBar(tester, 0);
+    expect(caption(tester), '€30,00 more than your 4-month average');
     expect(overviewShows('€60,00'), isTrue);
 
     expect(
       events.where((e) => e.type == AnalyticsEvent.trendsMonthTapped),
-      hasLength(3),
+      hasLength(4),
     );
     await disposeTree(tester);
   });
@@ -160,25 +162,27 @@ void main() {
   testWidgets('12 months changes the window, the caption and tracks it', (
     tester,
   ) async {
-    // 10 months ago is only in the 12-month window.
-    await seed(tester, <int, int>{0: 1200, 10: 2400});
+    // 11 months ago is only in the 12-month window.
+    await seed(tester, <int, int>{0: 1200, 11: 2400});
     await pumpScreen(tester);
 
-    expect(find.byKey(Key(barKey(10))), findsNothing);
-    expect(caption(tester), contains('6-month average'));
+    expect(find.byKey(Key(barKey(11))), findsNothing);
+    // Only this month has spending in the 6-month window: too new to compare.
+    expect(caption(tester), 'Your trend fills in as the months go by');
+    expect(find.byKey(const Key('trendsAverageLabel')), findsNothing);
 
     await tester.ensureVisible(find.text('12 months'));
     await tester.tap(find.text('12 months'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(Key(barKey(10))), findsOneWidget);
+    expect(find.byKey(Key(barKey(11))), findsOneWidget);
     // Sum 3600 / 12 = 300 average; this month is 1200 -> 900 more.
     expect(caption(tester), '€9,00 more than your 12-month average');
     expect(find.text('Avg €3,00'), findsOneWidget);
 
     await tester.tap(find.text('6 months'));
     await tester.pumpAndSettle();
-    expect(find.byKey(Key(barKey(10))), findsNothing);
+    expect(find.byKey(Key(barKey(11))), findsNothing);
 
     expect(
       events
@@ -202,15 +206,16 @@ void main() {
     expect(find.byKey(Key('trendsChip_${groceries.id}')), findsOneWidget);
     expect(find.byKey(Key('trendsChip_${dining.id}')), findsOneWidget);
 
-    // Dining only: average 1000, this month 0.
+    // Dining only: average 6000 / 3 months = 2000, this month 0.
     await tester.ensureVisible(find.byKey(Key('trendsChip_${dining.id}')));
     await tester.tap(find.byKey(Key('trendsChip_${dining.id}')));
     await tester.pumpAndSettle();
-    expect(caption(tester), '€10,00 less than your 6-month average');
+    expect(caption(tester), '€20,00 less than your 3-month average');
 
+    // All: 12000 / 3 months = 4000, this month 6000.
     await tester.tap(find.byKey(const Key('trendsChip_all')));
     await tester.pumpAndSettle();
-    expect(caption(tester), '€40,00 more than your 6-month average');
+    expect(caption(tester), '€20,00 more than your 3-month average');
 
     expect(
       events
@@ -228,7 +233,7 @@ void main() {
 
     expect(find.byType(AppEmptyState), findsOneWidget);
     expect(find.byKey(const Key('spendingTrendsSection')), findsOneWidget);
-    expect(caption(tester), '€10,00 less than your 6-month average');
+    expect(caption(tester), '€20,00 less than your 3-month average');
 
     // Tapping the month with spending replaces the empty state.
     await tapBar(tester, 2);

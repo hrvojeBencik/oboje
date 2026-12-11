@@ -3049,4 +3049,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get csvNo => 'Non';
+
+  @override
+  String get trendsTooNewCaption => 'Votre tendance se dessine au fil des mois';
 }

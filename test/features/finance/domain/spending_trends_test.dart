@@ -183,7 +183,9 @@ void main() {
       expect(t.selectedCategoryId, 'c1');
       expect(t.months.last.total, 400);
       expect(t.months[3].total, 200);
-      expect(t.average, 100);
+      // From April (the first month with spending) to June: 600 / 3.
+      expect(t.average, 200);
+      expect(t.averageMonths, 3);
     });
 
     test('chips are ranked by spend across the range, ignoring the filter', () {
@@ -241,18 +243,53 @@ void main() {
   });
 
   group('average and difference', () {
-    test('average is the rounded mean over the whole range', () {
+    test('average is the rounded mean from the first month with spending', () {
       final SpendingTrends t = compute(<Transaction>[
         exp('a', 1000, DateTime(2026, 6, 2)),
         exp('b', 1000, DateTime(2026, 5, 2)),
         exp('c', 1, DateTime(2026, 4, 2)),
       ]);
-      expect(t.average, (2001 / 6).round());
+      expect(t.averageMonths, 3);
+      expect(t.average, (2001 / 3).round());
 
       final SpendingTrends twelve = compute(<Transaction>[
-        exp('a', 1200, DateTime(2026, 6, 2)),
+        exp('a', 900, DateTime(2026, 6, 2)),
+        exp('b', 900, DateTime(2025, 10, 2)),
       ], range: 12);
-      expect(twelve.average, 100);
+      expect(twelve.averageMonths, 9);
+      expect(twelve.average, 200);
+    });
+
+    test('empty months before the first spending month are not averaged', () {
+      final SpendingTrends t = compute(<Transaction>[
+        exp('a', 600, DateTime(2026, 5, 2)),
+        exp('b', 600, DateTime(2026, 6, 2)),
+      ]);
+      expect(t.months.take(4).every((MonthlySpend m) => m.total == 0), isTrue);
+      expect(t.averageMonths, 2);
+      expect(t.average, 600);
+      expect(t.comparisonKind, TrendsComparisonKind.same);
+    });
+
+    test('a gap month after the first spending month counts as zero', () {
+      final SpendingTrends t = compute(<Transaction>[
+        exp('a', 600, DateTime(2026, 6, 2)),
+        exp('b', 600, DateTime(2026, 3, 2)),
+      ]);
+      // March, April (gap), May (gap), June.
+      expect(t.averageMonths, 4);
+      expect(t.average, 300);
+      expect(t.comparisonKind, TrendsComparisonKind.more);
+      expect(t.differenceFromAverage, 300);
+    });
+
+    test('spending in the current month only is too new to compare', () {
+      final SpendingTrends t = compute(<Transaction>[
+        exp('a', 1000, DateTime(2026, 6, 2)),
+      ]);
+      expect(t.averageMonths, 1);
+      expect(t.comparisonKind, TrendsComparisonKind.tooNew);
+      expect(t.isEmpty, isFalse);
     });
 
     test('this month above the average reads as more', () {
@@ -260,9 +297,9 @@ void main() {
         exp('a', 4000, DateTime(2026, 6, 2)),
         exp('b', 2000, DateTime(2026, 5, 2)),
       ]);
-      expect(t.average, 1000);
+      expect(t.average, 3000);
       expect(t.comparisonKind, TrendsComparisonKind.more);
-      expect(t.differenceFromAverage, 3000);
+      expect(t.differenceFromAverage, 1000);
       expect(t.isEmpty, isFalse);
     });
 
@@ -272,9 +309,9 @@ void main() {
         exp('a', 100, DateTime(2026, 6, 2)),
         exp('b', 5900, DateTime(2026, 5, 2)),
       ]);
-      expect(t.average, 1000);
+      expect(t.average, 3000);
       expect(t.comparisonKind, TrendsComparisonKind.less);
-      expect(t.differenceFromAverage, 900);
+      expect(t.differenceFromAverage, 2900);
     });
 
     test('an empty current month is below the average, not empty', () {
@@ -282,8 +319,9 @@ void main() {
         exp('a', 600, DateTime(2026, 5, 2)),
       ]);
       expect(t.focusAmount, 0);
+      expect(t.average, 300);
       expect(t.comparisonKind, TrendsComparisonKind.less);
-      expect(t.differenceFromAverage, 100);
+      expect(t.differenceFromAverage, 300);
     });
 
     test('equal to the average reads as same', () {
@@ -299,6 +337,7 @@ void main() {
       expect(t.comparisonKind, TrendsComparisonKind.empty);
       expect(t.isEmpty, isTrue);
       expect(t.average, 0);
+      expect(t.averageMonths, 0);
       expect(t.peak, 0);
       expect(t.months, hasLength(6));
     });
@@ -321,8 +360,8 @@ void main() {
       final SpendingTrends t = compute(txs, focus: DateTime(2026, 4, 17));
       expect(t.focusMonth, DateTime(2026, 4));
       expect(t.focusAmount, 300);
-      expect(t.average, 200);
-      expect(t.comparisonKind, TrendsComparisonKind.more);
+      expect(t.average, 400);
+      expect(t.comparisonKind, TrendsComparisonKind.less);
       expect(t.differenceFromAverage, 100);
       expect(t.currentMonth, june);
     });

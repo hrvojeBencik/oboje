@@ -3016,4 +3016,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get csvNo => 'Hayır';
+
+  @override
+  String get trendsTooNewCaption => 'Eğilimin aylar geçtikçe dolacak';
 }

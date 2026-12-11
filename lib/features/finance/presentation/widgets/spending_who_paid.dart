@@ -67,6 +67,7 @@ class SpendingWhoPaid extends StatelessWidget {
                     height: 10,
                     child: Row(
                       key: const Key('spendingWhoPaidBar'),
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: any ? 2 : 0,
                       children: [
                         if (!any)

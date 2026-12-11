@@ -5045,6 +5045,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get csvNo;
+
+  /// Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trend fills in as the months go by'**
+  String get trendsTooNewCaption;
 }
 
 class _AppLocalizationsDelegate

@@ -820,5 +820,6 @@
   "csvTypeFundDeposit": "Fona yatırma",
   "csvTypeFundWithdrawal": "Fondan çekme",
   "csvYes": "Evet",
-  "csvNo": "Hayır"
+  "csvNo": "Hayır",
+  "trendsTooNewCaption": "Eğilimin aylar geçtikçe dolacak"
 }

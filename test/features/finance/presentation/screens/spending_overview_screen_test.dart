@@ -205,6 +205,42 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('the who-paid bar and the category share bars have a height', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpScreen(tester);
+
+    final Finder shareBars = find.descendant(
+      of: find.byType(SpendingCategorySection),
+      matching: find.byType(FractionallySizedBox),
+    );
+    expect(shareBars, findsWidgets);
+    for (final Element e in shareBars.evaluate()) {
+      final Size size = tester.getSize(find.byWidget(e.widget));
+      expect(size.height, 4);
+      expect(size.width, greaterThan(0));
+    }
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('spendingWhoPaidBar')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final Finder segments = find.descendant(
+      of: find.byKey(const Key('spendingWhoPaidBar')),
+      matching: find.byType(ColoredBox),
+    );
+    expect(segments, findsWidgets);
+    for (final Element e in segments.evaluate()) {
+      final Size size = tester.getSize(find.byWidget(e.widget));
+      expect(size.height, 10);
+      expect(size.width, greaterThan(0));
+    }
+
+    await disposeTree(tester);
+  });
+
   testWidgets('does not overflow at text scale 2.0 on 360x640', (tester) async {
     await seed(tester);
     await pumpScreen(tester, textScale: 2, size: const Size(360, 640));

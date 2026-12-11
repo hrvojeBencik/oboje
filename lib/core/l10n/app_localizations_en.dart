@@ -3018,4 +3018,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get csvNo => 'No';
+
+  @override
+  String get trendsTooNewCaption => 'Your trend fills in as the months go by';
 }
