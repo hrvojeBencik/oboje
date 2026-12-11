@@ -57,7 +57,8 @@ class EventDetailContent extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.space8),
                   children: [
                     if (event.isPinned)
-                      if (_countdownDays(event, state.now) case final int days) ...[
+                      if (_countdownDays(event, state.now)
+                          case final int days) ...[
                         AppBadge(
                           label: l10n.pinnedDays(days),
                           tone: AppBadgeTone.neutral,

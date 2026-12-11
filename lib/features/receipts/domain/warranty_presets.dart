@@ -67,3 +67,17 @@ WarrantyPreset matchingWarrantyPreset(
 /// ahead, `0` on the end date itself, negative once expired.
 int warrantyDaysLeft(DateTime warrantyUntil, DateTime today) =>
     calendarDaysBetween(today, warrantyUntil);
+
+/// Unit of the friendly "time left" shown for a running warranty.
+enum WarrantyLeftUnit { days, months, years }
+
+/// Friendly remaining time: days up to [kWarrantyExpiringSoonDays], then whole
+/// months (rounded), and whole years (rounded down) from 24 months on.
+({WarrantyLeftUnit unit, int count}) warrantyTimeLeft(int daysLeft) {
+  if (daysLeft <= kWarrantyExpiringSoonDays) {
+    return (unit: WarrantyLeftUnit.days, count: daysLeft);
+  }
+  final int months = (daysLeft / 30.4375).round();
+  if (months < 24) return (unit: WarrantyLeftUnit.months, count: months);
+  return (unit: WarrantyLeftUnit.years, count: daysLeft ~/ 365.25);
+}

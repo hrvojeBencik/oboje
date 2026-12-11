@@ -263,7 +263,20 @@ void main() {
       }
 
       const List<int> samples = <int>[
-        2, 3, 4, 5, 11, 12, 14, 21, 22, 24, 25, 101, 111, 121,
+        2,
+        3,
+        4,
+        5,
+        11,
+        12,
+        14,
+        21,
+        22,
+        24,
+        25,
+        101,
+        111,
+        121,
       ];
       for (final Locale locale in AppLocalizations.supportedLocales) {
         final AppLocalizations l10n = lookupAppLocalizations(locale);

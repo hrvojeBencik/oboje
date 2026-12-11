@@ -43,24 +43,27 @@ void main() {
     expect(lines.single.top, 0.8);
   });
 
-  test('propagates PlatformException from native recognition failure', () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (MethodCall call) async {
-          throw PlatformException(
-            code: 'recognition_failed',
-            message: 'OutOfMemoryError',
-          );
-        });
+  test(
+    'propagates PlatformException from native recognition failure',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall call) async {
+            throw PlatformException(
+              code: 'recognition_failed',
+              message: 'OutOfMemoryError',
+            );
+          });
 
-    await expectLater(
-      recognizer.recognize('/tmp/bad.jpg'),
-      throwsA(
-        isA<PlatformException>().having(
-          (PlatformException e) => e.code,
-          'code',
-          'recognition_failed',
+      await expectLater(
+        recognizer.recognize('/tmp/bad.jpg'),
+        throwsA(
+          isA<PlatformException>().having(
+            (PlatformException e) => e.code,
+            'code',
+            'recognition_failed',
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+  );
 }

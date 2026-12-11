@@ -4596,6 +4596,12 @@ abstract class AppLocalizations {
   /// **'Saved, but the receipt photo couldn\'t be attached.'**
   String get receiptAttachFailed;
 
+  /// SnackBar shown when a receipt photo cannot be downloaded, for example offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this photo. Check your connection and try again.'**
+  String get receiptPhotoLoadFailed;
+
   /// Title of the receipt archive screen and tooltip for the entry buttons.
   ///
   /// In en, this message translates to:
@@ -4697,6 +4703,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
   String warrantyDaysLeft(int count);
+
+  /// Whole months until a warranty expires, shown instead of days when more than about 60 days remain.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String warrantyMonthsLeft(int count);
+
+  /// Whole years until a warranty expires, shown instead of months from 24 months on.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year left} other{{count} years left}}'**
+  String warrantyYearsLeft(int count);
 
   /// Status label for a warranty whose end date has passed.
   ///

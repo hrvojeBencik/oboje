@@ -252,8 +252,16 @@ void main() {
             body: Center(
               child: ElevatedButton(
                 onPressed: () {
-                  showScanListFlow(context, listId: list.id, listName: list.name);
-                  showScanListFlow(context, listId: list.id, listName: list.name);
+                  showScanListFlow(
+                    context,
+                    listId: list.id,
+                    listName: list.name,
+                  );
+                  showScanListFlow(
+                    context,
+                    listId: list.id,
+                    listName: list.name,
+                  );
                 },
                 child: const Text('scan'),
               ),

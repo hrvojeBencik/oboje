@@ -2809,6 +2809,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Spremljeno, ali slika računa nije mogla biti priložena.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Slika se nije mogla učitati. Provjeri vezu i pokušaj ponovno.';
+
+  @override
   String get receiptsTitle => 'Računi';
 
   @override
@@ -2868,6 +2872,30 @@ class AppLocalizationsHr extends AppLocalizations {
       other: 'Još $count dana',
       few: 'Još $count dana',
       one: 'Još $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count mjeseci',
+      few: 'Još $count mjeseca',
+      one: 'Još $count mjesec',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count godina',
+      few: 'Još $count godine',
+      one: 'Još $count godina',
     );
     return '$_temp0';
   }

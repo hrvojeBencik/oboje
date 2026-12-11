@@ -71,35 +71,29 @@ void main() {
     expect(groups.single.events.map((e) => e.id), ['first', 'second']);
   });
 
-  test(
-    'spring-forward DST week: an event 8 calendar days out goes in later, '
-    'not thisWeek',
-    () {
-      // 2026-03-29 is spring-forward in Europe/Belgrade (23-hour day).
-      final DateTime dstWeekNow = DateTime(2026, 3, 22, 10);
-      final groups = groupEventsForAgenda([
-        _event('day7', DateTime(2026, 3, 29, 0)),
-        _event('day8', DateTime(2026, 3, 30, 0)),
-      ], dstWeekNow);
+  test('spring-forward DST week: an event 8 calendar days out goes in later, '
+      'not thisWeek', () {
+    // 2026-03-29 is spring-forward in Europe/Belgrade (23-hour day).
+    final DateTime dstWeekNow = DateTime(2026, 3, 22, 10);
+    final groups = groupEventsForAgenda([
+      _event('day7', DateTime(2026, 3, 29, 0)),
+      _event('day8', DateTime(2026, 3, 30, 0)),
+    ], dstWeekNow);
 
-      expect(groups, hasLength(2));
-      expect(groups[0].section, AgendaSection.thisWeek);
-      expect(groups[0].events.map((e) => e.id), ['day7']);
-      expect(groups[1].section, AgendaSection.later);
-      expect(groups[1].events.map((e) => e.id), ['day8']);
-    },
-  );
+    expect(groups, hasLength(2));
+    expect(groups[0].section, AgendaSection.thisWeek);
+    expect(groups[0].events.map((e) => e.id), ['day7']);
+    expect(groups[1].section, AgendaSection.later);
+    expect(groups[1].events.map((e) => e.id), ['day8']);
+  });
 
-  test(
-    'UTC event near midnight is bucketed by its local calendar day',
-    () {
-      final DateTime localNow = DateTime(2026, 3, 15, 10);
-      final DateTime tomorrowLocalAsUtc = DateTime(2026, 3, 16, 0, 30).toUtc();
-      final groups = groupEventsForAgenda([
-        _event('tomorrow', tomorrowLocalAsUtc),
-      ], localNow);
+  test('UTC event near midnight is bucketed by its local calendar day', () {
+    final DateTime localNow = DateTime(2026, 3, 15, 10);
+    final DateTime tomorrowLocalAsUtc = DateTime(2026, 3, 16, 0, 30).toUtc();
+    final groups = groupEventsForAgenda([
+      _event('tomorrow', tomorrowLocalAsUtc),
+    ], localNow);
 
-      expect(groups.single.section, AgendaSection.thisWeek);
-    },
-  );
+    expect(groups.single.section, AgendaSection.thisWeek);
+  });
 }

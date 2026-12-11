@@ -148,31 +148,34 @@ void main() {
       expect(lastDay.dailyAllowance, 6000);
     });
 
-    test('warning starts at exactly 80% and over starts strictly above 100%', () {
-      MonthlyBudget at(int spent) => computeMonthlyBudget(
-        limit: 10000,
-        transactions: [_t('e1', spent)],
-        categories: categories,
-        today: DateTime(2026, 3, 10),
-      )!;
+    test(
+      'warning starts at exactly 80% and over starts strictly above 100%',
+      () {
+        MonthlyBudget at(int spent) => computeMonthlyBudget(
+          limit: 10000,
+          transactions: [_t('e1', spent)],
+          categories: categories,
+          today: DateTime(2026, 3, 10),
+        )!;
 
-      expect(at(7999).tone, MonthlyBudgetTone.normal);
-      expect(at(8000).tone, MonthlyBudgetTone.warning);
-      expect(at(8000).isWarning, isTrue);
-      expect(at(8000).isOver, isFalse);
+        expect(at(7999).tone, MonthlyBudgetTone.normal);
+        expect(at(8000).tone, MonthlyBudgetTone.warning);
+        expect(at(8000).isWarning, isTrue);
+        expect(at(8000).isOver, isFalse);
 
-      expect(at(10000).tone, MonthlyBudgetTone.warning);
-      expect(at(10000).remaining, 0);
-      expect(at(10000).dailyAllowance, isNull);
+        expect(at(10000).tone, MonthlyBudgetTone.warning);
+        expect(at(10000).remaining, 0);
+        expect(at(10000).dailyAllowance, isNull);
 
-      final MonthlyBudget over = at(10001);
-      expect(over.tone, MonthlyBudgetTone.over);
-      expect(over.isOver, isTrue);
-      expect(over.overBy, 1);
-      expect(over.remaining, -1);
-      expect(over.fraction, 1.0);
-      expect(over.dailyAllowance, isNull);
-    });
+        final MonthlyBudget over = at(10001);
+        expect(over.tone, MonthlyBudgetTone.over);
+        expect(over.isOver, isTrue);
+        expect(over.overBy, 1);
+        expect(over.remaining, -1);
+        expect(over.fraction, 1.0);
+        expect(over.dailyAllowance, isNull);
+      },
+    );
 
     test('dailyAllowance divides remaining evenly with floor rounding', () {
       // March 29..31 = 3 days left, remaining = 10000 -> 3333 per day.
@@ -223,46 +226,49 @@ void main() {
       expect(preview.hasTypedAmount, isTrue);
     });
 
-    test('transitions from left this month -> left after this -> over limit', () {
-      // Initial empty input
-      final MonthlyBudgetPreview initial = computeMonthlyBudgetPreview(
-        limit: 10000,
-        baseSpent: 6000,
-        typedAmount: null,
-        isExpense: true,
-        date: DateTime(2026, 3, 15),
-        today: DateTime(2026, 3, 15),
-      )!;
-      expect(initial.hasTypedAmount, isFalse);
-      expect(initial.remaining, 4000);
-      expect(initial.tone, MonthlyBudgetTone.normal);
+    test(
+      'transitions from left this month -> left after this -> over limit',
+      () {
+        // Initial empty input
+        final MonthlyBudgetPreview initial = computeMonthlyBudgetPreview(
+          limit: 10000,
+          baseSpent: 6000,
+          typedAmount: null,
+          isExpense: true,
+          date: DateTime(2026, 3, 15),
+          today: DateTime(2026, 3, 15),
+        )!;
+        expect(initial.hasTypedAmount, isFalse);
+        expect(initial.remaining, 4000);
+        expect(initial.tone, MonthlyBudgetTone.normal);
 
-      // Typing €25 pushes spent to €85 (85% -> warning)
-      final MonthlyBudgetPreview warn = computeMonthlyBudgetPreview(
-        limit: 10000,
-        baseSpent: 6000,
-        typedAmount: 2500,
-        isExpense: true,
-        date: DateTime(2026, 3, 15),
-        today: DateTime(2026, 3, 15),
-      )!;
-      expect(warn.hasTypedAmount, isTrue);
-      expect(warn.remaining, 1500);
-      expect(warn.tone, MonthlyBudgetTone.warning);
+        // Typing €25 pushes spent to €85 (85% -> warning)
+        final MonthlyBudgetPreview warn = computeMonthlyBudgetPreview(
+          limit: 10000,
+          baseSpent: 6000,
+          typedAmount: 2500,
+          isExpense: true,
+          date: DateTime(2026, 3, 15),
+          today: DateTime(2026, 3, 15),
+        )!;
+        expect(warn.hasTypedAmount, isTrue);
+        expect(warn.remaining, 1500);
+        expect(warn.tone, MonthlyBudgetTone.warning);
 
-      // Typing €50 pushes spent to €110 (€10 over)
-      final MonthlyBudgetPreview over = computeMonthlyBudgetPreview(
-        limit: 10000,
-        baseSpent: 6000,
-        typedAmount: 5000,
-        isExpense: true,
-        date: DateTime(2026, 3, 15),
-        today: DateTime(2026, 3, 15),
-      )!;
-      expect(over.isOver, isTrue);
-      expect(over.overBy, 1000);
-      expect(over.tone, MonthlyBudgetTone.over);
-    });
+        // Typing €50 pushes spent to €110 (€10 over)
+        final MonthlyBudgetPreview over = computeMonthlyBudgetPreview(
+          limit: 10000,
+          baseSpent: 6000,
+          typedAmount: 5000,
+          isExpense: true,
+          date: DateTime(2026, 3, 15),
+          today: DateTime(2026, 3, 15),
+        )!;
+        expect(over.isOver, isTrue);
+        expect(over.overBy, 1000);
+        expect(over.tone, MonthlyBudgetTone.over);
+      },
+    );
 
     test('returns null when limit unset, not an expense, excluded category, '
         'or date is in another month/year', () {

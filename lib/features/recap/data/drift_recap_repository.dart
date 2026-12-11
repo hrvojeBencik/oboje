@@ -36,11 +36,9 @@ class DriftRecapRepository implements RecapRepository {
     final List<TransactionRow> transactions = await (_db.select(
       _db.transactions,
     )..where((t) => t.partnershipId.equals(pid) & t.deletedAt.isNull())).get();
-    final List<CategoryRow> categoryRows =
-        await (_db.select(_db.categories)..where(
-              (t) => t.partnershipId.equals(pid) & t.deletedAt.isNull(),
-            ))
-            .get();
+    final List<CategoryRow> categoryRows = await (_db.select(
+      _db.categories,
+    )..where((t) => t.partnershipId.equals(pid) & t.deletedAt.isNull())).get();
     final Map<String, String> categories = {
       for (final CategoryRow c in categoryRows) c.id: c.name,
     };

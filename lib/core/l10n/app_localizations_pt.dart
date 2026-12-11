@@ -2772,6 +2772,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Salvo, mas não foi possível anexar a foto do comprovante.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Não foi possível carregar esta foto. Verifique a ligação e tente novamente.';
+
+  @override
   String get receiptsTitle => 'Talões';
 
   @override
@@ -2830,6 +2834,28 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: 'Faltam $count dias',
       one: 'Falta 1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count meses',
+      one: 'Falta 1 mês',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count anos',
+      one: 'Falta 1 ano',
     );
     return '$_temp0';
   }

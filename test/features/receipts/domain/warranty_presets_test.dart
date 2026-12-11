@@ -56,6 +56,16 @@ void main() {
       expect(warrantyDaysLeft(DateTime(2026, 12, 10), today), -1);
       expect(warrantyDaysLeft(DateTime(2027, 2, 9), today), 60);
     });
+
+    test('friendly time left: days near the end, then months, then years', () {
+      expect(warrantyTimeLeft(0), (unit: WarrantyLeftUnit.days, count: 0));
+      expect(warrantyTimeLeft(60), (unit: WarrantyLeftUnit.days, count: 60));
+      expect(warrantyTimeLeft(61), (unit: WarrantyLeftUnit.months, count: 2));
+      expect(warrantyTimeLeft(150), (unit: WarrantyLeftUnit.months, count: 5));
+      expect(warrantyTimeLeft(700), (unit: WarrantyLeftUnit.months, count: 23));
+      expect(warrantyTimeLeft(731), (unit: WarrantyLeftUnit.years, count: 2));
+      expect(warrantyTimeLeft(1096), (unit: WarrantyLeftUnit.years, count: 3));
+    });
   });
 
   group('warranty notification payload', () {

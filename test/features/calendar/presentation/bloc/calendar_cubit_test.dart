@@ -253,8 +253,7 @@ void main() {
       },
       verify: (cubit) {
         final state = cubit.state as CalendarLoaded;
-        final List<Event> shown =
-            state.groups.expand((g) => g.events).toList();
+        final List<Event> shown = state.groups.expand((g) => g.events).toList();
         expect(shown.map((e) => e.id), ['anniv']);
         expect(shown.single.startsAt, DateTime(2026, 7, 10));
         expect(state.earlierEvents.map((e) => e.id), ['ended-yearly']);

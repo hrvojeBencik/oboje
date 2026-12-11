@@ -72,11 +72,8 @@ class MonthRecap {
 /// List items ticked off in the month, by who.
 @immutable
 class TickedRecap {
-  const TickedRecap({
-    required this.mine,
-    required this.partner,
-    int? total,
-  }) : total = total ?? (mine + partner);
+  const TickedRecap({required this.mine, required this.partner, int? total})
+    : total = total ?? (mine + partner);
 
   final int mine;
   final int partner;

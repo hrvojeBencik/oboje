@@ -2752,6 +2752,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kaydedildi, ancak fiş fotoğrafı eklenemedi.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Bu fotoğraf yüklenemedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
   String get receiptsTitle => 'Fişler';
 
   @override
@@ -2810,6 +2814,28 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other: '$count gün kaldı',
       one: '1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay kaldı',
+      one: '1 ay kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl kaldı',
+      one: '1 yıl kaldı',
     );
     return '$_temp0';
   }

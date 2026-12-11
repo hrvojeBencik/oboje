@@ -2755,6 +2755,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Saved, but the receipt photo couldn\'t be attached.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Couldn\'t load this photo. Check your connection and try again.';
+
+  @override
   String get receiptsTitle => 'Receipts';
 
   @override
@@ -2813,6 +2817,28 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count days left',
       one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months left',
+      one: '1 month left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years left',
+      one: '1 year left',
     );
     return '$_temp0';
   }

@@ -37,41 +37,44 @@ void main() {
       expect(recap.highlight, isNull);
     });
 
-    test('computes ticks per partner and preserves total for null checkedBy', () {
-      final MonthRecap recap = buildMonthRecap(
-        RecapInput(
-          month: nov,
-          myId: 'me',
-          solo: false,
-          ticks: [
-            RecapTick(
-              listId: 'l1',
-              listName: 'Groceries',
-              by: 'me',
-              at: DateTime(2026, 11, 2),
-            ),
-            RecapTick(
-              listId: 'l1',
-              listName: 'Groceries',
-              by: 'ana',
-              at: DateTime(2026, 11, 3),
-            ),
-            RecapTick(
-              listId: 'l1',
-              listName: 'Groceries',
-              by: null,
-              at: DateTime(2026, 11, 4),
-            ),
-          ],
-          listsCompleted: 2,
-        ),
-      );
-      expect(recap.isEmpty, isFalse);
-      expect(recap.ticks!.mine, 1);
-      expect(recap.ticks!.partner, 1);
-      expect(recap.ticks!.total, 3);
-      expect(recap.listsCompleted, 2);
-    });
+    test(
+      'computes ticks per partner and preserves total for null checkedBy',
+      () {
+        final MonthRecap recap = buildMonthRecap(
+          RecapInput(
+            month: nov,
+            myId: 'me',
+            solo: false,
+            ticks: [
+              RecapTick(
+                listId: 'l1',
+                listName: 'Groceries',
+                by: 'me',
+                at: DateTime(2026, 11, 2),
+              ),
+              RecapTick(
+                listId: 'l1',
+                listName: 'Groceries',
+                by: 'ana',
+                at: DateTime(2026, 11, 3),
+              ),
+              RecapTick(
+                listId: 'l1',
+                listName: 'Groceries',
+                by: null,
+                at: DateTime(2026, 11, 4),
+              ),
+            ],
+            listsCompleted: 2,
+          ),
+        );
+        expect(recap.isEmpty, isFalse);
+        expect(recap.ticks!.mine, 1);
+        expect(recap.ticks!.partner, 1);
+        expect(recap.ticks!.total, 3);
+        expect(recap.listsCompleted, 2);
+      },
+    );
 
     test('computes top 3 categories and percent change vs previous month', () {
       final MonthRecap recap = buildMonthRecap(
@@ -112,7 +115,11 @@ void main() {
       final SpendRecap spend = recap.spend!;
       expect(spend.total, 24000);
       expect(spend.changePercent, 20);
-      expect(spend.topCategories.map((c) => c.name), ['Food', 'Rent', 'Coffee']);
+      expect(spend.topCategories.map((c) => c.name), [
+        'Food',
+        'Rent',
+        'Coffee',
+      ]);
       expect(spend.topCategories.map((c) => c.amount), [10000, 5000, 4000]);
     });
 
@@ -135,38 +142,41 @@ void main() {
       expect(recap.spend!.changePercent, isNull);
     });
 
-    test('picks reached goal over larger unreached deposit and sets highlight', () {
-      final MonthRecap recap = buildMonthRecap(
-        RecapInput(
-          month: nov,
-          myId: 'me',
-          solo: false,
-          goals: const [
-            RecapGoalInput(
-              name: 'Car',
-              icon: '🚗',
-              target: 500000,
-              balanceAtStart: 100000,
-              balanceAtEnd: 200000,
-              depositedInMonth: 100000,
-            ),
-            RecapGoalInput(
-              name: 'Lisbon',
-              icon: '✈️',
-              target: 100000,
-              balanceAtStart: 80000,
-              balanceAtEnd: 105000,
-              depositedInMonth: 25000,
-            ),
-          ],
-        ),
-      );
-      expect(recap.goal!.name, 'Lisbon');
-      expect(recap.goal!.reachedThisMonth, isTrue);
-      expect(recap.goal!.percent, 105);
-      expect(recap.highlight, isA<GoalReachedHighlight>());
-      expect((recap.highlight! as GoalReachedHighlight).name, 'Lisbon');
-    });
+    test(
+      'picks reached goal over larger unreached deposit and sets highlight',
+      () {
+        final MonthRecap recap = buildMonthRecap(
+          RecapInput(
+            month: nov,
+            myId: 'me',
+            solo: false,
+            goals: const [
+              RecapGoalInput(
+                name: 'Car',
+                icon: '🚗',
+                target: 500000,
+                balanceAtStart: 100000,
+                balanceAtEnd: 200000,
+                depositedInMonth: 100000,
+              ),
+              RecapGoalInput(
+                name: 'Lisbon',
+                icon: '✈️',
+                target: 100000,
+                balanceAtStart: 80000,
+                balanceAtEnd: 105000,
+                depositedInMonth: 25000,
+              ),
+            ],
+          ),
+        );
+        expect(recap.goal!.name, 'Lisbon');
+        expect(recap.goal!.reachedThisMonth, isTrue);
+        expect(recap.goal!.percent, 105);
+        expect(recap.highlight, isA<GoalReachedHighlight>());
+        expect((recap.highlight! as GoalReachedHighlight).name, 'Lisbon');
+      },
+    );
 
     test('chooses busiest week clamped to month boundaries', () {
       final MonthRecap recap = buildMonthRecap(

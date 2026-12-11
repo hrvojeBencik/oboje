@@ -104,41 +104,44 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   });
 
-  testWidgets('partner repeating personal occurrences render without duplicate keys', (
-    WidgetTester tester,
-  ) async {
-    final AppDatabase db = AppDatabase.forTesting();
-    addTearDown(db.close);
-    getIt.registerSingleton<AppDatabase>(db);
-    final Event base = _event(RepeatRule.daily).copyWith(
-      id: 'partner-repeat',
-      title: 'Physio',
-      createdBy: 'u2',
-      isPersonal: true,
-    );
-    await pumpThemed(
-      tester,
-      SizedBox(
-        width: 360,
-        child: AgendaGroupView(
-          group: AgendaGroup(
-            section: AgendaSection.thisWeek,
-            events: <Event>[
-              base,
-              base.copyWith(startsAt: base.startsAt.add(const Duration(days: 1))),
-            ],
+  testWidgets(
+    'partner repeating personal occurrences render without duplicate keys',
+    (WidgetTester tester) async {
+      final AppDatabase db = AppDatabase.forTesting();
+      addTearDown(db.close);
+      getIt.registerSingleton<AppDatabase>(db);
+      final Event base = _event(RepeatRule.daily).copyWith(
+        id: 'partner-repeat',
+        title: 'Physio',
+        createdBy: 'u2',
+        isPersonal: true,
+      );
+      await pumpThemed(
+        tester,
+        SizedBox(
+          width: 360,
+          child: AgendaGroupView(
+            group: AgendaGroup(
+              section: AgendaSection.thisWeek,
+              events: <Event>[
+                base,
+                base.copyWith(
+                  startsAt: base.startsAt.add(const Duration(days: 1)),
+                ),
+              ],
+            ),
+            pinnedIds: const <String>{},
+            onTap: (_) {},
+            onDelete: (_) {},
           ),
-          pinnedIds: const <String>{},
-          onTap: (_) {},
-          onDelete: (_) {},
         ),
-      ),
-      brightness: Brightness.light,
-    );
-    expect(find.text('Physio'), findsNWidgets(2));
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 1));
-  });
+        brightness: Brightness.light,
+      );
+      expect(find.text('Physio'), findsNWidgets(2));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 1));
+    },
+  );
 
   testWidgets('swiping a one-off deletes straight away, no dialog', (
     WidgetTester tester,
