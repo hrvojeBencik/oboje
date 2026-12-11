@@ -1,4 +1,5 @@
 import '../../../../core/db/converters.dart' show RepeatRule;
+import '../../../../core/util/calendar_days.dart';
 import '../entities/event.dart';
 import 'phone_sync_fields.dart';
 
@@ -27,9 +28,14 @@ DateTime? obojeLastEnd(Event event) {
   if (event.repeatRule == RepeatRule.never) return end;
   final DateTime? until = event.repeatUntil;
   if (until == null) return null;
+  final DateTime first = event.startsAt;
+  if (event.allDay) {
+    // In calendar days: a day across a DST change is not 24 hours long.
+    final int days = calendarDaysBetween(first, end);
+    return DateTime(until.year, until.month, until.day + days);
+  }
   // The last occurrence starts on the until day at the series' time and
   // lasts as long as the first one.
-  final DateTime first = event.startsAt;
   final DateTime lastStart = DateTime(
     until.year,
     until.month,
