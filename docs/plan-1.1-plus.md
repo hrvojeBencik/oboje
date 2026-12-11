@@ -165,3 +165,39 @@ iOS usage strings and Android manifest comment now say Oboje can also add shared
 3. Packages 1 and 2 by Gemini in parallel worktrees; package 3 by a Claude subagent (the riskiest, needs the most care) in its own worktree.
 4. Opus reviews each diff, merges, resolves ARB/generated conflicts, regenerates code.
 5. Release texts, Neon read-only review of the merged branch, fixes, full checks, simulator walkthrough.
+
+## Review notes (Gemini Neon, 2026-12-11) — these override the sections above
+
+Neon reviewed the plan against the code and the plugin's native sources and found 12 issues. Decisions:
+
+**Calendar sync**
+
+1. **Marker that survives sync.** Android stores `url` in `CUSTOM_APP_URI`, which Google does not sync, and CalDAV/Exchange may drop custom URLs. Every exported event also carries a marker as the last line of its description: `Oboje · oboje://calendar?event=<id>`. Reinstall relinking and agenda de-duplication match on `url` **or** the marker (or a link row by series id, comparing `eventId`, not `instanceId`). Pull keeps the marker line when the user edits the description. Add the `calendar` host to the `oboje` intent-filter in `AndroidManifest.xml` (next to `login-callback`) so tapping the link in a phone calendar opens Oboje.
+2. **Cleanup order.** `SessionCubit` wipes the database (`_db.clearAll()`, `clearPartnershipData()`) before it emits signed-out, so the links would be gone before the service reacts. `SessionCubit` calls `PhoneCalendarSyncService.removeAll()` (awaited, time-limited, errors swallowed) before both wipes, like it stops `ReminderScheduler`; `clearPartnershipData()` also clears `phone_calendar_links`.
+3. **Deletion in the phone** applies to Oboje only when all hold: the event has not ended yet (a past event that disappears, e.g. pruned by iOS "sync 1 month back", only drops its link); the target calendar still exists; the event is not found by its id **nor** by its marker/url anywhere in the target calendar (iOS can change ids when an event moves); on Android the event is not just moved to another calendar; and fewer than max(3, 20 %) of links vanished in this pull. Each applied deletion shows an in-app snackbar on the next visible frame: "“Dinner” was deleted in your phone calendar · Undo" (Undo restores the event for both partners and re-creates the phone copy). Turning export off deletes a calendar Oboje created only if it is empty after removing Oboje's events.
+4. **One queue.** Push and pull run on one serial queue (like `ReminderScheduler._enqueue`), and links are written in the same step as the change, so a pull never triggers a push of the same change. Fingerprints are normalised: timed times as UTC whole seconds, all-day as `yyyy-MM-dd` start + exclusive end, location `''` = `null`, title trimmed, `endsAt ?? start + 1 h` for timed events on the Oboje side. On pull, Oboje's `endsAt` changes only if the phone's end changed relative to the last fingerprint; an all-day exclusive end converts back to the inclusive last day (`null` for a one-day event).
+5. **Repeating events.** Series edits use `updateRecurring(..., EventSpan.allEvents)`; recreate only when an event switches between one-off and repeating (or the rule changes in a way `updateRecurring` can't express). `UNTIL`: timed series `UntilEnd(DateTime(y, m, d, 23, 59, 59).toUtc())`, all-day `UntilEnd(DateTime.utc(y, m, d))`. Choose `deleteEvent` vs `deleteRecurring` by `isRecurring`; a recurring master with status `canceled` counts as deleted. Because iOS `getEvent(seriesId)` returns the first occurrence (which may be a detached exception), **repeating events are one-way for edits** (Oboje → phone); from the phone only deleting the whole series comes back (with the same guards).
+6. **Plugin model.** `DeviceCalendarInfo` gets `readOnly`, `isPrimary`, `accountType`; `DeviceEvent` gets `eventId`, `url`, `description`. `writeOnly` permission maps to "needs full access" and can be upgraded with `requestPermissions(level: full)`. `createCalendar` failures (`calendarUnavailable`, `readOnly`, iCloud+ custom domains) fall back to the picker with an explanation.
+7. **Pull writes** go through `EventsRepository` directly (not the use cases), so they don't send `event.updated`/`event.deleted`, but they keep the same edit rights check.
+8. **Discoverability.** The export target calendar is hidden from the read-calendars checklist. A paused sync shows a dismissible banner on the Calendar tab as well as in Settings; the status row has "Sync now".
+
+**Money**
+
+9. **Trends grouping** in Dart, not SQL (`occurred_on` is local midnight; SQL `strftime` would move the 1st of the month into the previous month in UTC+ zones). One range query, grouped by `(year, month)` of the decoded date. Exclude settlements and system categories, like `computeSpendingOverview`.
+10. **Budget alerts.** Add `show()` to `NotificationGateway` (and the local and fake gateways), with its own Android channel ("Budgets"). On the watcher's first emission, and whenever a category budget is added or lowered (on any device), thresholds already crossed are claimed silently. When one change crosses both, only the 100 % alert shows (80 % is claimed too). The watcher never asks for permission; the category budget sheet and the Settings switch do. The Settings switch sits outside the push-only part of the notifications section. Notification ids use a stable FNV hash (done in the foundation).
+11. **CSV.** Amounts with `currencyDigits(currency)` decimals; the guard also covers `\t`, `\r` and leading spaces; no split column; settlements and system categories excluded; the sheet says "Export transactions" (expenses, income and fund moves, with a type column). Files go to `<temp>/exports/` and are pruned on the next export or app start, not deleted right after the share sheet returns (Android reads them later).
+12. **UI wiring.** Category rows open an action sheet (Rename, Set budget, Delete). The overview shows Trends even when the selected month has no spending. The monthly limit sheet links to category budgets. The add-expense preview stays one line: the category's budget when it has one, otherwise the monthly limit.
+
+**Receipts**
+
+13. **Entry** in the Money screen's title actions (next to scan and add), not in the month row; "Receipts" also in the overview's header.
+14. **Viewer.** Extract a public `AttachmentViewer` (optional bottom bar, delete optional) from `attachment_thumb.dart`; the grid memoises file futures per attachment so scrolling doesn't start a download storm.
+15. **Search.** A search field on the archive filters by note and category name, locally.
+16. **Warranty tap.** Payload `oboje://receipts?transaction=<id>&from=warranty`; `NotificationTapRouter` sends `warranty.reminder_opened`. An expense with a warranty but no photo opens its edit sheet (and is listed under Warranties).
+17. **Lifecycle.** `WarrantyReminderScheduler` cancels its ids on sign-out, partnership clear and Plus lapse, re-plans on resume (`LifecycleSync.addResumeHook`) and on language change (`main.dart`).
+
+**Accepted**
+
+- A joiner's solo category budget is not carried into the partner's space when matching categories merge (the joiner sets it again).
+
+**Extra events** (added to `analytics_event.dart`): `budget.alerts_toggled {on}`, `trends.range_changed {range}`, `receipts.searched` (once per visit), `phone_calendar.resumed`, `phone_calendar.delete_undone`.

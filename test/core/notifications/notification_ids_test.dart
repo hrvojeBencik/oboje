@@ -39,4 +39,13 @@ void main() {
       isFalse,
     );
   });
+
+  test('stableHash is FNV-1a and stable', () {
+    expect(stableHash(''), 0x811c9dc5);
+    expect(stableHash('a'), 0xe40c292c);
+    expect(
+      budgetAlertNotificationId('c1_2026-12_80'),
+      budgetAlertNotificationId('c1_2026-12_80'),
+    );
+  });
 }

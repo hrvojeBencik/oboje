@@ -35,5 +35,17 @@ bool isWarrantyNotificationId(int id) =>
     id < warrantyNotificationIdBase + warrantyNotificationCount;
 
 /// The id of the alert for [key] (category id, month and threshold).
+/// Uses a stable FNV-1a hash, so the id is the same in every app run.
 int budgetAlertNotificationId(String key) =>
-    budgetAlertNotificationIdBase + (key.hashCode & 0xfff);
+    budgetAlertNotificationIdBase + (stableHash(key) & 0xfff);
+
+/// 32-bit FNV-1a of [text]'s UTF-16 code units: stable across runs and
+/// platforms, unlike `String.hashCode`.
+int stableHash(String text) {
+  int hash = 0x811c9dc5;
+  for (final int unit in text.codeUnits) {
+    hash ^= unit;
+    hash = (hash * 0x01000193) & 0xffffffff;
+  }
+  return hash;
+}

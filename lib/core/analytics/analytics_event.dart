@@ -250,4 +250,21 @@ abstract final class AnalyticsEvent {
   /// A phone calendar call failed: prop `stage` (`create` | `update` |
   /// `delete` | `read`).
   static const String phoneCalendarError = 'phone_calendar.error';
+
+  // Review additions (1.1 Plus).
+  /// The device switch for category budget alerts changed: prop `on`.
+  static const String budgetAlertsToggled = 'budget.alerts_toggled';
+
+  /// The trends range was switched: prop `range` (`6` | `12`).
+  static const String trendsRangeChanged = 'trends.range_changed';
+
+  /// The receipt archive's search was used (once per visit).
+  static const String receiptsSearched = 'receipts.searched';
+
+  /// A paused phone calendar sync was turned back on.
+  static const String phoneCalendarResumed = 'phone_calendar.resumed';
+
+  /// "Undo" on a deletion that came from the phone calendar.
+  static const String phoneCalendarDeleteUndone =
+      'phone_calendar.delete_undone';
 }
