@@ -2781,6 +2781,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Salvato, ma non è stato possibile allegare la foto dello scontrino.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Impossibile caricare questa foto. Controlla la connessione e riprova.';
+
+  @override
   String get receiptsTitle => 'Scontrini';
 
   @override
@@ -2839,6 +2843,28 @@ class AppLocalizationsIt extends AppLocalizations {
       locale: localeName,
       other: '$count giorni rimanenti',
       one: '1 giorno rimanente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mesi rimanenti',
+      one: '1 mese rimanente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anni rimanenti',
+      one: '1 anno rimanente',
     );
     return '$_temp0';
   }

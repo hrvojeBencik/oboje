@@ -112,9 +112,8 @@ Future<void> choosePhotoSource(
   } catch (_) {
     if (!context.mounted) return;
     final AppLocalizations errorL10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(errorL10n.genericError)));
   }
 }
 

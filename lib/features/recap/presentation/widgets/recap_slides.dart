@@ -15,10 +15,7 @@ import 'recap_slide_frame.dart';
 
 /// Builds the ordered story slides for [recap], skipping every section that
 /// has no data for the month.
-List<Widget> buildRecapSlides(
-  MonthRecap recap, {
-  required String currency,
-}) {
+List<Widget> buildRecapSlides(MonthRecap recap, {required String currency}) {
   return <Widget>[
     _RecapIntroSlide(recap: recap),
     if (recap.dates > 0) _RecapDatesSlide(dates: recap.dates),
@@ -79,10 +76,7 @@ class _RecapDatesSlide extends StatelessWidget {
       icon: Icons.calendar_month_rounded,
       iconBackground: c.accentSoft,
       iconColor: c.accentText,
-      hero: RecapAnimatedInt(
-        value: dates,
-        style: context.textStyles.amountXl,
-      ),
+      hero: RecapAnimatedInt(value: dates, style: context.textStyles.amountXl),
       caption: l10n.recapDatesLabel(dates),
     );
   }
@@ -199,10 +193,7 @@ class _RecapSpendSlide extends StatelessWidget {
           const SizedBox(height: AppSpacing.space5),
         ],
         if (spend.topCategories.isNotEmpty) ...[
-          Text(
-            l10n.recapWhereItWent,
-            style: context.textStyles.caption,
-          ),
+          Text(l10n.recapWhereItWent, style: context.textStyles.caption),
           const SizedBox(height: AppSpacing.space3),
           DecoratedBox(
             decoration: BoxDecoration(

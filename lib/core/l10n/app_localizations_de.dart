@@ -2771,6 +2771,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gespeichert, aber das Belegfoto konnte nicht angehängt werden.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'Das Foto konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.';
+
+  @override
   String get receiptsTitle => 'Belege';
 
   @override
@@ -2829,6 +2833,28 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other: 'Noch $count Tage',
       one: 'Noch 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Monate',
+      one: 'Noch 1 Monat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Noch $count Jahre',
+      one: 'Noch 1 Jahr',
     );
     return '$_temp0';
   }

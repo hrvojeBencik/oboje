@@ -2780,6 +2780,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardado, pero no se pudo adjuntar la foto del recibo.';
 
   @override
+  String get receiptPhotoLoadFailed =>
+      'No se pudo cargar esta foto. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
   String get receiptsTitle => 'Recibos';
 
   @override
@@ -2838,6 +2842,28 @@ class AppLocalizationsEs extends AppLocalizations {
       locale: localeName,
       other: 'Quedan $count días',
       one: 'Queda 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count meses',
+      one: 'Queda 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count años',
+      one: 'Queda 1 año',
     );
     return '$_temp0';
   }

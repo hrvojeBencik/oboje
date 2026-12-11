@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
@@ -10,6 +11,7 @@ import '../../../../core/util/clock.dart';
 import '../../../attachments/domain/entities/attachment.dart';
 import '../../../attachments/domain/repositories/attachments_repository.dart';
 import '../../../finance/data/combine_latest.dart';
+import '../../../finance/domain/entities/category.dart';
 import '../../../finance/domain/entities/transaction.dart';
 import '../../domain/entities/receipt_entry.dart';
 import '../../domain/receipt_month_group.dart';
@@ -109,10 +111,23 @@ class ReceiptsCubit extends Cubit<ReceiptsState> {
 
   /// Memoised file resolution per attachment so scrolling tiles never
   /// re-triggers downloads or recreates futures.
+  ///
+  /// Never throws: a failed download (offline) resolves to `null` and is
+  /// evicted from the cache so the next visit or tap retries.
   Future<File?> fileFor(Attachment attachment) {
     final String key =
         '${attachment.id}|${attachment.localPath ?? ''}|${attachment.storagePath ?? ''}';
-    return _fileCache.putIfAbsent(key, () => _attachments.fileFor(attachment));
+    return _fileCache.putIfAbsent(key, () async {
+      try {
+        final File? file = await _attachments.fileFor(attachment);
+        if (file == null) unawaited(_fileCache.remove(key));
+        return file;
+      } on Object catch (error) {
+        debugPrint('ReceiptsCubit: loading receipt photo failed: $error');
+        unawaited(_fileCache.remove(key));
+        return null;
+      }
+    });
   }
 
   /// One-shot transaction lookup for opening an expense from a warranty deep
@@ -124,6 +139,23 @@ class ReceiptsCubit extends Cubit<ReceiptsState> {
     final List<ReceiptEntry>? photos = _allPhotos;
     final List<WarrantyEntry>? warranties = _allWarranties;
     if (photos == null || warranties == null || isClosed) return;
+
+    // Photos can disappear while a filter is active (deleted, or moved to
+    // another category or month); drop selections nothing matches any more so
+    // the filter bar never gets stuck without a way back.
+    final List<Category> categories = usedReceiptCategories(photos);
+    final List<DateTime> months = availableReceiptMonths(photos);
+    if (photos.isEmpty) {
+      _categoryId = null;
+      _month = null;
+      _query = '';
+    } else {
+      if (_categoryId != null &&
+          !categories.any((Category c) => c.id == _categoryId)) {
+        _categoryId = null;
+      }
+      if (_month != null && !months.contains(_month)) _month = null;
+    }
 
     final DateTime today = dateOnly(_clock.now());
     final List<ReceiptEntry> filtered = filterReceipts(
@@ -143,8 +175,8 @@ class ReceiptsCubit extends Cubit<ReceiptsState> {
       ReceiptsState.loaded(
         allPhotos: photos,
         groups: groupReceiptsByMonth(filtered),
-        categories: usedReceiptCategories(photos),
-        months: availableReceiptMonths(photos),
+        categories: categories,
+        months: months,
         allWarranties: warranties,
         expiringSoon: partitioned.expiringSoon,
         activeWarranties: partitioned.active,

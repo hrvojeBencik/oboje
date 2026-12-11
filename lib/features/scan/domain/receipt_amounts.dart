@@ -46,10 +46,7 @@ String _maskDatesAndTimes(String text) {
     _dateToken,
     (Match m) => ' ' * (m.end - m.start),
   );
-  out = out.replaceAllMapped(
-    _timeToken,
-    (Match m) => ' ' * (m.end - m.start),
-  );
+  out = out.replaceAllMapped(_timeToken, (Match m) => ' ' * (m.end - m.start));
   return out;
 }
 
@@ -82,7 +79,8 @@ List<ReceiptAmount> findAmounts(String text, {int currencyDigits = 2}) {
         token = '$token$nextToken';
         end = next.end;
         i++;
-        canJoinSpaceGroup = !nextToken.contains('.') && !nextToken.contains(',');
+        canJoinSpaceGroup =
+            !nextToken.contains('.') && !nextToken.contains(',');
       } else {
         break;
       }

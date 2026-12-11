@@ -22,10 +22,7 @@ void main() {
 
     await tester.pumpWidget(
       MediaQuery(
-        data: MediaQueryData(
-          size: size,
-          disableAnimations: disableAnimations,
-        ),
+        data: MediaQueryData(size: size, disableAnimations: disableAnimations),
         child: MaterialApp(
           theme: theme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

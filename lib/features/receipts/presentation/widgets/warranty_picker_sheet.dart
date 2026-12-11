@@ -105,19 +105,38 @@ class _WarrantyPickerBody extends StatelessWidget {
   }
 
   Future<void> _pickCustomDate(BuildContext context) async {
-    final DateTime base = dateOnly(expenseDate);
-    final DateTime initial =
-        current ?? warrantyDateForPreset(base, WarrantyPreset.twoYears)!;
-    final DateTime firstDate = initial.isBefore(base) ? initial : base;
+    final ({DateTime initial, DateTime first, DateTime last}) range =
+        customWarrantyPickerRange(expenseDate, current);
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: initial,
-      firstDate: firstDate,
-      lastDate: DateTime(base.year + 30),
+      initialDate: range.initial,
+      firstDate: range.first,
+      lastDate: range.last,
     );
     if (picked == null) return;
     AppHaptics.selection();
     onSelected(dateOnly(picked), WarrantyPreset.custom);
     if (context.mounted) Navigator.of(context).pop();
   }
+}
+
+/// Dates for the custom warranty date picker. The initial date (the current
+/// warranty, or two years after the expense) is always inside the range, even
+/// when the expense date was moved after the warranty was chosen, because
+/// `showDatePicker` asserts on `initialDate` outside `firstDate..lastDate`.
+@visibleForTesting
+({DateTime initial, DateTime first, DateTime last}) customWarrantyPickerRange(
+  DateTime expenseDate,
+  DateTime? current,
+) {
+  final DateTime base = dateOnly(expenseDate);
+  final DateTime initial = dateOnly(
+    current ?? warrantyDateForPreset(base, WarrantyPreset.twoYears)!,
+  );
+  final DateTime limit = DateTime(base.year + 30, 12, 31);
+  return (
+    initial: initial,
+    first: initial.isBefore(base) ? initial : base,
+    last: initial.isAfter(limit) ? initial : limit,
+  );
 }

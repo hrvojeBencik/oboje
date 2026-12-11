@@ -86,23 +86,19 @@ void main() {
       },
     );
 
-    test(
-      'untracked 1.0.0 user silently records 1.0.0, then sees 1.1.0 after '
-      'updating',
-      () async {
-        await hints.claim(FirstRunGate.keyFor('me'));
+    test('untracked 1.0.0 user silently records 1.0.0, then sees 1.1.0 after '
+        'updating', () async {
+      await hints.claim(FirstRunGate.keyFor('me'));
 
-        // Still on 1.0.0 (no notes in registry).
-        expect(await gate(currentVersion: '1.0.0').pendingRelease(), isNull);
-        expect(store.saved, '1.0.0');
+      // Still on 1.0.0 (no notes in registry).
+      expect(await gate(currentVersion: '1.0.0').pendingRelease(), isNull);
+      expect(store.saved, '1.0.0');
 
-        // Later updates to 1.1.0.
-        final WhatsNewRelease? release = await gate(
-          currentVersion: '1.1.0',
-        ).pendingRelease();
-        expect(release?.version, '1.1.0');
-      },
-    );
+      // Later updates to 1.1.0.
+      final WhatsNewRelease? release = await gate(currentVersion: '1.1.0')
+          .pendingRelease();
+      expect(release?.version, '1.1.0');
+    });
 
     test('same version does not show again', () async {
       store.saved = '1.1.0';
@@ -112,25 +108,25 @@ void main() {
       expect(store.saved, '1.1.0');
     });
 
-    test('version without notes does not show and records the version', () async {
-      store.saved = '1.0.0';
-      final WhatsNewGate g = gate(currentVersion: '1.1.1');
-
-      expect(await g.pendingRelease(), isNull);
-      expect(store.saved, '1.1.1');
-    });
-
     test(
-      'older notes are not shown when a newer version was already seen '
-      '(and stored version is not downgraded)',
+      'version without notes does not show and records the version',
       () async {
-        store.saved = '1.2.0';
-        final WhatsNewGate g = gate(currentVersion: '1.1.0');
+        store.saved = '1.0.0';
+        final WhatsNewGate g = gate(currentVersion: '1.1.1');
 
         expect(await g.pendingRelease(), isNull);
-        expect(store.saved, '1.2.0');
+        expect(store.saved, '1.1.1');
       },
     );
+
+    test('older notes are not shown when a newer version was already seen '
+        '(and stored version is not downgraded)', () async {
+      store.saved = '1.2.0';
+      final WhatsNewGate g = gate(currentVersion: '1.1.0');
+
+      expect(await g.pendingRelease(), isNull);
+      expect(store.saved, '1.2.0');
+    });
 
     test(
       'older notes in registry are not shown for a newer version without notes',

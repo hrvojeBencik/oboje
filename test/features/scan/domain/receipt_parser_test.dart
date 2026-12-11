@@ -448,9 +448,7 @@ void main() {
     });
 
     test('multi-column total row picks the rightmost (gross) amount', () {
-      final ReceiptScan r = parse(<String>[
-        'UKUPNO S PDV: 10,00  2,50  12,50',
-      ]);
+      final ReceiptScan r = parse(<String>['UKUPNO S PDV: 10,00  2,50  12,50']);
       expect(r.totalCents, 1250);
     });
 
@@ -466,28 +464,31 @@ void main() {
       );
     });
 
-    test('3-decimal currency (KWD) parses 3-decimal totals without 1000x blowup', () {
-      final ReceiptScan r = ReceiptParser.parse(
-        plain(<String>['ITEM 12.500', 'TOTAL 12.500 KWD']),
-        today: today,
-        currencyDigits: 3,
-      );
-      expect(r.totalMinor(3), 12500);
+    test(
+      '3-decimal currency (KWD) parses 3-decimal totals without 1000x blowup',
+      () {
+        final ReceiptScan r = ReceiptParser.parse(
+          plain(<String>['ITEM 12.500', 'TOTAL 12.500 KWD']),
+          today: today,
+          currencyDigits: 3,
+        );
+        expect(r.totalMinor(3), 12500);
 
-      final ReceiptScan subUnit = ReceiptParser.parse(
-        plain(<String>['TOTAL 0.750 KWD']),
-        today: today,
-        currencyDigits: 3,
-      );
-      expect(subUnit.totalMinor(3), 750);
+        final ReceiptScan subUnit = ReceiptParser.parse(
+          plain(<String>['TOTAL 0.750 KWD']),
+          today: today,
+          currencyDigits: 3,
+        );
+        expect(subUnit.totalMinor(3), 750);
 
-      final ReceiptScan thousands = ReceiptParser.parse(
-        plain(<String>['TOTAL 1,234.500 KWD']),
-        today: today,
-        currencyDigits: 3,
-      );
-      expect(thousands.totalMinor(3), 1234500);
-    });
+        final ReceiptScan thousands = ReceiptParser.parse(
+          plain(<String>['TOTAL 1,234.500 KWD']),
+          today: today,
+          currencyDigits: 3,
+        );
+        expect(thousands.totalMinor(3), 1234500);
+      },
+    );
 
     test('0-decimal currency (JPY/VND/KRW) supports integer fallback and >1M totals', () {
       final ReceiptScan jpyFallback = ReceiptParser.parse(

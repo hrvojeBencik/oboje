@@ -176,7 +176,8 @@ class _AppWeekStripState extends State<AppWeekStrip> {
   }
 
   int _weekPageOf(DateTime day) =>
-      _basePage + (calendarDaysBetween(_anchorWeek, _weekStart(day)) / 7).floor();
+      _basePage +
+      (calendarDaysBetween(_anchorWeek, _weekStart(day)) / 7).floor();
 
   int _monthPageOf(DateTime day) =>
       _basePage +

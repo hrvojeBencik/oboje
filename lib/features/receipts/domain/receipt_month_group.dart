@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show immutable;
 
+import '../../../core/util/locale_case.dart';
 import '../../finance/domain/entities/category.dart';
 import 'entities/receipt_entry.dart';
 import 'warranty_presets.dart';
@@ -50,14 +51,14 @@ List<DateTime> availableReceiptMonths(List<ReceiptEntry> entries) {
 }
 
 /// Filters [entries] by optional [categoryId], [month] and local [query]
-/// (case-insensitive match against note and category name).
+/// (case- and accent-insensitive match against note and category name).
 List<ReceiptEntry> filterReceipts(
   List<ReceiptEntry> entries, {
   String? categoryId,
   DateTime? month,
   String query = '',
 }) {
-  final String normalized = query.trim().toLowerCase();
+  final String normalized = foldAccents(query.trim());
   final DateTime? targetMonth = month == null ? null : monthBucket(month);
   return <ReceiptEntry>[
     for (final ReceiptEntry entry in entries)
@@ -79,8 +80,8 @@ bool _matches(
     return false;
   }
   if (normalizedQuery.isNotEmpty) {
-    final String note = (entry.transaction.note ?? '').toLowerCase();
-    final String category = (entry.category?.name ?? '').toLowerCase();
+    final String note = foldAccents(entry.transaction.note ?? '');
+    final String category = foldAccents(entry.category?.name ?? '');
     if (!note.contains(normalizedQuery) &&
         !category.contains(normalizedQuery)) {
       return false;

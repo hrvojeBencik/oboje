@@ -58,6 +58,15 @@ class WarrantyRow extends StatelessWidget {
   }
 }
 
+String _timeLeft(AppLocalizations l10n, int days) {
+  final left = warrantyTimeLeft(days);
+  return switch (left.unit) {
+    WarrantyLeftUnit.days => l10n.warrantyDaysLeft(left.count),
+    WarrantyLeftUnit.months => l10n.warrantyMonthsLeft(left.count),
+    WarrantyLeftUnit.years => l10n.warrantyYearsLeft(left.count),
+  };
+}
+
 class _WarrantyRowContent extends StatelessWidget {
   const _WarrantyRowContent({
     required this.entry,
@@ -82,7 +91,7 @@ class _WarrantyRowContent extends StatelessWidget {
         ? l10n.warrantyExpired
         : days == 0
         ? l10n.warrantyEndsToday
-        : l10n.warrantyDaysLeft(days);
+        : _timeLeft(l10n, days);
     final Color statusColor = days < 0
         ? c.textMuted
         : days <= 30

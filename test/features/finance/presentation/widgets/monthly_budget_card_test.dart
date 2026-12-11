@@ -26,7 +26,9 @@ void main() {
     theme: theme ?? AppTheme.dark,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(body: Padding(padding: const EdgeInsets.all(16), child: child)),
+    home: Scaffold(
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
+    ),
   );
 
   group('MonthlyBudgetCardView', () {
@@ -235,7 +237,10 @@ void main() {
       // Reopen sheet: Remove limit is now shown and clears the limit.
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('monthlyBudgetRemoveButton')), findsOneWidget);
+      expect(
+        find.byKey(const Key('monthlyBudgetRemoveButton')),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const Key('monthlyBudgetRemoveButton')));
       await tester.pumpAndSettle();
       expect(getIt<CurrentPartnership>().monthlyBudgetCents, isNull);

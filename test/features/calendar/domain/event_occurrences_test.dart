@@ -333,10 +333,7 @@ void main() {
         nextOccurrence(todayAllDay, DateTime(2026, 3, 15, 15, 0))?.start,
         DateTime(2026, 3, 15),
       );
-      expect(
-        nextOccurrence(todayAllDay, DateTime(2026, 3, 16, 0, 0)),
-        isNull,
-      );
+      expect(nextOccurrence(todayAllDay, DateTime(2026, 3, 16, 0, 0)), isNull);
     });
   });
 }

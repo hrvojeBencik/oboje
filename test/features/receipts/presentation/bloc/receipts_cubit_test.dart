@@ -215,4 +215,63 @@ void main() {
       verify(() => attachmentsRepo.fileFor(item.attachment)).called(1);
     },
   );
+
+  test('a failed download resolves to null and is retried next time', () async {
+    final ReceiptEntry item = photo(
+      't1',
+      date: DateTime(2026, 12, 10),
+      category: tech,
+    );
+    int calls = 0;
+    final File fakeFile = File('/tmp/t1.jpg');
+    when(() => attachmentsRepo.fileFor(item.attachment)).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw const SocketException('offline');
+      return fakeFile;
+    });
+
+    expect(await cubit.fileFor(item.attachment), isNull);
+    expect(await cubit.fileFor(item.attachment), fakeFile);
+    expect(calls, 2);
+  });
+
+  test('deleting the last photo clears active filters', () async {
+    cubit.start(source: 'money');
+    photosController.add(<ReceiptEntry>[
+      photo('t1', date: DateTime(2026, 12, 10), category: tech, note: 'Laptop'),
+    ]);
+    warrantiesController.add(const <WarrantyEntry>[]);
+    await pumpEventQueue();
+    cubit.setCategoryFilter('c-tech');
+    cubit.setMonthFilter(DateTime(2026, 12));
+    expect((cubit.state as ReceiptsLoaded).hasActiveFilters, isTrue);
+
+    photosController.add(const <ReceiptEntry>[]);
+    await pumpEventQueue();
+
+    final ReceiptsLoaded loaded = cubit.state as ReceiptsLoaded;
+    expect(loaded.hasActiveFilters, isFalse);
+    expect(loaded.selectedCategoryId, isNull);
+    expect(loaded.selectedMonth, isNull);
+  });
+
+  test('a selected category that no longer exists is dropped', () async {
+    cubit.start(source: 'money');
+    photosController.add(<ReceiptEntry>[
+      photo('t1', date: DateTime(2026, 12, 10), category: tech),
+      photo('t2', date: DateTime(2026, 12, 9), category: dining),
+    ]);
+    warrantiesController.add(const <WarrantyEntry>[]);
+    await pumpEventQueue();
+    cubit.setCategoryFilter('c-tech');
+
+    photosController.add(<ReceiptEntry>[
+      photo('t2', date: DateTime(2026, 12, 9), category: dining),
+    ]);
+    await pumpEventQueue();
+
+    final ReceiptsLoaded loaded = cubit.state as ReceiptsLoaded;
+    expect(loaded.selectedCategoryId, isNull);
+    expect(loaded.groups.expand((g) => g.entries), hasLength(1));
+  });
 }

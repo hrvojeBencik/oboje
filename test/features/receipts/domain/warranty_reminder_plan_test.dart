@@ -182,6 +182,30 @@ void main() {
           filterReceipts(list, query: 'HOME').map((e) => e.transaction.id),
           ['t2'],
         );
+        // accent-insensitive: "lapt" must still match; folded query on a
+        // plain-ASCII note finds accented text and the other way round.
+        expect(
+          filterReceipts(<ReceiptEntry>[
+            entry(
+              'a1',
+              date: DateTime(2026, 12, 1),
+              category: tech,
+              note: 'Café Čišćenje',
+            ),
+          ], query: 'cafe').map((e) => e.transaction.id),
+          ['a1'],
+        );
+        expect(
+          filterReceipts(<ReceiptEntry>[
+            entry(
+              'a1',
+              date: DateTime(2026, 12, 1),
+              category: tech,
+              note: 'Café Čišćenje',
+            ),
+          ], query: 'ciscenje').map((e) => e.transaction.id),
+          ['a1'],
+        );
       },
     );
 
