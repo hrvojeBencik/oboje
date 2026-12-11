@@ -16,6 +16,7 @@ import 'package:oboje_app/features/finance/data/export_transactions_service.dart
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:oboje_app/features/finance/presentation/screens/spending_overview_screen.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/export_transactions_sheet.dart';
 
 import '../../../../support/plus_test_support.dart';
 
@@ -131,10 +132,19 @@ void main() {
     await tester.tap(find.byKey(const Key('exportRange_all')));
     await tester.pump();
     await waitForShare(2);
+    // Shown inline in the sheet (a SnackBar would hide behind it).
+    expect(
+      find.descendant(
+        of: find.byType(ExportTransactionsSheet),
+        matching: find.byKey(const Key('exportError')),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text("Couldn't create the export file. Try again."),
       findsOneWidget,
     );
+    expect(find.byType(SnackBar), findsNothing);
 
     expect(
       events

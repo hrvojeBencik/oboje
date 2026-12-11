@@ -72,15 +72,16 @@ class ExportTransactionsSheet extends StatefulWidget {
 
 class _ExportTransactionsSheetState extends State<ExportTransactionsSheet> {
   ExportRange? _exporting;
+  bool _failed = false;
 
   Future<void> _export(ExportRange range) async {
     if (_exporting != null) return;
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
-      context,
-    );
     final NavigatorState navigator = Navigator.of(context);
-    setState(() => _exporting = range);
+    setState(() {
+      _exporting = range;
+      _failed = false;
+    });
 
     final FileShareOutcome outcome = await getIt<ExportTransactionsService>()
         .export(
@@ -91,8 +92,11 @@ class _ExportTransactionsSheetState extends State<ExportTransactionsSheet> {
     if (!mounted) return;
     if (outcome == FileShareOutcome.failed) {
       AppHaptics.error();
-      setState(() => _exporting = null);
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
+      // Inline: a SnackBar would show behind the open bottom sheet.
+      setState(() {
+        _exporting = null;
+        _failed = true;
+      });
       return;
     }
     if (outcome == FileShareOutcome.shared) {
@@ -114,6 +118,18 @@ class _ExportTransactionsSheetState extends State<ExportTransactionsSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (_failed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.space2),
+            child: Text(
+              l10n.exportFailed,
+              key: const Key('exportError'),
+              textAlign: TextAlign.center,
+              style: context.textStyles.caption.copyWith(
+                color: context.colors.negative,
+              ),
+            ),
+          ),
         for (final (ExportRange range, String label) in options)
           AppPickerRow(
             key: Key('exportRange_${range.name}'),
