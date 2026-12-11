@@ -883,6 +883,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i779.CalendarCubit>(
+      () => _i779.CalendarCubit(
+        gh<_i74.WatchAllEventsUseCase>(),
+        gh<_i822.WatchPastEventsUseCase>(),
+        gh<_i150.DeleteEventUseCase>(),
+        gh<_i73.SetPinnedUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i23.DeviceCalendarCubit>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i128.SelectedCalendarDayStore>(),
+        gh<_i322.PhoneCalendarLinkStore>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i612.ReminderScheduler>(
       () => _i612.ReminderScheduler(
         gh<_i818.EventsRepository>(),
@@ -985,18 +999,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i64.JoinPartnershipUseCase>(),
         gh<_i175.SoloSpaceService>(),
         gh<_i34.Clock>(),
-      ),
-    );
-    gh.factory<_i779.CalendarCubit>(
-      () => _i779.CalendarCubit(
-        gh<_i74.WatchAllEventsUseCase>(),
-        gh<_i822.WatchPastEventsUseCase>(),
-        gh<_i150.DeleteEventUseCase>(),
-        gh<_i73.SetPinnedUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i23.DeviceCalendarCubit>(),
-        gh<_i792.DeviceCalendarSource>(),
-        gh<_i128.SelectedCalendarDayStore>(),
       ),
     );
     gh.lazySingleton<_i652.RecurringMaterializer>(

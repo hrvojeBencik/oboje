@@ -39,6 +39,15 @@ class PhoneCalendarLinkStore {
     return (await query.getSingle()).read(count) ?? 0;
   }
 
+  /// The phone event ids (series ids for repeating events) of
+  /// [partnershipId]'s copies.
+  Future<Set<String>> deviceEventIdsOf(String partnershipId) async {
+    final List<PhoneCalendarLinkRow> rows = await (_db.select(
+      _db.phoneCalendarLinks,
+    )..where((t) => t.partnershipId.equals(partnershipId))).get();
+    return <String>{for (final PhoneCalendarLinkRow r in rows) r.deviceEventId};
+  }
+
   Future<void> save(PhoneLink link) => _db
       .into(_db.phoneCalendarLinks)
       .insertOnConflictUpdate(

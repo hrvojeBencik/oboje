@@ -2,13 +2,17 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:oboje_app/core/db/app_database.dart';
+import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart';
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart';
 import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart';
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_link_store.dart';
 import 'package:oboje_app/features/calendar/domain/device_calendar_source.dart';
 import 'package:oboje_app/features/calendar/domain/device_events.dart';
 import 'package:oboje_app/features/calendar/domain/entities/event.dart';
+import 'package:oboje_app/features/calendar/domain/phone_sync/phone_sync_models.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart';
 import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart';
@@ -54,6 +58,9 @@ void main() {
   late StreamController<List<Event>> upcoming;
   late _MockWatchAll watchAll;
   late CalendarCubit cubit;
+  late AppDatabase db;
+  late PhoneCalendarLinkStore links;
+  late CurrentPartnership current;
 
   Future<CalendarLoaded> settle() async {
     // Let the stream and the device reads finish.
@@ -64,6 +71,15 @@ void main() {
   }
 
   setUp(() {
+    db = AppDatabase.forTesting();
+    links = PhoneCalendarLinkStore(db);
+    current = CurrentPartnership()
+      ..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+      );
     source = FakeDeviceCalendarSource()
       ..currentAccess = DeviceCalendarAccess.granted
       ..phoneCalendars = const [
@@ -102,6 +118,8 @@ void main() {
       device,
       source,
       SelectedCalendarDayStore(),
+      links,
+      current,
     );
   });
 
@@ -109,6 +127,7 @@ void main() {
     await cubit.close();
     await device.close();
     await upcoming.close();
+    await db.close();
   });
 
   Event shared(String id, DateTime at) => Event(
@@ -271,6 +290,44 @@ void main() {
         expect(ids, contains('device:today'));
       },
     );
+
+    test('a linked copy that lost its link and marker is not shown twice '
+        '(Google drops the url; the user cleared the notes)', () async {
+      source.phoneEvents = [
+        ...source.phoneEvents,
+        DeviceEvent(
+          id: 'series-1@1',
+          eventId: 'series-1',
+          calendarId: 'work',
+          calendarName: 'Work',
+          title: 'Gym',
+          start: DateTime(2026, 3, 16, 7),
+          end: DateTime(2026, 3, 16, 8),
+          isRecurring: true,
+        ),
+      ];
+      await links.save(
+        PhoneLink(
+          eventId: 's1',
+          partnershipId: 'p1',
+          calendarId: 'work',
+          deviceEventId: 'series-1',
+          obojeFp: '',
+          deviceFp: '',
+          syncedAt: _now,
+        ),
+      );
+      cubit.start();
+      upcoming.add([shared('s1', DateTime(2026, 3, 16, 7))]);
+      final CalendarLoaded state = await settle();
+
+      final List<String> ids = [
+        for (final g in state.groups) ...[for (final e in g.events) e.id],
+      ];
+      expect(ids, isNot(contains('device:series-1@1')));
+      expect(ids, contains('s1'));
+      expect(ids, contains('device:today'));
+    });
 
     test('the calendar Oboje created for them is not read', () async {
       store.saved = const DeviceCalendarPrefs(
