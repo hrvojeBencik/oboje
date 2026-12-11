@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -83,7 +85,7 @@ class _TrendsCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppColorTokens c = context.colors;
     return CustomPaint(
-      painter: _TrendsBarPainter(
+      painter: TrendsBarPainter(
         months: trends.months,
         focusMonth: trends.focusMonth,
         currentMonth: trends.currentMonth,
@@ -182,8 +184,9 @@ class _TrendsMonthLabels extends StatelessWidget {
   }
 }
 
-class _TrendsBarPainter extends CustomPainter {
-  _TrendsBarPainter({
+@visibleForTesting
+class TrendsBarPainter extends CustomPainter {
+  TrendsBarPainter({
     required this.months,
     required this.focusMonth,
     required this.currentMonth,
@@ -214,6 +217,8 @@ class _TrendsBarPainter extends CustomPainter {
     const double dotArea = 8;
     final double chartBottom = size.height - dotArea;
     final double usableHeight = chartBottom - topPad;
+    // Too short to draw bars (tiny layout, huge text scale): nothing to show.
+    if (usableHeight <= 0) return;
     final double slot = size.width / months.length;
     final double barWidth = (slot * 0.56).clamp(6.0, 26.0);
     final int peak = months.fold<int>(
@@ -236,7 +241,7 @@ class _TrendsBarPainter extends CustomPainter {
       final bool isCurrent = item.month == currentMonth;
       if (item.total > 0 && peak > 0) {
         final double h = (usableHeight * item.total / peak * progress).clamp(
-          3.0,
+          math.min(3.0, usableHeight),
           usableHeight,
         );
         final RRect bar = RRect.fromRectAndCorners(
@@ -294,13 +299,16 @@ class _TrendsBarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_TrendsBarPainter old) =>
+  bool shouldRepaint(TrendsBarPainter old) =>
       old.progress != progress ||
       old.average != average ||
       old.focusMonth != focusMonth ||
       old.currentMonth != currentMonth ||
       old.barColor != barColor ||
       old.highlightColor != highlightColor ||
+      old.stubColor != stubColor ||
+      old.baselineColor != baselineColor ||
+      old.averageLineColor != averageLineColor ||
       old.months.length != months.length ||
       !_same(old.months, months);
 

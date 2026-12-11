@@ -11,6 +11,7 @@ import 'package:oboje_app/core/theme/app_theme.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:oboje_app/features/finance/presentation/screens/categories_screen.dart';
+import 'package:oboje_app/features/plus/presentation/widgets/plus_paywall_sheet.dart';
 import 'package:oboje_app/shared/widgets/app_progress_bar.dart';
 
 import '../../../../support/plus_test_support.dart';
@@ -190,6 +191,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Budget for Groceries'), findsOneWidget);
     expect(find.byKey(const Key('categoryBudgetRemoveButton')), findsOneWidget);
+    await disposeTree(tester);
+  });
+
+  testWidgets('a tap after Plus lapsed opens the paywall, not the budget '
+      'sheet', (tester) async {
+    final access = usePlus(plus: true);
+    await seed(tester, <String, ({int budget, int spent})>{
+      'Groceries': (budget: 10000, spent: 5000),
+    });
+    await pumpMoney(tester, _TestRouter());
+
+    // Plus ends; the card has not rebuilt yet when the row is tapped.
+    access.debugGrant = false;
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('categoryBudgetsCard')),
+        matching: find.text('Groceries'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Budget for Groceries'), findsNothing);
+    expect(find.byKey(const Key('categoryBudgetRemoveButton')), findsNothing);
+    expect(find.byType(PlusPaywallSheet), findsOneWidget);
     await disposeTree(tester);
   });
 

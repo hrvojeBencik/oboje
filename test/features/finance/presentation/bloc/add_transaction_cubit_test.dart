@@ -8,7 +8,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/plus/plus_access.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/plus/store_entitlement.dart';
 import 'package:oboje_app/core/testing/fake_photo_picker.dart';
 import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -30,6 +32,7 @@ import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_us
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_cubit.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_prefill.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_state.dart';
+import 'package:oboje_app/features/receipts/domain/warranty_presets.dart';
 import 'package:oboje_app/features/scan/domain/recognized_line.dart';
 import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 
@@ -80,6 +83,7 @@ void main() {
   late FakeTextRecognizer recognizer;
   late AppDatabase db;
   late CurrentPartnership current;
+  late PlusAccess plus;
   final now = DateTime.utc(2026, 3, 15);
   final defaultSubmitTimeout = AddTransactionCubit.submitTimeout;
 
@@ -102,6 +106,7 @@ void main() {
     attachments,
     photoPicker ?? picker,
     textRecognizer ?? recognizer,
+    plus,
   );
 
   setUp(() {
@@ -130,6 +135,8 @@ void main() {
         currency: 'EUR',
         user1Id: 'u1',
       );
+    plus = PlusAccess(current, FixedClock(now), StoreEntitlement())
+      ..debugGrant = true;
     when(() => watchCategories()).thenAnswer((_) => const Stream.empty());
     when(() => watchFunds()).thenAnswer((_) => const Stream.empty());
     when(() => watchFund(any())).thenAnswer((_) => const Stream<Fund?>.empty());
@@ -324,6 +331,48 @@ void main() {
           clearNote: any(named: 'clearNote'),
         ),
       ).called(1);
+    });
+  });
+
+  group('warranty preset', () {
+    test('picking another expense date drops the preset, so warranty.set '
+        'reports custom instead of a stale 1y', () async {
+      final events = <String>[];
+      Analytics.debugRecorder = (e) {
+        if (e.type == AnalyticsEvent.warrantySet) {
+          events.add(e.props!['preset']! as String);
+        }
+      };
+      addTearDown(() => Analytics.debugRecorder = null);
+      when(
+        () => addTransaction(
+          amount: any(named: 'amount'),
+          type: any(named: 'type'),
+          categoryId: any(named: 'categoryId'),
+          fundId: any(named: 'fundId'),
+          paidBy: any(named: 'paidBy'),
+          occurredOn: any(named: 'occurredOn'),
+          user1ShareBps: any(named: 'user1ShareBps'),
+          note: any(named: 'note'),
+          sourceItemId: any(named: 'sourceItemId'),
+          warrantyUntil: any(named: 'warrantyUntil'),
+          repeat: any(named: 'repeat'),
+        ),
+      ).thenAnswer((_) async => _transaction());
+      final cubit = buildCubit();
+
+      cubit.selectDate(DateTime(2026, 3, 10));
+      cubit.selectWarranty(
+        DateTime(2027, 3, 10),
+        preset: WarrantyPreset.oneYear,
+      );
+      cubit.selectDate(DateTime(2026, 3, 20));
+      cubit.keyPressed('9');
+      cubit.selectCategory('c1');
+      await cubit.submit();
+
+      expect(events, <String>['custom']);
+      await cubit.close();
     });
   });
 
@@ -2028,6 +2077,24 @@ void main() {
 
         cubit.selectCategory('c1');
         expect(editing(cubit).budgetPreview!.categoryName, 'Groceries');
+        await cubit.close();
+      });
+
+      test('without Plus the category budget is ignored and the monthly limit '
+          'shows instead; it comes back with Plus', () async {
+        current.updateMonthlyBudgetCents(50000);
+        stub(<Transaction>[spend('a', 8000, DateTime.utc(2026, 3, 5), 'c1')]);
+        plus.debugGrant = false;
+        final cubit = buildCubit()..start();
+        await Future<void>.delayed(Duration.zero);
+        cubit.selectCategory('c1');
+
+        expect(editing(cubit).budgetPreview!.categoryName, isNull);
+        expect(editing(cubit).budgetPreview!.limit, 50000);
+
+        plus.debugGrant = true;
+        expect(editing(cubit).budgetPreview!.categoryName, 'Groceries');
+        expect(editing(cubit).budgetPreview!.limit, 20000);
         await cubit.close();
       });
 

@@ -10,6 +10,8 @@ import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:oboje_app/features/finance/presentation/widgets/add_transaction_sheet.dart';
 
+import '../../../../support/plus_test_support.dart';
+
 void main() {
   setUp(() async {
     await configureDependencies(env: Environment.test);
@@ -36,6 +38,7 @@ void main() {
     tester.view.physicalSize = const Size(393, 852) * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    usePlus(plus: true);
 
     // Couple monthly limit €500; Groceries has €200 budget with €80 spent.
     getIt<CurrentPartnership>().updateMonthlyBudgetCents(50000);

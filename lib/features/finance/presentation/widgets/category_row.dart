@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind;
+import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/plus/plus_access.dart';
+import '../../../../core/plus/plus_feature.dart';
+import '../../../../core/plus/plus_status.dart';
 import '../../../../core/session/currency_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
@@ -98,7 +102,14 @@ class CategoryRow extends StatelessWidget {
                       children: [
                         Text(category.name, style: context.textStyles.label),
                         if (progress != null)
-                          _CategoryBudgetTrack(progress: progress),
+                          // Budgets are Plus: without it the bar stays hidden.
+                          ValueListenableBuilder<PlusStatus>(
+                            valueListenable: getIt<PlusAccess>().listenable,
+                            builder: (BuildContext context, _, _) =>
+                                getIt<PlusAccess>().allows(PlusFeature.budgets)
+                                ? _CategoryBudgetTrack(progress: progress)
+                                : const SizedBox.shrink(),
+                          ),
                       ],
                     ),
                   ),

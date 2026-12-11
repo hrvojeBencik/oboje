@@ -7,10 +7,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/session/currency_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../plus/presentation/plus_gate.dart';
 import '../../domain/category_budget.dart';
 import '../bloc/category_budgets_cubit.dart';
 import 'category_budget_progress_row.dart';
@@ -52,6 +54,17 @@ class _CategoryBudgetsCardState extends State<CategoryBudgetsCard>
     super.dispose();
   }
 
+  /// Category budgets are a Plus feature: without Plus (e.g. it lapsed while
+  /// the card was on screen) the tap opens the paywall instead.
+  Future<void> _openBudgetSheet(
+    BuildContext context,
+    CategoryBudgetProgress item,
+  ) async {
+    if (!await requirePlus(context, PlusFeature.budgets)) return;
+    if (!context.mounted) return;
+    await showCategoryBudgetSheet(context, category: item.category);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CategoryBudgetsCubit, List<CategoryBudgetProgress>>(
@@ -66,9 +79,7 @@ class _CategoryBudgetsCardState extends State<CategoryBudgetsCard>
           },
           onTapItem: (CategoryBudgetProgress item) {
             AppHaptics.tap();
-            unawaited(
-              showCategoryBudgetSheet(context, category: item.category),
-            );
+            unawaited(_openBudgetSheet(context, item));
           },
         );
       },
@@ -139,30 +150,43 @@ class _CategoryBudgetsCardBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.space3,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.categoryBudgetsTitle,
-                style: context.textStyles.caption,
-              ),
-              GestureDetector(
-                key: const Key('categoryBudgetsSeeAll'),
-                behavior: HitTestBehavior.opaque,
-                onTap: onSeeAll,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.space1,
-                  ),
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints box) => Row(
+              children: [
+                Expanded(
                   child: Text(
-                    l10n.categoryBudgetsSeeAll,
-                    style: context.textStyles.label.copyWith(
-                      color: c.accentText,
+                    l10n.categoryBudgetsTitle,
+                    style: context.textStyles.caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.space2),
+                // At large text sizes in long languages neither label may push
+                // the other out: "See all" gets at most half the row.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                  child: GestureDetector(
+                    key: const Key('categoryBudgetsSeeAll'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onSeeAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.space1,
+                      ),
+                      child: Text(
+                        l10n.categoryBudgetsSeeAll,
+                        style: context.textStyles.label.copyWith(
+                          color: c.accentText,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           for (final CategoryBudgetProgress item in items)
             CategoryBudgetProgressRow(

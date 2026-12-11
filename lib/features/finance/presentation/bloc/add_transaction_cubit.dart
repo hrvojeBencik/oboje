@@ -11,6 +11,8 @@ import '../../../../core/db/converters.dart'
     show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
 import '../../../../core/db/date_only.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/plus/plus_access.dart';
+import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/calendar_days.dart';
 import '../../../../core/util/clock.dart';
@@ -74,6 +76,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     this._attachments,
     this._picker,
     this._recognizer,
+    this._plus,
   ) : super(
         AddTransactionState.editing(
           type: prefill?.initialType ?? AddTransactionType.expense,
@@ -107,6 +110,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   final AttachmentsRepository _attachments;
   final PhotoPicker _picker;
   final TextRecognizer _recognizer;
+  final PlusAccess _plus;
 
   /// How long `submit` waits for the use case call before giving up and
   /// surfacing `errorCode: 'timeout'` — a watchdog against a call that
@@ -171,6 +175,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     if (!_listeningToBudget) {
       _listeningToBudget = true;
       _current.monthlyBudgetCentsListenable.addListener(_onBudgetChanged);
+      _plus.listenable.addListener(_onBudgetChanged);
     }
     unawaited(_subscription?.cancel());
     final DateTime since = _clock.now().subtract(const Duration(days: 90));
@@ -428,6 +433,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final bool fillDate = scan.date != null;
     _scannedAmount = fillAmount ? minor : null;
     _scannedDate = fillDate ? scan.date : null;
+    if (fillDate) _warrantyPreset = null;
     return _withBudgetPreview(
       s.copyWith(
         scanning: false,
@@ -609,6 +615,8 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     _touched = true;
     final AddTransactionState current = state;
     if (current is! AddTransactionEditing) return;
+    // The preset was relative to the old expense date.
+    _warrantyPreset = null;
     emit(_withBudgetPreview(current.copyWith(date: date)));
   }
 
@@ -984,8 +992,12 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         }
       }
     }
+    // Category budgets are a Plus feature; without Plus the one-line preview
+    // falls back to the free monthly limit.
     final int? categoryBudget =
-        selectedCategory != null && !selectedCategory.isSystem
+        selectedCategory != null &&
+            !selectedCategory.isSystem &&
+            _plus.allows(PlusFeature.budgets)
         ? selectedCategory.monthlyBudgetMinor
         : null;
     if (categoryBudget != null &&
@@ -1020,6 +1032,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   Future<void> close() async {
     if (_listeningToBudget) {
       _current.monthlyBudgetCentsListenable.removeListener(_onBudgetChanged);
+      _plus.listenable.removeListener(_onBudgetChanged);
       _listeningToBudget = false;
     }
     await _subscription?.cancel();
