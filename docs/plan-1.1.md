@@ -71,8 +71,10 @@ The site (`site/`) with the new privacy and delete-account texts was published o
 - ML Kit has no Cyrillic model: on Android, Serbian Cyrillic receipts are read through look-alike letters.
 - The "left this month" preview counts a backdated repeating expense once.
 
+**Plus features (added 2026-12-11).** Phone calendar sync, money tools and the receipt archive: plan, review notes and outcome in `docs/plan-1.1-plus.md`. Drift schema 12.
+
 **Before the release**
 
-1. Owner tests on real devices: camera scans of real receipts, widgets, notifications, Plus gating.
+1. Owner tests on real devices: camera scans of real receipts, widgets, notifications, Plus gating, and the three Plus features (see the "Not verified" list in `docs/plan-1.1-plus.md`).
 2. Play Data safety: tick the Analytics purpose for "Device or other IDs".
 3. Fill in the EU representative in the privacy policy.

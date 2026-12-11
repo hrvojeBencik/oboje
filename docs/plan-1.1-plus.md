@@ -201,3 +201,34 @@ Neon reviewed the plan against the code and the plugin's native sources and foun
 - A joiner's solo category budget is not carried into the partner's space when matching categories merge (the joiner sets it again).
 
 **Extra events** (added to `analytics_event.dart`): `budget.alerts_toggled {on}`, `trends.range_changed {range}`, `receipts.searched` (once per visit), `phone_calendar.resumed`, `phone_calendar.delete_undone`.
+
+## Outcome (2026-12-11)
+
+All three Plus features are on `release/1.1.0`, version still 1.1.0+15. The price is unchanged.
+
+| Package | Built by | Reviewed by |
+|---|---|---|
+| Foundation: schema 12, migration `20261213000100_plus_anchors` (applied to production), Plus list, notification id blocks, events, What's new | Opus | Neon (plan critique) |
+| Money tools: category budgets and alerts, trends, CSV export | Gemini Neon; extra tests by Claude Sonnet | Opus |
+| Receipt archive and warranties | Gemini Neon | Opus |
+| Phone calendar sync, both phases | Claude Opus agent (Neon's weekly quota was low) | Opus |
+| Store texts and privacy policy | Claude Sonnet | Opus |
+| Fixes for Neon's 29-finding review of the merged branch (`fix/review-*`) | Claude Opus (calendar) and Sonnet (money, receipts) | Opus |
+
+**Checks.** `flutter analyze` clean; `flutter test` 2399 passed, 1 skipped; calendar, finance, receipts and database tests also pass under `TZ=America/New_York`, `Pacific/Auckland` and `Europe/Belgrade`; Android debug APK and iOS simulator builds succeed. A simulator walkthrough on the store demo with Plus (`STORE_DEMO_PLUS=true`, new) covered the paywall list, receipts and warranties, the overview with trends, the export sheet, category budgets, the Money card, the phone-calendar explainer and picker, and What's new.
+
+**Found in the walkthrough and fixed.** The who-paid bar and the category share bars on the overview had zero height (invisible since they were added). The trends average counted months before the couple's first expense. The warranty chip was cut off at the edge of the chip row, and "731 days left" now reads "2 years left".
+
+**Accepted limitations**
+
+- Edits to a repeating event made in the phone stay in the phone; only deleting the whole series comes back. If a copy loses its marker, Oboje writes its own version of the series back.
+- Copies are created without alerts; iOS may add the calendar's default alert.
+- iOS calendar permission texts are English only (translating them needs InfoPlist.strings in the Xcode project).
+- Copies of events that ended over 30 days ago stay in the phone, no longer synced; they are removed on turn-off, sign-out or a change of space.
+
+**Not verified (needs real devices)**
+
+- Phone calendar sync against real iCloud, Google, Exchange and local calendars, including moving a copy between calendars on Android, and the "deleted in your phone calendar" Undo.
+- The real share sheet for CSV export (the demo uses a fake sharer); opening the CSV in Numbers, Excel and Google Sheets.
+- Budget and warranty notifications on a device, and that a fresh sign-in sends no budget alerts.
+- The phone-calendar Settings status in the demo shows "0 events", because the demo does not start background services.
