@@ -743,13 +743,11 @@ void main() {
         expect(File(tempPath).existsSync(), isTrue);
 
         // No rows inserted into Drift before Save.
-        final List<AttachmentRow> beforeClose =
-            await tester.runAsync(
-                  () => getIt<AppDatabase>()
-                      .select(getIt<AppDatabase>().attachments)
-                      .get(),
-                )
-                as List<AttachmentRow>;
+        final List<AttachmentRow> beforeClose = await tester.runAsync(
+          () => getIt<AppDatabase>()
+              .select(getIt<AppDatabase>().attachments)
+              .get(),
+        ) as List<AttachmentRow>;
         expect(beforeClose, isEmpty);
 
         await tester.tap(find.byKey(const Key('closeTransactionButton')));
@@ -763,13 +761,11 @@ void main() {
           await tester.pump();
         }
 
-        final List<AttachmentRow> afterClose =
-            await tester.runAsync(
-                  () => getIt<AppDatabase>()
-                      .select(getIt<AppDatabase>().attachments)
-                      .get(),
-                )
-                as List<AttachmentRow>;
+        final List<AttachmentRow> afterClose = await tester.runAsync(
+          () => getIt<AppDatabase>()
+              .select(getIt<AppDatabase>().attachments)
+              .get(),
+        ) as List<AttachmentRow>;
         expect(afterClose, isEmpty);
         expect(File(tempPath).existsSync(), isFalse);
 
@@ -840,24 +836,23 @@ void main() {
       },
     );
 
-    testWidgets(
-      'switching to Income hides the receipt scan banner',
-      (tester) async {
-        usePlus(plus: true);
-        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
-            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
-        await pumpSheetOpener(tester);
+    testWidgets('switching to Income hides the receipt scan banner', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+          const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+      await pumpSheetOpener(tester);
 
-        await scanAndWait(tester);
-        expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
+      await scanAndWait(tester);
+      expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
 
-        await tester.tap(find.text('Income'));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('receiptScanBanner')), findsNothing);
+      await tester.tap(find.text('Income'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('receiptScanBanner')), findsNothing);
 
-        await disposeTree(tester);
-      },
-    );
+      await disposeTree(tester);
+    });
   });
 
   testWidgets('hides the system "Settle up" category from the picker', (
@@ -1239,6 +1234,7 @@ class _AlwaysInsufficientFunds implements AddTransactionUseCase {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     Frequency? repeat,
   }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));
 }

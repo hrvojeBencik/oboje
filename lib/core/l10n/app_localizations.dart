@@ -4397,6 +4397,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved, but the receipt photo couldn\'t be attached.'**
   String get receiptAttachFailed;
+
+  /// Title of the receipt archive screen and tooltip for the entry buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get receiptsTitle;
+
+  /// Placeholder text in the receipt archive's local search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search receipts'**
+  String get receiptsSearchHint;
+
+  /// Month filter chip label when no specific month is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'All months'**
+  String get receiptsAllMonths;
+
+  /// Title of the bottom sheet for picking a month in the receipt archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by month'**
+  String get receiptsMonthPickerTitle;
+
+  /// Empty-state headline when no expense has an attached receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts yet'**
+  String get receiptsEmptyTitle;
+
+  /// Empty-state explanation of where receipt photos come from.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos you attach to expenses or capture by scanning a receipt will show up here.'**
+  String get receiptsEmptyBody;
+
+  /// Empty-state headline when active search or filters match no receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching receipts'**
+  String get receiptsFilteredEmptyTitle;
+
+  /// Empty-state body when active search or filters match no receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Try clearing your search or filters.'**
+  String get receiptsFilteredEmptyBody;
+
+  /// Button that resets the receipt archive's search and filter chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get receiptsClearFilters;
+
+  /// Action in the full-screen receipt viewer bottom bar to open the linked expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Open expense'**
+  String get receiptsOpenExpense;
+
+  /// Section title for the warranties strip at the top of the receipt archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get warrantiesTitle;
+
+  /// Row in the warranties strip that opens the full warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'All warranties ({count})'**
+  String allWarrantiesRow(int count);
+
+  /// Title of the sheet showing every active and expired warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'All warranties'**
+  String get allWarrantiesTitle;
+
+  /// Section header for active warranties in the All warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get warrantiesActiveSection;
+
+  /// Section header for expired warranties at the bottom of the All warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get warrantiesExpiredSection;
+
+  /// Status label for a warranty whose end date is today.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get warrantyEndsToday;
+
+  /// Remaining calendar days until a warranty expires.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String warrantyDaysLeft(int count);
+
+  /// Status label for a warranty whose end date has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get warrantyExpired;
+
+  /// Chip label in the add/edit expense sheet when no warranty is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get warrantyChip;
+
+  /// Chip label and subtitle showing the localized end date of an expense's warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until {date}'**
+  String warrantyUntil(String date);
+
+  /// Title of the bottom sheet for setting or clearing an expense's warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get warrantyPickerTitle;
+
+  /// Warranty duration preset adding 1 year to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get warrantyPreset1Year;
+
+  /// Warranty duration preset adding 2 years to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'2 years'**
+  String get warrantyPreset2Years;
+
+  /// Warranty duration preset adding 3 years to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'3 years'**
+  String get warrantyPreset3Years;
+
+  /// Option in the warranty picker to choose a custom end date.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get warrantyPickDate;
+
+  /// Option in the warranty picker to clear an existing warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove warranty'**
+  String get warrantyRemove;
+
+  /// Title of the local notification reminding the user of an expiring warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ending soon'**
+  String get warrantyNotificationTitle;
+
+  /// Body of the local notification reminding the user of an expiring warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty for {title} ends on {date}'**
+  String warrantyNotificationBody(String title, String date);
 }
 
 class _AppLocalizationsDelegate

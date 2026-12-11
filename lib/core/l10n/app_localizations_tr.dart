@@ -2627,4 +2627,104 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Kaydedildi, ancak fiş fotoğrafı eklenemedi.';
+
+  @override
+  String get receiptsTitle => 'Fişler';
+
+  @override
+  String get receiptsSearchHint => 'Fişlerde ara';
+
+  @override
+  String get receiptsAllMonths => 'Tüm aylar';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Aya göre filtrele';
+
+  @override
+  String get receiptsEmptyTitle => 'Henüz fiş yok';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Harcamalara eklediğin veya fiş tarayarak çektiğin fotoğraflar burada görünür.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Eşleşen fiş yok';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Aramayı veya filtreleri temizlemeyi dene.';
+
+  @override
+  String get receiptsClearFilters => 'Filtreleri temizle';
+
+  @override
+  String get receiptsOpenExpense => 'Harcamayı aç';
+
+  @override
+  String get warrantiesTitle => 'Garantiler';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Tüm garantiler ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Tüm garantiler';
+
+  @override
+  String get warrantiesActiveSection => 'Aktif';
+
+  @override
+  String get warrantiesExpiredSection => 'Süresi dolmuş';
+
+  @override
+  String get warrantyEndsToday => 'Bugün bitiyor';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün kaldı',
+      one: '1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Süresi doldu';
+
+  @override
+  String get warrantyChip => 'Garanti';
+
+  @override
+  String warrantyUntil(String date) {
+    return '$date tarihine kadar garanti';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garanti';
+
+  @override
+  String get warrantyPreset1Year => '1 yıl';
+
+  @override
+  String get warrantyPreset2Years => '2 yıl';
+
+  @override
+  String get warrantyPreset3Years => '3 yıl';
+
+  @override
+  String get warrantyPickDate => 'Tarih seç';
+
+  @override
+  String get warrantyRemove => 'Garantiyi kaldır';
+
+  @override
+  String get warrantyNotificationTitle => 'Garanti yakında bitiyor';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return '$title garantisi $date tarihinde bitiyor';
+  }
 }

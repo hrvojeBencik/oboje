@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../domain/entities/attachment.dart';
+import 'attachment_viewer.dart';
 
 /// The square thumb size a gallery photo (and the add tile next to it)
 /// renders at, matching `ItemDetail.dc.html`'s Photos row.
@@ -56,41 +56,8 @@ class AttachmentThumb extends StatelessWidget {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => _AttachmentViewer(file: file, onRemove: onRemove),
+        builder: (_) => AttachmentViewer(file: file, onRemove: onRemove),
       ),
-    );
-  }
-}
-
-/// Full-screen photo viewer with a delete action, pushed by
-/// [AttachmentThumb] when the thumb is tapped.
-class _AttachmentViewer extends StatelessWidget {
-  const _AttachmentViewer({required this.file, required this.onRemove});
-
-  final File file;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            color: Colors.white,
-            tooltip: l10n.removePhoto,
-            onPressed: () {
-              onRemove();
-              Navigator.of(context).pop();
-            },
-          ),
-        ],
-      ),
-      body: Center(child: InteractiveViewer(child: Image.file(file))),
     );
   }
 }

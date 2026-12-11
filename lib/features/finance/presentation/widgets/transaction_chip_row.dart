@@ -4,13 +4,15 @@ import '../../../plus/presentation/widgets/plus_badge.dart';
 
 import 'package:intl/intl.dart';
 
-import '../../../../core/db/converters.dart' show Frequency, Payer;
+import '../../../../core/db/converters.dart'
+    show Frequency, Payer, TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_chip.dart';
 import '../../../../shared/widgets/app_flash_highlight.dart';
+import '../../../receipts/presentation/widgets/warranty_chip.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_cubit.dart';
@@ -114,6 +116,15 @@ class TransactionChipRow extends StatelessWidget {
               const PlusBadge(),
             ],
           ),
+          if (state.type == AddTransactionType.expense &&
+              (cubit.prefill?.fixedType == null ||
+                  cubit.prefill?.fixedType == TransactionType.expense))
+            WarrantyChip(
+              expenseDate: state.date,
+              warrantyUntil: state.warrantyUntil,
+              onSelected: (until, preset) =>
+                  cubit.selectWarranty(until, preset: preset),
+            ),
         ],
       ),
     );

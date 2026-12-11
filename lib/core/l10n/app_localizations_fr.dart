@@ -2658,4 +2658,104 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Enregistré, mais la photo du reçu n\'a pas pu être jointe.';
+
+  @override
+  String get receiptsTitle => 'Reçus';
+
+  @override
+  String get receiptsSearchHint => 'Rechercher un reçu';
+
+  @override
+  String get receiptsAllMonths => 'Tous les mois';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Filtrer par mois';
+
+  @override
+  String get receiptsEmptyTitle => 'Aucun reçu pour l\'instant';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Les photos jointes aux dépenses ou prises en scannant un reçu apparaîtront ici.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Aucun reçu correspondant';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Essaie d\'effacer ta recherche ou tes filtres.';
+
+  @override
+  String get receiptsClearFilters => 'Effacer les filtres';
+
+  @override
+  String get receiptsOpenExpense => 'Ouvrir la dépense';
+
+  @override
+  String get warrantiesTitle => 'Garanties';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Toutes les garanties ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Toutes les garanties';
+
+  @override
+  String get warrantiesActiveSection => 'Actives';
+
+  @override
+  String get warrantiesExpiredSection => 'Expirées';
+
+  @override
+  String get warrantyEndsToday => 'Expire aujourd\'hui';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours restants',
+      one: '1 jour restant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Expirée';
+
+  @override
+  String get warrantyChip => 'Garantie';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Garantie jusqu\'au $date';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garantie';
+
+  @override
+  String get warrantyPreset1Year => '1 an';
+
+  @override
+  String get warrantyPreset2Years => '2 ans';
+
+  @override
+  String get warrantyPreset3Years => '3 ans';
+
+  @override
+  String get warrantyPickDate => 'Choisir une date';
+
+  @override
+  String get warrantyRemove => 'Supprimer la garantie';
+
+  @override
+  String get warrantyNotificationTitle => 'Garantie bientôt expirée';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return 'La garantie pour $title expire le $date';
+  }
 }

@@ -21,6 +21,7 @@ import 'features/calendar/data/reminder_scheduler.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/checkin/data/weekly_checkin_scheduler.dart';
 import 'features/push/data/push_coordinator.dart';
+import 'features/receipts/data/warranty_reminder_scheduler.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
 import 'features/shortcuts/data/quick_actions_service.dart';
@@ -148,12 +149,18 @@ Future<void> _runApp({bool wrap = false}) async {
   final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();
   getIt<LifecycleSync>().addResumeHook(checkin.reschedule);
   checkin.start();
+  // Local warranty-expiry reminders (Plus): re-planned on data/Plus/session
+  // changes, on resume and on language change. Never asks for permission here.
+  final WarrantyReminderScheduler warranty = getIt<WarrantyReminderScheduler>();
+  getIt<LifecycleSync>().addResumeHook(warranty.reschedule);
+  warranty.start();
   // Scheduled notifications carry their text: write them again in the new
   // language, after the frame that applies it.
   getIt<LocaleCubit>().stream.listen((_) async {
     await WidgetsBinding.instance.endOfFrame;
     await getIt<ReminderScheduler>().reschedule();
     await checkin.reschedule();
+    await warranty.reschedule();
   });
   const Widget app = ObojeApp();
   runApp(wrap ? SentryWidget(child: app) : app);

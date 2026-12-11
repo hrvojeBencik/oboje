@@ -51,6 +51,7 @@ sealed class AddTransactionState with _$AddTransactionState {
     required DateTime date,
     @Default('') String note,
     Frequency? repeat,
+    DateTime? warrantyUntil,
     @Default(false) bool submitting,
     @Default(<Category>[]) List<Category> categories,
     @Default(<Fund>[]) List<Fund> funds,

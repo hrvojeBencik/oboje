@@ -115,12 +115,18 @@ void main() {
       await h.dispatcher.dispatch(const OpenFinanceAction());
       await h.dispatcher.dispatch(const OpenCalendarAction());
       await h.dispatcher.dispatch(const OpenCalendarAction(eventId: 'E1'));
+      await h.dispatcher.dispatch(const OpenReceiptsAction());
+      await h.dispatcher.dispatch(
+        const OpenReceiptsAction(transactionId: 'T1'),
+      );
       expect(h.ui.calls, [
         'list:a',
         'homeTab',
         'financeTab',
         'calendarTab',
         'event:E1',
+        'receipts',
+        'receipts:T1',
       ]);
     });
 

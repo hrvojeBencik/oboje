@@ -72,6 +72,8 @@ class AppActionDispatcher {
             props: const <String, Object?>{'source': 'notification'},
           );
           _ui.openWeeklyCheckin();
+        case OpenReceiptsAction(:final String? transactionId):
+          _ui.openReceipts(transactionId: transactionId);
         case OpenCalendarAction(:final String? eventId):
           if (eventId == null) {
             _ui.openCalendarTab();

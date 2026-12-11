@@ -9,13 +9,18 @@ import '../../../../core/analytics/analytics.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart'
     show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
+import '../../../../core/db/date_only.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/session/current_partnership.dart';
+import '../../../../core/util/calendar_days.dart';
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/ids.dart';
 import '../../../../core/util/money.dart';
 import '../../../attachments/data/photo_picker.dart';
 import '../../../attachments/domain/entities/attachment.dart';
 import '../../../attachments/domain/repositories/attachments_repository.dart';
+import '../../../receipts/data/warranty_reminder_scheduler.dart';
+import '../../../receipts/domain/warranty_presets.dart';
 import '../../../scan/domain/receipt_parser.dart';
 import '../../../scan/domain/receipt_scan.dart';
 import '../../../scan/domain/scan_fill.dart';
@@ -83,6 +88,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
               prefill?.payer ?? (_current.isUser1 ? Payer.user1 : Payer.user2),
           date: prefill?.occurredOn ?? _clock.now(),
           note: prefill?.note ?? '',
+          warrantyUntil: prefill?.warrantyUntil,
         ),
       );
 
@@ -116,6 +122,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   StreamSubscription<List<Attachment>>? _receiptsSubscription;
   final List<_StagedReceipt> _stagedReceipts = <_StagedReceipt>[];
   bool _saved = false;
+  WarrantyPreset? _warrantyPreset;
 
   /// The id receipts attach to when editing an existing transaction; on a
   /// new transaction receipts stay staged locally until `submit` succeeds.
@@ -484,6 +491,9 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       _scanEpoch++;
       _scannedAmount = null;
       _scannedDate = null;
+      if (type != AddTransactionType.expense) {
+        _warrantyPreset = null;
+      }
     }
     emit(
       _withBudgetPreview(
@@ -492,6 +502,9 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             type: type,
             categoryId: null,
             fundId: null,
+            warrantyUntil: type == AddTransactionType.expense
+                ? current.warrantyUntil
+                : null,
             scanning: changed ? false : current.scanning,
             scanFill: changed || type != AddTransactionType.expense
                 ? null
@@ -597,6 +610,19 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     emit(current.copyWith(repeat: repeat));
   }
 
+  void selectWarranty(DateTime? warrantyUntil, {WarrantyPreset? preset}) {
+    _touched = true;
+    final AddTransactionState current = state;
+    if (current is! AddTransactionEditing) return;
+    final DateTime? normalized = warrantyUntil == null
+        ? null
+        : dateOnly(warrantyUntil);
+    _warrantyPreset = normalized == null
+        ? null
+        : (preset ?? matchingWarrantyPreset(current.date, normalized));
+    emit(current.copyWith(warrantyUntil: normalized));
+  }
+
   void noteChanged(String note) {
     _touched = true;
     final AddTransactionState current = state;
@@ -672,9 +698,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     final String? note = current.note.trim().isEmpty
         ? null
         : current.note.trim();
+    final DateTime? warrantyUntil = type == TransactionType.expense
+        ? current.warrantyUntil
+        : null;
     try {
       final Transaction? editing = prefill?.editing;
       if (editing != null) {
+        final bool hadWarranty = editing.warrantyUntil != null;
+        final bool clearWarranty = hadWarranty && warrantyUntil == null;
         await Future.any([
           _updateTransaction(
             editing.id,
@@ -691,10 +722,22 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             user1ShareBps: editing.user1ShareBps,
             note: note,
             clearNote: note == null,
+            warrantyUntil: warrantyUntil,
+            clearWarranty: clearWarranty,
           ),
         ]).timeout(submitTimeout);
         _saved = true;
         _trackScanAppliedIfNeeded(current, amount);
+        _trackWarrantyChange(
+          previous: editing.warrantyUntil,
+          next: warrantyUntil,
+          expenseDate: current.date,
+        );
+        if (warrantyUntil != null &&
+            (!hadWarranty ||
+                !isSameCalendarDay(editing.warrantyUntil!, warrantyUntil))) {
+          _requestWarrantyPermission();
+        }
         if (!isClosed) {
           emit(
             AddTransactionState.saved(
@@ -706,6 +749,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
                 paidBy: paidBy,
                 occurredOn: current.date,
                 note: note,
+                warrantyUntil: warrantyUntil,
               ),
             ),
           );
@@ -722,11 +766,20 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
           occurredOn: current.date,
           note: note,
           sourceItemId: prefill?.sourceItemId,
+          warrantyUntil: warrantyUntil,
           repeat: current.repeat,
         ),
       ]).timeout(submitTimeout);
       _saved = true;
       _trackScanAppliedIfNeeded(current, amount);
+      _trackWarrantyChange(
+        previous: null,
+        next: warrantyUntil,
+        expenseDate: current.date,
+      );
+      if (warrantyUntil != null) {
+        _requestWarrantyPermission();
+      }
       bool receiptAttachFailed = false;
       final List<_StagedReceipt> staged = List<_StagedReceipt>.of(
         _stagedReceipts,
@@ -814,6 +867,32 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         'dateEdited': dateEdited,
       },
     );
+  }
+
+  void _trackWarrantyChange({
+    required DateTime? previous,
+    required DateTime? next,
+    required DateTime expenseDate,
+  }) {
+    if (previous != null && next == null) {
+      Analytics.track(AnalyticsEvent.warrantyCleared);
+      return;
+    }
+    if (next != null &&
+        (previous == null || !isSameCalendarDay(previous, next))) {
+      final WarrantyPreset preset =
+          _warrantyPreset ?? matchingWarrantyPreset(expenseDate, next);
+      Analytics.track(
+        AnalyticsEvent.warrantySet,
+        props: <String, Object?>{'preset': preset.analyticsValue},
+      );
+    }
+  }
+
+  void _requestWarrantyPermission() {
+    if (getIt.isRegistered<WarrantyReminderScheduler>()) {
+      unawaited(getIt<WarrantyReminderScheduler>().requestPermission());
+    }
   }
 
   Future<void> _loadPartnerName() async {

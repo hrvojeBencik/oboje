@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../features/checkin/domain/checkin_notification.dart';
 import '../../features/push/domain/push_gateway.dart';
+import '../../features/receipts/domain/warranty_notification.dart';
 import '../../features/shortcuts/domain/app_action.dart';
 import '../../features/shortcuts/domain/app_action_dispatcher.dart';
 import '../../features/shortcuts/domain/deep_link_parser.dart';
@@ -71,8 +72,11 @@ class NotificationTapRouter {
 
   void _onTap(String payload) {
     final bool isLink = payload.startsWith('${DeepLinkParser.scheme}://');
+    final bool isWarranty = isWarrantyNotificationPayload(payload);
     final String kind = payload == checkinNotificationPayload
         ? 'checkin'
+        : isWarranty
+        ? 'warranty'
         : isLink
         ? 'link'
         : 'event_reminder';
@@ -80,6 +84,9 @@ class NotificationTapRouter {
       AnalyticsEvent.notificationOpened,
       props: <String, Object?>{'kind': kind},
     );
+    if (isWarranty) {
+      Analytics.track(AnalyticsEvent.warrantyReminderOpened);
+    }
     if (isLink) {
       _onLink(payload);
       return;

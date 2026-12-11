@@ -150,6 +150,24 @@ final class OpenCheckinAction extends AppAction {
   String toString() => 'OpenCheckinAction()';
 }
 
+/// Opens the receipt archive (`oboje://receipts`), optionally focusing
+/// [transactionId] (from a warranty reminder notification).
+final class OpenReceiptsAction extends AppAction {
+  const OpenReceiptsAction({this.transactionId});
+
+  final String? transactionId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenReceiptsAction && other.transactionId == transactionId;
+
+  @override
+  int get hashCode => Object.hash(OpenReceiptsAction, transactionId);
+
+  @override
+  String toString() => 'OpenReceiptsAction(transactionId: $transactionId)';
+}
+
 /// The identifiers of the home screen quick actions (`ShortcutItem.type`).
 abstract final class QuickActionType {
   static const String addItem = 'oboje.add_item';

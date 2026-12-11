@@ -2681,4 +2681,105 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Spremljeno, ali slika računa nije mogla biti priložena.';
+
+  @override
+  String get receiptsTitle => 'Računi';
+
+  @override
+  String get receiptsSearchHint => 'Pretraži račune';
+
+  @override
+  String get receiptsAllMonths => 'Svi mjeseci';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Filtriraj po mjesecu';
+
+  @override
+  String get receiptsEmptyTitle => 'Još nema računa';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Slike koje priložiš troškovima ili snimiš skeniranjem računa pojavit će se ovdje.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Nema odgovarajućih računa';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Pokušaj očistiti pretragu ili filtre.';
+
+  @override
+  String get receiptsClearFilters => 'Očisti filtre';
+
+  @override
+  String get receiptsOpenExpense => 'Otvori trošak';
+
+  @override
+  String get warrantiesTitle => 'Garancije';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Sve garancije ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Sve garancije';
+
+  @override
+  String get warrantiesActiveSection => 'Aktivne';
+
+  @override
+  String get warrantiesExpiredSection => 'Istekle';
+
+  @override
+  String get warrantyEndsToday => 'Istječe danas';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count dana',
+      few: 'Još $count dana',
+      one: 'Još $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Istekla';
+
+  @override
+  String get warrantyChip => 'Garancija';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Garancija do $date';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garancija';
+
+  @override
+  String get warrantyPreset1Year => '1 godina';
+
+  @override
+  String get warrantyPreset2Years => '2 godine';
+
+  @override
+  String get warrantyPreset3Years => '3 godine';
+
+  @override
+  String get warrantyPickDate => 'Odaberi datum';
+
+  @override
+  String get warrantyRemove => 'Ukloni garanciju';
+
+  @override
+  String get warrantyNotificationTitle => 'Garancija uskoro istječe';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return 'Garancija za $title istječe $date';
+  }
 }

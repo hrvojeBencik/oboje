@@ -4,13 +4,30 @@ import '../app_database.dart';
 import '../converters.dart';
 import '../remote_json.dart';
 import '../tables/attachments.dart';
+import '../tables/categories.dart';
+import '../tables/transactions.dart';
 
 part 'attachments_dao.g.dart';
+
+/// One live receipt photo joined with its parent transaction and optional
+/// category. Used by the receipt archive.
+typedef ReceiptAttachmentRow = ({
+  AttachmentRow attachment,
+  TransactionRow transaction,
+  CategoryRow? category,
+});
+
+/// One live expense with a warranty end date, joined with its optional
+/// category. Used by the receipt archive and `WarrantyReminderScheduler`.
+typedef WarrantyTransactionRow = ({
+  TransactionRow transaction,
+  CategoryRow? category,
+});
 
 /// Reads and writes [Attachments]. [AttachmentRow.localPath] is device-only
 /// and excluded from `toRemoteJson()`: [setLocalPath] never enqueues, and
 /// [applyRemote] preserves the local path already on disk for that row.
-@DriftAccessor(tables: [Attachments])
+@DriftAccessor(tables: [Attachments, Transactions, Categories])
 class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     with _$AttachmentsDaoMixin {
   AttachmentsDao(super.db);
@@ -49,6 +66,95 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
       (rows) => {for (final r in rows) r.read(attachments.parentId)!},
     );
   }
+
+  /// Every live receipt photo for [partnershipId] whose parent transaction is
+  /// also live (not soft-deleted and not a 1.0 settlement), joined with its
+  /// transaction and optional category, newest transaction first.
+  Stream<List<ReceiptAttachmentRow>> watchTransactionReceipts(
+    String partnershipId,
+  ) {
+    final query =
+        select(attachments).join([
+            innerJoin(
+              transactions,
+              transactions.id.equalsExp(attachments.parentId),
+            ),
+            leftOuterJoin(
+              categories,
+              categories.id.equalsExp(transactions.categoryId),
+            ),
+          ])
+          ..where(
+            attachments.partnershipId.equals(partnershipId) &
+                attachments.parentType.equalsValue(
+                  AttachmentParent.transaction,
+                ) &
+                attachments.deletedAt.isNull() &
+                transactions.partnershipId.equals(partnershipId) &
+                transactions.deletedAt.isNull() &
+                transactions.type.equalsValue(TransactionType.settlement).not(),
+          )
+          ..orderBy([
+            OrderingTerm.desc(transactions.occurredOn),
+            OrderingTerm.desc(transactions.createdAt),
+            OrderingTerm.asc(attachments.position),
+          ]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (
+            attachment: row.readTable(attachments),
+            transaction: row.readTable(transactions),
+            category: row.readTableOrNull(categories),
+          ),
+      ],
+    );
+  }
+
+  JoinedSelectStatement<HasResultSet, dynamic> _warrantyQuery(
+    String partnershipId,
+  ) {
+    return select(transactions).join([
+        leftOuterJoin(
+          categories,
+          categories.id.equalsExp(transactions.categoryId),
+        ),
+      ])
+      ..where(
+        transactions.partnershipId.equals(partnershipId) &
+            transactions.deletedAt.isNull() &
+            transactions.warrantyUntil.isNotNull() &
+            transactions.type.equalsValue(TransactionType.expense),
+      )
+      ..orderBy([
+        OrderingTerm.asc(transactions.warrantyUntil),
+        OrderingTerm.desc(transactions.occurredOn),
+      ]);
+  }
+
+  /// Every live expense with a warranty end date in [partnershipId], joined
+  /// with its optional category, soonest-expiring first.
+  Stream<List<WarrantyTransactionRow>> watchWarrantyTransactions(
+    String partnershipId,
+  ) {
+    return _warrantyQuery(partnershipId).watch().map(_mapWarrantyRows);
+  }
+
+  /// One-shot version of [watchWarrantyTransactions].
+  Future<List<WarrantyTransactionRow>> getWarrantyTransactions(
+    String partnershipId,
+  ) async {
+    final rows = await _warrantyQuery(partnershipId).get();
+    return _mapWarrantyRows(rows);
+  }
+
+  List<WarrantyTransactionRow> _mapWarrantyRows(List<TypedResult> rows) => [
+    for (final row in rows)
+      (
+        transaction: row.readTable(transactions),
+        category: row.readTableOrNull(categories),
+      ),
+  ];
 
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> insertLocal(AttachmentsCompanion c) async {

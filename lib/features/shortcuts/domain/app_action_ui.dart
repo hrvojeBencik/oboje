@@ -29,6 +29,9 @@ abstract class AppActionUi {
   /// Opens the weekly check-in over the Home shell.
   void openWeeklyCheckin();
 
+  /// Opens the receipt archive (and optionally focuses [transactionId]).
+  void openReceipts({String? transactionId});
+
   /// A small confirmation after an item was added from a link.
   void toastItemAdded({required String item, required String list});
 }

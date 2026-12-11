@@ -21,4 +21,5 @@ String _name(AppAction action) => switch (action) {
   OpenFinanceAction() => 'open_finance',
   OpenCalendarAction() => 'open_calendar',
   OpenCheckinAction() => 'open_checkin',
+  OpenReceiptsAction() => 'open_receipts',
 };

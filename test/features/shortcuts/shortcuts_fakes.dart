@@ -99,6 +99,10 @@ class RecordingUi implements AppActionUi {
   void openWeeklyCheckin() => calls.add('checkin');
 
   @override
+  void openReceipts({String? transactionId}) =>
+      calls.add(transactionId == null ? 'receipts' : 'receipts:$transactionId');
+
+  @override
   void toastItemAdded({required String item, required String list}) =>
       calls.add('toast:$item:$list');
 }
