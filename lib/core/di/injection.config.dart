@@ -46,6 +46,7 @@ import 'package:oboje_app/core/share/file_sharer.dart' as _i871;
 import 'package:oboje_app/core/share/invite_sharer.dart' as _i565;
 import 'package:oboje_app/core/sync/attachment_storage.dart' as _i1058;
 import 'package:oboje_app/core/sync/fake_remote_store.dart' as _i734;
+import 'package:oboje_app/core/sync/initial_pull_signal.dart' as _i281;
 import 'package:oboje_app/core/sync/lifecycle_sync.dart' as _i92;
 import 'package:oboje_app/core/sync/remote_store.dart' as _i991;
 import 'package:oboje_app/core/sync/supabase_attachment_storage.dart' as _i834;
@@ -825,6 +826,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
+    gh.lazySingleton<_i281.InitialPullSignal>(
+      () => _i281.DriftInitialPullSignal(gh<_i674.AppDatabase>()),
+    );
     gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
       (editing, initialDay) => _i602.AddEventCubit(
         editing,
@@ -1510,6 +1514,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i21.NotificationGateway>(),
         gh<_i303.LocaleCubit>(),
         gh<_i34.Clock>(),
+        gh<_i281.InitialPullSignal>(),
       ),
     );
     gh.factory<_i326.EditMonthlyBudgetCubit>(
