@@ -18,6 +18,7 @@ import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
 import 'features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
+import 'features/calendar/presentation/phone_deletion_toasts.dart';
 import 'features/calendar/data/reminder_scheduler.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/checkin/data/weekly_checkin_scheduler.dart';
@@ -148,6 +149,7 @@ Future<void> _runApp({bool wrap = false}) async {
   // the chosen phone calendar in step both ways while it is on. Asks for
   // nothing here.
   getIt<PhoneCalendarSyncService>().start();
+  getIt<PhoneDeletionToasts>().start();
   // The Sunday 19:00 weekly check-in reminder: re-planned now, on every
   // resume and when the partnership changes. Asks for no permission here.
   final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();

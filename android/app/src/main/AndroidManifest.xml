@@ -12,10 +12,11 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- Phone calendars (Settings > Phone calendars) are read-only: the app
-         only ever reads them. READ_CALENDAR is the one that matters;
-         device_calendar_plus refuses to request calendar access unless
-         WRITE_CALENDAR is declared too, but the app never writes to them. -->
+    <!-- Phone calendars (Settings > Phone calendars): Oboje reads the
+         calendars the user chooses to show, and, only when the user turns
+         on "Add Oboje events to my calendar" (Plus), adds the couple's
+         events to the one calendar they pick and keeps them in step. It
+         never changes or deletes anything else there. -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <application
@@ -56,6 +57,14 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="oboje" android:host="login-callback"/>
+            </intent-filter>
+            <!-- oboje://calendar?event=<id>: the link on each event Oboje
+                 adds to the phone calendar opens that event. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="oboje" android:host="calendar"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

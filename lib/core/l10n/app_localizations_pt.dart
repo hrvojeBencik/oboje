@@ -524,6 +524,130 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum calendário encontrado neste celular.';
 
   @override
+  String get phoneExport => 'Adicionar os eventos do Oboje ao meu calendário';
+
+  @override
+  String get phoneExportHint =>
+      'Os teus eventos aparecem no calendário do telemóvel e ficam sincronizados nos dois sentidos.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Os teus eventos do Oboje, no teu calendário';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'O Oboje adiciona os vossos eventos partilhados, e os teus «Só eu», a um calendário deste telemóvel. Os eventos «Só eu» do teu par continuam privados.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Muda lá o título, a hora ou o local e o Oboje atualiza-o para os dois. Se apagares um evento lá, também é apagado no Oboje, com um momento para anular.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Desliga quando quiseres e o Oboje retira os seus eventos do teu calendário.';
+
+  @override
+  String get phoneExportContinue => 'Continuar';
+
+  @override
+  String get phoneExportPickTitle => 'Escolher um calendário';
+
+  @override
+  String get phoneExportNewCalendar => 'Novo calendário «Oboje»';
+
+  @override
+  String get phoneExportNewCalendarHint => 'Mantém os eventos do Oboje juntos';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Só neste telemóvel';
+
+  @override
+  String get phoneExportUseCalendar => 'Usar este calendário';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Este telemóvel não conseguiu criar um calendário novo. Escolhe antes um dos teus.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'Esse calendário não aceita eventos novos. Escolhe outro.';
+
+  @override
+  String get phoneExportAccountLocal => 'Neste telemóvel';
+
+  @override
+  String get phoneExportAccountOther => 'Outros';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return 'Calendário: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'sincronizado $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'A sincronizar…';
+
+  @override
+  String get phoneExportSyncNow => 'Sincronizar agora';
+
+  @override
+  String get phoneExportChangeHint => 'Escolher outro calendário';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Em pausa: muitos eventos do Oboje desapareceram do teu calendário de uma vez. Nada foi apagado no Oboje.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Em pausa: o calendário que o Oboje usava já não existe. Escolhe outro para continuar.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Em pausa: o Oboje já não consegue aceder ao teu calendário.';
+
+  @override
+  String get phoneExportResume => 'Voltar a adicioná-los';
+
+  @override
+  String get phoneExportChooseCalendar => 'Escolher um calendário';
+
+  @override
+  String get phoneExportAllowAccess => 'Permitir acesso';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'À espera do Plus. Os teus eventos ficam no calendário tal como estão.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'O Oboje precisa de acesso total aos teus calendários para adicionar eventos. Podes permiti-lo nas definições do telemóvel.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Os eventos do Oboje foram retirados do teu calendário.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '«$title» foi apagado no calendário do telemóvel';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Sincronização do calendário em pausa';
+
+  @override
+  String get phoneExportBannerReview => 'Ver';
+
+  @override
   String get fromYourPhone => 'Do seu celular';
 
   @override

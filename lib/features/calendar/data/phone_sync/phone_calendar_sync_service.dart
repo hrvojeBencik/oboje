@@ -91,6 +91,9 @@ class PhoneCalendarSyncService with WidgetsBindingObserver {
   /// Oboje events deleted because their copy was deleted in the phone.
   Stream<PhoneCalendarDeletion> get deletions => _deletions.stream;
 
+  /// Re-reads [status] from the saved choice (a screen that shows it).
+  Future<void> refreshStatus() => _serial(_publish);
+
   /// Follows the session, Plus and the app's lifecycle. Idempotent; called
   /// once from `main.dart`.
   void start() {

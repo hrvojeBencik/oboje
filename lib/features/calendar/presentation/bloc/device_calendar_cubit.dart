@@ -38,8 +38,11 @@ class DeviceCalendarState {
   final bool busy;
   final int generation;
 
-  /// The calendar Oboje adds its own events to: never offered here and
-  /// never read into the agenda (its events are Oboje's already).
+  /// The calendar Oboje created for its own events (the export): never
+  /// offered here and never read into the agenda, its events are Oboje's
+  /// already. An existing calendar the user picked as the target stays
+  /// listed (it has their own events too); the agenda leaves out only
+  /// Oboje's copies in it, by their link or marker.
   final String? exportCalendarId;
 
   /// [calendars] without the export target.
@@ -105,7 +108,10 @@ class DeviceCalendarCubit extends Cubit<DeviceCalendarState>
     if (isClosed) return;
     emit(
       state.copyWith(
-        exportCalendarId: prefs.exportEnabled ? prefs.exportCalendarId : null,
+        exportCalendarId:
+            prefs.exportEnabled && prefs.exportCalendarCreatedByApp
+            ? prefs.exportCalendarId
+            : null,
       ),
     );
     if (!_loaded) {
@@ -212,8 +218,9 @@ class DeviceCalendarCubit extends Cubit<DeviceCalendarState>
 
   Future<void> openSystemSettings() => _source.openSystemSettings();
 
-  /// The export now writes to [calendarId] (`null`: export off): hides it
-  /// from the list and the agenda.
+  /// The export now writes to [calendarId], a calendar Oboje created
+  /// (`null`: export off, or into a calendar of the user's): hides it from
+  /// the list and the agenda.
   void setExportCalendar(String? calendarId) {
     if (isClosed || calendarId == state.exportCalendarId) return;
     emit(

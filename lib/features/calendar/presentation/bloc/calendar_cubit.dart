@@ -13,6 +13,7 @@ import '../../domain/device_calendar_source.dart';
 import '../../domain/device_events.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/event_occurrences.dart';
+import '../../domain/phone_sync/phone_event_mapping.dart';
 import '../../domain/usecases/delete_event_use_case.dart';
 import '../../domain/usecases/set_pinned_use_case.dart';
 import '../../domain/usecases/watch_past_events_use_case.dart';
@@ -30,7 +31,8 @@ import 'device_calendar_cubit.dart';
 /// Events from the phone's own calendars (Settings > Phone calendars) are
 /// read through [DeviceEventsCache], only for the months on show, and
 /// merged in for display. They never touch the repository, so they are
-/// never stored, synced, reminded or counted down.
+/// never stored, synced, reminded or counted down. The calendar Oboje
+/// exports to, and Oboje's copies in any other calendar, are left out.
 @injectable
 class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
   CalendarCubit(
@@ -137,7 +139,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     if (isClosed) return;
     final DeviceCalendarState device = _deviceCalendars.state;
     List<DeviceEvent> events = const <DeviceEvent>[];
-    if (device.active && device.selectedIds.isNotEmpty) {
+    if (device.active && device.shownIds.isNotEmpty) {
       final DateTime now = _clock.now().toLocal();
       final DateTime today = dateOnly(now);
       final DateTime selected = _selectedDay ?? today;
@@ -155,8 +157,11 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
         for (final DeviceEvent e in await _deviceCache.range(
           from,
           to,
-          device.selectedIds,
+          device.shownIds,
         )) {
+          // Oboje's own copies (the export) are already on show as Oboje
+          // events: wherever they ended up, never twice.
+          if (obojeEventIdOf(e) != null) continue;
           unique[e.id] = e;
         }
       }

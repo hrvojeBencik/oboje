@@ -232,4 +232,83 @@ void main() {
       }
     }
   });
+
+  group('Oboje events added to the phone calendar', () {
+    test(
+      'a copy carrying the Oboje link or marker is never shown twice',
+      () async {
+        source.phoneEvents = [
+          ...source.phoneEvents,
+          DeviceEvent(
+            id: 'copy-url',
+            calendarId: 'work',
+            calendarName: 'Work',
+            title: 'Shared s1',
+            start: DateTime(2026, 3, 16, 12),
+            end: DateTime(2026, 3, 16, 13),
+            url: 'oboje://calendar?event=s1',
+          ),
+          DeviceEvent(
+            id: 'copy-marker',
+            calendarId: 'work',
+            calendarName: 'Work',
+            title: 'Moved copy',
+            start: DateTime(2026, 3, 16, 14),
+            end: DateTime(2026, 3, 16, 15),
+            description: 'Bring wine\nOboje · oboje://calendar?event=s2',
+          ),
+        ];
+        cubit.start();
+        upcoming.add([shared('s1', DateTime(2026, 3, 16, 12))]);
+        final CalendarLoaded state = await settle();
+
+        final List<String> ids = [
+          for (final g in state.groups) ...[for (final e in g.events) e.id],
+        ];
+        expect(ids, isNot(contains('device:copy-url')));
+        expect(ids, isNot(contains('device:copy-marker')));
+        expect(ids, contains('s1'));
+        expect(ids, contains('device:today'));
+      },
+    );
+
+    test('the calendar Oboje created for them is not read', () async {
+      store.saved = const DeviceCalendarPrefs(
+        enabled: true,
+        selectedIds: {'work'},
+        exportEnabled: true,
+        exportCalendarId: 'work',
+        exportCalendarCreatedByApp: true,
+      );
+      cubit.start();
+      upcoming.add([shared('s1', DateTime(2026, 3, 16, 12))]);
+      final CalendarLoaded state = await settle();
+
+      final List<String> ids = [
+        for (final g in state.groups) ...[for (final e in g.events) e.id],
+      ];
+      expect(ids, ['s1']);
+      expect(device.state.visibleCalendars.map((c) => c.id), ['other']);
+    });
+
+    test(
+      'a calendar of the user\'s own that receives them stays readable',
+      () async {
+        store.saved = const DeviceCalendarPrefs(
+          enabled: true,
+          selectedIds: {'work'},
+          exportEnabled: true,
+          exportCalendarId: 'work',
+        );
+        cubit.start();
+        upcoming.add([shared('s1', DateTime(2026, 3, 16, 12))]);
+        final CalendarLoaded state = await settle();
+
+        final List<String> ids = [
+          for (final g in state.groups) ...[for (final e in g.events) e.id],
+        ];
+        expect(ids, contains('device:today'));
+      },
+    );
+  });
 }

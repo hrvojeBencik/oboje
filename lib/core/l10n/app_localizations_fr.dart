@@ -525,6 +525,131 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun agenda trouvé sur ce téléphone.';
 
   @override
+  String get phoneExport => 'Ajouter les événements Oboje à mon agenda';
+
+  @override
+  String get phoneExportHint =>
+      'Tes événements apparaissent dans l’agenda de ton téléphone et restent synchronisés dans les deux sens.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Tes événements Oboje, dans ton agenda';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje ajoute vos événements partagés, et tes événements « Juste moi », à un agenda de ce téléphone. Les événements « Juste moi » de ton partenaire restent privés.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Modifie le titre, l’heure ou le lieu dans l’agenda et Oboje le met à jour pour vous deux. Supprime un événement là-bas et il est aussi supprimé dans Oboje, avec un instant pour annuler.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Désactive-le quand tu veux et Oboje retire ses événements de ton agenda.';
+
+  @override
+  String get phoneExportContinue => 'Continuer';
+
+  @override
+  String get phoneExportPickTitle => 'Choisir un agenda';
+
+  @override
+  String get phoneExportNewCalendar => 'Nouvel agenda « Oboje »';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Garde les événements Oboje ensemble';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Uniquement sur ce téléphone';
+
+  @override
+  String get phoneExportUseCalendar => 'Utiliser cet agenda';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Ce téléphone n’a pas pu créer de nouvel agenda. Choisis plutôt l’un des tiens.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'Cet agenda n’accepte pas de nouveaux événements. Choisis-en un autre.';
+
+  @override
+  String get phoneExportAccountLocal => 'Sur ce téléphone';
+
+  @override
+  String get phoneExportAccountOther => 'Autres';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count événements',
+      one: '1 événement',
+    );
+    return 'Agenda : $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'synchronisé $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Synchronisation…';
+
+  @override
+  String get phoneExportSyncNow => 'Synchroniser';
+
+  @override
+  String get phoneExportChangeHint => 'Choisir un autre agenda';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'En pause : beaucoup d’événements Oboje ont disparu de ton agenda d’un coup. Rien n’a été supprimé dans Oboje.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'En pause : l’agenda utilisé par Oboje n’existe plus. Choisis-en un autre pour continuer.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'En pause : Oboje ne peut plus accéder à ton agenda.';
+
+  @override
+  String get phoneExportResume => 'Les remettre';
+
+  @override
+  String get phoneExportChooseCalendar => 'Choisir un agenda';
+
+  @override
+  String get phoneExportAllowAccess => 'Autoriser l’accès';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'En attente de Plus. Tes événements restent tels quels dans ton agenda.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje a besoin d’un accès complet à tes agendas pour y ajouter des événements. Tu peux l’autoriser dans les réglages de ton téléphone.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Les événements Oboje ont été retirés de ton agenda.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '« $title » a été supprimé dans l’agenda de ton téléphone';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Synchronisation de l’agenda en pause';
+
+  @override
+  String get phoneExportBannerReview => 'Voir';
+
+  @override
   String get fromYourPhone => 'Depuis ton téléphone';
 
   @override

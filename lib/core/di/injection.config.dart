@@ -152,6 +152,10 @@ import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cu
     as _i23;
 import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i613;
+import 'package:oboje_app/features/calendar/presentation/bloc/phone_export_cubit.dart'
+    as _i354;
+import 'package:oboje_app/features/calendar/presentation/phone_deletion_toasts.dart'
+    as _i798;
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
     as _i128;
 import 'package:oboje_app/features/checkin/data/drift_week_inputs_source.dart'
@@ -803,6 +807,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i763.ThanksRepository>(),
       ),
     );
+    gh.factory<_i354.PhoneExportCubit>(
+      () => _i354.PhoneExportCubit(
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i322.PhoneCalendarLinkStore>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i23.DeviceCalendarCubit>(),
+      ),
+    );
     gh.lazySingleton<_i309.PurchaseToExpenseBridge>(
       () => _i309.PurchaseToExpenseBridge(
         gh<_i283.AppEventBus>(),
@@ -1042,6 +1055,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i836.DeviceTokenRepository>(),
         gh<_i623.NotificationPrefsRepository>(),
         gh<_i303.LocaleCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i798.PhoneDeletionToasts>(
+      () => _i798.PhoneDeletionToasts(
+        gh<_i372.RootNavigator>(),
+        gh<_i662.PhoneCalendarSyncService>(),
       ),
     );
     gh.factory<_i855.FirstRunGate>(

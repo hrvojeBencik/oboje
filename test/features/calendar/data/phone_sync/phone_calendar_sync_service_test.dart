@@ -35,6 +35,18 @@ void main() {
   Future<FakePhoneEvent> copyFor(String eventId) async =>
       h.copyOf((await h.linkOf(eventId)).deviceEventId);
 
+  test('while off it asks the phone nothing, even on resume', () async {
+    await h.add('Dinner');
+    await h.settle();
+    h.service.requestPull(force: true);
+    await h.service.syncNow();
+    await h.settle();
+
+    expect(h.phone.accessCalls, 0);
+    expect(h.phone.requestCalls, 0);
+    expect(h.phone.writes, isEmpty);
+  });
+
   group('enabling', () {
     test('creates the Oboje calendar and a copy of each event', () async {
       final Event dinner = await h.add('Dinner');

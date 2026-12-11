@@ -203,6 +203,81 @@
   "settingsPhoneCalendarsOpenSettings": "Open settings",
   "settingsPhoneCalendarsPick": "Calendars to show",
   "settingsPhoneCalendarsNone": "No calendars found on this phone.",
+  "phoneExport": "Add Oboje events to my calendar",
+  "@phoneExport": {
+    "description": "Settings > Phone calendars: switch that adds Oboje's events to a calendar on the phone and keeps them in step both ways (Plus)."
+  },
+  "phoneExportHint": "Your events show up in your phone's calendar and stay in step both ways.",
+  "phoneExportExplainerTitle": "Your Oboje events, in your calendar",
+  "phoneExportExplainerShared": "Oboje adds your shared events, and your own “just me” ones, to a calendar on this phone. Your partner's “just me” events stay private.",
+  "@phoneExportExplainerShared": {
+    "description": "Explainer sheet before turning the export on. “Just me” is the name of the personal-event option."
+  },
+  "phoneExportExplainerBothWays": "Change the title, time or place there and Oboje updates it for both of you. Delete one there and it's deleted in Oboje too, with a moment to undo.",
+  "phoneExportExplainerOff": "Turn it off any time and Oboje takes its events out of your calendar again.",
+  "phoneExportContinue": "Continue",
+  "phoneExportPickTitle": "Choose a calendar",
+  "phoneExportNewCalendar": "New calendar “Oboje”",
+  "phoneExportNewCalendarHint": "Keeps Oboje's events together",
+  "phoneExportNewCalendarLocal": "Only on this phone",
+  "@phoneExportNewCalendarLocal": {
+    "description": "Caption under the 'New calendar' option on Android: the new calendar is not backed up to an account."
+  },
+  "phoneExportUseCalendar": "Use this calendar",
+  "phoneExportCreateFailed": "This phone couldn't make a new calendar. Pick one of yours instead.",
+  "phoneExportUnavailable": "That calendar can't take new events. Pick another one.",
+  "phoneExportAccountLocal": "On this phone",
+  "phoneExportAccountOther": "Other",
+  "phoneExportStatus": "Calendar: {name} · {count, plural, =1{1 event} other{{count} events}}",
+  "@phoneExportStatus": {
+    "description": "Status row under the export switch, e.g. 'Calendar: Oboje · 14 events'. Tapping it changes the calendar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneExportSynced": "synced {time}",
+  "@phoneExportSynced": {
+    "description": "Appended to the status row, e.g. 'synced 2 min ago'; {time} is a relative time such as '2 min ago'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneExportSyncing": "Syncing…",
+  "phoneExportSyncNow": "Sync now",
+  "phoneExportChangeHint": "Choose another calendar",
+  "phoneExportPausedMassDelete": "Paused: many Oboje events disappeared from your calendar at once. Nothing was deleted in Oboje.",
+  "@phoneExportPausedMassDelete": {
+    "description": "Shown when the sync paused itself because many copies vanished from the phone calendar at once."
+  },
+  "phoneExportPausedCalendarMissing": "Paused: the calendar Oboje used is gone. Choose another one to carry on.",
+  "phoneExportPausedPermission": "Paused: Oboje can no longer reach your calendar.",
+  "phoneExportResume": "Add them back",
+  "phoneExportChooseCalendar": "Choose a calendar",
+  "phoneExportAllowAccess": "Allow access",
+  "phoneExportPlusLapsed": "Waiting for Plus. Your events stay in your calendar as they are.",
+  "phoneExportNeedsAccess": "Oboje needs full access to your calendars to add events. You can allow it in your phone's settings.",
+  "phoneExportRemoved": "Oboje's events were taken out of your calendar.",
+  "phoneExportDeletedInPhone": "“{title}” was deleted in your phone calendar",
+  "@phoneExportDeletedInPhone": {
+    "description": "Snackbar with Undo when an Oboje event was deleted because its copy was deleted in the phone calendar.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneExportBannerTitle": "Calendar sync paused",
+  "phoneExportBannerReview": "Review",
+  "@phoneExportBannerReview": {
+    "description": "Button on the Calendar tab's paused banner; opens Settings."
+  },
   "fromYourPhone": "From your phone",
   "deviceEventOpen": "Open in Calendar",
   "deviceEventNoTitle": "(No title)",
