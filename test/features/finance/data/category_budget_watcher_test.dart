@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -407,6 +408,444 @@ void main() {
         (AnalyticsEvent.budgetAlertsToggled, false),
         (AnalyticsEvent.budgetAlertsToggled, true),
       ]),
+    );
+  });
+
+  // ---------------------------------------------------------------------
+  // More alert rules
+  // ---------------------------------------------------------------------
+
+  StreamController<List<Transaction>> may() =>
+      monthCtrls[monthKey(DateTime(2026, 5))]!;
+
+  Future<void> seed(List<Category> cats, List<Transaction> txs) async {
+    watcher.start();
+    await flush();
+    catCtrl.add(cats);
+    may().add(txs);
+    await flush();
+  }
+
+  List<Object?> alertThresholds() => <Object?>[
+    for (final e in events)
+      if (e.type == AnalyticsEvent.budgetCategoryAlert) e.props?['threshold'],
+  ];
+
+  test('0 to 85 percent alerts 80 once, then 85 to 105 alerts 100 once, '
+      'with the localized title and body', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    may().add(<Transaction>[
+      _exp('t1', 8500, DateTime(2026, 5, 10)),
+      _exp('t2', 100, DateTime(2026, 5, 11)),
+    ]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+    expect(gateway.shown.single.title, 'Budget alert');
+    expect(
+      gateway.shown.single.body,
+      "Groceries: 80% of this month's budget used",
+    );
+
+    may().add(<Transaction>[
+      _exp('t1', 8500, DateTime(2026, 5, 10)),
+      _exp('t2', 2000, DateTime(2026, 5, 11)),
+    ]);
+    await flush();
+    may().add(<Transaction>[
+      _exp('t1', 8500, DateTime(2026, 5, 10)),
+      _exp('t2', 2000, DateTime(2026, 5, 11)),
+      _exp('t3', 900, DateTime(2026, 5, 12)),
+    ]);
+    await flush();
+
+    expect(gateway.shown, hasLength(2));
+    expect(gateway.shown.last.body, contains('100%'));
+    expect(alertThresholds(), <Object?>[80, 100]);
+  });
+
+  test('exactly 80 and exactly 100 percent already count as crossed', () async {
+    await seed(<Category>[
+      _cat(budget: 10000),
+      _cat(id: 'c2', name: 'Dining', budget: 5000),
+    ], const <Transaction>[]);
+
+    may().add(<Transaction>[
+      _exp('t1', 8000, DateTime(2026, 5, 10)),
+      _exp('t2', 5000, DateTime(2026, 5, 10), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(alertThresholds(), unorderedEquals(<Object?>[80, 100]));
+    expect(
+      gateway.shown.map((ShownNotification n) => n.body),
+      unorderedEquals(<String>[
+        "Groceries: 80% of this month's budget used",
+        "Dining: 100% of this month's budget reached",
+      ]),
+    );
+  });
+
+  test('79 percent shows nothing', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 7999, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test('50 to 110 percent in one change shows only the 100 alert and claims '
+      '80', () async {
+    await seed(
+      <Category>[_cat(budget: 10000)],
+      <Transaction>[_exp('t1', 5000, DateTime(2026, 5, 10))],
+    );
+    expect(gateway.shown, isEmpty);
+
+    may().add(<Transaction>[_exp('t1', 11000, DateTime(2026, 5, 10))]);
+    await flush();
+
+    expect(gateway.shown, hasLength(1));
+    expect(gateway.shown.single.body, contains('100%'));
+    expect(alertThresholds(), <Object?>[100]);
+    // 80 was claimed, so falling and rising again does not alert it later.
+    may().add(<Transaction>[_exp('t1', 5000, DateTime(2026, 5, 10))]);
+    await flush();
+    may().add(<Transaction>[_exp('t1', 9000, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+  });
+
+  test(
+    'nothing on the first emission, even when already over budget',
+    () async {
+      await seed(
+        <Category>[
+          _cat(budget: 10000),
+          _cat(id: 'c2', name: 'Dining', budget: 10000),
+        ],
+        <Transaction>[
+          _exp('t1', 12000, DateTime(2026, 5, 10)),
+          _exp('t2', 8500, DateTime(2026, 5, 10), categoryId: 'c2'),
+        ],
+      );
+      expect(gateway.shown, isEmpty);
+      expect(
+        events.where((e) => e.type == AnalyticsEvent.budgetCategoryAlert),
+        isEmpty,
+      );
+
+      // Same state again: still nothing.
+      may().add(<Transaction>[
+        _exp('t1', 12500, DateTime(2026, 5, 10)),
+        _exp('t2', 8500, DateTime(2026, 5, 10), categoryId: 'c2'),
+      ]);
+      await flush();
+      expect(gateway.shown, isEmpty);
+
+      // Dining was seeded at 85 percent: reaching 100 percent still alerts.
+      may().add(<Transaction>[
+        _exp('t1', 12500, DateTime(2026, 5, 10)),
+        _exp('t2', 10000, DateTime(2026, 5, 10), categoryId: 'c2'),
+      ]);
+      await flush();
+      expect(gateway.shown, hasLength(1));
+      expect(gateway.shown.single.body, contains('Dining'));
+    },
+  );
+
+  test('a newly set budget never alerts, whether spend is above or between '
+      'the thresholds', () async {
+    await seed(
+      <Category>[
+        _cat(budget: null),
+        _cat(id: 'c2', name: 'Dining', budget: null),
+      ],
+      <Transaction>[
+        _exp('t1', 9000, DateTime(2026, 5, 10)),
+        _exp('t2', 12000, DateTime(2026, 5, 10), categoryId: 'c2'),
+      ],
+    );
+
+    catCtrl.add(<Category>[
+      _cat(budget: 10000), // 90 percent
+      _cat(id: 'c2', name: 'Dining', budget: 10000), // 120 percent
+    ]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    // Both thresholds are claimed: more spend in either category stays quiet
+    // at the thresholds already crossed.
+    may().add(<Transaction>[
+      _exp('t1', 9500, DateTime(2026, 5, 10)),
+      _exp('t2', 15000, DateTime(2026, 5, 10), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    // Groceries was set at 90 percent, so it can still alert 100.
+    may().add(<Transaction>[
+      _exp('t1', 10000, DateTime(2026, 5, 10)),
+      _exp('t2', 15000, DateTime(2026, 5, 10), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+    expect(gateway.shown.single.body, contains('Groceries'));
+    expect(gateway.shown.single.body, contains('100%'));
+  });
+
+  test('lowering a budget below the spend is silent on this and any '
+      'later emission', () async {
+    await seed(
+      <Category>[_cat(budget: 20000)],
+      <Transaction>[_exp('t1', 9000, DateTime(2026, 5, 10))],
+    );
+    catCtrl.add(<Category>[_cat(budget: 8000)]); // now 112 percent
+    await flush();
+    expect(gateway.shown, isEmpty);
+    may().add(<Transaction>[_exp('t1', 9500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test('raising the budget and crossing again in the same month does not '
+      'repeat an alert', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+
+    may().add(<Transaction>[_exp('t1', 10500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+
+    catCtrl.add(<Category>[_cat(budget: 20000)]); // 52 percent
+    await flush();
+    may().add(<Transaction>[_exp('t1', 17000, DateTime(2026, 5, 10))]); // 85
+    await flush();
+    may().add(<Transaction>[_exp('t1', 21000, DateTime(2026, 5, 10))]); // 105
+    await flush();
+    expect(gateway.shown, hasLength(1));
+    expect(alertThresholds(), <Object?>[100]);
+  });
+
+  test(
+    'raising the budget does not stop the next unclaimed threshold',
+    () async {
+      await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+      may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+      await flush();
+      expect(gateway.shown, hasLength(1)); // 80
+
+      catCtrl.add(<Category>[_cat(budget: 12000)]);
+      await flush();
+      may().add(<Transaction>[_exp('t1', 12500, DateTime(2026, 5, 10))]);
+      await flush();
+      expect(alertThresholds(), <Object?>[80, 100]);
+    },
+  );
+
+  test('a new month starts clean: both thresholds can alert again', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 11000, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(alertThresholds(), <Object?>[100]);
+
+    clock.current = DateTime(2026, 6, 2, 9);
+    watcher.refreshIfDateChanged();
+    await flush();
+    final StreamController<List<Transaction>> june =
+        monthCtrls[monthKey(DateTime(2026, 6))]!;
+    catCtrl.add(<Category>[_cat(budget: 10000)]);
+    june.add(const <Transaction>[]);
+    await flush();
+    june.add(<Transaction>[_exp('t2', 8200, DateTime(2026, 6, 2))]);
+    await flush();
+    june.add(<Transaction>[_exp('t2', 10200, DateTime(2026, 6, 2))]);
+    await flush();
+    expect(alertThresholds(), <Object?>[100, 80, 100]);
+    expect(
+      gateway.shown.map((ShownNotification n) => n.id).toSet(),
+      hasLength(3),
+    );
+
+    // May spending no longer counts and May's stream is ignored.
+    may().add(<Transaction>[_exp('t1', 99999, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, hasLength(3));
+  });
+
+  test('only this month counts: other months, income and system categories '
+      'do not trigger alerts', () async {
+    await seed(<Category>[
+      _cat(budget: 10000),
+      _cat(id: 'inc', name: 'Salary', budget: 10000, kind: CategoryKind.income),
+      const Category(
+        id: 'sys',
+        name: 'Settle up',
+        icon: 'wallet',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+        monthlyBudgetMinor: 100,
+      ),
+      _cat(id: 'zero', name: 'Zero', budget: 0),
+    ], const <Transaction>[]);
+
+    may().add(<Transaction>[
+      _exp('a', 50000, DateTime(2026, 4, 30)),
+      _exp('b', 50000, DateTime(2026, 6, 1)),
+      _exp('c', 50000, DateTime(2026, 5, 10), categoryId: 'inc'),
+      _exp('d', 50000, DateTime(2026, 5, 10), categoryId: 'sys'),
+      _exp('e', 50000, DateTime(2026, 5, 10), categoryId: 'zero'),
+    ]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test(
+    'two categories alert separately with their own notification ids',
+    () async {
+      await seed(<Category>[
+        _cat(budget: 10000),
+        _cat(id: 'c2', name: 'Dining', budget: 10000),
+      ], const <Transaction>[]);
+      may().add(<Transaction>[
+        _exp('t1', 8100, DateTime(2026, 5, 10)),
+        _exp('t2', 8200, DateTime(2026, 5, 10), categoryId: 'c2'),
+      ]);
+      await flush();
+      expect(gateway.shown, hasLength(2));
+      expect(
+        gateway.shown.map((ShownNotification n) => n.id).toSet(),
+        hasLength(2),
+      );
+      expect(
+        gateway.shown.map((ShownNotification n) => n.body),
+        containsAll(<Matcher>[contains('Groceries'), contains('Dining')]),
+      );
+    },
+  );
+
+  test('the notification id is stable and sits in the budget block', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    may().add(<Transaction>[_exp('t1', 10500, DateTime(2026, 5, 10))]);
+    await flush();
+
+    final int id80 = gateway.shown[0].id;
+    final int id100 = gateway.shown[1].id;
+    // FNV-1a of the claim key, so ids never change between app runs.
+    expect(id80, 2130714152);
+    expect(id100, 2130713979);
+    for (final int id in <int>[id80, id100]) {
+      expect(id, greaterThanOrEqualTo(budgetAlertNotificationIdBase));
+      expect(id, lessThan(budgetAlertNotificationIdBase + 0x1000));
+      expect(isEventReminderNotificationId(id), isFalse);
+      expect(isWarrantyNotificationId(id), isFalse);
+    }
+    expect(
+      gateway.shown.every((n) => n.payload == CategoryBudgetWatcher.payload),
+      isTrue,
+    );
+  });
+
+  test('budget.category_alert carries only the threshold', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    final alerts = events
+        .where((e) => e.type == AnalyticsEvent.budgetCategoryAlert)
+        .toList();
+    expect(alerts, hasLength(1));
+    expect(alerts.single.props, <String, Object?>{'threshold': 80});
+  });
+
+  test('nothing is claimed while Plus is off, so the alert still comes when '
+      'it is on at the next crossing', () async {
+    plus.debugGrant = false;
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+    expect(
+      events.where((e) => e.type == AnalyticsEvent.budgetCategoryAlert),
+      isEmpty,
+    );
+
+    plus.debugGrant = true;
+    may().add(<Transaction>[_exp('t1', 10500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(alertThresholds(), <Object?>[100]);
+  });
+
+  test('the device switch off shows nothing; turning it on later alerts '
+      'at the next change', () async {
+    prefs.isEnabled = false;
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    await watcher.setAlertsEnabled(true);
+    may().add(<Transaction>[_exp('t1', 8600, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(alertThresholds(), <Object?>[80]);
+  });
+
+  test('sign-out stops alerts and signing in again does not alert for what '
+      'happened meanwhile', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    sessionCtrl.add(const SessionState.signedOut());
+    await flush();
+    may().add(<Transaction>[_exp('t1', 9000, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    sessionCtrl.add(
+      SessionState.ready(
+        const AuthUser(id: 'u1', email: 'u1@example.com'),
+        Partnership(
+          id: 'p1',
+          user1Id: 'u1',
+          user2Id: 'u2',
+          inviteCode: 'CODE12',
+          inviteExpiresAt: DateTime.utc(2026, 12, 31),
+          status: PartnershipStatus.active,
+          currency: 'EUR',
+        ),
+      ),
+    );
+    await flush();
+    catCtrl.add(<Category>[_cat(budget: 10000)]);
+    may().add(<Transaction>[_exp('t1', 9000, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test('start twice and stop twice are harmless', () async {
+    watcher.start();
+    watcher.start();
+    await flush();
+    catCtrl.add(<Category>[_cat(budget: 10000)]);
+    may().add(const <Transaction>[]);
+    await flush();
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+    await watcher.stop();
+    await watcher.stop();
+    may().add(<Transaction>[_exp('t1', 11500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, hasLength(1));
+  });
+
+  test('alert text is localized to the app language', () async {
+    await locale.select(const Locale('hr'));
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown.single.title, 'Upozorenje za budžet');
+    expect(
+      gateway.shown.single.body,
+      'Groceries: iskorišteno 80 % mjesečnog budžeta',
     );
   });
 }

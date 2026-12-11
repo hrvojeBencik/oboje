@@ -48,4 +48,17 @@ void main() {
       budgetAlertNotificationId('c1_2026-12_80'),
     );
   });
+
+  test('budget alert ids are pinned, unique per threshold and stay in the '
+      'budget block', () {
+    expect(budgetAlertNotificationId('cat_budget_c1_2026-05_80'), 0x7f001e28);
+    expect(budgetAlertNotificationId('cat_budget_c1_2026-05_100'), 0x7f001d7b);
+    for (int i = 0; i < 2000; i++) {
+      final int id = budgetAlertNotificationId('cat_budget_c${i}_2026-05_80');
+      expect(id, greaterThanOrEqualTo(budgetAlertNotificationIdBase));
+      expect(id, lessThan(budgetAlertNotificationIdBase + 0x1000));
+      expect(isWarrantyNotificationId(id), isFalse);
+      expect(isCheckinNotificationId(id), isFalse);
+    }
+  });
 }

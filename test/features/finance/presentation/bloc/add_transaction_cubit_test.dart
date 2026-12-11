@@ -1933,6 +1933,145 @@ void main() {
 
       await cubit.close();
     });
+
+    group('category budget', () {
+      const Category budgeted = Category(
+        id: 'c1',
+        name: 'Groceries',
+        icon: 'cart',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+        monthlyBudgetMinor: 20000, // €200
+      );
+      const Category plain = Category(
+        id: 'c2',
+        name: 'Transport',
+        icon: 'car',
+        color: '#4A6B5D',
+        kind: CategoryKind.expense,
+      );
+
+      Transaction spend(String id, int amount, DateTime on, String cat) =>
+          _transaction(id: id)
+              .copyWith(amount: amount, occurredOn: on, categoryId: cat);
+
+      void stub(List<Transaction> txns) {
+        when(() => watchCategories())
+            .thenAnswer((_) => Stream.value(<Category>[budgeted, plain]));
+        when(() => watchFunds())
+            .thenAnswer((_) => Stream.value(const <Fund>[]));
+        when(() => watchTransactions(from: any(named: 'from')))
+            .thenAnswer((_) => Stream.value(txns));
+      }
+
+      AddTransactionEditing editing(AddTransactionCubit c) =>
+          c.state as AddTransactionEditing;
+
+      test('the category line wins over the monthly limit and counts only '
+          'this month and this category', () async {
+        current.updateMonthlyBudgetCents(50000);
+        stub(<Transaction>[
+          spend('a', 8000, DateTime.utc(2026, 3, 5), 'c1'),
+          spend('b', 7000, DateTime.utc(2026, 3, 6), 'c2'),
+          spend('c', 9000, DateTime.utc(2026, 2, 27), 'c1'),
+        ]);
+        final cubit = buildCubit()..start();
+        await Future<void>.delayed(Duration.zero);
+        cubit.selectCategory('c1');
+
+        expect(
+          editing(cubit).budgetPreview,
+          const MonthlyBudgetPreview(
+            limit: 20000,
+            projectedSpent: 8000,
+            hasTypedAmount: false,
+            categoryName: 'Groceries',
+          ),
+        );
+
+        cubit.keyPressed('5');
+        cubit.keyPressed('0');
+        expect(editing(cubit).budgetPreview!.projectedSpent, 13000);
+        expect(editing(cubit).budgetPreview!.remaining, 7000);
+        expect(editing(cubit).budgetPreview!.hasTypedAmount, isTrue);
+        await cubit.close();
+      });
+
+      test('over the category budget reports by how much', () async {
+        stub(<Transaction>[spend('a', 8000, DateTime.utc(2026, 3, 5), 'c1')]);
+        final cubit = buildCubit()..start();
+        await Future<void>.delayed(Duration.zero);
+        cubit.selectCategory('c1');
+        for (final String k in '150'.split('')) {
+          cubit.keyPressed(k);
+        }
+        final MonthlyBudgetPreview p = editing(cubit).budgetPreview!;
+        expect(p.isOver, isTrue);
+        expect(p.overBy, 3000);
+        expect(p.tone, MonthlyBudgetTone.over);
+        await cubit.close();
+      });
+
+      test('an unbudgeted category falls back to the monthly limit, and to '
+          'no line without one', () async {
+        current.updateMonthlyBudgetCents(50000);
+        stub(<Transaction>[spend('a', 8000, DateTime.utc(2026, 3, 5), 'c1')]);
+        final cubit = buildCubit()..start();
+        await Future<void>.delayed(Duration.zero);
+
+        cubit.selectCategory('c2');
+        expect(editing(cubit).budgetPreview!.categoryName, isNull);
+        expect(editing(cubit).budgetPreview!.limit, 50000);
+
+        current.updateMonthlyBudgetCents(null);
+        expect(editing(cubit).budgetPreview, isNull);
+
+        cubit.selectCategory('c1');
+        expect(editing(cubit).budgetPreview!.categoryName, 'Groceries');
+        await cubit.close();
+      });
+
+      test('no line for another month or for income', () async {
+        stub(<Transaction>[spend('a', 8000, DateTime.utc(2026, 3, 5), 'c1')]);
+        final cubit = buildCubit()..start();
+        await Future<void>.delayed(Duration.zero);
+        cubit.selectCategory('c1');
+        expect(editing(cubit).budgetPreview, isNotNull);
+
+        cubit.selectDate(DateTime(2026, 2, 28));
+        expect(editing(cubit).budgetPreview, isNull);
+        cubit.selectDate(DateTime(2026, 3, 20));
+        expect(editing(cubit).budgetPreview, isNotNull);
+
+        cubit.typeChanged(AddTransactionType.income);
+        expect(editing(cubit).budgetPreview, isNull);
+        await cubit.close();
+      });
+
+      test(
+        'editing an expense does not count its own stored amount twice',
+        () async {
+          final Transaction mine = spend(
+            'mine',
+            5000,
+            DateTime.utc(2026, 3, 5),
+            'c1',
+          );
+          stub(<Transaction>[
+            mine,
+            spend('other', 8000, DateTime.utc(2026, 3, 6), 'c1'),
+          ]);
+          final cubit = buildCubit(
+            prefill: AddTransactionPrefill.existing(mine),
+          )..start();
+          await Future<void>.delayed(Duration.zero);
+          // 80 other + 50 prefilled = 130 of 200.
+          expect(editing(cubit).budgetPreview!.projectedSpent, 13000);
+          expect(editing(cubit).budgetPreview!.categoryName, 'Groceries');
+          await cubit.close();
+        },
+      );
+    });
   });
 }
 
