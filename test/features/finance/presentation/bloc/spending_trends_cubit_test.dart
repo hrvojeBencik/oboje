@@ -365,19 +365,20 @@ void main() {
       ),
     ).called(1);
 
-    // Average is 600; June is 2400 above it.
-    expect(trendsOf(cubit).average, 600);
+    // Average over March..June (4 months) is 900; June is 2100 above it.
+    expect(trendsOf(cubit).average, 900);
     expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.more);
-    expect(trendsOf(cubit).differenceFromAverage, 2400);
+    expect(trendsOf(cubit).differenceFromAverage, 2100);
 
     cubit.setFocusMonth(DateTime(2026, 3, 14));
     expect(trendsOf(cubit).focusMonth, DateTime(2026, 3));
     expect(trendsOf(cubit).focusAmount, 600);
-    expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.same);
+    expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.less);
+    expect(trendsOf(cubit).differenceFromAverage, 300);
 
     cubit.setFocusMonth(DateTime(2026, 4));
     expect(trendsOf(cubit).comparisonKind, TrendsComparisonKind.less);
-    expect(trendsOf(cubit).differenceFromAverage, 600);
+    expect(trendsOf(cubit).differenceFromAverage, 900);
 
     await cubit.close();
   });

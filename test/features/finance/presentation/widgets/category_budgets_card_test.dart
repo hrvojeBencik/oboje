@@ -194,4 +194,40 @@ void main() {
       await disposeTree(tester);
     });
   });
+
+  testWidgets('the header does not overflow with a long title at 2x text on a '
+      'narrow screen', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (BuildContext context, Widget? child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: CategoryBudgetsCardView(
+            items: <CategoryBudgetProgress>[
+              CategoryBudgetProgress(
+                category: cat('c1', 'Dining', 10000),
+                limit: 10000,
+                spent: 5000,
+              ),
+            ],
+            currency: 'EUR',
+            onSeeAll: () {},
+            onTapItem: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

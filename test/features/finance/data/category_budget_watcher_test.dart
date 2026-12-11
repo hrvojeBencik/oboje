@@ -12,6 +12,7 @@ import 'package:oboje_app/core/plus/store_entitlement.dart';
 import 'package:oboje_app/core/prefs/budget_alert_prefs_store.dart';
 import 'package:oboje_app/core/prefs/hint_store.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
+import 'package:oboje_app/core/sync/initial_pull_signal.dart';
 import 'package:oboje_app/core/testing/fake_locale_store.dart';
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart';
 import 'package:oboje_app/core/util/clock.dart';
@@ -31,6 +32,25 @@ class _MockSessionCubit extends Mock implements SessionCubit {}
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
 
 class _MockWatchMonth extends Mock implements WatchMonthTransactionsUseCase {}
+
+/// Reports "the first pull is done" unless a test says otherwise.
+class _FakePullSignal implements InitialPullSignal {
+  bool done = true;
+  final StreamController<bool> _changes = StreamController<bool>.broadcast();
+  final List<String> watched = <String>[];
+
+  void setDone(bool value) {
+    done = value;
+    _changes.add(value);
+  }
+
+  @override
+  Stream<bool> watchDone(String partnershipId) async* {
+    watched.add(partnershipId);
+    yield done;
+    yield* _changes.stream;
+  }
+}
 
 class _MutableClock implements Clock {
   _MutableClock(this.current);
@@ -87,6 +107,7 @@ void main() {
   late FakeNotificationGateway gateway;
   late LocaleCubit locale;
   late _MutableClock clock;
+  late _FakePullSignal pullSignal;
   late CategoryBudgetWatcher watcher;
   late List<({String type, Map<String, Object?>? props, num? value})> events;
 
@@ -117,6 +138,7 @@ void main() {
     hints = MemoryHintStore();
     gateway = FakeNotificationGateway();
     locale = LocaleCubit(FakeLocaleStore());
+    pullSignal = _FakePullSignal();
 
     when(() => session.state).thenReturn(
       SessionState.ready(
@@ -152,6 +174,7 @@ void main() {
       gateway,
       locale,
       clock,
+      pullSignal,
     );
 
     events = <({String type, Map<String, Object?>? props, num? value})>[];
@@ -758,8 +781,8 @@ void main() {
     expect(alerts.single.props, <String, Object?>{'threshold': 80});
   });
 
-  test('nothing is claimed while Plus is off, so the alert still comes when '
-      'it is on at the next crossing', () async {
+  test('thresholds crossed while Plus is off are claimed silently, so '
+      'renewing Plus fires nothing stale; a later crossing still alerts', () async {
     plus.debugGrant = false;
     await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
     may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
@@ -770,14 +793,33 @@ void main() {
       isEmpty,
     );
 
+    // Back on: 80 % was claimed while off, so the next change at 86 % is quiet.
     plus.debugGrant = true;
+    may().add(<Transaction>[_exp('t1', 8600, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    // 100 % was not crossed while off, so it still alerts.
     may().add(<Transaction>[_exp('t1', 10500, DateTime(2026, 5, 10))]);
     await flush();
     expect(alertThresholds(), <Object?>[100]);
   });
 
-  test('the device switch off shows nothing; turning it on later alerts '
-      'at the next change', () async {
+  test('both thresholds crossed while Plus is off stay quiet after it is '
+      'back on', () async {
+    plus.debugGrant = false;
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    may().add(<Transaction>[_exp('t1', 10500, DateTime(2026, 5, 10))]);
+    await flush();
+
+    plus.debugGrant = true;
+    may().add(<Transaction>[_exp('t1', 10600, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test('the device switch off shows nothing and claims what was crossed; '
+      'turning it on later alerts only for a new threshold', () async {
     prefs.isEnabled = false;
     await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
     may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
@@ -787,7 +829,146 @@ void main() {
     await watcher.setAlertsEnabled(true);
     may().add(<Transaction>[_exp('t1', 8600, DateTime(2026, 5, 10))]);
     await flush();
-    expect(alertThresholds(), <Object?>[80]);
+    expect(gateway.shown, isEmpty);
+
+    may().add(<Transaction>[_exp('t1', 10100, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(alertThresholds(), <Object?>[100]);
+  });
+
+  test('nothing alerts while the first pull of the space is still running, '
+      'even for budgets already over 80 and 100 percent', () async {
+    pullSignal.done = false;
+    watcher.start();
+    await flush();
+    // A fresh sign-in: empty first emission, then categories, then the rows
+    // arrive one by one.
+    catCtrl.add(const <Category>[]);
+    may().add(const <Transaction>[]);
+    await flush();
+    catCtrl.add(<Category>[
+      _cat(budget: 10000),
+      _cat(id: 'c2', name: 'Dining', budget: 5000),
+    ]);
+    await flush();
+    may().add(<Transaction>[_exp('t1', 8500, DateTime(2026, 5, 10))]);
+    await flush();
+    may().add(<Transaction>[
+      _exp('t1', 8500, DateTime(2026, 5, 10)),
+      _exp('t2', 6000, DateTime(2026, 5, 11), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+
+    // The pull finishes; what was claimed stays quiet, a real change alerts.
+    pullSignal.setDone(true);
+    await flush();
+    may().add(<Transaction>[
+      _exp('t1', 8700, DateTime(2026, 5, 10)),
+      _exp('t2', 6000, DateTime(2026, 5, 11), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+    may().add(<Transaction>[
+      _exp('t1', 10200, DateTime(2026, 5, 10)),
+      _exp('t2', 6000, DateTime(2026, 5, 11), categoryId: 'c2'),
+    ]);
+    await flush();
+    expect(alertThresholds(), <Object?>[100]);
+  });
+
+  test('a changed partnership re-seeds silently and waits for its own '
+      'first pull', () async {
+    await seed(<Category>[_cat(budget: 10000)], const <Transaction>[]);
+    expect(pullSignal.watched, <String>['p1']);
+
+    // Joined a partner: another space, whose pull has not finished.
+    pullSignal.done = false;
+    current.set(
+      partnershipId: 'p2',
+      userId: 'u1',
+      partnerId: 'u3',
+      currency: 'EUR',
+      user1Id: 'u1',
+    );
+    sessionCtrl.add(
+      SessionState.ready(
+        const AuthUser(id: 'u1', email: 'u1@example.com'),
+        Partnership(
+          id: 'p2',
+          user1Id: 'u1',
+          user2Id: 'u3',
+          inviteCode: 'CODE12',
+          inviteExpiresAt: DateTime.utc(2026, 12, 31),
+          status: PartnershipStatus.active,
+          currency: 'EUR',
+        ),
+      ),
+    );
+    await flush();
+    expect(pullSignal.watched, <String>['p1', 'p2']);
+
+    catCtrl.add(<Category>[_cat(budget: 10000)]);
+    may().add(<Transaction>[_exp('t9', 9500, DateTime(2026, 5, 10))]);
+    await flush();
+    expect(gateway.shown, isEmpty);
+  });
+
+  test('signing out while an attach is in flight does not throw or '
+      'subscribe', () async {
+    // Like the real use case: needs a partnership.
+    when(() => watchCategories()).thenAnswer((_) {
+      current.requirePartnershipId();
+      return catCtrl.stream;
+    });
+    watcher.start();
+    await flush();
+    sessionCtrl.add(const SessionState.signedOut());
+    await flush();
+    expect(catCtrl.hasListener, isFalse);
+
+    sessionCtrl.add(
+      SessionState.ready(
+        const AuthUser(id: 'u1', email: 'u1@example.com'),
+        Partnership(
+          id: 'p1',
+          user1Id: 'u1',
+          user2Id: 'u2',
+          inviteCode: 'CODE12',
+          inviteExpiresAt: DateTime.utc(2026, 12, 31),
+          status: PartnershipStatus.active,
+          currency: 'EUR',
+        ),
+      ),
+    );
+    // The session ends (and clears the partnership) before the attach has
+    // got past its first await.
+    current.clear();
+    await flush();
+    expect(catCtrl.hasListener, isFalse);
+  });
+
+  test('rapid session emissions subscribe to the data once', () async {
+    watcher.start();
+    for (int i = 0; i < 4; i++) {
+      sessionCtrl.add(
+        SessionState.ready(
+          const AuthUser(id: 'u1', email: 'u1@example.com'),
+          Partnership(
+            id: 'p1',
+            user1Id: 'u1',
+            user2Id: 'u2',
+            inviteCode: 'CODE12',
+            inviteExpiresAt: DateTime.utc(2026, 12, 31),
+            status: PartnershipStatus.active,
+            currency: 'EUR',
+          ),
+        ),
+      );
+    }
+    await flush();
+    expect(pullSignal.watched, <String>['p1']);
+    verify(() => watchCategories()).called(1);
   });
 
   test('sign-out stops alerts and signing in again does not alert for what '

@@ -46,6 +46,7 @@ import 'package:oboje_app/core/share/file_sharer.dart' as _i871;
 import 'package:oboje_app/core/share/invite_sharer.dart' as _i565;
 import 'package:oboje_app/core/sync/attachment_storage.dart' as _i1058;
 import 'package:oboje_app/core/sync/fake_remote_store.dart' as _i734;
+import 'package:oboje_app/core/sync/initial_pull_signal.dart' as _i281;
 import 'package:oboje_app/core/sync/lifecycle_sync.dart' as _i92;
 import 'package:oboje_app/core/sync/remote_store.dart' as _i991;
 import 'package:oboje_app/core/sync/supabase_attachment_storage.dart' as _i834;
@@ -825,6 +826,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
+    gh.lazySingleton<_i281.InitialPullSignal>(
+      () => _i281.DriftInitialPullSignal(gh<_i674.AppDatabase>()),
+    );
     gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
       (editing, initialDay) => _i602.AddEventCubit(
         editing,
@@ -1255,6 +1259,40 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.factoryParam<
+      _i826.AddTransactionCubit,
+      _i163.AddTransactionPrefill?,
+      dynamic
+    >(
+      (prefill, _) => _i826.AddTransactionCubit(
+        prefill,
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i31.WatchFundsUseCase>(),
+        gh<_i830.WatchFundUseCase>(),
+        gh<_i127.WatchTransactionsUseCase>(),
+        gh<_i552.AddTransactionUseCase>(),
+        gh<_i116.UpdateTransactionUseCase>(),
+        gh<_i758.DeleteTransactionUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i886.AttachmentsRepository>(),
+        gh<_i101.PhotoPicker>(),
+        gh<_i795.TextRecognizer>(),
+        gh<_i926.PlusAccess>(),
+      ),
+    );
+    gh.factory<_i805.CategoriesCubit>(
+      () => _i805.CategoriesCubit(
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i635.AddCategoryUseCase>(),
+        gh<_i298.RenameCategoryUseCase>(),
+        gh<_i491.DeleteCategoryUseCase>(),
+        gh<_i706.SetCategoryBudgetUseCase>(),
+        gh<_i34.Clock>(),
+      ),
+    );
     gh.factoryParam<_i801.ListDetailCubit, String, dynamic>(
       (listId, _) => _i801.ListDetailCubit(
         listId,
@@ -1358,6 +1396,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1026.RecapCardCubit>(
       () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
     );
+    gh.factory<_i145.ProfileSetupCubit>(
+      () => _i145.ProfileSetupCubit(
+        gh<_i222.ProfileRepository>(),
+        gh<_i411.AvatarPhotoSource>(),
+        gh<_i161.AuthRepository>(),
+      ),
+    );
     gh.lazySingleton<_i350.SessionCubit>(
       () => _i350.SessionCubit(
         gh<_i161.AuthRepository>(),
@@ -1372,60 +1417,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i309.PurchaseToExpenseBridge>(),
         gh<_i612.ReminderScheduler>(),
         gh<_i662.PhoneCalendarSyncService>(),
-      ),
-    );
-    gh.factory<_i805.CategoriesCubit>(
-      () => _i805.CategoriesCubit(
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i777.WatchMonthTransactionsUseCase>(),
-        gh<_i635.AddCategoryUseCase>(),
-        gh<_i298.RenameCategoryUseCase>(),
-        gh<_i491.DeleteCategoryUseCase>(),
-        gh<_i34.Clock>(),
-      ),
-    );
-    gh.factoryParam<
-      _i826.AddTransactionCubit,
-      _i163.AddTransactionPrefill?,
-      dynamic
-    >(
-      (prefill, _) => _i826.AddTransactionCubit(
-        prefill,
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i31.WatchFundsUseCase>(),
-        gh<_i830.WatchFundUseCase>(),
-        gh<_i127.WatchTransactionsUseCase>(),
-        gh<_i552.AddTransactionUseCase>(),
-        gh<_i116.UpdateTransactionUseCase>(),
-        gh<_i758.DeleteTransactionUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i886.AttachmentsRepository>(),
-        gh<_i101.PhotoPicker>(),
-        gh<_i795.TextRecognizer>(),
-      ),
-    );
-    gh.lazySingleton<_i514.HomeWidgetSyncService>(
-      () => _i514.HomeWidgetSyncService(
-        gh<_i350.SessionCubit>(),
-        gh<_i888.HomeWidgetWriter>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i216.WatchItemsUseCase>(),
-        gh<_i365.LastUsedList>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i303.LocaleCubit>(),
-        gh<_i34.Clock>(),
-        gh<_i926.PlusAccess>(),
-        gh<_i504.HintStore>(),
-      ),
-    );
-    gh.factory<_i145.ProfileSetupCubit>(
-      () => _i145.ProfileSetupCubit(
-        gh<_i222.ProfileRepository>(),
-        gh<_i411.AvatarPhotoSource>(),
-        gh<_i161.AuthRepository>(),
+        gh<_i445.ExportTransactionsService>(),
       ),
     );
     gh.factory<_i19.SendPasswordResetUseCase>(
@@ -1512,6 +1504,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i21.NotificationGateway>(),
         gh<_i303.LocaleCubit>(),
         gh<_i34.Clock>(),
+        gh<_i281.InitialPullSignal>(),
       ),
     );
     gh.factory<_i326.EditMonthlyBudgetCubit>(
@@ -1532,6 +1525,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i993.SessionAnalytics(
         gh<_i350.SessionCubit>(),
         gh<_i926.PlusAccess>(),
+      ),
+    );
+    gh.lazySingleton<_i514.HomeWidgetSyncService>(
+      () => _i514.HomeWidgetSyncService(
+        gh<_i350.SessionCubit>(),
+        gh<_i888.HomeWidgetWriter>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i216.WatchItemsUseCase>(),
+        gh<_i365.LastUsedList>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i504.HintStore>(),
       ),
     );
     gh.factory<_i1044.DeleteAccountCubit>(

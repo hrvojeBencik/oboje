@@ -46,7 +46,9 @@ class TrendsCategoryOption {
 }
 
 /// How the focused month compares to the N-month average.
-enum TrendsComparisonKind { empty, more, less, same }
+/// [tooNew]: there is spending, but only in one month of the range, so
+/// there is no history to compare with yet.
+enum TrendsComparisonKind { empty, tooNew, more, less, same }
 
 /// Multi-month spending trends for 6 or 12 months, optionally narrowed to one
 /// category.
@@ -55,6 +57,7 @@ class SpendingTrends {
     required this.rangeMonths,
     required this.months,
     required this.average,
+    this.averageMonths = 0,
     required this.currentMonth,
     required this.focusMonth,
     required this.focusAmount,
@@ -67,6 +70,11 @@ class SpendingTrends {
   final int rangeMonths;
   final List<MonthlySpend> months;
   final int average;
+
+  /// How many months [average] is taken over: from the first month of the
+  /// range with any spending to the end of the range, so months before the
+  /// couple started using the app do not pull the average down.
+  final int averageMonths;
   final DateTime currentMonth;
   final DateTime focusMonth;
   final int focusAmount;
@@ -149,7 +157,11 @@ SpendingTrends computeSpendingTrends({
   ];
 
   final int sum = months.fold<int>(0, (int s, MonthlySpend m) => s + m.total);
-  final int average = sum == 0 ? 0 : (sum / rangeMonths).round();
+  final int firstWithSpend = months.indexWhere((MonthlySpend m) => m.total > 0);
+  final int averageMonths = firstWithSpend < 0
+      ? 0
+      : rangeMonths - firstWithSpend;
+  final int average = sum == 0 ? 0 : (sum / averageMonths).round();
 
   final DateTime normalizedFocus = focusMonth == null
       ? endMonth
@@ -164,6 +176,8 @@ SpendingTrends computeSpendingTrends({
   final int diff = focusAmount - average;
   final TrendsComparisonKind kind = sum == 0
       ? TrendsComparisonKind.empty
+      : averageMonths < 2
+      ? TrendsComparisonKind.tooNew
       : diff > 0
       ? TrendsComparisonKind.more
       : diff < 0
@@ -174,6 +188,7 @@ SpendingTrends computeSpendingTrends({
     rangeMonths: rangeMonths,
     months: months,
     average: average,
+    averageMonths: averageMonths,
     currentMonth: endMonth,
     focusMonth: resolvedFocus,
     focusAmount: focusAmount,

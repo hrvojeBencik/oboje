@@ -15,6 +15,7 @@ import '../../../core/plus/plus_feature.dart';
 import '../../../core/prefs/budget_alert_prefs_store.dart';
 import '../../../core/prefs/hint_store.dart';
 import '../../../core/session/current_partnership.dart';
+import '../../../core/sync/initial_pull_signal.dart';
 import '../../../core/util/clock.dart';
 import '../../session/presentation/bloc/session_cubit.dart';
 import '../../session/presentation/bloc/session_state.dart';
@@ -28,6 +29,7 @@ import 'combine_latest.dart';
 typedef _WatcherSnapshot = ({
   List<Category> categories,
   List<Transaction> transactions,
+  bool pullDone,
 });
 
 /// Watches this month's spending against budgeted expense categories and
@@ -50,6 +52,7 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
     this._gateway,
     this._locale,
     this._clock,
+    this._pullSignal,
   );
 
   static const String payload = 'oboje://expenses';
@@ -64,15 +67,22 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
   final NotificationGateway _gateway;
   final LocaleCubit _locale;
   final Clock _clock;
+  final InitialPullSignal _pullSignal;
 
   bool _started = false;
   String? _attachedPartnershipId;
   DateTime _month = DateTime(0);
   bool _seeded = false;
+
+  /// Whether the partnership's first full pull has finished. Read when a
+  /// snapshot arrives (not when it is evaluated) so the order of the two
+  /// streams decides, not the queue.
+  bool _pullDone = false;
   Map<String, int?> _previousBudgets = <String, int?>{};
 
   StreamSubscription<SessionState>? _sessionSub;
   StreamSubscription<_WatcherSnapshot>? _dataSub;
+  StreamSubscription<bool>? _pullSub;
   Future<void>? _queue;
 
   /// Subscribes to the session. Idempotent.
@@ -91,7 +101,7 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     await _sessionSub?.cancel();
     _sessionSub = null;
-    await _detach();
+    await _enqueue(_detach);
     await _queue;
   }
 
@@ -109,7 +119,7 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
     final DateTime currentMonth = DateTime(now.year, now.month);
     if (currentMonth == _month) return;
     _month = currentMonth;
-    _resubscribe();
+    unawaited(_enqueue(() async => _resubscribe()));
   }
 
   /// Updates the device switch in Settings, asks for notification permission
@@ -126,58 +136,101 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
   void _onSession(SessionState state) {
     switch (state) {
       case SessionReady() || SessionInvite():
-        unawaited(_attach());
+        unawaited(_enqueue(_attach));
       case SessionSignedOut() || SessionSettingUp() || SessionNeedsProfile():
-        unawaited(_detach());
+        unawaited(_enqueue(_detach));
       case SessionLoading() || SessionOffline():
         break;
     }
   }
 
+  /// Runs on the serial queue, so it never overlaps a detach or another
+  /// attach. Everything is re-checked after each await: the session can end
+  /// (clearing the partnership) while an attach is in flight.
   Future<void> _attach() async {
+    if (!_started) return;
     final String? partnershipId = _current.partnershipId;
     if (partnershipId == null || partnershipId == _attachedPartnershipId) {
       return;
     }
     await _detach();
+    if (!_started || _current.partnershipId != partnershipId) return;
     _attachedPartnershipId = partnershipId;
     final DateTime now = dateOnly(_clock.now());
     _month = DateTime(now.year, now.month);
+    // A new space (fresh sign-in, reinstall, joining a partner): everything
+    // that is already over a threshold is claimed silently, until its first
+    // full pull has finished too.
     _seeded = false;
+    _pullDone = false;
     _previousBudgets = <String, int?>{};
+    _pullSub = _pullSignal
+        .watchDone(partnershipId)
+        .listen(
+          (bool done) {
+            if (partnershipId == _attachedPartnershipId) _pullDone = done;
+          },
+          onError: (Object error, StackTrace _) {
+            debugPrint('CategoryBudgetWatcher: pull signal error: $error');
+          },
+        );
     _resubscribe();
   }
 
   void _resubscribe() {
     unawaited(_dataSub?.cancel());
+    _dataSub = null;
     final DateTime month = _month;
     final String? partnershipId = _attachedPartnershipId;
-    if (partnershipId == null) return;
-    _dataSub =
-        combineLatest(
-          _watchCategories(),
-          _watchMonth(month),
-          (List<Category> c, List<Transaction> t) =>
-              (categories: c, transactions: t),
-        ).listen(
-          (_WatcherSnapshot snapshot) {
-            if (month != _month || partnershipId != _attachedPartnershipId) {
-              return;
-            }
-            unawaited(_enqueue(() => _evaluate(snapshot, month)));
-          },
-          onError: (Object error, StackTrace _) {
-            debugPrint('CategoryBudgetWatcher: stream error: $error');
-          },
+    if (!_started ||
+        partnershipId == null ||
+        _current.partnershipId != partnershipId) {
+      return;
+    }
+    final Stream<_WatcherSnapshot> stream;
+    try {
+      stream = combineLatest(
+        _watchCategories(),
+        _watchMonth(month),
+        (List<Category> c, List<Transaction> t) =>
+            (categories: c, transactions: t, pullDone: _pullDone),
+      );
+    } on StateError catch (error) {
+      // The partnership was cleared between the check and the use case.
+      debugPrint('CategoryBudgetWatcher: not attached: $error');
+      return;
+    }
+    _dataSub = stream.listen(
+      (_WatcherSnapshot snapshot) {
+        if (month != _month || partnershipId != _attachedPartnershipId) {
+          return;
+        }
+        // The flag is read here, at arrival, so a snapshot that reached us
+        // before the pull finished stays silent however long it queues.
+        final _WatcherSnapshot stamped = (
+          categories: snapshot.categories,
+          transactions: snapshot.transactions,
+          pullDone: _pullDone,
         );
+        unawaited(_enqueue(() => _evaluate(stamped, month)));
+      },
+      onError: (Object error, StackTrace _) {
+        debugPrint('CategoryBudgetWatcher: stream error: $error');
+      },
+    );
   }
 
   Future<void> _detach() async {
     _attachedPartnershipId = null;
     _seeded = false;
+    _pullDone = false;
     _previousBudgets = <String, int?>{};
-    await _dataSub?.cancel();
+    final StreamSubscription<_WatcherSnapshot>? data = _dataSub;
+    final StreamSubscription<bool>? pull = _pullSub;
     _dataSub = null;
+    _pullSub = null;
+    await data?.cancel();
+    await pull?.cancel();
   }
 
   Future<void> _enqueue(Future<void> Function() action) {
@@ -235,8 +288,17 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
       if (!crossed80 && !crossed100) continue;
 
       final int? prevLimit = previousBudgets[c.id];
+      // Silent (claimed, no notification): the first look at this space, data
+      // still arriving from the first pull, a budget that was just added or
+      // lowered, and while alerts are off or Plus is not active, so turning
+      // them back on never fires alerts for what was crossed in between.
       final bool silent =
-          firstEmission || prevLimit == null || limit < prevLimit;
+          firstEmission ||
+          !snapshot.pullDone ||
+          prevLimit == null ||
+          limit < prevLimit ||
+          !plusAllowed ||
+          !alertsOn;
       final String key80 = categoryBudgetAlertKey(c.id, month, 80);
       final String key100 = categoryBudgetAlertKey(c.id, month, 100);
 
@@ -245,7 +307,6 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
         if (crossed100) await _hints.claim(key100);
         continue;
       }
-      if (!plusAllowed || !alertsOn) continue;
 
       if (crossed100) {
         await _hints.claim(key80);

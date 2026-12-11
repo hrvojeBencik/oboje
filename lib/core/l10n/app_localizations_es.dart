@@ -3070,4 +3070,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get csvNo => 'No';
+
+  @override
+  String get trendsTooNewCaption =>
+      'Tu tendencia se irá completando con los meses';
 }

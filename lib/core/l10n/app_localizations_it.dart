@@ -3071,4 +3071,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get csvNo => 'No';
+
+  @override
+  String get trendsTooNewCaption => 'L’andamento si completa mese dopo mese';
 }

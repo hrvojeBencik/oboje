@@ -8,7 +8,9 @@ part of 'sync_engine.dart';
 extension SyncEngineRemote on SyncEngine {
   /// For each synced table, pulls everything after its last recorded pull
   /// timestamp, applies it, then advances that timestamp to the newest
-  /// `updatedAt` seen (left unchanged when nothing came back).
+  /// `updatedAt` seen (left unchanged when nothing came back). After the
+  /// first complete run it records that the initial pull is done (see
+  /// `SyncStateDao.watchInitialPullDone`).
   Future<void> pullAll(String partnershipId) async {
     for (final table in SyncEngine.syncedTables) {
       final since = await _db.syncStateDao.lastPulledAt(table);
@@ -25,6 +27,7 @@ extension SyncEngineRemote on SyncEngine {
         await _db.syncStateDao.setLastPulledAt(table, newest);
       }
     }
+    await _db.syncStateDao.markInitialPullDone(partnershipId);
   }
 
   /// Applies one incoming remote change via the matching DAO; never

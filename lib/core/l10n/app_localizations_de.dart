@@ -3061,4 +3061,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get csvNo => 'Nein';
+
+  @override
+  String get trendsTooNewCaption => 'Dein Verlauf füllt sich mit jedem Monat';
 }

@@ -348,5 +348,24 @@ void main() {
       expect(find.byKey(Key('categoryRowBudget:${salary.id}')), findsNothing);
       await disposeTree(tester);
     });
+
+    testWidgets('without Plus the budget bar is hidden, and it appears when '
+        'Plus starts', (tester) async {
+      usePhoneSurface(tester);
+      final access = usePlus(plus: false);
+      final Category c = await addCategory(
+        tester,
+        'Groceries',
+        budget: 10000,
+        spent: 5000,
+      );
+      await pumpCategories(tester);
+      expect(find.byKey(Key('categoryRowBudget:${c.id}')), findsNothing);
+
+      access.debugGrant = true;
+      await tester.pumpAndSettle();
+      expect(find.byKey(Key('categoryRowBudget:${c.id}')), findsOneWidget);
+      await disposeTree(tester);
+    });
   });
 }

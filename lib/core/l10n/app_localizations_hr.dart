@@ -3102,4 +3102,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get csvNo => 'Ne';
+
+  @override
+  String get trendsTooNewCaption => 'Trend će se popuniti kako mjeseci prolaze';
 }

@@ -139,16 +139,17 @@ class _TrendsCaption extends StatelessWidget {
         l10n.trendsEmptyCaption(trends.rangeMonths),
         c.textMuted,
       ),
+      TrendsComparisonKind.tooNew => (l10n.trendsTooNewCaption, c.textMuted),
       TrendsComparisonKind.more => (
-        l10n.trendsMoreThanAverage(diff, trends.rangeMonths),
+        l10n.trendsMoreThanAverage(diff, trends.averageMonths),
         c.negative,
       ),
       TrendsComparisonKind.less => (
-        l10n.trendsLessThanAverage(diff, trends.rangeMonths),
+        l10n.trendsLessThanAverage(diff, trends.averageMonths),
         c.positive,
       ),
       TrendsComparisonKind.same => (
-        l10n.trendsSameAsAverage(trends.rangeMonths),
+        l10n.trendsSameAsAverage(trends.averageMonths),
         c.textMuted,
       ),
     };
@@ -162,7 +163,8 @@ class _TrendsCaption extends StatelessWidget {
             style: context.textStyles.caption.copyWith(color: color),
           ),
         ),
-        if (trends.average > 0) ...[
+        if (trends.average > 0 &&
+            trends.comparisonKind != TrendsComparisonKind.tooNew) ...[
           const SizedBox(width: AppSpacing.space2),
           Text(
             l10n.trendsAverageLabel(

@@ -18,6 +18,7 @@ import '../../../auth/domain/entities/auth_user.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../calendar/data/phone_sync/phone_calendar_sync_service.dart';
 import '../../../calendar/data/reminder_scheduler.dart';
+import '../../../finance/data/export_transactions_service.dart';
 import '../../../finance/data/purchase_to_expense_bridge.dart';
 import '../../../finance/data/recurring_materializer.dart';
 import '../../../pairing/domain/entities/partnership.dart';
@@ -70,6 +71,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._purchaseToExpenseBridge,
     this._reminderScheduler,
     this._phoneCalendarSync,
+    this._exports,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -84,6 +86,7 @@ class SessionCubit extends Cubit<SessionState> {
   final PurchaseToExpenseBridge _purchaseToExpenseBridge;
   final ReminderScheduler _reminderScheduler;
   final PhoneCalendarSyncService _phoneCalendarSync;
+  final ExportTransactionsService _exports;
 
   /// How long a sign-out or a change of space waits for Oboje's copies to
   /// be removed from the phone calendar before wiping anyway.
@@ -236,6 +239,7 @@ class SessionCubit extends Cubit<SessionState> {
         pendingChanges: pending,
       )) {
         await _removePhoneCopies(signOut: true);
+        unawaited(_exports.pruneTempExports());
         await _db.clearAll();
       } else {
         // Session expired with changes not yet synced: keep the local
@@ -271,6 +275,7 @@ class SessionCubit extends Cubit<SessionState> {
       await _stopSync();
       _currentPartnership.clear();
       await _removePhoneCopies(signOut: true);
+      unawaited(_exports.pruneTempExports());
       await _db.clearAll();
     }
     if (owner != user.id) await _db.syncStateDao.setOwnerUserId(user.id);
@@ -406,6 +411,7 @@ class SessionCubit extends Cubit<SessionState> {
       await _stopSync();
       _currentPartnership.clear();
       await _removePhoneCopies(signOut: false);
+      unawaited(_exports.pruneTempExports());
       await _db.clearPartnershipData();
     }
     if (storedId != partnership.id) {

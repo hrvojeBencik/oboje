@@ -823,5 +823,6 @@
   "csvTypeFundDeposit": "Einzahlung",
   "csvTypeFundWithdrawal": "Auszahlung",
   "csvYes": "Ja",
-  "csvNo": "Nein"
+  "csvNo": "Nein",
+  "trendsTooNewCaption": "Dein Verlauf füllt sich mit jedem Monat"
 }
