@@ -4,17 +4,22 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/converters.dart' show CategoryKind;
+import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/finance/domain/entities/category.dart';
+import 'package:oboje_app/features/finance/domain/entities/transaction.dart';
 import 'package:oboje_app/core/util/undo_snackbar.dart';
 import 'package:oboje_app/features/finance/domain/finance_failure.dart';
 import 'package:oboje_app/features/finance/domain/usecases/add_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/delete_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/rename_category_use_case.dart';
 import 'package:oboje_app/features/finance/domain/usecases/watch_categories_use_case.dart';
+import 'package:oboje_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/categories_cubit.dart';
 import 'package:oboje_app/features/finance/presentation/bloc/categories_state.dart';
 
 class _MockWatchCategories extends Mock implements WatchCategoriesUseCase {}
+
+class _MockWatchMonth extends Mock implements WatchMonthTransactionsUseCase {}
 
 class _MockAddCategory extends Mock implements AddCategoryUseCase {}
 
@@ -33,33 +38,42 @@ const Category _groceries = Category(
 void main() {
   setUpAll(() {
     registerFallbackValue(CategoryKind.expense);
+    registerFallbackValue(DateTime(2026));
   });
 
   late _MockWatchCategories watchCategories;
+  late _MockWatchMonth watchMonth;
   late _MockAddCategory addCategory;
   late _MockRenameCategory renameCategory;
   late _MockDeleteCategory deleteCategory;
   late StreamController<List<Category>> categoriesController;
+  late StreamController<List<Transaction>> monthController;
 
   CategoriesCubit buildCubit() => CategoriesCubit(
     watchCategories,
+    watchMonth,
     addCategory,
     renameCategory,
     deleteCategory,
+    FixedClock(DateTime(2026, 3, 15)),
   );
 
   setUp(() {
     watchCategories = _MockWatchCategories();
+    watchMonth = _MockWatchMonth();
     addCategory = _MockAddCategory();
     renameCategory = _MockRenameCategory();
     deleteCategory = _MockDeleteCategory();
     categoriesController = StreamController<List<Category>>.broadcast();
+    monthController = StreamController<List<Transaction>>.broadcast();
     when(() => watchCategories())
         .thenAnswer((_) => categoriesController.stream);
+    when(() => watchMonth(any())).thenAnswer((_) => monthController.stream);
   });
 
   tearDown(() async {
     await categoriesController.close();
+    await monthController.close();
   });
 
   blocTest<CategoriesCubit, CategoriesState>(
@@ -68,6 +82,7 @@ void main() {
     act: (cubit) {
       cubit.start();
       categoriesController.add([_groceries]);
+      monthController.add(const <Transaction>[]);
     },
     expect: () => [
       const CategoriesState.loaded([_groceries]),

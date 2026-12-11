@@ -4,14 +4,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show CategoryKind;
+import '../../../../core/db/date_only.dart';
+import '../../../../core/util/clock.dart';
 import '../../../../core/util/undo_snackbar.dart';
+import '../../data/combine_latest.dart';
+import '../../domain/category_budget.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/entities/transaction.dart';
 import '../../domain/finance_failure.dart';
 import '../../domain/usecases/add_category_use_case.dart';
 import '../../domain/usecases/delete_category_use_case.dart';
 import '../../domain/usecases/rename_category_use_case.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
+import '../../domain/usecases/watch_month_transactions_use_case.dart';
 import 'categories_state.dart';
+
+typedef _CategoriesData = ({
+  List<Category> categories,
+  List<Transaction> transactions,
+});
 
 /// Drives `CategoriesScreen`: the live categories stream, add, rename
 /// and delete (refused, without removing the row, when the category is
@@ -20,15 +31,19 @@ import 'categories_state.dart';
 class CategoriesCubit extends Cubit<CategoriesState> {
   CategoriesCubit(
     this._watchCategories,
+    this._watchMonth,
     this._addCategory,
     this._renameCategory,
     this._deleteCategory,
+    this._clock,
   ) : super(const CategoriesState.loading());
 
   final WatchCategoriesUseCase _watchCategories;
+  final WatchMonthTransactionsUseCase _watchMonth;
   final AddCategoryUseCase _addCategory;
   final RenameCategoryUseCase _renameCategory;
   final DeleteCategoryUseCase _deleteCategory;
+  final Clock _clock;
 
   /// Delay before "Undo" stops working after a successful delete, same
   /// role as `RecurringCubit.undoDelay`/`ListsCubit.undoDelay`. Unlike
@@ -37,18 +52,36 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   /// how long [undoDelete] can still reverse it.
   static Duration undoDelay = kUndoDelay;
 
-  StreamSubscription<List<Category>>? _subscription;
+  StreamSubscription<_CategoriesData>? _subscription;
   Timer? _undoTimer;
   Category? _pendingUndo;
 
-  /// Subscribes to the live categories stream. Safe to call again; the
-  /// previous subscription is cancelled first.
+  /// Subscribes to the live categories and current-month transactions streams.
+  /// Safe to call again; the previous subscription is cancelled first.
   void start() {
     unawaited(_subscription?.cancel());
-    _subscription = _watchCategories().listen(
-      (List<Category> categories) => emit(CategoriesState.loaded(categories)),
-      onError: (Object _, StackTrace _) => emit(const CategoriesState.error()),
-    );
+    final DateTime now = dateOnly(_clock.now());
+    final DateTime month = DateTime(now.year, now.month);
+    _subscription =
+        combineLatest(
+          _watchCategories(),
+          _watchMonth(month),
+          (List<Category> c, List<Transaction> t) =>
+              (categories: c, transactions: t),
+        ).listen(
+          (_CategoriesData data) => emit(
+            CategoriesState.loaded(
+              data.categories,
+              spentByCategory: computeCategorySpendMap(
+                transactions: data.transactions,
+                categories: data.categories,
+                month: month,
+              ),
+            ),
+          ),
+          onError: (Object _, StackTrace _) =>
+              emit(const CategoriesState.error()),
+        );
   }
 
   Future<Category> addCategory({

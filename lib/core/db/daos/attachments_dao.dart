@@ -50,6 +50,23 @@ class AttachmentsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// One-shot lookup of every [type] parent id in [partnershipId] with at
+  /// least one live attachment. Used by CSV export instead of `.watch().first`.
+  Future<Set<String>> getParentIdsWithAttachments(
+    AttachmentParent type,
+    String partnershipId,
+  ) async {
+    final query = selectOnly(attachments, distinct: true)
+      ..addColumns([attachments.parentId])
+      ..where(
+        attachments.parentType.equalsValue(type) &
+            attachments.partnershipId.equals(partnershipId) &
+            attachments.deletedAt.isNull(),
+      );
+    final rows = await query.get();
+    return {for (final r in rows) r.read(attachments.parentId)!};
+  }
+
   /// Writes [c] and enqueues an upsert of the resulting row.
   Future<void> insertLocal(AttachmentsCompanion c) async {
     await transaction(() async {

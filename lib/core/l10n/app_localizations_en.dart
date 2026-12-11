@@ -2609,4 +2609,169 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Saved, but the receipt photo couldn\'t be attached.';
+
+  @override
+  String get categoryActionRename => 'Rename';
+
+  @override
+  String get categoryActionSetBudget => 'Set monthly budget';
+
+  @override
+  String get categoryActionEditBudget => 'Edit monthly budget';
+
+  @override
+  String get categoryActionDelete => 'Delete';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Budget for $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Remove budget';
+
+  @override
+  String get categoryBudgetsTitle => 'Category budgets';
+
+  @override
+  String get categoryBudgetsSeeAll => 'See all';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: $amount left this month';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: $amount left after this';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount over';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Budget alert';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: 80% of this month\'s budget used';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: 100% of this month\'s budget reached';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Budget alerts';
+
+  @override
+  String get trendsTitle => 'Trends';
+
+  @override
+  String get trendsRange6 => '6 months';
+
+  @override
+  String get trendsRange12 => '12 months';
+
+  @override
+  String get trendsAllCategories => 'All';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount more than your $months-month average';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount less than your $months-month average';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Right on your $months-month average';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Avg $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'No spending in the last $months months';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Export transactions';
+
+  @override
+  String get exportRangeThisMonth => 'This month';
+
+  @override
+  String get exportRangeLast3Months => 'Last 3 months';
+
+  @override
+  String get exportRangeThisYear => 'This year';
+
+  @override
+  String get exportRangeEverything => 'Everything';
+
+  @override
+  String get exportFailed => 'Couldn\'t create the export file. Try again.';
+
+  @override
+  String get csvColDate => 'Date';
+
+  @override
+  String get csvColType => 'Type';
+
+  @override
+  String get csvColCategory => 'Category';
+
+  @override
+  String get csvColNote => 'Title / Note';
+
+  @override
+  String get csvColAmount => 'Amount';
+
+  @override
+  String get csvColCurrency => 'Currency';
+
+  @override
+  String get csvColPaidBy => 'Paid by';
+
+  @override
+  String get csvColFund => 'Fund';
+
+  @override
+  String get csvColReceipt => 'Receipt';
+
+  @override
+  String get csvColWarrantyUntil => 'Warranty until';
+
+  @override
+  String get csvTypeExpense => 'Expense';
+
+  @override
+  String get csvTypeIncome => 'Income';
+
+  @override
+  String get csvTypeFundDeposit => 'Fund deposit';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Fund withdrawal';
+
+  @override
+  String get csvYes => 'Yes';
+
+  @override
+  String get csvNo => 'No';
 }

@@ -26,6 +26,18 @@ abstract class NotificationGateway {
     required String payload,
   });
 
+  /// Shows a local notification right away. [channelId] and [channelName]
+  /// name the Android notification channel (defaults to the "Budgets"
+  /// channel when omitted); [payload] is handed back verbatim on [taps].
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    String? channelId,
+    String? channelName,
+  });
+
   /// Cancels every pending scheduled notification.
   Future<void> cancelAll();
 

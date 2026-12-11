@@ -2631,4 +2631,170 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Guardado, pero no se pudo adjuntar la foto del recibo.';
+
+  @override
+  String get categoryActionRename => 'Renombrar';
+
+  @override
+  String get categoryActionSetBudget => 'Fijar presupuesto mensual';
+
+  @override
+  String get categoryActionEditBudget => 'Editar presupuesto mensual';
+
+  @override
+  String get categoryActionDelete => 'Eliminar';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Presupuesto para $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Quitar presupuesto';
+
+  @override
+  String get categoryBudgetsTitle => 'Presupuestos por categoría';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Ver todo';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: quedan $amount este mes';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: quedarán $amount después de esto';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount por encima';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Aviso de presupuesto';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: 80 % del presupuesto mensual usado';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: 100 % del presupuesto mensual alcanzado';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Avisos de presupuesto';
+
+  @override
+  String get trendsTitle => 'Tendencias';
+
+  @override
+  String get trendsRange6 => '6 meses';
+
+  @override
+  String get trendsRange12 => '12 meses';
+
+  @override
+  String get trendsAllCategories => 'Todas';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount más que vuestra media de $months meses';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount menos que vuestra media de $months meses';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Justo en vuestra media de $months meses';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Med. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Sin gastos en los últimos $months meses';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Exportar transacciones';
+
+  @override
+  String get exportRangeThisMonth => 'Este mes';
+
+  @override
+  String get exportRangeLast3Months => 'Últimos 3 meses';
+
+  @override
+  String get exportRangeThisYear => 'Este año';
+
+  @override
+  String get exportRangeEverything => 'Todo';
+
+  @override
+  String get exportFailed =>
+      'No se pudo crear el archivo de exportación. Inténtalo de nuevo.';
+
+  @override
+  String get csvColDate => 'Fecha';
+
+  @override
+  String get csvColType => 'Tipo';
+
+  @override
+  String get csvColCategory => 'Categoría';
+
+  @override
+  String get csvColNote => 'Título / Nota';
+
+  @override
+  String get csvColAmount => 'Importe';
+
+  @override
+  String get csvColCurrency => 'Moneda';
+
+  @override
+  String get csvColPaidBy => 'Pagado por';
+
+  @override
+  String get csvColFund => 'Fondo';
+
+  @override
+  String get csvColReceipt => 'Recibo';
+
+  @override
+  String get csvColWarrantyUntil => 'Garantía hasta';
+
+  @override
+  String get csvTypeExpense => 'Gasto';
+
+  @override
+  String get csvTypeIncome => 'Ingreso';
+
+  @override
+  String get csvTypeFundDeposit => 'Aportación al fondo';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Retirada del fondo';
+
+  @override
+  String get csvYes => 'Sí';
+
+  @override
+  String get csvNo => 'No';
 }

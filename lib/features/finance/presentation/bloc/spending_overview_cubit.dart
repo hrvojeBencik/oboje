@@ -72,6 +72,16 @@ class SpendingOverviewCubit extends Cubit<SpendingOverviewState> {
     _goTo(next);
   }
 
+  /// Jumps directly to [month] (clamped to the current month). Used when a
+  /// bar in the trends chart is tapped.
+  void goToMonth(DateTime month) {
+    final DateTime current = _currentMonth();
+    final DateTime wanted = DateTime(month.year, month.month);
+    final DateTime clamped = wanted.isAfter(current) ? current : wanted;
+    if (clamped == _month) return;
+    _goTo(clamped);
+  }
+
   /// Expands [categoryId]'s expenses, or collapses them when it is already
   /// open. An empty string stands for expenses without a category.
   void toggleCategory(String categoryId) {

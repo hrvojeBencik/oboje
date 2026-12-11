@@ -7,11 +7,12 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_header.dart';
 import '../bloc/spending_overview_cubit.dart';
+import '../bloc/spending_trends_cubit.dart';
+import '../widgets/export_transactions_sheet.dart';
 import '../widgets/spending_overview_view.dart';
 
-/// One month's spending: total, categories, who paid and the daily rhythm.
-/// Reached from the "Spending overview" card on the Money tab, which passes
-/// the month it is showing as [initialMonth].
+/// One month's spending: total, categories, trends, who paid, daily rhythm
+/// and CSV export. Reached from the Money tab's overview entry.
 @RoutePage()
 class SpendingOverviewScreen extends StatelessWidget {
   const SpendingOverviewScreen({super.key, this.initialMonth});
@@ -21,9 +22,17 @@ class SpendingOverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    return BlocProvider<SpendingOverviewCubit>(
-      create: (_) =>
-          getIt<SpendingOverviewCubit>()..start(initialMonth: initialMonth),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SpendingOverviewCubit>(
+          create: (_) =>
+              getIt<SpendingOverviewCubit>()..start(initialMonth: initialMonth),
+        ),
+        BlocProvider<SpendingTrendsCubit>(
+          create: (_) =>
+              getIt<SpendingTrendsCubit>()..start(focusMonth: initialMonth),
+        ),
+      ],
       child: Scaffold(
         body: SafeArea(
           child: Padding(
@@ -35,6 +44,7 @@ class SpendingOverviewScreen extends StatelessWidget {
                   title: l10n.overviewTitle,
                   backLabel: l10n.tabFinance,
                   titleInset: 0,
+                  actions: const [OverviewExportButton()],
                 ),
                 const SizedBox(height: AppSpacing.space2),
                 const Expanded(child: SpendingOverviewView()),

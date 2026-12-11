@@ -8,6 +8,7 @@ import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
 import '../bloc/finance_cubit.dart';
 import '../bloc/finance_state.dart';
+import 'category_budgets_card.dart';
 import 'finance_funds_view.dart';
 import 'finance_header.dart';
 import 'finance_transactions_view.dart';
@@ -37,6 +38,7 @@ class FinanceLoadedView extends StatelessWidget {
               FinanceHeader(state: state, currency: currency),
               const SizedBox(height: AppSpacing.space4),
               const MonthlyBudgetCard(),
+              const CategoryBudgetsCard(),
               const SizedBox(height: AppSpacing.space3),
               const RecurringEntryCard(),
               const SizedBox(height: AppSpacing.space4),

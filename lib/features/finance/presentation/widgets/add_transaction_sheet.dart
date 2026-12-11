@@ -528,6 +528,37 @@ class _BudgetPreviewLine extends StatelessWidget {
   final MonthlyBudgetPreview? preview;
   final String currency;
 
+  String _label(AppLocalizations l10n, MonthlyBudgetPreview p) {
+    final String? category = p.categoryName;
+    if (category != null) {
+      return p.isOver
+          ? l10n.categoryBudgetPreviewOver(
+              category,
+              formatMoney(p.overBy, currency: currency),
+            )
+          : p.hasTypedAmount
+          ? l10n.categoryBudgetPreviewLeftAfter(
+              category,
+              formatMoney(p.remaining, currency: currency),
+            )
+          : l10n.categoryBudgetPreviewLeft(
+              category,
+              formatMoney(p.remaining, currency: currency),
+            );
+    }
+    return p.isOver
+        ? l10n.monthlyBudgetOverTheLimit(
+            formatMoney(p.overBy, currency: currency),
+          )
+        : p.hasTypedAmount
+        ? l10n.monthlyBudgetLeftAfterThis(
+            formatMoney(p.remaining, currency: currency),
+          )
+        : l10n.monthlyBudgetLeftThisMonth(
+            formatMoney(p.remaining, currency: currency),
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
@@ -543,17 +574,7 @@ class _BudgetPreviewLine extends StatelessWidget {
           : Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.space1),
               child: AppTabularText(
-                p.isOver
-                    ? l10n.monthlyBudgetOverTheLimit(
-                        formatMoney(p.overBy, currency: currency),
-                      )
-                    : p.hasTypedAmount
-                    ? l10n.monthlyBudgetLeftAfterThis(
-                        formatMoney(p.remaining, currency: currency),
-                      )
-                    : l10n.monthlyBudgetLeftThisMonth(
-                        formatMoney(p.remaining, currency: currency),
-                      ),
+                _label(l10n, p),
                 key: const Key('addTransactionBudgetPreview'),
                 style: context.textStyles.caption.copyWith(
                   color: switch (p.tone) {

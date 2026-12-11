@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../push/domain/notification_prefs.dart';
 import '../../../push/presentation/bloc/notification_prefs_cubit.dart';
+import 'settings_budget_alerts_row.dart';
 import 'settings_checkin_row.dart';
 import 'settings_group.dart';
 
@@ -64,6 +65,7 @@ class _SettingsNotificationsSectionState
                   onChanged: state.loaded ? _cubit.setEnabled : null,
                 ),
                 const SettingsCheckinRow(),
+                const SettingsBudgetAlertsRow(),
                 if (on) ...[
                   _SwitchRow(
                     rowKey: const Key('notifListsRow'),

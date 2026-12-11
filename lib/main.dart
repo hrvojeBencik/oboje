@@ -20,6 +20,8 @@ import 'core/l10n/locale_cubit.dart';
 import 'features/calendar/data/reminder_scheduler.dart';
 import 'core/theme/theme_mode_cubit.dart';
 import 'features/checkin/data/weekly_checkin_scheduler.dart';
+import 'features/finance/data/category_budget_watcher.dart';
+import 'features/finance/data/export_transactions_service.dart';
 import 'features/push/data/push_coordinator.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
@@ -143,6 +145,10 @@ Future<void> _runApp({bool wrap = false}) async {
   // Keeps the home-screen widgets' snapshot current (and clears it on
   // sign-out).
   getIt<HomeWidgetSyncService>().start();
+  // Watches budgeted expense categories for 80% / 100% alerts on this device.
+  getIt<CategoryBudgetWatcher>().start();
+  // Cleans up any leftover CSV export files from a previous session.
+  unawaited(getIt<ExportTransactionsService>().pruneTempExports());
   // The Sunday 19:00 weekly check-in reminder: re-planned now, on every
   // resume and when the partnership changes. Asks for no permission here.
   final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();

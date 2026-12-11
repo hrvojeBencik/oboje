@@ -24,6 +24,7 @@ import '../../../scan/presentation/bloc/scan_list_cubit.dart'
     show deleteTempScanPhoto;
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
+import '../../domain/category_budget.dart';
 import '../../domain/category_hint_matcher.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -112,6 +113,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
   StreamSubscription<_SheetData>? _subscription;
   _SheetData? _data;
   int? _baseSpent;
+  Map<String, int>? _baseSpentByCategory;
   bool _listeningToBudget = false;
   StreamSubscription<List<Attachment>>? _receiptsSubscription;
   final List<_StagedReceipt> _stagedReceipts = <_StagedReceipt>[];
@@ -183,10 +185,17 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
             data.txns,
           );
           _data = (categories: ordered, funds: data.funds, txns: data.txns);
+          final DateTime now = _clock.now();
           _baseSpent = computeMonthlyBaseSpent(
             transactions: data.txns,
             categories: data.categories,
-            today: _clock.now(),
+            today: now,
+            excludingTransactionId: prefill?.editing?.id,
+          );
+          _baseSpentByCategory = computeCategorySpendMap(
+            transactions: data.txns,
+            categories: data.categories,
+            month: DateTime(now.year, now.month),
             excludingTransactionId: prefill?.editing?.id,
           );
           emit(
@@ -886,12 +895,41 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       s.amountInput,
       currency: _current.currency,
     );
+    final bool isExpense = effectiveType == TransactionType.expense;
+    Category? selectedCategory;
+    if (isExpense && s.categoryId != null) {
+      for (final Category c in s.categories) {
+        if (c.id == s.categoryId) {
+          selectedCategory = c;
+          break;
+        }
+      }
+    }
+    final int? categoryBudget =
+        selectedCategory != null && !selectedCategory.isSystem
+        ? selectedCategory.monthlyBudgetMinor
+        : null;
+    if (categoryBudget != null &&
+        categoryBudget > 0 &&
+        _baseSpentByCategory != null) {
+      return s.copyWith(
+        budgetPreview: computeMonthlyBudgetPreview(
+          limit: categoryBudget,
+          baseSpent: _baseSpentByCategory![selectedCategory!.id] ?? 0,
+          typedAmount: typedAmount,
+          isExpense: true,
+          date: s.date,
+          today: _clock.now(),
+          categoryName: selectedCategory.name,
+        ),
+      );
+    }
     return s.copyWith(
       budgetPreview: computeMonthlyBudgetPreview(
         limit: _current.monthlyBudgetCents,
         baseSpent: _baseSpent,
         typedAmount: typedAmount,
-        isExpense: effectiveType == TransactionType.expense,
+        isExpense: isExpense,
         date: s.date,
         today: _clock.now(),
         isExcludedCategory: excludedCategory,

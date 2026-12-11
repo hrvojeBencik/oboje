@@ -143,6 +143,7 @@ class MonthlyBudgetPreview {
     required this.limit,
     required this.projectedSpent,
     required this.hasTypedAmount,
+    this.categoryName,
   });
 
   final int limit;
@@ -151,6 +152,10 @@ class MonthlyBudgetPreview {
   /// Whether a positive amount has been entered (switches copy from
   /// "€X left this month" to "€Y left after this" when within the limit).
   final bool hasTypedAmount;
+
+  /// Non-null when this preview reflects the chosen expense category's budget
+  /// rather than the couple's overall monthly limit.
+  final String? categoryName;
 
   int get remaining => limit - projectedSpent;
 
@@ -170,15 +175,17 @@ class MonthlyBudgetPreview {
       other is MonthlyBudgetPreview &&
           other.limit == limit &&
           other.projectedSpent == projectedSpent &&
-          other.hasTypedAmount == hasTypedAmount;
+          other.hasTypedAmount == hasTypedAmount &&
+          other.categoryName == categoryName;
 
   @override
-  int get hashCode => Object.hash(limit, projectedSpent, hasTypedAmount);
+  int get hashCode =>
+      Object.hash(limit, projectedSpent, hasTypedAmount, categoryName);
 
   @override
   String toString() =>
       'MonthlyBudgetPreview(limit: $limit, projectedSpent: $projectedSpent, '
-      'hasTypedAmount: $hasTypedAmount)';
+      'hasTypedAmount: $hasTypedAmount, categoryName: $categoryName)';
 }
 
 /// Computes the live budget preview for an add/edit transaction form, or
@@ -192,6 +199,7 @@ MonthlyBudgetPreview? computeMonthlyBudgetPreview({
   required DateTime date,
   required DateTime today,
   bool isExcludedCategory = false,
+  String? categoryName,
 }) {
   if (limit == null || limit <= 0 || baseSpent == null) return null;
   if (!isExpense || isExcludedCategory) return null;
@@ -206,5 +214,6 @@ MonthlyBudgetPreview? computeMonthlyBudgetPreview({
     limit: limit,
     projectedSpent: baseSpent + delta,
     hasTypedAmount: delta > 0,
+    categoryName: categoryName,
   );
 }

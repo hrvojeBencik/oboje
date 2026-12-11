@@ -2659,4 +2659,170 @@ class AppLocalizationsHr extends AppLocalizations {
   @override
   String get receiptAttachFailed =>
       'Spremljeno, ali slika računa nije mogla biti priložena.';
+
+  @override
+  String get categoryActionRename => 'Preimenuj';
+
+  @override
+  String get categoryActionSetBudget => 'Postavi mjesečni budžet';
+
+  @override
+  String get categoryActionEditBudget => 'Uredi mjesečni budžet';
+
+  @override
+  String get categoryActionDelete => 'Obriši';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Budžet za $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Ukloni budžet';
+
+  @override
+  String get categoryBudgetsTitle => 'Budžeti po kategorijama';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Prikaži sve';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: preostalo $amount ovaj mjesec';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: preostaje $amount nakon ovoga';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: prekoračeno za $amount';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Upozorenje za budžet';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: iskorišteno 80 % mjesečnog budžeta';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: dosegnuto 100 % mjesečnog budžeta';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Upozorenja za budžet';
+
+  @override
+  String get trendsTitle => 'Trendovi';
+
+  @override
+  String get trendsRange6 => '6 mjeseci';
+
+  @override
+  String get trendsRange12 => '12 mjeseci';
+
+  @override
+  String get trendsAllCategories => 'Sve';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount više od $months-mjesečnog prosjeka';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount manje od $months-mjesečnog prosjeka';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Točno na $months-mjesečnom prosjeku';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Prosj. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Nema troškova u zadnjih $months mjeseci';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Izvezi transakcije';
+
+  @override
+  String get exportRangeThisMonth => 'Ovaj mjesec';
+
+  @override
+  String get exportRangeLast3Months => 'Zadnja 3 mjeseca';
+
+  @override
+  String get exportRangeThisYear => 'Ova godina';
+
+  @override
+  String get exportRangeEverything => 'Sve';
+
+  @override
+  String get exportFailed =>
+      'Nije moguće stvoriti datoteku za izvoz. Pokušaj ponovno.';
+
+  @override
+  String get csvColDate => 'Datum';
+
+  @override
+  String get csvColType => 'Vrsta';
+
+  @override
+  String get csvColCategory => 'Kategorija';
+
+  @override
+  String get csvColNote => 'Naziv / Bilješka';
+
+  @override
+  String get csvColAmount => 'Iznos';
+
+  @override
+  String get csvColCurrency => 'Valuta';
+
+  @override
+  String get csvColPaidBy => 'Platio/la';
+
+  @override
+  String get csvColFund => 'Fond';
+
+  @override
+  String get csvColReceipt => 'Račun';
+
+  @override
+  String get csvColWarrantyUntil => 'Jamstvo do';
+
+  @override
+  String get csvTypeExpense => 'Trošak';
+
+  @override
+  String get csvTypeIncome => 'Prihod';
+
+  @override
+  String get csvTypeFundDeposit => 'Uplata u fond';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Isplata iz fonda';
+
+  @override
+  String get csvYes => 'Da';
+
+  @override
+  String get csvNo => 'Ne';
 }

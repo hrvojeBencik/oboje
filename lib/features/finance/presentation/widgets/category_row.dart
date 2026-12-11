@@ -1,31 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/db/converters.dart' show CategoryKind;
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/session/currency_scope.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/util/money.dart';
 import '../../../../core/util/undo_snackbar.dart';
-import '../../domain/entities/category.dart';
-import '../bloc/categories_cubit.dart';
-import 'category_dialogs.dart';
-import 'category_monogram.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_snack_bar.dart';
 import '../../../../shared/widgets/app_swipe_to_delete.dart';
+import '../../domain/category_budget.dart';
+import '../../domain/entities/category.dart';
+import '../../domain/monthly_budget.dart';
+import '../bloc/categories_cubit.dart';
+import 'category_actions_sheet.dart';
+import 'category_monogram.dart';
 
-/// One row in `CategoriesScreen`'s Expense/Income group: a monogram,
-/// the name, tap-to-rename, and swipe-to-delete. A delete refused with
-/// `FinanceFailure('category_in_use')` springs the row back and shows
-/// [AppLocalizations.categoryInUse] instead of removing it; an
-/// unreferenced category is deleted with a 6s "Undo" SnackBar, same
-/// pattern as `RecurringCubit`'s delete-with-undo (see `confirmDismiss`
-/// / `CategoriesCubit.deleteCategory`).
+/// One row in `CategoriesScreen`'s Expense/Income group: monogram, name,
+/// optional monthly budget bar (expense categories), tap for the action sheet
+/// (Rename, Set budget, Delete) and swipe-to-delete with Undo.
 class CategoryRow extends StatelessWidget {
   const CategoryRow({
     super.key,
     required this.category,
+    this.spentMinor = 0,
     this.showDivider = true,
   });
 
   final Category category;
+  final int spentMinor;
   final bool showDivider;
 
   Future<bool> _delete(BuildContext context) async {
@@ -47,9 +51,6 @@ class CategoryRow extends StatelessWidget {
           drain: undoSnackBarDuration(CategoriesCubit.undoDelay),
         ),
         duration: undoSnackBarDuration(CategoriesCubit.undoDelay),
-        // See `PurchaseToExpenseBridge`'s identical `persist: false` for
-        // why a SnackBar with an action needs this to still auto-dismiss
-        // on `duration`.
         persist: false,
         action: SnackBarAction(label: l10n.undo, onPressed: cubit.undoDelete),
       ),
@@ -59,24 +60,47 @@ class CategoryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int? budget = category.kind == CategoryKind.expense
+        ? category.monthlyBudgetMinor
+        : null;
+    final CategoryBudgetProgress? progress = (budget != null && budget > 0)
+        ? CategoryBudgetProgress(
+            category: category,
+            limit: budget,
+            spent: spentMinor,
+          )
+        : null;
+
     return Column(
       children: [
         AppSwipeToDelete(
           key: ValueKey(category.id),
           confirmDismiss: () => _delete(context),
           child: InkWell(
-            onTap: () => showRenameCategoryDialog(context, category),
+            onTap: () => showCategoryActionsSheet(
+              context,
+              category: category,
+              onDelete: () => _delete(context),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
-                vertical: 14,
+                vertical: AppSpacing.space3,
               ),
               child: Row(
                 children: [
                   CategoryMonogram(name: category.name),
                   const SizedBox(width: AppSpacing.space3),
                   Expanded(
-                    child: Text(category.name, style: context.textStyles.label),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(category.name, style: context.textStyles.label),
+                        if (progress != null)
+                          _CategoryBudgetTrack(progress: progress),
+                      ],
+                    ),
                   ),
                   Icon(
                     Icons.chevron_right,
@@ -91,6 +115,68 @@ class CategoryRow extends StatelessWidget {
         if (showDivider)
           Divider(height: 1, thickness: 1, color: context.colors.line),
       ],
+    );
+  }
+}
+
+class _CategoryBudgetTrack extends StatelessWidget {
+  const _CategoryBudgetTrack({required this.progress});
+
+  final CategoryBudgetProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AppColorTokens c = context.colors;
+    final String currency = context.partnershipCurrency;
+    final Color color = switch (progress.tone) {
+      MonthlyBudgetTone.normal => c.accent,
+      MonthlyBudgetTone.warning => c.warning,
+      MonthlyBudgetTone.over => c.negative,
+    };
+    final Color captionColor = switch (progress.tone) {
+      MonthlyBudgetTone.normal => c.textMuted,
+      MonthlyBudgetTone.warning => c.warning,
+      MonthlyBudgetTone.over => c.negative,
+    };
+
+    return Padding(
+      key: Key('categoryRowBudget:${progress.category.id}'),
+      padding: const EdgeInsets.only(top: AppSpacing.space1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.space1,
+        children: [
+          AppTabularText(
+            l10n.budgetOf(
+              formatMoney(progress.spent, currency: currency),
+              formatMoney(progress.limit, currency: currency),
+            ),
+            style: context.textStyles.caption.copyWith(color: captionColor),
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.radiusPill),
+            child: SizedBox(
+              height: AppSpacing.space1,
+              width: double.infinity,
+              child: ColoredBox(
+                color: c.surfaceAlt,
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: progress.fraction),
+                  duration: context.motion(AppMotion.durationSlow),
+                  curve: AppMotion.easeStandard,
+                  builder: (BuildContext context, double v, _) =>
+                      FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: v,
+                        child: ColoredBox(color: color),
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

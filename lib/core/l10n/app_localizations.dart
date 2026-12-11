@@ -4361,6 +4361,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved, but the receipt photo couldn\'t be attached.'**
   String get receiptAttachFailed;
+
+  /// Action in the category row sheet to rename the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get categoryActionRename;
+
+  /// Action in the category row sheet to set a monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set monthly budget'**
+  String get categoryActionSetBudget;
+
+  /// Action in the category row sheet when the category already has a monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit monthly budget'**
+  String get categoryActionEditBudget;
+
+  /// Action in the category row sheet to delete the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get categoryActionDelete;
+
+  /// Title of the sheet to set or edit a category's monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for {category}'**
+  String categoryBudgetSheetTitle(String category);
+
+  /// Button to clear a category's monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove budget'**
+  String get categoryBudgetRemove;
+
+  /// Title of the category budgets card on the Money tab and link in the monthly limit sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Category budgets'**
+  String get categoryBudgetsTitle;
+
+  /// Link on the category budgets card that opens the Categories screen.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get categoryBudgetsSeeAll;
+
+  /// Live budget preview in the add-expense sheet when the chosen category has a budget and no amount is typed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} left this month'**
+  String categoryBudgetPreviewLeft(String category, String amount);
+
+  /// Live budget preview in the add-expense sheet showing how much of the category budget remains after this expense.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} left after this'**
+  String categoryBudgetPreviewLeftAfter(String category, String amount);
+
+  /// Live budget preview in the add-expense sheet when this expense puts the category over its budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} over'**
+  String categoryBudgetPreviewOver(String category, String amount);
+
+  /// Title of the local notification when a category reaches 80% or 100% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget alert'**
+  String get categoryBudgetAlertTitle;
+
+  /// Body of the local notification when a category reaches 80% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: 80% of this month\'s budget used'**
+  String categoryBudgetAlert80(String category);
+
+  /// Body of the local notification when a category reaches or exceeds 100% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: 100% of this month\'s budget reached'**
+  String categoryBudgetAlert100(String category);
+
+  /// Settings switch for local category budget threshold alerts (80% and 100%).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget alerts'**
+  String get notifBudgetAlerts;
+
+  /// Section header for the multi-month spending trends chart on the spending overview screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get trendsTitle;
+
+  /// Segmented control option for a 6-month trends range.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get trendsRange6;
+
+  /// Segmented control option for a 12-month trends range.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get trendsRange12;
+
+  /// Filter chip showing all categories in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get trendsAllCategories;
+
+  /// Caption below the trends chart when the shown month is above the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than your {months}-month average'**
+  String trendsMoreThanAverage(String amount, int months);
+
+  /// Caption below the trends chart when the shown month is below the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than your {months}-month average'**
+  String trendsLessThanAverage(String amount, int months);
+
+  /// Caption below the trends chart when the shown month equals the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'Right on your {months}-month average'**
+  String trendsSameAsAverage(int months);
+
+  /// Compact label for the dashed average line in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {amount}'**
+  String trendsAverageLabel(String amount);
+
+  /// Caption shown in the trends card when there are no expenses in the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending in the last {months} months'**
+  String trendsEmptyCaption(int months);
+
+  /// Screen reader label for one month bar in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {amount}'**
+  String trendsBarSemantics(String month, String amount);
+
+  /// Tooltip and sheet title for exporting transactions as CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions'**
+  String get exportTransactionsAction;
+
+  /// CSV export range option for the current calendar month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get exportRangeThisMonth;
+
+  /// CSV export range option for the last three calendar months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get exportRangeLast3Months;
+
+  /// CSV export range option for the current calendar year.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get exportRangeThisYear;
+
+  /// CSV export range option for all recorded transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get exportRangeEverything;
+
+  /// SnackBar shown when CSV export fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the export file. Try again.'**
+  String get exportFailed;
+
+  /// CSV column header for transaction date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get csvColDate;
+
+  /// CSV column header for transaction type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get csvColType;
+
+  /// CSV column header for category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get csvColCategory;
+
+  /// CSV column header for transaction title or note.
+  ///
+  /// In en, this message translates to:
+  /// **'Title / Note'**
+  String get csvColNote;
+
+  /// CSV column header for transaction amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get csvColAmount;
+
+  /// CSV column header for currency code.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get csvColCurrency;
+
+  /// CSV column header for who paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get csvColPaidBy;
+
+  /// CSV column header for fund name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get csvColFund;
+
+  /// CSV column header for whether a receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get csvColReceipt;
+
+  /// CSV column header for warranty end date.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until'**
+  String get csvColWarrantyUntil;
+
+  /// CSV value for an expense transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get csvTypeExpense;
+
+  /// CSV value for an income transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get csvTypeIncome;
+
+  /// CSV value for a deposit into a fund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund deposit'**
+  String get csvTypeFundDeposit;
+
+  /// CSV value for a withdrawal from a fund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund withdrawal'**
+  String get csvTypeFundWithdrawal;
+
+  /// CSV value when a receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get csvYes;
+
+  /// CSV value when no receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get csvNo;
 }
 
 class _AppLocalizationsDelegate
