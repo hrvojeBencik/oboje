@@ -528,52 +528,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get phoneExportHint =>
-      'Os teus eventos aparecem no calendário do telemóvel e ficam sincronizados nos dois sentidos.';
+      'Seus eventos aparecem no calendário do celular e ficam sincronizados nos dois sentidos.';
 
   @override
   String get phoneExportExplainerTitle =>
-      'Os teus eventos do Oboje, no teu calendário';
+      'Seus eventos do Oboje, no seu calendário';
 
   @override
   String get phoneExportExplainerShared =>
-      'O Oboje adiciona os vossos eventos partilhados, e os teus «Só eu», a um calendário deste telemóvel. Os eventos «Só eu» do teu par continuam privados.';
+      'O Oboje adiciona os eventos compartilhados de vocês, e os seus “Só eu”, a um calendário deste celular. Os eventos “Só eu” da outra pessoa continuam privados.';
 
   @override
   String get phoneExportExplainerBothWays =>
-      'Muda lá o título, a hora ou o local e o Oboje atualiza-o para os dois. Se apagares um evento lá, também é apagado no Oboje, com um momento para anular.';
+      'Mude lá o título, a hora ou o local e o Oboje atualiza para os dois. Se você excluir um evento lá, ele também é excluído no Oboje, com um momento para desfazer.';
 
   @override
   String get phoneExportExplainerOff =>
-      'Desliga quando quiseres e o Oboje retira os seus eventos do teu calendário.';
+      'Desligue quando quiser e o Oboje retira os eventos dele do seu calendário.';
 
   @override
   String get phoneExportContinue => 'Continuar';
 
   @override
-  String get phoneExportPickTitle => 'Escolher um calendário';
+  String get phoneExportPickTitle => 'Escolha um calendário';
 
   @override
-  String get phoneExportNewCalendar => 'Novo calendário «Oboje»';
+  String get phoneExportNewCalendar => 'Novo calendário “Oboje”';
 
   @override
   String get phoneExportNewCalendarHint => 'Mantém os eventos do Oboje juntos';
 
   @override
-  String get phoneExportNewCalendarLocal => 'Só neste telemóvel';
+  String get phoneExportNewCalendarLocal => 'Só neste celular';
 
   @override
   String get phoneExportUseCalendar => 'Usar este calendário';
 
   @override
   String get phoneExportCreateFailed =>
-      'Este telemóvel não conseguiu criar um calendário novo. Escolhe antes um dos teus.';
+      'Este celular não conseguiu criar um calendário novo. Escolha um dos seus.';
 
   @override
   String get phoneExportUnavailable =>
-      'Esse calendário não aceita eventos novos. Escolhe outro.';
+      'Esse calendário não aceita eventos novos. Escolha outro.';
 
   @override
-  String get phoneExportAccountLocal => 'Neste telemóvel';
+  String get phoneExportAccountLocal => 'Neste celular';
 
   @override
   String get phoneExportAccountOther => 'Outros';
@@ -595,7 +595,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get phoneExportSyncing => 'A sincronizar…';
+  String get phoneExportSyncing => 'Sincronizando…';
 
   @override
   String get phoneExportSyncNow => 'Sincronizar agora';
@@ -605,18 +605,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get phoneExportPausedMassDelete =>
-      'Em pausa: muitos eventos do Oboje desapareceram do teu calendário de uma vez. Nada foi apagado no Oboje.';
+      'Em pausa: muitos eventos do Oboje sumiram do seu calendário de uma vez. Nada foi excluído no Oboje.';
 
   @override
   String get phoneExportPausedCalendarMissing =>
-      'Em pausa: o calendário que o Oboje usava já não existe. Escolhe outro para continuar.';
+      'Em pausa: o calendário que o Oboje usava não existe mais. Escolha outro para continuar.';
 
   @override
   String get phoneExportPausedPermission =>
-      'Em pausa: o Oboje já não consegue aceder ao teu calendário.';
+      'Em pausa: o Oboje não consegue mais acessar seu calendário.';
 
   @override
-  String get phoneExportResume => 'Voltar a adicioná-los';
+  String get phoneExportResume => 'Adicionar de novo';
 
   @override
   String get phoneExportChooseCalendar => 'Escolher um calendário';
@@ -626,19 +626,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get phoneExportPlusLapsed =>
-      'À espera do Plus. Os teus eventos ficam no calendário tal como estão.';
+      'Aguardando o Plus. Seus eventos ficam no calendário como estão.';
 
   @override
   String get phoneExportNeedsAccess =>
-      'O Oboje precisa de acesso total aos teus calendários para adicionar eventos. Podes permiti-lo nas definições do telemóvel.';
+      'O Oboje precisa de acesso total aos seus calendários para adicionar eventos. Você pode permitir isso nos ajustes do celular.';
 
   @override
   String get phoneExportRemoved =>
-      'Os eventos do Oboje foram retirados do teu calendário.';
+      'Os eventos do Oboje foram retirados do seu calendário.';
 
   @override
   String phoneExportDeletedInPhone(String title) {
-    return '«$title» foi apagado no calendário do telemóvel';
+    return '“$title” foi excluído no calendário do celular';
   }
 
   @override
@@ -2122,11 +2122,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusBenefitGoals => 'Mais de uma meta de poupança';
 
   @override
-  String get plusBenefitWidgets => 'Widgets no ecrã inicial';
+  String get plusBenefitWidgets => 'Widgets na tela inicial';
 
   @override
   String get plusBenefitPhoneCalendars =>
-      'Sincronização nos dois sentidos com o calendário do telemóvel';
+      'Sincronização nos dois sentidos com o calendário do celular';
 
   @override
   String get plusBenefitAppIcons => 'Ícones de app alternativos';
@@ -2138,7 +2138,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusPlanMonthly => 'Mensal';
 
   @override
-  String get plusSavePercent => 'Poupe 37%';
+  String get plusSavePercent => 'Economize 37%';
 
   @override
   String plusPricePerYear(String price) {
@@ -2167,7 +2167,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plusSmallPrint =>
-      'A subscrição renova automaticamente até a cancelar. Pode cancelar a qualquer momento nas definições da App Store ou do Google Play.';
+      'A assinatura renova automaticamente até você cancelar. Você pode cancelar a qualquer momento nos ajustes da App Store ou do Google Play.';
 
   @override
   String get plusTerms => 'Termos';
@@ -2176,11 +2176,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusPrivacy => 'Privacidade';
 
   @override
-  String get plusReassurance => 'Uma subscrição cobre os dois parceiros';
+  String get plusReassurance => 'Uma assinatura cobre os dois parceiros';
 
   @override
   String get plusReassuranceSolo =>
-      'Quando o seu parceiro entrar, o Plus cobre os dois';
+      'Quando seu parceiro entrar, o Plus cobre os dois';
 
   @override
   String get plusNoticeUnavailable => 'As compras ainda não estão disponíveis.';
@@ -2192,21 +2192,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusNoticeNothingToRestore => 'Nada para restaurar.';
 
   @override
-  String get plusNoticeFailed => 'Algo correu mal. Tente novamente.';
+  String get plusNoticeFailed => 'Algo deu errado. Tente novamente.';
 
   @override
-  String get plusSubscribe => 'Subscrever';
+  String get plusSubscribe => 'Assinar';
 
   @override
   String get plusNoticeNetwork =>
-      'Sem ligação. Verifique a internet e tente novamente.';
+      'Sem conexão. Verifique a internet e tente novamente.';
 
   @override
   String get plusNoticeNotAllowed =>
       'As compras não são permitidas neste dispositivo ou conta.';
 
   @override
-  String get plusNoticePending => 'A sua compra aguarda aprovação.';
+  String get plusNoticePending => 'Sua compra aguarda aprovação.';
 
   @override
   String plusSettingsActiveUntil(String date) {
@@ -2283,7 +2283,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get monthlyBudgetOffline =>
-      'Está offline. Ligue-se à internet para atualizar o limite mensal.';
+      'Você está offline. Conecte-se à internet para atualizar o limite mensal.';
 
   @override
   String monthlyBudgetSemantics(String spent, String limit, String status) {
@@ -2311,25 +2311,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNew110CalendarSyncTitle =>
-      'Sincronizado com o calendário do telemóvel';
+      'Sincronizado com o calendário do celular';
 
   @override
   String get whatsNew110CalendarSyncBody =>
-      'Os eventos partilhados vão para o calendário que escolher, e as alterações feitas lá voltam ao Oboje.';
+      'Os eventos compartilhados vão para o calendário que você escolher, e as alterações feitas lá voltam para o Oboje.';
 
   @override
   String get whatsNew110MoneyToolsTitle => 'Dinheiro mais claro';
 
   @override
   String get whatsNew110MoneyToolsBody =>
-      'Orçamentos por categoria com aviso aos 80 % e 100 %, tendências ao longo dos meses e exportação CSV.';
+      'Orçamentos por categoria com aviso aos 80% e 100%, tendências ao longo dos meses e exportação CSV.';
 
   @override
-  String get whatsNew110ReceiptArchiveTitle => 'Arquivo de talões';
+  String get whatsNew110ReceiptArchiveTitle => 'Arquivo de comprovantes';
 
   @override
   String get whatsNew110ReceiptArchiveBody =>
-      'Todos os talões num só lugar, com a data da garantia e um lembrete um mês antes de terminar.';
+      'Todos os comprovantes em um só lugar, com a data da garantia e um lembrete um mês antes de ela acabar.';
 
   @override
   String get whatsNew110BudgetTitle => 'Limite mensal de gastos';
@@ -2381,7 +2381,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os eventos mantêm a data que você escolheu e as contagens regressivas estão certas.';
 
   @override
-  String get widgetNothingPlanned => 'Nada planeado';
+  String get widgetNothingPlanned => 'Nada planejado';
 
   @override
   String get widgetAddDateHint => 'Adicionar uma data';
@@ -2723,7 +2723,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plusBenefitScan => 'Escanear comprovantes e listas';
 
   @override
-  String get plusBenefitReceipts => 'Arquivo de talões e lembretes de garantia';
+  String get plusBenefitReceipts =>
+      'Arquivo de comprovantes e lembretes de garantia';
 
   @override
   String get scanReceiptAction => 'Escanear comprovante';
@@ -2773,13 +2774,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get receiptPhotoLoadFailed =>
-      'Não foi possível carregar esta foto. Verifique a ligação e tente novamente.';
+      'Não foi possível carregar esta foto. Verifique a conexão e tente novamente.';
 
   @override
-  String get receiptsTitle => 'Talões';
+  String get receiptsTitle => 'Comprovantes';
 
   @override
-  String get receiptsSearchHint => 'Pesquisar talões';
+  String get receiptsSearchHint => 'Buscar comprovantes';
 
   @override
   String get receiptsAllMonths => 'Todos os meses';
@@ -2788,18 +2789,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get receiptsMonthPickerTitle => 'Filtrar por mês';
 
   @override
-  String get receiptsEmptyTitle => 'Ainda não há talões';
+  String get receiptsEmptyTitle => 'Nenhum comprovante ainda';
 
   @override
   String get receiptsEmptyBody =>
-      'As fotos que anexares às despesas ou tirares ao digitalizar um talão aparecem aqui.';
+      'As fotos que você anexar às despesas ou tirar ao escanear um comprovante aparecem aqui.';
 
   @override
-  String get receiptsFilteredEmptyTitle => 'Nenhum talão encontrado';
+  String get receiptsFilteredEmptyTitle => 'Nenhum comprovante encontrado';
 
   @override
-  String get receiptsFilteredEmptyBody =>
-      'Tenta limpar a pesquisa ou os filtros.';
+  String get receiptsFilteredEmptyBody => 'Tente limpar a busca ou os filtros.';
 
   @override
   String get receiptsClearFilters => 'Limpar filtros';
@@ -2822,7 +2822,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get warrantiesActiveSection => 'Ativas';
 
   @override
-  String get warrantiesExpiredSection => 'Expiradas';
+  String get warrantiesExpiredSection => 'Vencidas';
 
   @override
   String get warrantyEndsToday => 'Termina hoje';
@@ -2861,7 +2861,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get warrantyExpired => 'Expirada';
+  String get warrantyExpired => 'Vencida';
 
   @override
   String get warrantyChip => 'Garantia';
@@ -2890,7 +2890,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get warrantyRemove => 'Remover garantia';
 
   @override
-  String get warrantyNotificationTitle => 'Garantia a terminar';
+  String get warrantyNotificationTitle => 'Garantia perto do fim';
 
   @override
   String warrantyNotificationBody(String title, String date) {
@@ -2907,7 +2907,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get categoryActionEditBudget => 'Editar orçamento mensal';
 
   @override
-  String get categoryActionDelete => 'Eliminar';
+  String get categoryActionDelete => 'Excluir';
 
   @override
   String categoryBudgetSheetTitle(String category) {
@@ -2997,7 +2997,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get exportTransactionsAction => 'Exportar transações';
+  String get exportTransactionsAction => 'Exportar lançamentos';
 
   @override
   String get exportRangeThisMonth => 'Este mês';
@@ -3013,7 +3013,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get exportFailed =>
-      'Não foi possível criar o ficheiro de exportação. Tenta novamente.';
+      'Não foi possível criar o arquivo de exportação. Tente novamente.';
 
   @override
   String get csvColDate => 'Data';
@@ -3037,7 +3037,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get csvColPaidBy => 'Pago por';
 
   @override
-  String get csvColFund => 'Fundo';
+  String get csvColFund => 'Cofrinho';
 
   @override
   String get csvColReceipt => 'Recibo';
@@ -3052,10 +3052,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get csvTypeIncome => 'Receita';
 
   @override
-  String get csvTypeFundDeposit => 'Depósito no fundo';
+  String get csvTypeFundDeposit => 'Depósito no cofrinho';
 
   @override
-  String get csvTypeFundWithdrawal => 'Levantamento do fundo';
+  String get csvTypeFundWithdrawal => 'Retirada do cofrinho';
 
   @override
   String get csvYes => 'Sim';
@@ -3065,5 +3065,5 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trendsTooNewCaption =>
-      'A sua tendência vai-se completando com os meses';
+      'Sua tendência vai se completando com os meses';
 }

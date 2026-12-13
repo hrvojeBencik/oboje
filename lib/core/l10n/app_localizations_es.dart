@@ -2132,7 +2132,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusBenefitPhoneCalendars =>
-      'Sincronización en ambos sentidos con el calendario del teléfono';
+      'Sincronización en ambos sentidos con el calendario del móvil';
 
   @override
   String get plusBenefitAppIcons => 'Iconos de app alternativos';
@@ -2317,7 +2317,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNew110CalendarSyncTitle =>
-      'Sincronizado con el calendario del teléfono';
+      'Sincroniza con el calendario del móvil';
 
   @override
   String get whatsNew110CalendarSyncBody =>
@@ -2331,11 +2331,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Presupuestos por categoría con aviso al 80 % y al 100 %, tendencias de varios meses y exportación CSV.';
 
   @override
-  String get whatsNew110ReceiptArchiveTitle => 'Archivo de tickets';
+  String get whatsNew110ReceiptArchiveTitle => 'Archivo de recibos';
 
   @override
   String get whatsNew110ReceiptArchiveBody =>
-      'Todos los tickets en un solo lugar, con la fecha de garantía y un recordatorio un mes antes de que venza.';
+      'Todos los recibos en un solo lugar, con la fecha de garantía y un recordatorio un mes antes de que venza.';
 
   @override
   String get whatsNew110BudgetTitle => 'Límite de gasto mensual';
@@ -2356,7 +2356,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNew110ScanListBody =>
-      'Haz una foto a una lista escrita a mano y sus artículos se añadirán a la tuya.';
+      'Haz una foto a una lista escrita a mano y sus elementos se añadirán a la tuya.';
 
   @override
   String get whatsNew110CalendarWidgetsTitle => 'Widgets de calendario';
@@ -2397,7 +2397,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get thanksAction => 'Gracias';
 
   @override
-  String get thanksDone => 'Agradecido';
+  String get thanksDone => 'Gracias enviadas';
 
   @override
   String activityThankedYou(String name, String what) {
@@ -2481,12 +2481,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String recapChangeLess(int percent) {
-    return '$percent% menos que el mes anterior';
+    return '$percent % menos que el mes anterior';
   }
 
   @override
   String recapChangeMore(int percent) {
-    return '$percent% más que el mes anterior';
+    return '$percent % más que el mes anterior';
   }
 
   @override
@@ -2494,7 +2494,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String recapGoalAt(String name, int percent) {
-    return '$name va por el $percent%';
+    return '$name va por el $percent %';
   }
 
   @override
@@ -2564,7 +2564,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get checkinCardBody =>
-      'Mira atrás a la semana y adelante a la próxima. Solo te lleva dos minutos.';
+      'Repasa la semana que acaba y mira la que viene. Solo te lleva dos minutos.';
 
   @override
   String get checkinCardAction => 'Empezar';
@@ -2724,17 +2724,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tómate dos minutos para mirar atrás y adelante.';
 
   @override
-  String get notifWeeklyCheckin => 'Chequeo semanal los domingos';
+  String get notifWeeklyCheckin => 'Resumen semanal los domingos';
 
   @override
-  String get plusBenefitScan => 'Escanear tickets y listas';
+  String get plusBenefitScan => 'Escanear recibos y listas';
 
   @override
   String get plusBenefitReceipts =>
-      'Archivo de tickets y recordatorios de garantía';
+      'Archivo de recibos y recordatorios de garantía';
 
   @override
-  String get scanReceiptAction => 'Escanear ticket';
+  String get scanReceiptAction => 'Escanear recibo';
 
   @override
   String get scanListAction => 'Escanear una lista';
@@ -2744,22 +2744,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get scanReceiptFilledBoth =>
-      'Importe y fecha rellenados desde el ticket. Compruébalos antes de guardar.';
+      'Importe y fecha rellenados desde el recibo. Compruébalos antes de guardar.';
 
   @override
   String get scanReceiptFilledAmount =>
-      'Importe rellenado desde el ticket. Compruébalo antes de guardar.';
+      'Importe rellenado desde el recibo. Compruébalo antes de guardar.';
 
   @override
   String get scanReceiptNoTotal =>
-      'No hemos encontrado el total en el ticket. Escríbelo tú; la foto se guarda con el gasto.';
+      'No hemos encontrado el total en el recibo. Escríbelo tú; la foto se guarda con el gasto.';
 
   @override
   String get scanListNoItems =>
-      'No hemos encontrado artículos en la foto. Prueba con una foto más nítida.';
+      'No hemos encontrado elementos en la foto. Prueba con una foto más nítida.';
 
   @override
-  String get scanListReviewTitle => 'Artículos encontrados';
+  String get scanListReviewTitle => 'Elementos encontrados';
 
   @override
   String get scanListReviewHint => 'Edita o desmarca lo que no necesites.';
@@ -2769,8 +2769,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Añadir $count artículos',
-      one: 'Añadir 1 artículo',
+      other: 'Añadir $count elementos',
+      one: 'Añadir 1 elemento',
     );
     return '$_temp0';
   }
@@ -2800,10 +2800,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get receiptsEmptyBody =>
-      'Las fotos que adjuntes a tus gastos o captures al escanear un ticket aparecerán aquí.';
+      'Las fotos que adjuntes a tus gastos o captures al escanear un recibo aparecerán aquí.';
 
   @override
-  String get receiptsFilteredEmptyTitle => 'No hay recibos coincidentes';
+  String get receiptsFilteredEmptyTitle => 'Ningún recibo coincide';
 
   @override
   String get receiptsFilteredEmptyBody =>

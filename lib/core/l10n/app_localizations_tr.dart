@@ -525,10 +525,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneExportHint =>
-      'Etkinliklerin telefonunun takviminde görünür ve iki yönde de eşit kalır.';
+      'Etkinliklerin telefonunun takviminde görünür ve iki yönde de senkronize kalır.';
 
   @override
-  String get phoneExportExplainerTitle => 'Oboje etkinliklerin, takviminde';
+  String get phoneExportExplainerTitle => 'Oboje etkinliklerin takviminde';
 
   @override
   String get phoneExportExplainerShared =>
@@ -540,7 +540,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneExportExplainerOff =>
-      'İstediğin zaman kapat, Oboje etkinliklerini takviminden yeniden çıkarır.';
+      'İstediğin zaman kapat, Oboje etkinliklerini takviminden kaldırır.';
 
   @override
   String get phoneExportContinue => 'Devam';
@@ -588,14 +588,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String phoneExportSynced(String time) {
-    return 'eşitlendi: $time';
+    return 'senkronize edildi: $time';
   }
 
   @override
-  String get phoneExportSyncing => 'Eşitleniyor…';
+  String get phoneExportSyncing => 'Senkronize ediliyor…';
 
   @override
-  String get phoneExportSyncNow => 'Şimdi eşitle';
+  String get phoneExportSyncNow => 'Şimdi senkronize et';
 
   @override
   String get phoneExportChangeHint => 'Başka bir takvim seç';
@@ -610,7 +610,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneExportPausedPermission =>
-      'Duraklatıldı: Oboje takvimine artık erişemiyor.';
+      'Duraklatıldı: Oboje artık takvimine erişemiyor.';
 
   @override
   String get phoneExportResume => 'Geri ekle';
@@ -638,7 +638,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get phoneExportBannerTitle => 'Takvim eşitleme duraklatıldı';
+  String get phoneExportBannerTitle => 'Takvim senkronizasyonu duraklatıldı';
 
   @override
   String get phoneExportBannerReview => 'İncele';
@@ -2113,7 +2113,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get plusBenefitPhoneCalendars =>
-      'Telefon takvimiyle iki yönlü eşitleme';
+      'Telefon takvimiyle iki yönlü senkronizasyon';
 
   @override
   String get plusBenefitAppIcons => 'Alternatif uygulama simgeleri';
@@ -2273,7 +2273,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String monthlyBudgetSemantics(String spent, String limit, String status) {
-    return 'Bu ayın bütçesi: $limit limitin $spent harcandı, $status';
+    return 'Bu ayın bütçesi: $limit limitten $spent harcandı, $status';
   }
 
   @override
@@ -2296,7 +2296,8 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get whatsNew110CalendarSyncTitle => 'Telefon takvimiyle eşitleme';
+  String get whatsNew110CalendarSyncTitle =>
+      'Telefon takvimiyle senkronizasyon';
 
   @override
   String get whatsNew110CalendarSyncBody =>
@@ -2392,7 +2393,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String recapTitleTogether(String month) {
-    return 'Birlikte geçirdiğiniz $month';
+    return 'Birlikte geçirdiğiniz $month ayı';
   }
 
   @override
@@ -2452,7 +2453,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recapSpent => 'harcandı';
 
   @override
-  String get recapWhereItWent => 'Nereye gitti';
+  String get recapWhereItWent => 'Para nereye gitti';
 
   @override
   String recapChangeLess(int percent) {
@@ -2696,7 +2697,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'İki dakikanı ayırıp geriye ve ileriye bak.';
 
   @override
-  String get notifWeeklyCheckin => 'Pazar günleri haftalık değerlendirme';
+  String get notifWeeklyCheckin => 'Pazar günleri haftalık özet';
 
   @override
   String get plusBenefitScan => 'Fişleri ve listeleri tarama';
@@ -2727,10 +2728,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scanListNoItems =>
-      'Fotoğrafta hiç ürün bulamadık. Daha net bir fotoğraf dene.';
+      'Fotoğrafta hiç öğe bulamadık. Daha net bir fotoğraf dene.';
 
   @override
-  String get scanListReviewTitle => 'Bulunan ürünler';
+  String get scanListReviewTitle => 'Bulunan öğeler';
 
   @override
   String get scanListReviewHint =>
@@ -2741,8 +2742,8 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ürün ekle',
-      one: '1 ürün ekle',
+      other: '$count öğe ekle',
+      one: '1 öğe ekle',
     );
     return '$_temp0';
   }
@@ -3017,7 +3018,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get csvColPaidBy => 'Ödeyen';
 
   @override
-  String get csvColFund => 'Fon';
+  String get csvColFund => 'Birikim';
 
   @override
   String get csvColReceipt => 'Fiş';
@@ -3032,10 +3033,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get csvTypeIncome => 'Gelir';
 
   @override
-  String get csvTypeFundDeposit => 'Fona yatırma';
+  String get csvTypeFundDeposit => 'Birikime yatırma';
 
   @override
-  String get csvTypeFundWithdrawal => 'Fondan çekme';
+  String get csvTypeFundWithdrawal => 'Birikimden çekme';
 
   @override
   String get csvYes => 'Evet';

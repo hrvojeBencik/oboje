@@ -537,7 +537,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get phoneExportExplainerBothWays =>
-      'Promijeni naslov, vrijeme ili mjesto ondje i Oboje to ažurira za oboje. Obrišeš li događaj ondje, briše se i u Oboje, uz trenutak za poništavanje.';
+      'Promijeni naslov, vrijeme ili mjesto ondje i Oboje to ažurira za vas dvoje. Obrišeš li događaj ondje, briše se i u Oboje, a imaš trenutak da to poništiš.';
 
   @override
   String get phoneExportExplainerOff =>
@@ -583,7 +583,7 @@ class AppLocalizationsHr extends AppLocalizations {
       locale: localeName,
       other: '$count događaja',
       few: '$count događaja',
-      one: '1 događaj',
+      one: '$count događaj',
     );
     return 'Kalendar: $name · $_temp0';
   }
@@ -715,7 +715,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner zadržava prostor koji ste dijelili, sa svim vašim popisima, novcem i datumima, kao svoj. Ono što si radio samo za sebe briše se.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner zadržava prostor koji ste dijelili, sa svim vašim popisima, novcem i datumima, kao svoj. Sve što je bilo samo tvoje briše se.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
   }
 
   @override
@@ -2141,7 +2141,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusBenefitPhotos => 'Fotografije uz stavke i računi';
 
   @override
-  String get plusBenefitBudgets => 'Budžeti lista i kategorija';
+  String get plusBenefitBudgets => 'Budžeti za popise i kategorije';
 
   @override
   String get plusBenefitOverview => 'Pregled potrošnje, trendovi i izvoz u CSV';
@@ -2274,7 +2274,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String monthlyBudgetOver(String amount) {
-    return '$amount preko';
+    return '$amount previše';
   }
 
   @override
@@ -3083,7 +3083,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get csvColReceipt => 'Račun';
 
   @override
-  String get csvColWarrantyUntil => 'Jamstvo do';
+  String get csvColWarrantyUntil => 'Garancija do';
 
   @override
   String get csvTypeExpense => 'Trošak';

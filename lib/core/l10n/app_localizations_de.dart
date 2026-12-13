@@ -532,7 +532,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get phoneExportHint =>
-      'Deine Termine erscheinen im Kalender deines Handys und bleiben in beide Richtungen abgeglichen.';
+      'Deine Termine erscheinen im Kalender deines Handys und bleiben in beide Richtungen synchron.';
 
   @override
   String get phoneExportExplainerTitle =>
@@ -595,14 +595,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String phoneExportSynced(String time) {
-    return 'abgeglichen $time';
+    return 'synchronisiert $time';
   }
 
   @override
-  String get phoneExportSyncing => 'Wird abgeglichen…';
+  String get phoneExportSyncing => 'Wird synchronisiert…';
 
   @override
-  String get phoneExportSyncNow => 'Jetzt abgleichen';
+  String get phoneExportSyncNow => 'Jetzt synchronisieren';
 
   @override
   String get phoneExportChangeHint => 'Anderen Kalender wählen';
@@ -646,7 +646,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get phoneExportBannerTitle => 'Kalenderabgleich pausiert';
+  String get phoneExportBannerTitle => 'Kalendersynchronisierung pausiert';
 
   @override
   String get phoneExportBannerReview => 'Ansehen';
@@ -2124,7 +2124,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plusBenefitPhoneCalendars =>
-      'Synchronisierung mit dem Telefonkalender in beide Richtungen';
+      'Synchronisierung mit dem Handy-Kalender in beide Richtungen';
 
   @override
   String get plusBenefitAppIcons => 'Alternative App-Symbole';
@@ -2309,7 +2309,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNew110CalendarSyncTitle =>
-      'Mit dem Telefonkalender synchronisieren';
+      'Mit dem Handy-Kalender synchronisieren';
 
   @override
   String get whatsNew110CalendarSyncBody =>
@@ -2511,7 +2511,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String recapHighlightBusiestWeek(String range) {
-    return 'Die geschäftigste Woche war $range';
+    return 'Die ereignisreichste Woche war $range';
   }
 
   @override
@@ -3036,7 +3036,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvColPaidBy => 'Bezahlt von';
 
   @override
-  String get csvColFund => 'Topf';
+  String get csvColFund => 'Sparziel';
 
   @override
   String get csvColReceipt => 'Beleg';
@@ -3051,10 +3051,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get csvTypeIncome => 'Einnahme';
 
   @override
-  String get csvTypeFundDeposit => 'Einzahlung';
+  String get csvTypeFundDeposit => 'Einzahlung ins Sparziel';
 
   @override
-  String get csvTypeFundWithdrawal => 'Auszahlung';
+  String get csvTypeFundWithdrawal => 'Entnahme aus Sparziel';
 
   @override
   String get csvYes => 'Ja';

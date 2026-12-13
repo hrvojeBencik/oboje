@@ -527,7 +527,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get phoneExportHint =>
-      'I tuoi eventi compaiono nel calendario del telefono e restano allineati in entrambe le direzioni.';
+      'I tuoi eventi compaiono nel calendario del telefono e restano sincronizzati in entrambe le direzioni.';
 
   @override
   String get phoneExportExplainerTitle =>
@@ -615,7 +615,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'In pausa: Oboje non riesce più ad accedere al tuo calendario.';
 
   @override
-  String get phoneExportResume => 'Rimettili';
+  String get phoneExportResume => 'Aggiungili di nuovo';
 
   @override
   String get phoneExportChooseCalendar => 'Scegli un calendario';
@@ -2305,7 +2305,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String whatsNewSheetTitle(String version) {
-    return 'Novità nella $version';
+    return 'Novità della versione $version';
   }
 
   @override
@@ -2318,7 +2318,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whatsNew110CalendarSyncTitle =>
-      'Sincronizzato con il calendario del telefono';
+      'Sincronizza con il calendario del telefono';
 
   @override
   String get whatsNew110CalendarSyncBody =>
@@ -2329,14 +2329,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whatsNew110MoneyToolsBody =>
-      'Budget per categoria con avviso all\'80 % e al 100 %, andamento su più mesi ed esportazione CSV.';
+      'Budget per categoria con avviso all’80% e al 100%, andamento su più mesi ed esportazione CSV.';
 
   @override
-  String get whatsNew110ReceiptArchiveTitle => 'Archivio scontrini';
+  String get whatsNew110ReceiptArchiveTitle => 'Archivio ricevute';
 
   @override
   String get whatsNew110ReceiptArchiveBody =>
-      'Tutti gli scontrini in un unico posto, con la scadenza della garanzia e un promemoria un mese prima.';
+      'Tutte le ricevute in un unico posto, con la scadenza della garanzia e un promemoria un mese prima.';
 
   @override
   String get whatsNew110BudgetTitle => 'Limite di spesa mensile';
@@ -2346,11 +2346,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Imposta un limite mensile in Soldi e vedi quanto resta mentre aggiungi le spese.';
 
   @override
-  String get whatsNew110ReceiptTitle => 'Scansiona scontrini';
+  String get whatsNew110ReceiptTitle => 'Scansiona ricevute';
 
   @override
   String get whatsNew110ReceiptBody =>
-      'Fotografa uno scontrino per compilare totale e data: la foto resta allegata alla spesa.';
+      'Fotografa una ricevuta per compilare totale e data: la foto resta allegata alla spesa.';
 
   @override
   String get whatsNew110ScanListTitle => 'Scansiona una lista della spesa';
@@ -2477,7 +2477,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get recapSpent => 'spesi';
 
   @override
-  String get recapWhereItWent => 'Dove sono andati';
+  String get recapWhereItWent => 'Dove sono finiti i soldi';
 
   @override
   String recapChangeLess(int percent) {
@@ -2727,14 +2727,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notifWeeklyCheckin => 'Check-in settimanale la domenica';
 
   @override
-  String get plusBenefitScan => 'Scansione di scontrini e liste';
+  String get plusBenefitScan => 'Scansione di ricevute e liste';
 
   @override
   String get plusBenefitReceipts =>
-      'Archivio scontrini e promemoria della garanzia';
+      'Archivio ricevute e promemoria della garanzia';
 
   @override
-  String get scanReceiptAction => 'Scansiona scontrino';
+  String get scanReceiptAction => 'Scansiona ricevuta';
 
   @override
   String get scanListAction => 'Scansiona una lista';
@@ -2744,15 +2744,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get scanReceiptFilledBoth =>
-      'Importo e data compilati dallo scontrino. Controllali prima di salvare.';
+      'Importo e data compilati dalla ricevuta. Controllali prima di salvare.';
 
   @override
   String get scanReceiptFilledAmount =>
-      'Importo compilato dallo scontrino. Controllalo prima di salvare.';
+      'Importo compilato dalla ricevuta. Controllalo prima di salvare.';
 
   @override
   String get scanReceiptNoTotal =>
-      'Non abbiamo trovato il totale sullo scontrino. Inseriscilo tu; la foto resta con la spesa.';
+      'Non abbiamo trovato il totale sulla ricevuta. Inseriscilo tu; la foto resta con la spesa.';
 
   @override
   String get scanListNoItems =>
@@ -2778,17 +2778,17 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get receiptAttachFailed =>
-      'Salvato, ma non è stato possibile allegare la foto dello scontrino.';
+      'Salvato, ma non è stato possibile allegare la foto della ricevuta.';
 
   @override
   String get receiptPhotoLoadFailed =>
       'Impossibile caricare questa foto. Controlla la connessione e riprova.';
 
   @override
-  String get receiptsTitle => 'Scontrini';
+  String get receiptsTitle => 'Ricevute';
 
   @override
-  String get receiptsSearchHint => 'Cerca scontrini';
+  String get receiptsSearchHint => 'Cerca ricevute';
 
   @override
   String get receiptsAllMonths => 'Tutti i mesi';
@@ -2797,14 +2797,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get receiptsMonthPickerTitle => 'Filtra per mese';
 
   @override
-  String get receiptsEmptyTitle => 'Nessuno scontrino ancora';
+  String get receiptsEmptyTitle => 'Ancora nessuna ricevuta';
 
   @override
   String get receiptsEmptyBody =>
-      'Le foto che alleghi alle spese o scatti scansionando uno scontrino appariranno qui.';
+      'Le foto che alleghi alle spese o scatti scansionando una ricevuta appariranno qui.';
 
   @override
-  String get receiptsFilteredEmptyTitle => 'Nessuno scontrino trovato';
+  String get receiptsFilteredEmptyTitle => 'Nessuna ricevuta trovata';
 
   @override
   String get receiptsFilteredEmptyBody =>
@@ -3015,7 +3015,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exportRangeLast3Months => 'Ultimi 3 mesi';
 
   @override
-  String get exportRangeThisYear => 'Quest\'anno';
+  String get exportRangeThisYear => 'Quest’anno';
 
   @override
   String get exportRangeEverything => 'Tutto';

@@ -618,7 +618,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'En pause : Oboje ne peut plus accéder à ton agenda.';
 
   @override
-  String get phoneExportResume => 'Les remettre';
+  String get phoneExportResume => 'Les rajouter';
 
   @override
   String get phoneExportChooseCalendar => 'Choisir un agenda';
@@ -2135,7 +2135,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get plusBenefitPhoneCalendars =>
-      'Synchronisation dans les deux sens avec le calendrier du téléphone';
+      'Synchronisation dans les deux sens avec l’agenda du téléphone';
 
   @override
   String get plusBenefitAppIcons => 'Icônes d’app alternatives';
@@ -2294,7 +2294,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get monthlyBudgetOffline =>
-      'Vous êtes hors ligne. Connectez-vous à internet pour modifier la limite mensuelle.';
+      'Tu es hors ligne. Connecte-toi à internet pour modifier la limite mensuelle.';
 
   @override
   String monthlyBudgetSemantics(String spent, String limit, String status) {
@@ -2309,7 +2309,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String whatsNewSheetTitle(String version) {
-    return 'Nouveautés de la $version';
+    return 'Nouveautés de la version $version';
   }
 
   @override
@@ -2322,25 +2322,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get whatsNew110CalendarSyncTitle =>
-      'Synchronisé avec le calendrier du téléphone';
+      'Synchronisation avec l’agenda du téléphone';
 
   @override
   String get whatsNew110CalendarSyncBody =>
-      'Les événements partagés vont dans le calendrier de votre choix, et vos modifications là-bas reviennent dans Oboje.';
+      'Les événements partagés vont dans l’agenda de votre choix, et les modifications faites là-bas reviennent dans Oboje.';
 
   @override
   String get whatsNew110MoneyToolsTitle => 'Un budget plus malin';
 
   @override
   String get whatsNew110MoneyToolsBody =>
-      'Des budgets par catégorie avec alerte à 80 % et 100 %, les tendances sur plusieurs mois et l\'export CSV.';
+      'Des budgets par catégorie avec alertes à 80 % et 100 %, les tendances sur plusieurs mois et l’export CSV.';
 
   @override
-  String get whatsNew110ReceiptArchiveTitle => 'Archive des tickets';
+  String get whatsNew110ReceiptArchiveTitle => 'Archive des reçus';
 
   @override
   String get whatsNew110ReceiptArchiveBody =>
-      'Tous vos tickets au même endroit, avec la date de fin de garantie et un rappel un mois avant.';
+      'Tous vos reçus au même endroit, avec la date de fin de garantie et un rappel un mois avant.';
 
   @override
   String get whatsNew110BudgetTitle => 'Limite de dépenses mensuelle';
@@ -2481,7 +2481,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recapSpent => 'dépensés';
 
   @override
-  String get recapWhereItWent => 'Où c’est parti';
+  String get recapWhereItWent => 'Où est passé l’argent';
 
   @override
   String recapChangeLess(int percent) {
@@ -2597,12 +2597,12 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$count événements',
       one: '1 événement',
     );
-    return '$_temp0 au calendrier';
+    return '$_temp0 à l’agenda';
   }
 
   @override
   String checkinMore(int count) {
-    return '+$count de plus';
+    return '+$count autres';
   }
 
   @override
@@ -2650,17 +2650,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String checkinMoneyTop(String category, String amount) {
-    return 'Première catégorie : $category ($amount)';
+    return 'Plus grosse catégorie : $category ($amount)';
   }
 
   @override
   String checkinBudgetLeft(String amount, String month, String perDay) {
-    return 'Il reste $amount pour $month, ≈ $perDay par jour';
+    return 'Il reste $amount d’ici la fin de $month, ≈ $perDay par jour';
   }
 
   @override
   String checkinBudgetLeftOnly(String amount, String month) {
-    return 'Il reste $amount pour $month';
+    return 'Il reste $amount d’ici la fin de $month';
   }
 
   @override
@@ -2728,17 +2728,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Prends deux minutes pour regarder en arrière et en avant.';
 
   @override
-  String get notifWeeklyCheckin => 'Bilan hebdomadaire le dimanche';
+  String get notifWeeklyCheckin => 'Point hebdomadaire le dimanche';
 
   @override
-  String get plusBenefitScan => 'Scan des tickets et des listes';
+  String get plusBenefitScan => 'Scan de reçus et de listes';
 
   @override
-  String get plusBenefitReceipts =>
-      'Archive des tickets et rappels de garantie';
+  String get plusBenefitReceipts => 'Archive des reçus et rappels de garantie';
 
   @override
-  String get scanReceiptAction => 'Scanner un ticket';
+  String get scanReceiptAction => 'Scanner un reçu';
 
   @override
   String get scanListAction => 'Scanner une liste';
@@ -2748,26 +2747,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanReceiptFilledBoth =>
-      'Montant et date remplis d\'après le ticket. Vérifie-les avant d\'enregistrer.';
+      'Montant et date remplis d’après le reçu. Vérifie-les avant d’enregistrer.';
 
   @override
   String get scanReceiptFilledAmount =>
-      'Montant rempli d\'après le ticket. Vérifie-le avant d\'enregistrer.';
+      'Montant rempli d’après le reçu. Vérifie-le avant d’enregistrer.';
 
   @override
   String get scanReceiptNoTotal =>
-      'Nous n\'avons pas trouvé le total sur ce ticket. Saisis-le toi-même ; la photo reste avec la dépense.';
+      'Nous n’avons pas trouvé le total sur ce reçu. Saisis-le toi-même ; la photo reste avec la dépense.';
 
   @override
   String get scanListNoItems =>
-      'Nous n\'avons trouvé aucun article sur cette photo. Essaie avec une photo plus nette.';
+      'Nous n’avons trouvé aucun article sur cette photo. Essaie avec une photo plus nette.';
 
   @override
   String get scanListReviewTitle => 'Articles trouvés';
 
   @override
   String get scanListReviewHint =>
-      'Modifie ou décoche ce dont tu n\'as pas besoin.';
+      'Modifie ou décoche ce dont tu n’as pas besoin.';
 
   @override
   String scanListAddItems(int count) {
@@ -2782,7 +2781,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get receiptAttachFailed =>
-      'Enregistré, mais la photo du reçu n\'a pas pu être jointe.';
+      'Enregistré, mais la photo du reçu n’a pas pu être jointe.';
 
   @override
   String get receiptPhotoLoadFailed =>
@@ -2801,7 +2800,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get receiptsMonthPickerTitle => 'Filtrer par mois';
 
   @override
-  String get receiptsEmptyTitle => 'Aucun reçu pour l\'instant';
+  String get receiptsEmptyTitle => 'Aucun reçu pour l’instant';
 
   @override
   String get receiptsEmptyBody =>
@@ -2812,7 +2811,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get receiptsFilteredEmptyBody =>
-      'Essaie d\'effacer ta recherche ou tes filtres.';
+      'Essaie d’effacer ta recherche ou tes filtres.';
 
   @override
   String get receiptsClearFilters => 'Effacer les filtres';
@@ -2838,7 +2837,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warrantiesExpiredSection => 'Expirées';
 
   @override
-  String get warrantyEndsToday => 'Expire aujourd\'hui';
+  String get warrantyEndsToday => 'Expire aujourd’hui';
 
   @override
   String warrantyDaysLeft(int count) {
@@ -2881,7 +2880,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String warrantyUntil(String date) {
-    return 'Garantie jusqu\'au $date';
+    return 'Garantie jusqu’au $date';
   }
 
   @override
@@ -2903,11 +2902,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warrantyRemove => 'Supprimer la garantie';
 
   @override
-  String get warrantyNotificationTitle => 'Garantie bientôt expirée';
+  String get warrantyNotificationTitle => 'La garantie expire bientôt';
 
   @override
   String warrantyNotificationBody(String title, String date) {
-    return 'La garantie pour $title expire le $date';
+    return 'La garantie de $title expire le $date';
   }
 
   @override
@@ -2938,12 +2937,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String categoryBudgetPreviewLeft(String category, String amount) {
-    return '$category : $amount restants ce mois-ci';
+    return '$category : encore $amount ce mois-ci';
   }
 
   @override
   String categoryBudgetPreviewLeftAfter(String category, String amount) {
-    return '$category : $amount restants après cela';
+    return '$category : encore $amount après ça';
   }
 
   @override
@@ -3026,7 +3025,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportFailed =>
-      'Impossible de créer le fichier d\'export. Réessaie.';
+      'Impossible de créer le fichier d’export. Réessaie.';
 
   @override
   String get csvColDate => 'Date';
@@ -3050,13 +3049,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get csvColPaidBy => 'Payé par';
 
   @override
-  String get csvColFund => 'Cagnotte';
+  String get csvColFund => 'Objectif';
 
   @override
   String get csvColReceipt => 'Reçu';
 
   @override
-  String get csvColWarrantyUntil => 'Garantie jusqu\'au';
+  String get csvColWarrantyUntil => 'Garantie jusqu’au';
 
   @override
   String get csvTypeExpense => 'Dépense';
@@ -3065,10 +3064,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get csvTypeIncome => 'Revenu';
 
   @override
-  String get csvTypeFundDeposit => 'Dépôt en cagnotte';
+  String get csvTypeFundDeposit => 'Versement sur un objectif';
 
   @override
-  String get csvTypeFundWithdrawal => 'Retrait de cagnotte';
+  String get csvTypeFundWithdrawal => 'Retrait d’un objectif';
 
   @override
   String get csvYes => 'Oui';
