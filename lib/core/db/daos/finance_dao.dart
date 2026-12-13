@@ -1,22 +1,15 @@
 import 'package:drift/drift.dart';
-import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
 import '../app_database.dart';
 import '../converters.dart';
 import '../date_only.dart';
 import '../remote_json.dart';
+import '../sqlite_errors.dart';
 import '../tables/categories.dart';
 import '../tables/funds.dart';
 import '../tables/transactions.dart';
 
 part 'finance_dao.g.dart';
-
-/// SQLite extended result code for a violated `UNIQUE` constraint (see
-/// https://sqlite.org/rescode.html#constraint_unique). Used by
-/// [FinanceDao.tryInsertMaterialized] to recognize a re-materialization
-/// of an occurrence that was already inserted, rather than some other
-/// failure.
-const _sqliteConstraintUnique = 2067;
 
 /// One calendar month's expense total (minor units). [month] is the 1st of
 /// the month at local midnight.
@@ -428,8 +421,11 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
   Future<bool> tryInsertMaterialized(TransactionsCompanion c) async {
     try {
       await into(transactions).insert(c);
-    } on SqliteException catch (e) {
-      if (e.extendedResultCode == _sqliteConstraintUnique) return false;
+    } catch (e) {
+      // The app's database runs in a background isolate, so the
+      // violation arrives wrapped in a DriftRemoteException: match the
+      // cause, not the type (see `isUniqueViolation`).
+      if (isUniqueViolation(e)) return false;
       rethrow;
     }
     final row = await (select(
@@ -479,7 +475,45 @@ class FinanceDao extends DatabaseAccessor<AppDatabase> with _$FinanceDaoMixin {
         !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
-    await into(transactions).insertOnConflictUpdate(row);
+    await transaction(() async {
+      final ruleId = row.recurringRuleId;
+      if (ruleId != null) await _dropLocalDuplicates(row.id, ruleId, row);
+      await into(transactions).insertOnConflictUpdate(row);
+    });
+  }
+
+  /// Removes local rows for the same recurring occurrence as [row] under
+  /// another id. Older builds gave materialized transactions random ids,
+  /// so a device can hold its own copy of an occurrence that the server
+  /// already has under the partner's id. The server enforces the same
+  /// unique `(recurring_rule_id, occurred_on)` index, so the local copy
+  /// never got there and the incoming row is the one both partners see.
+  /// Without this the insert below violates the index and aborts the
+  /// whole pull.
+  Future<void> _dropLocalDuplicates(
+    String keepId,
+    String ruleId,
+    TransactionRow row,
+  ) async {
+    final duplicates =
+        await (select(transactions)..where(
+              (t) =>
+                  t.recurringRuleId.equals(ruleId) &
+                  t.occurredOn.equals(row.occurredOn) &
+                  t.id.equals(keepId).not(),
+            ))
+            .get();
+    for (final duplicate in duplicates) {
+      await (delete(
+        transactions,
+      )..where((t) => t.id.equals(duplicate.id))).go();
+      for (final pending in await db.outboxDao.pendingForRow(
+        'transactions',
+        duplicate.id,
+      )) {
+        await db.outboxDao.markDone(pending.seq);
+      }
+    }
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.
