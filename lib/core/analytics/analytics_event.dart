@@ -166,7 +166,7 @@ abstract final class AnalyticsEvent {
 
   // Store rating (1.1).
   /// The app asked the system for a store rating: prop `moment`
-  /// (`partner_connected` | `shopping_finished` | `goal_reached`). The
+  /// (`shopping_finished` | `goal_reached`). The
   /// system may still show nothing.
   static const String reviewRequested = 'review.requested';
 

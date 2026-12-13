@@ -9,8 +9,6 @@ import '../../../../core/analytics/analytics.dart';
 import '../../../../core/config/app_logger.dart';
 import '../../../../core/db/app_database.dart';
 import '../../../../core/db/converters.dart' show PartnershipStatus;
-import '../../../../core/di/injection.dart';
-import '../../../../core/review/review_prompter.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/sync/lifecycle_sync.dart';
 import '../../../../core/sync/sync_engine.dart';
@@ -463,11 +461,6 @@ class SessionCubit extends Cubit<SessionState> {
         AnalyticsEvent.pairingConnected,
         props: const <String, Object?>{'role': 'inviter'},
       );
-      if (getIt.isRegistered<ReviewPrompter>()) {
-        unawaited(
-          getIt<ReviewPrompter>().maybeAsk(ReviewMoment.partnerConnected),
-        );
-      }
     }
     if (!partnership.isSolo) _inviteStepPending = false;
     _safeEmit(
