@@ -223,7 +223,6 @@ All three Plus features are on `release/1.1.0`, version still 1.1.0+15. The pric
 
 - Edits to a repeating event made in the phone stay in the phone; only deleting the whole series comes back. If a copy loses its marker, Oboje writes its own version of the series back.
 - Copies are created without alerts; iOS may add the calendar's default alert.
-- iOS calendar permission texts are English only (translating them needs InfoPlist.strings in the Xcode project).
 - Copies of events that ended over 30 days ago stay in the phone, no longer synced; they are removed on turn-off, sign-out or a change of space.
 
 **Not verified (needs real devices)**
@@ -232,3 +231,23 @@ All three Plus features are on `release/1.1.0`, version still 1.1.0+15. The pric
 - The real share sheet for CSV export (the demo uses a fake sharer); opening the CSV in Numbers, Excel and Google Sheets.
 - Budget and warranty notifications on a device, and that a fresh sign-in sends no budget alerts.
 - The phone-calendar Settings status in the demo shows "0 events", because the demo does not start background services.
+
+## Follow-up (2026-12-13)
+
+The owner left the open decisions to Opus.
+
+- **Sentry.** Every unresolved issue in the `oboje` project was handled; the `flutter` project there belongs to another app and was left alone.
+  - OBOJE-9, A, C (515 events, live 1.0.1): the materializer only caught a bare `SqliteException`, but the app's database runs in a background isolate, so the unique violation arrived as `DriftRemoteException`. The duplicate occurrence crashed on every launch and the rule never moved on. Fixed with `core/db/sqlite_errors.dart`. A pulled occurrence also replaces a local copy under an older random id. Tests run on a real background-isolate database, since the in-memory one hid this.
+  - OBOJE-8, D: offline and 504 pulls escaped as unhandled errors. Pulls from start, the poll timer and resume are now logged and retried. A failed first pull no longer leaves the engine without its live subscription.
+  - OBOJE-5, 7: sign-out and account deletion emitted after their cubit closed.
+  - All of these are resolved in the next release, so Sentry reopens them if they come back.
+  - OBOJE-3 (an old build's second connection) and OBOJE-1 (test event): resolved.
+  - Two app hangs, a watchdog kill and an ANR (one or two events each, dev builds): archived until they spike.
+- **Portuguese is Brazilian** throughout, matching the store listing. 55 strings in European Portuguese were converted.
+- **Native pass** on the 245 new strings in de, fr, es, it and tr (114 fixes), and in hr by Opus.
+- **iOS permission prompts** now come from `InfoPlist.strings` in all 8 languages.
+- **Store listings** no longer mention a spending widget.
+- **Site privacy page published** (11 December text) from this branch. It was the only page that differed from the live site.
+- **Home tests** failed every Sunday and Monday, because the weekly check-in card pushed the rest of Home off screen. The test store now starts with the week done.
+- **Not changed:** the README size limits (Neon's item 30, refactor only).
+
