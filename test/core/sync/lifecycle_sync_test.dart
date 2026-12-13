@@ -157,4 +157,48 @@ void main() {
       expect(ensureConnectedCount(), 1);
     },
   );
+
+  group('offline', () {
+    test('engine.start() survives a failed first pull and still '
+        'subscribes and drains', () async {
+      remote.pullError = Exception('Failed host lookup');
+
+      await engine.start('p1');
+
+      expect(engine.isStarted, isTrue);
+      expect(
+        remote.calls.where((c) => c.startsWith('pullSince:')),
+        hasLength(1),
+      );
+    });
+
+    test('a resume while offline swallows the pull failure and still runs '
+        'the reconnect and resume hooks', () async {
+      await engine.start('p1');
+      var hookRuns = 0;
+      lifecycleSync.addResumeHook(() async => hookRuns++);
+      remote.pullError = Exception('Failed host lookup');
+      remote.calls.clear();
+
+      lifecycleSync.start();
+      await settle();
+      await resume();
+
+      expect(ensureConnectedCount(), 2);
+      expect(hookRuns, 2);
+    });
+
+    test('a failing resume hook does not stop the next one', () async {
+      await engine.start('p1');
+      var secondRan = false;
+      lifecycleSync
+        ..addResumeHook(() async => throw StateError('boom'))
+        ..addResumeHook(() async => secondRan = true);
+
+      lifecycleSync.start();
+      await settle();
+
+      expect(secondRan, isTrue);
+    });
+  });
 }

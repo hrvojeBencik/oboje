@@ -30,6 +30,25 @@ extension SyncEngineRemote on SyncEngine {
     await _db.syncStateDao.markInitialPullDone(partnershipId);
   }
 
+  /// [pullAll] for the background callers (start, the poll timer, app
+  /// resume): a failed pull is expected whenever the phone is offline or
+  /// the server is slow, and the next poll or resume simply tries again,
+  /// so it is logged (error type only) instead of escaping as an
+  /// unhandled error. Returns whether the pull completed.
+  Future<bool> pullAllSafely(String partnershipId) async {
+    try {
+      await pullAll(partnershipId);
+      return true;
+    } catch (e) {
+      debugPrint('SyncEngine: pull failed: $e');
+      AppLogger.warn(
+        'sync: pull failed',
+        data: {'error': e.runtimeType.toString()},
+      );
+      return false;
+    }
+  }
+
   /// Applies one incoming remote change via the matching DAO; never
   /// enqueues. Unknown tables are logged and ignored.
   ///

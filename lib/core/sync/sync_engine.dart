@@ -123,10 +123,16 @@ class SyncEngine {
     _started = true;
     _activePartnershipId = partnershipId;
 
-    await pullAll(partnershipId);
+    // Offline at start is normal: carry on, the poll timer and the next
+    // resume pull again.
+    await pullAllSafely(partnershipId);
 
     _changesSub = _remote.changes(partnershipId).listen((change) {
-      applyRemote(change);
+      unawaited(
+        applyRemote(change).catchError((Object e) {
+          debugPrint('SyncEngine: applying a live change failed: $e');
+        }),
+      );
     });
     _lastPendingCount = 0;
     _pendingCountSub = _db.outboxDao.watchPendingCount().listen((count) {
@@ -138,7 +144,7 @@ class SyncEngine {
       }
     });
     _pollTimer = Timer.periodic(pollInterval, (_) {
-      unawaited(pullAll(partnershipId));
+      unawaited(pullAllSafely(partnershipId));
     });
 
     await drain();
