@@ -11,7 +11,9 @@ void main() {
   late AppDatabase db;
   late CurrentPartnership current;
   late DriftFinanceRepository repository;
-  final now = DateTime.utc(2026, 3, 15);
+  // Local noon, so "today" is 15 March in every time zone (UTC midnight
+  // is still the 14th in the Americas).
+  final now = DateTime(2026, 3, 15, 12);
 
   setUp(() {
     db = AppDatabase.forTesting();

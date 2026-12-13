@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairingInviteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.'**
+  /// **'Join me on {appName}! Get the app here: https://oboje.app/get\nThen choose \"I have a code\" and enter {code}.'**
   String pairingInviteMessage(String appName, String code);
 
   /// No description provided for @pairingCodeCopied.

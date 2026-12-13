@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/review/review_prompter.dart';
 import '../../../../core/session/currency_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/screen_awake.dart';
@@ -52,6 +53,11 @@ class _ShoppingModeBody extends StatefulWidget {
 }
 
 class _ShoppingModeBodyState extends State<_ShoppingModeBody> {
+  /// The last item went in the cart while this screen was open. Leaving
+  /// after that is a good moment to ask for a store rating; asking while
+  /// the user is still at the till is not.
+  bool _finishedHere = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +67,11 @@ class _ShoppingModeBodyState extends State<_ShoppingModeBody> {
   @override
   void dispose() {
     unawaited(ScreenAwake.set(on: false));
+    if (_finishedHere && getIt.isRegistered<ReviewPrompter>()) {
+      unawaited(
+        getIt<ReviewPrompter>().maybeAsk(ReviewMoment.shoppingFinished),
+      );
+    }
     super.dispose();
   }
 
@@ -81,7 +92,10 @@ class _ShoppingModeBodyState extends State<_ShoppingModeBody> {
         BlocListener<ListDetailCubit, ListDetailState>(
           listenWhen: (ListDetailState p, ListDetailState c) =>
               p is ListDetailLoaded && !_isComplete(p) && _isComplete(c),
-          listener: (_, _) => AppHaptics.success(),
+          listener: (_, _) {
+            _finishedHere = true;
+            AppHaptics.success();
+          },
         ),
         // "Clear ticked items" (after logging the trip) soft-deletes
         // with Undo, same SnackBar as the list detail screen.

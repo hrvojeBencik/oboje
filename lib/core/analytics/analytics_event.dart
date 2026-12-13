@@ -164,6 +164,12 @@ abstract final class AnalyticsEvent {
   /// A reached savings goal celebration sheet was shown on this device.
   static const String goalCelebrated = 'goal.celebrated';
 
+  // Store rating (1.1).
+  /// The app asked the system for a store rating: prop `moment`
+  /// (`partner_connected` | `shopping_finished` | `goal_reached`). The
+  /// system may still show nothing.
+  static const String reviewRequested = 'review.requested';
+
   // Widgets (1.1).
   /// At most once per calendar day per device: counts of installed Oboje
   /// home-screen widgets (`nextDate`, `upcoming`, `shopping`, `quickExpense`,

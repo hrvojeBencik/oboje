@@ -106,7 +106,7 @@
   "pairingNewCode": "Süresi doldu. Yeni kod al",
   "pairingShareInvite": "Daveti paylaş",
   "pairingCopyCode": "Kodu kopyala",
-  "pairingInviteMessage": "{appName} uygulamasında bana katıl! Uygulamayı yükle, \"Kodum var\" seçeneğini seç ve şu kodu gir: {code}",
+  "pairingInviteMessage": "{appName} uygulamasında bana katıl! Uygulamayı buradan indir: https://oboje.app/get\nSonra \"Kodum var\" seçeneğini seç ve şu kodu gir: {code}",
   "pairingCodeCopied": "Kod kopyalandı",
   "pairingHaveCode": "Kodum var",
   "pairingShowMyCode": "Kodumu göster",

@@ -106,7 +106,7 @@
   "pairingNewCode": "Istekao je. Dohvati novi kod",
   "pairingShareInvite": "Podijeli poziv",
   "pairingCopyCode": "Kopiraj kod",
-  "pairingInviteMessage": "Pridruži mi se na aplikaciji {appName}! Instaliraj aplikaciju, odaberi „Imam kod” i unesi {code}.",
+  "pairingInviteMessage": "Pridruži mi se na aplikaciji {appName}! Preuzmi je ovdje: https://oboje.app/get\nZatim odaberi „Imam kod” i unesi {code}.",
   "pairingCodeCopied": "Kod je kopiran",
   "pairingHaveCode": "Imam kod",
   "pairingShowMyCode": "Prikaži moj kod",

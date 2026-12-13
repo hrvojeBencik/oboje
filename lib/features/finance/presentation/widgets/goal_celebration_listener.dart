@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../../core/analytics/analytics.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/review/review_prompter.dart';
 import '../../../../core/router/root_navigator.dart';
 import '../../../../core/session/currency_scope.dart';
 import '../../../../core/session/solo_scope.dart';
@@ -92,6 +93,9 @@ class _GoalCelebrationListenerState extends State<GoalCelebrationListener> {
           Analytics.track(AnalyticsEvent.goalCelebrated);
         }
         await closed;
+        if (getIt.isRegistered<ReviewPrompter>()) {
+          unawaited(getIt<ReviewPrompter>().maybeAsk(ReviewMoment.goalReached));
+        }
       } finally {
         _showing = false;
       }

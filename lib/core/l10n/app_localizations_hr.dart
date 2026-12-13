@@ -371,7 +371,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return 'Pridruži mi se na aplikaciji $appName! Instaliraj aplikaciju, odaberi „Imam kod” i unesi $code.';
+    return 'Pridruži mi se na aplikaciji $appName! Preuzmi je ovdje: https://oboje.app/get\nZatim odaberi „Imam kod” i unesi $code.';
   }
 
   @override

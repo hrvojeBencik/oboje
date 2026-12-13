@@ -106,7 +106,7 @@
   "pairingNewCode": "Expirado. Gerar um novo código",
   "pairingShareInvite": "Compartilhar convite",
   "pairingCopyCode": "Copiar código",
-  "pairingInviteMessage": "Entre comigo no {appName}! Instale o aplicativo, escolha \"Tenho um código\" e digite {code}.",
+  "pairingInviteMessage": "Entre comigo no {appName}! Baixe o aplicativo aqui: https://oboje.app/get\nDepois escolha \"Tenho um código\" e digite {code}.",
   "pairingCodeCopied": "Código copiado",
   "pairingHaveCode": "Tenho um código",
   "pairingShowMyCode": "Mostrar meu código",

@@ -372,7 +372,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return 'Entre comigo no $appName! Instale o aplicativo, escolha \"Tenho um código\" e digite $code.';
+    return 'Entre comigo no $appName! Baixe o aplicativo aqui: https://oboje.app/get\nDepois escolha \"Tenho um código\" e digite $code.';
   }
 
   @override

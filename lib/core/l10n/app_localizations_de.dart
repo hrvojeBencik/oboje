@@ -375,7 +375,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return 'Komm zu mir in $appName! Installiere die App, wähle „Ich habe einen Code“ und gib $code ein.';
+    return 'Komm zu mir in $appName! Hier gibt es die App: https://oboje.app/get\nDann wähle „Ich habe einen Code“ und gib $code ein.';
   }
 
   @override

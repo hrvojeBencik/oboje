@@ -14,6 +14,7 @@ import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
 import 'core/sync/lifecycle_sync.dart';
 import 'core/plus/purchase_service.dart';
+import 'core/review/review_prompter.dart';
 import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
@@ -124,6 +125,7 @@ Future<void> _runApp({bool wrap = false}) async {
   await getIt<ThemeModeCubit>().load();
   await getIt<LocaleCubit>().load();
   await getIt<HapticsCubit>().load();
+  unawaited(getIt<ReviewPrompter>().recordFirstOpen());
   getIt<SessionCubit>().start();
   getIt<SessionAnalytics>().start();
   // Connects the store (RevenueCat) and follows the session: log in/out and

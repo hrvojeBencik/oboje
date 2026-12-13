@@ -38,6 +38,9 @@ import 'package:oboje_app/core/prefs/budget_alert_prefs_store.dart' as _i784;
 import 'package:oboje_app/core/prefs/checkin_prefs_store.dart' as _i291;
 import 'package:oboje_app/core/prefs/hint_store.dart' as _i504;
 import 'package:oboje_app/core/prefs/last_seen_version_store.dart' as _i938;
+import 'package:oboje_app/core/review/review_prompt_store.dart' as _i394;
+import 'package:oboje_app/core/review/review_prompter.dart' as _i48;
+import 'package:oboje_app/core/review/review_requester.dart' as _i438;
 import 'package:oboje_app/core/router/app_router.dart' as _i224;
 import 'package:oboje_app/core/router/root_navigator.dart' as _i372;
 import 'package:oboje_app/core/session/current_partnership.dart' as _i606;
@@ -80,6 +83,8 @@ import 'package:oboje_app/core/testing/fake_photo_picker.dart' as _i285;
 import 'package:oboje_app/core/testing/fake_profile_repository.dart' as _i529;
 import 'package:oboje_app/core/testing/fake_push_gateway.dart' as _i389;
 import 'package:oboje_app/core/testing/fake_remote_photo_fetcher.dart' as _i71;
+import 'package:oboje_app/core/testing/fake_review_prompt_store.dart' as _i1072;
+import 'package:oboje_app/core/testing/fake_review_requester.dart' as _i982;
 import 'package:oboje_app/core/testing/fake_text_recognizer.dart' as _i533;
 import 'package:oboje_app/core/testing/fake_theme_mode_store.dart' as _i889;
 import 'package:oboje_app/core/theme/theme_mode_cubit.dart' as _i7;
@@ -487,6 +492,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i569.SupabaseAvatarStorage(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i394.ReviewPromptStore>(
+      () => _i1072.FakeReviewPromptStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i871.FileSharer>(
       () => _i53.FakeFileSharer(),
       registerFor: {_test},
@@ -537,6 +546,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i55.AvatarStorage>(
       () => _i1043.FakeAvatarStorage(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i438.ReviewRequester>(
+      () => _i982.FakeReviewRequester(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i222.ProfileRepository>(
@@ -639,6 +652,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.db,
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i394.ReviewPromptStore>(
+      () => _i394.FileReviewPromptStore(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i482.RemotePhotoFetcher>(
       () => _i482.HttpRemotePhotoFetcher(),
       registerFor: {_prod},
@@ -694,6 +711,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i871.FileSharer>(
       () => _i871.SharePlusFileSharer(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i438.ReviewRequester>(
+      () => _i438.InAppReviewRequester(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i965.DeviceCalendarPrefsStore>(
@@ -877,6 +898,13 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i541.WatchPartnerActivityUseCase(
         gh<_i946.PartnerActivityRepository>(),
         gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i48.ReviewPrompter>(
+      () => _i48.ReviewPrompter(
+        gh<_i394.ReviewPromptStore>(),
+        gh<_i438.ReviewRequester>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i210.AttachmentUploader>(
