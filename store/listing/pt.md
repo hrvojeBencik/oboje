@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3130/4000 characters)
+**Description** (3197/4000 characters)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -34,7 +34,7 @@ UMA AGENDA SÓ
 Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Se você permitir, o Oboje também mostra os eventos do calendário do seu celular ao lado dos seus. Com o Plus, ele ainda adiciona seus eventos compartilhados (e os só seus) a um calendário que você escolhe no celular, como o do Google ou do iCloud ou um novo calendário Oboje, e traz de volta as alterações e exclusões para o Oboje e para o seu parceiro. Cada um escolhe para o próprio celular. Não é preciso entrar com o Google, e os eventos do seu celular nunca são enviados para o Oboje.
 
 LEMBRETES E WIDGETS
-Receba lembretes do que importa e deixe os gastos do mês ou a lista de compras na tela inicial com os widgets.
+Receba lembretes do que importa. Com os widgets na tela inicial, adicione uma despesa com um toque e tenha sempre à vista a lista de compras e os próximos compromissos de vocês.
 
 FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.
@@ -74,7 +74,7 @@ Política de Privacidade: https://oboje.app/privacy
 | Title | 30 | 29 | Oboje: listas e contas a dois |
 | Short description | 80 | 69 | Listas, despesas, economias e agenda para dois, sempre sincronizadas. |
 
-**Full description** (3130/4000 characters; same text as the App Store description)
+**Full description** (3197/4000 characters; same text as the App Store description)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -97,7 +97,7 @@ UMA AGENDA SÓ
 Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Se você permitir, o Oboje também mostra os eventos do calendário do seu celular ao lado dos seus. Com o Plus, ele ainda adiciona seus eventos compartilhados (e os só seus) a um calendário que você escolhe no celular, como o do Google ou do iCloud ou um novo calendário Oboje, e traz de volta as alterações e exclusões para o Oboje e para o seu parceiro. Cada um escolhe para o próprio celular. Não é preciso entrar com o Google, e os eventos do seu celular nunca são enviados para o Oboje.
 
 LEMBRETES E WIDGETS
-Receba lembretes do que importa e deixe os gastos do mês ou a lista de compras na tela inicial com os widgets.
+Receba lembretes do que importa. Com os widgets na tela inicial, adicione uma despesa com um toque e tenha sempre à vista a lista de compras e os próximos compromissos de vocês.
 
 FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.

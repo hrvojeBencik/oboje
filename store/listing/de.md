@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3206/4000 characters)
+**Description** (3245/4000 characters)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -34,7 +34,7 @@ EIN KALENDER
 Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys neben euren an. Mit Plus trägt Oboje eure gemeinsamen Termine (und deine Termine nur für dich) außerdem in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
-Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
+Lass dich an Wichtiges erinnern. Mit Widgets auf dem Home-Bildschirm trägst du eine Ausgabe mit einem Tippen ein und hast die Einkaufsliste und eure nächsten Termine im Blick.
 
 FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.
@@ -74,7 +74,7 @@ Datenschutzerklärung: https://oboje.app/privacy
 | Title | 30 | 30 | Oboje: Listen & Geld für Paare |
 | Short description | 80 | 77 | Gemeinsame Listen, Ausgaben, Sparziele und Kalender für zwei, immer synchron. |
 
-**Full description** (3206/4000 characters; same text as the App Store description)
+**Full description** (3245/4000 characters; same text as the App Store description)
 
 ```
 Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
@@ -97,7 +97,7 @@ EIN KALENDER
 Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Wenn du es erlaubst, zeigt Oboje auch Termine aus dem Kalender deines Handys neben euren an. Mit Plus trägt Oboje eure gemeinsamen Termine (und deine Termine nur für dich) außerdem in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
-Lass dich an Wichtiges erinnern und behalte die Ausgaben des Monats oder die Einkaufsliste mit Widgets auf dem Home-Bildschirm im Blick.
+Lass dich an Wichtiges erinnern. Mit Widgets auf dem Home-Bildschirm trägst du eine Ausgabe mit einem Tippen ein und hast die Einkaufsliste und eure nächsten Termine im Blick.
 
 FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.

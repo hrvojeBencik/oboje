@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3268/4000 characters)
+**Description** (3323/4000 characters)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -34,7 +34,7 @@ UN UNICO CALENDARIO
 Organizzate appuntamenti, eventi e commissioni su un calendario condiviso. Se lo consenti, Oboje può mostrare anche gli eventi del calendario del tuo telefono accanto ai vostri. Con Plus può anche aggiungere i vostri eventi condivisi (e i tuoi eventi personali) a un calendario che scegli sul telefono, come il tuo calendario Google o iCloud o un nuovo calendario Oboje, e riportare a Oboje e al tuo partner modifiche ed eliminazioni. Ognuno sceglie per il proprio telefono. Non serve l’accesso con Google e gli eventi del tuo telefono non vengono mai caricati su Oboje.
 
 PROMEMORIA E WIDGET
-Ricevi promemoria per ciò che conta e tieni le spese del mese o la lista della spesa nella schermata Home con i widget.
+Ricevi promemoria per ciò che conta. Con i widget nella schermata Home aggiungi una spesa con un tocco e tieni d’occhio la lista della spesa e i vostri prossimi appuntamenti.
 
 FUNZIONA ANCHE SENZA SEGNALE
 Oboje conserva una copia sul tuo telefono, quindi puoi usarlo nel seminterrato del supermercato o in aereo, e si sincronizza quando torni online.
@@ -74,7 +74,7 @@ Informativa sulla privacy: https://oboje.app/privacy
 | Title | 30 | 30 | Oboje: Liste e Soldi di Coppia |
 | Short description | 80 | 66 | Liste, spese, risparmi e calendario per due, sempre sincronizzati. |
 
-**Full description** (3268/4000 characters; same text as the App Store description)
+**Full description** (3323/4000 characters; same text as the App Store description)
 
 ```
 Oboje è una casa tranquilla e semplice per tutto ciò che due persone condividono.
@@ -97,7 +97,7 @@ UN UNICO CALENDARIO
 Organizzate appuntamenti, eventi e commissioni su un calendario condiviso. Se lo consenti, Oboje può mostrare anche gli eventi del calendario del tuo telefono accanto ai vostri. Con Plus può anche aggiungere i vostri eventi condivisi (e i tuoi eventi personali) a un calendario che scegli sul telefono, come il tuo calendario Google o iCloud o un nuovo calendario Oboje, e riportare a Oboje e al tuo partner modifiche ed eliminazioni. Ognuno sceglie per il proprio telefono. Non serve l’accesso con Google e gli eventi del tuo telefono non vengono mai caricati su Oboje.
 
 PROMEMORIA E WIDGET
-Ricevi promemoria per ciò che conta e tieni le spese del mese o la lista della spesa nella schermata Home con i widget.
+Ricevi promemoria per ciò che conta. Con i widget nella schermata Home aggiungi una spesa con un tocco e tieni d’occhio la lista della spesa e i vostri prossimi appuntamenti.
 
 FUNZIONA ANCHE SENZA SEGNALE
 Oboje conserva una copia sul tuo telefono, quindi puoi usarlo nel seminterrato del supermercato o in aereo, e si sincronizza quando torni online.

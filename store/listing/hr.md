@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2963/4000 characters)
+**Description** (2993/4000 characters)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -34,7 +34,7 @@ JEDAN KALENDAR
 Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu uz vaše. Uz Plus može i dodati vaše zajedničke događaje (i one samo za vas) u kalendar koji odaberete na mobitelu, primjerice Google ili iCloud kalendar ili novi kalendar Oboje, te promjene i brisanja vratiti u Oboje i partneru. Svatko bira za svoj mobitel. Prijava Googleom nije potrebna, a događaji s vašeg mobitela nikada se ne šalju u Oboje.
 
 PODSJETNICI I WIDGETI
-Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
+Primajte podsjetnike za ono što je važno. Pomoću widgeta na početnom zaslonu dodajte trošak jednim dodirom, a popis za kupnju i sljedeće datume držite na oku.
 
 RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
@@ -74,7 +74,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 | Title | 30 | 29 | Oboje: popisi i novac u dvoje |
 | Short description | 80 | 74 | Zajedničke liste, troškovi, štednja i kalendar za dvoje, uvijek usklađeni. |
 
-**Full description** (2963/4000 characters; same text as the App Store description)
+**Full description** (2993/4000 characters; same text as the App Store description)
 
 ```
 Oboje je mirno i jednostavno mjesto za sve što dvoje ljudi dijeli.
@@ -97,7 +97,7 @@ JEDAN KALENDAR
 Planirajte spojeve, termine i obveze u zajedničkom kalendaru. Ako dopustite, Oboje može prikazati i događaje iz kalendara na vašem mobitelu uz vaše. Uz Plus može i dodati vaše zajedničke događaje (i one samo za vas) u kalendar koji odaberete na mobitelu, primjerice Google ili iCloud kalendar ili novi kalendar Oboje, te promjene i brisanja vratiti u Oboje i partneru. Svatko bira za svoj mobitel. Prijava Googleom nije potrebna, a događaji s vašeg mobitela nikada se ne šalju u Oboje.
 
 PODSJETNICI I WIDGETI
-Primajte podsjetnike za ono što je važno, a ovomjesečnu potrošnju ili popis za kupnju držite na početnom zaslonu pomoću widgeta.
+Primajte podsjetnike za ono što je važno. Pomoću widgeta na početnom zaslonu dodajte trošak jednim dodirom, a popis za kupnju i sljedeće datume držite na oku.
 
 RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.

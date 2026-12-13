@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3253/4000 characters)
+**Description** (3301/4000 characters)
 
 ```
 Oboje est un endroit calme et simple pour tout ce que deux personnes partagent.
@@ -34,7 +34,7 @@ UN SEUL AGENDA
 Planifiez rendez-vous, sorties et corvées dans un agenda partagé. Si tu l’autorises, Oboje peut aussi afficher les événements de l’agenda de ton téléphone à côté des vôtres. Avec Plus, il ajoute en plus vos événements partagés (et tes événements personnels) à un agenda que tu choisis sur ton téléphone, comme ton agenda Google ou iCloud ou un nouvel agenda Oboje, et ramène les modifications et suppressions vers Oboje et ton partenaire. Chacun choisit pour son propre téléphone. Aucune connexion Google n’est nécessaire, et les événements de ton téléphone ne sont jamais envoyés à Oboje.
 
 RAPPELS ET WIDGETS
-Reçois des rappels pour ce qui compte, et garde les dépenses du mois ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
+Reçois des rappels pour ce qui compte. Avec les widgets sur l’écran d’accueil, ajoute une dépense d’un toucher et garde un œil sur ta liste de courses et vos prochains rendez-vous.
 
 ÇA MARCHE MÊME SANS RÉSEAU
 Oboje garde une copie sur ton téléphone : utilise-le au sous-sol du supermarché ou en avion, il se synchronise dès que tu retrouves du réseau.
@@ -74,7 +74,7 @@ Politique de confidentialité: https://oboje.app/privacy
 | Title | 30 | 30 | Oboje : listes & argent à deux |
 | Short description | 80 | 75 | Listes, dépenses, épargne et agenda partagés à deux, toujours synchronisés. |
 
-**Full description** (3253/4000 characters; same text as the App Store description)
+**Full description** (3301/4000 characters; same text as the App Store description)
 
 ```
 Oboje est un endroit calme et simple pour tout ce que deux personnes partagent.
@@ -97,7 +97,7 @@ UN SEUL AGENDA
 Planifiez rendez-vous, sorties et corvées dans un agenda partagé. Si tu l’autorises, Oboje peut aussi afficher les événements de l’agenda de ton téléphone à côté des vôtres. Avec Plus, il ajoute en plus vos événements partagés (et tes événements personnels) à un agenda que tu choisis sur ton téléphone, comme ton agenda Google ou iCloud ou un nouvel agenda Oboje, et ramène les modifications et suppressions vers Oboje et ton partenaire. Chacun choisit pour son propre téléphone. Aucune connexion Google n’est nécessaire, et les événements de ton téléphone ne sont jamais envoyés à Oboje.
 
 RAPPELS ET WIDGETS
-Reçois des rappels pour ce qui compte, et garde les dépenses du mois ou ta liste de courses sur l’écran d’accueil grâce aux widgets.
+Reçois des rappels pour ce qui compte. Avec les widgets sur l’écran d’accueil, ajoute une dépense d’un toucher et garde un œil sur ta liste de courses et vos prochains rendez-vous.
 
 ÇA MARCHE MÊME SANS RÉSEAU
 Oboje garde une copie sur ton téléphone : utilise-le au sous-sol du supermarché ou en avion, il se synchronise dès que tu retrouves du réseau.

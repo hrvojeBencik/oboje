@@ -11,6 +11,7 @@
 		2E6D95E0C5FBA116C5B58E3E /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E1AFE4CC6B3A96A7DCA9B20 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3967D549BB501679CD85C492 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 467293302B6119B81C6CEBC6 /* AppShortcuts.strings */; };
+		C4E700030000000000000009 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C4E700030000000000000000 /* InfoPlist.strings */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		4803E61DAA7D791B47D9D290 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC78493B995EDE672DDA55AC /* Brand.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -92,6 +93,14 @@
 		C4E700020000000000000006 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4E700020000000000000007 /* pt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C4E700020000000000000008 /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C4E700030000000000000001 /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000002 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000003 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000004 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000005 /* hr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = hr; path = hr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000006 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000007 /* pt */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		C4E700030000000000000008 /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		C2B3D4E5F60718293A4B5C6D /* QuickExpenseWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QuickExpenseWidget.swift; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -236,6 +245,7 @@
 				689890C926F41E4DE1EDFF95 /* OboejeAppIntents.swift */,
 				E7C41A92F83B40D5A6129E02 /* TextRecognition.swift */,
 				467293302B6119B81C6CEBC6 /* AppShortcuts.strings */,
+				C4E700030000000000000000 /* InfoPlist.strings */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -388,6 +398,7 @@
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A1B2C3D4E5F60718293A4B5C /* GoogleService-Info.plist in Resources */,
 				3967D549BB501679CD85C492 /* AppShortcuts.strings in Resources */,
+				C4E700030000000000000009 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -522,6 +533,21 @@
 				97C147001CF9000F007C117D /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		C4E700030000000000000000 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C4E700030000000000000001 /* en */,
+				C4E700030000000000000002 /* de */,
+				C4E700030000000000000003 /* es */,
+				C4E700030000000000000004 /* fr */,
+				C4E700030000000000000005 /* hr */,
+				C4E700030000000000000006 /* it */,
+				C4E700030000000000000007 /* pt */,
+				C4E700030000000000000008 /* tr */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

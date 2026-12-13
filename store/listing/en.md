@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2909/4000 characters)
+**Description** (2939/4000 characters)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -34,7 +34,7 @@ ONE CALENDAR
 Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can show events from your phone's calendar next to your own. With Plus, it can also add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje and your partner. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS
-Get reminders for what matters, and keep this month's spending or your shopping list on your home screen with widgets.
+Get reminders for what matters. With widgets on your home screen, add an expense in one tap and keep your shopping list and your next dates in view.
 
 WORKS WHEN YOUR SIGNAL DOESN'T
 Oboje keeps a copy on your phone, so you can use it in the shop's basement or on a plane, and it syncs when you are back online.
@@ -74,7 +74,7 @@ Privacy Policy: https://oboje.app/privacy
 | Title | 30 | 28 | Oboje: Couples Lists & Money |
 | Short description | 80 | 71 | Shared lists, expenses, savings and a calendar for two, always in sync. |
 
-**Full description** (2909/4000 characters; same text as the App Store description)
+**Full description** (2939/4000 characters; same text as the App Store description)
 
 ```
 Oboje is a calm, simple home for everything two people share.
@@ -97,7 +97,7 @@ ONE CALENDAR
 Plan dates, appointments and chores on a shared calendar. If you allow it, Oboje can show events from your phone's calendar next to your own. With Plus, it can also add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje and your partner. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS
-Get reminders for what matters, and keep this month's spending or your shopping list on your home screen with widgets.
+Get reminders for what matters. With widgets on your home screen, add an expense in one tap and keep your shopping list and your next dates in view.
 
 WORKS WHEN YOUR SIGNAL DOESN'T
 Oboje keeps a copy on your phone, so you can use it in the shop's basement or on a plane, and it syncs when you are back online.

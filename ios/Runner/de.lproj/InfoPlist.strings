@@ -1,0 +1,5 @@
+/* Permission texts iOS shows in the system prompts. Keep in step with ios/Runner/Info.plist. */
+"NSCalendarsFullAccessUsageDescription" = "Oboje zeigt Termine aus den Kalendern deines Handys neben euren gemeinsamen an und trägt, wenn du es einschaltest, eure gemeinsamen Termine in einen Kalender deiner Wahl ein und hält sie aktuell.";
+"NSCalendarsUsageDescription" = "Oboje zeigt Termine aus den Kalendern deines Handys neben euren gemeinsamen an und trägt, wenn du es einschaltest, eure gemeinsamen Termine in einen Kalender deiner Wahl ein und hält sie aktuell.";
+"NSCameraUsageDescription" = "Oboje nutzt die Kamera, um Belege und Einkaufslisten zu scannen, Fotos für Listeneinträge aufzunehmen und dein Profilbild festzulegen.";
+"NSPhotoLibraryUsageDescription" = "Oboje nutzt deine Fotos, um Belege und Einkaufslisten zu scannen, Fotos an Ausgaben und Listeneinträge anzuhängen und dein Profilbild festzulegen.";

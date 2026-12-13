@@ -1,0 +1,5 @@
+/* Permission texts iOS shows in the system prompts. Keep in step with ios/Runner/Info.plist. */
+"NSCalendarsFullAccessUsageDescription" = "Oboje shows events from your phone's calendars next to your shared ones, and, if you turn it on, adds your shared events to a calendar you choose and keeps them up to date.";
+"NSCalendarsUsageDescription" = "Oboje shows events from your phone's calendars next to your shared ones, and, if you turn it on, adds your shared events to a calendar you choose and keeps them up to date.";
+"NSCameraUsageDescription" = "Oboje uses the camera to scan receipts and shopping lists, take photos for list items, and set your profile picture.";
+"NSPhotoLibraryUsageDescription" = "Oboje uses your photos to scan receipts and shopping lists, attach photos to expenses and list items, and set your profile picture.";

@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3172/4000 characters)
+**Description** (3220/4000 characters)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -34,7 +34,7 @@ UN SOLO CALENDARIO
 Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos. Con Plus, además añade sus eventos compartidos (y los tuyos personales) a un calendario que elijas en tu móvil, como tu calendario de Google o iCloud o uno nuevo de Oboje, y trae de vuelta los cambios y borrados a Oboje y a tu pareja. Cada uno elige para su propio móvil. No hace falta iniciar sesión con Google, y los eventos de tu móvil nunca se suben a Oboje.
 
 RECORDATORIOS Y WIDGETS
-Recibe recordatorios de lo importante y ten el gasto del mes o tu lista de la compra en la pantalla de inicio con los widgets.
+Recibe recordatorios de lo importante. Con los widgets en la pantalla de inicio, añade un gasto con un toque y ten a la vista tu lista de la compra y vuestras próximas citas.
 
 FUNCIONA CUANDO NO HAY COBERTURA
 Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
@@ -74,7 +74,7 @@ Política de privacidad: https://oboje.app/privacy
 | Title | 30 | 29 | Oboje: Listas y Dinero de Dos |
 | Short description | 80 | 69 | Listas, gastos, ahorros y calendario para dos, siempre sincronizados. |
 
-**Full description** (3172/4000 characters; same text as the App Store description)
+**Full description** (3220/4000 characters; same text as the App Store description)
 
 ```
 Oboje es un hogar tranquilo y sencillo para todo lo que dos personas comparten.
@@ -97,7 +97,7 @@ UN SOLO CALENDARIO
 Planifiquen citas, eventos y tareas en un calendario compartido. Si lo permites, Oboje también puede mostrar los eventos del calendario de tu móvil junto a los compartidos. Con Plus, además añade sus eventos compartidos (y los tuyos personales) a un calendario que elijas en tu móvil, como tu calendario de Google o iCloud o uno nuevo de Oboje, y trae de vuelta los cambios y borrados a Oboje y a tu pareja. Cada uno elige para su propio móvil. No hace falta iniciar sesión con Google, y los eventos de tu móvil nunca se suben a Oboje.
 
 RECORDATORIOS Y WIDGETS
-Recibe recordatorios de lo importante y ten el gasto del mes o tu lista de la compra en la pantalla de inicio con los widgets.
+Recibe recordatorios de lo importante. Con los widgets en la pantalla de inicio, añade un gasto con un toque y ten a la vista tu lista de la compra y vuestras próximas citas.
 
 FUNCIONA CUANDO NO HAY COBERTURA
 Oboje guarda una copia en tu móvil, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
