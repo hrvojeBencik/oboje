@@ -116,7 +116,7 @@ void main() {
       expect(
         bodyLines(build(const <Transaction>[], labels: labelsFor('hr'))).single,
         'Datum,Vrsta,Kategorija,Naziv / Bilješka,Iznos,Valuta,Platio/la,Fond,'
-        'Račun,Jamstvo do',
+        'Račun,Garancija do',
       );
     });
 
