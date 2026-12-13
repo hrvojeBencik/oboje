@@ -28,6 +28,15 @@ class SignOutCubit extends Cubit<SignOutState> {
   /// offline does not hang. `static` so tests can read it.
   static const Duration drainTimeout = Duration(seconds: 8);
 
+  /// Signing out ends the session, which disposes the Settings screen and
+  /// closes this cubit while the call is still awaited; the final state
+  /// then has no screen to reach. Without this guard that late emit threw
+  /// and was reported as a crash (Sentry OBOJE-5, OBOJE-7).
+  @override
+  void emit(SignOutState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   /// Drains the outbox once, then signs out, or emits
   /// [SignOutState.needsConfirmation] if changes are still pending.
   Future<void> requestSignOut() async {

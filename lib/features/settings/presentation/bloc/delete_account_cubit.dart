@@ -28,6 +28,15 @@ class DeleteAccountCubit extends Cubit<DeleteAccountState> {
   /// Upper bound for the best-effort sync before deleting.
   static const Duration drainTimeout = Duration(seconds: 8);
 
+  /// Deleting the account ends the session, which disposes the Settings screen and
+  /// closes this cubit while the call is still awaited; the final state
+  /// then has no screen to reach. Without this guard that late emit threw
+  /// and was reported as a crash (Sentry OBOJE-5, OBOJE-7).
+  @override
+  void emit(DeleteAccountState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   Future<void> delete() async {
     if (state is DeleteAccountWorking) return;
     if (_session.isOffline) {
