@@ -13,7 +13,7 @@ import asc
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 APP_ID = "6835644050"
-VERSION = "1.0"
+VERSION = "1.1"
 DISPLAY_TYPE = "APP_IPHONE_67"  # the API has no APP_IPHONE_69; 1320x2868 is accepted as 67
 LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR"}
 LIMITS = dict(name=30, subtitle=30, promo=170, description=4000, keywords=100)
@@ -319,11 +319,13 @@ def subscriptions():
 def metadata():
     data = listings()
     print("listing copy within limits for", ", ".join(data))
+    # The version first: once an update is in preparation, App Store Connect opens a new, editable
+    # app info next to the live (read-only) one, and categories, names and age rating go there.
+    vid = find_version()
+    print("version", VERSION, vid)
     info_id = app_info()
     app_level(info_id, data)
     age_rating(info_id)
-    vid = find_version()
-    print("version", VERSION, vid)
     version_texts(vid, data)
     review_details(vid)
     pricing()
