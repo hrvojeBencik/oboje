@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2997/4000 characters)
+**Description** (3108/4000 characters)
 
 ```
 Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
@@ -19,22 +19,22 @@ Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
 Mesajlar, notlar ve tablolar arasında kaybolmak yerine alışveriş listelerini, harcamalarını, birikimlerini ve planlarını partnerinle tek yerde tut. Telefonunda bir şey ekle, onunkinde de görünsün.
 
 ORTAK LİSTELER
-Market, yapılacaklar, istek listeleri, bavul hazırlığı. Birlikte işaretle, fiyat ekle, listeye bütçe belirle ve fotoğraf ekle. İkinizden biri bir daha "Bunu aldık mıydı?" diye sormak zorunda kalmaz.
+Market, yapılacaklar, istek listeleri, bavul hazırlığı. Birlikte işaretle ve fiyat ekle. Plus ile listeye bütçe belirle ve fotoğraf ekle. İkinizden biri bir daha "Bunu aldık mıydı?" diye sormak zorunda kalmaz.
 
 ORTAK HARCAMALAR
-Birlikte ne harcadığınızı gir, kategori seç ve kimin ödediğini not et. Paranızın her ay nereye gittiğini gör, kira veya abonelik gibi yinelenen harcamalar ekle, fişin fotoğrafını iliştir. Plus ile her kategori için aylık bütçe belirleyebilir, %80 ve %100'de uyarı alabilir, harcama eğilimlerini 6 veya 12 ay boyunca izleyebilir ve işlemleri CSV dosyası olarak dışa aktarabilirsin.
+Birlikte ne harcadığınızı gir, kategori seç, kimin ödediğini not et ve kira veya abonelik gibi yinelenen harcamalar ekle. Plus ile paranızın her ay nereye gittiğini görebilir, fişin fotoğrafını iliştirebilir, her kategori için aylık bütçe belirleyebilir, %80 ve %100'de uyarı alabilir, harcama eğilimlerini 6 veya 12 ay boyunca izleyebilir ve işlemleri CSV dosyası olarak dışa aktarabilirsin.
 
 FİŞ ARŞİVİ VE GARANTİ
 Plus ile tüm fiş fotoğrafları arama ve filtrelerle tek bir arşivde durur. Bir harcamaya garanti bitiş tarihi ekle; garanti bitmeden bir ay önce ikiniz de hatırlatma alırsınız.
 
 BİRİKİM HEDEFLERİ
-Biriktirdiğiniz şeyler için birikimler oluşturun: tatil, koltuk, kara gün. Birlikte büyüdüklerini izleyin.
+Biriktirdiğiniz şeyler için birikimler oluşturun: tatil, koltuk, kara gün. Birlikte büyüdüklerini izleyin. Bir birikim hedefi ücretsizdir; Plus ile istediğiniz kadar hedef için biriktirin.
 
 TEK TAKVİM
-Buluşmaları, randevuları ve işleri ortak takvimde planlayın. İzin verirsen Oboje, telefonunun takvimindeki etkinlikleri de kendi etkinliklerinin yanında gösterebilir. Plus ile ortak etkinliklerinizi (ve yalnızca sana ait olanları) telefonunda seçtiğin bir takvime, örneğin Google ya da iCloud takvimine veya yeni bir Oboje takvimine de ekleyebilir, orada yaptığın değişiklik ve silmeleri Oboje'ye ve partnerine geri getirir. Her biriniz kendi telefonu için seçer. Google ile giriş gerekmez ve telefonundaki etkinlikler Oboje'ye asla yüklenmez.
+Buluşmaları, randevuları ve işleri ortak takvimde planlayın. Plus ile Oboje, telefonunun takvimindeki etkinlikleri kendi etkinliklerinin yanında gösterebilir ve ortak etkinliklerinizi (ve yalnızca sana ait olanları) telefonunda seçtiğin bir takvime, örneğin Google ya da iCloud takvimine veya yeni bir Oboje takvimine de ekleyebilir, orada yaptığın değişiklik ve silmeleri Oboje'ye ve partnerine geri getirir. Her biriniz kendi telefonu için seçer. Google ile giriş gerekmez ve telefonundaki etkinlikler Oboje'ye asla yüklenmez.
 
 HATIRLATICILAR VE WIDGET’LAR
-Önemli şeyler için hatırlatıcı al. Ana ekranındaki widget’larla tek dokunuşla harcama ekle, alışveriş listeni ve sıradaki planlarınızı hep gözünün önünde tut.
+Önemli şeyler için hatırlatıcı al ve ana ekranındaki widget ile tek dokunuşla harcama ekle. Plus ile widget’lar alışveriş listeni ve sıradaki planlarınızı da gözünün önünde tutar.
 
 SİNYAL OLMADAN DA ÇALIŞIR
 Oboje telefonunda bir kopya tutar; marketin bodrumunda ya da uçakta kullanabilirsin, tekrar çevrimiçi olunca senkronize olur.
@@ -74,7 +74,7 @@ Gizlilik Politikası: https://oboje.app/privacy
 | Title | 30 | 29 | Oboje: Çift Listeleri ve Para |
 | Short description | 80 | 68 | İkiniz için ortak liste, harcama, birikim ve takvim; hep senkronize. |
 
-**Full description** (2997/4000 characters; same text as the App Store description)
+**Full description** (3108/4000 characters; same text as the App Store description)
 
 ```
 Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
@@ -82,22 +82,22 @@ Oboje, iki kişinin paylaştığı her şey için sakin ve sade bir ev.
 Mesajlar, notlar ve tablolar arasında kaybolmak yerine alışveriş listelerini, harcamalarını, birikimlerini ve planlarını partnerinle tek yerde tut. Telefonunda bir şey ekle, onunkinde de görünsün.
 
 ORTAK LİSTELER
-Market, yapılacaklar, istek listeleri, bavul hazırlığı. Birlikte işaretle, fiyat ekle, listeye bütçe belirle ve fotoğraf ekle. İkinizden biri bir daha "Bunu aldık mıydı?" diye sormak zorunda kalmaz.
+Market, yapılacaklar, istek listeleri, bavul hazırlığı. Birlikte işaretle ve fiyat ekle. Plus ile listeye bütçe belirle ve fotoğraf ekle. İkinizden biri bir daha "Bunu aldık mıydı?" diye sormak zorunda kalmaz.
 
 ORTAK HARCAMALAR
-Birlikte ne harcadığınızı gir, kategori seç ve kimin ödediğini not et. Paranızın her ay nereye gittiğini gör, kira veya abonelik gibi yinelenen harcamalar ekle, fişin fotoğrafını iliştir. Plus ile her kategori için aylık bütçe belirleyebilir, %80 ve %100'de uyarı alabilir, harcama eğilimlerini 6 veya 12 ay boyunca izleyebilir ve işlemleri CSV dosyası olarak dışa aktarabilirsin.
+Birlikte ne harcadığınızı gir, kategori seç, kimin ödediğini not et ve kira veya abonelik gibi yinelenen harcamalar ekle. Plus ile paranızın her ay nereye gittiğini görebilir, fişin fotoğrafını iliştirebilir, her kategori için aylık bütçe belirleyebilir, %80 ve %100'de uyarı alabilir, harcama eğilimlerini 6 veya 12 ay boyunca izleyebilir ve işlemleri CSV dosyası olarak dışa aktarabilirsin.
 
 FİŞ ARŞİVİ VE GARANTİ
 Plus ile tüm fiş fotoğrafları arama ve filtrelerle tek bir arşivde durur. Bir harcamaya garanti bitiş tarihi ekle; garanti bitmeden bir ay önce ikiniz de hatırlatma alırsınız.
 
 BİRİKİM HEDEFLERİ
-Biriktirdiğiniz şeyler için birikimler oluşturun: tatil, koltuk, kara gün. Birlikte büyüdüklerini izleyin.
+Biriktirdiğiniz şeyler için birikimler oluşturun: tatil, koltuk, kara gün. Birlikte büyüdüklerini izleyin. Bir birikim hedefi ücretsizdir; Plus ile istediğiniz kadar hedef için biriktirin.
 
 TEK TAKVİM
-Buluşmaları, randevuları ve işleri ortak takvimde planlayın. İzin verirsen Oboje, telefonunun takvimindeki etkinlikleri de kendi etkinliklerinin yanında gösterebilir. Plus ile ortak etkinliklerinizi (ve yalnızca sana ait olanları) telefonunda seçtiğin bir takvime, örneğin Google ya da iCloud takvimine veya yeni bir Oboje takvimine de ekleyebilir, orada yaptığın değişiklik ve silmeleri Oboje'ye ve partnerine geri getirir. Her biriniz kendi telefonu için seçer. Google ile giriş gerekmez ve telefonundaki etkinlikler Oboje'ye asla yüklenmez.
+Buluşmaları, randevuları ve işleri ortak takvimde planlayın. Plus ile Oboje, telefonunun takvimindeki etkinlikleri kendi etkinliklerinin yanında gösterebilir ve ortak etkinliklerinizi (ve yalnızca sana ait olanları) telefonunda seçtiğin bir takvime, örneğin Google ya da iCloud takvimine veya yeni bir Oboje takvimine de ekleyebilir, orada yaptığın değişiklik ve silmeleri Oboje'ye ve partnerine geri getirir. Her biriniz kendi telefonu için seçer. Google ile giriş gerekmez ve telefonundaki etkinlikler Oboje'ye asla yüklenmez.
 
 HATIRLATICILAR VE WIDGET’LAR
-Önemli şeyler için hatırlatıcı al. Ana ekranındaki widget’larla tek dokunuşla harcama ekle, alışveriş listeni ve sıradaki planlarınızı hep gözünün önünde tut.
+Önemli şeyler için hatırlatıcı al ve ana ekranındaki widget ile tek dokunuşla harcama ekle. Plus ile widget’lar alışveriş listeni ve sıradaki planlarınızı da gözünün önünde tutar.
 
 SİNYAL OLMADAN DA ÇALIŞIR
 Oboje telefonunda bir kopya tutar; marketin bodrumunda ya da uçakta kullanabilirsin, tekrar çevrimiçi olunca senkronize olur.
