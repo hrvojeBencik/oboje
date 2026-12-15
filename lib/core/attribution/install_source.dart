@@ -7,6 +7,9 @@ enum InstallSource {
   tiktok,
   youtube,
 
+  /// oboje.app/get (the website's buttons, and the partner invite message).
+  website,
+
   /// Google Play's own search or browse (`utm_medium=organic`).
   organic,
 
@@ -62,6 +65,7 @@ class InstallAttributionInfo {
       'instagram' || 'ig' => InstallSource.instagram,
       'tiktok' || 'tt' => InstallSource.tiktok,
       'youtube' || 'yt' => InstallSource.youtube,
+      'website' => InstallSource.website,
       'google-play' ||
       '(not set)' when medium == 'organic' => InstallSource.organic,
       _ => InstallSource.other,

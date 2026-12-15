@@ -7,7 +7,7 @@
 abstract final class AnalyticsEvent {
   /// Once per install, on the first launch: where the install came from
   /// (Play install referrer). Props `source` (`instagram` | `tiktok` |
-  /// `youtube` | `organic` | `other` | `unknown`; always `unknown` on iOS)
+  /// `youtube` | `website` | `organic` | `other` | `unknown`; always `unknown` on iOS)
   /// and, when the store link had them, `medium` and `campaign` (short
   /// tokens). The same source is then added as `installSource` to the
   /// signals in `Analytics.sourceTagged`.

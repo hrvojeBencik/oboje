@@ -17,6 +17,7 @@ void main() {
           ('utm_source=IG', InstallSource.instagram),
           ('utm_source=yt', InstallSource.youtube),
           ('utm_source=tt', InstallSource.tiktok),
+          ('utm_source=website', InstallSource.website),
         ]) {
       expect(parse(referrer).source, source, reason: referrer);
     }
