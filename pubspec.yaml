@@ -44,6 +44,7 @@ dependencies:
   uuid: ^4.6.0
   mightys_pulse: ^0.9.8
   in_app_review: ^2.0.12
+  play_install_referrer: 0.6.0
 
 dev_dependencies:
   flutter_test:

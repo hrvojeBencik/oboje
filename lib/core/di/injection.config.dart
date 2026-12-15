@@ -13,6 +13,11 @@
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:oboje_app/core/analytics/session_analytics.dart' as _i993;
+import 'package:oboje_app/core/attribution/install_attribution.dart' as _i354;
+import 'package:oboje_app/core/attribution/install_attribution_store.dart'
+    as _i694;
+import 'package:oboje_app/core/attribution/install_referrer_reader.dart'
+    as _i299;
 import 'package:oboje_app/core/db/app_database.dart' as _i674;
 import 'package:oboje_app/core/di/register_module.dart' as _i1022;
 import 'package:oboje_app/core/events/app_event_bus.dart' as _i283;
@@ -71,6 +76,7 @@ import 'package:oboje_app/core/testing/fake_export_directory.dart' as _i144;
 import 'package:oboje_app/core/testing/fake_file_sharer.dart' as _i53;
 import 'package:oboje_app/core/testing/fake_haptics_store.dart' as _i747;
 import 'package:oboje_app/core/testing/fake_hint_store.dart' as _i215;
+import 'package:oboje_app/core/testing/fake_install_attribution.dart' as _i924;
 import 'package:oboje_app/core/testing/fake_last_seen_version_store.dart'
     as _i290;
 import 'package:oboje_app/core/testing/fake_locale_store.dart' as _i490;
@@ -165,7 +171,7 @@ import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cu
 import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i613;
 import 'package:oboje_app/features/calendar/presentation/bloc/phone_export_cubit.dart'
-    as _i354;
+    as _i355;
 import 'package:oboje_app/features/calendar/presentation/phone_deletion_toasts.dart'
     as _i798;
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
@@ -473,6 +479,10 @@ extension GetItInjectableX on _i174.GetIt {
       registerFor: {_test},
     );
     gh.lazySingleton<_i223.LinkOpener>(() => _i223.UrlLauncherLinkOpener());
+    gh.lazySingleton<_i299.InstallReferrerReader>(
+      () => _i924.FakeInstallReferrerReader(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i615.DeepLinkSource>(
       () => _i615.AppLinksDeepLinkSource(),
     );
@@ -560,6 +570,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i629.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i694.InstallAttributionStore>(
+      () => _i924.FakeInstallAttributionStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i938.LastSeenVersionStore>(
       () => _i290.FakeLastSeenVersionStore(),
       registerFor: {_test},
@@ -612,6 +626,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i836.DeviceTokenRepository>(
       () => _i800.SupabaseDeviceTokenRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i694.InstallAttributionStore>(
+      () => _i694.FileInstallAttributionStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i624.RevenueCatClient>(
@@ -682,6 +700,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i21.NotificationGateway>(
       () => _i573.LocalNotificationGateway(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i299.InstallReferrerReader>(
+      () => _i299.PlayInstallReferrerReader(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i504.HintStore>(
@@ -847,6 +869,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i674.AppDatabase>(),
       ),
     );
+    gh.lazySingleton<_i354.InstallAttribution>(
+      () => _i354.InstallAttribution(
+        gh<_i694.InstallAttributionStore>(),
+        gh<_i299.InstallReferrerReader>(),
+      ),
+    );
     gh.lazySingleton<_i281.InitialPullSignal>(
       () => _i281.DriftInitialPullSignal(gh<_i674.AppDatabase>()),
     );
@@ -936,8 +964,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
-    gh.factory<_i354.PhoneExportCubit>(
-      () => _i354.PhoneExportCubit(
+    gh.factory<_i355.PhoneExportCubit>(
+      () => _i355.PhoneExportCubit(
         gh<_i662.PhoneCalendarSyncService>(),
         gh<_i792.DeviceCalendarSource>(),
         gh<_i23.DeviceCalendarCubit>(),
@@ -1491,6 +1519,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1069.SignOutUseCase>(),
       ),
     );
+    gh.lazySingleton<_i993.SessionAnalytics>(
+      () => _i993.SessionAnalytics(
+        gh<_i350.SessionCubit>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i354.InstallAttribution>(),
+      ),
+    );
     gh.lazySingleton<_i35.AppActionDispatcher>(
       () => _i35.AppActionDispatcher(
         gh<_i350.SessionCubit>(),
@@ -1547,12 +1582,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i21.NotificationGateway>(),
         gh<_i595.PushGateway>(),
         gh<_i35.AppActionDispatcher>(),
-      ),
-    );
-    gh.lazySingleton<_i993.SessionAnalytics>(
-      () => _i993.SessionAnalytics(
-        gh<_i350.SessionCubit>(),
-        gh<_i926.PlusAccess>(),
       ),
     );
     gh.lazySingleton<_i514.HomeWidgetSyncService>(
