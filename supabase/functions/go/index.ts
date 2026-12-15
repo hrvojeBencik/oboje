@@ -11,10 +11,10 @@
 // App Store Connect.
 //
 // Public (deploy with --no-verify-jwt). Reads nothing, stores nothing,
-// logs nothing. Secret APPSTORE_PROVIDER_TOKEN (optional): the `pt` value
-// from App Store Connect's campaign link generator.
+// logs nothing. The App Store `pt` is built in; the optional secret
+// APPSTORE_PROVIDER_TOKEN overrides it.
 
-import { redirectFor } from "./logic.ts";
+import { APP_STORE_PROVIDER_TOKEN, redirectFor } from "./logic.ts";
 
 Deno.serve((req) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -23,7 +23,7 @@ Deno.serve((req) => {
   const location = redirectFor(
     new URL(req.url),
     req.headers.get("user-agent"),
-    Deno.env.get("APPSTORE_PROVIDER_TOKEN") ?? null,
+    Deno.env.get("APPSTORE_PROVIDER_TOKEN") ?? APP_STORE_PROVIDER_TOKEN,
   );
   return new Response(null, {
     status: 302,

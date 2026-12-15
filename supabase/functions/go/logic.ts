@@ -4,6 +4,9 @@
 
 export const ANDROID_PACKAGE = "dev.hrvojebencik.oboje";
 export const APP_STORE_ID = "6835644050";
+/// App Store Connect provider token (`pt`). Public: it is in every
+/// campaign link. The APPSTORE_PROVIDER_TOKEN secret can override it.
+export const APP_STORE_PROVIDER_TOKEN = "125371519";
 
 /// Networks with their own link. Anything else is `other`.
 export const SOURCES = ["instagram", "tiktok", "youtube"] as const;

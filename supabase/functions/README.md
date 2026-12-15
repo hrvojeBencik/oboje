@@ -252,11 +252,11 @@ Analytics, Sources, Campaigns. Stores nothing, logs nothing.
 
 ### Deploy (owner)
 
-1. App Store Connect, App Analytics, Acquisition, Campaigns, "Generate a
-   Campaign Link": copy the `pt` value from the generated link, then
-   `supabase secrets set APPSTORE_PROVIDER_TOKEN=<pt>`. Without it the
-   links still work, but App Store Connect cannot split installs by `ct`.
-2. `supabase functions deploy go --no-verify-jwt`
+The App Store provider token (`pt`, from App Store Connect's "Generate a
+Campaign Link") is built into `logic.ts`; the optional secret
+`APPSTORE_PROVIDER_TOKEN` overrides it.
+
+`supabase functions deploy go --no-verify-jwt`
 
 ### Test
 
