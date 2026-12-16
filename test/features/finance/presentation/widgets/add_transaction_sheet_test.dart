@@ -1246,6 +1246,10 @@ class _PausedTextRecognizer implements TextRecognizer {
 
   @override
   Future<List<RecognizedLine>> recognize(String imagePath) => completer.future;
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) =>
+      completer.future;
 }
 
 class _ThrowingSheetPhotoPicker implements PhotoPicker {

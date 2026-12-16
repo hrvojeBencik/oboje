@@ -7,7 +7,9 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/analytics/analytics.dart';
 import '../../../../core/session/last_used_list.dart';
 import '../../../lists/domain/usecases/add_item_use_case.dart';
+import '../../domain/list_recognition.dart';
 import '../../domain/list_text_parser.dart';
+import '../../domain/list_word_fixer.dart';
 import '../../domain/recognized_line.dart';
 import '../../domain/text_recognizer.dart';
 import 'scan_list_state.dart';
@@ -62,7 +64,9 @@ class ScanListCubit extends Cubit<ScanListState> {
     return '16+';
   }
 
-  /// Reads [picked] on the device, parses items with [ListTextParser], and
+  /// Reads [picked] on the device in the handwriting mode, keeps the best
+  /// reading of each line ([ListRecognition]), parses items with
+  /// [ListTextParser], repairs misread grocery words ([ListWordFixer]), and
   /// always deletes the temporary file afterwards (even if recognition fails
   /// or this cubit is closed mid-scan). Ignores concurrent calls while a scan
   /// is already running.
@@ -84,10 +88,16 @@ class ScanListCubit extends Cubit<ScanListState> {
       List<String> parsed = const <String>[];
       bool failed = false;
       try {
-        final List<RecognizedLine> lines = await _recognizer.recognize(
-          picked.path,
+        final List<RecognizedLine> lines = ListRecognition.resolve(
+          await _recognizer.recognizeList(picked.path),
         );
-        parsed = ListTextParser.parse(lines, listName: listName);
+        parsed = <String>[
+          for (final String item in ListTextParser.parse(
+            lines,
+            listName: listName,
+          ))
+            ListWordFixer.fix(item),
+        ];
       } catch (_) {
         failed = true;
         parsed = const <String>[];

@@ -44,6 +44,42 @@ void main() {
   });
 
   test(
+    'recognizeList asks for the list mode and keeps passes and candidates',
+    () async {
+      Object? received;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall call) async {
+            expect(call.method, 'recognize');
+            received = call.arguments;
+            return <Object?>[
+              <Object?, Object?>{
+                'text': 'mIeko',
+                'left': 0.1,
+                'top': 0.2,
+                'width': 0.3,
+                'height': 0.05,
+                'confidence': 0.5,
+                'pass': 1,
+                'candidates': <Object?>['mIeko', 'mleko', ''],
+              },
+            ];
+          });
+
+      final List<RecognizedLine> lines = await recognizer.recognizeList(
+        '/tmp/list.jpg',
+      );
+
+      expect(received, <String, Object?>{
+        'path': '/tmp/list.jpg',
+        'mode': 'list',
+      });
+      expect(lines.single.pass, 1);
+      expect(lines.single.confidence, 0.5);
+      expect(lines.single.candidates, <String>['mIeko', 'mleko']);
+    },
+  );
+
+  test(
     'propagates PlatformException from native recognition failure',
     () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

@@ -2189,4 +2189,8 @@ class _CompleterTextRecognizer implements TextRecognizer {
     lastPath = imagePath;
     return completer.future;
   }
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) =>
+      recognize(imagePath);
 }
