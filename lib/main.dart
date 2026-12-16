@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/analytics/analytics.dart';
 import 'core/analytics/session_analytics.dart';
+import 'core/attribution/install_attribution.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
@@ -127,6 +128,11 @@ Future<void> _runApp({bool wrap = false}) async {
   await getIt<HapticsCubit>().load();
   unawaited(getIt<ReviewPrompter>().recordFirstOpen());
   getIt<SessionCubit>().start();
+  // Reads the store install referrer once per install (which social network
+  // the install came from) before the session signal goes out, so it can
+  // carry the source. Not awaited: the first launch's session signal may go
+  // out untagged, `install.attributed` still records the source.
+  unawaited(getIt<InstallAttribution>().start());
   getIt<SessionAnalytics>().start();
   // Connects the store (RevenueCat) and follows the session: log in/out and
   // the partnership attribute. Does nothing without a store (tests, web).

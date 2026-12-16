@@ -5,6 +5,14 @@
 /// `pulse.new_install`, `pulse.app_updated`, `pulse.app_backgrounded`,
 /// `pulse.screen_view` (from the router) and `pulse.deep_link`.
 abstract final class AnalyticsEvent {
+  /// Once per install, on the first launch: where the install came from
+  /// (Play install referrer). Props `source` (`instagram` | `tiktok` |
+  /// `youtube` | `website` | `organic` | `other` | `unknown`; always `unknown` on iOS)
+  /// and, when the store link had them, `medium` and `campaign` (short
+  /// tokens). The same source is then added as `installSource` to the
+  /// signals in `Analytics.sourceTagged`.
+  static const String installAttributed = 'install.attributed';
+
   // Auth: props `method` (apple | google | email), `mode` (sign_in | sign_up).
   static const String authStarted = 'auth.started';
   static const String authSucceeded = 'auth.succeeded';

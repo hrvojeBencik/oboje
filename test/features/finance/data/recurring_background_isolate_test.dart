@@ -64,14 +64,14 @@ void main() {
 
   test('a duplicate occurrence surfaces as a remote exception whose cause '
       'is recognized as a unique violation', () async {
-    await db.into(db.transactions).insert(
-      occurrence('a', 'r1', DateTime(2026, 2, 15)),
-    );
+    await db
+        .into(db.transactions)
+        .insert(occurrence('a', 'r1', DateTime(2026, 2, 15)));
     Object? error;
     try {
-      await db.into(db.transactions).insert(
-        occurrence('b', 'r1', DateTime(2026, 2, 15)),
-      );
+      await db
+          .into(db.transactions)
+          .insert(occurrence('b', 'r1', DateTime(2026, 2, 15)));
     } catch (e) {
       error = e;
     }
@@ -90,9 +90,9 @@ void main() {
     );
     // What a 1.0 build left behind: the February occurrence under a
     // random id, while the rule still points at February.
-    await db.into(db.transactions).insert(
-      occurrence('legacy-random-id', rule.id, DateTime(2026, 2, 15)),
-    );
+    await db
+        .into(db.transactions)
+        .insert(occurrence('legacy-random-id', rule.id, DateTime(2026, 2, 15)));
 
     final inserted = await repository.materializeDueRules(
       DateTime(2026, 3, 15),
