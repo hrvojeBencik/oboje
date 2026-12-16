@@ -16,6 +16,7 @@ class PhoneExportPickerOptions extends StatelessWidget {
     required this.selected,
     required this.offerNew,
     required this.localOnly,
+    this.hasGoogle = false,
     required this.onSelect,
   });
 
@@ -23,6 +24,7 @@ class PhoneExportPickerOptions extends StatelessWidget {
   final PhoneExportTarget selected;
   final bool offerNew;
   final bool localOnly;
+  final bool hasGoogle;
   final ValueChanged<PhoneExportTarget> onSelect;
 
   bool _isSelected(String? id) => switch (selected) {
@@ -50,9 +52,12 @@ class PhoneExportPickerOptions extends StatelessWidget {
             onTap: () => onSelect(const NewObojeCalendar()),
           ),
           Text(
-            localOnly
+            hasGoogle
+                ? l10n.phoneExportNewCalendarNotGoogle
+                : localOnly
                 ? l10n.phoneExportNewCalendarLocal
                 : l10n.phoneExportNewCalendarHint,
+            key: const Key('phoneExportNewCaption'),
             style: caption,
           ),
         ],

@@ -824,5 +824,11 @@
   "csvTypeFundWithdrawal": "Birikimden çekme",
   "csvYes": "Evet",
   "csvNo": "Hayır",
-  "trendsTooNewCaption": "Eğilimin aylar geçtikçe dolacak"
+  "trendsTooNewCaption": "Eğilimin aylar geçtikçe dolacak",
+  "phoneExportNewCalendarNotGoogle": "Google Takvim'de görünmez. Orada görmek için aşağıdan bir Google takvimi seç.",
+  "phoneExportNotInGoogle": "Oboje etkinlikleri Google Takvim'in göstermediği “{name}” takvimine gidiyor. Orada da görmek için bir Google takvimi kullan.",
+  "phoneExportMoveToGoogle": "Google takvimi kullan",
+  "calendarSyncTooltip": "Takviminle eşitle",
+  "calendarSyncSheetTitle": "Takvim eşitleme",
+  "calendarSyncSheetHint": "Telefonundaki takvimleri Oboje'de göster ve Oboje etkinliklerini bu telefondaki Google, iCloud veya başka bir takvime ekle. Orada yapılan değişiklikler Oboje'ye geri gelir."
 }

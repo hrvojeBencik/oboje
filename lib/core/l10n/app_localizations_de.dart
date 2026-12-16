@@ -3064,4 +3064,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trendsTooNewCaption => 'Dein Verlauf füllt sich mit jedem Monat';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'Erscheint nicht in Google Kalender. Wähle dafür unten einen Google-Kalender.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Oboje-Termine landen in „$name“, den Google Kalender nicht anzeigt. Wähle einen Google-Kalender, um sie auch dort zu sehen.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Google-Kalender verwenden';
+
+  @override
+  String get calendarSyncTooltip => 'Mit deinem Kalender synchronisieren';
+
+  @override
+  String get calendarSyncSheetTitle => 'Kalender-Sync';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Zeig die Kalender deines Handys in Oboje und füge Oboje-Termine zu Google, iCloud oder einem anderen Kalender auf diesem Handy hinzu. Änderungen dort kommen zurück zu Oboje.';
 }

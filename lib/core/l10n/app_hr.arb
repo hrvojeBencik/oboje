@@ -824,5 +824,11 @@
   "csvTypeFundWithdrawal": "Isplata iz fonda",
   "csvYes": "Da",
   "csvNo": "Ne",
-  "trendsTooNewCaption": "Trend će se popuniti kako mjeseci prolaze"
+  "trendsTooNewCaption": "Trend će se popuniti kako mjeseci prolaze",
+  "phoneExportNewCalendarNotGoogle": "Ne vidi se u Google kalendaru. Za to odaberi Google kalendar ispod.",
+  "phoneExportNotInGoogle": "Događaji iz Oboje idu u „{name}”, koji Google kalendar ne prikazuje. Odaberi Google kalendar da ih vidiš i tamo.",
+  "phoneExportMoveToGoogle": "Koristi Google kalendar",
+  "calendarSyncTooltip": "Sinkroniziraj s kalendarom",
+  "calendarSyncSheetTitle": "Sinkronizacija kalendara",
+  "calendarSyncSheetHint": "Prikaži kalendare s mobitela u Oboje i dodaj događaje iz Oboje u Google, iCloud ili drugi kalendar na ovom mobitelu. Promjene napravljene tamo vraćaju se u Oboje."
 }

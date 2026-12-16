@@ -12,18 +12,20 @@ import 'phone_export_targets.dart';
 
 /// Lets the user choose where Oboje's events go: a new "Oboje" calendar
 /// first (left out after it [createFailed]), then the phone's writable
-/// calendars grouped by account. `null` when dismissed.
+/// calendars grouped by account. `null` when dismissed. [preferGoogle]
+/// selects the Google calendar first even when [current] is another.
 Future<PhoneExportTarget?> showPhoneExportPicker(
   BuildContext context, {
   required List<DeviceCalendarInfo> calendars,
   String? current,
   bool createFailed = false,
+  bool preferGoogle = false,
 }) {
   final TargetPlatform platform = defaultTargetPlatform;
   PhoneExportTarget initial = defaultPhoneExportTarget(
     calendars,
     platform: platform,
-    current: current,
+    current: preferGoogle ? null : current,
   );
   if (createFailed && initial is NewObojeCalendar) {
     initial = calendars.isEmpty
@@ -38,6 +40,7 @@ Future<PhoneExportTarget?> showPhoneExportPicker(
       initial: initial,
       createFailed: createFailed,
       localOnly: platform == TargetPlatform.android,
+      hasGoogle: googleExportCalendar(calendars) != null,
     ),
   );
 }
@@ -49,6 +52,7 @@ class PhoneExportPicker extends StatefulWidget {
     required this.initial,
     required this.createFailed,
     required this.localOnly,
+    this.hasGoogle = false,
   });
 
   final List<DeviceCalendarInfo> calendars;
@@ -57,6 +61,10 @@ class PhoneExportPicker extends StatefulWidget {
 
   /// A new calendar would live only on this phone (Android).
   final bool localOnly;
+
+  /// The phone has a Google account: a new calendar would not show in
+  /// Google Calendar, and the picker says so.
+  final bool hasGoogle;
 
   @override
   State<PhoneExportPicker> createState() => _PhoneExportPickerState();
@@ -85,6 +93,7 @@ class _PhoneExportPickerState extends State<PhoneExportPicker> {
           selected: _selected,
           offerNew: canCreate,
           localOnly: widget.localOnly,
+          hasGoogle: widget.hasGoogle,
           onSelect: (PhoneExportTarget t) => setState(() => _selected = t),
         ),
         const SizedBox(height: AppSpacing.space4),

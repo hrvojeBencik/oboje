@@ -55,7 +55,11 @@ class DeviceCalendarInfo {
     final String name = (accountName ?? '').toLowerCase();
     if (type == 'local') return DeviceCalendarAccount.local;
     if (type.contains('exchange')) return DeviceCalendarAccount.exchange;
+    // iOS reports a Google account as CalDAV named after the account
+    // ("Gmail" by default, or its address).
     if (type == 'com.google' ||
+        name == 'gmail' ||
+        name == 'google' ||
         name.endsWith('@gmail.com') ||
         name.endsWith('@googlemail.com')) {
       return DeviceCalendarAccount.google;
@@ -68,6 +72,27 @@ class DeviceCalendarInfo {
     }
     return DeviceCalendarAccount.other;
   }
+}
+
+/// The calendar that best stands for the user's Google account: its
+/// primary calendar (Android marks it; on iOS it is the one named after the
+/// account or its address), else the account's first writable one. `null` without a
+/// Google account on the phone.
+DeviceCalendarInfo? googleExportCalendar(List<DeviceCalendarInfo> calendars) {
+  final List<DeviceCalendarInfo> google = <DeviceCalendarInfo>[
+    for (final DeviceCalendarInfo c in calendars)
+      if (!c.readOnly && c.account == DeviceCalendarAccount.google) c,
+  ];
+  if (google.isEmpty) return null;
+  for (final DeviceCalendarInfo c in google) {
+    if (c.isPrimary) return c;
+  }
+  for (final DeviceCalendarInfo c in google) {
+    final String name = c.name.toLowerCase();
+    final String? account = c.accountName?.toLowerCase();
+    if (name == account || name.contains('@')) return c;
+  }
+  return google.first;
 }
 
 /// One event read from a phone calendar. Never stored or synced.

@@ -3077,4 +3077,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trendsTooNewCaption => 'Votre tendance se dessine au fil des mois';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'N\'apparaît pas dans Google Agenda. Pour les y voir, choisis un agenda Google ci-dessous.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Les événements Oboje vont dans « $name », que Google Agenda n\'affiche pas. Utilise un agenda Google pour les voir aussi là-bas.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Utiliser un agenda Google';
+
+  @override
+  String get calendarSyncTooltip => 'Synchroniser avec ton agenda';
+
+  @override
+  String get calendarSyncSheetTitle => 'Synchro de l\'agenda';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Affiche les agendas de ton téléphone dans Oboje et ajoute les événements Oboje à Google, iCloud ou un autre agenda de ce téléphone. Les modifications faites là-bas reviennent dans Oboje.';
 }

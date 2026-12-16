@@ -824,5 +824,11 @@
   "csvTypeFundWithdrawal": "Retirada do cofrinho",
   "csvYes": "Sim",
   "csvNo": "Não",
-  "trendsTooNewCaption": "Sua tendência vai se completando com os meses"
+  "trendsTooNewCaption": "Sua tendência vai se completando com os meses",
+  "phoneExportNewCalendarNotGoogle": "Não aparece no Google Agenda. Para vê-los lá, escolha uma agenda do Google abaixo.",
+  "phoneExportNotInGoogle": "Os eventos do Oboje vão para “{name}”, que o Google Agenda não mostra. Use uma agenda do Google para vê-los lá também.",
+  "phoneExportMoveToGoogle": "Usar uma agenda do Google",
+  "calendarSyncTooltip": "Sincronizar com sua agenda",
+  "calendarSyncSheetTitle": "Sincronização da agenda",
+  "calendarSyncSheetHint": "Mostre as agendas do celular no Oboje e adicione os eventos do Oboje ao Google, iCloud ou outra agenda deste celular. As alterações feitas lá voltam para o Oboje."
 }

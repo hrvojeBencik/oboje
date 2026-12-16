@@ -70,9 +70,11 @@ class _SettingsPhoneCalendarsSectionState
                         Row(
                           spacing: AppSpacing.space2,
                           children: [
-                            Text(
-                              l10n.settingsPhoneCalendars,
-                              style: context.textStyles.label,
+                            Flexible(
+                              child: Text(
+                                l10n.settingsPhoneCalendars,
+                                style: context.textStyles.label,
+                              ),
                             ),
                             const PlusBadge(),
                           ],

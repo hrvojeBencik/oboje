@@ -13,6 +13,7 @@ class PhoneExportViewState {
   const PhoneExportViewState({
     this.status = const PhoneExportStatus(),
     this.calendarName,
+    this.notInGoogle = false,
   });
 
   final PhoneExportStatus status;
@@ -23,13 +24,20 @@ class PhoneExportViewState {
   /// The target calendar's name, once read.
   final String? calendarName;
 
+  /// The events go to a calendar outside the phone's Google account (a new
+  /// "Oboje" calendar lives in iCloud or only on the phone), so Google
+  /// Calendar does not show them. Read with [calendarName].
+  final bool notInGoogle;
+
   PhoneExportViewState copyWith({
     PhoneExportStatus? status,
     String? calendarName,
+    bool? notInGoogle,
     bool clearCalendarName = false,
   }) => PhoneExportViewState(
     status: status ?? this.status,
     calendarName: clearCalendarName ? null : calendarName ?? this.calendarName,
+    notInGoogle: clearCalendarName ? false : notInGoogle ?? this.notInGoogle,
   );
 }
 
@@ -89,8 +97,15 @@ class PhoneExportCubit extends Cubit<PhoneExportViewState> {
       final PhoneExportStatus now = _sync.status.value;
       if (isClosed || !now.enabled || now.calendarId != id) return;
       _namedId = id;
+      final bool hasGoogle = googleExportCalendar(calendars) != null;
       for (final DeviceCalendarInfo c in calendars) {
-        if (c.id == id) emit(state.copyWith(calendarName: c.name));
+        if (c.id != id) continue;
+        emit(
+          state.copyWith(
+            calendarName: c.name,
+            notInGoogle: hasGoogle && c.account != DeviceCalendarAccount.google,
+          ),
+        );
       }
     } finally {
       if (_readingId == id) _readingId = null;
