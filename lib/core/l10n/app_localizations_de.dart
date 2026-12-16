@@ -2767,6 +2767,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get scanFeedbackQuestion => 'Hat der Scan gepasst?';
+
+  @override
+  String get scanFeedbackThanks => 'Danke für dein Feedback!';
+
+  @override
+  String get scanFeedbackGood => 'Ja, das stimmt';
+
+  @override
+  String get scanFeedbackBad => 'Nein, das stimmt nicht';
+
+  @override
+  String get scanFeedbackAddComment => 'Kommentar hinzufügen';
+
+  @override
+  String get scanFeedbackEditComment => 'Kommentar bearbeiten';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Erzähl uns mehr';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'Was hat gepasst, was nicht? Geschäft, Handschrift, Sprache…';
+
+  @override
+  String get scanFeedbackSend => 'Senden';
+
+  @override
   String get receiptAttachFailed =>
       'Gespeichert, aber das Belegfoto konnte nicht angehängt werden.';
 

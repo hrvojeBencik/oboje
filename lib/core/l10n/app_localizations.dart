@@ -4590,6 +4590,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
   String scanListAddItems(int count);
 
+  /// Asked under a receipt or list scan result, next to a thumbs up and a thumbs down.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the scan get it right?'**
+  String get scanFeedbackQuestion;
+
+  /// Replaces the scan question after the user tapped a thumb.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for letting us know!'**
+  String get scanFeedbackThanks;
+
+  /// Tooltip and screen reader label of the thumbs up under a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it got it right'**
+  String get scanFeedbackGood;
+
+  /// Tooltip and screen reader label of the thumbs down under a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'No, it got it wrong'**
+  String get scanFeedbackBad;
+
+  /// Link after rating a scan that opens a sheet for an optional comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get scanFeedbackAddComment;
+
+  /// Same link once a comment was sent: opens it again to change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get scanFeedbackEditComment;
+
+  /// Title of the sheet for an optional comment on a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more'**
+  String get scanFeedbackCommentTitle;
+
+  /// Placeholder of the comment field on a scan result, with examples of what helps.
+  ///
+  /// In en, this message translates to:
+  /// **'What was right or wrong? The shop, handwriting, language…'**
+  String get scanFeedbackCommentHint;
+
+  /// Button that sends the comment on a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get scanFeedbackSend;
+
   /// SnackBar shown when an expense was saved but attaching one of its receipt photos failed.
   ///
   /// In en, this message translates to:
