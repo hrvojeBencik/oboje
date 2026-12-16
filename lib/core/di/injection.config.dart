@@ -85,6 +85,8 @@ import 'package:oboje_app/core/testing/fake_push_gateway.dart' as _i389;
 import 'package:oboje_app/core/testing/fake_remote_photo_fetcher.dart' as _i71;
 import 'package:oboje_app/core/testing/fake_review_prompt_store.dart' as _i1072;
 import 'package:oboje_app/core/testing/fake_review_requester.dart' as _i982;
+import 'package:oboje_app/core/testing/fake_scan_feedback_repository.dart'
+    as _i332;
 import 'package:oboje_app/core/testing/fake_text_recognizer.dart' as _i533;
 import 'package:oboje_app/core/testing/fake_theme_mode_store.dart' as _i889;
 import 'package:oboje_app/core/theme/theme_mode_cubit.dart' as _i7;
@@ -391,6 +393,12 @@ import 'package:oboje_app/features/receipts/presentation/bloc/receipts_cubit.dar
     as _i369;
 import 'package:oboje_app/features/scan/data/channel_text_recognizer.dart'
     as _i1066;
+import 'package:oboje_app/features/scan/data/scan_feedback_recorder.dart'
+    as _i333;
+import 'package:oboje_app/features/scan/data/supabase_scan_feedback_repository.dart'
+    as _i1014;
+import 'package:oboje_app/features/scan/domain/scan_feedback_repository.dart'
+    as _i658;
 import 'package:oboje_app/features/scan/domain/text_recognizer.dart' as _i795;
 import 'package:oboje_app/features/scan/presentation/bloc/scan_list_cubit.dart'
     as _i52;
@@ -399,7 +407,7 @@ import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart'
 import 'package:oboje_app/features/session/presentation/partner_joined_announcer.dart'
     as _i857;
 import 'package:oboje_app/features/settings/presentation/bloc/change_currency_cubit.dart'
-    as _i658;
+    as _i660;
 import 'package:oboje_app/features/settings/presentation/bloc/delete_account_cubit.dart'
     as _i1044;
 import 'package:oboje_app/features/settings/presentation/bloc/sign_out_cubit.dart'
@@ -492,6 +500,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i569.SupabaseAvatarStorage(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i658.ScanFeedbackRepository>(
+      () => _i332.FakeScanFeedbackRepository(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i394.ReviewPromptStore>(
       () => _i1072.FakeReviewPromptStore(),
       registerFor: {_test},
@@ -503,6 +515,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i306.AppleAuthApi>(
       () => _i306.NoopAppleAuthApi(),
       registerFor: {_test},
+    );
+    gh.lazySingleton<_i658.ScanFeedbackRepository>(
+      () => _i1014.SupabaseScanFeedbackRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i291.CheckinPrefsStore>(
       () => _i536.FakeCheckinPrefsStore(),
@@ -804,6 +820,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i778.WatchUpcomingEventsUseCase>(
       () => _i778.WatchUpcomingEventsUseCase(gh<_i818.EventsRepository>()),
+    );
+    gh.lazySingleton<_i333.ScanFeedbackRecorder>(
+      () => _i333.ScanFeedbackRecorder(gh<_i658.ScanFeedbackRepository>()),
     );
     gh.factory<_i467.WhatsNewGate>(
       () => _i467.WhatsNewGate(
@@ -1513,8 +1532,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i35.AppActionDispatcher>(),
       ),
     );
-    gh.factory<_i658.ChangeCurrencyCubit>(
-      () => _i658.ChangeCurrencyCubit(
+    gh.factory<_i660.ChangeCurrencyCubit>(
+      () => _i660.ChangeCurrencyCubit(
         gh<_i773.SetPartnershipCurrencyUseCase>(),
         gh<_i350.SessionCubit>(),
         gh<_i606.CurrentPartnership>(),

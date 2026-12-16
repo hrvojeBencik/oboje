@@ -45,6 +45,14 @@ class ScanListCubit extends Cubit<ScanListState> {
 
   bool _scanning = false;
   List<String> _scannedItems = const <String>[];
+  int _scanSerial = 0;
+
+  /// Changes with every photo read, so the review sheet can ask for a new
+  /// rating after a retry.
+  int get scanSerial => _scanSerial;
+
+  /// How many items the last photo gave (before any edits).
+  int get scannedCount => _scannedItems.length;
 
   /// Buckets an item count into a coarse non-personal label for analytics.
   static String itemCountBucket(int count) {
@@ -96,6 +104,7 @@ class ScanListCubit extends Cubit<ScanListState> {
         },
       );
       if (isClosed) return;
+      _scanSerial++;
       _scannedItems = List<String>.unmodifiable(parsed);
       if (parsed.isEmpty) {
         emit(const ScanListState.empty());

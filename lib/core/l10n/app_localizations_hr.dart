@@ -2805,6 +2805,34 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
+  String get scanFeedbackQuestion => 'Je li skeniranje uspjelo?';
+
+  @override
+  String get scanFeedbackThanks => 'Hvala na povratnoj informaciji!';
+
+  @override
+  String get scanFeedbackGood => 'Da, točno je';
+
+  @override
+  String get scanFeedbackBad => 'Ne, nije točno';
+
+  @override
+  String get scanFeedbackAddComment => 'Dodaj komentar';
+
+  @override
+  String get scanFeedbackEditComment => 'Uredi komentar';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Reci nam više';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'Što je bilo dobro ili loše? Trgovina, rukopis, jezik…';
+
+  @override
+  String get scanFeedbackSend => 'Pošalji';
+
+  @override
   String get receiptAttachFailed =>
       'Spremljeno, ali slika računa nije mogla biti priložena.';
 

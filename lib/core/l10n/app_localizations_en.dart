@@ -2751,6 +2751,34 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get scanFeedbackQuestion => 'Did the scan get it right?';
+
+  @override
+  String get scanFeedbackThanks => 'Thanks for letting us know!';
+
+  @override
+  String get scanFeedbackGood => 'Yes, it got it right';
+
+  @override
+  String get scanFeedbackBad => 'No, it got it wrong';
+
+  @override
+  String get scanFeedbackAddComment => 'Add a comment';
+
+  @override
+  String get scanFeedbackEditComment => 'Edit comment';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Tell us more';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'What was right or wrong? The shop, handwriting, language…';
+
+  @override
+  String get scanFeedbackSend => 'Send';
+
+  @override
   String get receiptAttachFailed =>
       'Saved, but the receipt photo couldn\'t be attached.';
 

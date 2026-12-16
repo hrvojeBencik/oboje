@@ -15,6 +15,8 @@ import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/data/photo_picker.dart';
 import '../bloc/scan_list_cubit.dart';
 import '../bloc/scan_list_state.dart';
+import '../../domain/scan_feedback.dart';
+import 'scan_feedback_prompt.dart';
 import 'scan_list_item_row.dart';
 
 final Expando<bool> _scanListPickingByNavigator = Expando<bool>(
@@ -168,6 +170,7 @@ class _ScanListReviewSheetState extends State<ScanListReviewSheet> {
                 switch (state) {
                   ScanListReading() => const _ReadingBody(),
                   ScanListEmpty() => _EmptyBody(
+                    scanSerial: context.read<ScanListCubit>().scanSerial,
                     onRetry: () => unawaited(_retryScan(context)),
                   ),
                   ScanListReview() => _ReviewBody(state: state),
@@ -266,8 +269,9 @@ class _ReadingBody extends StatelessWidget {
 }
 
 class _EmptyBody extends StatelessWidget {
-  const _EmptyBody({required this.onRetry});
+  const _EmptyBody({required this.scanSerial, required this.onRetry});
 
+  final int scanSerial;
   final VoidCallback onRetry;
 
   @override
@@ -314,6 +318,12 @@ class _EmptyBody extends StatelessWidget {
             variant: AppButtonVariant.secondary,
             icon: const Icon(Icons.document_scanner_outlined),
             onPressed: onRetry,
+          ),
+          ScanFeedbackPrompt(
+            key: ValueKey<String>('scanListFeedback$scanSerial'),
+            kind: ScanKind.list,
+            outcome: 'none',
+            items: 0,
           ),
         ],
       ),
@@ -376,7 +386,21 @@ class _ReviewBody extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.space6,
-              AppSpacing.space4,
+              AppSpacing.space2,
+              AppSpacing.space6,
+              0,
+            ),
+            child: ScanFeedbackPrompt(
+              key: ValueKey<String>('scanListFeedback${cubit.scanSerial}'),
+              kind: ScanKind.list,
+              outcome: 'found',
+              items: cubit.scannedCount,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.space6,
+              AppSpacing.space2,
               AppSpacing.space6,
               AppSpacing.space6,
             ),

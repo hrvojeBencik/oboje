@@ -2749,6 +2749,34 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get scanFeedbackQuestion => 'Tarama doğru mu?';
+
+  @override
+  String get scanFeedbackThanks => 'Bildirdiğin için teşekkürler!';
+
+  @override
+  String get scanFeedbackGood => 'Evet, doğru';
+
+  @override
+  String get scanFeedbackBad => 'Hayır, yanlış';
+
+  @override
+  String get scanFeedbackAddComment => 'Yorum ekle';
+
+  @override
+  String get scanFeedbackEditComment => 'Yorumu düzenle';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Biraz daha anlat';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'Ne doğru ne yanlıştı? Mağaza, el yazısı, dil…';
+
+  @override
+  String get scanFeedbackSend => 'Gönder';
+
+  @override
   String get receiptAttachFailed =>
       'Kaydedildi, ancak fiş fotoğrafı eklenemedi.';
 

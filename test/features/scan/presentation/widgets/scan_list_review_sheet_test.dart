@@ -15,8 +15,12 @@ import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/features/lists/domain/entities/list_item.dart';
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart';
+import 'package:oboje_app/core/testing/fake_scan_feedback_repository.dart';
 import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/scan_feedback.dart';
+import 'package:oboje_app/features/scan/domain/scan_feedback_repository.dart';
 import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
+import 'package:oboje_app/features/scan/presentation/widgets/scan_feedback_prompt.dart';
 import 'package:oboje_app/features/scan/presentation/widgets/scan_list_review_sheet.dart';
 import 'package:oboje_app/shared/widgets/app_button.dart';
 
@@ -275,6 +279,57 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Take photo'), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('asks to rate the result and saves it as a list scan', (
+    tester,
+  ) async {
+    final ShoppingList list = await seedList(tester, 'Groceries');
+    final XFile photo = await makeTempFile(tester);
+    (getIt<TextRecognizer>() as FakeTextRecognizer).lines = const [
+      RecognizedLine('Milk'),
+      RecognizedLine('Bread'),
+    ];
+
+    await pumpSheetOpener(tester, list: list, picked: photo);
+    expect(find.byType(ScanFeedbackPrompt), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('scanFeedbackDown')));
+    await tester.pumpAndSettle();
+
+    final ScanFeedback row =
+        (getIt<ScanFeedbackRepository>() as FakeScanFeedbackRepository)
+            .rows
+            .values
+            .single;
+    expect(row.kind, ScanKind.list);
+    expect(row.rating, ScanRating.down);
+    expect(row.outcome, 'found');
+    expect(row.items, 2);
+
+    await disposeTree(tester);
+  });
+
+  testWidgets('a photo with nothing found can be rated too', (tester) async {
+    final ShoppingList list = await seedList(tester, 'Groceries');
+    final XFile photo = await makeTempFile(tester);
+    (getIt<TextRecognizer>() as FakeTextRecognizer).lines = const [];
+
+    await pumpSheetOpener(tester, list: list, picked: photo);
+    expect(find.byKey(const Key('scanListEmptyMessage')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('scanFeedbackDown')));
+    await tester.pumpAndSettle();
+
+    final ScanFeedback row =
+        (getIt<ScanFeedbackRepository>() as FakeScanFeedbackRepository)
+            .rows
+            .values
+            .single;
+    expect(row.outcome, 'none');
+    expect(row.items, 0);
 
     await disposeTree(tester);
   });

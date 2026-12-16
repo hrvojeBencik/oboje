@@ -122,6 +122,12 @@ abstract final class AnalyticsEvent {
   /// `edited` for lists.
   static const String scanApplied = 'scan.applied';
 
+  /// The user rated a scan result with a thumb: props `kind`
+  /// (`receipt` | `list`), `rating` (`up` | `down`), `outcome` (as in
+  /// [scanFinished]). Sent when a thumb is tapped (again if it is changed).
+  /// The optional comment goes only to the `scan_feedback` table.
+  static const String scanRated = 'scan.rated';
+
   // Monthly budget (1.1).
   /// The monthly spending limit was saved or cleared: prop `action`
   /// (`set` | `changed` | `cleared`).
