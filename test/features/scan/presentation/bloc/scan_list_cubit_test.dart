@@ -86,6 +86,41 @@ void main() {
   });
 
   test(
+    'scanFile reads in the list mode, keeps the best pass and repairs words',
+    () async {
+      RecognizedLine at(String text, double top, int pass) => RecognizedLine(
+        text,
+        left: 0.1,
+        top: top,
+        width: 0.4,
+        height: 0.05,
+        pass: pass,
+      );
+      recognizer.lines = const <RecognizedLine>[RecognizedLine('wrong mode')];
+      recognizer.listLines = <RecognizedLine>[
+        at('melee', 0.1, 0),
+        at('help', 0.2, 0),
+        at('2 kg brash', 0.3, 0),
+        at('mleko', 0.1, 1),
+        at('hleb', 0.2, 1),
+        at('2 kg brasna', 0.3, 1),
+      ];
+      final XFile photo = await _createTempPhoto();
+      final ScanListCubit cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      await cubit.scanFile(photo);
+
+      final ScanListReview review = cubit.state as ScanListReview;
+      expect(review.items.map((ScannedListItem i) => i.text), <String>[
+        'mleko',
+        'hleb',
+        '2 kg brašna',
+      ]);
+    },
+  );
+
+  test(
     'scanFile emits empty and deletes temp file when no items found',
     () async {
       recognizer.lines = const <RecognizedLine>[
@@ -419,4 +454,8 @@ class _PausedListRecognizer implements TextRecognizer {
     calls++;
     return completer.future;
   }
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) =>
+      recognize(imagePath);
 }

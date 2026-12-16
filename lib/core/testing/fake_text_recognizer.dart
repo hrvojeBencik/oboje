@@ -23,4 +23,17 @@ class FakeTextRecognizer implements TextRecognizer {
     }
     return lines;
   }
+
+  /// Lines for [recognizeList]; falls back to [lines] when not set.
+  List<RecognizedLine>? listLines;
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) async {
+    lastPath = imagePath;
+    if (_failNext) {
+      _failNext = false;
+      throw StateError('recognition failed');
+    }
+    return listLines ?? lines;
+  }
 }

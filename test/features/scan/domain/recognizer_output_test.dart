@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/features/scan/domain/list_recognition.dart';
 import 'package:oboje_app/features/scan/domain/list_text_parser.dart';
+import 'package:oboje_app/features/scan/domain/list_word_fixer.dart';
 import 'package:oboje_app/features/scan/domain/receipt_parser.dart';
 import 'package:oboje_app/features/scan/domain/receipt_scan.dart';
 import 'package:oboje_app/features/scan/domain/recognized_line.dart';
@@ -57,10 +59,29 @@ void main() {
     test('$engine: handwritten list', () {
       final List<String> items = ListTextParser.parse(images['list']!);
       expect(items, contains('2 kg krumpira'));
-      // ML Kit misreads two of the handwritten words; people fix those on the
-      // review sheet.
+      // ML Kit misreads two of the handwritten words.
       expect(items, containsAll(<String>['kruh', 'maslac', '6 piva']));
       expect(items, hasLength(7));
+    });
+
+    test('$engine: handwritten list, words repaired', () {
+      final List<String> items = <String>[
+        for (final String item in ListTextParser.parse(
+          ListRecognition.resolve(images['list']!),
+        ))
+          ListWordFixer.fix(item),
+      ];
+      // Both engines' misreadings ("mlíjeko", "jQja", "jabulee") come out
+      // as written.
+      expect(items, <String>[
+        'mlijeko',
+        '2 kg krumpira',
+        'jaja',
+        'kruh',
+        'maslac',
+        '6 piva',
+        'jabuke',
+      ]);
     });
   }
 }

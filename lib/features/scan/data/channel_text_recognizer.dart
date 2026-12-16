@@ -15,10 +15,17 @@ class ChannelTextRecognizer implements TextRecognizer {
   );
 
   @override
-  Future<List<RecognizedLine>> recognize(String imagePath) async {
+  Future<List<RecognizedLine>> recognize(String imagePath) =>
+      _invoke(imagePath);
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) =>
+      _invoke(<String, Object?>{'path': imagePath, 'mode': 'list'});
+
+  Future<List<RecognizedLine>> _invoke(Object arguments) async {
     final List<Object?>? raw = await _channel.invokeListMethod<Object?>(
       'recognize',
-      imagePath,
+      arguments,
     );
     return <RecognizedLine>[
       for (final Object? line in raw ?? const <Object?>[])

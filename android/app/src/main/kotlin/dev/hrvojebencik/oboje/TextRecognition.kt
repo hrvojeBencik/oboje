@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.os.Handler
 import android.os.Looper
+import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition as MlKitTextRecognition
@@ -34,7 +35,14 @@ object TextRecognition {
                 result.notImplemented()
                 return@setMethodCallHandler
             }
-            val path = call.arguments as? String
+            // Receipts send the bare path; lists send {"path", "mode": "list"}.
+            val args = call.arguments
+            val path = when (args) {
+                is String -> args
+                is Map<*, *> -> args["path"] as? String
+                else -> null
+            }
+            val listMode = args is Map<*, *> && args["mode"] == "list"
             if (path == null) {
                 result.error("bad_arguments", "Expected an image path", null)
                 return@setMethodCallHandler
@@ -85,6 +93,10 @@ object TextRecognition {
                         TextRecognizerOptions.DEFAULT_OPTIONS,
                     )
                     recognizer = client
+                    if (listMode) {
+                        replySuccess(recognizeList(client, bmp, width, height))
+                        return@Thread
+                    }
                     val input = InputImage.fromBitmap(bmp, 0)
                     val task = client.process(input)
                     task
@@ -117,10 +129,82 @@ object TextRecognition {
         }
     }
 
+    /**
+     * Handwritten shopping lists: the photo is read as it is (pass 0) and
+     * again as a high-contrast grey image (pass 1), which pulls faint pen
+     * and pencil off squared or lined paper. Every line carries its pass
+     * and ML Kit's confidence; Dart (list_recognition.dart) lines the
+     * passes up and keeps the reading that is a real grocery word. Runs on
+     * the caller's background thread.
+     */
+    private fun recognizeList(
+        client: TextRecognizer,
+        bitmap: Bitmap,
+        width: Double,
+        height: Double,
+    ): List<Map<String, Any>> {
+        val out = ArrayList<Map<String, Any>>()
+        val first = Tasks.await(client.process(InputImage.fromBitmap(bitmap, 0)))
+        out.addAll(extractOrderedLines(first, width, height, pass = 0))
+        var enhanced: Bitmap? = null
+        try {
+            enhanced = enhanceForHandwriting(bitmap)
+            val second = Tasks.await(client.process(InputImage.fromBitmap(enhanced, 0)))
+            out.addAll(extractOrderedLines(second, width, height, pass = 1))
+        } catch (_: Throwable) {
+            // The plain pass is still a full answer.
+        } finally {
+            enhanced?.recycle()
+        }
+        return out
+    }
+
+    /**
+     * Grey, with the darkest 1% stretched to black and the lightest 4% to
+     * white, so ink stands out from paper, shadows and the lines of a
+     * notebook.
+     */
+    internal fun enhanceForHandwriting(source: Bitmap): Bitmap {
+        val w = source.width
+        val h = source.height
+        val pixels = IntArray(w * h)
+        source.getPixels(pixels, 0, w, 0, 0, w, h)
+        val histogram = IntArray(256)
+        for (i in pixels.indices) {
+            val p = pixels[i]
+            val r = (p shr 16) and 0xff
+            val g = (p shr 8) and 0xff
+            val b = p and 0xff
+            val y = (r * 299 + g * 587 + b * 114) / 1000
+            pixels[i] = y
+            histogram[y]++
+        }
+        val total = pixels.size
+        var low = 0
+        var seen = 0
+        while (low < 255 && seen + histogram[low] < total / 100) {
+            seen += histogram[low]
+            low++
+        }
+        var high = 255
+        seen = 0
+        while (high > low + 1 && seen + histogram[high] < total * 4 / 100) {
+            seen += histogram[high]
+            high--
+        }
+        val range = maxOf(1, high - low)
+        for (i in pixels.indices) {
+            val v = ((pixels[i] - low) * 255 / range).coerceIn(0, 255)
+            pixels[i] = (0xff shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        return Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+    }
+
     private fun extractOrderedLines(
         text: Text,
         width: Double,
         height: Double,
+        pass: Int? = null,
     ): List<Map<String, Any>> {
         val lines = ArrayList<Map<String, Any>>()
         for (block in text.textBlocks) {
@@ -128,15 +212,18 @@ object TextRecognition {
                 val box = line.boundingBox ?: continue
                 val value = line.text.trim()
                 if (value.isEmpty()) continue
-                lines.add(
-                    mapOf(
-                        "text" to value,
-                        "left" to box.left / width,
-                        "top" to box.top / height,
-                        "width" to box.width() / width,
-                        "height" to box.height() / height,
-                    ),
+                val entry = hashMapOf<String, Any>(
+                    "text" to value,
+                    "left" to box.left / width,
+                    "top" to box.top / height,
+                    "width" to box.width() / width,
+                    "height" to box.height() / height,
                 )
+                if (pass != null) {
+                    entry["pass"] = pass
+                    entry["confidence"] = line.confidence.toDouble()
+                }
+                lines.add(entry)
             }
         }
         lines.sortBy { (it["top"] as Double) + (it["height"] as Double) / 2.0 }
