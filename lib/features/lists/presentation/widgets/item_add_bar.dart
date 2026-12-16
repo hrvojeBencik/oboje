@@ -38,7 +38,9 @@ class ItemAddBar extends StatefulWidget {
   final String? listId;
   final ListType? listType;
 
-  /// When set, shows a "Scan a list" icon button beside the add field.
+  /// When set, shows a "Scan a list" icon button beside the add field while
+  /// the field is empty or unfocused. As soon as the user types, the button
+  /// turns into an "Add item" button that submits the field.
   final VoidCallback? onScan;
 
   @override
@@ -55,7 +57,19 @@ class _ItemAddBarState extends State<ItemAddBar> {
   void initState() {
     super.initState();
     _controller.addListener(_refresh);
+    _controller.addListener(_syncTyping);
+    _focusNode.addListener(_syncTyping);
     _refresh();
+  }
+
+  /// True while the field is focused and holds text: the side button then
+  /// adds the item instead of starting a scan.
+  bool _typing = false;
+
+  void _syncTyping() {
+    final bool typing =
+        _focusNode.hasFocus && _controller.text.trim().isNotEmpty;
+    if (typing != _typing) setState(() => _typing = typing);
   }
 
   @override
@@ -71,6 +85,8 @@ class _ItemAddBarState extends State<ItemAddBar> {
   @override
   void dispose() {
     _controller.removeListener(_refresh);
+    _controller.removeListener(_syncTyping);
+    _focusNode.removeListener(_syncTyping);
     _controller.dispose();
     _focusNode.dispose();
     _suggestions.close();
@@ -144,15 +160,31 @@ class _ItemAddBarState extends State<ItemAddBar> {
                   onSubmitted: _add,
                 ),
               ),
-              if (widget.onScan != null) ...[
+              if (widget.onScan != null || _typing) ...[
                 const SizedBox(width: AppSpacing.space2),
-                _ScanListButton(
-                  tooltip: l10n.scanListAction,
-                  onPressed: () {
-                    _focusNode.unfocus();
-                    AppHaptics.tap();
-                    widget.onScan!();
-                  },
+                _SideButtonSwitcher(
+                  child: _typing
+                      ? _SideIconButton(
+                          key: const Key('addItemButton'),
+                          tooltip: l10n.addItem,
+                          icon: Icons.add_rounded,
+                          filled: true,
+                          onPressed: () {
+                            AppHaptics.tap();
+                            _add(_controller.text);
+                          },
+                        )
+                      : _SideIconButton(
+                          key: const Key('scanListButton'),
+                          tooltip: l10n.scanListAction,
+                          icon: Icons.document_scanner_outlined,
+                          plusMark: true,
+                          onPressed: () {
+                            _focusNode.unfocus();
+                            AppHaptics.tap();
+                            widget.onScan!();
+                          },
+                        ),
                 ),
               ],
             ],
@@ -206,13 +238,50 @@ class _SuggestionStrip extends StatelessWidget {
   }
 }
 
+/// Cross-fades between the scan and add buttons, or swaps them instantly
+/// under reduced motion.
+class _SideButtonSwitcher extends StatelessWidget {
+  const _SideButtonSwitcher({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Duration duration = context.motion(AppMotion.durationFast);
+    if (duration == Duration.zero) return child;
+    return AnimatedSwitcher(
+      duration: duration,
+      switchInCurve: AppMotion.easeStandard,
+      switchOutCurve: AppMotion.easeStandard,
+      transitionBuilder: (Widget child, Animation<double> animation) =>
+          FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(scale: animation, child: child),
+          ),
+      child: child,
+    );
+  }
+}
+
 /// Square icon button matching `AppTextField`'s 48px height and chrome,
-/// sitting beside the add-item input to start scanning a paper list.
-class _ScanListButton extends StatelessWidget {
-  const _ScanListButton({required this.tooltip, required this.onPressed});
+/// sitting beside the add-item input. It starts a paper-list scan while the
+/// field is empty, and adds the typed item (filled in the accent) while the
+/// user types.
+class _SideIconButton extends StatelessWidget {
+  const _SideIconButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.filled = false,
+    this.plusMark = false,
+  });
 
   final String tooltip;
+  final IconData icon;
   final VoidCallback onPressed;
+  final bool filled;
+  final bool plusMark;
 
   @override
   Widget build(BuildContext context) {
@@ -225,13 +294,14 @@ class _ScanListButton extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Material(
-            color: c.surface,
+            color: filled ? c.accent : c.surface,
             shape: RoundedRectangleBorder(
-              side: BorderSide(color: c.line, width: AppSizing.hairline),
+              side: filled
+                  ? BorderSide.none
+                  : BorderSide(color: c.line, width: AppSizing.hairline),
               borderRadius: BorderRadius.circular(AppRadius.radiusSm),
             ),
             child: InkWell(
-              key: const Key('scanListButton'),
               borderRadius: BorderRadius.circular(AppRadius.radiusSm),
               onTap: onPressed,
               child: Tooltip(
@@ -241,8 +311,8 @@ class _ScanListButton extends StatelessWidget {
                   label: tooltip,
                   child: Center(
                     child: Icon(
-                      Icons.document_scanner_outlined,
-                      color: c.accentText,
+                      icon,
+                      color: filled ? c.onAccent : c.accentText,
                       size: AppSizing.icon,
                     ),
                   ),
@@ -250,11 +320,12 @@ class _ScanListButton extends StatelessWidget {
               ),
             ),
           ),
-          const Positioned(
-            right: -2,
-            top: -2,
-            child: IgnorePointer(child: PlusBadge.mark()),
-          ),
+          if (plusMark)
+            const Positioned(
+              right: -2,
+              top: -2,
+              child: IgnorePointer(child: PlusBadge.mark()),
+            ),
         ],
       ),
     );

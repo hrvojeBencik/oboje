@@ -488,6 +488,29 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets(
+    'typing swaps the scan button for an add button that adds the item',
+    (tester) async {
+      await pumpDetail(tester);
+      expect(find.byKey(const Key('scanListButton')), findsOneWidget);
+      expect(find.byKey(const Key('addItemButton')), findsNothing);
+
+      await tester.tap(find.byType(TextField));
+      await tester.enterText(find.byType(TextField), 'Milk');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('addItemButton')), findsOneWidget);
+      expect(find.byKey(const Key('scanListButton')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('addItemButton')));
+      await tester.pumpAndSettle();
+      expect(find.text('Milk'), findsOneWidget);
+      // The field is empty again, so the scan button is back.
+      expect(find.byKey(const Key('scanListButton')), findsOneWidget);
+      expect(find.byKey(const Key('addItemButton')), findsNothing);
+      await disposeTree(tester);
+    },
+  );
+
   group('scan a list', () {
     testWidgets('free: tapping Scan a list opens the paywall on scan benefit', (
       tester,

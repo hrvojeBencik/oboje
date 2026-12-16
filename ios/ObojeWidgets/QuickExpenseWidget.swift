@@ -1,30 +1,64 @@
 import SwiftUI
 import WidgetKit
 
-/// One big tap target: opens the add-expense sheet in the app through
+/// One tap target: opens the add-expense sheet in the app through
 /// `oboje://expense`. Not paired (or locked): the calm line instead, and no
 /// link.
+///
+/// Besides the small Home Screen tile it comes as the smallest sizes iOS has:
+/// a round Lock Screen button (just the plus) and a one-line Lock Screen
+/// pill (plus and "Add expense").
 struct QuickExpenseWidgetView: View {
     let entry: SnapshotEntry
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
         let s = entry.snapshot
+        switch family {
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "plus")
+                    .font(.system(size: 22, weight: .bold))
+            }
+            .accessibilityLabel(s.strings.addExpense)
+            .widgetURL(s.paired ? URL(string: "oboje://expense") : nil)
+            .containerBackground(for: .widget) { Color.clear }
+        case .accessoryRectangular:
+            HStack(spacing: 6) {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 20, weight: .semibold))
+                Text(s.paired ? s.strings.addExpense : s.strings.notPaired)
+                    .font(Brand.font(15, .semibold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .widgetURL(s.paired ? URL(string: "oboje://expense") : nil)
+            .containerBackground(for: .widget) { Color.clear }
+        default:
+            homeTile(s)
+        }
+    }
+
+    @ViewBuilder
+    private func homeTile(_ s: Snapshot) -> some View {
         ZStack(alignment: .topTrailing) {
             if s.paired {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(spacing: 10) {
                     Image(systemName: "plus")
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(Brand.cobalt)
-                        .frame(width: 52, height: 52)
+                        .frame(width: 44, height: 44)
                         .background(Circle().fill(.white))
-                    Spacer(minLength: 0)
                     Text(s.strings.addExpense)
-                        .font(Brand.font(20, .bold))
+                        .font(Brand.font(15, .bold))
                         .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Text(s.strings.notPaired)
                     .font(Brand.font(15, .semibold))
@@ -47,6 +81,6 @@ struct ObojeQuickExpenseWidget: Widget {
         }
         .configurationDisplayName("Quick expense")
         .description("Add an expense in one tap.")
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .accessoryCircular, .accessoryRectangular])
     }
 }

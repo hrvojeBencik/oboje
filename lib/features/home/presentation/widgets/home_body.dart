@@ -74,7 +74,7 @@ class HomeBody extends StatelessWidget {
               const SizedBox(height: AppSpacing.space4),
               const HomeRecapSection(),
               if (context.isSolo) const HomeInviteCard(),
-              HomeSpendHero(
+              HomeSpendHeroSection(
                 summary: data.monthSpend,
                 currency: data.currency,
                 // Index 2 is Money in `HomeShellScreen`'s tabs.

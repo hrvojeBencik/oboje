@@ -6,44 +6,39 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_cobalt"
     android:clipToOutline="true"
-    android:padding="16dp">
-
-    <ImageView
-        android:layout_width="20dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|end"
-        android:adjustViewBounds="true"
-        android:alpha="0.9"
-        android:contentDescription="@null"
-        android:importantForAccessibility="no"
-        android:src="@drawable/widget_mark" />
+    android:padding="6dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical">
 
         <ImageView
-            android:layout_width="52dp"
-            android:layout_height="52dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:background="@drawable/widget_disc"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
-            android:padding="12dp"
+            android:padding="8dp"
             android:src="@drawable/ic_widget_plus" />
 
         <TextView
             android:text="@string/widget_preview_add_expense"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="16dp"
+            android:layout_marginTop="4dp"
+            android:autoSizeMaxTextSize="12sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:fontFamily="@font/schibsted_grotesk"
-            android:gravity="bottom"
+            android:gravity="center"
             android:includeFontPadding="false"
-            android:maxLines="2"
+            android:maxLines="1"
             android:textColor="@color/widget_on_cobalt"
-            android:textSize="20sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 </FrameLayout>
