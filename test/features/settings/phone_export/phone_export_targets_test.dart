@@ -24,6 +24,27 @@ const DeviceCalendarInfo _icloud = DeviceCalendarInfo(
   accountType: 'caldav',
   accountName: 'iCloud',
 );
+// How iOS lists a Google account: CalDAV, named "Gmail"; the primary
+// calendar carries the address.
+const DeviceCalendarInfo _iosGoogle = DeviceCalendarInfo(
+  id: 'ig',
+  name: 'me@gmail.com',
+  accountType: 'caldav',
+  accountName: 'Gmail',
+);
+const DeviceCalendarInfo _iosGoogleOther = DeviceCalendarInfo(
+  id: 'ig2',
+  name: 'Family',
+  accountType: 'caldav',
+  accountName: 'Gmail',
+);
+const DeviceCalendarInfo _googleReadOnly = DeviceCalendarInfo(
+  id: 'gr',
+  name: 'Holidays',
+  accountType: 'com.google',
+  accountName: 'me@gmail.com',
+  readOnly: true,
+);
 const DeviceCalendarInfo _local = DeviceCalendarInfo(
   id: 'l',
   name: 'Calendar',
@@ -55,9 +76,23 @@ void main() {
       current: current,
     );
 
-    test('iPhone: a new Oboje calendar', () {
+    test('iPhone: the Google calendar when there is one (a new calendar '
+        'would land in iCloud, out of Google Calendar), else a new one', () {
+      final PhoneExportTarget google = pick(const [
+        _icloud,
+        _iosGoogleOther,
+        _iosGoogle,
+      ], TargetPlatform.iOS);
+      expect((google as ExistingCalendar).calendarId, 'ig');
       expect(
-        pick(const [_google, _icloud], TargetPlatform.iOS),
+        pick(const [_icloud], TargetPlatform.iOS),
+        isA<NewObojeCalendar>(),
+      );
+    });
+
+    test('a read-only Google calendar is never the first choice', () {
+      expect(
+        pick(const [_googleReadOnly, _icloud], TargetPlatform.iOS),
         isA<NewObojeCalendar>(),
       );
     });
@@ -82,7 +117,7 @@ void main() {
       );
       expect((current as ExistingCalendar).calendarId, 'i');
       expect(
-        pick(const [_google], TargetPlatform.iOS, current: 'gone'),
+        pick(const [_icloud], TargetPlatform.iOS, current: 'gone'),
         isA<NewObojeCalendar>(),
       );
     });

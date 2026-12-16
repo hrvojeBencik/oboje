@@ -99,7 +99,11 @@ void main() {
     expect(source.requestCalls, 1);
     expect(find.byKey(const Key('phoneExportPicker')), findsOneWidget);
     expect(find.text('New calendar “Oboje”'), findsOneWidget);
-    expect(find.text('Only on this phone'), findsOneWidget);
+    expect(
+      find.textContaining('Not shown in Google Calendar'),
+      findsOneWidget,
+      reason: 'a new calendar never lives in the Google account',
+    );
     expect(find.text('me@gmail.com'), findsOneWidget);
     expect(find.text('Holidays'), findsNothing, reason: 'read-only');
     expect(pickerRow(tester, 'phoneExportTarget:g').selected, isTrue);
@@ -118,12 +122,56 @@ void main() {
     );
   });
 
-  testWidgets('on iPhone a new "Oboje" calendar is the first choice', (
-    tester,
-  ) async {
+  testWidgets('on iPhone the Google calendar is the first choice, so the '
+      'events reach Google Calendar', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     usePlus(plus: true);
-    source.currentAccess = DeviceCalendarAccess.granted;
+    source
+      ..currentAccess = DeviceCalendarAccess.granted
+      ..phoneCalendars = const <DeviceCalendarInfo>[
+        DeviceCalendarInfo(
+          id: 'home',
+          name: 'Home',
+          accountType: 'caldav',
+          accountName: 'iCloud',
+          isPrimary: true,
+        ),
+        DeviceCalendarInfo(
+          id: 'ig',
+          name: 'me@gmail.com',
+          accountType: 'caldav',
+          accountName: 'Gmail',
+        ),
+      ];
+    await pump(tester);
+    await tapSwitch(tester);
+    await tester.tap(find.byKey(const Key('phoneExportContinue')));
+    await tester.pumpAndSettle();
+
+    expect(pickerRow(tester, 'phoneExportTarget:ig').selected, isTrue);
+    expect(find.textContaining('Not shown in Google Calendar'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('phoneExportUse')));
+    await tester.pumpAndSettle();
+
+    expect(source.writes, isNot(contains('createCalendar:Oboje')));
+    expect((await store.read()).exportCalendarId, 'ig');
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('on iPhone without a Google account a new "Oboje" calendar is '
+      'the first choice', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    usePlus(plus: true);
+    source
+      ..currentAccess = DeviceCalendarAccess.granted
+      ..phoneCalendars = const <DeviceCalendarInfo>[
+        DeviceCalendarInfo(
+          id: 'home',
+          name: 'Home',
+          accountType: 'caldav',
+          accountName: 'iCloud',
+        ),
+      ];
     await pump(tester);
     await tapSwitch(tester);
     await tester.tap(find.byKey(const Key('phoneExportContinue')));
@@ -131,6 +179,7 @@ void main() {
 
     expect(pickerRow(tester, 'phoneExportNew').selected, isTrue);
     expect(find.text('Only on this phone'), findsNothing);
+    expect(find.text("Keeps Oboje's events together"), findsOneWidget);
     await tester.tap(find.byKey(const Key('phoneExportUse')));
     await tester.pumpAndSettle();
 
@@ -145,6 +194,9 @@ void main() {
     usePlus(plus: true);
     source
       ..currentAccess = DeviceCalendarAccess.granted
+      ..phoneCalendars = const <DeviceCalendarInfo>[
+        DeviceCalendarInfo(id: 'home', name: 'Home', accountName: 'iCloud'),
+      ]
       ..failNext['createCalendar'] = DeviceCalendarFailureKind.unavailable;
     await pump(tester);
     await tapSwitch(tester);
@@ -234,6 +286,64 @@ void main() {
         recorded.where((r) => r.type == AnalyticsEvent.phoneCalendarResumed),
         hasLength(1),
       );
+    });
+
+    testWidgets('events in a calendar Google cannot see: says so and moves '
+        'them to the Google calendar', (tester) async {
+      usePlus(plus: true);
+      source.phoneCalendars = const <DeviceCalendarInfo>[
+        DeviceCalendarInfo(
+          id: 'g',
+          name: 'Personal',
+          accountType: 'com.google',
+          accountName: 'me@gmail.com',
+          isPrimary: true,
+        ),
+        DeviceCalendarInfo(
+          id: 'oboje',
+          name: 'Oboje',
+          accountType: 'caldav',
+          accountName: 'iCloud',
+        ),
+      ];
+      store.saved = const DeviceCalendarPrefs(
+        exportEnabled: true,
+        exportCalendarId: 'oboje',
+        exportCalendarCreatedByApp: true,
+      );
+      await pump(tester);
+
+      expect(find.byKey(const Key('phoneExportNotInGoogle')), findsOneWidget);
+      expect(find.textContaining('“Oboje”'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('phoneExportMoveToGoogle')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('phoneExportPicker')), findsOneWidget);
+      expect(pickerRow(tester, 'phoneExportTarget:g').selected, isTrue);
+
+      await tester.tap(find.byKey(const Key('phoneExportUse')));
+      for (int i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      expect((await store.read()).exportCalendarId, 'g');
+      expect(find.byKey(const Key('phoneExportNotInGoogle')), findsNothing);
+    });
+
+    testWidgets('events already in Google: no notice', (tester) async {
+      usePlus(plus: true);
+      store.saved = const DeviceCalendarPrefs(
+        exportEnabled: true,
+        exportCalendarId: 'g',
+      );
+      await pump(tester);
+
+      expect(find.text('Calendar: Personal · 0 events'), findsOneWidget);
+      expect(find.byKey(const Key('phoneExportNotInGoogle')), findsNothing);
     });
 
     testWidgets('without Plus it says it is waiting', (tester) async {

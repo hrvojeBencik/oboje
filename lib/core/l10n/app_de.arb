@@ -833,5 +833,11 @@
   "csvTypeFundWithdrawal": "Entnahme aus Sparziel",
   "csvYes": "Ja",
   "csvNo": "Nein",
-  "trendsTooNewCaption": "Dein Verlauf füllt sich mit jedem Monat"
+  "trendsTooNewCaption": "Dein Verlauf füllt sich mit jedem Monat",
+  "phoneExportNewCalendarNotGoogle": "Erscheint nicht in Google Kalender. Wähle dafür unten einen Google-Kalender.",
+  "phoneExportNotInGoogle": "Oboje-Termine landen in „{name}“, den Google Kalender nicht anzeigt. Wähle einen Google-Kalender, um sie auch dort zu sehen.",
+  "phoneExportMoveToGoogle": "Google-Kalender verwenden",
+  "calendarSyncTooltip": "Mit deinem Kalender synchronisieren",
+  "calendarSyncSheetTitle": "Kalender-Sync",
+  "calendarSyncSheetHint": "Zeig die Kalender deines Handys in Oboje und füge Oboje-Termine zu Google, iCloud oder einem anderen Kalender auf diesem Handy hinzu. Änderungen dort kommen zurück zu Oboje."
 }

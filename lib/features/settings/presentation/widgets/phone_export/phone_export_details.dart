@@ -8,11 +8,13 @@ import '../../../../../core/theme/theme.dart';
 import '../../../../calendar/domain/phone_sync/phone_sync_models.dart';
 import '../../../../calendar/presentation/bloc/phone_export_cubit.dart';
 import 'phone_export_flow.dart';
+import 'phone_export_not_in_google_notice.dart';
 import 'phone_export_paused_notice.dart';
 import 'phone_export_status_row.dart';
 
 /// While the export is on: a paused notice or "waiting for Plus" when that
-/// applies, and the status row with "Sync now".
+/// applies, a word when Google Calendar cannot see the chosen calendar,
+/// and the status row with "Sync now".
 class PhoneExportDetails extends StatelessWidget {
   const PhoneExportDetails({
     super.key,
@@ -51,6 +53,22 @@ class PhoneExportDetails extends StatelessWidget {
             reason: paused,
             onAction: () =>
                 unawaited(run(() => resumePhoneExport(context, cubit, paused))),
+          ),
+        ],
+        if (state.notInGoogle && !waiting && paused == null) ...[
+          divider,
+          PhoneExportNotInGoogleNotice(
+            calendarName: state.calendarName ?? '',
+            onMove: () => unawaited(
+              run(
+                () => choosePhoneExportCalendar(
+                  context,
+                  cubit,
+                  current: state.status.calendarId,
+                  preferGoogle: true,
+                ),
+              ),
+            ),
           ),
         ],
         divider,

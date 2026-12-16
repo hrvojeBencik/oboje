@@ -1848,5 +1848,17 @@
   "csvNo": "No",
   "@csvNo": {"description": "CSV value when no receipt is attached."},
   "trendsTooNewCaption": "Your trend fills in as the months go by",
-  "@trendsTooNewCaption": {"description": "Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet."}
+  "@trendsTooNewCaption": {"description": "Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet."},
+  "phoneExportNewCalendarNotGoogle": "Not shown in Google Calendar. To see Oboje's events there, pick a Google calendar below.",
+  "@phoneExportNewCalendarNotGoogle": {"description": "Caption under the 'New calendar' option when the phone has a Google account: a new calendar can't live in Google, so Google Calendar won't show it."},
+  "phoneExportNotInGoogle": "Oboje's events go to “{name}”, which Google Calendar doesn't show. Use a Google calendar to see them there too.",
+  "@phoneExportNotInGoogle": {"description": "Settings notice while Oboje's events go to a calendar outside the phone's Google account (e.g. the 'Oboje' calendar in iCloud). {name} is that calendar's name.", "placeholders": {"name": {"type": "String"}}},
+  "phoneExportMoveToGoogle": "Use a Google calendar",
+  "@phoneExportMoveToGoogle": {"description": "Button under phoneExportNotInGoogle: opens the calendar picker with the Google calendar selected."},
+  "calendarSyncTooltip": "Sync with your calendar",
+  "@calendarSyncTooltip": {"description": "Tooltip of the sync button in the Calendar tab's header."},
+  "calendarSyncSheetTitle": "Calendar sync",
+  "@calendarSyncSheetTitle": {"description": "Title of the sheet the Calendar tab's sync button opens (phone calendar settings)."},
+  "calendarSyncSheetHint": "Show your phone's calendars in Oboje, and add Oboje's events to Google, iCloud or another calendar on this phone. Changes made there come back to Oboje.",
+  "@calendarSyncSheetHint": {"description": "Caption at the top of the calendar sync sheet."}
 }

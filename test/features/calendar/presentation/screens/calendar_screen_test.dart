@@ -115,6 +115,27 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('the sync button opens the phone calendar settings, with '
+      'both the calendars to show and "Add Oboje events"', (tester) async {
+    useTallSurface(tester);
+    await pumpCalendar(tester);
+
+    expect(find.byKey(const Key('calendarSyncButton')), findsOneWidget);
+    expect(find.byIcon(Icons.sync_disabled), findsOneWidget);
+    await tester.tap(find.byKey(const Key('calendarSyncButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('phoneCalendarsSheet')), findsOneWidget);
+    expect(find.text('Calendar sync'), findsOneWidget);
+    expect(
+      find.byKey(const Key('settingsPhoneCalendarsSwitch')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('phoneExportSwitch')), findsOneWidget);
+
+    await disposeTree(tester);
+  });
+
   Key dayKey(DateTime d) => Key('weekStripDay-${d.year}-${d.month}-${d.day}');
 
   testWidgets('month toggle expands the strip; tapping a day filters the '

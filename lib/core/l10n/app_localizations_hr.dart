@@ -3133,4 +3133,26 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get trendsTooNewCaption => 'Trend će se popuniti kako mjeseci prolaze';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'Ne vidi se u Google kalendaru. Za to odaberi Google kalendar ispod.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Događaji iz Oboje idu u „$name”, koji Google kalendar ne prikazuje. Odaberi Google kalendar da ih vidiš i tamo.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Koristi Google kalendar';
+
+  @override
+  String get calendarSyncTooltip => 'Sinkroniziraj s kalendarom';
+
+  @override
+  String get calendarSyncSheetTitle => 'Sinkronizacija kalendara';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Prikaži kalendare s mobitela u Oboje i dodaj događaje iz Oboje u Google, iCloud ili drugi kalendar na ovom mobitelu. Promjene napravljene tamo vraćaju se u Oboje.';
 }

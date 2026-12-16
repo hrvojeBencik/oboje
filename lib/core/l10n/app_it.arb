@@ -833,5 +833,11 @@
   "csvTypeFundWithdrawal": "Prelievo dal fondo",
   "csvYes": "Sì",
   "csvNo": "No",
-  "trendsTooNewCaption": "L’andamento si completa mese dopo mese"
+  "trendsTooNewCaption": "L’andamento si completa mese dopo mese",
+  "phoneExportNewCalendarNotGoogle": "Non compare in Google Calendar. Per vederli lì, scegli un calendario Google qui sotto.",
+  "phoneExportNotInGoogle": "Gli eventi di Oboje vanno in “{name}”, che Google Calendar non mostra. Usa un calendario Google per vederli anche lì.",
+  "phoneExportMoveToGoogle": "Usa un calendario Google",
+  "calendarSyncTooltip": "Sincronizza con il tuo calendario",
+  "calendarSyncSheetTitle": "Sincronizzazione calendario",
+  "calendarSyncSheetHint": "Mostra i calendari del telefono in Oboje e aggiungi gli eventi di Oboje a Google, iCloud o un altro calendario di questo telefono. Le modifiche fatte lì tornano in Oboje."
 }

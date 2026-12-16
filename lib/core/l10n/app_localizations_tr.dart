@@ -3074,4 +3074,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trendsTooNewCaption => 'Eğilimin aylar geçtikçe dolacak';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'Google Takvim\'de görünmez. Orada görmek için aşağıdan bir Google takvimi seç.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Oboje etkinlikleri Google Takvim\'in göstermediği “$name” takvimine gidiyor. Orada da görmek için bir Google takvimi kullan.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Google takvimi kullan';
+
+  @override
+  String get calendarSyncTooltip => 'Takviminle eşitle';
+
+  @override
+  String get calendarSyncSheetTitle => 'Takvim eşitleme';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Telefonundaki takvimleri Oboje\'de göster ve Oboje etkinliklerini bu telefondaki Google, iCloud veya başka bir takvime ekle. Orada yapılan değişiklikler Oboje\'ye geri gelir.';
 }

@@ -55,10 +55,11 @@ List<PhoneCalendarGroup> groupPhoneCalendars(
   ];
 }
 
-/// The picker's first choice. iOS: a new "Oboje" calendar (in iCloud when
-/// there is one). Android: the primary Google calendar, so the events
-/// reach the user's other devices; a new calendar there lives only on the
-/// phone. [current] (moving the export) wins.
+/// The picker's first choice: the primary Google calendar when the phone
+/// has a Google account (on iPhone and Android), so the events reach
+/// Google Calendar on every device. A new "Oboje" calendar can never live
+/// in a Google account (it lands in iCloud, or only on the phone), so it is
+/// the first choice only without one. [current] (moving the export) wins.
 PhoneExportTarget defaultPhoneExportTarget(
   List<DeviceCalendarInfo> calendars, {
   required TargetPlatform platform,
@@ -68,12 +69,7 @@ PhoneExportTarget defaultPhoneExportTarget(
       calendars.any((DeviceCalendarInfo c) => c.id == current)) {
     return ExistingCalendar(current);
   }
-  if (platform == TargetPlatform.android) {
-    for (final DeviceCalendarInfo c in calendars) {
-      if (c.isPrimary && c.account == DeviceCalendarAccount.google) {
-        return ExistingCalendar(c.id);
-      }
-    }
-  }
+  final DeviceCalendarInfo? google = googleExportCalendar(calendars);
+  if (google != null) return ExistingCalendar(google.id);
   return const NewObojeCalendar();
 }

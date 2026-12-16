@@ -25,7 +25,9 @@ Future<void> turnOnPhoneExport(
   if (context.mounted) await choosePhoneExportCalendar(context, cubit);
 }
 
-/// Picks the calendar and turns the export on there (or moves it). A
+/// Picks the calendar and turns the export on there (or moves it);
+/// [preferGoogle] (moving out of a calendar Google cannot see) starts on
+/// the Google calendar instead of the current one. A
 /// calendar the phone cannot create, or one that takes no events, opens
 /// the picker again with a word of explanation. Needs Plus (the paywall
 /// otherwise): without it a move would only remove the copies.
@@ -33,6 +35,7 @@ Future<void> choosePhoneExportCalendar(
   BuildContext context,
   PhoneExportCubit cubit, {
   String? current,
+  bool preferGoogle = false,
 }) async {
   if (!await requirePlus(context, PlusFeature.phoneCalendars)) return;
   if (!context.mounted) return;
@@ -49,6 +52,7 @@ Future<void> choosePhoneExportCalendar(
       calendars: calendars,
       current: current,
       createFailed: createFailed,
+      preferGoogle: preferGoogle,
     );
     if (target == null || !context.mounted) return;
     switch (await cubit.choose(target)) {

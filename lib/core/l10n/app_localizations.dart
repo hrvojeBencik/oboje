@@ -5123,6 +5123,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your trend fills in as the months go by'**
   String get trendsTooNewCaption;
+
+  /// Caption under the 'New calendar' option when the phone has a Google account: a new calendar can't live in Google, so Google Calendar won't show it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown in Google Calendar. To see Oboje\'s events there, pick a Google calendar below.'**
+  String get phoneExportNewCalendarNotGoogle;
+
+  /// Settings notice while Oboje's events go to a calendar outside the phone's Google account (e.g. the 'Oboje' calendar in iCloud). {name} is that calendar's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje\'s events go to “{name}”, which Google Calendar doesn\'t show. Use a Google calendar to see them there too.'**
+  String phoneExportNotInGoogle(String name);
+
+  /// Button under phoneExportNotInGoogle: opens the calendar picker with the Google calendar selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a Google calendar'**
+  String get phoneExportMoveToGoogle;
+
+  /// Tooltip of the sync button in the Calendar tab's header.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your calendar'**
+  String get calendarSyncTooltip;
+
+  /// Title of the sheet the Calendar tab's sync button opens (phone calendar settings).
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar sync'**
+  String get calendarSyncSheetTitle;
+
+  /// Caption at the top of the calendar sync sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your phone\'s calendars in Oboje, and add Oboje\'s events to Google, iCloud or another calendar on this phone. Changes made there come back to Oboje.'**
+  String get calendarSyncSheetHint;
 }
 
 class _AppLocalizationsDelegate
