@@ -27,6 +27,11 @@ jobs:
       - run: flutter gen-l10n
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
+      - name: Write GoogleService-Info.plist from secret
+        env: { GOOGLE_SERVICE_INFO_PLIST_BASE64: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}" }
+        run: |
+          test -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64" || { echo "::error::Secret GOOGLE_SERVICE_INFO_PLIST_BASE64 is not set"; exit 1; }
+          echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > ios/Runner/GoogleService-Info.plist
       - run: flutter build ios --no-codesign --dart-define-from-file=env/dev.json
 
   build-android:
@@ -39,4 +44,9 @@ jobs:
       - run: flutter gen-l10n
       - run: dart run build_runner build --delete-conflicting-outputs
       - run: printf '{"SUPABASE_URL":"https://example.supabase.co","SUPABASE_ANON_KEY":"ci"}' > env/dev.json
+      - name: Write google-services.json from secret
+        env: { GOOGLE_SERVICES_JSON_BASE64: "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" }
+        run: |
+          test -n "$GOOGLE_SERVICES_JSON_BASE64" || { echo "::error::Secret GOOGLE_SERVICES_JSON_BASE64 is not set"; exit 1; }
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
       - run: flutter build apk --debug --dart-define-from-file=env/dev.json
