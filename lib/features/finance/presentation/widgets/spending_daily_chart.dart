@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/theme.dart';
 
 /// A small bar chart of spending per day of the month, drawn with a
-/// [CustomPainter]. [todayIndex] (0-based) marks today with the full accent
-/// and a dot under the bar; pass `null` for a past month. Bars grow from the
+/// [CustomPainter]. Bars are the accent, the month's biggest day stands out
+/// in the amber chart hue, and [todayIndex] (0-based) marks today with the
+/// full accent and a dot under the bar; pass `null` for a past month. Bars grow from the
 /// baseline (`duration-slow`, `ease-standard`), re-growing when
 /// [animationKey] changes; with Reduce Motion they are drawn in full.
 class SpendingDailyChart extends StatelessWidget {
@@ -42,8 +43,9 @@ class SpendingDailyChart extends StatelessWidget {
             painter: _DailyPainter(
               byDay: byDay,
               todayIndex: todayIndex,
-              barColor: c.accent.withValues(alpha: 0.4),
+              barColor: c.accent.withValues(alpha: 0.62),
               todayColor: c.accent,
+              peakColor: AppChartPalette.forRank(c, 2),
               baselineColor: c.line,
               progress: progress,
             ),
@@ -60,6 +62,7 @@ class _DailyPainter extends CustomPainter {
     required this.todayIndex,
     required this.barColor,
     required this.todayColor,
+    required this.peakColor,
     required this.baselineColor,
     required this.progress,
   });
@@ -68,6 +71,7 @@ class _DailyPainter extends CustomPainter {
   final int? todayIndex;
   final Color barColor;
   final Color todayColor;
+  final Color peakColor;
   final Color baselineColor;
   final double progress;
 
@@ -79,6 +83,7 @@ class _DailyPainter extends CustomPainter {
     final double slot = size.width / byDay.length;
     final double barWidth = (slot * 0.62).clamp(2.0, 12.0);
     final int peak = byDay.fold<int>(0, (int m, int v) => v > m ? v : m);
+    final int peakIndex = byDay.indexOf(peak);
 
     canvas.drawLine(
       Offset(0, chartHeight),
@@ -98,7 +103,12 @@ class _DailyPainter extends CustomPainter {
           topLeft: Radius.circular(barWidth / 2),
           topRight: Radius.circular(barWidth / 2),
         );
-        canvas.drawRRect(bar, Paint()..color = isToday ? todayColor : barColor);
+        final Color color = isToday
+            ? todayColor
+            : i == peakIndex
+            ? peakColor
+            : barColor;
+        canvas.drawRRect(bar, Paint()..color = color);
       }
       if (isToday) {
         canvas.drawCircle(
@@ -116,6 +126,7 @@ class _DailyPainter extends CustomPainter {
       old.todayIndex != todayIndex ||
       old.barColor != barColor ||
       old.todayColor != todayColor ||
+      old.peakColor != peakColor ||
       old.baselineColor != baselineColor ||
       old.byDay.length != byDay.length ||
       !_same(old.byDay, byDay);

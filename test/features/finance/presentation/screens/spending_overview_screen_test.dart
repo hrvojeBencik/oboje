@@ -218,7 +218,7 @@ void main() {
     expect(shareBars, findsWidgets);
     for (final Element e in shareBars.evaluate()) {
       final Size size = tester.getSize(find.byWidget(e.widget));
-      expect(size.height, 4);
+      expect(size.height, 6);
       expect(size.width, greaterThan(0));
     }
 

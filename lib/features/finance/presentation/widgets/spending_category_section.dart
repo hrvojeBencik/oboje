@@ -16,6 +16,7 @@ import '../bloc/add_transaction_prefill.dart';
 import '../bloc/spending_overview_cubit.dart';
 import '../bloc/spending_overview_state.dart';
 import 'add_transaction_sheet.dart';
+import 'category_monogram.dart';
 import 'spending_donut.dart';
 import 'spending_format.dart';
 import 'transaction_row.dart';
@@ -142,15 +143,13 @@ class _CategoryRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                        ),
+                      CategoryMonogram(
+                        name: name,
+                        size: 32,
+                        background: color.withValues(alpha: 0.18),
+                        foreground: color,
                       ),
-                      const SizedBox(width: AppSpacing.space2),
+                      const SizedBox(width: AppSpacing.space3),
                       Expanded(
                         child: Text(
                           name,
@@ -162,7 +161,7 @@ class _CategoryRow extends StatelessWidget {
                       const SizedBox(width: AppSpacing.space2),
                       AppTabularText(
                         formatMoney(spend.amount, currency: currency),
-                        style: context.textStyles.body.copyWith(
+                        style: context.textStyles.bodyLg.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -171,11 +170,13 @@ class _CategoryRow extends StatelessWidget {
                   const SizedBox(height: AppSpacing.space2),
                   Row(
                     children: [
+                      // Lines the bar up with the name, past the monogram.
+                      const SizedBox(width: 32 + AppSpacing.space3),
                       Expanded(
                         child: _ThinBar(
                           fraction: share,
                           color: color,
-                          track: c.surfaceAlt,
+                          track: color.withValues(alpha: 0.14),
                           animationKey: state.month,
                         ),
                       ),
@@ -185,7 +186,10 @@ class _CategoryRow extends StatelessWidget {
                         child: Text(
                           '${spend.sharePercent}%',
                           textAlign: TextAlign.end,
-                          style: context.textStyles.caption,
+                          style: context.textStyles.caption.copyWith(
+                            color: color,
+                            fontWeight: FontWeight.w700,
+                          ),
                           semanticsLabel: l10n.overviewCategorySemantics(
                             name,
                             spend.sharePercent,
@@ -264,7 +268,7 @@ class _Expenses extends StatelessWidget {
   }
 }
 
-/// A 4px bar: [fraction] of the track filled, growing in once.
+/// A 6px bar: [fraction] of the track filled, growing in once.
 class _ThinBar extends StatelessWidget {
   const _ThinBar({
     required this.fraction,
@@ -284,7 +288,7 @@ class _ThinBar extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.radiusPill),
       child: SizedBox(
-        height: 4,
+        height: 6,
         child: ColoredBox(
           color: track,
           child: TweenAnimationBuilder<double>(

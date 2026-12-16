@@ -90,11 +90,11 @@ class _TrendsCanvas extends StatelessWidget {
         focusMonth: trends.focusMonth,
         currentMonth: trends.currentMonth,
         average: trends.average,
-        barColor: c.accent.withValues(alpha: 0.36),
+        barColor: c.accent.withValues(alpha: 0.55),
         highlightColor: c.accent,
         stubColor: c.line,
         baselineColor: c.line,
-        averageLineColor: c.textMuted.withValues(alpha: 0.65),
+        averageLineColor: AppChartPalette.forRank(c, 2),
         progress: progress,
       ),
     );

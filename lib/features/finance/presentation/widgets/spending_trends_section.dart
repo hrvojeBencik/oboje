@@ -171,7 +171,11 @@ class _TrendsCaption extends StatelessWidget {
               formatMoney(trends.average, currency: currency),
             ),
             key: const Key('trendsAverageLabel'),
-            style: context.textStyles.caption,
+            // Matches the dashed average line, so it reads as its legend.
+            style: context.textStyles.caption.copyWith(
+              color: AppChartPalette.forRank(c, 2),
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ],
