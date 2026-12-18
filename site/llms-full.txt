@@ -1,0 +1,104 @@
+# Oboje: shared lists, money and calendar for couples
+
+> Oboje is a shared app for couples: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. Free on iPhone and Android, no ads. One Oboje Plus subscription covers both partners.
+
+Website: https://oboje.app/
+iPhone: https://apps.apple.com/app/id6835644050
+Android: https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje
+Contact: support@oboje.app
+Made by: Hrvoje Bencik, an independent developer in Serbia
+Languages: English, Croatian, German, Spanish, French, Italian, Portuguese, Turkish
+
+## The problem it solves
+
+Couples run their home in a chat: "Did you get milk?", "Who paid for dinner on Friday?", "Is your mum's thing this Saturday?". Oboje puts the lists, the spending and the plans in one place that both phones see.
+
+## How it works
+
+1. Each partner downloads Oboje and signs in with Apple, Google or email.
+2. One partner creates a one-time invite code; the other enters it. Codes work once and expire after 24 hours.
+3. Anything one partner adds shows up on the other phone right away. iPhone and Android can be mixed.
+
+## Features
+
+### Shared lists
+Groceries, to-dos, wish lists, trip packing. When one partner ticks something off, the other sees it right away, along with who did it.
+- Shopping mode shows what is left and what is already in the cart
+- Templates for weekly groceries, trips and hosting
+- Often-added items, one tap away
+
+### Shared expenses
+Log what you spend together in a few taps. Pick a category, note who paid, and see where your money goes every month.
+- Rent, bills and subscriptions tracked as recurring payments
+- Monthly spending by category
+- Receipt photos (Plus)
+
+### Savings goals
+A holiday, a new sofa, a rainy-day fund. Both partners add deposits and watch the goal fill up.
+- Shows how much to save each month to reach the target date
+- Every deposit shows who made it
+
+### Shared calendar
+Dates, appointments, chores and anniversaries in one calendar, with reminders on both phones.
+- Repeating events (gym, bins, Sunday lunch)
+- Optionally shows the phone's own calendar alongside, read-only and never uploaded (Plus)
+
+### Also
+- Works offline: in a shop basement or on a plane; syncs when back online
+- Recent activity: see what your partner added, ticked or paid
+- Home-screen widgets: shopping list, this month's spending, next dates (Plus)
+- Subscriptions in view: every bill and subscription that goes out each month
+
+## Common uses
+
+Weekly groceries, moving in together, planning a trip, hosting dinner, a monthly budget, saving for a holiday, wedding planning, Christmas gifts.
+
+## Pricing
+
+Free, forever, for both partners:
+- Unlimited shared lists and templates
+- Shared expenses, categories and who paid
+- Recurring bills and subscriptions
+- One savings goal
+- Shared calendar and reminders
+- Works offline
+
+Oboje Plus, EUR 3.99 per month or EUR 29.99 per year, with a 7-day free trial. One subscription covers both partners. Adds:
+- Photos on items and receipts
+- List budgets
+- Monthly spending overview
+- More than one savings goal
+- Home-screen widgets
+- Phone calendars alongside
+- Alternative app icons
+
+## Privacy
+
+- No ads, and no ad SDKs in the app
+- No tracking across apps or websites; data is never sold or rented
+- What a couple shares is visible only to the two of them
+- The account can be deleted at any time from inside the app
+- Oboje is paid for by people who choose Plus, not by advertisers
+
+## FAQ
+
+Do we both need to install Oboje?
+Yes. Each partner installs the app and signs in, then connects with a one-time invite code.
+
+Can one of us use iPhone and the other Android?
+Yes. Oboje keeps both phones in sync.
+
+Is Oboje free?
+Yes. Shared lists, expenses, a savings goal and the shared calendar are free. Plus is optional; one subscription covers both partners.
+
+Who can see what we add?
+Only the two of you.
+
+Does Oboje work without internet?
+Yes. It keeps a copy on the phone and syncs when you are back online.
+
+Can I use Oboje with a roommate or family member?
+Yes. Oboje is made for any two people who share a home, money or plans.
+
+What happens if we disconnect?
+You can disconnect in Settings. The shared data stays readable for both of you in the archived partnership, and you can connect with someone new.
