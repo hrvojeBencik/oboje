@@ -27,7 +27,7 @@ Couples spread shared life over chat threads, notes apps, spreadsheets and two s
 ## Constraints
 - Platforms: iOS and Android phones (+ home-screen widgets, Siri / App Shortcuts, Android shortcuts).
 - Live app: every DB change is an additive migration applied to production Supabase; never break the previous app version still installed on phones.
-- Compliance: GDPR (controller in Serbia, not EU → Art. 27 EU representative needed), Serbian DPA, App Store and Play policies (account deletion, Sign in with Apple revocation, Data safety / privacy labels).
+- Compliance: GDPR (controller in Serbia, not EU; Art. 27 EU representative deferred, owner accepted the risk 2026-12-20), Serbian DPA, App Store and Play policies (account deletion, Sign in with Apple revocation, Data safety / privacy labels).
 - Budget: solo owner; Supabase, Firebase (FCM only), RevenueCat, Sentry, Cloudflare Workers (site) on free/low tiers.
 - Every feature ships with Pulse analytics events and a test for them.
 
@@ -41,5 +41,4 @@ Flutter 3.47.2 (Dart ^3.13.2), BLoC/Cubit, get_it + injectable, auto_route, free
 
 ## Open questions
 - Numeric targets for retention and Plus conversion (owner has none yet; set after 1.1 data).
-- EU representative (GDPR Art. 27): who, and the placeholder in the privacy policy.
-- Play Data safety: "Device or other IDs" needs the Analytics purpose before 1.1 goes out.
+- EU representative (GDPR Art. 27): deferred; appoint one (e.g. Prighter, about €350/year) once Oboje earns meaningfully in the EU, then add a section to `site/privacy/`.
