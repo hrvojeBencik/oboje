@@ -71,11 +71,15 @@ class FakePartnershipRepository implements PartnershipRepository {
     return refreshed;
   }
 
-  /// Makes [setCurrency] throw `PairingFailure(failWith)` while set.
+  /// Makes [setCurrency] and [setMonthlyBudget] throw `PairingFailure(failWith)` while set.
   String? failWith;
 
   /// Currencies passed to [setCurrency], in order.
   final List<String> setCurrencyCalls = <String>[];
+
+  /// Monthly budget limits (minor units, or `null` to clear) passed to
+  /// [setMonthlyBudget], in order.
+  final List<int?> setMonthlyBudgetCalls = <int?>[];
 
   @override
   Future<void> setCurrency(String currency) async {
@@ -85,6 +89,19 @@ class FakePartnershipRepository implements PartnershipRepository {
     final Partnership? current = _current;
     if (current == null) throw const PairingFailure('no_active_partnership');
     setCurrent(current.copyWith(currency: currency));
+  }
+
+  @override
+  Future<void> setMonthlyBudget(int? cents) async {
+    setMonthlyBudgetCalls.add(cents);
+    final String? code = failWith;
+    if (code != null) throw PairingFailure(code);
+    if (cents != null && cents <= 0) {
+      throw const PairingFailure('invalid_budget');
+    }
+    final Partnership? current = _current;
+    if (current == null) throw const PairingFailure('no_active_partnership');
+    setCurrent(current.copyWith(monthlyBudgetCents: cents));
   }
 
   @override

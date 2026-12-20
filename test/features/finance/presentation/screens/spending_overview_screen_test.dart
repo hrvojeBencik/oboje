@@ -12,6 +12,8 @@ import 'package:oboje_app/features/finance/domain/entities/category.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart';
 import 'package:oboje_app/features/finance/presentation/screens/spending_overview_screen.dart';
+import 'package:oboje_app/features/finance/presentation/widgets/spending_category_section.dart';
+import 'package:oboje_app/shared/widgets/app_empty_state.dart';
 
 void main() {
   setUp(() async {
@@ -115,9 +117,16 @@ void main() {
   ) async {
     await pumpScreen(tester);
 
-    expect(find.textContaining('No spending in'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppEmptyState),
+        matching: find.textContaining('No spending in'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Add expense'), findsOneWidget);
     expect(find.text('BY CATEGORY'), findsNothing);
+    expect(find.byKey(const Key('spendingTrendsSection')), findsOneWidget);
 
     await disposeTree(tester);
   });
@@ -139,8 +148,17 @@ void main() {
     // Rent (140) outranks Groceries (60): 70% and 30%.
     expect(find.text('70%'), findsOneWidget);
     expect(find.text('30%'), findsOneWidget);
-    final double rentY = tester.getTopLeft(find.text('Rent')).dy;
-    final double groceriesY = tester.getTopLeft(find.text('Groceries')).dy;
+    final Finder inCategories = find.byType(SpendingCategorySection);
+    final double rentY = tester
+        .getTopLeft(
+          find.descendant(of: inCategories, matching: find.text('Rent')),
+        )
+        .dy;
+    final double groceriesY = tester
+        .getTopLeft(
+          find.descendant(of: inCategories, matching: find.text('Groceries')),
+        )
+        .dy;
     expect(rentY, lessThan(groceriesY));
 
     await disposeTree(tester);
@@ -154,12 +172,16 @@ void main() {
 
     expect(find.text('Weekly shop'), findsNothing);
 
-    await tester.tap(find.text('Groceries'));
+    final Finder groceriesRow = find.descendant(
+      of: find.byType(SpendingCategorySection),
+      matching: find.text('Groceries'),
+    );
+    await tester.tap(groceriesRow);
     await tester.pumpAndSettle();
     expect(find.text('Weekly shop'), findsOneWidget);
     expect(find.text('Bakery'), findsOneWidget);
 
-    await tester.tap(find.text('Groceries'));
+    await tester.tap(groceriesRow);
     await tester.pumpAndSettle();
     expect(find.text('Weekly shop'), findsNothing);
 
@@ -183,14 +205,54 @@ void main() {
     await disposeTree(tester);
   });
 
+  testWidgets('the who-paid bar and the category share bars have a height', (
+    tester,
+  ) async {
+    await seed(tester);
+    await pumpScreen(tester);
+
+    final Finder shareBars = find.descendant(
+      of: find.byType(SpendingCategorySection),
+      matching: find.byType(FractionallySizedBox),
+    );
+    expect(shareBars, findsWidgets);
+    for (final Element e in shareBars.evaluate()) {
+      final Size size = tester.getSize(find.byWidget(e.widget));
+      expect(size.height, 6);
+      expect(size.width, greaterThan(0));
+    }
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('spendingWhoPaidBar')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final Finder segments = find.descendant(
+      of: find.byKey(const Key('spendingWhoPaidBar')),
+      matching: find.byType(ColoredBox),
+    );
+    expect(segments, findsWidgets);
+    for (final Element e in segments.evaluate()) {
+      final Size size = tester.getSize(find.byWidget(e.widget));
+      expect(size.height, 10);
+      expect(size.width, greaterThan(0));
+    }
+
+    await disposeTree(tester);
+  });
+
   testWidgets('does not overflow at text scale 2.0 on 360x640', (tester) async {
     await seed(tester);
     await pumpScreen(tester, textScale: 2, size: const Size(360, 640));
     expect(tester.takeException(), isNull);
 
-    await tester.ensureVisible(find.text('Groceries'));
+    final Finder groceriesRow = find.descendant(
+      of: find.byType(SpendingCategorySection),
+      matching: find.text('Groceries'),
+    );
+    await tester.ensureVisible(groceriesRow);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Groceries'));
+    await tester.tap(groceriesRow);
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, -2000));
     await tester.pumpAndSettle();

@@ -12,6 +12,10 @@ abstract class StoreDemo {
   /// the normal Home tab.
   static const String screen = String.fromEnvironment('STORE_DEMO_SCREEN');
 
+  /// `--dart-define=STORE_DEMO_PLUS=true`: the demo couple has Oboje Plus,
+  /// for screenshots and walkthroughs of the Plus features.
+  static const bool plus = bool.fromEnvironment('STORE_DEMO_PLUS');
+
   /// Language override (any supported language code, e.g. `de`) honoured only in demo mode; empty
   /// follows the device.
   static const String forceLocale = String.fromEnvironment('FORCE_LOCALE');

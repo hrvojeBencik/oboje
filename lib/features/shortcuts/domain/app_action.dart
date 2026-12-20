@@ -104,6 +104,20 @@ final class OpenFinanceAction extends AppAction {
   String toString() => 'OpenFinanceAction()';
 }
 
+/// Open the Home tab, from a thank-you push notification (`oboje://home`).
+final class OpenHomeAction extends AppAction {
+  const OpenHomeAction();
+
+  @override
+  bool operator ==(Object other) => other is OpenHomeAction;
+
+  @override
+  int get hashCode => (OpenHomeAction).hashCode;
+
+  @override
+  String toString() => 'OpenHomeAction()';
+}
+
 /// Open the event [eventId], or the Calendar tab when it is `null`, from a
 /// push notification.
 final class OpenCalendarAction extends AppAction {
@@ -120,6 +134,38 @@ final class OpenCalendarAction extends AppAction {
 
   @override
   String toString() => 'OpenCalendarAction(eventId: $eventId)';
+}
+
+/// Opens the weekly check-in (`oboje://checkin`, the Sunday notification).
+final class OpenCheckinAction extends AppAction {
+  const OpenCheckinAction();
+
+  @override
+  bool operator ==(Object other) => other is OpenCheckinAction;
+
+  @override
+  int get hashCode => (OpenCheckinAction).hashCode;
+
+  @override
+  String toString() => 'OpenCheckinAction()';
+}
+
+/// Opens the receipt archive (`oboje://receipts`), optionally focusing
+/// [transactionId] (from a warranty reminder notification).
+final class OpenReceiptsAction extends AppAction {
+  const OpenReceiptsAction({this.transactionId});
+
+  final String? transactionId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is OpenReceiptsAction && other.transactionId == transactionId;
+
+  @override
+  int get hashCode => Object.hash(OpenReceiptsAction, transactionId);
+
+  @override
+  String toString() => 'OpenReceiptsAction(transactionId: $transactionId)';
 }
 
 /// The identifiers of the home screen quick actions (`ShortcutItem.type`).

@@ -7,6 +7,8 @@ import 'package:oboje_app/core/util/clock.dart';
 import 'package:oboje_app/features/home/data/drift_partner_activity_repository.dart';
 import 'package:oboje_app/features/home/domain/partner_activity.dart';
 import 'package:oboje_app/features/home/domain/usecases/watch_partner_activity_use_case.dart';
+import 'package:oboje_app/features/thanks/data/drift_thanks_repository.dart';
+import 'package:oboje_app/features/thanks/domain/thanks_target.dart';
 
 void main() {
   late AppDatabase db;
@@ -25,7 +27,11 @@ void main() {
         currency: 'EUR',
         user1Id: 'me',
       );
-    repo = DriftPartnerActivityRepository(db, current);
+    repo = DriftPartnerActivityRepository(
+      db,
+      current,
+      DriftThanksRepository(db, current, FixedClock(now)),
+    );
     useCase = WatchPartnerActivityUseCase(repo, FixedClock(now));
   });
 
@@ -278,6 +284,96 @@ void main() {
       expect(
         rows.where((r) => r.kind == PartnerActivityKind.itemsAdded),
         hasLength(1),
+      );
+    });
+  });
+
+  group('thank-yous', () {
+    Future<void> thanksFrom(
+      String id, {
+      String by = 'ana',
+      String to = 'me',
+      String? label = 'Groceries',
+      required DateTime at,
+    }) => db.thanksDao.applyRemoteThanks(
+      ThanksRow(
+        id: id,
+        partnershipId: 'p1',
+        createdBy: by,
+        createdAt: at,
+        updatedAt: at,
+        toUser: to,
+        targetKind: 'list_items',
+        targetId: 'x',
+        targetLabel: label,
+      ),
+    );
+
+    test('a thank-you from the partner shows up as an activity row', () async {
+      await thanksFrom('t1', at: ago(const Duration(minutes: 30)));
+      await thanksFrom(
+        'mine',
+        by: 'me',
+        to: 'ana',
+        at: ago(const Duration(minutes: 5)),
+      );
+      final rows = await run();
+      expect(rows, hasLength(1));
+      expect(rows.single.kind, PartnerActivityKind.thanked);
+      expect(rows.single.thanksLabel, 'Groceries');
+      expect(thanksTargetOf(rows.single), isNull);
+    });
+
+    test('rows already thanked for are marked, others are not', () async {
+      await list('l1', 'Groceries');
+      await ticked('i1', at: ago(const Duration(hours: 3)));
+      await event('e1', at: ago(const Duration(hours: 1)));
+      await event('e2', at: ago(const Duration(hours: 2)));
+      final repo = DriftThanksRepository(db, current, FixedClock(now));
+      await repo.thank(kind: ThanksKind.event, targetId: 'e1');
+      await repo.thank(kind: ThanksKind.listItems, targetId: 'i1');
+      final rows = await run();
+      bool thanked(String id) =>
+          rows.firstWhere((r) => r.targetId == id || r.itemId == id).thanked;
+      expect(thanked('e1'), isTrue);
+      expect(thanked('e2'), isFalse);
+      expect(thanked('i1'), isTrue);
+    });
+
+    test('a ticked burst is thanked through its newest item', () async {
+      await list('l1', 'Groceries');
+      await ticked('old', at: ago(const Duration(minutes: 3)));
+      await ticked('new', at: ago(const Duration(minutes: 1)));
+      final rows = await run();
+      final target = thanksTargetOf(rows.single)!;
+      expect(rows.single.count, 2);
+      expect(target.kind, ThanksKind.listItems);
+      expect(target.id, 'new');
+      expect(target.label, 'Groceries');
+    });
+
+    test('added items cannot be thanked, expenses use the category', () {
+      expect(
+        thanksTargetOf(
+          PartnerActivity(
+            kind: PartnerActivityKind.itemsAdded,
+            targetId: 'l1',
+            at: now,
+          ),
+        ),
+        isNull,
+      );
+      final target = thanksTargetOf(
+        PartnerActivity(
+          kind: PartnerActivityKind.expenseLogged,
+          targetId: 't1',
+          at: now,
+          categoryName: 'Food',
+        ),
+      )!;
+      expect(
+        (target.kind, target.id, target.label),
+        (ThanksKind.transaction, 't1', 'Food'),
       );
     });
   });

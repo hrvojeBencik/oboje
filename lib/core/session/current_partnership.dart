@@ -20,6 +20,18 @@ class CurrentPartnership {
   final ValueNotifier<String?> _currency = ValueNotifier<String?>(null);
   String? _user1Id;
   final ValueNotifier<DateTime?> _plusUntil = ValueNotifier<DateTime?>(null);
+  final ValueNotifier<int?> _monthlyBudgetCents = ValueNotifier<int?>(null);
+
+  /// Optional couple-level monthly spending limit in minor units (`null` when
+  /// unset). Notifies when changed locally or synced from the partner.
+  ValueListenable<int?> get monthlyBudgetCentsListenable => _monthlyBudgetCents;
+
+  /// See [monthlyBudgetCentsListenable].
+  int? get monthlyBudgetCents => _monthlyBudgetCents.value;
+
+  /// Applies a monthly budget change without touching the other fields.
+  void updateMonthlyBudgetCents(int? cents) =>
+      _monthlyBudgetCents.value = cents;
 
   /// When the partnership's Oboje Plus entitlement ends (`null`: never
   /// had it). Mirrored from the server; `PlusAccess` derives from it.
@@ -87,6 +99,7 @@ class CurrentPartnership {
     required String currency,
     String? user1Id,
     DateTime? plusUntil,
+    int? monthlyBudgetCents,
   }) {
     _partnershipId.value = partnershipId;
     _userId = userId;
@@ -94,6 +107,7 @@ class CurrentPartnership {
     _currency.value = currency;
     _user1Id = user1Id;
     _plusUntil.value = plusUntil;
+    _monthlyBudgetCents.value = monthlyBudgetCents;
   }
 
   /// Resets every field to `null`.
@@ -104,6 +118,7 @@ class CurrentPartnership {
     _currency.value = null;
     _user1Id = null;
     _plusUntil.value = null;
+    _monthlyBudgetCents.value = null;
   }
 
   /// [partnershipId], or throws a [StateError] if there is no active

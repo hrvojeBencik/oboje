@@ -28,6 +28,7 @@ void main() {
     test('expense, event and shopping', () {
       expect(_p('oboje://expense'), const LogExpenseAction());
       expect(_p('oboje://event'), const AddEventAction());
+      expect(_p('oboje://checkin'), const OpenCheckinAction());
       expect(_p('oboje://shopping'), const StartShoppingAction());
       expect(
         _p('oboje://shopping?list=l9'),
@@ -50,10 +51,20 @@ void main() {
       expect(_p('oboje://list'), isNull);
       expect(_p('oboje://expenses'), const OpenFinanceAction());
       expect(_p('oboje://settle'), const OpenFinanceAction());
+      expect(_p('oboje://home'), const OpenHomeAction());
       expect(_p('oboje://calendar'), const OpenCalendarAction());
       expect(
         _p('oboje://calendar?event=E1'),
         const OpenCalendarAction(eventId: 'E1'),
+      );
+      expect(_p('oboje://receipts'), const OpenReceiptsAction());
+      expect(
+        _p('oboje://receipts?transaction=T1'),
+        const OpenReceiptsAction(transactionId: 'T1'),
+      );
+      expect(
+        _p('oboje://receipts?transaction=T1&from=warranty'),
+        const OpenReceiptsAction(transactionId: 'T1'),
       );
     });
 

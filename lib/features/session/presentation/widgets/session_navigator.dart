@@ -29,7 +29,8 @@ import '../bloc/session_state.dart';
 /// changes to another one (joined their partner's, or left a partner), or
 /// their partner joins their solo space, the stack is rebuilt from scratch
 /// so every screen reads the new situation. A partner joining also gets a
-/// short toast ([PartnerJoinedAnnouncer]).
+/// short toast ([PartnerJoinedAnnouncer]); so does the partner deleting
+/// their account, after which the user keeps the shared space as their own.
 class SessionNavigator extends StatefulWidget {
   const SessionNavigator({required this.child, super.key});
 
@@ -86,6 +87,16 @@ class _SessionNavigatorState extends State<SessionNavigator> {
             state.user,
           ),
         );
+      } else if (state is SessionReady && _partnerLeft(previous, state)) {
+        // Same space, solo now: the partner deleted their account and the
+        // user keeps everything. The stack is rebuilt so no screen still
+        // shows the partner, and the user is told once.
+        unawaited(
+          getIt<PartnerJoinedAnnouncer>().announcePartnerLeft(
+            (previous as SessionReady).partnership,
+            state.user,
+          ),
+        );
       }
       return;
     }
@@ -131,6 +142,16 @@ bool _partnerJoined(SessionState previous, SessionReady current) {
       before.isSolo &&
       !current.partnership.isSolo;
 }
+
+/// Whether [current] is [previous]'s shared space that lost its partner
+/// (same id, now solo). Disconnecting archives the space instead, which is
+/// another space for the session, so this only happens when the partner
+/// deleted their account.
+bool _partnerLeft(SessionState previous, SessionReady current) =>
+    previous is SessionReady &&
+    previous.partnership.id == current.partnership.id &&
+    !previous.partnership.isSolo &&
+    current.partnership.isSolo;
 
 PageRouteInfo? _targetRoute(SessionState state) => switch (state) {
   SessionLoading() => null,

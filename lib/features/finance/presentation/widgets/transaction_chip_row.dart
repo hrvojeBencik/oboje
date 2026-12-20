@@ -4,12 +4,15 @@ import '../../../plus/presentation/widgets/plus_badge.dart';
 
 import 'package:intl/intl.dart';
 
-import '../../../../core/db/converters.dart' show Frequency, Payer;
+import '../../../../core/db/converters.dart'
+    show Frequency, Payer, TransactionType;
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/calendar_days.dart';
 import '../../../../shared/widgets/app_chip.dart';
+import '../../../../shared/widgets/app_flash_highlight.dart';
+import '../../../receipts/presentation/widgets/warranty_chip.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../bloc/add_transaction_cubit.dart';
@@ -30,12 +33,16 @@ class TransactionChipRow extends StatelessWidget {
     required this.cubit,
     required this.currency,
     required this.onReceiptTap,
+    this.dateFlash = 0,
   });
 
   final AddTransactionEditing state;
   final AddTransactionCubit cubit;
   final String currency;
   final VoidCallback onReceiptTap;
+
+  /// A new non-zero value flashes the date chip (a receipt scan filled it).
+  final int dateFlash;
 
   @override
   Widget build(BuildContext context) {
@@ -69,15 +76,19 @@ class TransactionChipRow extends StatelessWidget {
                   : l10n.chipPaidBy(partner),
               onTap: () => showPaidByPicker(context, cubit, state),
             ),
-          AppChip(
-            key: const Key('dateChip'),
-            icon: const Icon(Icons.calendar_today_outlined),
-            label: isToday
-                ? l10n.today
-                : isYesterday
-                ? l10n.chipDateYesterday
-                : DateFormat('d MMM').format(state.date),
-            onTap: () => showDatePickerSheet(context, cubit, state.date),
+          AppFlashHighlight(
+            trigger: dateFlash,
+            radius: AppRadius.radiusPill,
+            child: AppChip(
+              key: const Key('dateChip'),
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: isToday
+                  ? l10n.today
+                  : isYesterday
+                  ? l10n.chipDateYesterday
+                  : DateFormat('d MMM').format(state.date),
+              onTap: () => showDatePickerSheet(context, cubit, state.date),
+            ),
           ),
           if (cubit.canRepeat)
             AppChip(
@@ -105,6 +116,15 @@ class TransactionChipRow extends StatelessWidget {
               const PlusBadge(),
             ],
           ),
+          if (state.type == AddTransactionType.expense &&
+              (cubit.prefill?.fixedType == null ||
+                  cubit.prefill?.fixedType == TransactionType.expense))
+            WarrantyChip(
+              expenseDate: state.date,
+              warrantyUntil: state.warrantyUntil,
+              onSelected: (until, preset) =>
+                  cubit.selectWarranty(until, preset: preset),
+            ),
         ],
       ),
     );

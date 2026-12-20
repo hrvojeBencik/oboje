@@ -17,14 +17,18 @@ WidgetEventInput _event(
   String title,
   DateTime startsAt, {
   String id = 'ev',
+  DateTime? endsAt,
   bool allDay = false,
   String? location,
+  bool personal = false,
 }) => (
   id: id,
   title: title,
   startsAt: startsAt,
+  endsAt: endsAt,
   allDay: allDay,
   location: location,
+  personal: personal,
 );
 
 Map<String, Object?> _map(Object? value) => value! as Map<String, Object?>;
@@ -76,7 +80,7 @@ void main() {
           for (final Object? e in s['events']! as List<Object?>) _map(e),
         ];
 
-    test('carries title, id, location, date and time', () {
+    test('carries title, id, location, date, time and personal flag', () {
       final Map<String, Object?> e = events(
         _build(
           withEvents(<WidgetEventInput>[
@@ -85,6 +89,7 @@ void main() {
               DateTime(2026, 11, 23, 18, 30),
               id: 'ev-1',
               location: 'Fiumicino',
+              personal: true,
             ),
           ]),
         ),
@@ -95,6 +100,7 @@ void main() {
       expect(e['date'], 'Mon, 23 Nov');
       expect(e['time'], '18:30');
       expect(e['allDay'], false);
+      expect(e['personal'], true);
       expect(e['day'], '2026-11-23');
     });
 
@@ -108,6 +114,37 @@ void main() {
       ).single;
       expect(e['time'], 'All day');
       expect(e['allDay'], true);
+      expect(e.containsKey('endDay'), isFalse);
+    });
+
+    test('an ongoing multi-day all-day event carries endDay and Today across remaining days', () {
+      // _now is 2026-11-17 10:00; trip runs 2026-11-16 through 2026-11-19.
+      final Map<String, Object?> e = events(
+        _build(
+          withEvents(<WidgetEventInput>[
+            _event(
+              'Trip',
+              DateTime(2026, 11, 16),
+              endsAt: DateTime(2026, 11, 19),
+              allDay: true,
+            ),
+          ]),
+        ),
+      ).single;
+      expect(e['day'], '2026-11-16');
+      expect(e['endDay'], '2026-11-19');
+      expect(e['when'], 'Today');
+      final List<Object?> days = e['days']! as List<Object?>;
+      expect(days.map((Object? d) => _map(d)['day']).toList(), <String>[
+        '2026-11-17',
+        '2026-11-18',
+        '2026-11-19',
+      ]);
+      expect(days.map((Object? d) => _map(d)['when']).toList(), <String>[
+        'Today',
+        'Today',
+        'Today',
+      ]);
     });
 
     test('counts calendar days: today, tomorrow, in N days', () {
@@ -162,18 +199,99 @@ void main() {
       final List<Map<String, Object?>> out = events(
         _build(
           withEvents(<WidgetEventInput>[
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 12; i++)
               _event('E$i', DateTime(2026, 11, 18 + i), id: 'id$i'),
           ]),
         ),
       );
       expect(out.map((Map<String, Object?> e) => e['id']), <String>[
-        'id0',
-        'id1',
-        'id2',
-        'id3',
-        'id4',
+        for (int i = 0; i < widgetMaxEvents; i++) 'id$i',
       ]);
+      expect(out, hasLength(8));
+    });
+
+    test('carries Upcoming widget strings and day rollover labels', () {
+      final Map<String, Object?> strings = _map(
+        _build(WidgetInput(paired: true, now: _now))['strings'],
+      );
+      expect(strings['upcomingTitle'], 'Upcoming');
+      expect(strings['nothingPlanned'], 'Nothing planned');
+      expect(strings['addDateHint'], 'Add a date');
+      expect(strings['today'], 'Today');
+      expect(strings['tomorrow'], 'Tomorrow');
+      expect(strings['justMe'], 'Just me');
+
+      final Map<String, Object?> hrStrings = _map(
+        _build(WidgetInput(paired: true, now: _now), _hr)['strings'],
+      );
+      expect(hrStrings['upcomingTitle'], 'Nadolazeće');
+      expect(hrStrings['nothingPlanned'], 'Ništa nije planirano');
+      expect(hrStrings['addDateHint'], 'Dodaj datum');
+      expect(hrStrings['today'], 'Danas');
+      expect(hrStrings['tomorrow'], 'Sutra');
+      expect(hrStrings['justMe'], 'Samo ja');
+      expect(hrStrings['locale'], 'hr');
+      expect(hrStrings['inDaysOne'], 'Za {n} dan');
+      expect(hrStrings['inDaysFew'], 'Za {n} dana');
+      expect(hrStrings['inDaysOther'], 'Za {n} dana');
+    });
+
+    test('ships localized in-days plural templates matching every supported locale', () {
+      String applyNativeRule(Map<String, Object?> strings, int n) {
+        final String lang = ((strings['locale'] as String?) ?? '')
+            .split(RegExp('[_-]'))
+            .first
+            .toLowerCase();
+        final String? one = strings['inDaysOne'] as String?;
+        final String? few = strings['inDaysFew'] as String?;
+        final String? other = strings['inDaysOther'] as String?;
+        final String? template;
+        if (<String>{'hr', 'bs', 'sr', 'ru', 'uk', 'be'}.contains(lang)) {
+          final int mod10 = n % 10;
+          final int mod100 = n % 100;
+          if (mod10 == 1 && mod100 != 11) {
+            template = one ?? other;
+          } else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+            template = few ?? other;
+          } else {
+            template = other;
+          }
+        } else {
+          template = (n == 1 ? one : null) ?? other;
+        }
+        return template!.replaceAll('{n}', '$n');
+      }
+
+      const List<int> samples = <int>[
+        2,
+        3,
+        4,
+        5,
+        11,
+        12,
+        14,
+        21,
+        22,
+        24,
+        25,
+        101,
+        111,
+        121,
+      ];
+      for (final Locale locale in AppLocalizations.supportedLocales) {
+        final AppLocalizations l10n = lookupAppLocalizations(locale);
+        final Map<String, Object?> strings = _map(
+          _build(WidgetInput(paired: true, now: _now), l10n)['strings'],
+        );
+        expect(strings['locale'], l10n.localeName);
+        for (final int n in samples) {
+          expect(
+            applyNativeRule(strings, n),
+            l10n.widgetWhenInDays(n),
+            reason: '${locale.languageCode} for n=$n',
+          );
+        }
+      }
     });
 
     test('no events leaves an empty list and the empty-state strings', () {

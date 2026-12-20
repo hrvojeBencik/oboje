@@ -84,6 +84,9 @@ class RecordingUi implements AppActionUi {
   void openList(String listId) => calls.add('list:$listId');
 
   @override
+  void openHomeTab() => calls.add('homeTab');
+
+  @override
   void openFinanceTab() => calls.add('financeTab');
 
   @override
@@ -91,6 +94,13 @@ class RecordingUi implements AppActionUi {
 
   @override
   void openEvent(String eventId) => calls.add('event:$eventId');
+
+  @override
+  void openWeeklyCheckin() => calls.add('checkin');
+
+  @override
+  void openReceipts({String? transactionId}) =>
+      calls.add(transactionId == null ? 'receipts' : 'receipts:$transactionId');
 
   @override
   void toastItemAdded({required String item, required String list}) =>

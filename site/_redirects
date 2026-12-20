@@ -1,8 +1,14 @@
 # Store links. The homepage buttons and /get/ point here, so a store URL only ever changes in this file.
 # App Store id 6835644050 (App Store Connect > App Information > Apple ID).
-# Tip: add App Store campaign tokens, e.g. ...?pt=PROVIDER_ID&ct=website, to see website installs in App Store Connect.
-/get/ios      https://apps.apple.com/app/id6835644050  302
+# pt=125371519 is the App Store Connect provider token; ct names the source in App Store Connect > App Analytics > Campaigns.
+/get/ios      https://apps.apple.com/app/apple-store/id6835644050?pt=125371519&ct=website&mt=8  302
 /get/android  https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje&referrer=utm_source%3Dwebsite  302
+
+# Social bio links. The Supabase `go` function sends each phone to its store tagged with the network
+# (Play referrer utm_source, App Store ct), so installs can be counted per network.
+/ig  https://xaykzunsgehgsuslbcnt.supabase.co/functions/v1/go/instagram  302
+/tt  https://xaykzunsgehgsuslbcnt.supabase.co/functions/v1/go/tiktok     302
+/yt  https://xaykzunsgehgsuslbcnt.supabase.co/functions/v1/go/youtube    302
 
 # The site is English only. Old Croatian URLs (also used in the HR store listing) go to the English page.
 /hr      /         301

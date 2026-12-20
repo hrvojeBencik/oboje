@@ -104,22 +104,17 @@ void main() {
     expect(count, '2 d');
   });
 
-  testWidgets(
-    'UTC target is evaluated on its local calendar day',
-    (tester) async {
-      // Pick a local instant 2 calendar days after `now` at 00:30 local time,
-      // then pass it in UTC (for UTC+ zones like Europe/Belgrade, its UTC date
-      // is the previous day).
-      final DateTime now = DateTime(2026, 3, 20, 22, 0);
-      final DateTime targetUtc = DateTime(2026, 3, 22, 0, 30).toUtc();
+  testWidgets('UTC target is evaluated on its local calendar day', (
+    tester,
+  ) async {
+    // Pick a local instant 2 calendar days after `now` at 00:30 local time,
+    // then pass it in UTC (for UTC+ zones like Europe/Belgrade, its UTC date
+    // is the previous day).
+    final DateTime now = DateTime(2026, 3, 20, 22, 0);
+    final DateTime targetUtc = DateTime(2026, 3, 22, 0, 30).toUtc();
 
-      final String count = await pumpCount(
-        tester,
-        now: now,
-        target: targetUtc,
-      );
+    final String count = await pumpCount(tester, now: now, target: targetUtc);
 
-      expect(count, '2 d');
-    },
-  );
+    expect(count, '2 d');
+  });
 }

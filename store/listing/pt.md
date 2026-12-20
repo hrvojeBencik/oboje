@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (2403/4000 characters)
+**Description** (3283/4000 characters)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -19,19 +19,22 @@ O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
 Em vez de se virar com mensagens, notas e planilhas, você e a outra pessoa reúnem listas de compras, despesas, economias e planos em um só lugar. Você adiciona algo no seu celular e aparece no da outra pessoa na hora.
 
 LISTAS COMPARTILHADAS
-Mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos, adicionem preços, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
+Mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos e adicionem preços. Com o Plus, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
 
 DESPESAS DO CASAL
-Registre o que vocês gastam juntos, escolha uma categoria e anote quem pagou. Veja para onde vai o dinheiro a cada mês, adicione despesas recorrentes, como aluguel e assinaturas, e anexe a foto do comprovante.
+Registre o que vocês gastam juntos, escolha uma categoria, anote quem pagou e adicione despesas recorrentes, como aluguel e assinaturas. Com o Plus, veja para onde vai o dinheiro a cada mês, anexe a foto do comprovante, defina orçamentos mensais por categoria com alertas aos 80% e 100%, acompanhe as tendências de gastos em 6 ou 12 meses e exporte as transações em um arquivo CSV.
+
+ARQUIVO DE RECIBOS E GARANTIAS
+Com o Plus, todas as fotos de recibos ficam em um só lugar, com busca e filtros. Adicione a uma despesa a data de fim da garantia e vocês dois recebem um lembrete um mês antes.
 
 METAS DE ECONOMIA
-Crie cofrinhos para o que vocês estão juntando, uma viagem, um sofá, uma reserva de emergência, e vejam tudo crescer juntos.
+Crie cofrinhos para o que vocês estão juntando, uma viagem, um sofá, uma reserva de emergência, e vejam tudo crescer juntos. Uma meta de economia é grátis; com o Plus, juntem para quantas metas quiserem.
 
 UMA AGENDA SÓ
-Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Se você permitir, o Oboje também mostra os eventos do calendário do seu celular ao lado dos seus, só para leitura e sem enviar nada para a nuvem.
+Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Com o Plus, o Oboje mostra os eventos do calendário do seu celular ao lado dos seus e adiciona seus eventos compartilhados (e os só seus) a um calendário que você escolhe no celular, como o do Google ou do iCloud ou um novo calendário Oboje, e traz de volta as alterações e exclusões para o Oboje e para o seu parceiro. Cada um escolhe para o próprio celular. Não é preciso entrar com o Google, e os eventos do seu celular nunca são enviados para o Oboje.
 
 LEMBRETES E WIDGETS
-Receba lembretes do que importa e deixe os gastos do mês ou a lista de compras na tela inicial com os widgets.
+Receba lembretes do que importa e adicione uma despesa com um toque a partir de um widget na tela inicial. Com o Plus, os widgets também deixam à vista a lista de compras e os próximos compromissos de vocês.
 
 FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.
@@ -50,16 +53,18 @@ Termos de Uso (EULA): https://oboje.app/terms
 Política de Privacidade: https://oboje.app/privacy
 ```
 
-**What's New in 1.0** (448/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1** (494/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-Bem-vindo ao Oboje, o espaço compartilhado para dois:
-• Listas compartilhadas com modelos e modo de compras
-• Despesas, metas de economia e pagamentos recorrentes
-• Um calendário para os seus encontros, juntos ou só para você
-• Widgets na tela inicial para o próximo encontro, despesas rápidas e sua lista de compras
-Comece sozinho e convide seu parceiro quando quiser.
-Novo na 1.0.1: os eventos mantêm a data escolhida e as contagens estão certas.
+• Sincronização nos dois sentidos com a agenda do celular (Plus)
+• Orçamentos por categoria, tendências e exportação CSV (Plus)
+• Arquivo de recibos com aviso antes do fim da garantia (Plus)
+• Limite mensal de gastos: veja quanto resta
+• Escaneie um recibo ou uma lista de papel (Plus)
+• Widgets da agenda (Plus)
+• Check-in semanal, agradecimento com um toque e resumo mensal
+• Se seu parceiro excluir a conta, o espaço compartilhado fica com você
+• Agenda: datas e contagens regressivas certas
 ```
 
 ### Google Play
@@ -69,7 +74,7 @@ Novo na 1.0.1: os eventos mantêm a data escolhida e as contagens estão certas.
 | Title | 30 | 29 | Oboje: listas e contas a dois |
 | Short description | 80 | 69 | Listas, despesas, economias e agenda para dois, sempre sincronizadas. |
 
-**Full description** (2403/4000 characters; same text as the App Store description)
+**Full description** (3283/4000 characters; same text as the App Store description)
 
 ```
 O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
@@ -77,19 +82,22 @@ O Oboje é um lugar calmo e simples para tudo o que duas pessoas compartilham.
 Em vez de se virar com mensagens, notas e planilhas, você e a outra pessoa reúnem listas de compras, despesas, economias e planos em um só lugar. Você adiciona algo no seu celular e aparece no da outra pessoa na hora.
 
 LISTAS COMPARTILHADAS
-Mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos, adicionem preços, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
+Mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos e adicionem preços. Com o Plus, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
 
 DESPESAS DO CASAL
-Registre o que vocês gastam juntos, escolha uma categoria e anote quem pagou. Veja para onde vai o dinheiro a cada mês, adicione despesas recorrentes, como aluguel e assinaturas, e anexe a foto do comprovante.
+Registre o que vocês gastam juntos, escolha uma categoria, anote quem pagou e adicione despesas recorrentes, como aluguel e assinaturas. Com o Plus, veja para onde vai o dinheiro a cada mês, anexe a foto do comprovante, defina orçamentos mensais por categoria com alertas aos 80% e 100%, acompanhe as tendências de gastos em 6 ou 12 meses e exporte as transações em um arquivo CSV.
+
+ARQUIVO DE RECIBOS E GARANTIAS
+Com o Plus, todas as fotos de recibos ficam em um só lugar, com busca e filtros. Adicione a uma despesa a data de fim da garantia e vocês dois recebem um lembrete um mês antes.
 
 METAS DE ECONOMIA
-Crie cofrinhos para o que vocês estão juntando, uma viagem, um sofá, uma reserva de emergência, e vejam tudo crescer juntos.
+Crie cofrinhos para o que vocês estão juntando, uma viagem, um sofá, uma reserva de emergência, e vejam tudo crescer juntos. Uma meta de economia é grátis; com o Plus, juntem para quantas metas quiserem.
 
 UMA AGENDA SÓ
-Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Se você permitir, o Oboje também mostra os eventos do calendário do seu celular ao lado dos seus, só para leitura e sem enviar nada para a nuvem.
+Planejem encontros, compromissos e tarefas em uma agenda compartilhada. Com o Plus, o Oboje mostra os eventos do calendário do seu celular ao lado dos seus e adiciona seus eventos compartilhados (e os só seus) a um calendário que você escolhe no celular, como o do Google ou do iCloud ou um novo calendário Oboje, e traz de volta as alterações e exclusões para o Oboje e para o seu parceiro. Cada um escolhe para o próprio celular. Não é preciso entrar com o Google, e os eventos do seu celular nunca são enviados para o Oboje.
 
 LEMBRETES E WIDGETS
-Receba lembretes do que importa e deixe os gastos do mês ou a lista de compras na tela inicial com os widgets.
+Receba lembretes do que importa e adicione uma despesa com um toque a partir de um widget na tela inicial. Com o Plus, os widgets também deixam à vista a lista de compras e os próximos compromissos de vocês.
 
 FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.

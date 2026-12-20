@@ -12,12 +12,14 @@ import '../../../../shared/widgets/app_section_header.dart';
 import '../../../../shared/widgets/app_skeleton.dart';
 import '../bloc/spending_overview_cubit.dart';
 import '../bloc/spending_overview_state.dart';
+import '../bloc/spending_trends_cubit.dart';
 import 'add_transaction_sheet.dart';
 import 'spending_category_section.dart';
 import 'spending_daily_chart.dart';
 import 'spending_format.dart';
 import 'spending_month_switcher.dart';
 import 'spending_total_block.dart';
+import 'spending_trends_section.dart';
 import 'spending_who_paid.dart';
 import '../../../../core/util/locale_case.dart';
 
@@ -32,7 +34,15 @@ class SpendingOverviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SpendingOverviewCubit cubit = context.read<SpendingOverviewCubit>();
-    return BlocBuilder<SpendingOverviewCubit, SpendingOverviewState>(
+    return BlocConsumer<SpendingOverviewCubit, SpendingOverviewState>(
+      listenWhen: (SpendingOverviewState prev, SpendingOverviewState next) =>
+          next is SpendingOverviewLoaded &&
+          (prev is! SpendingOverviewLoaded || prev.month != next.month),
+      listener: (BuildContext context, SpendingOverviewState state) {
+        if (state is SpendingOverviewLoaded) {
+          context.read<SpendingTrendsCubit>().setFocusMonth(state.month);
+        }
+      },
       builder: (BuildContext context, SpendingOverviewState state) {
         final DateTime today = switch (state) {
           SpendingOverviewLoaded(:final DateTime today) => today,
@@ -86,16 +96,26 @@ class _Loaded extends StatelessWidget {
     final bool isCurrentMonth = !state.canGoNext;
 
     if (state.overview.isEmpty) {
-      return AppEmptyState(
-        myInitial: _initial(state.myName),
-        partnerInitial: _initial(state.partnerName),
-        title: l10n.overviewEmptyTitle(
-          spendingMonthInSentence(context, state.month),
+      return ListView(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.space4,
+          bottom: AppSpacing.space8,
         ),
-        body: l10n.overviewEmptyBody,
-        actionLabel: l10n.emptyFinanceAction,
-        actionVariant: AppButtonVariant.finance,
-        onAction: () => showAddTransactionSheet(context),
+        children: [
+          AppEmptyState(
+            myInitial: _initial(state.myName),
+            partnerInitial: _initial(state.partnerName),
+            title: l10n.overviewEmptyTitle(
+              spendingMonthInSentence(context, state.month),
+            ),
+            body: l10n.overviewEmptyBody,
+            actionLabel: l10n.emptyFinanceAction,
+            actionVariant: AppButtonVariant.finance,
+            onAction: () => showAddTransactionSheet(context),
+          ),
+          const SizedBox(height: AppSpacing.space6),
+          SpendingTrendsSection(currency: currency),
+        ],
       );
     }
 
@@ -120,6 +140,8 @@ class _Loaded extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.space6),
         SpendingCategorySection(state: state, currency: currency),
+        const SizedBox(height: AppSpacing.space6),
+        SpendingTrendsSection(currency: currency),
         const SizedBox(height: AppSpacing.space6),
         if (!context.isSolo) ...[
           SpendingWhoPaid(

@@ -370,7 +370,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return '$appName uygulamasında bana katıl! Uygulamayı yükle, \"Kodum var\" seçeneğini seç ve şu kodu gir: $code';
+    return '$appName uygulamasında bana katıl! Uygulamayı buradan indir: https://oboje.app/get\nSonra \"Kodum var\" seçeneğini seç ve şu kodu gir: $code';
   }
 
   @override
@@ -521,6 +521,129 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsPhoneCalendarsNone => 'Bu telefonda takvim bulunamadı.';
 
   @override
+  String get phoneExport => 'Oboje etkinliklerini takvimime ekle';
+
+  @override
+  String get phoneExportHint =>
+      'Etkinliklerin telefonunun takviminde görünür ve iki yönde de senkronize kalır.';
+
+  @override
+  String get phoneExportExplainerTitle => 'Oboje etkinliklerin takviminde';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje ortak etkinliklerinizi ve kendi “Sadece ben” etkinliklerini bu telefondaki bir takvime ekler. Partnerinin “Sadece ben” etkinlikleri gizli kalır.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Başlığı, saati ya da yeri orada değiştir, Oboje ikiniz için de günceller. Orada bir etkinliği silersen Oboje\'de de silinir; geri almak için kısa bir süre olur.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'İstediğin zaman kapat, Oboje etkinliklerini takviminden kaldırır.';
+
+  @override
+  String get phoneExportContinue => 'Devam';
+
+  @override
+  String get phoneExportPickTitle => 'Bir takvim seç';
+
+  @override
+  String get phoneExportNewCalendar => 'Yeni takvim “Oboje”';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Oboje etkinliklerini bir arada tutar';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Yalnızca bu telefonda';
+
+  @override
+  String get phoneExportUseCalendar => 'Bu takvimi kullan';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Bu telefon yeni bir takvim oluşturamadı. Bunun yerine kendi takvimlerinden birini seç.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'O takvime yeni etkinlik eklenemiyor. Başka birini seç.';
+
+  @override
+  String get phoneExportAccountLocal => 'Bu telefonda';
+
+  @override
+  String get phoneExportAccountOther => 'Diğer';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etkinlik',
+      one: '1 etkinlik',
+    );
+    return 'Takvim: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'senkronize edildi: $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Senkronize ediliyor…';
+
+  @override
+  String get phoneExportSyncNow => 'Şimdi senkronize et';
+
+  @override
+  String get phoneExportChangeHint => 'Başka bir takvim seç';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Duraklatıldı: Pek çok Oboje etkinliği takviminden bir anda kayboldu. Oboje\'de hiçbir şey silinmedi.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Duraklatıldı: Oboje\'nin kullandığı takvim artık yok. Devam etmek için başka birini seç.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Duraklatıldı: Oboje artık takvimine erişemiyor.';
+
+  @override
+  String get phoneExportResume => 'Geri ekle';
+
+  @override
+  String get phoneExportChooseCalendar => 'Bir takvim seç';
+
+  @override
+  String get phoneExportAllowAccess => 'Erişime izin ver';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Plus bekleniyor. Etkinliklerin takviminde olduğu gibi kalır.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje\'nin etkinlik ekleyebilmesi için takvimlerine tam erişim gerekiyor. Telefonunun ayarlarından izin verebilirsin.';
+
+  @override
+  String get phoneExportRemoved => 'Oboje etkinlikleri takviminden çıkarıldı.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '“$title” telefonunun takviminde silindi';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Takvim senkronizasyonu duraklatıldı';
+
+  @override
+  String get phoneExportBannerReview => 'İncele';
+
+  @override
   String get fromYourPhone => 'Telefonundan';
 
   @override
@@ -586,7 +709,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin kendi alanına döner. Paylaştığınız her şey adın olmadan onun için saklanır, ancak uygulama artık göstermez.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
+    return 'Bu işlem $appName hesabını ve profilini kalıcı olarak siler, tüm cihazlardaki oturumunu kapatır. Geri alınamaz.\n\nPartnerin paylaştığınız alanı, tüm listeleriniz, paranız ve tarihlerinizle birlikte kendi alanı olarak tutar. Yalnızca sana ait olanlar silinir.\n\nHenüz senkronize edilmemiş değişiklikler kaybolabilir.';
   }
 
   @override
@@ -1385,6 +1508,7 @@ class AppLocalizationsTr extends AppLocalizations {
       locale: localeName,
       other: '$days gün',
       one: '$days gün',
+      zero: 'Bugün',
     );
     return 'SABİTLENDİ · $_temp0';
   }
@@ -1486,6 +1610,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Partnerin katıldı';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name hesabını sildi. Listelerin, paran ve tarihlerin hâlâ burada.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Partnerin hesabını sildi. Listelerin, paran ve tarihlerin hâlâ burada.';
 
   @override
   String get pinHintTitle => 'Bir etkinliği sabitle';
@@ -1966,10 +2099,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusBenefitPhotos => 'Öğelere fotoğraf ve fişler';
 
   @override
-  String get plusBenefitBudgets => 'Liste bütçeleri';
+  String get plusBenefitBudgets => 'Liste ve kategori bütçeleri';
 
   @override
-  String get plusBenefitOverview => 'Aylık harcama özeti';
+  String get plusBenefitOverview =>
+      'Harcama özeti, eğilimler ve CSV dışa aktarma';
 
   @override
   String get plusBenefitGoals => 'Birden fazla birikim hedefi';
@@ -1978,7 +2112,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get plusBenefitWidgets => 'Ana ekran widget’ları';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Telefon takvimleri';
+  String get plusBenefitPhoneCalendars =>
+      'Telefon takvimiyle iki yönlü senkronizasyon';
 
   @override
   String get plusBenefitAppIcons => 'Alternatif uygulama simgeleri';
@@ -2073,4 +2208,892 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Oboje Plus ile aç';
+
+  @override
+  String get monthlyBudgetTitle => 'Bu ayın bütçesi';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Aylık limit belirle';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Aylık limit';
+
+  @override
+  String get monthlyBudgetRemove => 'Limiti kaldır';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return '/ $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return '$amount kaldı';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount aşıldı';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün kaldı',
+      one: '1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return 'günde ≈ $amount';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return 'Bu ay $amount kaldı';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return 'Bundan sonra $amount kalır';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return 'Limiti $amount aşıyor';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'Çevrimdışısın. Aylık limiti güncellemek için internete bağlan.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'Bu ayın bütçesi: $limit limitten $spent harcandı, $status';
+  }
+
+  @override
+  String get settingsAboutSection => 'HAKKINDA';
+
+  @override
+  String get whatsNewTitle => 'Yenilikler';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return '$version yenilikleri';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Tamam';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get whatsNew110CalendarSyncTitle =>
+      'Telefon takvimiyle senkronizasyon';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Ortak etkinlikler seçtiğin takvime eklenir, orada yaptığın değişiklikler Oboje\'ye geri gelir.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Daha akıllı bütçe';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Kategori bütçeleri ve %80 ile %100\'de uyarı, aylar boyunca eğilimler ve CSV dışa aktarma.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Fiş arşivi';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Tüm fişler tek yerde; garanti bitiş tarihi ve bitmeden bir ay önce hatırlatma.';
+
+  @override
+  String get whatsNew110BudgetTitle => 'Aylık harcama limiti';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Para sekmesinde aylık limit belirle, harcama eklerken ne kadar kaldığını gör.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Fiş tarama';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fişin fotoğrafını çek; tutar ve tarih otomatik dolsun, fotoğraf harcamayla kalsın.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Alışveriş listesi tarama';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'El yazısı bir listenin fotoğrafını çek, içindekiler hemen listene eklensin.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Takvim widget\'ları';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Küçük widget\'ta sıradaki tarih, büyük olanında önünüzdeki hafta.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Haftalık özet';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Her pazar, birlikte geçirdiğiniz haftaya kısa bir bakış.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Küçük teşekkürler ve aylık özet';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Küçük teşekkürler gönder ve birlikte geçirdiğiniz ayın özetine göz at.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Takvim düzeltmeleri';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Etkinlikler seçtiğin tarihi koruyor, geri sayımlar artık doğru gösteriyor.';
+
+  @override
+  String get widgetNothingPlanned => 'Planlanan bir şey yok';
+
+  @override
+  String get widgetAddDateHint => 'Bir tarih ekle';
+
+  @override
+  String get thanksAction => 'Teşekkürler';
+
+  @override
+  String get thanksDone => 'Teşekkür edildi';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name, $what için sana teşekkür etti';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name sana teşekkür etti';
+  }
+
+  @override
+  String get notifThanks => 'Teşekkürler';
+
+  @override
+  String recapTitleTogether(String month) {
+    return 'Birlikte geçirdiğiniz $month ayı';
+  }
+
+  @override
+  String recapTitleSolo(String month) {
+    return 'Senin $month ayın';
+  }
+
+  @override
+  String get recapCardSubtitle => 'Nasıl geçtiğine bakın';
+
+  @override
+  String get recapCardSubtitleSolo => 'Nasıl geçtiğine bak';
+
+  @override
+  String get recapDismiss => 'Özeti gizle';
+
+  @override
+  String get recapIntroBody => 'Sadece ikiniz için bir geri bakış.';
+
+  @override
+  String get recapIntroBodySolo => 'Sadece senin için bir geri bakış.';
+
+  @override
+  String recapDatesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'takvimde etkinlik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapTickedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'öğe işaretlendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapListsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'liste tamamlandı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapSpentTogether => 'birlikte harcandı';
+
+  @override
+  String get recapSpent => 'harcandı';
+
+  @override
+  String get recapWhereItWent => 'Para nereye gitti';
+
+  @override
+  String recapChangeLess(int percent) {
+    return 'Önceki aya göre %$percent daha az';
+  }
+
+  @override
+  String recapChangeMore(int percent) {
+    return 'Önceki aya göre %$percent daha fazla';
+  }
+
+  @override
+  String get recapChangeSame => 'Önceki ayla hemen hemen aynı';
+
+  @override
+  String recapGoalAt(String name, int percent) {
+    return '$name hedefi %$percent tamam';
+  }
+
+  @override
+  String recapGoalSaved(String amount) {
+    return 'Ay boyunca $amount biriktirildi';
+  }
+
+  @override
+  String recapGoalReached(String name) {
+    return 'Hedefe ulaşıldı: $name';
+  }
+
+  @override
+  String recapThanksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'teşekkür paylaşıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapHighlightBusiestWeek(String range) {
+    return 'En yoğun hafta $range oldu';
+  }
+
+  @override
+  String recapHighlightTopList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe',
+    );
+    return 'En çok işaretlenen: $name ($_temp0)';
+  }
+
+  @override
+  String get recapYou => 'Sen';
+
+  @override
+  String get recapDone => 'Bitti';
+
+  @override
+  String get goalCelebrationTitle => 'Hedefe ulaşıldı!';
+
+  @override
+  String goalCelebrationBody(String name) {
+    return '$name hedefine birlikte ulaştınız.';
+  }
+
+  @override
+  String goalCelebrationBodySolo(String name) {
+    return '$name hedefine ulaştın.';
+  }
+
+  @override
+  String get goalCelebrationButton => 'Harika';
+
+  @override
+  String get checkinCardTitle => 'Birlikte geçen haftanız';
+
+  @override
+  String get checkinCardTitleSolo => 'Haftan';
+
+  @override
+  String get checkinCardBody =>
+      'Geçen haftaya ve gelecek haftaya bak. Sadece iki dakika sürer.';
+
+  @override
+  String get checkinCardAction => 'Başla';
+
+  @override
+  String get checkinSkip => 'Atla';
+
+  @override
+  String get checkinLoadError => 'Haftan hazırlanamadı. Birazdan tekrar dene.';
+
+  @override
+  String get checkinSectionGoals => 'Birikim hedefleri';
+
+  @override
+  String get checkinWeekHeadline => 'İşte birlikte geçen haftanız';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'İşte haftan';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etkinlik',
+      one: '1 etkinlik',
+    );
+    return 'Takvimde $_temp0';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count daha';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe işaretlendi',
+      one: '1 öğe işaretlendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Sen: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yeni öğe eklendi',
+      one: '1 yeni öğe eklendi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return 'Bu hafta $amount harcandı';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count harcamada',
+      one: '1 harcamada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'En büyük kategori: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return '$month ayının geri kalanı için $amount kaldı, günde ≈ $perDay';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return '$month ayının geri kalanı için $amount kaldı';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$month ayı limiti $amount aşıldı';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return '$month ayı limiti doldu';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Hedeflerin nasıl gidiyor';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return 'Bu hafta $amount';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '%$percent tamamlandı';
+  }
+
+  @override
+  String get checkinGoalReached => 'Hedefe ulaşıldı';
+
+  @override
+  String get checkinGoalCrossed => 'Bu hafta ulaşıldı';
+
+  @override
+  String get checkinAheadHeadline => 'Gelecek haftaya bir bakış';
+
+  @override
+  String get checkinAheadEvents => 'Etkinlikler';
+
+  @override
+  String get checkinAheadPayments => 'Yaklaşan ödemeler';
+
+  @override
+  String get checkinAheadItems => 'Son tarihi olan öğeler';
+
+  @override
+  String get checkinQuietTitle => 'Sakin bir hafta';
+
+  @override
+  String get checkinQuietBody =>
+      'Anlatacak pek bir şey yok, ve bu gayet güzel. Sakinliğin tadını çıkar.';
+
+  @override
+  String get checkinDoneTitle => 'Her şey tamam';
+
+  @override
+  String get checkinDoneBody => 'Gelecek pazar görüşürüz.';
+
+  @override
+  String get checkinNotificationTitle => 'Birlikte geçen haftanız hazır';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Haftan hazır';
+
+  @override
+  String get checkinNotificationBody =>
+      'İki dakikanı ayırıp geriye ve ileriye bak.';
+
+  @override
+  String get notifWeeklyCheckin => 'Pazar günleri haftalık özet';
+
+  @override
+  String get plusBenefitScan => 'Fişleri ve listeleri tarama';
+
+  @override
+  String get plusBenefitReceipts => 'Fiş arşivi ve garanti hatırlatıcıları';
+
+  @override
+  String get scanReceiptAction => 'Fişi tara';
+
+  @override
+  String get scanListAction => 'Listeyi tara';
+
+  @override
+  String get scanReading => 'Okunuyor…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Tutar ve tarih fişten dolduruldu. Kaydetmeden önce kontrol et.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Tutar fişten dolduruldu. Kaydetmeden önce kontrol et.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Fişte toplam tutarı bulamadık. Kendin gir; fotoğraf harcamayla birlikte saklanır.';
+
+  @override
+  String get scanListNoItems =>
+      'Fotoğrafta hiç öğe bulamadık. Daha net bir fotoğraf dene.';
+
+  @override
+  String get scanListReviewTitle => 'Bulunan öğeler';
+
+  @override
+  String get scanListReviewHint =>
+      'Düzenle ya da ihtiyacın olmayanların işaretini kaldır.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğe ekle',
+      one: '1 öğe ekle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanFeedbackQuestion => 'Tarama doğru mu?';
+
+  @override
+  String get scanFeedbackThanks => 'Bildirdiğin için teşekkürler!';
+
+  @override
+  String get scanFeedbackGood => 'Evet, doğru';
+
+  @override
+  String get scanFeedbackBad => 'Hayır, yanlış';
+
+  @override
+  String get scanFeedbackAddComment => 'Yorum ekle';
+
+  @override
+  String get scanFeedbackEditComment => 'Yorumu düzenle';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Biraz daha anlat';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'Ne doğru ne yanlıştı? Mağaza, el yazısı, dil…';
+
+  @override
+  String get scanFeedbackSend => 'Gönder';
+
+  @override
+  String get receiptAttachFailed =>
+      'Kaydedildi, ancak fiş fotoğrafı eklenemedi.';
+
+  @override
+  String get receiptPhotoLoadFailed =>
+      'Bu fotoğraf yüklenemedi. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get receiptsTitle => 'Fişler';
+
+  @override
+  String get receiptsSearchHint => 'Fişlerde ara';
+
+  @override
+  String get receiptsAllMonths => 'Tüm aylar';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Aya göre filtrele';
+
+  @override
+  String get receiptsEmptyTitle => 'Henüz fiş yok';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Harcamalara eklediğin veya fiş tarayarak çektiğin fotoğraflar burada görünür.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Eşleşen fiş yok';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Aramayı veya filtreleri temizlemeyi dene.';
+
+  @override
+  String get receiptsClearFilters => 'Filtreleri temizle';
+
+  @override
+  String get receiptsOpenExpense => 'Harcamayı aç';
+
+  @override
+  String get warrantiesTitle => 'Garantiler';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Tüm garantiler ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Tüm garantiler';
+
+  @override
+  String get warrantiesActiveSection => 'Aktif';
+
+  @override
+  String get warrantiesExpiredSection => 'Süresi dolmuş';
+
+  @override
+  String get warrantyEndsToday => 'Bugün bitiyor';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gün kaldı',
+      one: '1 gün kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ay kaldı',
+      one: '1 ay kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count yıl kaldı',
+      one: '1 yıl kaldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Süresi doldu';
+
+  @override
+  String get warrantyChip => 'Garanti';
+
+  @override
+  String warrantyUntil(String date) {
+    return '$date tarihine kadar garanti';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garanti';
+
+  @override
+  String get warrantyPreset1Year => '1 yıl';
+
+  @override
+  String get warrantyPreset2Years => '2 yıl';
+
+  @override
+  String get warrantyPreset3Years => '3 yıl';
+
+  @override
+  String get warrantyPickDate => 'Tarih seç';
+
+  @override
+  String get warrantyRemove => 'Garantiyi kaldır';
+
+  @override
+  String get warrantyNotificationTitle => 'Garanti yakında bitiyor';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return '$title garantisi $date tarihinde bitiyor';
+  }
+
+  @override
+  String get categoryActionRename => 'Yeniden adlandır';
+
+  @override
+  String get categoryActionSetBudget => 'Aylık bütçe belirle';
+
+  @override
+  String get categoryActionEditBudget => 'Aylık bütçeyi düzenle';
+
+  @override
+  String get categoryActionDelete => 'Sil';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return '$category bütçesi';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Bütçeyi kaldır';
+
+  @override
+  String get categoryBudgetsTitle => 'Kategori bütçeleri';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Tümünü gör';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: bu ay $amount kaldı';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: bundan sonra $amount kalacak';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount aşıldı';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Bütçe uyarısı';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: bu ayki bütçenin %80\'i kullanıldı';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: bu ayki bütçenin %100\'üne ulaşıldı';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Bütçe uyarıları';
+
+  @override
+  String get trendsTitle => 'Eğilimler';
+
+  @override
+  String get trendsRange6 => '6 ay';
+
+  @override
+  String get trendsRange12 => '12 ay';
+
+  @override
+  String get trendsAllCategories => 'Tümü';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$months aylık ortalamanızdan $amount daha fazla';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$months aylık ortalamanızdan $amount daha az';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Tam $months aylık ortalamanızda';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Ort. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Son $months ayda harcama yok';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'İşlemleri dışa aktar';
+
+  @override
+  String get exportRangeThisMonth => 'Bu ay';
+
+  @override
+  String get exportRangeLast3Months => 'Son 3 ay';
+
+  @override
+  String get exportRangeThisYear => 'Bu yıl';
+
+  @override
+  String get exportRangeEverything => 'Tümü';
+
+  @override
+  String get exportFailed =>
+      'Dışa aktarma dosyası oluşturulamadı. Tekrar dene.';
+
+  @override
+  String get csvColDate => 'Tarih';
+
+  @override
+  String get csvColType => 'Tür';
+
+  @override
+  String get csvColCategory => 'Kategori';
+
+  @override
+  String get csvColNote => 'Başlık / Not';
+
+  @override
+  String get csvColAmount => 'Tutar';
+
+  @override
+  String get csvColCurrency => 'Para birimi';
+
+  @override
+  String get csvColPaidBy => 'Ödeyen';
+
+  @override
+  String get csvColFund => 'Birikim';
+
+  @override
+  String get csvColReceipt => 'Fiş';
+
+  @override
+  String get csvColWarrantyUntil => 'Garanti bitişi';
+
+  @override
+  String get csvTypeExpense => 'Harcama';
+
+  @override
+  String get csvTypeIncome => 'Gelir';
+
+  @override
+  String get csvTypeFundDeposit => 'Birikime yatırma';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Birikimden çekme';
+
+  @override
+  String get csvYes => 'Evet';
+
+  @override
+  String get csvNo => 'Hayır';
+
+  @override
+  String get trendsTooNewCaption => 'Eğilimin aylar geçtikçe dolacak';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'Google Takvim\'de görünmez. Orada görmek için aşağıdan bir Google takvimi seç.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Oboje etkinlikleri Google Takvim\'in göstermediği “$name” takvimine gidiyor. Orada da görmek için bir Google takvimi kullan.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Google takvimi kullan';
+
+  @override
+  String get calendarSyncTooltip => 'Takviminle eşitle';
+
+  @override
+  String get calendarSyncSheetTitle => 'Takvim eşitleme';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Telefonundaki takvimleri Oboje\'de göster ve Oboje etkinliklerini bu telefondaki Google, iCloud veya başka bir takvime ekle. Orada yapılan değişiklikler Oboje\'ye geri gelir.';
 }

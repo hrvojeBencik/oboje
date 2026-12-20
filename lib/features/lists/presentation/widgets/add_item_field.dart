@@ -15,11 +15,13 @@ class AddItemField extends StatelessWidget {
     this.existing = const <String>[],
     this.listId,
     this.listType,
+    this.onScan,
   });
 
   final List<String> existing;
   final String? listId;
   final ListType? listType;
+  final VoidCallback? onScan;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class AddItemField extends StatelessWidget {
       listId: listId,
       listType: listType,
       onAdd: context.read<ListDetailCubit>().addItem,
+      onScan: onScan,
     );
   }
 }

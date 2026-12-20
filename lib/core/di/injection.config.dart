@@ -12,7 +12,12 @@
 
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
-import 'package:oboje_app/core/analytics/session_analytics.dart' as _i992;
+import 'package:oboje_app/core/analytics/session_analytics.dart' as _i993;
+import 'package:oboje_app/core/attribution/install_attribution.dart' as _i354;
+import 'package:oboje_app/core/attribution/install_attribution_store.dart'
+    as _i694;
+import 'package:oboje_app/core/attribution/install_referrer_reader.dart'
+    as _i299;
 import 'package:oboje_app/core/db/app_database.dart' as _i674;
 import 'package:oboje_app/core/di/register_module.dart' as _i1022;
 import 'package:oboje_app/core/events/app_event_bus.dart' as _i283;
@@ -34,14 +39,22 @@ import 'package:oboje_app/core/plus/purchase_service.dart' as _i574;
 import 'package:oboje_app/core/plus/revenuecat_client.dart' as _i624;
 import 'package:oboje_app/core/plus/revenuecat_purchase_service.dart' as _i282;
 import 'package:oboje_app/core/plus/store_entitlement.dart' as _i548;
+import 'package:oboje_app/core/prefs/budget_alert_prefs_store.dart' as _i784;
+import 'package:oboje_app/core/prefs/checkin_prefs_store.dart' as _i291;
 import 'package:oboje_app/core/prefs/hint_store.dart' as _i504;
+import 'package:oboje_app/core/prefs/last_seen_version_store.dart' as _i938;
+import 'package:oboje_app/core/review/review_prompt_store.dart' as _i394;
+import 'package:oboje_app/core/review/review_prompter.dart' as _i48;
+import 'package:oboje_app/core/review/review_requester.dart' as _i438;
 import 'package:oboje_app/core/router/app_router.dart' as _i224;
 import 'package:oboje_app/core/router/root_navigator.dart' as _i372;
 import 'package:oboje_app/core/session/current_partnership.dart' as _i606;
 import 'package:oboje_app/core/session/last_used_list.dart' as _i365;
+import 'package:oboje_app/core/share/file_sharer.dart' as _i871;
 import 'package:oboje_app/core/share/invite_sharer.dart' as _i565;
 import 'package:oboje_app/core/sync/attachment_storage.dart' as _i1058;
 import 'package:oboje_app/core/sync/fake_remote_store.dart' as _i734;
+import 'package:oboje_app/core/sync/initial_pull_signal.dart' as _i281;
 import 'package:oboje_app/core/sync/lifecycle_sync.dart' as _i92;
 import 'package:oboje_app/core/sync/remote_store.dart' as _i991;
 import 'package:oboje_app/core/sync/supabase_attachment_storage.dart' as _i834;
@@ -50,14 +63,22 @@ import 'package:oboje_app/core/sync/sync_engine.dart' as _i951;
 import 'package:oboje_app/core/testing/fake_attachment_storage.dart' as _i534;
 import 'package:oboje_app/core/testing/fake_auth_repository.dart' as _i442;
 import 'package:oboje_app/core/testing/fake_avatar_storage.dart' as _i1043;
+import 'package:oboje_app/core/testing/fake_budget_alert_prefs_store.dart'
+    as _i72;
+import 'package:oboje_app/core/testing/fake_checkin_prefs_store.dart' as _i536;
 import 'package:oboje_app/core/testing/fake_device_calendar_prefs_store.dart'
     as _i1030;
 import 'package:oboje_app/core/testing/fake_device_calendar_source.dart'
     as _i496;
 import 'package:oboje_app/core/testing/fake_device_token_repository.dart'
     as _i300;
+import 'package:oboje_app/core/testing/fake_export_directory.dart' as _i144;
+import 'package:oboje_app/core/testing/fake_file_sharer.dart' as _i53;
 import 'package:oboje_app/core/testing/fake_haptics_store.dart' as _i747;
 import 'package:oboje_app/core/testing/fake_hint_store.dart' as _i215;
+import 'package:oboje_app/core/testing/fake_install_attribution.dart' as _i924;
+import 'package:oboje_app/core/testing/fake_last_seen_version_store.dart'
+    as _i290;
 import 'package:oboje_app/core/testing/fake_locale_store.dart' as _i490;
 import 'package:oboje_app/core/testing/fake_notification_gateway.dart' as _i70;
 import 'package:oboje_app/core/testing/fake_notification_prefs_repository.dart'
@@ -68,6 +89,11 @@ import 'package:oboje_app/core/testing/fake_photo_picker.dart' as _i285;
 import 'package:oboje_app/core/testing/fake_profile_repository.dart' as _i529;
 import 'package:oboje_app/core/testing/fake_push_gateway.dart' as _i389;
 import 'package:oboje_app/core/testing/fake_remote_photo_fetcher.dart' as _i71;
+import 'package:oboje_app/core/testing/fake_review_prompt_store.dart' as _i1072;
+import 'package:oboje_app/core/testing/fake_review_requester.dart' as _i982;
+import 'package:oboje_app/core/testing/fake_scan_feedback_repository.dart'
+    as _i332;
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart' as _i533;
 import 'package:oboje_app/core/testing/fake_theme_mode_store.dart' as _i889;
 import 'package:oboje_app/core/theme/theme_mode_cubit.dart' as _i7;
 import 'package:oboje_app/core/theme/theme_mode_store.dart' as _i233;
@@ -104,6 +130,10 @@ import 'package:oboje_app/features/auth/presentation/bloc/auth_cubit.dart'
     as _i119;
 import 'package:oboje_app/features/calendar/data/device_calendar_prefs_store.dart'
     as _i965;
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_link_store.dart'
+    as _i322;
+import 'package:oboje_app/features/calendar/data/phone_sync/phone_calendar_sync_service.dart'
+    as _i662;
 import 'package:oboje_app/features/calendar/data/plugin_device_calendar_source.dart'
     as _i524;
 import 'package:oboje_app/features/calendar/data/reminder_scheduler.dart'
@@ -121,11 +151,11 @@ import 'package:oboje_app/features/calendar/domain/usecases/add_event_use_case.d
 import 'package:oboje_app/features/calendar/domain/usecases/delete_event_use_case.dart'
     as _i150;
 import 'package:oboje_app/features/calendar/domain/usecases/set_pinned_use_case.dart'
-    as _i72;
+    as _i73;
 import 'package:oboje_app/features/calendar/domain/usecases/update_event_use_case.dart'
     as _i714;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_all_events_use_case.dart'
-    as _i73;
+    as _i74;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_event_use_case.dart'
     as _i880;
 import 'package:oboje_app/features/calendar/domain/usecases/watch_past_events_use_case.dart'
@@ -142,14 +172,34 @@ import 'package:oboje_app/features/calendar/presentation/bloc/device_calendar_cu
     as _i23;
 import 'package:oboje_app/features/calendar/presentation/bloc/event_detail_cubit.dart'
     as _i613;
+import 'package:oboje_app/features/calendar/presentation/bloc/phone_export_cubit.dart'
+    as _i355;
+import 'package:oboje_app/features/calendar/presentation/phone_deletion_toasts.dart'
+    as _i798;
 import 'package:oboje_app/features/calendar/presentation/selected_calendar_day.dart'
     as _i128;
+import 'package:oboje_app/features/checkin/data/drift_week_inputs_source.dart'
+    as _i523;
+import 'package:oboje_app/features/checkin/data/weekly_checkin_scheduler.dart'
+    as _i102;
+import 'package:oboje_app/features/checkin/domain/week_inputs_source.dart'
+    as _i607;
+import 'package:oboje_app/features/checkin/presentation/bloc/checkin_cubit.dart'
+    as _i954;
+import 'package:oboje_app/features/finance/data/category_budget_watcher.dart'
+    as _i596;
+import 'package:oboje_app/features/finance/data/export_transactions_service.dart'
+    as _i445;
 import 'package:oboje_app/features/finance/data/purchase_to_expense_bridge.dart'
     as _i309;
 import 'package:oboje_app/features/finance/data/recurring_materializer.dart'
     as _i652;
 import 'package:oboje_app/features/finance/data/repositories/drift_finance_repository.dart'
     as _i60;
+import 'package:oboje_app/features/finance/domain/entities/category.dart'
+    as _i103;
+import 'package:oboje_app/features/finance/domain/goal_celebration_gate.dart'
+    as _i1023;
 import 'package:oboje_app/features/finance/domain/repositories/finance_repository.dart'
     as _i952;
 import 'package:oboje_app/features/finance/domain/usecases/add_category_use_case.dart'
@@ -172,6 +222,8 @@ import 'package:oboje_app/features/finance/domain/usecases/delete_transaction_us
     as _i758;
 import 'package:oboje_app/features/finance/domain/usecases/rename_category_use_case.dart'
     as _i298;
+import 'package:oboje_app/features/finance/domain/usecases/set_category_budget_use_case.dart'
+    as _i706;
 import 'package:oboje_app/features/finance/domain/usecases/set_rule_active_use_case.dart'
     as _i642;
 import 'package:oboje_app/features/finance/domain/usecases/update_fund_use_case.dart'
@@ -190,6 +242,8 @@ import 'package:oboje_app/features/finance/domain/usecases/watch_month_summary_u
     as _i762;
 import 'package:oboje_app/features/finance/domain/usecases/watch_month_transactions_use_case.dart'
     as _i777;
+import 'package:oboje_app/features/finance/domain/usecases/watch_monthly_totals_use_case.dart'
+    as _i575;
 import 'package:oboje_app/features/finance/domain/usecases/watch_rules_use_case.dart'
     as _i501;
 import 'package:oboje_app/features/finance/domain/usecases/watch_transactions_use_case.dart'
@@ -200,16 +254,26 @@ import 'package:oboje_app/features/finance/presentation/bloc/add_transaction_pre
     as _i163;
 import 'package:oboje_app/features/finance/presentation/bloc/categories_cubit.dart'
     as _i805;
+import 'package:oboje_app/features/finance/presentation/bloc/category_budgets_cubit.dart'
+    as _i740;
+import 'package:oboje_app/features/finance/presentation/bloc/edit_category_budget_cubit.dart'
+    as _i992;
+import 'package:oboje_app/features/finance/presentation/bloc/edit_monthly_budget_cubit.dart'
+    as _i326;
 import 'package:oboje_app/features/finance/presentation/bloc/finance_cubit.dart'
     as _i229;
 import 'package:oboje_app/features/finance/presentation/bloc/fund_detail_cubit.dart'
     as _i337;
+import 'package:oboje_app/features/finance/presentation/bloc/monthly_budget_cubit.dart'
+    as _i120;
 import 'package:oboje_app/features/finance/presentation/bloc/recurring_cubit.dart'
     as _i846;
 import 'package:oboje_app/features/finance/presentation/bloc/recurring_glance_cubit.dart'
     as _i557;
 import 'package:oboje_app/features/finance/presentation/bloc/spending_overview_cubit.dart'
     as _i1055;
+import 'package:oboje_app/features/finance/presentation/bloc/spending_trends_cubit.dart'
+    as _i364;
 import 'package:oboje_app/features/home/data/drift_partner_activity_repository.dart'
     as _i905;
 import 'package:oboje_app/features/home/domain/repositories/partner_activity_repository.dart'
@@ -217,7 +281,7 @@ import 'package:oboje_app/features/home/domain/repositories/partner_activity_rep
 import 'package:oboje_app/features/home/domain/usecases/watch_partner_activity_use_case.dart'
     as _i541;
 import 'package:oboje_app/features/home/presentation/bloc/home_cubit.dart'
-    as _i74;
+    as _i75;
 import 'package:oboje_app/features/lists/data/repositories/drift_lists_repository.dart'
     as _i659;
 import 'package:oboje_app/features/lists/domain/repositories/lists_repository.dart'
@@ -278,6 +342,8 @@ import 'package:oboje_app/features/pairing/domain/usecases/join_partnership_use_
     as _i64;
 import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart'
     as _i773;
+import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_monthly_budget_use_case.dart'
+    as _i342;
 import 'package:oboje_app/features/pairing/presentation/bloc/pairing_cubit.dart'
     as _i922;
 import 'package:oboje_app/features/profile/data/avatar_directory.dart' as _i99;
@@ -317,12 +383,37 @@ import 'package:oboje_app/features/push/presentation/bloc/notification_prefs_cub
     as _i1050;
 import 'package:oboje_app/features/push/presentation/root_push_ui.dart'
     as _i288;
+import 'package:oboje_app/features/recap/data/drift_recap_repository.dart'
+    as _i228;
+import 'package:oboje_app/features/recap/domain/recap_gate.dart' as _i315;
+import 'package:oboje_app/features/recap/domain/recap_repository.dart' as _i558;
+import 'package:oboje_app/features/recap/presentation/bloc/recap_card_cubit.dart'
+    as _i1026;
+import 'package:oboje_app/features/receipts/data/repositories/drift_receipts_repository.dart'
+    as _i25;
+import 'package:oboje_app/features/receipts/data/warranty_reminder_scheduler.dart'
+    as _i168;
+import 'package:oboje_app/features/receipts/domain/repositories/receipts_repository.dart'
+    as _i359;
+import 'package:oboje_app/features/receipts/presentation/bloc/receipts_cubit.dart'
+    as _i369;
+import 'package:oboje_app/features/scan/data/channel_text_recognizer.dart'
+    as _i1066;
+import 'package:oboje_app/features/scan/data/scan_feedback_recorder.dart'
+    as _i333;
+import 'package:oboje_app/features/scan/data/supabase_scan_feedback_repository.dart'
+    as _i1014;
+import 'package:oboje_app/features/scan/domain/scan_feedback_repository.dart'
+    as _i658;
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart' as _i795;
+import 'package:oboje_app/features/scan/presentation/bloc/scan_list_cubit.dart'
+    as _i52;
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart'
     as _i350;
 import 'package:oboje_app/features/session/presentation/partner_joined_announcer.dart'
     as _i857;
 import 'package:oboje_app/features/settings/presentation/bloc/change_currency_cubit.dart'
-    as _i658;
+    as _i660;
 import 'package:oboje_app/features/settings/presentation/bloc/delete_account_cubit.dart'
     as _i1044;
 import 'package:oboje_app/features/settings/presentation/bloc/sign_out_cubit.dart'
@@ -339,6 +430,14 @@ import 'package:oboje_app/features/shortcuts/domain/app_action_ui.dart'
     as _i274;
 import 'package:oboje_app/features/shortcuts/presentation/root_app_action_ui.dart'
     as _i783;
+import 'package:oboje_app/features/thanks/data/drift_thanks_repository.dart'
+    as _i446;
+import 'package:oboje_app/features/thanks/domain/thanks_repository.dart'
+    as _i763;
+import 'package:oboje_app/features/thanks/presentation/bloc/thanks_cubit.dart'
+    as _i84;
+import 'package:oboje_app/features/whats_new/domain/whats_new_gate.dart'
+    as _i467;
 import 'package:oboje_app/features/widgets/data/home_widget_sync_service.dart'
     as _i514;
 import 'package:oboje_app/features/widgets/data/home_widget_writer.dart'
@@ -388,6 +487,10 @@ extension GetItInjectableX on _i174.GetIt {
       registerFor: {_test},
     );
     gh.lazySingleton<_i223.LinkOpener>(() => _i223.UrlLauncherLinkOpener());
+    gh.lazySingleton<_i299.InstallReferrerReader>(
+      () => _i924.FakeInstallReferrerReader(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i615.DeepLinkSource>(
       () => _i615.AppLinksDeepLinkSource(),
     );
@@ -399,12 +502,36 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1059.SupabasePlusSyncApi(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i795.TextRecognizer>(
+      () => _i533.FakeTextRecognizer(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i55.AvatarStorage>(
       () => _i569.SupabaseAvatarStorage(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i658.ScanFeedbackRepository>(
+      () => _i332.FakeScanFeedbackRepository(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i394.ReviewPromptStore>(
+      () => _i1072.FakeReviewPromptStore(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i871.FileSharer>(
+      () => _i53.FakeFileSharer(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i306.AppleAuthApi>(
       () => _i306.NoopAppleAuthApi(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i658.ScanFeedbackRepository>(
+      () => _i1014.SupabaseScanFeedbackRepository(gh<_i454.SupabaseClient>()),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i291.CheckinPrefsStore>(
+      () => _i536.FakeCheckinPrefsStore(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i797.LocaleStore>(
@@ -421,6 +548,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i482.RemotePhotoFetcher>(
       () => _i71.FakeRemotePhotoFetcher(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i784.BudgetAlertPrefsStore>(
+      () => _i72.FakeBudgetAlertPrefsStore(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i991.RemoteStore>(
@@ -443,6 +574,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i1043.FakeAvatarStorage(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i438.ReviewRequester>(
+      () => _i982.FakeReviewRequester(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i222.ProfileRepository>(
       () => _i529.FakeProfileRepository(),
       registerFor: {_test},
@@ -450,6 +585,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i991.RemoteStore>(
       () => _i629.SupabaseRemoteStore(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i694.InstallAttributionStore>(
+      () => _i924.FakeInstallAttributionStore(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i938.LastSeenVersionStore>(
+      () => _i290.FakeLastSeenVersionStore(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i565.InviteSharer>(() => _i565.SharePlusInviteSharer());
     gh.lazySingleton<_i623.NotificationPrefsRepository>(
@@ -477,6 +620,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i215.FakeHintStore(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i445.ExportDirectory>(
+      () => _i144.FakeExportDirectory(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i5.HapticsStore>(
       () => _i747.FakeHapticsStore(),
       registerFor: {_test},
@@ -497,8 +644,16 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i800.SupabaseDeviceTokenRepository(gh<_i454.SupabaseClient>()),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i694.InstallAttributionStore>(
+      () => _i694.FileInstallAttributionStore(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i624.RevenueCatClient>(
       () => _i480.PluginRevenueCatClient(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i938.LastSeenVersionStore>(
+      () => _i938.FileLastSeenVersionStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i595.PushGateway>(
@@ -511,6 +666,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i5.HapticsStore>(
       () => _i5.FileHapticsStore(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i291.CheckinPrefsStore>(
+      () => _i291.FileCheckinPrefsStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i330.AvatarImageLoader>(
@@ -527,6 +686,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.db,
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i394.ReviewPromptStore>(
+      () => _i394.FileReviewPromptStore(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i482.RemotePhotoFetcher>(
       () => _i482.HttpRemotePhotoFetcher(),
       registerFor: {_prod},
@@ -534,6 +697,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i233.ThemeModeStore>(
       () => _i233.FileThemeModeStore(),
       registerFor: {_prod},
+    );
+    gh.lazySingleton<_i763.ThanksRepository>(
+      () => _i446.DriftThanksRepository(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i34.Clock>(),
+      ),
     );
     gh.lazySingleton<_i224.AppRouter>(
       () => registerModule.router(gh<_i372.RootNavigator>()),
@@ -546,6 +716,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i21.NotificationGateway>(
       () => _i573.LocalNotificationGateway(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i299.InstallReferrerReader>(
+      () => _i299.PlayInstallReferrerReader(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i504.HintStore>(
@@ -573,8 +747,26 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.lazySingleton<_i871.FileSharer>(
+      () => _i871.SharePlusFileSharer(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i438.ReviewRequester>(
+      () => _i438.InAppReviewRequester(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i965.DeviceCalendarPrefsStore>(
       () => _i965.FileDeviceCalendarPrefsStore(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i558.RecapRepository>(
+      () => _i228.DriftRecapRepository(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
+    gh.lazySingleton<_i784.BudgetAlertPrefsStore>(
+      () => _i784.FileBudgetAlertPrefsStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i797.LocaleStore>(
@@ -594,6 +786,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i34.Clock>(),
       ),
+    );
+    gh.lazySingleton<_i274.AppActionUi>(
+      () => _i783.RootAppActionUi(
+        gh<_i372.RootNavigator>(),
+        gh<_i224.AppRouter>(),
+        gh<_i926.PlusAccess>(),
+      ),
+    );
+    gh.lazySingleton<_i795.TextRecognizer>(
+      () => _i1066.ChannelTextRecognizer(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i445.ExportDirectory>(
+      () => _i445.TempExportDirectory(),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i160.PartnershipRepository>(
       () => _i811.SupabasePartnershipRepository(
@@ -615,14 +822,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i150.DeleteEventUseCase>(
       () => _i150.DeleteEventUseCase(gh<_i818.EventsRepository>()),
     );
-    gh.factory<_i72.SetPinnedUseCase>(
-      () => _i72.SetPinnedUseCase(gh<_i818.EventsRepository>()),
+    gh.factory<_i73.SetPinnedUseCase>(
+      () => _i73.SetPinnedUseCase(gh<_i818.EventsRepository>()),
     );
     gh.factory<_i714.UpdateEventUseCase>(
       () => _i714.UpdateEventUseCase(gh<_i818.EventsRepository>()),
     );
-    gh.factory<_i73.WatchAllEventsUseCase>(
-      () => _i73.WatchAllEventsUseCase(gh<_i818.EventsRepository>()),
+    gh.factory<_i74.WatchAllEventsUseCase>(
+      () => _i74.WatchAllEventsUseCase(gh<_i818.EventsRepository>()),
     );
     gh.factory<_i880.WatchEventUseCase>(
       () => _i880.WatchEventUseCase(gh<_i818.EventsRepository>()),
@@ -636,10 +843,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i778.WatchUpcomingEventsUseCase>(
       () => _i778.WatchUpcomingEventsUseCase(gh<_i818.EventsRepository>()),
     );
-    gh.lazySingleton<_i274.AppActionUi>(
-      () => _i783.RootAppActionUi(
-        gh<_i372.RootNavigator>(),
-        gh<_i224.AppRouter>(),
+    gh.lazySingleton<_i333.ScanFeedbackRecorder>(
+      () => _i333.ScanFeedbackRecorder(gh<_i658.ScanFeedbackRepository>()),
+    );
+    gh.factory<_i467.WhatsNewGate>(
+      () => _i467.WhatsNewGate(
+        gh<_i938.LastSeenVersionStore>(),
+        gh<_i504.HintStore>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i175.SoloSpaceService>(
@@ -668,11 +879,23 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i322.PhoneCalendarLinkStore>(
+      () => _i322.PhoneCalendarLinkStore(gh<_i674.AppDatabase>()),
+    );
     gh.lazySingleton<_i857.PartnerJoinedAnnouncer>(
       () => _i857.PartnerJoinedAnnouncer(
         gh<_i372.RootNavigator>(),
         gh<_i674.AppDatabase>(),
       ),
+    );
+    gh.lazySingleton<_i354.InstallAttribution>(
+      () => _i354.InstallAttribution(
+        gh<_i694.InstallAttributionStore>(),
+        gh<_i299.InstallReferrerReader>(),
+      ),
+    );
+    gh.lazySingleton<_i281.InitialPullSignal>(
+      () => _i281.DriftInitialPullSignal(gh<_i674.AppDatabase>()),
     );
     gh.factoryParam<_i602.AddEventCubit, _i675.Event?, DateTime?>(
       (editing, initialDay) => _i602.AddEventCubit(
@@ -693,11 +916,42 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i709.HapticsCubit>(
       () => _i709.HapticsCubit(gh<_i5.HapticsStore>()),
     );
+    gh.lazySingleton<_i662.PhoneCalendarSyncService>(
+      () => _i662.PhoneCalendarSyncService(
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i965.DeviceCalendarPrefsStore>(),
+        gh<_i322.PhoneCalendarLinkStore>(),
+        gh<_i818.EventsRepository>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i946.PartnerActivityRepository>(
+      () => _i905.DriftPartnerActivityRepository(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i763.ThanksRepository>(),
+      ),
+    );
     gh.lazySingleton<_i309.PurchaseToExpenseBridge>(
       () => _i309.PurchaseToExpenseBridge(
         gh<_i283.AppEventBus>(),
         gh<_i372.RootNavigator>(),
         gh<_i680.ListsRepository>(),
+      ),
+    );
+    gh.factory<_i541.WatchPartnerActivityUseCase>(
+      () => _i541.WatchPartnerActivityUseCase(
+        gh<_i946.PartnerActivityRepository>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i48.ReviewPrompter>(
+      () => _i48.ReviewPrompter(
+        gh<_i394.ReviewPromptStore>(),
+        gh<_i438.ReviewRequester>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i210.AttachmentUploader>(
@@ -708,12 +962,36 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i779.CalendarCubit>(
+      () => _i779.CalendarCubit(
+        gh<_i74.WatchAllEventsUseCase>(),
+        gh<_i822.WatchPastEventsUseCase>(),
+        gh<_i150.DeleteEventUseCase>(),
+        gh<_i73.SetPinnedUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i23.DeviceCalendarCubit>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i128.SelectedCalendarDayStore>(),
+        gh<_i322.PhoneCalendarLinkStore>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i612.ReminderScheduler>(
       () => _i612.ReminderScheduler(
         gh<_i818.EventsRepository>(),
         gh<_i21.NotificationGateway>(),
         gh<_i34.Clock>(),
       ),
+    );
+    gh.factory<_i355.PhoneExportCubit>(
+      () => _i355.PhoneExportCubit(
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i792.DeviceCalendarSource>(),
+        gh<_i23.DeviceCalendarCubit>(),
+      ),
+    );
+    gh.factory<_i84.ThanksCubit>(
+      () => _i84.ThanksCubit(gh<_i763.ThanksRepository>()),
     );
     gh.factory<_i195.AddItemUseCase>(
       () => _i195.AddItemUseCase(gh<_i680.ListsRepository>()),
@@ -769,11 +1047,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
       ),
     );
+    gh.factory<_i342.SetPartnershipMonthlyBudgetUseCase>(
+      () => _i342.SetPartnershipMonthlyBudgetUseCase(
+        gh<_i160.PartnershipRepository>(),
+        gh<_i606.CurrentPartnership>(),
+      ),
+    );
     gh.lazySingleton<_i303.LocaleCubit>(
       () => _i303.LocaleCubit(gh<_i797.LocaleStore>()),
     );
-    gh.lazySingleton<_i946.PartnerActivityRepository>(
-      () => _i905.DriftPartnerActivityRepository(
+    gh.lazySingleton<_i359.ReceiptsRepository>(
+      () => _i25.DriftReceiptsRepository(
         gh<_i674.AppDatabase>(),
         gh<_i606.CurrentPartnership>(),
       ),
@@ -796,20 +1080,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
-    gh.factory<_i779.CalendarCubit>(
-      () => _i779.CalendarCubit(
-        gh<_i73.WatchAllEventsUseCase>(),
-        gh<_i822.WatchPastEventsUseCase>(),
-        gh<_i150.DeleteEventUseCase>(),
-        gh<_i72.SetPinnedUseCase>(),
-        gh<_i34.Clock>(),
-        gh<_i23.DeviceCalendarCubit>(),
-        gh<_i792.DeviceCalendarSource>(),
-        gh<_i128.SelectedCalendarDayStore>(),
-      ),
-    );
     gh.lazySingleton<_i652.RecurringMaterializer>(
       () => _i652.RecurringMaterializer(
+        gh<_i952.FinanceRepository>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i364.SpendingTrendsCubit>(
+      () => _i364.SpendingTrendsCubit(
         gh<_i952.FinanceRepository>(),
         gh<_i34.Clock>(),
       ),
@@ -844,6 +1122,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i298.RenameCategoryUseCase>(
       () => _i298.RenameCategoryUseCase(gh<_i952.FinanceRepository>()),
     );
+    gh.factory<_i706.SetCategoryBudgetUseCase>(
+      () => _i706.SetCategoryBudgetUseCase(gh<_i952.FinanceRepository>()),
+    );
     gh.factory<_i642.SetRuleActiveUseCase>(
       () => _i642.SetRuleActiveUseCase(gh<_i952.FinanceRepository>()),
     );
@@ -870,6 +1151,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i777.WatchMonthTransactionsUseCase>(
       () => _i777.WatchMonthTransactionsUseCase(gh<_i952.FinanceRepository>()),
+    );
+    gh.factory<_i575.WatchMonthlyTotalsUseCase>(
+      () => _i575.WatchMonthlyTotalsUseCase(gh<_i952.FinanceRepository>()),
     );
     gh.factory<_i501.WatchRulesUseCase>(
       () => _i501.WatchRulesUseCase(gh<_i952.FinanceRepository>()),
@@ -900,6 +1184,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i652.RecurringMaterializer>(),
       ),
     );
+    gh.lazySingleton<_i445.ExportTransactionsService>(
+      () => _i445.ExportTransactionsService(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i871.FileSharer>(),
+        gh<_i445.ExportDirectory>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i607.WeekInputsSource>(
+      () => _i523.DriftWeekInputsSource(
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i818.EventsRepository>(),
+        gh<_i952.FinanceRepository>(),
+      ),
+    );
     gh.factory<_i1055.SpendingOverviewCubit>(
       () => _i1055.SpendingOverviewCubit(
         gh<_i777.WatchMonthTransactionsUseCase>(),
@@ -917,12 +1218,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i303.LocaleCubit>(),
       ),
     );
+    gh.lazySingleton<_i798.PhoneDeletionToasts>(
+      () => _i798.PhoneDeletionToasts(
+        gh<_i372.RootNavigator>(),
+        gh<_i662.PhoneCalendarSyncService>(),
+      ),
+    );
+    gh.factory<_i369.ReceiptsCubit>(
+      () => _i369.ReceiptsCubit(
+        gh<_i359.ReceiptsRepository>(),
+        gh<_i886.AttachmentsRepository>(),
+        gh<_i34.Clock>(),
+      ),
+    );
     gh.factory<_i855.FirstRunGate>(
       () => _i855.FirstRunGate(
         gh<_i504.HintStore>(),
         gh<_i606.CurrentPartnership>(),
         gh<_i251.WatchListsUseCase>(),
-        gh<_i73.WatchAllEventsUseCase>(),
+        gh<_i74.WatchAllEventsUseCase>(),
         gh<_i127.WatchTransactionsUseCase>(),
       ),
     );
@@ -930,9 +1244,34 @@ extension GetItInjectableX on _i174.GetIt {
       (eventId, _) => _i613.EventDetailCubit(
         eventId,
         gh<_i880.WatchEventUseCase>(),
-        gh<_i72.SetPinnedUseCase>(),
+        gh<_i73.SetPinnedUseCase>(),
         gh<_i150.DeleteEventUseCase>(),
         gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i315.RecapGate>(
+      () => _i315.RecapGate(
+        gh<_i558.RecapRepository>(),
+        gh<_i504.HintStore>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i168.WarrantyReminderScheduler>(
+      () => _i168.WarrantyReminderScheduler(
+        gh<_i674.AppDatabase>(),
+        gh<_i21.NotificationGateway>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.factory<_i1023.GoalCelebrationGate>(
+      () => _i1023.GoalCelebrationGate(
+        gh<_i504.HintStore>(),
+        gh<_i31.WatchFundsUseCase>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.factory<_i229.FinanceCubit>(
@@ -945,14 +1284,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
         gh<_i606.CurrentPartnership>(),
         gh<_i674.AppDatabase>(),
-      ),
-    );
-    gh.factory<_i805.CategoriesCubit>(
-      () => _i805.CategoriesCubit(
-        gh<_i76.WatchCategoriesUseCase>(),
-        gh<_i635.AddCategoryUseCase>(),
-        gh<_i298.RenameCategoryUseCase>(),
-        gh<_i491.DeleteCategoryUseCase>(),
       ),
     );
     gh.factory<_i422.ListsCubit>(
@@ -984,6 +1315,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i31.WatchFundsUseCase>(),
       ),
     );
+    gh.factory<_i120.MonthlyBudgetCubit>(
+      () => _i120.MonthlyBudgetCubit(
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i504.HintStore>(),
+      ),
+    );
     gh.lazySingleton<_i161.AuthRepository>(
       () => _i591.SupabaseAuthRepository(
         gh<_i454.SupabaseClient>(),
@@ -1011,21 +1352,20 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i674.AppDatabase>(),
         gh<_i886.AttachmentsRepository>(),
+        gh<_i101.PhotoPicker>(),
+        gh<_i795.TextRecognizer>(),
+        gh<_i926.PlusAccess>(),
       ),
     );
-    gh.lazySingleton<_i350.SessionCubit>(
-      () => _i350.SessionCubit(
-        gh<_i161.AuthRepository>(),
-        gh<_i222.ProfileRepository>(),
-        gh<_i160.PartnershipRepository>(),
-        gh<_i951.SyncEngine>(),
-        gh<_i674.AppDatabase>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i210.AttachmentUploader>(),
-        gh<_i92.LifecycleSync>(),
-        gh<_i652.RecurringMaterializer>(),
-        gh<_i309.PurchaseToExpenseBridge>(),
-        gh<_i612.ReminderScheduler>(),
+    gh.factory<_i805.CategoriesCubit>(
+      () => _i805.CategoriesCubit(
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i635.AddCategoryUseCase>(),
+        gh<_i298.RenameCategoryUseCase>(),
+        gh<_i491.DeleteCategoryUseCase>(),
+        gh<_i706.SetCategoryBudgetUseCase>(),
+        gh<_i34.Clock>(),
       ),
     );
     gh.factoryParam<_i801.ListDetailCubit, String, dynamic>(
@@ -1045,30 +1385,57 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i331.SetListBudgetUseCase>(),
       ),
     );
-    gh.factory<_i541.WatchPartnerActivityUseCase>(
-      () => _i541.WatchPartnerActivityUseCase(
-        gh<_i946.PartnerActivityRepository>(),
+    gh.factoryParam<_i52.ScanListCubit, String, String?>(
+      (listId, listName) => _i52.ScanListCubit(
+        listId,
+        listName,
+        gh<_i795.TextRecognizer>(),
+        gh<_i195.AddItemUseCase>(),
+        gh<_i365.LastUsedList>(),
+      ),
+    );
+    gh.factory<_i75.HomeCubit>(
+      () => _i75.HomeCubit(
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i762.WatchMonthSummaryUseCase>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i26.WatchPinnedEventsUseCase>(),
+        gh<_i541.WatchPartnerActivityUseCase>(),
         gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i674.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i740.CategoryBudgetsCubit>(
+      () => _i740.CategoryBudgetsCubit(
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i777.WatchMonthTransactionsUseCase>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i34.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i102.WeeklyCheckinScheduler>(
+      () => _i102.WeeklyCheckinScheduler(
+        gh<_i21.NotificationGateway>(),
+        gh<_i291.CheckinPrefsStore>(),
+        gh<_i34.Clock>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+      ),
+    );
+    gh.factoryParam<_i992.EditCategoryBudgetCubit, _i103.Category, dynamic>(
+      (category, _) => _i992.EditCategoryBudgetCubit(
+        category,
+        gh<_i706.SetCategoryBudgetUseCase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i784.BudgetAlertPrefsStore>(),
+        gh<_i21.NotificationGateway>(),
       ),
     );
     gh.factory<_i1050.NotificationPrefsCubit>(
       () => _i1050.NotificationPrefsCubit(
         gh<_i623.NotificationPrefsRepository>(),
         gh<_i996.PushRegistrar>(),
-      ),
-    );
-    gh.lazySingleton<_i514.HomeWidgetSyncService>(
-      () => _i514.HomeWidgetSyncService(
-        gh<_i350.SessionCubit>(),
-        gh<_i888.HomeWidgetWriter>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i216.WatchItemsUseCase>(),
-        gh<_i365.LastUsedList>(),
-        gh<_i606.CurrentPartnership>(),
-        gh<_i303.LocaleCubit>(),
-        gh<_i34.Clock>(),
-        gh<_i926.PlusAccess>(),
       ),
     );
     gh.factoryParam<_i382.ItemDetailCubit, String, dynamic>(
@@ -1082,12 +1449,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i606.CurrentPartnership>(),
         gh<_i893.SetCheckedUseCase>(),
         gh<_i471.DeleteItemUseCase>(),
-      ),
-    );
-    gh.lazySingleton<_i992.SessionAnalytics>(
-      () => _i992.SessionAnalytics(
-        gh<_i350.SessionCubit>(),
-        gh<_i926.PlusAccess>(),
       ),
     );
     gh.lazySingleton<_i574.PurchaseService>(
@@ -1107,11 +1468,31 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i34.Clock>(),
       ),
     );
+    gh.factory<_i1026.RecapCardCubit>(
+      () => _i1026.RecapCardCubit(gh<_i315.RecapGate>()),
+    );
     gh.factory<_i145.ProfileSetupCubit>(
       () => _i145.ProfileSetupCubit(
         gh<_i222.ProfileRepository>(),
         gh<_i411.AvatarPhotoSource>(),
         gh<_i161.AuthRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i350.SessionCubit>(
+      () => _i350.SessionCubit(
+        gh<_i161.AuthRepository>(),
+        gh<_i222.ProfileRepository>(),
+        gh<_i160.PartnershipRepository>(),
+        gh<_i951.SyncEngine>(),
+        gh<_i674.AppDatabase>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i210.AttachmentUploader>(),
+        gh<_i92.LifecycleSync>(),
+        gh<_i652.RecurringMaterializer>(),
+        gh<_i309.PurchaseToExpenseBridge>(),
+        gh<_i612.ReminderScheduler>(),
+        gh<_i662.PhoneCalendarSyncService>(),
+        gh<_i445.ExportTransactionsService>(),
       ),
     );
     gh.factory<_i19.SendPasswordResetUseCase>(
@@ -1140,6 +1521,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i350.SessionCubit>(),
       ),
     );
+    gh.factory<_i954.CheckinCubit>(
+      () => _i954.CheckinCubit(
+        gh<_i607.WeekInputsSource>(),
+        gh<_i34.Clock>(),
+        gh<_i102.WeeklyCheckinScheduler>(),
+      ),
+    );
     gh.factory<_i119.AuthCubit>(
       () => _i119.AuthCubit(
         gh<_i884.SignInWithAppleUseCase>(),
@@ -1148,6 +1536,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i556.SignUpWithEmailUseCase>(),
         gh<_i19.SendPasswordResetUseCase>(),
         gh<_i1069.SignOutUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i993.SessionAnalytics>(
+      () => _i993.SessionAnalytics(
+        gh<_i350.SessionCubit>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i354.InstallAttribution>(),
       ),
     );
     gh.lazySingleton<_i35.AppActionDispatcher>(
@@ -1172,31 +1567,55 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i35.AppActionDispatcher>(),
       ),
     );
-    gh.factory<_i658.ChangeCurrencyCubit>(
-      () => _i658.ChangeCurrencyCubit(
+    gh.factory<_i660.ChangeCurrencyCubit>(
+      () => _i660.ChangeCurrencyCubit(
         gh<_i773.SetPartnershipCurrencyUseCase>(),
         gh<_i350.SessionCubit>(),
         gh<_i606.CurrentPartnership>(),
       ),
     );
-    gh.factory<_i74.HomeCubit>(
-      () => _i74.HomeCubit(
-        gh<_i251.WatchListsUseCase>(),
-        gh<_i762.WatchMonthSummaryUseCase>(),
-        gh<_i778.WatchUpcomingEventsUseCase>(),
-        gh<_i26.WatchPinnedEventsUseCase>(),
-        gh<_i541.WatchPartnerActivityUseCase>(),
-        gh<_i34.Clock>(),
+    gh.lazySingleton<_i596.CategoryBudgetWatcher>(
+      () => _i596.CategoryBudgetWatcher(
+        gh<_i350.SessionCubit>(),
+        gh<_i76.WatchCategoriesUseCase>(),
+        gh<_i777.WatchMonthTransactionsUseCase>(),
         gh<_i606.CurrentPartnership>(),
-        gh<_i674.AppDatabase>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i784.BudgetAlertPrefsStore>(),
+        gh<_i504.HintStore>(),
+        gh<_i21.NotificationGateway>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i281.InitialPullSignal>(),
+      ),
+    );
+    gh.factory<_i326.EditMonthlyBudgetCubit>(
+      () => _i326.EditMonthlyBudgetCubit(
+        gh<_i342.SetPartnershipMonthlyBudgetUseCase>(),
+        gh<_i350.SessionCubit>(),
+        gh<_i606.CurrentPartnership>(),
       ),
     );
     gh.lazySingleton<_i56.NotificationTapRouter>(
       () => _i56.NotificationTapRouter(
         gh<_i21.NotificationGateway>(),
-        gh<_i372.RootNavigator>(),
         gh<_i595.PushGateway>(),
         gh<_i35.AppActionDispatcher>(),
+      ),
+    );
+    gh.lazySingleton<_i514.HomeWidgetSyncService>(
+      () => _i514.HomeWidgetSyncService(
+        gh<_i350.SessionCubit>(),
+        gh<_i888.HomeWidgetWriter>(),
+        gh<_i778.WatchUpcomingEventsUseCase>(),
+        gh<_i251.WatchListsUseCase>(),
+        gh<_i216.WatchItemsUseCase>(),
+        gh<_i365.LastUsedList>(),
+        gh<_i606.CurrentPartnership>(),
+        gh<_i303.LocaleCubit>(),
+        gh<_i34.Clock>(),
+        gh<_i926.PlusAccess>(),
+        gh<_i504.HintStore>(),
       ),
     );
     gh.factory<_i1044.DeleteAccountCubit>(

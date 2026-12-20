@@ -349,6 +349,19 @@ void main() {
   });
 
   group('pullAll', () {
+    test('records that the first pull is done, even when nothing came back, '
+        'and clearing the partnership data forgets it', () async {
+      expect(await db.syncStateDao.watchInitialPullDone('p1').first, isFalse);
+
+      await engine.pullAll('p1');
+
+      expect(await db.syncStateDao.watchInitialPullDone('p1').first, isTrue);
+      expect(await db.syncStateDao.watchInitialPullDone('p2').first, isFalse);
+
+      await db.clearPartnershipData();
+      expect(await db.syncStateDao.watchInitialPullDone('p1').first, isFalse);
+    });
+
     test('applies remote rows and stores lastPulledAt as the newest '
         'updatedAt; a later pullAll only picks up rows after it', () async {
       final t1 = now;

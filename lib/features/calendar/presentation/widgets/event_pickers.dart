@@ -163,12 +163,7 @@ Future<void> showEventRepeatPicker(BuildContext context, AddEventCubit cubit) {
               EventValueRow(
                 key: const Key('until-date'),
                 label: l10n.repeatUntilDate,
-                value: eventDayLabel(
-                  l10n,
-                  until,
-                  cubit.now,
-                  relative: false,
-                ),
+                value: eventDayLabel(l10n, until, cubit.now, relative: false),
                 onTap: () => unawaited(
                   _pickDate(
                     sheetContext,

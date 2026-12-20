@@ -53,6 +53,10 @@ class DriftFinanceRepository
   }
 
   @override
+  Future<Category?> getCategory(String categoryId) async =>
+      (await _db.financeDao.getCategory(categoryId))?.toEntity();
+
+  @override
   Future<Category> addCategory({
     required String name,
     required String icon,
@@ -82,6 +86,26 @@ class DriftFinanceRepository
   Future<void> renameCategory(String categoryId, String name) async {
     final row = await _db.financeDao.requireCategory(categoryId);
     final updated = row.copyWith(name: name, updatedAt: _clock.now());
+    await _db.financeDao.upsertCategory(updated.toCompanion(false));
+  }
+
+  @override
+  Future<void> setCategoryBudget(
+    String categoryId,
+    int? monthlyBudgetMinor,
+  ) async {
+    if (monthlyBudgetMinor != null && monthlyBudgetMinor <= 0) {
+      throw ArgumentError.value(
+        monthlyBudgetMinor,
+        'monthlyBudgetMinor',
+        'Monthly budget must be positive or null.',
+      );
+    }
+    final row = await _db.financeDao.requireCategory(categoryId);
+    final updated = row.copyWith(
+      monthlyBudgetMinor: Value(monthlyBudgetMinor),
+      updatedAt: _clock.now(),
+    );
     await _db.financeDao.upsertCategory(updated.toCompanion(false));
   }
 

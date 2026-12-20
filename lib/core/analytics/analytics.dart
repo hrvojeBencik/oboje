@@ -6,6 +6,7 @@ import 'package:mightys_pulse/mightys_pulse.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import 'analytics_event.dart';
 
 export 'analytics_event.dart';
 
@@ -36,6 +37,24 @@ abstract final class Analytics {
   @visibleForTesting
   static void Function(AnalyticsRecord record)? debugRecorder;
 
+  /// Where this install came from (an `InstallSource` name), set by
+  /// `InstallAttribution` once it is known. Added as the `installSource`
+  /// prop to the signals in [sourceTagged], so the dashboard can split
+  /// them by network.
+  static String? installSource;
+
+  /// The signals that carry `installSource`: the once-per-run session
+  /// signal (active users, solo vs paired, Plus share) and the pairing and
+  /// Plus funnel.
+  static const Set<String> sourceTagged = <String>{
+    AnalyticsEvent.sessionResolved,
+    AnalyticsEvent.pairingConnected,
+    AnalyticsEvent.paywallViewed,
+    AnalyticsEvent.purchaseStarted,
+    AnalyticsEvent.purchaseResult,
+    AnalyticsEvent.restoreResult,
+  };
+
   /// Whether Pulse was started for this run.
   static bool get isEnabled => _started;
 
@@ -60,6 +79,10 @@ abstract final class Analytics {
   /// Records [type] (an [AnalyticsEvent] name) with an optional number and
   /// a few non-personal properties. Never throws.
   static void track(String type, {num? value, Map<String, Object?>? props}) {
+    final String? source = installSource;
+    if (source != null && sourceTagged.contains(type)) {
+      props = <String, Object?>{...?props, 'installSource': source};
+    }
     debugRecorder?.call((type: type, value: value, props: props));
     if (!_started) return;
     Pulse.track(type, value: value, props: props);

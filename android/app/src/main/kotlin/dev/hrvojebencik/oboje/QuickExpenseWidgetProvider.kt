@@ -9,7 +9,7 @@ import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
- * One big tap target that opens the add-expense sheet via
+ * One compact (1x1 by default) tap target that opens the add-expense sheet via
  * `oboje://expense`. Not paired (or locked): the calm line from the
  * snapshot instead, and a tap just opens the app.
  */

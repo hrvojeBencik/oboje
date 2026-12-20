@@ -75,6 +75,9 @@ void signInStoreDemoUser(DateTime now) {
       status: PartnershipStatus.active,
       currency: demoStringsFor(StoreDemo.contentLanguage()).currency,
       connectedAt: now.subtract(const Duration(days: 120)).toUtc(),
+      plusUntil: StoreDemo.plus
+          ? now.add(const Duration(days: 365)).toUtc()
+          : null,
     ),
   );
   (getIt<AuthRepository>() as FakeAuthRepository).setUser(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_scroll_view.dart';
+import '../../../finance/presentation/widgets/goal_celebration_listener.dart';
+import '../../../recap/presentation/bloc/recap_card_cubit.dart';
 import '../bloc/home_cubit.dart';
 import '../widgets/home_body.dart';
 
@@ -20,15 +24,23 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<HomeCubit>(
-      create: (_) => getIt<HomeCubit>()..start(),
-      child: const _MonthRefresher(child: _HomeScaffold()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<HomeCubit>(create: (_) => getIt<HomeCubit>()..start()),
+        BlocProvider<RecapCardCubit>(
+          create: (_) => getIt<RecapCardCubit>()..load(),
+        ),
+      ],
+      child: const GoalCelebrationListener(
+        child: _MonthRefresher(child: _HomeScaffold()),
+      ),
     );
   }
 }
 
-/// Tells [HomeCubit] when the app comes back, so a new calendar month
-/// replaces last month's spend on the hero.
+/// Tells [HomeCubit] and [RecapCardCubit] when the app comes back, so a new
+/// calendar month replaces last month's spend on the hero and refreshes
+/// monthly recap eligibility.
 class _MonthRefresher extends StatefulWidget {
   const _MonthRefresher({required this.child});
 
@@ -45,7 +57,10 @@ class _MonthRefresherState extends State<_MonthRefresher> {
   void initState() {
     super.initState();
     _listener = AppLifecycleListener(
-      onResume: () => context.read<HomeCubit>().refreshMonth(),
+      onResume: () {
+        context.read<HomeCubit>().refreshMonth();
+        unawaited(context.read<RecapCardCubit>().load());
+      },
     );
   }
 

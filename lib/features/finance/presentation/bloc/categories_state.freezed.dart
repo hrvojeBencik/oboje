@@ -123,11 +123,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Category> categories)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<Category> categories,  Map<String, int> spentByCategory)?  loaded,TResult Function()?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
 return loading();case CategoriesLoaded() when loaded != null:
-return loaded(_that.categories);case CategoriesError() when error != null:
+return loaded(_that.categories,_that.spentByCategory);case CategoriesError() when error != null:
 return error();case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return error();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Category> categories)  loaded,required TResult Function()  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<Category> categories,  Map<String, int> spentByCategory)  loaded,required TResult Function()  error,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading():
 return loading();case CategoriesLoaded():
-return loaded(_that.categories);case CategoriesError():
+return loaded(_that.categories,_that.spentByCategory);case CategoriesError():
 return error();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return error();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Category> categories)?  loaded,TResult? Function()?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<Category> categories,  Map<String, int> spentByCategory)?  loaded,TResult? Function()?  error,}) {final _that = this;
 switch (_that) {
 case CategoriesLoading() when loading != null:
 return loading();case CategoriesLoaded() when loaded != null:
-return loaded(_that.categories);case CategoriesError() when error != null:
+return loaded(_that.categories,_that.spentByCategory);case CategoriesError() when error != null:
 return error();case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class CategoriesLoaded implements CategoriesState {
-  const CategoriesLoaded( List<Category> categories): _categories = categories;
+  const CategoriesLoaded( List<Category> categories, { Map<String, int> spentByCategory = const <String, int>{}}): _categories = categories,_spentByCategory = spentByCategory;
   
 
  final  List<Category> _categories;
@@ -222,6 +222,13 @@ class CategoriesLoaded implements CategoriesState {
   if (_categories is EqualUnmodifiableListView) return _categories;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_categories);
+}
+
+ final  Map<String, int> _spentByCategory;
+@JsonKey() Map<String, int> get spentByCategory {
+  if (_spentByCategory is EqualUnmodifiableMapView) return _spentByCategory;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_spentByCategory);
 }
 
 
@@ -235,18 +242,18 @@ $CategoriesLoadedCopyWith<CategoriesLoaded> get copyWith => _$CategoriesLoadedCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoriesLoaded&&const DeepCollectionEquality().equals(other.categories, _categories));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoriesLoaded&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.spentByCategory, _spentByCategory));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_categories));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_spentByCategory));
 }
 
 @override
 String toString() {
-    return 'CategoriesState.loaded(categories: $categories)';
+    return 'CategoriesState.loaded(categories: $categories, spentByCategory: $spentByCategory)';
 }
 
 
@@ -257,7 +264,7 @@ abstract mixin class $CategoriesLoadedCopyWith<$Res> implements $CategoriesState
   factory $CategoriesLoadedCopyWith(CategoriesLoaded value, $Res Function(CategoriesLoaded) _then) = _$CategoriesLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<Category> categories
+ List<Category> categories, Map<String, int> spentByCategory
 });
 
 
@@ -274,10 +281,11 @@ class _$CategoriesLoadedCopyWithImpl<$Res>
 
 /// Create a copy of CategoriesState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? categories = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? categories = null,Object? spentByCategory = null,}) {
   return _then(CategoriesLoaded(
 null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
-as List<Category>,
+as List<Category>,spentByCategory: null == spentByCategory ? _self._spentByCategory : spentByCategory // ignore: cast_nullable_to_non_nullable
+as Map<String, int>,
   ));
 }
 

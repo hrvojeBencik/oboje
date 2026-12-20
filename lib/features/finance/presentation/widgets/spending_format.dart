@@ -35,9 +35,8 @@ String spendingMonthTitle(
   return month.year == today.year ? name : '$name ${month.year}';
 }
 
-/// The colour of the category at [rank] (0 is the largest): the accent,
-/// fading with rank. One hue, so semantic colours stay free for meaning.
-Color spendingRankColor(AppColorTokens c, int rank) {
-  const List<double> alphas = <double>[1, 0.78, 0.6, 0.46, 0.34, 0.24];
-  return c.accent.withValues(alpha: alphas[rank.clamp(0, alphas.length - 1)]);
-}
+/// The colour of the category at [rank] (0 is the largest): a distinct hue
+/// per rank from [AppChartPalette], so neighbouring categories never blur
+/// into one another in the donut, the rows and their bars.
+Color spendingRankColor(AppColorTokens c, int rank) =>
+    AppChartPalette.forRank(c, rank);

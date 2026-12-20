@@ -5,6 +5,7 @@ import WidgetKit
 struct ObojeWidgetsBundle: WidgetBundle {
     var body: some Widget {
         ObojeNextDateWidget()
+        ObojeUpcomingWidget()
         ObojeQuickExpenseWidget()
         ObojeShoppingWidget()
     }

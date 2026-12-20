@@ -87,4 +87,7 @@ flutter {
 dependencies {
     // Pulled in for `isCoreLibraryDesugaringEnabled` above.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // On-device text recognition for scanning receipts and lists (Latin
+    // script, model bundled so there is no Play services download wait).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
 }

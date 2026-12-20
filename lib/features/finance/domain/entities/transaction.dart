@@ -26,6 +26,9 @@ abstract class Transaction with _$Transaction {
     String? note,
     String? recurringRuleId,
     String? sourceItemId,
+
+    /// Last day of the warranty (date-only), `null` for none (Oboje Plus).
+    DateTime? warrantyUntil,
     required String createdBy,
     required DateTime updatedAt,
   }) = _Transaction;

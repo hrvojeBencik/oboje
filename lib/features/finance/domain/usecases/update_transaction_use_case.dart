@@ -23,6 +23,8 @@ class UpdateTransactionUseCase {
     int? user1ShareBps,
     String? note,
     bool clearNote = false,
+    DateTime? warrantyUntil,
+    bool clearWarranty = false,
   }) async {
     await _repository.updateTransaction(
       transactionId,
@@ -37,6 +39,8 @@ class UpdateTransactionUseCase {
       user1ShareBps: user1ShareBps,
       note: note,
       clearNote: clearNote,
+      warrantyUntil: warrantyUntil,
+      clearWarranty: clearWarranty,
     );
     Analytics.track(AnalyticsEvent.transactionUpdated);
   }

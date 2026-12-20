@@ -22,6 +22,9 @@ class Partnerships extends Table {
   /// `app_store`, `play_store` or `promo`.
   TextColumn get plusSource => text().nullable()();
 
+  /// Optional couple-level monthly spending limit in minor units (null: unset).
+  IntColumn get monthlyBudgetCents => integer().nullable()();
+
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 

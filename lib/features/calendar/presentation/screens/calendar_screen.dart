@@ -11,8 +11,11 @@ import '../bloc/calendar_cubit.dart';
 import '../selected_calendar_day.dart';
 import '../widgets/add_event_sheet.dart';
 import '../widgets/calendar_body.dart';
+import '../widgets/calendar_sync_button.dart';
+import '../widgets/phone_sync_paused_banner.dart';
 
-/// Calendar tab: header with a "+" that opens `AddEventSheet`, then the
+/// Calendar tab: header with the sync button (phone calendars, as in
+/// Settings) and a "+" that opens `AddEventSheet`, then the
 /// agenda ([CalendarBody]), matching `Calendar.dc.html` /
 /// `EmptyCalendar.dc.html`.
 @RoutePage()
@@ -38,6 +41,7 @@ class _CalendarScaffold extends StatelessWidget {
       body: AppLargeTitleScrollView(
         title: l10n.calendarTitle,
         actions: [
+          const CalendarSyncButton(),
           IconButton(
             onPressed: () {
               AppHaptics.tap();
@@ -59,7 +63,12 @@ class _CalendarScaffold extends StatelessWidget {
               AppSpacing.space4,
               AppSpacing.space4,
             ),
-            sliver: CalendarBody(),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: PhoneSyncPausedBanner()),
+                CalendarBody(),
+              ],
+            ),
           ),
         ],
       ),

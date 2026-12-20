@@ -214,7 +214,11 @@ int? parseMoney(String input, {String? currency}) {
     return null;
   }
 
-  final int majorValue = int.parse(integerPart);
+  final int? majorValue = int.tryParse(integerPart);
+  // Too long to be money, and past this the minor units would overflow.
+  if (majorValue == null || majorValue > _maxMajorValue) {
+    return null;
+  }
   final int minorValue = digits == 0
       ? 0
       : int.parse(fractionPart.padRight(digits, '0'));
@@ -223,11 +227,17 @@ int? parseMoney(String input, {String? currency}) {
   return isNegative ? -magnitude : magnitude;
 }
 
+/// Most digits the numpad takes before the decimals (9.999.999.999).
+const int maxIntegerDigits = 10;
+
+const int _maxMajorValue = 999999999999;
+
 /// Applies one `AppAmountNumpad` key (a digit, `','` or `'backspace'`) to
 /// [input], the raw numpad-built string `parseMoney` later parses.
 /// Strips leading zeros (`'0'` then `'5'` -> `'5'`, not `'05'`), allows at
 /// most one comma, and ignores digits once [decimals] decimals have been
-/// typed (default 2; pass `currencyDigits(code)`). With `decimals == 0` the
+/// typed (default 2; pass `currencyDigits(code)`) or [maxIntegerDigits]
+/// before the comma. With `decimals == 0` the
 /// comma key is ignored. Shared by `AddTransactionCubit`
 /// (../../features/finance/presentation/bloc/add_transaction_cubit.dart)
 /// and `FundFormSheet`
@@ -243,6 +253,9 @@ String applyNumpadKey(String input, String key, {int decimals = 2}) {
   final int commaIndex = input.indexOf(',');
   if (commaIndex != -1 && input.length - commaIndex - 1 >= decimals) {
     return input; // Already all decimals typed: ignore further digits.
+  }
+  if (commaIndex == -1 && input.length >= maxIntegerDigits) {
+    return input; // No real amount is longer; more would overflow.
   }
   if (input == '0') {
     return key; // Leading zero stripped: replace, don't append.

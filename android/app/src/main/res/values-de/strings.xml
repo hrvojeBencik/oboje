@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_date_name">Nächster Termin</string>
+    <string name="widget_next_date_description">Euer nächster gemeinsamer Termin mit Countdown.</string>
+    <string name="widget_upcoming_name">Anstehend</string>
+    <string name="widget_upcoming_description">Eure nächsten Termine, nach Tagen gruppiert.</string>
+    <string name="widget_quick_expense_name">Schnelle Ausgabe</string>
+    <string name="widget_quick_expense_description">Mit einem Tippen eine Ausgabe hinzufügen.</string>
+    <string name="widget_shopping_name">Einkaufsliste</string>
+    <string name="widget_shopping_description">Eure neueste Liste, offene Punkte zuerst.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_countdown">Morgen</string>
+    <string name="widget_preview_event_title">Abendessen bei Oma</string>
+    <string name="widget_preview_event_date">Sa., 28. Nov. · 19:30</string>
+    <string name="widget_preview_event_day">Sa., 28. Nov.</string>
+    <string name="widget_preview_event_time">19:30</string>
+    <string name="widget_preview_event_location">Omas Küche</string>
+    <string name="widget_preview_upcoming_header">Anstehend</string>
+    <string name="widget_preview_today">Heute</string>
+    <string name="widget_preview_tomorrow">Morgen</string>
+    <string name="widget_preview_all_day">Ganztägig</string>
+    <string name="widget_preview_upcoming_e2">Wochenendausflug</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Zahnarzttermin</string>
+    <string name="widget_preview_add_expense">Ausgabe hinzufügen</string>
+    <string name="widget_preview_list">Einkauf</string>
+    <string name="widget_preview_item1">Sauerteigbrot</string>
+    <string name="widget_preview_item2">Tomaten</string>
+    <string name="widget_preview_item3">Olivenöl</string>
+    <string name="widget_preview_item4">Parmesan</string>
+</resources>

@@ -77,6 +77,7 @@ void main() {
             'updated_at, title, starts_at) VALUES '
             "('old','p','u',1,1,'Old',1000)",
           );
+          raw.execute(kPartnershipsV8Sql);
           raw.execute('PRAGMA user_version = 7');
         },
       ),

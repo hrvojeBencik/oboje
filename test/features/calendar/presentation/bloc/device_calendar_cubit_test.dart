@@ -96,6 +96,22 @@ void main() {
     await cubit.close();
   });
 
+  test('write-only access after declining the upgrade (iOS) reports '
+      'blocked, so Settings offers the system settings', () async {
+    source
+      ..currentAccess = DeviceCalendarAccess.writeOnly
+      ..promptAnswer = DeviceCalendarAccess.writeOnly;
+    final DeviceCalendarCubit cubit = build();
+    await cubit.load();
+
+    await cubit.setEnabled(true);
+
+    expect(cubit.state.enabled, isFalse);
+    expect(cubit.state.access, DeviceCalendarAccess.writeOnly);
+    expect(cubit.state.blocked, isTrue);
+    await cubit.close();
+  });
+
   test('the calendar selection is persisted and restored', () async {
     final DeviceCalendarCubit cubit = build();
     await cubit.setEnabled(true);

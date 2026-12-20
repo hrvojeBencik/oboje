@@ -11,6 +11,7 @@ import '../../../../core/util/first_name.dart';
 import '../../data/combine_latest.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/monthly_budget.dart';
 import '../../domain/spending_overview.dart';
 import '../../domain/usecases/watch_categories_use_case.dart';
 import '../../domain/usecases/watch_month_transactions_use_case.dart';
@@ -71,6 +72,16 @@ class SpendingOverviewCubit extends Cubit<SpendingOverviewState> {
     _goTo(next);
   }
 
+  /// Jumps directly to [month] (clamped to the current month). Used when a
+  /// bar in the trends chart is tapped.
+  void goToMonth(DateTime month) {
+    final DateTime current = _currentMonth();
+    final DateTime wanted = DateTime(month.year, month.month);
+    final DateTime clamped = wanted.isAfter(current) ? current : wanted;
+    if (clamped == _month) return;
+    _goTo(clamped);
+  }
+
   /// Expands [categoryId]'s expenses, or collapses them when it is already
   /// open. An empty string stands for expenses without a category.
   void toggleCategory(String categoryId) {
@@ -119,10 +130,7 @@ class SpendingOverviewCubit extends Cubit<SpendingOverviewState> {
   void _emitBuilt() {
     final _Data? data = _data;
     if (data == null || isClosed) return;
-    final Set<String> excluded = {
-      for (final Category c in data.categories)
-        if (c.isSystem) c.id,
-    };
+    final Set<String> excluded = excludedSpendingCategoryIds(data.categories);
     final SpendingOverview overview = computeSpendingOverview(
       data.current,
       _month,

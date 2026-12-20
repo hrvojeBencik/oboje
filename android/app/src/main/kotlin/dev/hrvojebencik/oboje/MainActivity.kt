@@ -24,5 +24,7 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+        // Receipt and list scanning (lib/features/scan), see TextRecognition.kt.
+        TextRecognition.register(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 }

@@ -34,5 +34,9 @@ import UserNotifications
         result(FlutterMethodNotImplemented)
       }
     }
+
+    // Receipt and list scanning (lib/features/scan): on-device text
+    // recognition with Apple Vision, see TextRecognition.swift.
+    TextRecognitionChannel.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }

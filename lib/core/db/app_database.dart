@@ -10,6 +10,7 @@ import 'daos/outbox_dao.dart';
 import 'daos/partnership_dao.dart';
 import 'daos/recurring_rules_dao.dart';
 import 'daos/sync_state_dao.dart';
+import 'daos/thanks_dao.dart';
 import 'tables/attachments.dart';
 import 'tables/categories.dart';
 import 'tables/events.dart';
@@ -21,6 +22,8 @@ import 'tables/partnerships.dart';
 import 'tables/profiles.dart';
 import 'tables/recurring_rules.dart';
 import 'tables/sync_state.dart';
+import 'tables/phone_calendar_links.dart';
+import 'tables/thanks.dart';
 import 'tables/transactions.dart';
 
 part 'app_database.g.dart';
@@ -39,6 +42,8 @@ part 'app_database.g.dart';
     Transactions,
     RecurringRules,
     Events,
+    Thanks,
+    PhoneCalendarLinks,
     Outbox,
     SyncState,
   ],
@@ -48,6 +53,7 @@ part 'app_database.g.dart';
     FinanceDao,
     RecurringRulesDao,
     EventsDao,
+    ThanksDao,
     PartnershipDao,
     OutboxDao,
     SyncStateDao,
@@ -60,7 +66,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +102,87 @@ class AppDatabase extends _$AppDatabase {
         // Personal ("just me") calendar events.
         await m.addColumn(events, events.isPersonal);
       }
+      if (from < 9) {
+        // Optional couple-level monthly spending limit (in minor units).
+        await m.addColumn(partnerships, partnerships.monthlyBudgetCents);
+      }
+      if (from < 10) {
+        // One-tap thank-yous between partners.
+        await m.createTable(thanks);
+      }
+      if (from < 11) {
+        // Store all-day event dates (starts_at, ends_at) and repeat_until at
+        // 12:00 UTC of their calendar day so changing time zones never shifts
+        // cached dates. Existing rows stored local midnight in the phone's
+        // zone; convert them using the current local zone.
+        final hasEvents = await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'events'",
+        ).get();
+        if (hasEvents.isNotEmpty) {
+          final rows = await customSelect(
+            'SELECT id, all_day, starts_at, ends_at, repeat_until FROM events '
+            'WHERE all_day = 1 OR repeat_until IS NOT NULL',
+          ).get();
+          int toUtcNoonSec(int epochSec) {
+            final DateTime local = DateTime.fromMillisecondsSinceEpoch(
+              epochSec * 1000,
+            );
+            return DateTime.utc(
+                  local.year,
+                  local.month,
+                  local.day,
+                  12,
+                ).millisecondsSinceEpoch ~/
+                1000;
+          }
+
+          for (final row in rows) {
+            final String id = row.read<String>('id');
+            final bool isAllDay = row.read<int>('all_day') != 0;
+            final int startsSec = row.read<int>('starts_at');
+            final int? endsSec = row.readNullable<int>('ends_at');
+            final int? untilSec = row.readNullable<int>('repeat_until');
+
+            final int nextStarts = isAllDay
+                ? toUtcNoonSec(startsSec)
+                : startsSec;
+            final int? nextEnds = isAllDay && endsSec != null
+                ? toUtcNoonSec(endsSec)
+                : endsSec;
+            final int? nextUntil = untilSec != null
+                ? toUtcNoonSec(untilSec)
+                : null;
+
+            await customUpdate(
+              'UPDATE events SET starts_at = ?, ends_at = ?, repeat_until = ? '
+              'WHERE id = ?',
+              variables: [
+                Variable<int>(nextStarts),
+                Variable<int>(nextEnds),
+                Variable<int>(nextUntil),
+                Variable<String>(id),
+              ],
+              updates: {events},
+            );
+          }
+        }
+      }
+      if (from < 12) {
+        // Oboje Plus: category budgets, warranties and the phone calendar
+        // sync's device-only links.
+        // (Older migration tests build only some tables, so check first.)
+        Future<bool> has(String table) async => (await customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+          variables: <Variable<Object>>[Variable<String>(table)],
+        ).get()).isNotEmpty;
+        if (await has('categories')) {
+          await m.addColumn(categories, categories.monthlyBudgetMinor);
+        }
+        if (await has('transactions')) {
+          await m.addColumn(transactions, transactions.warrantyUntil);
+        }
+        await m.createTable(phoneCalendarLinks);
+      }
     },
   );
 
@@ -116,6 +203,8 @@ class AppDatabase extends _$AppDatabase {
         transactions,
         recurringRules,
         events,
+        thanks,
+        phoneCalendarLinks,
         outbox,
       ]) {
         await delete(table).go();

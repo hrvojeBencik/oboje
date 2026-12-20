@@ -10,6 +10,7 @@ else in the app depends on this folder; the only hook is the first lines of
 |---|---|
 | `STORE_DEMO=true` | Start in demo mode. Default `false`: the compiler drops the whole branch and this folder from normal and release builds, so it cannot be reached. |
 | `STORE_DEMO_SCREEN=<name>` | Open this screen after a 2 s settle delay: `home`, `list`, `shopping`, `money`, `overview`, `expense`, `calendar`, `goal`, `recurring` (subscriptions and bills), `templates` (the new-list sheet with the trip template picked), `paywall`. Empty: the Home tab. |
+| `STORE_DEMO_PLUS=true` | The demo couple has Oboje Plus for a year, so the Plus features open instead of the paywall. Default `false`. |
 | `FORCE_LOCALE=<code>` | Language, honoured only in demo mode. Empty: the device language. The seeded names follow the same choice. |
 
 ## How it isolates itself

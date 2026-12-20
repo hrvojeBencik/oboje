@@ -86,7 +86,21 @@ class DriftAttachmentsRepository implements AttachmentsRepository {
       fromCamera ? ImageSource.camera : ImageSource.gallery,
     );
     if (picked == null) return null;
+    return addFromFile(
+      itemId,
+      picked,
+      fromCamera: fromCamera,
+      parentType: parentType,
+    );
+  }
 
+  @override
+  Future<Attachment> addFromFile(
+    String itemId,
+    XFile picked, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  }) async {
     final String id = newId();
     final File file = await _files.importPicked(id, picked);
     final image = await decodeImageFromList(await file.readAsBytes());

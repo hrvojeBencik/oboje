@@ -94,10 +94,14 @@ All under **Policy and programs → App content** unless noted.
 | App activity → Other user-generated content | Yes | No | Required | App functionality |
 | App info and performance → Crash logs | Yes | No | Required | Analytics |
 | App info and performance → Diagnostics | Yes | No | Required | Analytics |
-| Device or other IDs | Yes | No | Optional | App functionality (push notifications) |
+| Device or other IDs | Yes | No | Optional | App functionality (push notifications), Analytics (from 1.1: ML Kit's per-installation identifier) |
 
   Profile photos (1.0.0+13) are covered by the existing **Photos** row (optional, app
   functionality); solo spaces and "Just me" events add no new data types.
+  Scanning (1.1.0): text is read on the device with ML Kit. Photos and text never reach Google;
+  ML Kit sends technical metrics (device and app info, installation identifier, latency, error
+  codes), covered by **Diagnostics** and by **Analytics** on **Device or other IDs**. Tick that
+  purpose before releasing 1.1.0. https://developers.google.com/ml-kit/android-data-disclosure
   Ephemeral processing: **No** for all. Not collected: location, contacts, messages, audio,
   files and docs, calendar (the phone calendar is read on the device only), health, web
   browsing.

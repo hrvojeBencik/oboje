@@ -40,6 +40,22 @@ mixin _TransactionsMixin {
         .map(_visible);
   }
 
+  Stream<List<Transaction>> watchExpensesInRange({
+    required DateTime from,
+    required DateTime toExclusive,
+    String? categoryId,
+  }) {
+    final partnershipId = _current.requirePartnershipId();
+    return _db.financeDao
+        .watchExpensesInRange(
+          partnershipId,
+          from: from,
+          toExclusive: toExclusive,
+          categoryId: categoryId,
+        )
+        .map(_visible);
+  }
+
   /// Settlements (1.0's "Settle up" transfers) still sync and stay in the
   /// database, but the app no longer shows them anywhere.
   static List<Transaction> _visible(List<TransactionRow> rows) => [
@@ -61,6 +77,7 @@ mixin _TransactionsMixin {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
   }) async {
     final partnershipId = _current.requirePartnershipId();
     if (type == TransactionType.fundWithdrawal && fundId != null) {
@@ -86,6 +103,9 @@ mixin _TransactionsMixin {
         user1ShareBps: Value(user1ShareBps),
         note: Value(note),
         sourceItemId: Value(sourceItemId),
+        warrantyUntil: Value(
+          warrantyUntil == null ? null : dateOnly(warrantyUntil),
+        ),
       ),
     );
     return (await _db.financeDao.getTransaction(id))!.toEntity();
@@ -104,6 +124,8 @@ mixin _TransactionsMixin {
     int? user1ShareBps,
     String? note,
     bool clearNote = false,
+    DateTime? warrantyUntil,
+    bool clearWarranty = false,
   }) async {
     final row = await _db.financeDao.requireTransaction(transactionId);
     final updated = row.copyWith(
@@ -115,6 +137,11 @@ mixin _TransactionsMixin {
       occurredOn: occurredOn == null ? row.occurredOn : dateOnly(occurredOn),
       user1ShareBps: user1ShareBps ?? row.user1ShareBps,
       note: clearNote ? const Value(null) : optionalValue(note),
+      warrantyUntil: clearWarranty
+          ? const Value(null)
+          : optionalValue(
+              warrantyUntil == null ? null : dateOnly(warrantyUntil),
+            ),
       updatedAt: _clock.now(),
     );
     await _db.financeDao.upsertTransaction(updated.toCompanion(false));

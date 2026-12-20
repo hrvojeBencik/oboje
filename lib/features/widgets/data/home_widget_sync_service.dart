@@ -2,11 +2,15 @@ import 'dart:async';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
+import 'package:home_widget/home_widget.dart' show HomeWidgetInfo;
 import 'package:injectable/injectable.dart';
 
+import '../../../core/analytics/analytics.dart';
+import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/locale_cubit.dart';
 import '../../../core/plus/plus_access.dart';
+import '../../../core/prefs/hint_store.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../../core/session/last_used_list.dart';
 import '../../../core/util/clock.dart';
@@ -46,6 +50,7 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     this._locale,
     this._clock,
     this._plus,
+    this._hints,
   );
 
   final SessionCubit _session;
@@ -58,8 +63,10 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   final LocaleCubit _locale;
   final Clock _clock;
   final PlusAccess _plus;
+  final HintStore _hints;
 
   bool _started = false;
+  bool _reportingInstalled = false;
   String? _attachedPartnershipId;
   StreamSubscription<SessionState>? _sessionSub;
   StreamSubscription<List<Event>>? _eventsSub;
@@ -191,7 +198,38 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
     // so a half-loaded state never reads as "no dates" or "no lists".
     if (_events == null || _lists == null) return;
     if (_itemsListId != null && _items == null) return;
-    _writer.schedule(() => _encode(_Paired(this)));
+    _writer.schedule(
+      () => _encode(_Paired(this)),
+      onWritten: _reportInstalledWidgets,
+    );
+  }
+
+  void _reportInstalledWidgets() {
+    if (_reportingInstalled || _attachedPartnershipId == null) return;
+    _reportingInstalled = true;
+    unawaited(_doReportInstalledWidgets());
+  }
+
+  Future<void> _doReportInstalledWidgets() async {
+    try {
+      final DateTime now = _clock.now();
+      final String day =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final String key = 'widgets_installed_$day';
+      if (await _hints.isClaimed(key)) return;
+      final List<HomeWidgetInfo>? installed = await _writer
+          .getInstalledWidgets();
+      if (installed == null) return;
+      if (!await _hints.claim(key)) return;
+      Analytics.track(
+        AnalyticsEvent.widgetsInstalled,
+        props: installedWidgetCounts(installed),
+      );
+    } catch (_) {
+      // Never block or throw.
+    } finally {
+      _reportingInstalled = false;
+    }
   }
 
   /// Rewrites the snapshot right away, e.g. when the app goes to the
@@ -216,13 +254,36 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
   }
 
   WidgetInput _pairedInput(DateTime now) {
-    final List<EventOccurrence> upcoming =
-        <EventOccurrence>[
-          for (final Event event in _events ?? const <Event>[])
-            ?nextOccurrence(event, now),
-        ]..sort(
-          (EventOccurrence a, EventOccurrence b) => a.start.compareTo(b.start),
-        );
+    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
+    final DateTime horizon = DateTime(now.year + 2, now.month, now.day);
+    final DateTime farFuture = DateTime(now.year + 100);
+    final String? me = _current.userId;
+    final List<EventOccurrence> upcoming = <EventOccurrence>[];
+    for (final Event event in _events ?? const <Event>[]) {
+      if (event.isPersonal && event.createdBy != me) continue;
+      final DateTime from = event.allDay ? startOfToday : now;
+      int added = 0;
+      for (final EventOccurrence o in occurrencesInRange(
+        event,
+        from,
+        event.repeatRule == RepeatRule.never ? farFuture : horizon,
+        maxOccurrences: widgetMaxEvents + 2,
+      )) {
+        // Something over several days stays until it ends; a timed event
+        // within one day leaves once it has started.
+        final bool active =
+            event.allDay || o.isMultiDay || !o.start.isBefore(now);
+        if (!active) continue;
+        upcoming.add(o);
+        if (++added >= widgetMaxEvents) break;
+      }
+    }
+    upcoming.sort((EventOccurrence a, EventOccurrence b) {
+      final int byDay = a.firstDay.compareTo(b.firstDay);
+      if (byDay != 0) return byDay;
+      if (a.allDay != b.allDay) return a.allDay ? -1 : 1;
+      return a.start.compareTo(b.start);
+    });
     final ShoppingList? list = _chosenList();
     final List<ListItem> open = <ListItem>[
       for (final ListItem item in _items ?? const <ListItem>[])
@@ -239,8 +300,15 @@ class HomeWidgetSyncService with WidgetsBindingObserver {
             id: o.event.id,
             title: o.event.title,
             startsAt: o.start,
+            // The snapshot turns a timed end into its last day itself.
+            endsAt: !o.isMultiDay
+                ? null
+                : o.allDay
+                ? o.lastDay
+                : o.end,
             allDay: o.allDay,
             location: o.event.location,
+            personal: o.event.isPersonal,
           ),
       ],
       list: list == null

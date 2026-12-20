@@ -238,3 +238,26 @@ that never got its row) are not found by this and stay.
    ```
 
 Tests: `deno test functions/purge-spaces`.
+
+## go (one bio link per social network)
+
+`https://<project>.supabase.co/functions/v1/go/instagram` (also `tiktok`,
+`youtube`; `?c=<token>` for a second link on one network). Android goes to
+the Play Store with `referrer=utm_source=<network>&utm_medium=bio&...`,
+which the app reads on first launch (`InstallAttribution`) and sends to
+Pulse as `install.attributed`; afterwards `session.resolved`, pairing and
+Plus signals carry `installSource`. iOS and desktop go to the App Store
+campaign link (`ct=<network>`), reported in App Store Connect under App
+Analytics, Sources, Campaigns. Stores nothing, logs nothing.
+
+### Deploy (owner)
+
+The App Store provider token (`pt`, from App Store Connect's "Generate a
+Campaign Link") is built into `logic.ts`; the optional secret
+`APPSTORE_PROVIDER_TOKEN` overrides it.
+
+`supabase functions deploy go --no-verify-jwt`
+
+### Test
+
+`deno test supabase/functions/go/logic_test.ts`

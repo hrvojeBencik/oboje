@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +10,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_budget_bar.dart';
 import '../../../../shared/widgets/app_card.dart';
+import '../../../scan/presentation/widgets/scan_list_review_sheet.dart';
 import '../../domain/budget/list_budget.dart';
 import '../../domain/entities/list_item.dart';
 import '../../../../core/theme/theme.dart';
@@ -156,6 +159,13 @@ class ListDetailContent extends StatelessWidget {
                   existing: [for (final ListItem i in unchecked) i.text],
                   listId: state.list.id,
                   listType: state.list.type,
+                  onScan: () => unawaited(
+                    showScanListFlow(
+                      context,
+                      listId: state.list.id,
+                      listName: state.list.name,
+                    ),
+                  ),
                 ),
               ),
             ),

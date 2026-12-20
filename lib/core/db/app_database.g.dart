@@ -517,6 +517,16 @@ class $PartnershipsTable extends Partnerships
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _monthlyBudgetCentsMeta =
+      const VerificationMeta('monthlyBudgetCents');
+  @override
+  late final GeneratedColumn<int> monthlyBudgetCents = GeneratedColumn<int>(
+    'monthly_budget_cents',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -552,6 +562,7 @@ class $PartnershipsTable extends Partnerships
     archivedAt,
     plusUntil,
     plusSource,
+    monthlyBudgetCents,
     createdAt,
     updatedAt,
   ];
@@ -640,6 +651,15 @@ class $PartnershipsTable extends Partnerships
         plusSource.isAcceptableOrUnknown(data['plus_source']!, _plusSourceMeta),
       );
     }
+    if (data.containsKey('monthly_budget_cents')) {
+      context.handle(
+        _monthlyBudgetCentsMeta,
+        monthlyBudgetCents.isAcceptableOrUnknown(
+          data['monthly_budget_cents']!,
+          _monthlyBudgetCentsMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -711,6 +731,10 @@ class $PartnershipsTable extends Partnerships
         DriftSqlType.string,
         data['${effectivePrefix}plus_source'],
       ),
+      monthlyBudgetCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_budget_cents'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -747,6 +771,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
 
   /// `app_store`, `play_store` or `promo`.
   final String? plusSource;
+
+  /// Optional couple-level monthly spending limit in minor units (null: unset).
+  final int? monthlyBudgetCents;
   final DateTime createdAt;
   final DateTime updatedAt;
   const PartnershipRow({
@@ -761,6 +788,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     this.archivedAt,
     this.plusUntil,
     this.plusSource,
+    this.monthlyBudgetCents,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -792,6 +820,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     if (!nullToAbsent || plusSource != null) {
       map['plus_source'] = Variable<String>(plusSource);
     }
+    if (!nullToAbsent || monthlyBudgetCents != null) {
+      map['monthly_budget_cents'] = Variable<int>(monthlyBudgetCents);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -820,6 +851,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       plusSource: plusSource == null && nullToAbsent
           ? const Value.absent()
           : Value(plusSource),
+      monthlyBudgetCents: monthlyBudgetCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthlyBudgetCents),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -844,6 +878,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       plusUntil: serializer.fromJson<DateTime?>(json['plusUntil']),
       plusSource: serializer.fromJson<String?>(json['plusSource']),
+      monthlyBudgetCents: serializer.fromJson<int?>(json['monthlyBudgetCents']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -865,6 +900,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'plusUntil': serializer.toJson<DateTime?>(plusUntil),
       'plusSource': serializer.toJson<String?>(plusSource),
+      'monthlyBudgetCents': serializer.toJson<int?>(monthlyBudgetCents),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -882,6 +918,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     Value<DateTime?> archivedAt = const Value.absent(),
     Value<DateTime?> plusUntil = const Value.absent(),
     Value<String?> plusSource = const Value.absent(),
+    Value<int?> monthlyBudgetCents = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => PartnershipRow(
@@ -896,6 +933,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     plusUntil: plusUntil.present ? plusUntil.value : this.plusUntil,
     plusSource: plusSource.present ? plusSource.value : this.plusSource,
+    monthlyBudgetCents: monthlyBudgetCents.present
+        ? monthlyBudgetCents.value
+        : this.monthlyBudgetCents,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -922,6 +962,9 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
       plusSource: data.plusSource.present
           ? data.plusSource.value
           : this.plusSource,
+      monthlyBudgetCents: data.monthlyBudgetCents.present
+          ? data.monthlyBudgetCents.value
+          : this.monthlyBudgetCents,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -941,6 +984,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('plusUntil: $plusUntil, ')
           ..write('plusSource: $plusSource, ')
+          ..write('monthlyBudgetCents: $monthlyBudgetCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -960,6 +1004,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
     archivedAt,
     plusUntil,
     plusSource,
+    monthlyBudgetCents,
     createdAt,
     updatedAt,
   );
@@ -978,6 +1023,7 @@ class PartnershipRow extends DataClass implements Insertable<PartnershipRow> {
           other.archivedAt == this.archivedAt &&
           other.plusUntil == this.plusUntil &&
           other.plusSource == this.plusSource &&
+          other.monthlyBudgetCents == this.monthlyBudgetCents &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -994,6 +1040,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
   final Value<DateTime?> archivedAt;
   final Value<DateTime?> plusUntil;
   final Value<String?> plusSource;
+  final Value<int?> monthlyBudgetCents;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -1009,6 +1056,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     this.archivedAt = const Value.absent(),
     this.plusUntil = const Value.absent(),
     this.plusSource = const Value.absent(),
+    this.monthlyBudgetCents = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1025,6 +1073,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     this.archivedAt = const Value.absent(),
     this.plusUntil = const Value.absent(),
     this.plusSource = const Value.absent(),
+    this.monthlyBudgetCents = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.rowid = const Value.absent(),
@@ -1048,6 +1097,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Expression<DateTime>? archivedAt,
     Expression<DateTime>? plusUntil,
     Expression<String>? plusSource,
+    Expression<int>? monthlyBudgetCents,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -1064,6 +1114,8 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       if (archivedAt != null) 'archived_at': archivedAt,
       if (plusUntil != null) 'plus_until': plusUntil,
       if (plusSource != null) 'plus_source': plusSource,
+      if (monthlyBudgetCents != null)
+        'monthly_budget_cents': monthlyBudgetCents,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1082,6 +1134,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     Value<DateTime?>? archivedAt,
     Value<DateTime?>? plusUntil,
     Value<String?>? plusSource,
+    Value<int?>? monthlyBudgetCents,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -1098,6 +1151,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
       archivedAt: archivedAt ?? this.archivedAt,
       plusUntil: plusUntil ?? this.plusUntil,
       plusSource: plusSource ?? this.plusSource,
+      monthlyBudgetCents: monthlyBudgetCents ?? this.monthlyBudgetCents,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -1142,6 +1196,9 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
     if (plusSource.present) {
       map['plus_source'] = Variable<String>(plusSource.value);
     }
+    if (monthlyBudgetCents.present) {
+      map['monthly_budget_cents'] = Variable<int>(monthlyBudgetCents.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1168,6 +1225,7 @@ class PartnershipsCompanion extends UpdateCompanion<PartnershipRow> {
           ..write('archivedAt: $archivedAt, ')
           ..write('plusUntil: $plusUntil, ')
           ..write('plusSource: $plusSource, ')
+          ..write('monthlyBudgetCents: $monthlyBudgetCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -3807,6 +3865,16 @@ class $CategoriesTable extends Categories
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<CategoryKind>($CategoriesTable.$converterkind);
+  static const VerificationMeta _monthlyBudgetMinorMeta =
+      const VerificationMeta('monthlyBudgetMinor');
+  @override
+  late final GeneratedColumn<int> monthlyBudgetMinor = GeneratedColumn<int>(
+    'monthly_budget_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3819,6 +3887,7 @@ class $CategoriesTable extends Categories
     icon,
     color,
     kind,
+    monthlyBudgetMinor,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3902,6 +3971,15 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_colorMeta);
     }
+    if (data.containsKey('monthly_budget_minor')) {
+      context.handle(
+        _monthlyBudgetMinorMeta,
+        monthlyBudgetMinor.isAcceptableOrUnknown(
+          data['monthly_budget_minor']!,
+          _monthlyBudgetMinorMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3953,6 +4031,10 @@ class $CategoriesTable extends Categories
           data['${effectivePrefix}kind'],
         )!,
       ),
+      monthlyBudgetMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}monthly_budget_minor'],
+      ),
     );
   }
 
@@ -3978,6 +4060,10 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
   /// Hex color, e.g. `#FF8A65`.
   final String color;
   final CategoryKind kind;
+
+  /// Optional monthly spending budget for this (expense) category, in minor
+  /// units; `null` means none. Oboje Plus.
+  final int? monthlyBudgetMinor;
   const CategoryRow({
     required this.id,
     required this.partnershipId,
@@ -3989,6 +4075,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     required this.icon,
     required this.color,
     required this.kind,
+    this.monthlyBudgetMinor,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4009,6 +4096,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
         $CategoriesTable.$converterkind.toSql(kind),
       );
     }
+    if (!nullToAbsent || monthlyBudgetMinor != null) {
+      map['monthly_budget_minor'] = Variable<int>(monthlyBudgetMinor);
+    }
     return map;
   }
 
@@ -4026,6 +4116,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       icon: Value(icon),
       color: Value(color),
       kind: Value(kind),
+      monthlyBudgetMinor: monthlyBudgetMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(monthlyBudgetMinor),
     );
   }
 
@@ -4047,6 +4140,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       kind: $CategoriesTable.$converterkind.fromJson(
         serializer.fromJson<String>(json['kind']),
       ),
+      monthlyBudgetMinor: serializer.fromJson<int?>(json['monthlyBudgetMinor']),
     );
   }
   @override
@@ -4065,6 +4159,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       'kind': serializer.toJson<String>(
         $CategoriesTable.$converterkind.toJson(kind),
       ),
+      'monthlyBudgetMinor': serializer.toJson<int?>(monthlyBudgetMinor),
     };
   }
 
@@ -4079,6 +4174,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     String? icon,
     String? color,
     CategoryKind? kind,
+    Value<int?> monthlyBudgetMinor = const Value.absent(),
   }) => CategoryRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -4090,6 +4186,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     icon: icon ?? this.icon,
     color: color ?? this.color,
     kind: kind ?? this.kind,
+    monthlyBudgetMinor: monthlyBudgetMinor.present
+        ? monthlyBudgetMinor.value
+        : this.monthlyBudgetMinor,
   );
   CategoryRow copyWithCompanion(CategoriesCompanion data) {
     return CategoryRow(
@@ -4105,6 +4204,9 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
       icon: data.icon.present ? data.icon.value : this.icon,
       color: data.color.present ? data.color.value : this.color,
       kind: data.kind.present ? data.kind.value : this.kind,
+      monthlyBudgetMinor: data.monthlyBudgetMinor.present
+          ? data.monthlyBudgetMinor.value
+          : this.monthlyBudgetMinor,
     );
   }
 
@@ -4120,7 +4222,8 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('color: $color, ')
-          ..write('kind: $kind')
+          ..write('kind: $kind, ')
+          ..write('monthlyBudgetMinor: $monthlyBudgetMinor')
           ..write(')'))
         .toString();
   }
@@ -4137,6 +4240,7 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
     icon,
     color,
     kind,
+    monthlyBudgetMinor,
   );
   @override
   bool operator ==(Object other) =>
@@ -4151,7 +4255,8 @@ class CategoryRow extends DataClass implements Insertable<CategoryRow> {
           other.name == this.name &&
           other.icon == this.icon &&
           other.color == this.color &&
-          other.kind == this.kind);
+          other.kind == this.kind &&
+          other.monthlyBudgetMinor == this.monthlyBudgetMinor);
 }
 
 class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
@@ -4165,6 +4270,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
   final Value<String> icon;
   final Value<String> color;
   final Value<CategoryKind> kind;
+  final Value<int?> monthlyBudgetMinor;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -4177,6 +4283,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     this.icon = const Value.absent(),
     this.color = const Value.absent(),
     this.kind = const Value.absent(),
+    this.monthlyBudgetMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -4190,6 +4297,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     required String icon,
     required String color,
     required CategoryKind kind,
+    this.monthlyBudgetMinor = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -4211,6 +4319,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Expression<String>? icon,
     Expression<String>? color,
     Expression<String>? kind,
+    Expression<int>? monthlyBudgetMinor,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4224,6 +4333,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       if (icon != null) 'icon': icon,
       if (color != null) 'color': color,
       if (kind != null) 'kind': kind,
+      if (monthlyBudgetMinor != null)
+        'monthly_budget_minor': monthlyBudgetMinor,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4239,6 +4350,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
     Value<String>? icon,
     Value<String>? color,
     Value<CategoryKind>? kind,
+    Value<int?>? monthlyBudgetMinor,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -4252,6 +4364,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
       icon: icon ?? this.icon,
       color: color ?? this.color,
       kind: kind ?? this.kind,
+      monthlyBudgetMinor: monthlyBudgetMinor ?? this.monthlyBudgetMinor,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4291,6 +4404,9 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
         $CategoriesTable.$converterkind.toSql(kind.value),
       );
     }
+    if (monthlyBudgetMinor.present) {
+      map['monthly_budget_minor'] = Variable<int>(monthlyBudgetMinor.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4310,6 +4426,7 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRow> {
           ..write('icon: $icon, ')
           ..write('color: $color, ')
           ..write('kind: $kind, ')
+          ..write('monthlyBudgetMinor: $monthlyBudgetMinor, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5106,6 +5223,18 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: false,
     defaultValue: const Constant(5000),
   );
+  static const VerificationMeta _warrantyUntilMeta = const VerificationMeta(
+    'warrantyUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> warrantyUntil =
+      GeneratedColumn<DateTime>(
+        'warranty_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5124,6 +5253,7 @@ class $TransactionsTable extends Transactions
     recurringRuleId,
     sourceItemId,
     user1ShareBps,
+    warrantyUntil,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5244,6 +5374,15 @@ class $TransactionsTable extends Transactions
         ),
       );
     }
+    if (data.containsKey('warranty_until')) {
+      context.handle(
+        _warrantyUntilMeta,
+        warrantyUntil.isAcceptableOrUnknown(
+          data['warranty_until']!,
+          _warrantyUntilMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5321,6 +5460,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.int,
         data['${effectivePrefix}user1_share_bps'],
       )!,
+      warrantyUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}warranty_until'],
+      ),
     );
   }
 
@@ -5364,6 +5507,10 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   /// 10000 = user1 bears all of it, 0 = user2 does). Existing rows and
   /// remote rows without the field read as 5000.
   final int user1ShareBps;
+
+  /// Last day (inclusive) of the warranty for what this expense bought, a
+  /// date-only value like [occurredOn]; `null` means none. Oboje Plus.
+  final DateTime? warrantyUntil;
   const TransactionRow({
     required this.id,
     required this.partnershipId,
@@ -5381,6 +5528,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     this.recurringRuleId,
     this.sourceItemId,
     required this.user1ShareBps,
+    this.warrantyUntil,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5421,6 +5569,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       map['source_item_id'] = Variable<String>(sourceItemId);
     }
     map['user1_share_bps'] = Variable<int>(user1ShareBps);
+    if (!nullToAbsent || warrantyUntil != null) {
+      map['warranty_until'] = Variable<DateTime>(warrantyUntil);
+    }
     return map;
   }
 
@@ -5452,6 +5603,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ? const Value.absent()
           : Value(sourceItemId),
       user1ShareBps: Value(user1ShareBps),
+      warrantyUntil: warrantyUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(warrantyUntil),
     );
   }
 
@@ -5481,6 +5635,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       recurringRuleId: serializer.fromJson<String?>(json['recurringRuleId']),
       sourceItemId: serializer.fromJson<String?>(json['sourceItemId']),
       user1ShareBps: serializer.fromJson<int>(json['user1ShareBps']),
+      warrantyUntil: serializer.fromJson<DateTime?>(json['warrantyUntil']),
     );
   }
   @override
@@ -5507,6 +5662,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'recurringRuleId': serializer.toJson<String?>(recurringRuleId),
       'sourceItemId': serializer.toJson<String?>(sourceItemId),
       'user1ShareBps': serializer.toJson<int>(user1ShareBps),
+      'warrantyUntil': serializer.toJson<DateTime?>(warrantyUntil),
     };
   }
 
@@ -5527,6 +5683,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     Value<String?> recurringRuleId = const Value.absent(),
     Value<String?> sourceItemId = const Value.absent(),
     int? user1ShareBps,
+    Value<DateTime?> warrantyUntil = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     partnershipId: partnershipId ?? this.partnershipId,
@@ -5546,6 +5703,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
         : this.recurringRuleId,
     sourceItemId: sourceItemId.present ? sourceItemId.value : this.sourceItemId,
     user1ShareBps: user1ShareBps ?? this.user1ShareBps,
+    warrantyUntil: warrantyUntil.present
+        ? warrantyUntil.value
+        : this.warrantyUntil,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -5577,6 +5737,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       user1ShareBps: data.user1ShareBps.present
           ? data.user1ShareBps.value
           : this.user1ShareBps,
+      warrantyUntil: data.warrantyUntil.present
+          ? data.warrantyUntil.value
+          : this.warrantyUntil,
     );
   }
 
@@ -5598,7 +5761,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('note: $note, ')
           ..write('recurringRuleId: $recurringRuleId, ')
           ..write('sourceItemId: $sourceItemId, ')
-          ..write('user1ShareBps: $user1ShareBps')
+          ..write('user1ShareBps: $user1ShareBps, ')
+          ..write('warrantyUntil: $warrantyUntil')
           ..write(')'))
         .toString();
   }
@@ -5621,6 +5785,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     recurringRuleId,
     sourceItemId,
     user1ShareBps,
+    warrantyUntil,
   );
   @override
   bool operator ==(Object other) =>
@@ -5641,7 +5806,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.note == this.note &&
           other.recurringRuleId == this.recurringRuleId &&
           other.sourceItemId == this.sourceItemId &&
-          other.user1ShareBps == this.user1ShareBps);
+          other.user1ShareBps == this.user1ShareBps &&
+          other.warrantyUntil == this.warrantyUntil);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -5661,6 +5827,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<String?> recurringRuleId;
   final Value<String?> sourceItemId;
   final Value<int> user1ShareBps;
+  final Value<DateTime?> warrantyUntil;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -5679,6 +5846,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.recurringRuleId = const Value.absent(),
     this.sourceItemId = const Value.absent(),
     this.user1ShareBps = const Value.absent(),
+    this.warrantyUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -5698,6 +5866,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.recurringRuleId = const Value.absent(),
     this.sourceItemId = const Value.absent(),
     this.user1ShareBps = const Value.absent(),
+    this.warrantyUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        partnershipId = Value(partnershipId),
@@ -5725,6 +5894,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<String>? recurringRuleId,
     Expression<String>? sourceItemId,
     Expression<int>? user1ShareBps,
+    Expression<DateTime>? warrantyUntil,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5744,6 +5914,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (recurringRuleId != null) 'recurring_rule_id': recurringRuleId,
       if (sourceItemId != null) 'source_item_id': sourceItemId,
       if (user1ShareBps != null) 'user1_share_bps': user1ShareBps,
+      if (warrantyUntil != null) 'warranty_until': warrantyUntil,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5765,6 +5936,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<String?>? recurringRuleId,
     Value<String?>? sourceItemId,
     Value<int>? user1ShareBps,
+    Value<DateTime?>? warrantyUntil,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -5784,6 +5956,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       recurringRuleId: recurringRuleId ?? this.recurringRuleId,
       sourceItemId: sourceItemId ?? this.sourceItemId,
       user1ShareBps: user1ShareBps ?? this.user1ShareBps,
+      warrantyUntil: warrantyUntil ?? this.warrantyUntil,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5843,6 +6016,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (user1ShareBps.present) {
       map['user1_share_bps'] = Variable<int>(user1ShareBps.value);
     }
+    if (warrantyUntil.present) {
+      map['warranty_until'] = Variable<DateTime>(warrantyUntil.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -5868,6 +6044,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('recurringRuleId: $recurringRuleId, ')
           ..write('sourceItemId: $sourceItemId, ')
           ..write('user1ShareBps: $user1ShareBps, ')
+          ..write('warrantyUntil: $warrantyUntil, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7240,7 +7417,13 @@ class EventRow extends DataClass implements Insertable<EventRow> {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   final String title;
+
+  /// Start instant for timed events; 12:00 UTC of the calendar day when
+  /// [allDay] is true (decoded to local midnight in the app layer).
   final DateTime startsAt;
+
+  /// Optional end instant for timed events; 12:00 UTC of the inclusive last
+  /// calendar day when [allDay] is true.
   final DateTime? endsAt;
   final bool allDay;
   final String? location;
@@ -7251,8 +7434,8 @@ class EventRow extends DataClass implements Insertable<EventRow> {
   /// whole series (no per-occurrence exceptions).
   final RepeatRule repeatRule;
 
-  /// Last day (inclusive, date-only: local midnight) a repeating event may
-  /// occur on; `null` repeats forever.
+  /// Last day (inclusive, stored at 12:00 UTC of the calendar day) a repeating
+  /// event may occur on; `null` repeats forever.
   final DateTime? repeatUntil;
   final bool isPinned;
 
@@ -7773,6 +7956,1126 @@ class EventsCompanion extends UpdateCompanion<EventRow> {
           ..write('repeatUntil: $repeatUntil, ')
           ..write('isPinned: $isPinned, ')
           ..write('isPersonal: $isPersonal, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ThanksTable extends Thanks with TableInfo<$ThanksTable, ThanksRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ThanksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnershipIdMeta = const VerificationMeta(
+    'partnershipId',
+  );
+  @override
+  late final GeneratedColumn<String> partnershipId = GeneratedColumn<String>(
+    'partnership_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _toUserMeta = const VerificationMeta('toUser');
+  @override
+  late final GeneratedColumn<String> toUser = GeneratedColumn<String>(
+    'to_user',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetKindMeta = const VerificationMeta(
+    'targetKind',
+  );
+  @override
+  late final GeneratedColumn<String> targetKind = GeneratedColumn<String>(
+    'target_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetLabelMeta = const VerificationMeta(
+    'targetLabel',
+  );
+  @override
+  late final GeneratedColumn<String> targetLabel = GeneratedColumn<String>(
+    'target_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    partnershipId,
+    createdBy,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    toUser,
+    targetKind,
+    targetId,
+    targetLabel,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'thanks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ThanksRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('partnership_id')) {
+      context.handle(
+        _partnershipIdMeta,
+        partnershipId.isAcceptableOrUnknown(
+          data['partnership_id']!,
+          _partnershipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partnershipIdMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('to_user')) {
+      context.handle(
+        _toUserMeta,
+        toUser.isAcceptableOrUnknown(data['to_user']!, _toUserMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toUserMeta);
+    }
+    if (data.containsKey('target_kind')) {
+      context.handle(
+        _targetKindMeta,
+        targetKind.isAcceptableOrUnknown(data['target_kind']!, _targetKindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetKindMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('target_label')) {
+      context.handle(
+        _targetLabelMeta,
+        targetLabel.isAcceptableOrUnknown(
+          data['target_label']!,
+          _targetLabelMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ThanksRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ThanksRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      partnershipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partnership_id'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      toUser: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}to_user'],
+      )!,
+      targetKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_kind'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      targetLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_label'],
+      ),
+    );
+  }
+
+  @override
+  $ThanksTable createAlias(String alias) {
+    return $ThanksTable(attachedDatabase, alias);
+  }
+}
+
+class ThanksRow extends DataClass implements Insertable<ThanksRow> {
+  final String id;
+  final String partnershipId;
+  final String createdBy;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+
+  /// The partner who is thanked.
+  final String toUser;
+
+  /// `list_items`, `transaction` or `event`.
+  final String targetKind;
+
+  /// The row being thanked: a list id for `list_items` (the activity line
+  /// names a list), a transaction id or an event id.
+  final String targetId;
+
+  /// What to call it in the partner's push and activity line ("Groceries").
+  final String? targetLabel;
+  const ThanksRow({
+    required this.id,
+    required this.partnershipId,
+    required this.createdBy,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.toUser,
+    required this.targetKind,
+    required this.targetId,
+    this.targetLabel,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['partnership_id'] = Variable<String>(partnershipId);
+    map['created_by'] = Variable<String>(createdBy);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['to_user'] = Variable<String>(toUser);
+    map['target_kind'] = Variable<String>(targetKind);
+    map['target_id'] = Variable<String>(targetId);
+    if (!nullToAbsent || targetLabel != null) {
+      map['target_label'] = Variable<String>(targetLabel);
+    }
+    return map;
+  }
+
+  ThanksCompanion toCompanion(bool nullToAbsent) {
+    return ThanksCompanion(
+      id: Value(id),
+      partnershipId: Value(partnershipId),
+      createdBy: Value(createdBy),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      toUser: Value(toUser),
+      targetKind: Value(targetKind),
+      targetId: Value(targetId),
+      targetLabel: targetLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetLabel),
+    );
+  }
+
+  factory ThanksRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ThanksRow(
+      id: serializer.fromJson<String>(json['id']),
+      partnershipId: serializer.fromJson<String>(json['partnershipId']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      toUser: serializer.fromJson<String>(json['toUser']),
+      targetKind: serializer.fromJson<String>(json['targetKind']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      targetLabel: serializer.fromJson<String?>(json['targetLabel']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'partnershipId': serializer.toJson<String>(partnershipId),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'toUser': serializer.toJson<String>(toUser),
+      'targetKind': serializer.toJson<String>(targetKind),
+      'targetId': serializer.toJson<String>(targetId),
+      'targetLabel': serializer.toJson<String?>(targetLabel),
+    };
+  }
+
+  ThanksRow copyWith({
+    String? id,
+    String? partnershipId,
+    String? createdBy,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? toUser,
+    String? targetKind,
+    String? targetId,
+    Value<String?> targetLabel = const Value.absent(),
+  }) => ThanksRow(
+    id: id ?? this.id,
+    partnershipId: partnershipId ?? this.partnershipId,
+    createdBy: createdBy ?? this.createdBy,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    toUser: toUser ?? this.toUser,
+    targetKind: targetKind ?? this.targetKind,
+    targetId: targetId ?? this.targetId,
+    targetLabel: targetLabel.present ? targetLabel.value : this.targetLabel,
+  );
+  ThanksRow copyWithCompanion(ThanksCompanion data) {
+    return ThanksRow(
+      id: data.id.present ? data.id.value : this.id,
+      partnershipId: data.partnershipId.present
+          ? data.partnershipId.value
+          : this.partnershipId,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      toUser: data.toUser.present ? data.toUser.value : this.toUser,
+      targetKind: data.targetKind.present
+          ? data.targetKind.value
+          : this.targetKind,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      targetLabel: data.targetLabel.present
+          ? data.targetLabel.value
+          : this.targetLabel,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThanksRow(')
+          ..write('id: $id, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('toUser: $toUser, ')
+          ..write('targetKind: $targetKind, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetLabel: $targetLabel')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    partnershipId,
+    createdBy,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    toUser,
+    targetKind,
+    targetId,
+    targetLabel,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ThanksRow &&
+          other.id == this.id &&
+          other.partnershipId == this.partnershipId &&
+          other.createdBy == this.createdBy &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.toUser == this.toUser &&
+          other.targetKind == this.targetKind &&
+          other.targetId == this.targetId &&
+          other.targetLabel == this.targetLabel);
+}
+
+class ThanksCompanion extends UpdateCompanion<ThanksRow> {
+  final Value<String> id;
+  final Value<String> partnershipId;
+  final Value<String> createdBy;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> toUser;
+  final Value<String> targetKind;
+  final Value<String> targetId;
+  final Value<String?> targetLabel;
+  final Value<int> rowid;
+  const ThanksCompanion({
+    this.id = const Value.absent(),
+    this.partnershipId = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.toUser = const Value.absent(),
+    this.targetKind = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.targetLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ThanksCompanion.insert({
+    required String id,
+    required String partnershipId,
+    required String createdBy,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String toUser,
+    required String targetKind,
+    required String targetId,
+    this.targetLabel = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       partnershipId = Value(partnershipId),
+       createdBy = Value(createdBy),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       toUser = Value(toUser),
+       targetKind = Value(targetKind),
+       targetId = Value(targetId);
+  static Insertable<ThanksRow> custom({
+    Expression<String>? id,
+    Expression<String>? partnershipId,
+    Expression<String>? createdBy,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? toUser,
+    Expression<String>? targetKind,
+    Expression<String>? targetId,
+    Expression<String>? targetLabel,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (partnershipId != null) 'partnership_id': partnershipId,
+      if (createdBy != null) 'created_by': createdBy,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (toUser != null) 'to_user': toUser,
+      if (targetKind != null) 'target_kind': targetKind,
+      if (targetId != null) 'target_id': targetId,
+      if (targetLabel != null) 'target_label': targetLabel,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ThanksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? partnershipId,
+    Value<String>? createdBy,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? toUser,
+    Value<String>? targetKind,
+    Value<String>? targetId,
+    Value<String?>? targetLabel,
+    Value<int>? rowid,
+  }) {
+    return ThanksCompanion(
+      id: id ?? this.id,
+      partnershipId: partnershipId ?? this.partnershipId,
+      createdBy: createdBy ?? this.createdBy,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      toUser: toUser ?? this.toUser,
+      targetKind: targetKind ?? this.targetKind,
+      targetId: targetId ?? this.targetId,
+      targetLabel: targetLabel ?? this.targetLabel,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (partnershipId.present) {
+      map['partnership_id'] = Variable<String>(partnershipId.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (toUser.present) {
+      map['to_user'] = Variable<String>(toUser.value);
+    }
+    if (targetKind.present) {
+      map['target_kind'] = Variable<String>(targetKind.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (targetLabel.present) {
+      map['target_label'] = Variable<String>(targetLabel.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ThanksCompanion(')
+          ..write('id: $id, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('toUser: $toUser, ')
+          ..write('targetKind: $targetKind, ')
+          ..write('targetId: $targetId, ')
+          ..write('targetLabel: $targetLabel, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PhoneCalendarLinksTable extends PhoneCalendarLinks
+    with TableInfo<$PhoneCalendarLinksTable, PhoneCalendarLinkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PhoneCalendarLinksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _partnershipIdMeta = const VerificationMeta(
+    'partnershipId',
+  );
+  @override
+  late final GeneratedColumn<String> partnershipId = GeneratedColumn<String>(
+    'partnership_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _calendarIdMeta = const VerificationMeta(
+    'calendarId',
+  );
+  @override
+  late final GeneratedColumn<String> calendarId = GeneratedColumn<String>(
+    'calendar_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceEventIdMeta = const VerificationMeta(
+    'deviceEventId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceEventId = GeneratedColumn<String>(
+    'device_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _obojeFpMeta = const VerificationMeta(
+    'obojeFp',
+  );
+  @override
+  late final GeneratedColumn<String> obojeFp = GeneratedColumn<String>(
+    'oboje_fp',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceFpMeta = const VerificationMeta(
+    'deviceFp',
+  );
+  @override
+  late final GeneratedColumn<String> deviceFp = GeneratedColumn<String>(
+    'device_fp',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    eventId,
+    partnershipId,
+    calendarId,
+    deviceEventId,
+    obojeFp,
+    deviceFp,
+    syncedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'phone_calendar_links';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PhoneCalendarLinkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('partnership_id')) {
+      context.handle(
+        _partnershipIdMeta,
+        partnershipId.isAcceptableOrUnknown(
+          data['partnership_id']!,
+          _partnershipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_partnershipIdMeta);
+    }
+    if (data.containsKey('calendar_id')) {
+      context.handle(
+        _calendarIdMeta,
+        calendarId.isAcceptableOrUnknown(data['calendar_id']!, _calendarIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_calendarIdMeta);
+    }
+    if (data.containsKey('device_event_id')) {
+      context.handle(
+        _deviceEventIdMeta,
+        deviceEventId.isAcceptableOrUnknown(
+          data['device_event_id']!,
+          _deviceEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceEventIdMeta);
+    }
+    if (data.containsKey('oboje_fp')) {
+      context.handle(
+        _obojeFpMeta,
+        obojeFp.isAcceptableOrUnknown(data['oboje_fp']!, _obojeFpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_obojeFpMeta);
+    }
+    if (data.containsKey('device_fp')) {
+      context.handle(
+        _deviceFpMeta,
+        deviceFp.isAcceptableOrUnknown(data['device_fp']!, _deviceFpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceFpMeta);
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {eventId};
+  @override
+  PhoneCalendarLinkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhoneCalendarLinkRow(
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      )!,
+      partnershipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partnership_id'],
+      )!,
+      calendarId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}calendar_id'],
+      )!,
+      deviceEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_event_id'],
+      )!,
+      obojeFp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}oboje_fp'],
+      )!,
+      deviceFp: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_fp'],
+      )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PhoneCalendarLinksTable createAlias(String alias) {
+    return $PhoneCalendarLinksTable(attachedDatabase, alias);
+  }
+}
+
+class PhoneCalendarLinkRow extends DataClass
+    implements Insertable<PhoneCalendarLinkRow> {
+  /// The Oboje event (`events.id`).
+  final String eventId;
+  final String partnershipId;
+
+  /// The phone calendar holding the copy.
+  final String calendarId;
+
+  /// The phone's event id; for a repeating event the series id.
+  final String deviceEventId;
+
+  /// Fingerprint of the Oboje event's synced fields at the last sync.
+  final String obojeFp;
+
+  /// Fingerprint of the phone event's fields at the last sync.
+  final String deviceFp;
+  final DateTime syncedAt;
+  const PhoneCalendarLinkRow({
+    required this.eventId,
+    required this.partnershipId,
+    required this.calendarId,
+    required this.deviceEventId,
+    required this.obojeFp,
+    required this.deviceFp,
+    required this.syncedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['event_id'] = Variable<String>(eventId);
+    map['partnership_id'] = Variable<String>(partnershipId);
+    map['calendar_id'] = Variable<String>(calendarId);
+    map['device_event_id'] = Variable<String>(deviceEventId);
+    map['oboje_fp'] = Variable<String>(obojeFp);
+    map['device_fp'] = Variable<String>(deviceFp);
+    map['synced_at'] = Variable<DateTime>(syncedAt);
+    return map;
+  }
+
+  PhoneCalendarLinksCompanion toCompanion(bool nullToAbsent) {
+    return PhoneCalendarLinksCompanion(
+      eventId: Value(eventId),
+      partnershipId: Value(partnershipId),
+      calendarId: Value(calendarId),
+      deviceEventId: Value(deviceEventId),
+      obojeFp: Value(obojeFp),
+      deviceFp: Value(deviceFp),
+      syncedAt: Value(syncedAt),
+    );
+  }
+
+  factory PhoneCalendarLinkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhoneCalendarLinkRow(
+      eventId: serializer.fromJson<String>(json['eventId']),
+      partnershipId: serializer.fromJson<String>(json['partnershipId']),
+      calendarId: serializer.fromJson<String>(json['calendarId']),
+      deviceEventId: serializer.fromJson<String>(json['deviceEventId']),
+      obojeFp: serializer.fromJson<String>(json['obojeFp']),
+      deviceFp: serializer.fromJson<String>(json['deviceFp']),
+      syncedAt: serializer.fromJson<DateTime>(json['syncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'eventId': serializer.toJson<String>(eventId),
+      'partnershipId': serializer.toJson<String>(partnershipId),
+      'calendarId': serializer.toJson<String>(calendarId),
+      'deviceEventId': serializer.toJson<String>(deviceEventId),
+      'obojeFp': serializer.toJson<String>(obojeFp),
+      'deviceFp': serializer.toJson<String>(deviceFp),
+      'syncedAt': serializer.toJson<DateTime>(syncedAt),
+    };
+  }
+
+  PhoneCalendarLinkRow copyWith({
+    String? eventId,
+    String? partnershipId,
+    String? calendarId,
+    String? deviceEventId,
+    String? obojeFp,
+    String? deviceFp,
+    DateTime? syncedAt,
+  }) => PhoneCalendarLinkRow(
+    eventId: eventId ?? this.eventId,
+    partnershipId: partnershipId ?? this.partnershipId,
+    calendarId: calendarId ?? this.calendarId,
+    deviceEventId: deviceEventId ?? this.deviceEventId,
+    obojeFp: obojeFp ?? this.obojeFp,
+    deviceFp: deviceFp ?? this.deviceFp,
+    syncedAt: syncedAt ?? this.syncedAt,
+  );
+  PhoneCalendarLinkRow copyWithCompanion(PhoneCalendarLinksCompanion data) {
+    return PhoneCalendarLinkRow(
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      partnershipId: data.partnershipId.present
+          ? data.partnershipId.value
+          : this.partnershipId,
+      calendarId: data.calendarId.present
+          ? data.calendarId.value
+          : this.calendarId,
+      deviceEventId: data.deviceEventId.present
+          ? data.deviceEventId.value
+          : this.deviceEventId,
+      obojeFp: data.obojeFp.present ? data.obojeFp.value : this.obojeFp,
+      deviceFp: data.deviceFp.present ? data.deviceFp.value : this.deviceFp,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhoneCalendarLinkRow(')
+          ..write('eventId: $eventId, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('calendarId: $calendarId, ')
+          ..write('deviceEventId: $deviceEventId, ')
+          ..write('obojeFp: $obojeFp, ')
+          ..write('deviceFp: $deviceFp, ')
+          ..write('syncedAt: $syncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    eventId,
+    partnershipId,
+    calendarId,
+    deviceEventId,
+    obojeFp,
+    deviceFp,
+    syncedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhoneCalendarLinkRow &&
+          other.eventId == this.eventId &&
+          other.partnershipId == this.partnershipId &&
+          other.calendarId == this.calendarId &&
+          other.deviceEventId == this.deviceEventId &&
+          other.obojeFp == this.obojeFp &&
+          other.deviceFp == this.deviceFp &&
+          other.syncedAt == this.syncedAt);
+}
+
+class PhoneCalendarLinksCompanion
+    extends UpdateCompanion<PhoneCalendarLinkRow> {
+  final Value<String> eventId;
+  final Value<String> partnershipId;
+  final Value<String> calendarId;
+  final Value<String> deviceEventId;
+  final Value<String> obojeFp;
+  final Value<String> deviceFp;
+  final Value<DateTime> syncedAt;
+  final Value<int> rowid;
+  const PhoneCalendarLinksCompanion({
+    this.eventId = const Value.absent(),
+    this.partnershipId = const Value.absent(),
+    this.calendarId = const Value.absent(),
+    this.deviceEventId = const Value.absent(),
+    this.obojeFp = const Value.absent(),
+    this.deviceFp = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhoneCalendarLinksCompanion.insert({
+    required String eventId,
+    required String partnershipId,
+    required String calendarId,
+    required String deviceEventId,
+    required String obojeFp,
+    required String deviceFp,
+    required DateTime syncedAt,
+    this.rowid = const Value.absent(),
+  }) : eventId = Value(eventId),
+       partnershipId = Value(partnershipId),
+       calendarId = Value(calendarId),
+       deviceEventId = Value(deviceEventId),
+       obojeFp = Value(obojeFp),
+       deviceFp = Value(deviceFp),
+       syncedAt = Value(syncedAt);
+  static Insertable<PhoneCalendarLinkRow> custom({
+    Expression<String>? eventId,
+    Expression<String>? partnershipId,
+    Expression<String>? calendarId,
+    Expression<String>? deviceEventId,
+    Expression<String>? obojeFp,
+    Expression<String>? deviceFp,
+    Expression<DateTime>? syncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (eventId != null) 'event_id': eventId,
+      if (partnershipId != null) 'partnership_id': partnershipId,
+      if (calendarId != null) 'calendar_id': calendarId,
+      if (deviceEventId != null) 'device_event_id': deviceEventId,
+      if (obojeFp != null) 'oboje_fp': obojeFp,
+      if (deviceFp != null) 'device_fp': deviceFp,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhoneCalendarLinksCompanion copyWith({
+    Value<String>? eventId,
+    Value<String>? partnershipId,
+    Value<String>? calendarId,
+    Value<String>? deviceEventId,
+    Value<String>? obojeFp,
+    Value<String>? deviceFp,
+    Value<DateTime>? syncedAt,
+    Value<int>? rowid,
+  }) {
+    return PhoneCalendarLinksCompanion(
+      eventId: eventId ?? this.eventId,
+      partnershipId: partnershipId ?? this.partnershipId,
+      calendarId: calendarId ?? this.calendarId,
+      deviceEventId: deviceEventId ?? this.deviceEventId,
+      obojeFp: obojeFp ?? this.obojeFp,
+      deviceFp: deviceFp ?? this.deviceFp,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (partnershipId.present) {
+      map['partnership_id'] = Variable<String>(partnershipId.value);
+    }
+    if (calendarId.present) {
+      map['calendar_id'] = Variable<String>(calendarId.value);
+    }
+    if (deviceEventId.present) {
+      map['device_event_id'] = Variable<String>(deviceEventId.value);
+    }
+    if (obojeFp.present) {
+      map['oboje_fp'] = Variable<String>(obojeFp.value);
+    }
+    if (deviceFp.present) {
+      map['device_fp'] = Variable<String>(deviceFp.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhoneCalendarLinksCompanion(')
+          ..write('eventId: $eventId, ')
+          ..write('partnershipId: $partnershipId, ')
+          ..write('calendarId: $calendarId, ')
+          ..write('deviceEventId: $deviceEventId, ')
+          ..write('obojeFp: $obojeFp, ')
+          ..write('deviceFp: $deviceFp, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8537,6 +9840,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $RecurringRulesTable recurringRules = $RecurringRulesTable(this);
   late final $EventsTable events = $EventsTable(this);
+  late final $ThanksTable thanks = $ThanksTable(this);
+  late final $PhoneCalendarLinksTable phoneCalendarLinks =
+      $PhoneCalendarLinksTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final Index transactionsRecurringOccurred = Index(
@@ -8552,6 +9858,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this as AppDatabase,
   );
   late final EventsDao eventsDao = EventsDao(this as AppDatabase);
+  late final ThanksDao thanksDao = ThanksDao(this as AppDatabase);
   late final PartnershipDao partnershipDao = PartnershipDao(
     this as AppDatabase,
   );
@@ -8572,6 +9879,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactions,
     recurringRules,
     events,
+    thanks,
+    phoneCalendarLinks,
     outbox,
     syncState,
     transactionsRecurringOccurred,
@@ -8799,6 +10108,7 @@ typedef $$PartnershipsTableCreateCompanionBuilder =
       Value<DateTime?> archivedAt,
       Value<DateTime?> plusUntil,
       Value<String?> plusSource,
+      Value<int?> monthlyBudgetCents,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<int> rowid,
@@ -8816,6 +10126,7 @@ typedef $$PartnershipsTableUpdateCompanionBuilder =
       Value<DateTime?> archivedAt,
       Value<DateTime?> plusUntil,
       Value<String?> plusSource,
+      Value<int?> monthlyBudgetCents,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -8883,6 +10194,11 @@ class $$PartnershipsTableFilterComposer
 
   ColumnFilters<String> get plusSource => $composableBuilder(
     column: $table.plusSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8961,6 +10277,11 @@ class $$PartnershipsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9024,6 +10345,11 @@ class $$PartnershipsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get monthlyBudgetCents => $composableBuilder(
+    column: $table.monthlyBudgetCents,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -9073,6 +10399,7 @@ class $$PartnershipsTableTableManager
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime?> plusUntil = const Value.absent(),
                 Value<String?> plusSource = const Value.absent(),
+                Value<int?> monthlyBudgetCents = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -9088,6 +10415,7 @@ class $$PartnershipsTableTableManager
                 archivedAt: archivedAt,
                 plusUntil: plusUntil,
                 plusSource: plusSource,
+                monthlyBudgetCents: monthlyBudgetCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -9105,6 +10433,7 @@ class $$PartnershipsTableTableManager
                 Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime?> plusUntil = const Value.absent(),
                 Value<String?> plusSource = const Value.absent(),
+                Value<int?> monthlyBudgetCents = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -9120,6 +10449,7 @@ class $$PartnershipsTableTableManager
                 archivedAt: archivedAt,
                 plusUntil: plusUntil,
                 plusSource: plusSource,
+                monthlyBudgetCents: monthlyBudgetCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -10342,6 +11672,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String icon,
   required String color,
   required CategoryKind kind,
+  Value<int?> monthlyBudgetMinor,
   Value<int> rowid,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
@@ -10355,6 +11686,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> icon,
   Value<String> color,
   Value<CategoryKind> kind,
+  Value<int?> monthlyBudgetMinor,
   Value<int> rowid,
 });
 
@@ -10417,6 +11749,11 @@ class $$CategoriesTableFilterComposer
         column: $table.kind,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get monthlyBudgetMinor => $composableBuilder(
+    column: $table.monthlyBudgetMinor,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$CategoriesTableOrderingComposer
@@ -10477,6 +11814,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.kind,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get monthlyBudgetMinor => $composableBuilder(
+    column: $table.monthlyBudgetMinor,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -10519,6 +11861,11 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<CategoryKind, String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get monthlyBudgetMinor => $composableBuilder(
+    column: $table.monthlyBudgetMinor,
+    builder: (column) => column,
+  );
 }
 
 class $$CategoriesTableTableManager
@@ -10562,6 +11909,7 @@ class $$CategoriesTableTableManager
                 Value<String> icon = const Value.absent(),
                 Value<String> color = const Value.absent(),
                 Value<CategoryKind> kind = const Value.absent(),
+                Value<int?> monthlyBudgetMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -10574,6 +11922,7 @@ class $$CategoriesTableTableManager
                 icon: icon,
                 color: color,
                 kind: kind,
+                monthlyBudgetMinor: monthlyBudgetMinor,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10588,6 +11937,7 @@ class $$CategoriesTableTableManager
                 required String icon,
                 required String color,
                 required CategoryKind kind,
+                Value<int?> monthlyBudgetMinor = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -10600,6 +11950,7 @@ class $$CategoriesTableTableManager
                 icon: icon,
                 color: color,
                 kind: kind,
+                monthlyBudgetMinor: monthlyBudgetMinor,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -10953,6 +12304,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> recurringRuleId,
       Value<String?> sourceItemId,
       Value<int> user1ShareBps,
+      Value<DateTime?> warrantyUntil,
       Value<int> rowid,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -10973,6 +12325,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> recurringRuleId,
       Value<String?> sourceItemId,
       Value<int> user1ShareBps,
+      Value<DateTime?> warrantyUntil,
       Value<int> rowid,
     });
 
@@ -11066,6 +12419,11 @@ class $$TransactionsTableFilterComposer
     column: $table.user1ShareBps,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TransactionsTableOrderingComposer
@@ -11156,6 +12514,11 @@ class $$TransactionsTableOrderingComposer
     column: $table.user1ShareBps,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -11226,6 +12589,11 @@ class $$TransactionsTableAnnotationComposer
     column: $table.user1ShareBps,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get warrantyUntil => $composableBuilder(
+    column: $table.warrantyUntil,
+    builder: (column) => column,
+  );
 }
 
 class $$TransactionsTableTableManager
@@ -11275,6 +12643,7 @@ class $$TransactionsTableTableManager
                 Value<String?> recurringRuleId = const Value.absent(),
                 Value<String?> sourceItemId = const Value.absent(),
                 Value<int> user1ShareBps = const Value.absent(),
+                Value<DateTime?> warrantyUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -11293,6 +12662,7 @@ class $$TransactionsTableTableManager
                 recurringRuleId: recurringRuleId,
                 sourceItemId: sourceItemId,
                 user1ShareBps: user1ShareBps,
+                warrantyUntil: warrantyUntil,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11313,6 +12683,7 @@ class $$TransactionsTableTableManager
                 Value<String?> recurringRuleId = const Value.absent(),
                 Value<String?> sourceItemId = const Value.absent(),
                 Value<int> user1ShareBps = const Value.absent(),
+                Value<DateTime?> warrantyUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -11331,6 +12702,7 @@ class $$TransactionsTableTableManager
                 recurringRuleId: recurringRuleId,
                 sourceItemId: sourceItemId,
                 user1ShareBps: user1ShareBps,
+                warrantyUntil: warrantyUntil,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -12241,6 +13613,576 @@ typedef $$EventsTableProcessedTableManager =
       EventRow,
       PrefetchHooks Function()
     >;
+typedef $$ThanksTableCreateCompanionBuilder = ThanksCompanion Function({
+  required String id,
+  required String partnershipId,
+  required String createdBy,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String toUser,
+  required String targetKind,
+  required String targetId,
+  Value<String?> targetLabel,
+  Value<int> rowid,
+});
+typedef $$ThanksTableUpdateCompanionBuilder = ThanksCompanion Function({
+  Value<String> id,
+  Value<String> partnershipId,
+  Value<String> createdBy,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> toUser,
+  Value<String> targetKind,
+  Value<String> targetId,
+  Value<String?> targetLabel,
+  Value<int> rowid,
+});
+
+class $$ThanksTableFilterComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get toUser => $composableBuilder(
+    column: $table.toUser,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ThanksTableOrderingComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get toUser => $composableBuilder(
+    column: $table.toUser,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ThanksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ThanksTable> {
+  $$ThanksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get toUser =>
+      $composableBuilder(column: $table.toUser, builder: (column) => column);
+
+  GeneratedColumn<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<String> get targetLabel => $composableBuilder(
+    column: $table.targetLabel,
+    builder: (column) => column,
+  );
+}
+
+class $$ThanksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ThanksTable,
+          ThanksRow,
+          $$ThanksTableFilterComposer,
+          $$ThanksTableOrderingComposer,
+          $$ThanksTableAnnotationComposer,
+          $$ThanksTableCreateCompanionBuilder,
+          $$ThanksTableUpdateCompanionBuilder,
+          (ThanksRow, BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>),
+          ThanksRow,
+          PrefetchHooks Function()
+        > {
+  $$ThanksTableTableManager(_$AppDatabase db, $ThanksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ThanksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ThanksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ThanksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> partnershipId = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> toUser = const Value.absent(),
+                Value<String> targetKind = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<String?> targetLabel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ThanksCompanion(
+                id: id,
+                partnershipId: partnershipId,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                toUser: toUser,
+                targetKind: targetKind,
+                targetId: targetId,
+                targetLabel: targetLabel,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String partnershipId,
+                required String createdBy,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String toUser,
+                required String targetKind,
+                required String targetId,
+                Value<String?> targetLabel = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ThanksCompanion.insert(
+                id: id,
+                partnershipId: partnershipId,
+                createdBy: createdBy,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                toUser: toUser,
+                targetKind: targetKind,
+                targetId: targetId,
+                targetLabel: targetLabel,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ThanksTable, ThanksRow>(table),
+                  BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ThanksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ThanksTable,
+      ThanksRow,
+      $$ThanksTableFilterComposer,
+      $$ThanksTableOrderingComposer,
+      $$ThanksTableAnnotationComposer,
+      $$ThanksTableCreateCompanionBuilder,
+      $$ThanksTableUpdateCompanionBuilder,
+      (ThanksRow, BaseReferences<_$AppDatabase, $ThanksTable, ThanksRow>),
+      ThanksRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PhoneCalendarLinksTableCreateCompanionBuilder =
+    PhoneCalendarLinksCompanion Function({
+      required String eventId,
+      required String partnershipId,
+      required String calendarId,
+      required String deviceEventId,
+      required String obojeFp,
+      required String deviceFp,
+      required DateTime syncedAt,
+      Value<int> rowid,
+    });
+typedef $$PhoneCalendarLinksTableUpdateCompanionBuilder =
+    PhoneCalendarLinksCompanion Function({
+      Value<String> eventId,
+      Value<String> partnershipId,
+      Value<String> calendarId,
+      Value<String> deviceEventId,
+      Value<String> obojeFp,
+      Value<String> deviceFp,
+      Value<DateTime> syncedAt,
+      Value<int> rowid,
+    });
+
+class $$PhoneCalendarLinksTableFilterComposer
+    extends Composer<_$AppDatabase, $PhoneCalendarLinksTable> {
+  $$PhoneCalendarLinksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get calendarId => $composableBuilder(
+    column: $table.calendarId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceEventId => $composableBuilder(
+    column: $table.deviceEventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get obojeFp => $composableBuilder(
+    column: $table.obojeFp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceFp => $composableBuilder(
+    column: $table.deviceFp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PhoneCalendarLinksTableOrderingComposer
+    extends Composer<_$AppDatabase, $PhoneCalendarLinksTable> {
+  $$PhoneCalendarLinksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get calendarId => $composableBuilder(
+    column: $table.calendarId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceEventId => $composableBuilder(
+    column: $table.deviceEventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get obojeFp => $composableBuilder(
+    column: $table.obojeFp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceFp => $composableBuilder(
+    column: $table.deviceFp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PhoneCalendarLinksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PhoneCalendarLinksTable> {
+  $$PhoneCalendarLinksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get partnershipId => $composableBuilder(
+    column: $table.partnershipId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get calendarId => $composableBuilder(
+    column: $table.calendarId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get deviceEventId => $composableBuilder(
+    column: $table.deviceEventId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get obojeFp =>
+      $composableBuilder(column: $table.obojeFp, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceFp =>
+      $composableBuilder(column: $table.deviceFp, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+}
+
+class $$PhoneCalendarLinksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PhoneCalendarLinksTable,
+          PhoneCalendarLinkRow,
+          $$PhoneCalendarLinksTableFilterComposer,
+          $$PhoneCalendarLinksTableOrderingComposer,
+          $$PhoneCalendarLinksTableAnnotationComposer,
+          $$PhoneCalendarLinksTableCreateCompanionBuilder,
+          $$PhoneCalendarLinksTableUpdateCompanionBuilder,
+          (
+            PhoneCalendarLinkRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PhoneCalendarLinksTable,
+              PhoneCalendarLinkRow
+            >,
+          ),
+          PhoneCalendarLinkRow,
+          PrefetchHooks Function()
+        > {
+  $$PhoneCalendarLinksTableTableManager(
+    _$AppDatabase db,
+    $PhoneCalendarLinksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PhoneCalendarLinksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PhoneCalendarLinksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PhoneCalendarLinksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> eventId = const Value.absent(),
+                Value<String> partnershipId = const Value.absent(),
+                Value<String> calendarId = const Value.absent(),
+                Value<String> deviceEventId = const Value.absent(),
+                Value<String> obojeFp = const Value.absent(),
+                Value<String> deviceFp = const Value.absent(),
+                Value<DateTime> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PhoneCalendarLinksCompanion(
+                eventId: eventId,
+                partnershipId: partnershipId,
+                calendarId: calendarId,
+                deviceEventId: deviceEventId,
+                obojeFp: obojeFp,
+                deviceFp: deviceFp,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String eventId,
+                required String partnershipId,
+                required String calendarId,
+                required String deviceEventId,
+                required String obojeFp,
+                required String deviceFp,
+                required DateTime syncedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PhoneCalendarLinksCompanion.insert(
+                eventId: eventId,
+                partnershipId: partnershipId,
+                calendarId: calendarId,
+                deviceEventId: deviceEventId,
+                obojeFp: obojeFp,
+                deviceFp: deviceFp,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PhoneCalendarLinksTable, PhoneCalendarLinkRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PhoneCalendarLinksTable,
+                    PhoneCalendarLinkRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PhoneCalendarLinksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PhoneCalendarLinksTable,
+      PhoneCalendarLinkRow,
+      $$PhoneCalendarLinksTableFilterComposer,
+      $$PhoneCalendarLinksTableOrderingComposer,
+      $$PhoneCalendarLinksTableAnnotationComposer,
+      $$PhoneCalendarLinksTableCreateCompanionBuilder,
+      $$PhoneCalendarLinksTableUpdateCompanionBuilder,
+      (
+        PhoneCalendarLinkRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PhoneCalendarLinksTable,
+          PhoneCalendarLinkRow
+        >,
+      ),
+      PhoneCalendarLinkRow,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> seq,
   required String targetTable,
@@ -12674,6 +14616,10 @@ class $AppDatabaseManager {
       $$RecurringRulesTableTableManager(_db, _db.recurringRules);
   $$EventsTableTableManager get events =>
       $$EventsTableTableManager(_db, _db.events);
+  $$ThanksTableTableManager get thanks =>
+      $$ThanksTableTableManager(_db, _db.thanks);
+  $$PhoneCalendarLinksTableTableManager get phoneCalendarLinks =>
+      $$PhoneCalendarLinksTableTableManager(_db, _db.phoneCalendarLinks);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncStateTableTableManager get syncState =>

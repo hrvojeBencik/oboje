@@ -201,13 +201,20 @@ void main() {
     addTearDown(uploader.stop);
 
     uploader.start();
-    await pumpEventQueue();
+    // The upload and the write of its storage path go through real file and
+    // database IO: wait for the write instead of a fixed number of event-queue
+    // turns, which is not enough under a loaded full-suite run.
+    final DateTime deadline = DateTime.now().add(const Duration(seconds: 5));
+    AttachmentRow row;
+    do {
+      await pumpEventQueue();
+      row = (await db.attachmentsDao.getForParent(
+        AttachmentParent.transaction,
+        't1',
+      )).single;
+    } while (row.storagePath == null && DateTime.now().isBefore(deadline));
 
     expect(storage.uploads, ['p1/t1/a1.jpg']);
-    final row = (await db.attachmentsDao.getForParent(
-      AttachmentParent.transaction,
-      't1',
-    )).single;
     expect(row.storagePath, 'p1/t1/a1.jpg');
   });
 }

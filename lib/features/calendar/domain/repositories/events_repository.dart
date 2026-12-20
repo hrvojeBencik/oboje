@@ -61,5 +61,8 @@ abstract class EventsRepository {
 
   Future<void> deleteEvent(String eventId);
 
+  /// Brings back a deleted event (for both partners): an undo.
+  Future<void> restoreEvent(String eventId);
+
   Future<void> setPinned(String eventId, bool isPinned);
 }

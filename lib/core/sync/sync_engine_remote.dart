@@ -8,7 +8,9 @@ part of 'sync_engine.dart';
 extension SyncEngineRemote on SyncEngine {
   /// For each synced table, pulls everything after its last recorded pull
   /// timestamp, applies it, then advances that timestamp to the newest
-  /// `updatedAt` seen (left unchanged when nothing came back).
+  /// `updatedAt` seen (left unchanged when nothing came back). After the
+  /// first complete run it records that the initial pull is done (see
+  /// `SyncStateDao.watchInitialPullDone`).
   Future<void> pullAll(String partnershipId) async {
     for (final table in SyncEngine.syncedTables) {
       final since = await _db.syncStateDao.lastPulledAt(table);
@@ -24,6 +26,26 @@ extension SyncEngineRemote on SyncEngine {
       if (newest != null) {
         await _db.syncStateDao.setLastPulledAt(table, newest);
       }
+    }
+    await _db.syncStateDao.markInitialPullDone(partnershipId);
+  }
+
+  /// [pullAll] for the background callers (start, the poll timer, app
+  /// resume): a failed pull is expected whenever the phone is offline or
+  /// the server is slow, and the next poll or resume simply tries again,
+  /// so it is logged (error type only) instead of escaping as an
+  /// unhandled error. Returns whether the pull completed.
+  Future<bool> pullAllSafely(String partnershipId) async {
+    try {
+      await pullAll(partnershipId);
+      return true;
+    } catch (e) {
+      debugPrint('SyncEngine: pull failed: $e');
+      AppLogger.warn(
+        'sync: pull failed',
+        data: {'error': e.runtimeType.toString()},
+      );
+      return false;
     }
   }
 
@@ -122,6 +144,11 @@ extension SyncEngineRemote on SyncEngine {
       case 'events':
         await _db.eventsDao.applyRemoteEvent(
           RemoteJson.toEventRow(row),
+          force: force,
+        );
+      case 'thanks':
+        await _db.thanksDao.applyRemoteThanks(
+          RemoteJson.toThanksRow(row),
           force: force,
         );
       default:

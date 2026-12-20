@@ -91,4 +91,31 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
       );
     });
   }
+
+  /// Marker row name for "the first full pull of this partnership has
+  /// finished"; the partnership id follows the prefix. Removed together with
+  /// the rest of the sync state when the partnership data is cleared.
+  static const String _initialPullPrefix = '_initial_pull:';
+
+  /// Records that a full [SyncEngine.pullAll] for [partnershipId] completed.
+  /// Idempotent.
+  Future<void> markInitialPullDone(String partnershipId) {
+    return into(syncState).insert(
+      SyncStateCompanion.insert(
+        targetTable: '$_initialPullPrefix$partnershipId',
+        lastPulledAt: Value(DateTime.now()),
+      ),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
+  /// Whether a full pull of [partnershipId] has completed since the local
+  /// data was last cleared. Emits again when that changes.
+  Stream<bool> watchInitialPullDone(String partnershipId) {
+    return (select(syncState)..where(
+          (t) => t.targetTable.equals('$_initialPullPrefix$partnershipId'),
+        ))
+        .watch()
+        .map((rows) => rows.isNotEmpty);
+  }
 }

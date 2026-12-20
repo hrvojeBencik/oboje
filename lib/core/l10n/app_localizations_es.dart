@@ -373,7 +373,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return '¡Únete a mí en $appName! Instala la app, elige \"Tengo un código\" e introduce $code.';
+    return '¡Únete a mí en $appName! Descarga la app aquí: https://oboje.app/get\nLuego elige \"Tengo un código\" e introduce $code.';
   }
 
   @override
@@ -525,6 +525,131 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se encontraron calendarios en este móvil.';
 
   @override
+  String get phoneExport => 'Añadir los eventos de Oboje a mi calendario';
+
+  @override
+  String get phoneExportHint =>
+      'Tus eventos aparecen en el calendario de tu móvil y se mantienen sincronizados en ambos sentidos.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Tus eventos de Oboje, en tu calendario';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje añade vuestros eventos compartidos, y los tuyos de «Solo yo», a un calendario de este móvil. Los eventos «Solo yo» de tu pareja siguen siendo privados.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Cambia allí el título, la hora o el lugar y Oboje lo actualiza para los dos. Si borras uno allí, también se borra en Oboje, con un momento para deshacerlo.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Desactívalo cuando quieras y Oboje quitará sus eventos de tu calendario.';
+
+  @override
+  String get phoneExportContinue => 'Continuar';
+
+  @override
+  String get phoneExportPickTitle => 'Elige un calendario';
+
+  @override
+  String get phoneExportNewCalendar => 'Nuevo calendario «Oboje»';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Mantiene juntos los eventos de Oboje';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Solo en este móvil';
+
+  @override
+  String get phoneExportUseCalendar => 'Usar este calendario';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Este móvil no pudo crear un calendario nuevo. Elige uno de los tuyos.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'Ese calendario no admite eventos nuevos. Elige otro.';
+
+  @override
+  String get phoneExportAccountLocal => 'En este móvil';
+
+  @override
+  String get phoneExportAccountOther => 'Otros';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return 'Calendario: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'sincronizado $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Sincronizando…';
+
+  @override
+  String get phoneExportSyncNow => 'Sincronizar ahora';
+
+  @override
+  String get phoneExportChangeHint => 'Elegir otro calendario';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'En pausa: muchos eventos de Oboje desaparecieron de tu calendario a la vez. No se ha borrado nada en Oboje.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'En pausa: el calendario que usaba Oboje ya no existe. Elige otro para continuar.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'En pausa: Oboje ya no puede acceder a tu calendario.';
+
+  @override
+  String get phoneExportResume => 'Volver a añadirlos';
+
+  @override
+  String get phoneExportChooseCalendar => 'Elegir un calendario';
+
+  @override
+  String get phoneExportAllowAccess => 'Permitir acceso';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Esperando a Plus. Tus eventos se quedan en tu calendario tal como están.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje necesita acceso completo a tus calendarios para añadir eventos. Puedes permitirlo en los ajustes del móvil.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Los eventos de Oboje se han quitado de tu calendario.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '«$title» se borró en el calendario de tu móvil';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Sincronización del calendario en pausa';
+
+  @override
+  String get phoneExportBannerReview => 'Revisar';
+
+  @override
   String get fromYourPhone => 'De tu móvil';
 
   @override
@@ -592,7 +717,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja vuelve a su propio espacio. Lo que compartieron queda guardado sin tu nombre, pero la app ya no lo muestra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
+    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja se queda con el espacio que compartían, con todas sus listas, dinero y fechas, como suyo. Lo que era solo tuyo se borra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
   }
 
   @override
@@ -1401,6 +1526,7 @@ class AppLocalizationsEs extends AppLocalizations {
       other: '$days días',
       many: '$days días',
       one: '$days día',
+      zero: 'Hoy',
     );
     return 'FIJADO · $_temp0';
   }
@@ -1503,6 +1629,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Tu pareja se ha unido';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return '$name eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Tu pareja eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
 
   @override
   String get pinHintTitle => 'Fija un evento';
@@ -1983,10 +2118,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plusBenefitPhotos => 'Fotos en elementos y recibos';
 
   @override
-  String get plusBenefitBudgets => 'Presupuestos de listas';
+  String get plusBenefitBudgets => 'Presupuestos de listas y categorías';
 
   @override
-  String get plusBenefitOverview => 'Resumen mensual de gastos';
+  String get plusBenefitOverview =>
+      'Resumen de gastos, tendencias y exportación CSV';
 
   @override
   String get plusBenefitGoals => 'Más de una meta de ahorro';
@@ -1995,7 +2131,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plusBenefitWidgets => 'Widgets en la pantalla de inicio';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Calendarios del teléfono';
+  String get plusBenefitPhoneCalendars =>
+      'Sincronización en ambos sentidos con el calendario del móvil';
 
   @override
   String get plusBenefitAppIcons => 'Iconos de app alternativos';
@@ -2091,4 +2228,900 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Desbloquear con Oboje Plus';
+
+  @override
+  String get monthlyBudgetTitle => 'Presupuesto de este mes';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Fija un límite mensual';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Límite mensual';
+
+  @override
+  String get monthlyBudgetRemove => 'Quitar límite';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return 'de $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return '$amount restantes';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount por encima';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count días',
+      one: 'Queda 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return '≈ $amount al día';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return '$amount restantes este mes';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return '$amount restantes después de esto';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return '$amount por encima del límite';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'No tienes conexión. Conéctate a internet para actualizar el límite mensual.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'Presupuesto de este mes: $spent gastados de $limit, $status';
+  }
+
+  @override
+  String get settingsAboutSection => 'ACERCA DE';
+
+  @override
+  String get whatsNewTitle => 'Novedades';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Novedades en $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'Entendido';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get whatsNew110CalendarSyncTitle =>
+      'Sincroniza con el calendario del móvil';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Los eventos compartidos van al calendario que elijas, y los cambios que hagas allí vuelven a Oboje.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Dinero más claro';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Presupuestos por categoría con aviso al 80 % y al 100 %, tendencias de varios meses y exportación CSV.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Archivo de recibos';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Todos los recibos en un solo lugar, con la fecha de garantía y un recordatorio un mes antes de que venza.';
+
+  @override
+  String get whatsNew110BudgetTitle => 'Límite de gasto mensual';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Fija un límite mensual en Dinero y ve cuánto queda mientras añades gastos.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Escanear recibos';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Haz una foto al recibo para rellenar el total y la fecha; la foto se queda con el gasto.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Escanear una lista de la compra';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Haz una foto a una lista escrita a mano y sus elementos se añadirán a la tuya.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widgets de calendario';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Tu próxima fecha en un widget pequeño, o la semana que viene en uno más grande.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Resumen semanal';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Un vistazo breve a vuestra semana juntos, cada domingo.';
+
+  @override
+  String get whatsNew110MomentsTitle =>
+      'Pequeños agradecimientos y resumen mensual';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Envía pequeños agradecimientos y revive vuestro tiempo juntos en un resumen mensual.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Correcciones en el calendario';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Los eventos conservan la fecha que elegiste y las cuentas atrás son exactas.';
+
+  @override
+  String get widgetNothingPlanned => 'Nada planeado';
+
+  @override
+  String get widgetAddDateHint => 'Añadir una fecha';
+
+  @override
+  String get thanksAction => 'Gracias';
+
+  @override
+  String get thanksDone => 'Gracias enviadas';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name te dio las gracias por $what';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name te dio las gracias';
+  }
+
+  @override
+  String get notifThanks => 'Agradecimientos';
+
+  @override
+  String recapTitleTogether(String month) {
+    return 'Vuestro $month juntos';
+  }
+
+  @override
+  String recapTitleSolo(String month) {
+    return 'Tu $month';
+  }
+
+  @override
+  String get recapCardSubtitle => 'Mirad cómo fue';
+
+  @override
+  String get recapCardSubtitleSolo => 'Mira cómo fue';
+
+  @override
+  String get recapDismiss => 'Ocultar resumen';
+
+  @override
+  String get recapIntroBody => 'Un repaso solo para vosotros dos.';
+
+  @override
+  String get recapIntroBodySolo => 'Un repaso solo para ti.';
+
+  @override
+  String recapDatesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'citas en vuestro calendario',
+      one: 'cita en vuestro calendario',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapTickedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'elementos marcados',
+      one: 'elemento marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapListsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'listas completadas',
+      one: 'lista completada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapSpentTogether => 'gastado juntos';
+
+  @override
+  String get recapSpent => 'gastado';
+
+  @override
+  String get recapWhereItWent => 'En qué se fue';
+
+  @override
+  String recapChangeLess(int percent) {
+    return '$percent % menos que el mes anterior';
+  }
+
+  @override
+  String recapChangeMore(int percent) {
+    return '$percent % más que el mes anterior';
+  }
+
+  @override
+  String get recapChangeSame => 'Más o menos como el mes anterior';
+
+  @override
+  String recapGoalAt(String name, int percent) {
+    return '$name va por el $percent %';
+  }
+
+  @override
+  String recapGoalSaved(String amount) {
+    return '$amount ahorrados en el mes';
+  }
+
+  @override
+  String recapGoalReached(String name) {
+    return 'Meta alcanzada: $name';
+  }
+
+  @override
+  String recapThanksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'agradecimientos compartidos',
+      one: 'agradecimiento compartido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapHighlightBusiestWeek(String range) {
+    return 'La semana más movida fue $range';
+  }
+
+  @override
+  String recapHighlightTopList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return 'Lo más marcado: $name ($_temp0)';
+  }
+
+  @override
+  String get recapYou => 'Tú';
+
+  @override
+  String get recapDone => 'Listo';
+
+  @override
+  String get goalCelebrationTitle => '¡Meta alcanzada!';
+
+  @override
+  String goalCelebrationBody(String name) {
+    return 'Habéis alcanzado $name juntos.';
+  }
+
+  @override
+  String goalCelebrationBodySolo(String name) {
+    return 'Has alcanzado $name.';
+  }
+
+  @override
+  String get goalCelebrationButton => '¡Genial!';
+
+  @override
+  String get checkinCardTitle => 'Vuestra semana juntos';
+
+  @override
+  String get checkinCardTitleSolo => 'Tu semana';
+
+  @override
+  String get checkinCardBody =>
+      'Repasa la semana que acaba y mira la que viene. Solo te lleva dos minutos.';
+
+  @override
+  String get checkinCardAction => 'Empezar';
+
+  @override
+  String get checkinSkip => 'Omitir';
+
+  @override
+  String get checkinLoadError =>
+      'No se pudo preparar tu semana. Inténtalo de nuevo en un momento.';
+
+  @override
+  String get checkinSectionGoals => 'Metas de ahorro';
+
+  @override
+  String get checkinWeekHeadline => 'Así fue vuestra semana juntos';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'Así fue tu semana';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return '$_temp0 en el calendario';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count más';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos marcados',
+      one: '1 elemento marcado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Tú: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos nuevos añadidos',
+      one: '1 elemento nuevo añadido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return '$amount gastados esta semana';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gastos',
+      one: '1 gasto',
+    );
+    return 'en $_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'Categoría principal: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return 'Quedan $amount para el resto de $month, ≈ $perDay al día';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return 'Quedan $amount para el resto de $month';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$amount por encima del límite de $month';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return 'El límite de $month está agotado';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Cómo van tus metas';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return '$amount esta semana';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '$percent % conseguido';
+  }
+
+  @override
+  String get checkinGoalReached => 'Meta alcanzada';
+
+  @override
+  String get checkinGoalCrossed => 'Alcanzada esta semana';
+
+  @override
+  String get checkinAheadHeadline => 'Un vistazo a la semana que viene';
+
+  @override
+  String get checkinAheadEvents => 'Eventos';
+
+  @override
+  String get checkinAheadPayments => 'Pagos pendientes';
+
+  @override
+  String get checkinAheadItems => 'Elementos con fecha';
+
+  @override
+  String get checkinQuietTitle => 'Una semana tranquila';
+
+  @override
+  String get checkinQuietBody =>
+      'No hay mucho que contar, y está perfecto. Disfruta de la calma.';
+
+  @override
+  String get checkinDoneTitle => 'Todo al día';
+
+  @override
+  String get checkinDoneBody => 'Hasta el próximo domingo.';
+
+  @override
+  String get checkinNotificationTitle => 'Vuestra semana juntos está lista';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Tu semana está lista';
+
+  @override
+  String get checkinNotificationBody =>
+      'Tómate dos minutos para mirar atrás y adelante.';
+
+  @override
+  String get notifWeeklyCheckin => 'Resumen semanal los domingos';
+
+  @override
+  String get plusBenefitScan => 'Escanear recibos y listas';
+
+  @override
+  String get plusBenefitReceipts =>
+      'Archivo de recibos y recordatorios de garantía';
+
+  @override
+  String get scanReceiptAction => 'Escanear recibo';
+
+  @override
+  String get scanListAction => 'Escanear una lista';
+
+  @override
+  String get scanReading => 'Leyendo…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Importe y fecha rellenados desde el recibo. Compruébalos antes de guardar.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Importe rellenado desde el recibo. Compruébalo antes de guardar.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'No hemos encontrado el total en el recibo. Escríbelo tú; la foto se guarda con el gasto.';
+
+  @override
+  String get scanListNoItems =>
+      'No hemos encontrado elementos en la foto. Prueba con una foto más nítida.';
+
+  @override
+  String get scanListReviewTitle => 'Elementos encontrados';
+
+  @override
+  String get scanListReviewHint => 'Edita o desmarca lo que no necesites.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Añadir $count elementos',
+      one: 'Añadir 1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanFeedbackQuestion => '¿Ha acertado el escaneo?';
+
+  @override
+  String get scanFeedbackThanks => '¡Gracias por contárnoslo!';
+
+  @override
+  String get scanFeedbackGood => 'Sí, ha acertado';
+
+  @override
+  String get scanFeedbackBad => 'No, se ha equivocado';
+
+  @override
+  String get scanFeedbackAddComment => 'Añadir un comentario';
+
+  @override
+  String get scanFeedbackEditComment => 'Editar comentario';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Cuéntanos más';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      '¿Qué salió bien o mal? La tienda, la letra, el idioma…';
+
+  @override
+  String get scanFeedbackSend => 'Enviar';
+
+  @override
+  String get receiptAttachFailed =>
+      'Guardado, pero no se pudo adjuntar la foto del recibo.';
+
+  @override
+  String get receiptPhotoLoadFailed =>
+      'No se pudo cargar esta foto. Revisa tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get receiptsTitle => 'Recibos';
+
+  @override
+  String get receiptsSearchHint => 'Buscar recibos';
+
+  @override
+  String get receiptsAllMonths => 'Todos los meses';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Filtrar por mes';
+
+  @override
+  String get receiptsEmptyTitle => 'Aún no hay recibos';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Las fotos que adjuntes a tus gastos o captures al escanear un recibo aparecerán aquí.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Ningún recibo coincide';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Prueba a borrar la búsqueda o los filtros.';
+
+  @override
+  String get receiptsClearFilters => 'Borrar filtros';
+
+  @override
+  String get receiptsOpenExpense => 'Abrir gasto';
+
+  @override
+  String get warrantiesTitle => 'Garantías';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Todas las garantías ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Todas las garantías';
+
+  @override
+  String get warrantiesActiveSection => 'Activas';
+
+  @override
+  String get warrantiesExpiredSection => 'Caducadas';
+
+  @override
+  String get warrantyEndsToday => 'Caduca hoy';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count días',
+      one: 'Queda 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count meses',
+      one: 'Queda 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count años',
+      one: 'Queda 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Caducada';
+
+  @override
+  String get warrantyChip => 'Garantía';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Garantía hasta $date';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garantía';
+
+  @override
+  String get warrantyPreset1Year => '1 año';
+
+  @override
+  String get warrantyPreset2Years => '2 años';
+
+  @override
+  String get warrantyPreset3Years => '3 años';
+
+  @override
+  String get warrantyPickDate => 'Elegir fecha';
+
+  @override
+  String get warrantyRemove => 'Quitar garantía';
+
+  @override
+  String get warrantyNotificationTitle => 'La garantía caduca pronto';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return 'La garantía de $title termina el $date';
+  }
+
+  @override
+  String get categoryActionRename => 'Renombrar';
+
+  @override
+  String get categoryActionSetBudget => 'Fijar presupuesto mensual';
+
+  @override
+  String get categoryActionEditBudget => 'Editar presupuesto mensual';
+
+  @override
+  String get categoryActionDelete => 'Eliminar';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Presupuesto para $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Quitar presupuesto';
+
+  @override
+  String get categoryBudgetsTitle => 'Presupuestos por categoría';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Ver todo';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: quedan $amount este mes';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: quedarán $amount después de esto';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: $amount por encima';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Aviso de presupuesto';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: 80 % del presupuesto mensual usado';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: 100 % del presupuesto mensual alcanzado';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Avisos de presupuesto';
+
+  @override
+  String get trendsTitle => 'Tendencias';
+
+  @override
+  String get trendsRange6 => '6 meses';
+
+  @override
+  String get trendsRange12 => '12 meses';
+
+  @override
+  String get trendsAllCategories => 'Todas';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount más que vuestra media de $months meses';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount menos que vuestra media de $months meses';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Justo en vuestra media de $months meses';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Med. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Sin gastos en los últimos $months meses';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Exportar transacciones';
+
+  @override
+  String get exportRangeThisMonth => 'Este mes';
+
+  @override
+  String get exportRangeLast3Months => 'Últimos 3 meses';
+
+  @override
+  String get exportRangeThisYear => 'Este año';
+
+  @override
+  String get exportRangeEverything => 'Todo';
+
+  @override
+  String get exportFailed =>
+      'No se pudo crear el archivo de exportación. Inténtalo de nuevo.';
+
+  @override
+  String get csvColDate => 'Fecha';
+
+  @override
+  String get csvColType => 'Tipo';
+
+  @override
+  String get csvColCategory => 'Categoría';
+
+  @override
+  String get csvColNote => 'Título / Nota';
+
+  @override
+  String get csvColAmount => 'Importe';
+
+  @override
+  String get csvColCurrency => 'Moneda';
+
+  @override
+  String get csvColPaidBy => 'Pagado por';
+
+  @override
+  String get csvColFund => 'Fondo';
+
+  @override
+  String get csvColReceipt => 'Recibo';
+
+  @override
+  String get csvColWarrantyUntil => 'Garantía hasta';
+
+  @override
+  String get csvTypeExpense => 'Gasto';
+
+  @override
+  String get csvTypeIncome => 'Ingreso';
+
+  @override
+  String get csvTypeFundDeposit => 'Aportación al fondo';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Retirada del fondo';
+
+  @override
+  String get csvYes => 'Sí';
+
+  @override
+  String get csvNo => 'No';
+
+  @override
+  String get trendsTooNewCaption =>
+      'Tu tendencia se irá completando con los meses';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'No aparece en Google Calendar. Para verlos allí, elige un calendario de Google abajo.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Los eventos de Oboje van a «$name», que Google Calendar no muestra. Usa un calendario de Google para verlos también allí.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Usar un calendario de Google';
+
+  @override
+  String get calendarSyncTooltip => 'Sincronizar con tu calendario';
+
+  @override
+  String get calendarSyncSheetTitle => 'Sincronización del calendario';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Muestra los calendarios de tu móvil en Oboje y añade los eventos de Oboje a Google, iCloud u otro calendario de este móvil. Los cambios hechos allí vuelven a Oboje.';
 }

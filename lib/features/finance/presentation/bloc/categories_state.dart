@@ -10,8 +10,10 @@ part 'categories_state.freezed.dart';
 sealed class CategoriesState with _$CategoriesState {
   const factory CategoriesState.loading() = CategoriesLoading;
 
-  const factory CategoriesState.loaded(List<Category> categories) =
-      CategoriesLoaded;
+  const factory CategoriesState.loaded(
+    List<Category> categories, {
+    @Default(<String, int>{}) Map<String, int> spentByCategory,
+  }) = CategoriesLoaded;
 
   const factory CategoriesState.error() = CategoriesError;
 }

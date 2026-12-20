@@ -1,4 +1,4 @@
-import 'dart:ui' show Locale;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,3 +65,10 @@ Locale resolveAppLocale(List<Locale>? preferred, Iterable<Locale> supported) {
   }
   return const Locale('en');
 }
+
+/// The language the app shows for the setting [chosen] (`LocaleCubit.state`),
+/// for code that runs without a `BuildContext`.
+Locale currentAppLocale(Locale? chosen) => resolveAppLocale(
+  chosen == null ? PlatformDispatcher.instance.locales : <Locale>[chosen],
+  AppLocalizations.supportedLocales,
+);

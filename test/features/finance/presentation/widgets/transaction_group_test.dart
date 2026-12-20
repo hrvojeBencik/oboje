@@ -12,14 +12,13 @@ import 'package:oboje_app/features/finance/presentation/widgets/transaction_grou
 void main() {
   setUp(() {
     getIt.registerSingleton<CurrentPartnership>(
-      CurrentPartnership()
-        ..set(
-          partnershipId: 'p1',
-          userId: 'u1',
-          partnerId: 'u2',
-          currency: 'EUR',
-          user1Id: 'u1',
-        ),
+      CurrentPartnership()..set(
+        partnershipId: 'p1',
+        userId: 'u1',
+        partnerId: 'u2',
+        currency: 'EUR',
+        user1Id: 'u1',
+      ),
     );
   });
 

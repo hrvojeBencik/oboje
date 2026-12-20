@@ -31,6 +31,10 @@ class FakeRemoteStore implements RemoteStore {
     _pendingSuccessesBeforeError = afterSuccesses;
   }
 
+  /// While set, every [pullSince] throws [error] (e.g. no network);
+  /// `null` makes pulls succeed again.
+  Object? pullError;
+
   /// The next [upsert] or [delete] call throws `RemoteRejected(reason)`
   /// instead of writing. Consumed once.
   void rejectNext(String reason) => _nextRejectReason = reason;
@@ -102,6 +106,8 @@ class FakeRemoteStore implements RemoteStore {
     DateTime? since,
   ) async {
     calls.add('pullSince:$tableName');
+    final pullFailure = pullError;
+    if (pullFailure != null) throw pullFailure;
     final table = _tables[tableName] ?? const {};
     final result = <RemoteChange>[];
     for (final row in table.values) {

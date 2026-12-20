@@ -21,6 +21,25 @@ class ScheduledNotification {
   final String payload;
 }
 
+/// One `NotificationGateway.show` call, recorded verbatim.
+class ShownNotification {
+  const ShownNotification({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.payload,
+    this.channelId,
+    this.channelName,
+  });
+
+  final int id;
+  final String title;
+  final String body;
+  final String payload;
+  final String? channelId;
+  final String? channelName;
+}
+
 /// In-memory [NotificationGateway] for [Environment.test]: records what
 /// `ReminderScheduler` (`features/calendar/data/reminder_scheduler.dart`)
 /// schedules instead of talking to a platform channel, and lets a test
@@ -33,6 +52,9 @@ class FakeNotificationGateway implements NotificationGateway {
   /// later [cancelAll]), in call order. Never mutated after a
   /// [cancelAll]; that clears it instead.
   final List<ScheduledNotification> scheduled = [];
+
+  /// One entry per [show] call, in call order.
+  final List<ShownNotification> shown = [];
 
   /// Number of times [requestPermission] has been called.
   int requestPermissionCallCount = 0;
@@ -69,8 +91,34 @@ class FakeNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    String? channelId,
+    String? channelName,
+  }) async {
+    shown.add(
+      ShownNotification(
+        id: id,
+        title: title,
+        body: body,
+        payload: payload,
+        channelId: channelId,
+        channelName: channelName,
+      ),
+    );
+  }
+
+  @override
   Future<void> cancelAll() async {
     scheduled.clear();
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    scheduled.removeWhere((ScheduledNotification s) => s.id == id);
   }
 
   @override

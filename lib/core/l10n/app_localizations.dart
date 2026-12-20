@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @pairingInviteMessage.
   ///
   /// In en, this message translates to:
-  /// **'Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.'**
+  /// **'Join me on {appName}! Get the app here: https://oboje.app/get\nThen choose \"I have a code\" and enter {code}.'**
   String pairingInviteMessage(String appName, String code);
 
   /// No description provided for @pairingCodeCopied.
@@ -1028,6 +1028,204 @@ abstract class AppLocalizations {
   /// **'No calendars found on this phone.'**
   String get settingsPhoneCalendarsNone;
 
+  /// Settings > Phone calendars: switch that adds Oboje's events to a calendar on the phone and keeps them in step both ways (Plus).
+  ///
+  /// In en, this message translates to:
+  /// **'Add Oboje events to my calendar'**
+  String get phoneExport;
+
+  /// No description provided for @phoneExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your events show up in your phone\'s calendar and stay in step both ways.'**
+  String get phoneExportHint;
+
+  /// No description provided for @phoneExportExplainerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Oboje events, in your calendar'**
+  String get phoneExportExplainerTitle;
+
+  /// Explainer sheet before turning the export on. “Just me” is the name of the personal-event option.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje adds your shared events, and your own “just me” ones, to a calendar on this phone. Your partner\'s “just me” events stay private.'**
+  String get phoneExportExplainerShared;
+
+  /// No description provided for @phoneExportExplainerBothWays.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the title, time or place there and Oboje updates it for both of you. Delete one there and it\'s deleted in Oboje too, with a moment to undo.'**
+  String get phoneExportExplainerBothWays;
+
+  /// No description provided for @phoneExportExplainerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it off any time and Oboje takes its events out of your calendar again.'**
+  String get phoneExportExplainerOff;
+
+  /// No description provided for @phoneExportContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get phoneExportContinue;
+
+  /// No description provided for @phoneExportPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calendar'**
+  String get phoneExportPickTitle;
+
+  /// No description provided for @phoneExportNewCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'New calendar “Oboje”'**
+  String get phoneExportNewCalendar;
+
+  /// No description provided for @phoneExportNewCalendarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps Oboje\'s events together'**
+  String get phoneExportNewCalendarHint;
+
+  /// Caption under the 'New calendar' option on Android: the new calendar is not backed up to an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this phone'**
+  String get phoneExportNewCalendarLocal;
+
+  /// No description provided for @phoneExportUseCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this calendar'**
+  String get phoneExportUseCalendar;
+
+  /// No description provided for @phoneExportCreateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone couldn\'t make a new calendar. Pick one of yours instead.'**
+  String get phoneExportCreateFailed;
+
+  /// No description provided for @phoneExportUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That calendar can\'t take new events. Pick another one.'**
+  String get phoneExportUnavailable;
+
+  /// No description provided for @phoneExportAccountLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'On this phone'**
+  String get phoneExportAccountLocal;
+
+  /// No description provided for @phoneExportAccountOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get phoneExportAccountOther;
+
+  /// Status row under the export switch, e.g. 'Calendar: Oboje · 14 events'. Tapping it changes the calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar: {name} · {count, plural, =1{1 event} other{{count} events}}'**
+  String phoneExportStatus(String name, int count);
+
+  /// Appended to the status row, e.g. 'synced 2 min ago'; {time} is a relative time such as '2 min ago'.
+  ///
+  /// In en, this message translates to:
+  /// **'synced {time}'**
+  String phoneExportSynced(String time);
+
+  /// No description provided for @phoneExportSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get phoneExportSyncing;
+
+  /// No description provided for @phoneExportSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get phoneExportSyncNow;
+
+  /// No description provided for @phoneExportChangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another calendar'**
+  String get phoneExportChangeHint;
+
+  /// Shown when the sync paused itself because many copies vanished from the phone calendar at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: many Oboje events disappeared from your calendar at once. Nothing was deleted in Oboje.'**
+  String get phoneExportPausedMassDelete;
+
+  /// No description provided for @phoneExportPausedCalendarMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the calendar Oboje used is gone. Choose another one to carry on.'**
+  String get phoneExportPausedCalendarMissing;
+
+  /// No description provided for @phoneExportPausedPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: Oboje can no longer reach your calendar.'**
+  String get phoneExportPausedPermission;
+
+  /// No description provided for @phoneExportResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them back'**
+  String get phoneExportResume;
+
+  /// No description provided for @phoneExportChooseCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a calendar'**
+  String get phoneExportChooseCalendar;
+
+  /// No description provided for @phoneExportAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get phoneExportAllowAccess;
+
+  /// No description provided for @phoneExportPlusLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Plus. Your events stay in your calendar as they are.'**
+  String get phoneExportPlusLapsed;
+
+  /// No description provided for @phoneExportNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje needs full access to your calendars to add events. You can allow it in your phone\'s settings.'**
+  String get phoneExportNeedsAccess;
+
+  /// No description provided for @phoneExportRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje\'s events were taken out of your calendar.'**
+  String get phoneExportRemoved;
+
+  /// Snackbar with Undo when an Oboje event was deleted because its copy was deleted in the phone calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” was deleted in your phone calendar'**
+  String phoneExportDeletedInPhone(String title);
+
+  /// No description provided for @phoneExportBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar sync paused'**
+  String get phoneExportBannerTitle;
+
+  /// Button on the Calendar tab's paused banner; opens Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get phoneExportBannerReview;
+
   /// No description provided for @fromYourPhone.
   ///
   /// In en, this message translates to:
@@ -1127,7 +1325,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountBody.
   ///
   /// In en, this message translates to:
-  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.'**
+  /// **'This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps the space you shared, with all your lists, money and dates, as their own. What you did only for yourself is erased.\n\nChanges that have not synced yet may be lost.'**
   String settingsDeleteAccountBody(String appName);
 
   /// No description provided for @settingsDeleteAccountBodySolo.
@@ -2518,7 +2716,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinnedDays.
   ///
   /// In en, this message translates to:
-  /// **'PINNED · {days, plural, one{{days} day} other{{days} days}}'**
+  /// **'PINNED · {days, plural, =0{Today} one{{days} day} other{{days} days}}'**
   String pinnedDays(int days);
 
   /// No description provided for @seeAll.
@@ -2652,6 +2850,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your partner joined'**
   String get partnerJoinedGeneric;
+
+  /// Toast shown once on the remaining partner's phone when the other partner deleted their account; the shared space stays with them. {name} is the first name of the partner who left.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted their account. Your lists, money and dates are still here.'**
+  String partnerDeletedAccount(String name);
+
+  /// Same toast when the leaving partner's name is not known on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Your partner deleted their account. Your lists, money and dates are still here.'**
+  String get partnerDeletedAccountGeneric;
 
   /// No description provided for @pinHintTitle.
   ///
@@ -3441,13 +3651,13 @@ abstract class AppLocalizations {
   /// No description provided for @plusBenefitBudgets.
   ///
   /// In en, this message translates to:
-  /// **'List budgets'**
+  /// **'List and category budgets'**
   String get plusBenefitBudgets;
 
   /// No description provided for @plusBenefitOverview.
   ///
   /// In en, this message translates to:
-  /// **'Monthly spending overview'**
+  /// **'Spending overview, trends and CSV export'**
   String get plusBenefitOverview;
 
   /// No description provided for @plusBenefitGoals.
@@ -3465,7 +3675,7 @@ abstract class AppLocalizations {
   /// No description provided for @plusBenefitPhoneCalendars.
   ///
   /// In en, this message translates to:
-  /// **'Phone calendars'**
+  /// **'Two-way sync with your phone\'s calendar'**
   String get plusBenefitPhoneCalendars;
 
   /// No description provided for @plusBenefitAppIcons.
@@ -3635,6 +3845,1320 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock with Oboje Plus'**
   String get widgetLocked;
+
+  /// Heading of the monthly spending limit card on the Money tab.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget'**
+  String get monthlyBudgetTitle;
+
+  /// Empty-state prompt on the monthly budget card when no monthly spending limit is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit'**
+  String get monthlyBudgetEmptyPrompt;
+
+  /// Title of the bottom sheet for setting or editing the couple's monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly limit'**
+  String get monthlyBudgetSheetTitle;
+
+  /// Button label in the monthly limit sheet to remove the existing monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove limit'**
+  String get monthlyBudgetRemove;
+
+  /// Secondary label next to the amount spent showing the monthly limit, e.g. 'of €1.000,00'.
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit}'**
+  String monthlyBudgetOfLimit(String limit);
+
+  /// Remaining amount shown on the monthly budget card when within the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String monthlyBudgetLeft(String amount);
+
+  /// Overage shown on the monthly budget card when spending exceeds the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String monthlyBudgetOver(String amount);
+
+  /// Days remaining in the current calendar month, including today.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String monthlyBudgetDaysLeft(int count);
+
+  /// Soft daily spending hint shown on the monthly budget card when money remains.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {amount} a day'**
+  String monthlyBudgetPerDay(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet before an amount is entered.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left this month'**
+  String monthlyBudgetLeftThisMonth(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet showing what remains after the typed expense.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left after this'**
+  String monthlyBudgetLeftAfterThis(String amount);
+
+  /// Live budget line under the amount in the add-expense sheet when spending exceeds the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over the limit'**
+  String monthlyBudgetOverTheLimit(String amount);
+
+  /// Error message shown in the monthly limit sheet when the device is offline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Connect to the internet to update the monthly limit.'**
+  String get monthlyBudgetOffline;
+
+  /// Accessibility summary for the monthly budget card.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s budget: {spent} spent of {limit}, {status}'**
+  String monthlyBudgetSemantics(String spent, String limit, String status);
+
+  /// Settings section caption for app info such as What's new.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get settingsAboutSection;
+
+  /// Row label in Settings and title of the release notes history screen.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNewTitle;
+
+  /// Title of the bottom sheet shown after updating the app.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new in {version}'**
+  String whatsNewSheetTitle(String version);
+
+  /// Primary dismiss button on the What's new sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get whatsNewGotIt;
+
+  /// Heading for a release card on the What's new history screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String whatsNewVersionLabel(String version);
+
+  /// Release 1.1.0 highlight title for CalendarSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your phone\'s calendar'**
+  String get whatsNew110CalendarSyncTitle;
+
+  /// Release 1.1.0 highlight body for CalendarSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared events go to the calendar you pick, and changes you make there come back to Oboje.'**
+  String get whatsNew110CalendarSyncBody;
+
+  /// Release 1.1.0 highlight title for MoneyTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Smarter money'**
+  String get whatsNew110MoneyToolsTitle;
+
+  /// Release 1.1.0 highlight body for MoneyTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets per category with alerts at 80% and 100%, trends across months, and CSV export.'**
+  String get whatsNew110MoneyToolsBody;
+
+  /// Release 1.1.0 highlight title for ReceiptArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt archive'**
+  String get whatsNew110ReceiptArchiveTitle;
+
+  /// Release 1.1.0 highlight body for ReceiptArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Every receipt in one place, plus warranty dates with a reminder a month before they end.'**
+  String get whatsNew110ReceiptArchiveBody;
+
+  /// Release 1.1.0 highlight title for monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly spending limit'**
+  String get whatsNew110BudgetTitle;
+
+  /// Release 1.1.0 highlight description for monthly spending limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a monthly limit in Money and see what\'s left as you add expenses.'**
+  String get whatsNew110BudgetBody;
+
+  /// Release 1.1.0 highlight title for receipt scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipts'**
+  String get whatsNew110ReceiptTitle;
+
+  /// Release 1.1.0 highlight description for receipt scanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a receipt to fill in the total and date — the photo stays with the expense.'**
+  String get whatsNew110ReceiptBody;
+
+  /// Release 1.1.0 highlight title for scanning handwritten shopping lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a shopping list'**
+  String get whatsNew110ScanListTitle;
+
+  /// Release 1.1.0 highlight description for scanning handwritten shopping lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a handwritten list and its items are added straight to yours.'**
+  String get whatsNew110ScanListBody;
+
+  /// Release 1.1.0 highlight title for home-screen calendar widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar widgets'**
+  String get whatsNew110CalendarWidgetsTitle;
+
+  /// Release 1.1.0 highlight description for home-screen calendar widgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next date on a small widget, or the week ahead on a bigger one.'**
+  String get whatsNew110CalendarWidgetsBody;
+
+  /// Release 1.1.0 highlight title for the Sunday weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in'**
+  String get whatsNew110WeeklyCheckInTitle;
+
+  /// Release 1.1.0 highlight description for the Sunday weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'A short look at your week together, every Sunday.'**
+  String get whatsNew110WeeklyCheckInBody;
+
+  /// Release 1.1.0 highlight title for little thank-yous and monthly recap.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-yous & monthly recap'**
+  String get whatsNew110MomentsTitle;
+
+  /// Release 1.1.0 highlight description for little thank-yous and monthly recap.
+  ///
+  /// In en, this message translates to:
+  /// **'Send little thank-yous and look back on a monthly recap of your time together.'**
+  String get whatsNew110MomentsBody;
+
+  /// Release 1.1.0 highlight title for calendar date and countdown fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar fixes'**
+  String get whatsNew110CalendarFixesTitle;
+
+  /// Release 1.1.0 highlight description for calendar date and countdown fixes.
+  ///
+  /// In en, this message translates to:
+  /// **'Events keep the date you picked, and countdowns are right.'**
+  String get whatsNew110CalendarFixesBody;
+
+  /// Empty-state headline on the Upcoming calendar home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get widgetNothingPlanned;
+
+  /// Action hint on the empty Upcoming calendar home-screen widget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date'**
+  String get widgetAddDateHint;
+
+  /// Small heart button that sends the partner a thank-you.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks'**
+  String get thanksAction;
+
+  /// The thank-you button after it was tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanked'**
+  String get thanksDone;
+
+  /// Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you for {what}'**
+  String activityThankedYou(String name, String what);
+
+  /// Home activity line: the partner thanked you (no detail).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} thanked you'**
+  String activityThankedYouPlain(String name);
+
+  /// Notification setting: pushes when the partner says thanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-yous'**
+  String get notifThanks;
+
+  /// Title of the monthly recap card and screen for a couple. {month} is the full month name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month} together'**
+  String recapTitleTogether(String month);
+
+  /// Title of the monthly recap card and screen for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {month}'**
+  String recapTitleSolo(String month);
+
+  /// Subtitle of the recap card on Home (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get recapCardSubtitle;
+
+  /// Subtitle of the recap card on Home (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'See how it went'**
+  String get recapCardSubtitleSolo;
+
+  /// Accessibility label of the button that hides the recap card.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide recap'**
+  String get recapDismiss;
+
+  /// Intro slide of the recap (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'A look back, just for the two of you.'**
+  String get recapIntroBody;
+
+  /// Intro slide of the recap (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'A look back, just for you.'**
+  String get recapIntroBodySolo;
+
+  /// Caption under the big number of calendar events in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{date on your calendar} other{dates on your calendar}}'**
+  String recapDatesLabel(int count);
+
+  /// Caption under the big number of list items ticked off in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{item ticked off} other{items ticked off}}'**
+  String recapTickedLabel(int count);
+
+  /// Caption under the big number of lists completed in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{list completed} other{lists completed}}'**
+  String recapListsLabel(int count);
+
+  /// Caption under the month's total shared spending (couple).
+  ///
+  /// In en, this message translates to:
+  /// **'spent together'**
+  String get recapSpentTogether;
+
+  /// Caption under the month's total spending (solo).
+  ///
+  /// In en, this message translates to:
+  /// **'spent'**
+  String get recapSpent;
+
+  /// Heading above the top spending categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it went'**
+  String get recapWhereItWent;
+
+  /// Spending compared with the month before: less. {percent} is a whole number without the percent sign.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% less than the month before'**
+  String recapChangeLess(int percent);
+
+  /// Spending compared with the month before: more.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% more than the month before'**
+  String recapChangeMore(int percent);
+
+  /// Spending about the same as the month before.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same as the month before'**
+  String get recapChangeSame;
+
+  /// Savings goal progress line, e.g. Holiday is at 62%.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is at {percent}%'**
+  String recapGoalAt(String name, int percent);
+
+  /// How much went into the goal during the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} saved over the month'**
+  String recapGoalSaved(String amount);
+
+  /// A savings goal was reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached: {name}'**
+  String recapGoalReached(String name);
+
+  /// Caption under the big number of thank-yous exchanged in the month.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{thank-you exchanged} other{thank-yous exchanged}}'**
+  String recapThanksLabel(int count);
+
+  /// Highlight: the busiest week. {range} is a day range like 9–15 Nov.
+  ///
+  /// In en, this message translates to:
+  /// **'Your busiest week was {range}'**
+  String recapHighlightBusiestWeek(String range);
+
+  /// Highlight: the list with the most items ticked off.
+  ///
+  /// In en, this message translates to:
+  /// **'Most ticked off: {name} ({count, plural, =1{1 item} other{{count} items}})'**
+  String recapHighlightTopList(String name, int count);
+
+  /// Label for the signed-in user next to their own count in the recap.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get recapYou;
+
+  /// Button on the last recap slide.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get recapDone;
+
+  /// Title of the sheet that celebrates a reached savings goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached!'**
+  String get goalCelebrationTitle;
+
+  /// Body of the goal celebration for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached {name} together.'**
+  String goalCelebrationBody(String name);
+
+  /// Body of the goal celebration for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'You reached {name}.'**
+  String goalCelebrationBodySolo(String name);
+
+  /// Dismiss button of the goal celebration.
+  ///
+  /// In en, this message translates to:
+  /// **'Lovely'**
+  String get goalCelebrationButton;
+
+  /// Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week together'**
+  String get checkinCardTitle;
+
+  /// Title of the Home card that opens the weekly check-in, for someone using the app on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week'**
+  String get checkinCardTitleSolo;
+
+  /// Body of the Home card that opens the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Look back at the week and ahead to the next. It takes two minutes.'**
+  String get checkinCardBody;
+
+  /// Button on the Home card that starts the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get checkinCardAction;
+
+  /// Button in the weekly check-in that skips ahead to the last page.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get checkinSkip;
+
+  /// Shown in the weekly check-in when the week could not be put together.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not put your week together. Try again in a moment.'**
+  String get checkinLoadError;
+
+  /// Small heading above the savings goals page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goals'**
+  String get checkinSectionGoals;
+
+  /// Headline of the first page of the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your week together'**
+  String get checkinWeekHeadline;
+
+  /// Headline of the first page of the weekly check-in, for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Here is your week'**
+  String get checkinWeekHeadlineSolo;
+
+  /// Number of calendar events that happened in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}} on the calendar'**
+  String checkinEvents(int count);
+
+  /// Shown after a short list of titles when there are more, e.g. +2 more.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String checkinMore(int count);
+
+  /// Number of list items ticked off in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item ticked off} other{{count} items ticked off}}'**
+  String checkinTicked(int count);
+
+  /// Who ticked off how many items: the user first, then the partner by first name.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {me} · {name}: {partner}'**
+  String checkinTickedSplit(int me, int partner, String name);
+
+  /// Number of new list items added in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new item added} other{{count} new items added}}'**
+  String checkinAdded(int count);
+
+  /// Total spent in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} spent this week'**
+  String checkinMoneyHeadline(String amount);
+
+  /// How many expenses the weekly total is made of.
+  ///
+  /// In en, this message translates to:
+  /// **'across {count, plural, =1{1 expense} other{{count} expenses}}'**
+  String checkinMoneyExpenses(int count);
+
+  /// The category with the most spending in the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest category: {category} ({amount})'**
+  String checkinMoneyTop(String category, String amount);
+
+  /// Position against the monthly spending limit while money is left; month is the full month name.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left for the rest of {month}, ≈ {perDay} a day'**
+  String checkinBudgetLeft(String amount, String month, String perDay);
+
+  /// Position against the monthly spending limit when too little is left for a daily figure.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left for the rest of {month}'**
+  String checkinBudgetLeftOnly(String amount, String month);
+
+  /// Shown when spending is above the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over your limit for {month}'**
+  String checkinBudgetOver(String amount, String month);
+
+  /// Shown when spending is exactly at the monthly limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Your limit for {month} is used up'**
+  String checkinBudgetUsedUp(String month);
+
+  /// Headline of the savings goals page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'How your goals are doing'**
+  String get checkinGoalsHeadline;
+
+  /// Signed amount a savings goal moved in the past week, e.g. +€20,00.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} this week'**
+  String checkinGoalDelta(String amount);
+
+  /// How far along a savings goal is.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the way there'**
+  String checkinGoalProgress(int percent);
+
+  /// A savings goal that has reached its target.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get checkinGoalReached;
+
+  /// A savings goal that reached its target during the past week.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached this week'**
+  String get checkinGoalCrossed;
+
+  /// Headline of the next-week page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'A look at the week ahead'**
+  String get checkinAheadHeadline;
+
+  /// Label above next week’s calendar events.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get checkinAheadEvents;
+
+  /// Label above next week’s recurring payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments due'**
+  String get checkinAheadPayments;
+
+  /// Label above next week’s list items that have a due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Items due'**
+  String get checkinAheadItems;
+
+  /// Title of the weekly check-in page shown when almost nothing happened.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet week'**
+  String get checkinQuietTitle;
+
+  /// Friendly line shown instead of zeros when almost nothing happened.
+  ///
+  /// In en, this message translates to:
+  /// **'Not much to report, and that is perfectly fine. Enjoy the calm.'**
+  String get checkinQuietBody;
+
+  /// Title of the last page of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get checkinDoneTitle;
+
+  /// Closing line of the weekly check-in.
+  ///
+  /// In en, this message translates to:
+  /// **'See you next Sunday.'**
+  String get checkinDoneBody;
+
+  /// Title of the Sunday notification that opens the weekly check-in, for a couple.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week together is ready'**
+  String get checkinNotificationTitle;
+
+  /// Title of the Sunday notification that opens the weekly check-in, for someone on their own.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week is ready'**
+  String get checkinNotificationTitleSolo;
+
+  /// Body of the Sunday weekly check-in notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Take two minutes to look back and ahead.'**
+  String get checkinNotificationBody;
+
+  /// Settings switch for the Sunday 19:00 weekly check-in reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly check-in on Sundays'**
+  String get notifWeeklyCheckin;
+
+  /// Paywall benefit row for scanning receipts and shopping lists from a photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipts and shopping lists'**
+  String get plusBenefitScan;
+
+  /// Paywall benefit row for the receipt archive and warranty reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt archive and warranty reminders'**
+  String get plusBenefitReceipts;
+
+  /// Button in the add-expense sheet (and the title of the camera or library chooser) that reads a receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get scanReceiptAction;
+
+  /// Button inside a list (and the title of the camera or library chooser) that reads a photo of a paper list.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a list'**
+  String get scanListAction;
+
+  /// Shown while a photo is being read on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get scanReading;
+
+  /// Hint after a receipt scan filled in both the amount and the date.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount and date filled in from your receipt. Please check them before saving.'**
+  String get scanReceiptFilledBoth;
+
+  /// Hint after a receipt scan filled in the amount only.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount filled in from your receipt. Please check it before saving.'**
+  String get scanReceiptFilledAmount;
+
+  /// Hint when a receipt scan could not find the total; the photo is still attached as the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the total on this receipt. Type it in; the photo stays with the expense.'**
+  String get scanReceiptNoTotal;
+
+  /// Message when a list photo contained no readable items.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find any items in this photo. Try a clearer one.'**
+  String get scanListNoItems;
+
+  /// Title of the sheet that lists the items found in a photo of a paper list.
+  ///
+  /// In en, this message translates to:
+  /// **'Items found'**
+  String get scanListReviewTitle;
+
+  /// Explains that the found items can be edited or unticked before adding.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit or untick anything you don\'t need.'**
+  String get scanListReviewHint;
+
+  /// Button that adds the ticked scanned items to the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Add 1 item} other{Add {count} items}}'**
+  String scanListAddItems(int count);
+
+  /// Asked under a receipt or list scan result, next to a thumbs up and a thumbs down.
+  ///
+  /// In en, this message translates to:
+  /// **'Did the scan get it right?'**
+  String get scanFeedbackQuestion;
+
+  /// Replaces the scan question after the user tapped a thumb.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for letting us know!'**
+  String get scanFeedbackThanks;
+
+  /// Tooltip and screen reader label of the thumbs up under a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it got it right'**
+  String get scanFeedbackGood;
+
+  /// Tooltip and screen reader label of the thumbs down under a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'No, it got it wrong'**
+  String get scanFeedbackBad;
+
+  /// Link after rating a scan that opens a sheet for an optional comment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment'**
+  String get scanFeedbackAddComment;
+
+  /// Same link once a comment was sent: opens it again to change it.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit comment'**
+  String get scanFeedbackEditComment;
+
+  /// Title of the sheet for an optional comment on a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more'**
+  String get scanFeedbackCommentTitle;
+
+  /// Placeholder of the comment field on a scan result, with examples of what helps.
+  ///
+  /// In en, this message translates to:
+  /// **'What was right or wrong? The shop, handwriting, language…'**
+  String get scanFeedbackCommentHint;
+
+  /// Button that sends the comment on a scan result.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get scanFeedbackSend;
+
+  /// SnackBar shown when an expense was saved but attaching one of its receipt photos failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but the receipt photo couldn\'t be attached.'**
+  String get receiptAttachFailed;
+
+  /// SnackBar shown when a receipt photo cannot be downloaded, for example offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this photo. Check your connection and try again.'**
+  String get receiptPhotoLoadFailed;
+
+  /// Title of the receipt archive screen and tooltip for the entry buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get receiptsTitle;
+
+  /// Placeholder text in the receipt archive's local search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search receipts'**
+  String get receiptsSearchHint;
+
+  /// Month filter chip label when no specific month is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'All months'**
+  String get receiptsAllMonths;
+
+  /// Title of the bottom sheet for picking a month in the receipt archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by month'**
+  String get receiptsMonthPickerTitle;
+
+  /// Empty-state headline when no expense has an attached receipt photo.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts yet'**
+  String get receiptsEmptyTitle;
+
+  /// Empty-state explanation of where receipt photos come from.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos you attach to expenses or capture by scanning a receipt will show up here.'**
+  String get receiptsEmptyBody;
+
+  /// Empty-state headline when active search or filters match no receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching receipts'**
+  String get receiptsFilteredEmptyTitle;
+
+  /// Empty-state body when active search or filters match no receipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Try clearing your search or filters.'**
+  String get receiptsFilteredEmptyBody;
+
+  /// Button that resets the receipt archive's search and filter chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get receiptsClearFilters;
+
+  /// Action in the full-screen receipt viewer bottom bar to open the linked expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Open expense'**
+  String get receiptsOpenExpense;
+
+  /// Section title for the warranties strip at the top of the receipt archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get warrantiesTitle;
+
+  /// Row in the warranties strip that opens the full warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'All warranties ({count})'**
+  String allWarrantiesRow(int count);
+
+  /// Title of the sheet showing every active and expired warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'All warranties'**
+  String get allWarrantiesTitle;
+
+  /// Section header for active warranties in the All warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get warrantiesActiveSection;
+
+  /// Section header for expired warranties at the bottom of the All warranties list.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get warrantiesExpiredSection;
+
+  /// Status label for a warranty whose end date is today.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get warrantyEndsToday;
+
+  /// Remaining calendar days until a warranty expires.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String warrantyDaysLeft(int count);
+
+  /// Whole months until a warranty expires, shown instead of days when more than about 60 days remain.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String warrantyMonthsLeft(int count);
+
+  /// Whole years until a warranty expires, shown instead of months from 24 months on.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year left} other{{count} years left}}'**
+  String warrantyYearsLeft(int count);
+
+  /// Status label for a warranty whose end date has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get warrantyExpired;
+
+  /// Chip label in the add/edit expense sheet when no warranty is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get warrantyChip;
+
+  /// Chip label and subtitle showing the localized end date of an expense's warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until {date}'**
+  String warrantyUntil(String date);
+
+  /// Title of the bottom sheet for setting or clearing an expense's warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get warrantyPickerTitle;
+
+  /// Warranty duration preset adding 1 year to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get warrantyPreset1Year;
+
+  /// Warranty duration preset adding 2 years to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'2 years'**
+  String get warrantyPreset2Years;
+
+  /// Warranty duration preset adding 3 years to the expense date.
+  ///
+  /// In en, this message translates to:
+  /// **'3 years'**
+  String get warrantyPreset3Years;
+
+  /// Option in the warranty picker to choose a custom end date.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get warrantyPickDate;
+
+  /// Option in the warranty picker to clear an existing warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove warranty'**
+  String get warrantyRemove;
+
+  /// Title of the local notification reminding the user of an expiring warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty ending soon'**
+  String get warrantyNotificationTitle;
+
+  /// Body of the local notification reminding the user of an expiring warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty for {title} ends on {date}'**
+  String warrantyNotificationBody(String title, String date);
+
+  /// Action in the category row sheet to rename the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get categoryActionRename;
+
+  /// Action in the category row sheet to set a monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set monthly budget'**
+  String get categoryActionSetBudget;
+
+  /// Action in the category row sheet when the category already has a monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit monthly budget'**
+  String get categoryActionEditBudget;
+
+  /// Action in the category row sheet to delete the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get categoryActionDelete;
+
+  /// Title of the sheet to set or edit a category's monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for {category}'**
+  String categoryBudgetSheetTitle(String category);
+
+  /// Button to clear a category's monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove budget'**
+  String get categoryBudgetRemove;
+
+  /// Title of the category budgets card on the Money tab and link in the monthly limit sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Category budgets'**
+  String get categoryBudgetsTitle;
+
+  /// Link on the category budgets card that opens the Categories screen.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get categoryBudgetsSeeAll;
+
+  /// Live budget preview in the add-expense sheet when the chosen category has a budget and no amount is typed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} left this month'**
+  String categoryBudgetPreviewLeft(String category, String amount);
+
+  /// Live budget preview in the add-expense sheet showing how much of the category budget remains after this expense.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} left after this'**
+  String categoryBudgetPreviewLeftAfter(String category, String amount);
+
+  /// Live budget preview in the add-expense sheet when this expense puts the category over its budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: {amount} over'**
+  String categoryBudgetPreviewOver(String category, String amount);
+
+  /// Title of the local notification when a category reaches 80% or 100% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget alert'**
+  String get categoryBudgetAlertTitle;
+
+  /// Body of the local notification when a category reaches 80% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: 80% of this month\'s budget used'**
+  String categoryBudgetAlert80(String category);
+
+  /// Body of the local notification when a category reaches or exceeds 100% of its monthly budget.
+  ///
+  /// In en, this message translates to:
+  /// **'{category}: 100% of this month\'s budget reached'**
+  String categoryBudgetAlert100(String category);
+
+  /// Settings switch for local category budget threshold alerts (80% and 100%).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget alerts'**
+  String get notifBudgetAlerts;
+
+  /// Section header for the multi-month spending trends chart on the spending overview screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Trends'**
+  String get trendsTitle;
+
+  /// Segmented control option for a 6-month trends range.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get trendsRange6;
+
+  /// Segmented control option for a 12-month trends range.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get trendsRange12;
+
+  /// Filter chip showing all categories in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get trendsAllCategories;
+
+  /// Caption below the trends chart when the shown month is above the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than your {months}-month average'**
+  String trendsMoreThanAverage(String amount, int months);
+
+  /// Caption below the trends chart when the shown month is below the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than your {months}-month average'**
+  String trendsLessThanAverage(String amount, int months);
+
+  /// Caption below the trends chart when the shown month equals the range average.
+  ///
+  /// In en, this message translates to:
+  /// **'Right on your {months}-month average'**
+  String trendsSameAsAverage(int months);
+
+  /// Compact label for the dashed average line in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {amount}'**
+  String trendsAverageLabel(String amount);
+
+  /// Caption shown in the trends card when there are no expenses in the chosen range.
+  ///
+  /// In en, this message translates to:
+  /// **'No spending in the last {months} months'**
+  String trendsEmptyCaption(int months);
+
+  /// Screen reader label for one month bar in the trends chart.
+  ///
+  /// In en, this message translates to:
+  /// **'{month}: {amount}'**
+  String trendsBarSemantics(String month, String amount);
+
+  /// Tooltip and sheet title for exporting transactions as CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'Export transactions'**
+  String get exportTransactionsAction;
+
+  /// CSV export range option for the current calendar month.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get exportRangeThisMonth;
+
+  /// CSV export range option for the last three calendar months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get exportRangeLast3Months;
+
+  /// CSV export range option for the current calendar year.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get exportRangeThisYear;
+
+  /// CSV export range option for all recorded transactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get exportRangeEverything;
+
+  /// SnackBar shown when CSV export fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t create the export file. Try again.'**
+  String get exportFailed;
+
+  /// CSV column header for transaction date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get csvColDate;
+
+  /// CSV column header for transaction type.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get csvColType;
+
+  /// CSV column header for category name.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get csvColCategory;
+
+  /// CSV column header for transaction title or note.
+  ///
+  /// In en, this message translates to:
+  /// **'Title / Note'**
+  String get csvColNote;
+
+  /// CSV column header for transaction amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get csvColAmount;
+
+  /// CSV column header for currency code.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get csvColCurrency;
+
+  /// CSV column header for who paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get csvColPaidBy;
+
+  /// CSV column header for fund name.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund'**
+  String get csvColFund;
+
+  /// CSV column header for whether a receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get csvColReceipt;
+
+  /// CSV column header for warranty end date.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty until'**
+  String get csvColWarrantyUntil;
+
+  /// CSV value for an expense transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get csvTypeExpense;
+
+  /// CSV value for an income transaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get csvTypeIncome;
+
+  /// CSV value for a deposit into a fund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund deposit'**
+  String get csvTypeFundDeposit;
+
+  /// CSV value for a withdrawal from a fund.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund withdrawal'**
+  String get csvTypeFundWithdrawal;
+
+  /// CSV value when a receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get csvYes;
+
+  /// CSV value when no receipt is attached.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get csvNo;
+
+  /// Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trend fills in as the months go by'**
+  String get trendsTooNewCaption;
+
+  /// Caption under the 'New calendar' option when the phone has a Google account: a new calendar can't live in Google, so Google Calendar won't show it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown in Google Calendar. To see Oboje\'s events there, pick a Google calendar below.'**
+  String get phoneExportNewCalendarNotGoogle;
+
+  /// Settings notice while Oboje's events go to a calendar outside the phone's Google account (e.g. the 'Oboje' calendar in iCloud). {name} is that calendar's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboje\'s events go to “{name}”, which Google Calendar doesn\'t show. Use a Google calendar to see them there too.'**
+  String phoneExportNotInGoogle(String name);
+
+  /// Button under phoneExportNotInGoogle: opens the calendar picker with the Google calendar selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a Google calendar'**
+  String get phoneExportMoveToGoogle;
+
+  /// Tooltip of the sync button in the Calendar tab's header.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with your calendar'**
+  String get calendarSyncTooltip;
+
+  /// Title of the sheet the Calendar tab's sync button opens (phone calendar settings).
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar sync'**
+  String get calendarSyncSheetTitle;
+
+  /// Caption at the top of the calendar sync sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Show your phone\'s calendars in Oboje, and add Oboje\'s events to Google, iCloud or another calendar on this phone. Changes made there come back to Oboje.'**
+  String get calendarSyncSheetHint;
 }
 
 class _AppLocalizationsDelegate

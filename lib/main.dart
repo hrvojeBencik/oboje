@@ -9,15 +9,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/analytics/analytics.dart';
 import 'core/analytics/session_analytics.dart';
+import 'core/attribution/install_attribution.dart';
 import 'core/config/app_config.dart';
 import 'core/di/injection.dart';
 import 'core/notifications/notification_tap_router.dart';
+import 'core/sync/lifecycle_sync.dart';
 import 'core/plus/purchase_service.dart';
+import 'core/review/review_prompter.dart';
 import 'core/plus/revenuecat_purchase_service.dart';
 import 'core/haptics/haptics_cubit.dart';
 import 'core/l10n/locale_cubit.dart';
+import 'features/calendar/data/phone_sync/phone_calendar_sync_service.dart';
+import 'features/calendar/presentation/phone_deletion_toasts.dart';
+import 'features/calendar/data/reminder_scheduler.dart';
 import 'core/theme/theme_mode_cubit.dart';
+import 'features/checkin/data/weekly_checkin_scheduler.dart';
+import 'features/finance/data/category_budget_watcher.dart';
+import 'features/finance/data/export_transactions_service.dart';
 import 'features/push/data/push_coordinator.dart';
+import 'features/receipts/data/warranty_reminder_scheduler.dart';
 import 'features/session/presentation/bloc/session_cubit.dart';
 import 'features/shortcuts/data/deep_link_service.dart';
 import 'features/shortcuts/data/quick_actions_service.dart';
@@ -116,7 +126,13 @@ Future<void> _runApp({bool wrap = false}) async {
   await getIt<ThemeModeCubit>().load();
   await getIt<LocaleCubit>().load();
   await getIt<HapticsCubit>().load();
+  unawaited(getIt<ReviewPrompter>().recordFirstOpen());
   getIt<SessionCubit>().start();
+  // Reads the store install referrer once per install (which social network
+  // the install came from) before the session signal goes out, so it can
+  // carry the source. Not awaited: the first launch's session signal may go
+  // out untagged, `install.attributed` still records the source.
+  unawaited(getIt<InstallAttribution>().start());
   getIt<SessionAnalytics>().start();
   // Connects the store (RevenueCat) and follows the session: log in/out and
   // the partnership attribute. Does nothing without a store (tests, web).
@@ -140,6 +156,33 @@ Future<void> _runApp({bool wrap = false}) async {
   // Keeps the home-screen widgets' snapshot current (and clears it on
   // sign-out).
   getIt<HomeWidgetSyncService>().start();
+  // Watches budgeted expense categories for 80% / 100% alerts on this device.
+  getIt<CategoryBudgetWatcher>().start();
+  // Cleans up any leftover CSV export files from a previous session.
+  unawaited(getIt<ExportTransactionsService>().pruneTempExports());
+  // "Add Oboje events to my calendar" (Settings > Phone calendars): keeps
+  // the chosen phone calendar in step both ways while it is on. Asks for
+  // nothing here.
+  getIt<PhoneCalendarSyncService>().start();
+  getIt<PhoneDeletionToasts>().start();
+  // The Sunday 19:00 weekly check-in reminder: re-planned now, on every
+  // resume and when the partnership changes. Asks for no permission here.
+  final WeeklyCheckinScheduler checkin = getIt<WeeklyCheckinScheduler>();
+  getIt<LifecycleSync>().addResumeHook(checkin.reschedule);
+  checkin.start();
+  // Local warranty-expiry reminders (Plus): re-planned on data/Plus/session
+  // changes, on resume and on language change. Never asks for permission here.
+  final WarrantyReminderScheduler warranty = getIt<WarrantyReminderScheduler>();
+  getIt<LifecycleSync>().addResumeHook(warranty.reschedule);
+  warranty.start();
+  // Scheduled notifications carry their text: write them again in the new
+  // language, after the frame that applies it.
+  getIt<LocaleCubit>().stream.listen((_) async {
+    await WidgetsBinding.instance.endOfFrame;
+    await getIt<ReminderScheduler>().reschedule();
+    await checkin.reschedule();
+    await warranty.reschedule();
+  });
   const Widget app = ObojeApp();
   runApp(wrap ? SentryWidget(child: app) : app);
 }

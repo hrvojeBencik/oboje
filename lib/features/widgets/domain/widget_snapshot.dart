@@ -8,23 +8,26 @@ import '../../../core/util/calendar_days.dart';
 /// How many unchecked items the shopping widget lists before "+N more".
 const int widgetMaxItems = 5;
 
-/// How many upcoming events the snapshot carries. The date widget shows the
-/// first one that is still ahead, so a few spare ones keep it right for days
-/// without the app running.
-const int widgetMaxEvents = 5;
+/// How many upcoming events the snapshot carries. The large Upcoming widget
+/// shows up to 6, and a couple of spare ones keep both calendar widgets right
+/// across midnight rollovers without the app running.
+const int widgetMaxEvents = 8;
 
 /// How many days ahead each event carries a ready countdown text for
 /// (`days`), so the widgets roll over at midnight on their own.
 const int widgetCountdownDays = 7;
 
-/// An upcoming occurrence the date widget can name. [id] is the event's id
-/// (the `oboje://calendar?event=<id>` tap target).
+/// An upcoming occurrence the calendar widgets can name. [id] is the event's
+/// id (the `oboje://calendar?event=<id>` tap target). [personal] marks a
+/// "Just me" personal event without leaking any user id or name.
 typedef WidgetEventInput = ({
   String id,
   String title,
   DateTime startsAt,
+  DateTime? endsAt,
   bool allDay,
   String? location,
+  bool personal,
 });
 
 /// The list the shopping widget shows. [openItems] are the unchecked
@@ -83,6 +86,16 @@ abstract final class WidgetSnapshot {
           ? l10n.widgetNoUpcomingHintSolo
           : l10n.widgetNoUpcomingHint,
       'addExpense': l10n.addExpense,
+      'upcomingTitle': l10n.homeUpcoming,
+      'nothingPlanned': l10n.widgetNothingPlanned,
+      'addDateHint': l10n.widgetAddDateHint,
+      'today': l10n.widgetWhenToday,
+      'tomorrow': l10n.widgetWhenTomorrow,
+      'justMe': l10n.eventAudienceJustMe,
+      'locale': l10n.localeName,
+      'inDaysOne': _inDaysTemplate(l10n, 1),
+      'inDaysFew': _inDaysTemplate(l10n, 2),
+      'inDaysOther': _inDaysTemplate(l10n, 5),
     };
     if (input.paired && input.locked) {
       // The native widgets already render `strings.notPaired` as their one
@@ -132,14 +145,29 @@ abstract final class WidgetSnapshot {
   ) {
     final DateTime start = event.startsAt.toLocal();
     final DateTime eventDay = DateTime(start.year, start.month, start.day);
+    DateTime lastDay = eventDay;
+    if (event.endsAt != null) {
+      final DateTime endLocal = event.endsAt!.toLocal();
+      final DateTime endDate =
+          (!event.allDay &&
+              endLocal.isAfter(start) &&
+              endLocal.hour == 0 &&
+              endLocal.minute == 0 &&
+              endLocal.second == 0 &&
+              endLocal.millisecond == 0 &&
+              endLocal.microsecond == 0)
+          ? DateTime(endLocal.year, endLocal.month, endLocal.day - 1)
+          : DateTime(endLocal.year, endLocal.month, endLocal.day);
+      if (endDate.isAfter(eventDay)) lastDay = endDate;
+    }
     // The countdown as seen on each coming day (today first), up to the
-    // event's own day. The widgets show the entry for the current date and
-    // move on to the next event once the day has passed, without the app
-    // running. `when` is the fallback beyond the listed days.
+    // event's last covered day. The widgets show the entry for the current
+    // date and move on to the next event once the day has passed, without
+    // the app running. `when` is the fallback beyond the listed days.
     final List<Map<String, Object?>> days = <Map<String, Object?>>[];
     for (int i = 0; i < widgetCountdownDays; i++) {
       final DateTime day = DateTime(now.year, now.month, now.day + i);
-      if (day.isAfter(eventDay)) break;
+      if (day.isAfter(lastDay)) break;
       days.add(<String, Object?>{
         'day': _isoDay(day),
         'when': _countdown(eventDay, day, l10n),
@@ -150,7 +178,9 @@ abstract final class WidgetSnapshot {
       'title': event.title,
       'location': event.location,
       'allDay': event.allDay,
+      'personal': event.personal,
       'day': _isoDay(eventDay),
+      if (lastDay.isAfter(eventDay)) 'endDay': _isoDay(lastDay),
       'date': DateFormat('EEE, d MMM', l10n.localeName).format(start),
       'time': event.allDay
           ? l10n.allDay
@@ -164,6 +194,9 @@ abstract final class WidgetSnapshot {
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
+
+  static String _inDaysTemplate(AppLocalizations l10n, int sample) =>
+      l10n.widgetWhenInDays(sample).replaceFirst('$sample', '{n}');
 
   /// "Today", "Tomorrow" or "In N days" for [eventDay] as seen on [now]'s
   /// calendar day.

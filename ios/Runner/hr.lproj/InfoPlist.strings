@@ -1,0 +1,5 @@
+/* Permission texts iOS shows in the system prompts. Keep in step with ios/Runner/Info.plist. */
+"NSCalendarsFullAccessUsageDescription" = "Oboje prikazuje događaje iz kalendara na tvom mobitelu uz vaše zajedničke, a ako to uključiš, dodaje vaše zajedničke događaje u kalendar koji odabereš i drži ih ažurnima.";
+"NSCalendarsUsageDescription" = "Oboje prikazuje događaje iz kalendara na tvom mobitelu uz vaše zajedničke, a ako to uključiš, dodaje vaše zajedničke događaje u kalendar koji odabereš i drži ih ažurnima.";
+"NSCameraUsageDescription" = "Oboje koristi kameru za skeniranje računa i popisa za kupnju, fotografiranje stavki na popisu i tvoju profilnu sliku.";
+"NSPhotoLibraryUsageDescription" = "Oboje koristi tvoje fotografije za skeniranje računa i popisa za kupnju, dodavanje fotografija troškovima i stavkama na popisu te za tvoju profilnu sliku.";

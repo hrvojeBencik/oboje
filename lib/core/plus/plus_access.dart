@@ -133,6 +133,12 @@ class PlusAccess {
   /// Alternative app icons (not built yet).
   bool get canChangeAppIcon => _unlocked;
 
+  /// Scanning a receipt or a paper list from a photo.
+  bool get canScan => _unlocked;
+
+  /// The receipt archive and warranty reminders.
+  bool get canUseReceipts => _unlocked;
+
   /// The gate for [feature]. Goals need a count, so they pass
   /// [existingGoals].
   bool allows(PlusFeature feature, {int existingGoals = 0}) =>
@@ -144,5 +150,7 @@ class PlusAccess {
         PlusFeature.widgets => canUseWidgets,
         PlusFeature.phoneCalendars => canUsePhoneCalendars,
         PlusFeature.appIcons => canChangeAppIcon,
+        PlusFeature.scan => canScan,
+        PlusFeature.receipts => canUseReceipts,
       };
 }

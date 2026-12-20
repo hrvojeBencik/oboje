@@ -145,4 +145,20 @@ void main() {
     expect(cubit.state, const SignOutState.needsConfirmation(2));
     verifyNever(() => signOut.call());
   });
+
+  test('the screen closing while signing out is not an error, and the '
+      'intent to sign out stays', () async {
+    final gate = Completer<void>();
+    when(() => signOut.call()).thenAnswer((_) => gate.future);
+    final cubit = build();
+
+    final signingOut = cubit.requestSignOut();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    // The session ends and the Settings screen, with its cubit, goes away.
+    await cubit.close();
+    gate.complete();
+
+    await expectLater(signingOut, completes);
+    verifyNever(() => session.cancelUserInitiatedSignOut());
+  });
 }

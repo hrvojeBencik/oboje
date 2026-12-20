@@ -28,6 +28,7 @@ class SupabaseNotificationPrefsRepository
       lists: row['lists'] as bool? ?? true,
       expenses: row['expenses'] as bool? ?? true,
       calendar: row['calendar'] as bool? ?? true,
+      thanks: row['thanks'] as bool? ?? true,
       quietStartMinutes: NotificationPrefs.parseTime(
         row['quiet_start'] as String? ?? '22:00',
       ),
@@ -47,6 +48,7 @@ class SupabaseNotificationPrefsRepository
       'lists': prefs.lists,
       'expenses': prefs.expenses,
       'calendar': prefs.calendar,
+      'thanks': prefs.thanks,
       // Settling up is gone since 1.1: never switch its push back on.
       'settle': false,
       'quiet_start': NotificationPrefs.formatTime(prefs.quietStartMinutes),

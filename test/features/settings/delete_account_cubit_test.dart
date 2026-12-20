@@ -140,4 +140,20 @@ void main() {
     verify(() => deleteAccount.call()).called(1);
     await cubit.close();
   });
+
+  test('the screen closing while the deletion runs is not an error, and '
+      'the intent to sign out stays', () async {
+    final Completer<void> gate = Completer<void>();
+    when(() => deleteAccount.call()).thenAnswer((_) => gate.future);
+    final DeleteAccountCubit cubit = build();
+
+    final Future<void> deleting = cubit.delete();
+    await Future<void>.delayed(Duration.zero);
+    // The session ends and the Settings screen, with its cubit, goes away.
+    await cubit.close();
+    gate.complete();
+
+    await expectLater(deleting, completes);
+    verifyNever(() => session.cancelUserInitiatedSignOut());
+  });
 }

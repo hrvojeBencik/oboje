@@ -14,6 +14,9 @@ abstract class AppActionUi {
   /// Pops to the home shell and opens the list [listId].
   void openList(String listId);
 
+  /// Pops to the home shell and shows the Home tab.
+  void openHomeTab();
+
   /// Pops to the home shell and shows the Money tab.
   void openFinanceTab();
 
@@ -22,6 +25,12 @@ abstract class AppActionUi {
 
   /// Pops to the home shell and opens the event [eventId].
   void openEvent(String eventId);
+
+  /// Opens the weekly check-in over the Home shell.
+  void openWeeklyCheckin();
+
+  /// Opens the receipt archive (and optionally focuses [transactionId]).
+  void openReceipts({String? transactionId});
 
   /// A small confirmation after an item was added from a link.
   void toastItemAdded({required String item, required String list});

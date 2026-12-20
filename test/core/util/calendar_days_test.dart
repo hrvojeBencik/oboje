@@ -43,17 +43,11 @@ void main() {
         1,
       );
       expect(
-        calendarDaysBetween(
-          DateTime(2026, 3, 28, 0),
-          DateTime(2026, 3, 30, 0),
-        ),
+        calendarDaysBetween(DateTime(2026, 3, 28, 0), DateTime(2026, 3, 30, 0)),
         2,
       );
       expect(
-        calendarDaysBetween(
-          DateTime(2026, 3, 29, 0),
-          DateTime(2026, 3, 30, 0),
-        ),
+        calendarDaysBetween(DateTime(2026, 3, 29, 0), DateTime(2026, 3, 30, 0)),
         1,
       );
     });
@@ -78,14 +72,8 @@ void main() {
     test('converts UTC instants to local calendar days before diffing', () {
       final DateTime localNow = DateTime(2026, 3, 20, 22, 0);
       final DateTime twoDaysLaterLocal = DateTime(2026, 3, 22, 0, 30);
-      expect(
-        calendarDaysBetween(localNow, twoDaysLaterLocal.toUtc()),
-        2,
-      );
-      expect(
-        calendarDaysBetween(localNow.toUtc(), twoDaysLaterLocal),
-        2,
-      );
+      expect(calendarDaysBetween(localNow, twoDaysLaterLocal.toUtc()), 2);
+      expect(calendarDaysBetween(localNow.toUtc(), twoDaysLaterLocal), 2);
     });
   });
 

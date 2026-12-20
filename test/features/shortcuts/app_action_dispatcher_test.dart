@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/analytics/analytics.dart';
 import 'package:oboje_app/core/db/converters.dart' show PartnershipStatus;
 import 'package:oboje_app/features/lists/domain/entities/shopping_list.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
@@ -110,11 +111,45 @@ void main() {
     test('push links open the list, the tabs and the event', () async {
       ready(lists: [list('a', 'A')]);
       await h.dispatcher.dispatch(const OpenListAction('a'));
+      await h.dispatcher.dispatch(const OpenHomeAction());
       await h.dispatcher.dispatch(const OpenFinanceAction());
       await h.dispatcher.dispatch(const OpenCalendarAction());
       await h.dispatcher.dispatch(const OpenCalendarAction(eventId: 'E1'));
-      expect(h.ui.calls, ['list:a', 'financeTab', 'calendarTab', 'event:E1']);
+      await h.dispatcher.dispatch(const OpenReceiptsAction());
+      await h.dispatcher.dispatch(
+        const OpenReceiptsAction(transactionId: 'T1'),
+      );
+      expect(h.ui.calls, [
+        'list:a',
+        'homeTab',
+        'financeTab',
+        'calendarTab',
+        'event:E1',
+        'receipts',
+        'receipts:T1',
+      ]);
     });
+
+    test(
+      'open check-in opens the weekly check-in and tracks checkin.opened',
+      () async {
+        final List<AnalyticsRecord> records = <AnalyticsRecord>[];
+        Analytics.debugRecorder = records.add;
+        addTearDown(() => Analytics.debugRecorder = null);
+
+        ready();
+        await h.dispatcher.dispatch(const OpenCheckinAction());
+        expect(h.ui.calls, ['checkin']);
+        expect(
+          records
+              .singleWhere(
+                (AnalyticsRecord r) => r.type == AnalyticsEvent.checkinOpened,
+              )
+              .props,
+          <String, Object?>{'source': 'notification'},
+        );
+      },
+    );
 
     test('start shopping prefers the last used list', () async {
       ready(lists: [list('a', 'A'), list('b', 'B')]);

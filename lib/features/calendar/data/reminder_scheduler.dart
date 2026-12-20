@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../core/db/converters.dart' show RepeatRule;
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/notifications/notification_gateway.dart';
+import '../../../core/notifications/notification_ids.dart';
 import '../../../core/util/clock.dart';
 import '../domain/entities/event.dart';
 import '../domain/event_occurrences.dart';
@@ -101,7 +103,8 @@ class ReminderScheduler {
     });
   }
 
-  /// Cancels the subscription and any pending debounce timer.
+  /// Cancels the subscription, any pending debounce timer and every
+  /// scheduled reminder: after a sign-out nothing of the old space may fire.
   ///
   /// Deliberately does not `await` `_sub?.cancel()`: `watchUpcoming` is
   /// backed by a drift "watch" query in `DriftEventsRepository`, and
@@ -115,6 +118,34 @@ class ReminderScheduler {
     _debounceTimer?.cancel();
     _debounceTimer = null;
     _started = false;
+    _latestEvents = null;
+    try {
+      await _enqueue(_cancelReminders);
+    } on Object catch (error) {
+      // Signing out must not fail because a notification could not be
+      // cancelled.
+      debugPrint('ReminderScheduler: cancelling reminders failed: $error');
+    }
+  }
+
+  /// The last queued job, `null` when idle.
+  Future<void>? _queue;
+
+  /// Runs [job] after the ones before it, so a pass that is still scheduling
+  /// never interleaves with the cancellation in [stop].
+  Future<void> _enqueue(Future<void> Function() job) {
+    final Future<void>? previous = _queue;
+    final Future<void> next = previous == null
+        ? job()
+        : previous.then((_) => job());
+    final Future<void> tail = next.catchError((Object _) {});
+    _queue = tail;
+    unawaited(
+      tail.whenComplete(() {
+        if (identical(_queue, tail)) _queue = null;
+      }),
+    );
+    return next;
   }
 
   /// Re-applies the last known event list immediately, without waiting for
@@ -129,7 +160,12 @@ class ReminderScheduler {
     await _apply(events);
   }
 
-  Future<void> _apply(List<Event> events) async {
+  Future<void> _apply(List<Event> events) => _enqueue(() async {
+    // Stopped while waiting in the queue: nothing may be scheduled any more.
+    if (_started) await _plan(events);
+  });
+
+  Future<void> _plan(List<Event> events) async {
     final DateTime now = _clock.now().toLocal();
     final DateTime horizonEnd = now.add(_horizon);
     // Repeating events contribute one reminder per occurrence inside the
@@ -144,10 +180,14 @@ class ReminderScheduler {
       for (final EventOccurrence o in occurrencesInRange(
         event,
         now,
-        horizonEnd.add(lead).add(const Duration(minutes: 1)),
+        horizonEnd.add(lead).add(const Duration(days: 1)),
         maxOccurrences: _maxScheduled,
       )) {
-        final DateTime fireAt = o.start.subtract(lead);
+        final DateTime fireAt = reminderFireTime(
+          occurrenceStart: o.start,
+          allDay: event.allDay,
+          reminderMinutes: minutes,
+        );
         if (fireAt.isAfter(now) && !fireAt.isAfter(horizonEnd)) {
           all.add(_DueReminder(event, o.start, fireAt, repeats));
         }
@@ -157,7 +197,7 @@ class ReminderScheduler {
     final List<_DueReminder> due = all.take(_maxScheduled).toList();
 
     if (due.isEmpty) {
-      await _gateway.cancelAll();
+      await _cancelReminders();
       return;
     }
 
@@ -167,10 +207,11 @@ class ReminderScheduler {
       _permissionDenied = !granted;
     }
 
-    await _gateway.cancelAll();
+    await _cancelReminders();
     if (_permissionDenied) return;
 
     for (final reminder in due) {
+      if (!_started) return;
       final Event event = reminder.event;
       await _gateway.schedule(
         id: _idFor(reminder),
@@ -182,17 +223,24 @@ class ReminderScheduler {
     }
   }
 
+  /// Cancels every pending event reminder. Unlike `cancelAll` this leaves
+  /// every other feature's notifications (check-ins, warranties, budget
+  /// alerts: `notification_ids.dart`) alone.
+  Future<void> _cancelReminders() async {
+    for (final int id in await _gateway.pendingIds()) {
+      if (isEventReminderNotificationId(id)) await _gateway.cancel(id);
+    }
+  }
+
   /// Stable per-notification id: a 31-bit hash of the event id (plus the
   /// occurrence start for repeating events, so each occurrence is
   /// distinct), so re-scheduling replaces rather than duplicates, and the
   /// sign bit is never set (the plugin's `id` is a signed 32-bit int on
   /// Android).
-  int _idFor(_DueReminder r) =>
-      (r.repeats
-              ? '${r.event.id}@${r.start.millisecondsSinceEpoch}'
-              : r.event.id)
-          .hashCode &
-      0x7fffffff;
+  int _idFor(_DueReminder r) => eventReminderNotificationId(
+    (r.repeats ? '${r.event.id}@${r.start.millisecondsSinceEpoch}' : r.event.id)
+        .hashCode,
+  );
 
   String _body(Event event, DateTime start) {
     // The language the app is showing (`Intl.defaultLocale` follows it, see
@@ -203,6 +251,17 @@ class ReminderScheduler {
     final AppLocalizations l10n = AppLocalizations.delegate.isSupported(locale)
         ? lookupAppLocalizations(locale)
         : lookupAppLocalizations(const Locale('en'));
+    if (event.allDay) {
+      final int daysBefore = (event.reminderMinutes ?? 0) ~/ 1440;
+      if (daysBefore <= 0) {
+        return '${l10n.today} · ${l10n.allDay}';
+      }
+      final String label = _reminderLabel(
+        l10n,
+        ReminderOptionMinutes.fromMinutes(event.reminderMinutes),
+      );
+      return l10n.reminderBody(label, l10n.allDay);
+    }
     final String label = _reminderLabel(
       l10n,
       ReminderOptionMinutes.fromMinutes(event.reminderMinutes),

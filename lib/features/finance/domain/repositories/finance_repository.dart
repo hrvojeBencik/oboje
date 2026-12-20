@@ -18,6 +18,9 @@ abstract class FinanceRepository {
   /// (soft-deleted) ones.
   Stream<List<Category>> watchCategories();
 
+  /// Single category lookup, or `null` when missing or soft-deleted.
+  Future<Category?> getCategory(String categoryId);
+
   Future<Category> addCategory({
     required String name,
     required String icon,
@@ -26,6 +29,10 @@ abstract class FinanceRepository {
   });
 
   Future<void> renameCategory(String categoryId, String name);
+
+  /// Sets or clears (`null`) a category's monthly budget in minor units.
+  /// Throws [ArgumentError] when a non-null amount is not positive.
+  Future<void> setCategoryBudget(String categoryId, int? monthlyBudgetMinor);
 
   /// Soft-deletes the category. Throws `FinanceFailure('category_in_use')`
   /// when any transaction or recurring rule still references it.
@@ -85,6 +92,15 @@ abstract class FinanceRepository {
   /// bounded query: the source for the spending overview.
   Stream<List<Transaction>> watchTransactionsInMonth(DateTime month);
 
+  /// Non-deleted expense transactions in the half-open local range
+  /// `[from, toExclusive)`, optionally filtered by [categoryId]. One query
+  /// backing spending trends.
+  Stream<List<Transaction>> watchExpensesInRange({
+    required DateTime from,
+    required DateTime toExclusive,
+    String? categoryId,
+  });
+
   /// Records a money movement. Throws
   /// `FinanceFailure('insufficient_funds')` when [type] is
   /// `fundWithdrawal` and [amount] exceeds the fund's current balance.
@@ -98,6 +114,7 @@ abstract class FinanceRepository {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
   });
 
   /// [addTransaction] for an expense, income or fund deposit that repeats
@@ -112,6 +129,7 @@ abstract class FinanceRepository {
     required DateTime occurredOn,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     required Frequency frequency,
   });
 
@@ -128,6 +146,8 @@ abstract class FinanceRepository {
     int? user1ShareBps,
     String? note,
     bool clearNote = false,
+    DateTime? warrantyUntil,
+    bool clearWarranty = false,
   });
 
   Future<void> deleteTransaction(String transactionId);

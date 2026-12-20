@@ -2,7 +2,9 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../core/db/app_database.dart';
 import '../../core/db/converters.dart';
+import '../../core/db/date_only.dart';
 import 'demo_strings/demo_strings.dart';
+import 'store_demo.dart';
 import 'store_demo_ids.dart';
 
 /// Writes the believable demo couple's data (Ana and Luka) through the
@@ -75,6 +77,7 @@ class StoreDemoSeeder {
         connectedAt: connected,
         createdAt: connected,
         updatedAt: connected,
+        plusUntil: StoreDemo.plus ? _now.add(const Duration(days: 365)) : null,
       ),
     );
   }
@@ -583,8 +586,10 @@ class StoreDemoSeeder {
         createdAt: created,
         updatedAt: created,
         title: title,
-        startsAt: starts,
-        endsAt: Value(ends),
+        startsAt: allDay ? calendarDateToStorage(starts) : starts,
+        endsAt: Value(
+          ends == null ? null : (allDay ? calendarDateToStorage(ends) : ends),
+        ),
         allDay: Value(allDay),
         repeatRule: Value(repeat),
         isPinned: Value(pinned),
@@ -604,12 +609,12 @@ class StoreDemoSeeder {
       createdBy: StoreDemoIds.luka,
       createdAt: _ago(const Duration(hours: 3)),
     );
-    // Three all-day days, ~6 weeks out; the end is exclusive.
+    // Three all-day days, ~6 weeks out; the end is the last day.
     await _event(
       id: 'demo-event-rome',
       title: _s.romeEvent,
       starts: _day(42),
-      ends: _day(45),
+      ends: _day(44),
       allDay: true,
       pinned: true,
     );
@@ -619,7 +624,7 @@ class StoreDemoSeeder {
       id: 'demo-event-anniversary',
       title: _s.anniversaryEvent,
       starts: DateTime(2022, next.month, next.day),
-      ends: DateTime(2022, next.month, next.day + 1),
+      ends: DateTime(2022, next.month, next.day),
       allDay: true,
       repeat: RepeatRule.yearly,
     );

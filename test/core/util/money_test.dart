@@ -125,4 +125,9 @@ void main() {
       expect(currencySymbol('XXX'), 'XXX');
     });
   });
+
+  test('parseMoney refuses numbers too long to be money', () {
+    expect(parseMoney('9' * 17, currency: 'EUR'), isNull);
+    expect(parseMoney('9' * 25, currency: 'EUR'), isNull);
+  });
 }

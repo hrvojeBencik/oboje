@@ -5,6 +5,8 @@ import '../../../attachments/domain/entities/attachment.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
+import '../../../scan/domain/scan_fill.dart';
+import '../../domain/monthly_budget.dart';
 
 part 'add_transaction_state.freezed.dart';
 
@@ -37,6 +39,8 @@ sealed class AddTransactionState with _$AddTransactionState {
   /// state, so the user's input survives a failed save. Cleared via
   /// `AddTransactionCubit.clearError` once the sheet has shown it.
   /// [receipts] are the photos attached to the transaction so far.
+  /// [scanning] is true while a receipt photo is being read; [scanFill] is
+  /// what the last scan filled in (null before any scan).
   /// [repeat] is how often a new transaction repeats; `null` is never.
   const factory AddTransactionState.editing({
     required AddTransactionType type,
@@ -47,6 +51,7 @@ sealed class AddTransactionState with _$AddTransactionState {
     required DateTime date,
     @Default('') String note,
     Frequency? repeat,
+    DateTime? warrantyUntil,
     @Default(false) bool submitting,
     @Default(<Category>[]) List<Category> categories,
     @Default(<Fund>[]) List<Fund> funds,
@@ -54,10 +59,15 @@ sealed class AddTransactionState with _$AddTransactionState {
     int? fundBalance,
     String? errorCode,
     @Default(<Attachment>[]) List<Attachment> receipts,
+    MonthlyBudgetPreview? budgetPreview,
+    @Default(false) bool scanning,
+    ScanFill? scanFill,
   }) = AddTransactionEditing;
 
-  const factory AddTransactionState.saved(Transaction transaction) =
-      AddTransactionSaved;
+  const factory AddTransactionState.saved(
+    Transaction transaction, {
+    @Default(false) bool receiptAttachFailed,
+  }) = AddTransactionSaved;
 
   /// The transaction being edited was deleted from inside the sheet.
   const factory AddTransactionState.deleted() = AddTransactionDeleted;

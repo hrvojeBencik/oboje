@@ -25,6 +25,7 @@ class AddTransactionUseCase {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     Frequency? repeat,
   }) async {
     final Transaction result = repeat == null
@@ -38,6 +39,7 @@ class AddTransactionUseCase {
             user1ShareBps: user1ShareBps,
             note: note,
             sourceItemId: sourceItemId,
+            warrantyUntil: warrantyUntil,
           )
         : await _repository.addRecurringTransaction(
             amount: amount,
@@ -48,6 +50,7 @@ class AddTransactionUseCase {
             occurredOn: occurredOn,
             note: note,
             sourceItemId: sourceItemId,
+            warrantyUntil: warrantyUntil,
             frequency: repeat,
           );
     Analytics.track(
@@ -55,7 +58,6 @@ class AddTransactionUseCase {
       props: <String, Object?>{
         'type': type.name,
         'paidBy': paidBy.name,
-        'split': user1ShareBps == 5000 ? 'even' : 'custom',
         'category': categoryId != null,
         'fund': fundId != null,
         'note': note != null && note.isNotEmpty,

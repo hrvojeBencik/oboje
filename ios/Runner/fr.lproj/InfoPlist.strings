@@ -1,0 +1,5 @@
+/* Permission texts iOS shows in the system prompts. Keep in step with ios/Runner/Info.plist. */
+"NSCalendarsFullAccessUsageDescription" = "Oboje affiche les événements des agendas de ton téléphone à côté de vos événements partagés et, si tu l’actives, ajoute vos événements partagés à l’agenda de ton choix et les tient à jour.";
+"NSCalendarsUsageDescription" = "Oboje affiche les événements des agendas de ton téléphone à côté de vos événements partagés et, si tu l’actives, ajoute vos événements partagés à l’agenda de ton choix et les tient à jour.";
+"NSCameraUsageDescription" = "Oboje utilise l’appareil photo pour scanner les tickets et les listes de courses, prendre des photos pour les éléments de liste et définir ta photo de profil.";
+"NSPhotoLibraryUsageDescription" = "Oboje utilise tes photos pour scanner les tickets et les listes de courses, joindre des photos aux dépenses et aux éléments de liste et définir ta photo de profil.";

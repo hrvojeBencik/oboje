@@ -102,6 +102,7 @@ void main() {
             "VALUES ('old','p1','u1',1,1,999,'expense','shared','monthly',1)",
           );
           raw.execute(kEventsV7Sql);
+          raw.execute(kPartnershipsV8Sql);
           raw.execute('PRAGMA user_version = 6');
         },
       ),

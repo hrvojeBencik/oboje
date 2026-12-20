@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_date_name">Sıradaki tarih</string>
+    <string name="widget_next_date_description">Geri sayımla bir sonraki ortak tarihiniz.</string>
+    <string name="widget_upcoming_name">Yaklaşanlar</string>
+    <string name="widget_upcoming_description">Güne göre gruplanmış yaklaşan takvim tarihleriniz.</string>
+    <string name="widget_quick_expense_name">Hızlı harcama</string>
+    <string name="widget_quick_expense_description">Tek dokunuşla harcama ekle.</string>
+    <string name="widget_shopping_name">Alışveriş listesi</string>
+    <string name="widget_shopping_description">En son listeniz, alınacaklar üstte.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_countdown">Yarın</string>
+    <string name="widget_preview_event_title">Babaannede akşam yemeği</string>
+    <string name="widget_preview_event_date">Cmt, 28 Kas · 19:30</string>
+    <string name="widget_preview_event_day">Cmt, 28 Kas</string>
+    <string name="widget_preview_event_time">19:30</string>
+    <string name="widget_preview_event_location">Babaannenin mutfağı</string>
+    <string name="widget_preview_upcoming_header">Yaklaşanlar</string>
+    <string name="widget_preview_today">Bugün</string>
+    <string name="widget_preview_tomorrow">Yarın</string>
+    <string name="widget_preview_all_day">Tüm gün</string>
+    <string name="widget_preview_upcoming_e2">Hafta sonu kaçamağı</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Dişçi randevusu</string>
+    <string name="widget_preview_add_expense">Harcama ekle</string>
+    <string name="widget_preview_list">Market</string>
+    <string name="widget_preview_item1">Ekşi mayalı ekmek</string>
+    <string name="widget_preview_item2">Domates</string>
+    <string name="widget_preview_item3">Zeytinyağı</string>
+    <string name="widget_preview_item4">Parmesan</string>
+</resources>

@@ -11,6 +11,8 @@ import 'notification_gateway.dart';
 /// channel is enough for v1 (no per-category channels).
 const String _channelId = 'event_reminders';
 const String _channelName = 'Event reminders';
+const String _budgetsChannelId = 'budgets';
+const String _budgetsChannelName = 'Budgets';
 
 /// [NotificationGateway] backed by `flutter_local_notifications`, for
 /// [Environment.prod].
@@ -36,7 +38,9 @@ class LocalNotificationGateway implements NotificationGateway {
 
   static bool _timeZoneInitialized = false;
 
-  bool _pluginInitialized = false;
+  /// The one initialisation every caller waits for: scheduling or cancelling
+  /// while the plugin is still starting up would be lost.
+  Future<void>? _initialization;
 
   /// The payload of the notification that cold-started the app, if any;
   /// consumed (set back to `null`) the first time [taps] is listened to.
@@ -45,9 +49,9 @@ class LocalNotificationGateway implements NotificationGateway {
   final StreamController<String> _tapsController =
       StreamController<String>.broadcast();
 
-  Future<void> _ensureInitialized() async {
-    if (_pluginInitialized) return;
-    _pluginInitialized = true;
+  Future<void> _ensureInitialized() => _initialization ??= _initialize();
+
+  Future<void> _initialize() async {
     _ensureTimeZone();
 
     const AndroidInitializationSettings androidSettings =
@@ -156,9 +160,47 @@ class LocalNotificationGateway implements NotificationGateway {
   }
 
   @override
+  Future<void> show({
+    required int id,
+    required String title,
+    required String body,
+    required String payload,
+    String? channelId,
+    String? channelName,
+  }) async {
+    await _ensureInitialized();
+    final AndroidNotificationDetails androidDetails =
+        AndroidNotificationDetails(
+          channelId ?? _budgetsChannelId,
+          channelName ?? _budgetsChannelName,
+          channelDescription:
+              'Alerts when spending approaches or reaches a category budget.',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        );
+    final NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: const DarwinNotificationDetails(),
+    );
+    await _plugin.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: details,
+      payload: payload,
+    );
+  }
+
+  @override
   Future<void> cancelAll() async {
     await _ensureInitialized();
     await _plugin.cancelAll();
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: id);
   }
 
   @override

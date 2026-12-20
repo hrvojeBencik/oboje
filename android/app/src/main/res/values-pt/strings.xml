@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_date_name">Próxima data</string>
+    <string name="widget_next_date_description">A vossa próxima data partilhada, em contagem decrescente.</string>
+    <string name="widget_upcoming_name">Próximos</string>
+    <string name="widget_upcoming_description">As próximas datas do calendário, agrupadas por dia.</string>
+    <string name="widget_quick_expense_name">Despesa rápida</string>
+    <string name="widget_quick_expense_description">Adicione uma despesa num toque.</string>
+    <string name="widget_shopping_name">Lista de compras</string>
+    <string name="widget_shopping_description">A sua lista mais recente, itens pendentes primeiro.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_countdown">Amanhã</string>
+    <string name="widget_preview_event_title">Jantar em casa da avó</string>
+    <string name="widget_preview_event_date">sáb, 28 nov · 19:30</string>
+    <string name="widget_preview_event_day">sáb, 28 nov</string>
+    <string name="widget_preview_event_time">19:30</string>
+    <string name="widget_preview_event_location">Cozinha da avó</string>
+    <string name="widget_preview_upcoming_header">Próximos</string>
+    <string name="widget_preview_today">Hoje</string>
+    <string name="widget_preview_tomorrow">Amanhã</string>
+    <string name="widget_preview_all_day">Dia inteiro</string>
+    <string name="widget_preview_upcoming_e2">Escapadinha de fim de semana</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Dentista</string>
+    <string name="widget_preview_add_expense">Adicionar despesa</string>
+    <string name="widget_preview_list">Compras</string>
+    <string name="widget_preview_item1">Pão artesanal</string>
+    <string name="widget_preview_item2">Tomates</string>
+    <string name="widget_preview_item3">Azeite</string>
+    <string name="widget_preview_item4">Parmesão</string>
+</resources>

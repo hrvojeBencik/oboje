@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_date_name">Próxima fecha</string>
+    <string name="widget_next_date_description">Tu próxima fecha compartida, con cuenta atrás.</string>
+    <string name="widget_upcoming_name">Próximamente</string>
+    <string name="widget_upcoming_description">Tus próximas fechas del calendario, agrupadas por día.</string>
+    <string name="widget_quick_expense_name">Gasto rápido</string>
+    <string name="widget_quick_expense_description">Añade un gasto con un solo toque.</string>
+    <string name="widget_shopping_name">Lista de compra</string>
+    <string name="widget_shopping_description">Tu lista más reciente, lo pendiente primero.</string>
+    <!-- Sample content for the widget-picker previews. -->
+    <string name="widget_preview_countdown">Mañana</string>
+    <string name="widget_preview_event_title">Cena en casa de la abuela</string>
+    <string name="widget_preview_event_date">sáb, 28 nov · 19:30</string>
+    <string name="widget_preview_event_day">sáb, 28 nov</string>
+    <string name="widget_preview_event_time">19:30</string>
+    <string name="widget_preview_event_location">Casa de la abuela</string>
+    <string name="widget_preview_upcoming_header">Próximamente</string>
+    <string name="widget_preview_today">Hoy</string>
+    <string name="widget_preview_tomorrow">Mañana</string>
+    <string name="widget_preview_all_day">Todo el día</string>
+    <string name="widget_preview_upcoming_e2">Escapada de fin de semana</string>
+    <string name="widget_preview_upcoming_e3_time">10:00</string>
+    <string name="widget_preview_upcoming_e3">Dentista</string>
+    <string name="widget_preview_add_expense">Añadir gasto</string>
+    <string name="widget_preview_list">Compra</string>
+    <string name="widget_preview_item1">Pan de masa madre</string>
+    <string name="widget_preview_item2">Tomates</string>
+    <string name="widget_preview_item3">Aceite de oliva</string>
+    <string name="widget_preview_item4">Parmesano</string>
+</resources>

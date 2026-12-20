@@ -73,11 +73,22 @@ class LifecycleSync with WidgetsBindingObserver {
     if (!_syncEngine.isStarted) return;
     final partnershipId = _syncEngine.activePartnershipId;
     if (partnershipId == null) return;
-    await _syncEngine.pullAll(partnershipId);
-    await _syncEngine.drain();
-    await _remote.ensureConnected();
+    await _syncEngine.pullAllSafely(partnershipId);
+    await _guard('drain', _syncEngine.drain);
+    await _guard('reconnect', _remote.ensureConnected);
     for (final hook in _resumeHooks) {
-      await hook();
+      await _guard('resume hook', hook);
+    }
+  }
+
+  /// Runs one resume step so that its failure (usually no network) is
+  /// logged and the remaining steps still run, instead of an unhandled
+  /// error from the unawaited [_resync].
+  Future<void> _guard(String step, Future<void> Function() run) async {
+    try {
+      await run();
+    } catch (e) {
+      debugPrint('LifecycleSync: $step failed: $e');
     }
   }
 }

@@ -149,7 +149,7 @@
   "pairingNewCode": "Expired. Get a new code",
   "pairingShareInvite": "Share invite",
   "pairingCopyCode": "Copy code",
-  "pairingInviteMessage": "Join me on {appName}! Install the app, choose \"I have a code\" and enter {code}.",
+  "pairingInviteMessage": "Join me on {appName}! Get the app here: https://oboje.app/get\nThen choose \"I have a code\" and enter {code}.",
   "@pairingInviteMessage": {
     "placeholders": {
       "appName": { "type": "String" },
@@ -203,6 +203,81 @@
   "settingsPhoneCalendarsOpenSettings": "Open settings",
   "settingsPhoneCalendarsPick": "Calendars to show",
   "settingsPhoneCalendarsNone": "No calendars found on this phone.",
+  "phoneExport": "Add Oboje events to my calendar",
+  "@phoneExport": {
+    "description": "Settings > Phone calendars: switch that adds Oboje's events to a calendar on the phone and keeps them in step both ways (Plus)."
+  },
+  "phoneExportHint": "Your events show up in your phone's calendar and stay in step both ways.",
+  "phoneExportExplainerTitle": "Your Oboje events, in your calendar",
+  "phoneExportExplainerShared": "Oboje adds your shared events, and your own “just me” ones, to a calendar on this phone. Your partner's “just me” events stay private.",
+  "@phoneExportExplainerShared": {
+    "description": "Explainer sheet before turning the export on. “Just me” is the name of the personal-event option."
+  },
+  "phoneExportExplainerBothWays": "Change the title, time or place there and Oboje updates it for both of you. Delete one there and it's deleted in Oboje too, with a moment to undo.",
+  "phoneExportExplainerOff": "Turn it off any time and Oboje takes its events out of your calendar again.",
+  "phoneExportContinue": "Continue",
+  "phoneExportPickTitle": "Choose a calendar",
+  "phoneExportNewCalendar": "New calendar “Oboje”",
+  "phoneExportNewCalendarHint": "Keeps Oboje's events together",
+  "phoneExportNewCalendarLocal": "Only on this phone",
+  "@phoneExportNewCalendarLocal": {
+    "description": "Caption under the 'New calendar' option on Android: the new calendar is not backed up to an account."
+  },
+  "phoneExportUseCalendar": "Use this calendar",
+  "phoneExportCreateFailed": "This phone couldn't make a new calendar. Pick one of yours instead.",
+  "phoneExportUnavailable": "That calendar can't take new events. Pick another one.",
+  "phoneExportAccountLocal": "On this phone",
+  "phoneExportAccountOther": "Other",
+  "phoneExportStatus": "Calendar: {name} · {count, plural, =1{1 event} other{{count} events}}",
+  "@phoneExportStatus": {
+    "description": "Status row under the export switch, e.g. 'Calendar: Oboje · 14 events'. Tapping it changes the calendar.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "phoneExportSynced": "synced {time}",
+  "@phoneExportSynced": {
+    "description": "Appended to the status row, e.g. 'synced 2 min ago'; {time} is a relative time such as '2 min ago'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneExportSyncing": "Syncing…",
+  "phoneExportSyncNow": "Sync now",
+  "phoneExportChangeHint": "Choose another calendar",
+  "phoneExportPausedMassDelete": "Paused: many Oboje events disappeared from your calendar at once. Nothing was deleted in Oboje.",
+  "@phoneExportPausedMassDelete": {
+    "description": "Shown when the sync paused itself because many copies vanished from the phone calendar at once."
+  },
+  "phoneExportPausedCalendarMissing": "Paused: the calendar Oboje used is gone. Choose another one to carry on.",
+  "phoneExportPausedPermission": "Paused: Oboje can no longer reach your calendar.",
+  "phoneExportResume": "Add them back",
+  "phoneExportChooseCalendar": "Choose a calendar",
+  "phoneExportAllowAccess": "Allow access",
+  "phoneExportPlusLapsed": "Waiting for Plus. Your events stay in your calendar as they are.",
+  "phoneExportNeedsAccess": "Oboje needs full access to your calendars to add events. You can allow it in your phone's settings.",
+  "phoneExportRemoved": "Oboje's events were taken out of your calendar.",
+  "phoneExportDeletedInPhone": "“{title}” was deleted in your phone calendar",
+  "@phoneExportDeletedInPhone": {
+    "description": "Snackbar with Undo when an Oboje event was deleted because its copy was deleted in the phone calendar.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "phoneExportBannerTitle": "Calendar sync paused",
+  "phoneExportBannerReview": "Review",
+  "@phoneExportBannerReview": {
+    "description": "Button on the Calendar tab's paused banner; opens Settings."
+  },
   "fromYourPhone": "From your phone",
   "deviceEventOpen": "Open in Calendar",
   "deviceEventNoTitle": "(No title)",
@@ -234,7 +309,7 @@
   "settingsSignOutAnyway": "Sign out anyway",
   "settingsDeleteAccount": "Delete account",
   "settingsDeleteAccountTitle": "Delete your account?",
-  "settingsDeleteAccountBody": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner goes back to their own space. What you shared stays stored for them without your name, but the app no longer shows it.\n\nChanges that have not synced yet may be lost.",
+  "settingsDeleteAccountBody": "This permanently deletes your {appName} account and your profile, and signs you out of every device. It cannot be undone.\n\nYour partner keeps the space you shared, with all your lists, money and dates, as their own. What you did only for yourself is erased.\n\nChanges that have not synced yet may be lost.",
   "@settingsDeleteAccountBody": {
     "placeholders": {
       "appName": { "type": "String" }
@@ -639,7 +714,7 @@
       "count": { "type": "int" }
     }
   },
-  "pinnedDays": "PINNED · {days, plural, one{{days} day} other{{days} days}}",
+  "pinnedDays": "PINNED · {days, plural, =0{Today} one{{days} day} other{{days} days}}",
   "@pinnedDays": {
     "placeholders": {
       "days": { "type": "int" }
@@ -750,6 +825,19 @@
     }
   },
   "partnerJoinedGeneric": "Your partner joined",
+  "partnerDeletedAccount": "{name} deleted their account. Your lists, money and dates are still here.",
+  "@partnerDeletedAccount": {
+    "description": "Toast shown once on the remaining partner's phone when the other partner deleted their account; the shared space stays with them. {name} is the first name of the partner who left.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partnerDeletedAccountGeneric": "Your partner deleted their account. Your lists, money and dates are still here.",
+  "@partnerDeletedAccountGeneric": {
+    "description": "Same toast when the leaving partner's name is not known on this device."
+  },
   "pinHintTitle": "Pin an event",
   "pinHintBody": "Pin a date on Calendar and it shows up here as a countdown.",
   "openCalendar": "Open Calendar",
@@ -1022,11 +1110,11 @@
   "plusBadge": "Plus",
   "plusBenefitsTitle": "What you get",
   "plusBenefitPhotos": "Photos on items and receipts",
-  "plusBenefitBudgets": "List budgets",
-  "plusBenefitOverview": "Monthly spending overview",
+  "plusBenefitBudgets": "List and category budgets",
+  "plusBenefitOverview": "Spending overview, trends and CSV export",
   "plusBenefitGoals": "More than one savings goal",
   "plusBenefitWidgets": "Home-screen widgets",
-  "plusBenefitPhoneCalendars": "Phone calendars",
+  "plusBenefitPhoneCalendars": "Two-way sync with your phone's calendar",
   "plusBenefitAppIcons": "Alternative app icons",
   "plusPlanYearly": "Yearly",
   "plusPlanMonthly": "Monthly",
@@ -1057,5 +1145,720 @@
   "@plusSettingsActiveUntil": {"placeholders": {"date": {"type": "String"}}},
   "plusSettingsFree": "Free",
   "plusGoalLockedHint": "A second savings goal is part of Oboje Plus",
-  "widgetLocked": "Unlock with Oboje Plus"
+  "widgetLocked": "Unlock with Oboje Plus",
+  "monthlyBudgetTitle": "This month's budget",
+  "@monthlyBudgetTitle": {
+    "description": "Heading of the monthly spending limit card on the Money tab."
+  },
+  "monthlyBudgetEmptyPrompt": "Set a monthly limit",
+  "@monthlyBudgetEmptyPrompt": {
+    "description": "Empty-state prompt on the monthly budget card when no monthly spending limit is set."
+  },
+  "monthlyBudgetSheetTitle": "Monthly limit",
+  "@monthlyBudgetSheetTitle": {
+    "description": "Title of the bottom sheet for setting or editing the couple's monthly spending limit."
+  },
+  "monthlyBudgetRemove": "Remove limit",
+  "@monthlyBudgetRemove": {
+    "description": "Button label in the monthly limit sheet to remove the existing monthly spending limit."
+  },
+  "monthlyBudgetOfLimit": "of {limit}",
+  "@monthlyBudgetOfLimit": {
+    "description": "Secondary label next to the amount spent showing the monthly limit, e.g. 'of €1.000,00'.",
+    "placeholders": {
+      "limit": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeft": "{amount} left",
+  "@monthlyBudgetLeft": {
+    "description": "Remaining amount shown on the monthly budget card when within the limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOver": "{amount} over",
+  "@monthlyBudgetOver": {
+    "description": "Overage shown on the monthly budget card when spending exceeds the limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@monthlyBudgetDaysLeft": {
+    "description": "Days remaining in the current calendar month, including today.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "monthlyBudgetPerDay": "≈ {amount} a day",
+  "@monthlyBudgetPerDay": {
+    "description": "Soft daily spending hint shown on the monthly budget card when money remains.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeftThisMonth": "{amount} left this month",
+  "@monthlyBudgetLeftThisMonth": {
+    "description": "Live budget line under the amount in the add-expense sheet before an amount is entered.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetLeftAfterThis": "{amount} left after this",
+  "@monthlyBudgetLeftAfterThis": {
+    "description": "Live budget line under the amount in the add-expense sheet showing what remains after the typed expense.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOverTheLimit": "{amount} over the limit",
+  "@monthlyBudgetOverTheLimit": {
+    "description": "Live budget line under the amount in the add-expense sheet when spending exceeds the monthly limit.",
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "monthlyBudgetOffline": "You are offline. Connect to the internet to update the monthly limit.",
+  "@monthlyBudgetOffline": {
+    "description": "Error message shown in the monthly limit sheet when the device is offline."
+  },
+  "monthlyBudgetSemantics": "This month's budget: {spent} spent of {limit}, {status}",
+  "@monthlyBudgetSemantics": {
+    "description": "Accessibility summary for the monthly budget card.",
+    "placeholders": {
+      "spent": { "type": "String" },
+      "limit": { "type": "String" },
+      "status": { "type": "String" }
+    }
+  },
+  "settingsAboutSection": "ABOUT",
+  "@settingsAboutSection": {
+    "description": "Settings section caption for app info such as What's new."
+  },
+  "whatsNewTitle": "What's new",
+  "@whatsNewTitle": {
+    "description": "Row label in Settings and title of the release notes history screen."
+  },
+  "whatsNewSheetTitle": "What's new in {version}",
+  "@whatsNewSheetTitle": {
+    "description": "Title of the bottom sheet shown after updating the app.",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "whatsNewGotIt": "Got it",
+  "@whatsNewGotIt": {
+    "description": "Primary dismiss button on the What's new sheet."
+  },
+  "whatsNewVersionLabel": "Version {version}",
+  "@whatsNewVersionLabel": {
+    "description": "Heading for a release card on the What's new history screen.",
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "whatsNew110CalendarSyncTitle": "Sync with your phone's calendar",
+  "@whatsNew110CalendarSyncTitle": {
+    "description": "Release 1.1.0 highlight title for CalendarSync."
+  },
+  "whatsNew110CalendarSyncBody": "Shared events go to the calendar you pick, and changes you make there come back to Oboje.",
+  "@whatsNew110CalendarSyncBody": {
+    "description": "Release 1.1.0 highlight body for CalendarSync."
+  },
+  "whatsNew110MoneyToolsTitle": "Smarter money",
+  "@whatsNew110MoneyToolsTitle": {
+    "description": "Release 1.1.0 highlight title for MoneyTools."
+  },
+  "whatsNew110MoneyToolsBody": "Budgets per category with alerts at 80% and 100%, trends across months, and CSV export.",
+  "@whatsNew110MoneyToolsBody": {
+    "description": "Release 1.1.0 highlight body for MoneyTools."
+  },
+  "whatsNew110ReceiptArchiveTitle": "Receipt archive",
+  "@whatsNew110ReceiptArchiveTitle": {
+    "description": "Release 1.1.0 highlight title for ReceiptArchive."
+  },
+  "whatsNew110ReceiptArchiveBody": "Every receipt in one place, plus warranty dates with a reminder a month before they end.",
+  "@whatsNew110ReceiptArchiveBody": {
+    "description": "Release 1.1.0 highlight body for ReceiptArchive."
+  },
+  "whatsNew110BudgetTitle": "Monthly spending limit",
+  "@whatsNew110BudgetTitle": {
+    "description": "Release 1.1.0 highlight title for monthly spending limit."
+  },
+  "whatsNew110BudgetBody": "Set a monthly limit in Money and see what's left as you add expenses.",
+  "@whatsNew110BudgetBody": {
+    "description": "Release 1.1.0 highlight description for monthly spending limit."
+  },
+  "whatsNew110ReceiptTitle": "Scan receipts",
+  "@whatsNew110ReceiptTitle": {
+    "description": "Release 1.1.0 highlight title for receipt scanning."
+  },
+  "whatsNew110ReceiptBody": "Photograph a receipt to fill in the total and date — the photo stays with the expense.",
+  "@whatsNew110ReceiptBody": {
+    "description": "Release 1.1.0 highlight description for receipt scanning."
+  },
+  "whatsNew110ScanListTitle": "Scan a shopping list",
+  "@whatsNew110ScanListTitle": {
+    "description": "Release 1.1.0 highlight title for scanning handwritten shopping lists."
+  },
+  "whatsNew110ScanListBody": "Photograph a handwritten list and its items are added straight to yours.",
+  "@whatsNew110ScanListBody": {
+    "description": "Release 1.1.0 highlight description for scanning handwritten shopping lists."
+  },
+  "whatsNew110CalendarWidgetsTitle": "Calendar widgets",
+  "@whatsNew110CalendarWidgetsTitle": {
+    "description": "Release 1.1.0 highlight title for home-screen calendar widgets."
+  },
+  "whatsNew110CalendarWidgetsBody": "Your next date on a small widget, or the week ahead on a bigger one.",
+  "@whatsNew110CalendarWidgetsBody": {
+    "description": "Release 1.1.0 highlight description for home-screen calendar widgets."
+  },
+  "whatsNew110WeeklyCheckInTitle": "Weekly check-in",
+  "@whatsNew110WeeklyCheckInTitle": {
+    "description": "Release 1.1.0 highlight title for the Sunday weekly check-in."
+  },
+  "whatsNew110WeeklyCheckInBody": "A short look at your week together, every Sunday.",
+  "@whatsNew110WeeklyCheckInBody": {
+    "description": "Release 1.1.0 highlight description for the Sunday weekly check-in."
+  },
+  "whatsNew110MomentsTitle": "Thank-yous & monthly recap",
+  "@whatsNew110MomentsTitle": {
+    "description": "Release 1.1.0 highlight title for little thank-yous and monthly recap."
+  },
+  "whatsNew110MomentsBody": "Send little thank-yous and look back on a monthly recap of your time together.",
+  "@whatsNew110MomentsBody": {
+    "description": "Release 1.1.0 highlight description for little thank-yous and monthly recap."
+  },
+  "whatsNew110CalendarFixesTitle": "Calendar fixes",
+  "@whatsNew110CalendarFixesTitle": {
+    "description": "Release 1.1.0 highlight title for calendar date and countdown fixes."
+  },
+  "whatsNew110CalendarFixesBody": "Events keep the date you picked, and countdowns are right.",
+  "@whatsNew110CalendarFixesBody": {
+    "description": "Release 1.1.0 highlight description for calendar date and countdown fixes."
+  },
+  "widgetNothingPlanned": "Nothing planned",
+  "@widgetNothingPlanned": {
+    "description": "Empty-state headline on the Upcoming calendar home-screen widget."
+  },
+  "widgetAddDateHint": "Add a date",
+  "@widgetAddDateHint": {
+    "description": "Action hint on the empty Upcoming calendar home-screen widget."
+  },
+  "thanksAction": "Thanks",
+  "@thanksAction": {
+    "description": "Small heart button that sends the partner a thank-you."
+  },
+  "thanksDone": "Thanked",
+  "@thanksDone": {
+    "description": "The thank-you button after it was tapped."
+  },
+  "activityThankedYou": "{name} thanked you for {what}",
+  "@activityThankedYou": {
+    "description": "Home activity line: the partner thanked you for something (a list name, an event title or an expense). First name first.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "activityThankedYouPlain": "{name} thanked you",
+  "@activityThankedYouPlain": {
+    "description": "Home activity line: the partner thanked you (no detail).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifThanks": "Thank-yous",
+  "@notifThanks": {
+    "description": "Notification setting: pushes when the partner says thanks."
+  },
+  "recapTitleTogether": "Your {month} together",
+  "@recapTitleTogether": {
+    "description": "Title of the monthly recap card and screen for a couple. {month} is the full month name.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapTitleSolo": "Your {month}",
+  "@recapTitleSolo": {
+    "description": "Title of the monthly recap card and screen for someone on their own.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "recapCardSubtitle": "See how it went",
+  "@recapCardSubtitle": {
+    "description": "Subtitle of the recap card on Home (couple)."
+  },
+  "recapCardSubtitleSolo": "See how it went",
+  "@recapCardSubtitleSolo": {
+    "description": "Subtitle of the recap card on Home (solo)."
+  },
+  "recapDismiss": "Hide recap",
+  "@recapDismiss": {
+    "description": "Accessibility label of the button that hides the recap card."
+  },
+  "recapIntroBody": "A look back, just for the two of you.",
+  "@recapIntroBody": {
+    "description": "Intro slide of the recap (couple)."
+  },
+  "recapIntroBodySolo": "A look back, just for you.",
+  "@recapIntroBodySolo": {
+    "description": "Intro slide of the recap (solo)."
+  },
+  "recapDatesLabel": "{count, plural, =1{date on your calendar} other{dates on your calendar}}",
+  "@recapDatesLabel": {
+    "description": "Caption under the big number of calendar events in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapTickedLabel": "{count, plural, =1{item ticked off} other{items ticked off}}",
+  "@recapTickedLabel": {
+    "description": "Caption under the big number of list items ticked off in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapListsLabel": "{count, plural, =1{list completed} other{lists completed}}",
+  "@recapListsLabel": {
+    "description": "Caption under the big number of lists completed in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapSpentTogether": "spent together",
+  "@recapSpentTogether": {
+    "description": "Caption under the month's total shared spending (couple)."
+  },
+  "recapSpent": "spent",
+  "@recapSpent": {
+    "description": "Caption under the month's total spending (solo)."
+  },
+  "recapWhereItWent": "Where it went",
+  "@recapWhereItWent": {
+    "description": "Heading above the top spending categories."
+  },
+  "recapChangeLess": "{percent}% less than the month before",
+  "@recapChangeLess": {
+    "description": "Spending compared with the month before: less. {percent} is a whole number without the percent sign.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapChangeMore": "{percent}% more than the month before",
+  "@recapChangeMore": {
+    "description": "Spending compared with the month before: more.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapChangeSame": "About the same as the month before",
+  "@recapChangeSame": {
+    "description": "Spending about the same as the month before."
+  },
+  "recapGoalAt": "{name} is at {percent}%",
+  "@recapGoalAt": {
+    "description": "Savings goal progress line, e.g. Holiday is at 62%.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "recapGoalSaved": "{amount} saved over the month",
+  "@recapGoalSaved": {
+    "description": "How much went into the goal during the month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recapGoalReached": "Goal reached: {name}",
+  "@recapGoalReached": {
+    "description": "A savings goal was reached.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recapThanksLabel": "{count, plural, =1{thank-you exchanged} other{thank-yous exchanged}}",
+  "@recapThanksLabel": {
+    "description": "Caption under the big number of thank-yous exchanged in the month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapHighlightBusiestWeek": "Your busiest week was {range}",
+  "@recapHighlightBusiestWeek": {
+    "description": "Highlight: the busiest week. {range} is a day range like 9–15 Nov.",
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "recapHighlightTopList": "Most ticked off: {name} ({count, plural, =1{1 item} other{{count} items}})",
+  "@recapHighlightTopList": {
+    "description": "Highlight: the list with the most items ticked off.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recapYou": "You",
+  "@recapYou": {
+    "description": "Label for the signed-in user next to their own count in the recap."
+  },
+  "recapDone": "Done",
+  "@recapDone": {
+    "description": "Button on the last recap slide."
+  },
+  "goalCelebrationTitle": "Goal reached!",
+  "@goalCelebrationTitle": {
+    "description": "Title of the sheet that celebrates a reached savings goal."
+  },
+  "goalCelebrationBody": "You reached {name} together.",
+  "@goalCelebrationBody": {
+    "description": "Body of the goal celebration for a couple.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalCelebrationBodySolo": "You reached {name}.",
+  "@goalCelebrationBodySolo": {
+    "description": "Body of the goal celebration for someone on their own.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goalCelebrationButton": "Lovely",
+  "@goalCelebrationButton": {
+    "description": "Dismiss button of the goal celebration."
+  },
+  "checkinCardTitle": "Your week together",
+  "@checkinCardTitle": {"description": "Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple."},
+  "checkinCardTitleSolo": "Your week",
+  "@checkinCardTitleSolo": {"description": "Title of the Home card that opens the weekly check-in, for someone using the app on their own."},
+  "checkinCardBody": "Look back at the week and ahead to the next. It takes two minutes.",
+  "@checkinCardBody": {"description": "Body of the Home card that opens the weekly check-in."},
+  "checkinCardAction": "Start",
+  "@checkinCardAction": {"description": "Button on the Home card that starts the weekly check-in."},
+  "checkinSkip": "Skip",
+  "@checkinSkip": {"description": "Button in the weekly check-in that skips ahead to the last page."},
+  "checkinLoadError": "Could not put your week together. Try again in a moment.",
+  "@checkinLoadError": {"description": "Shown in the weekly check-in when the week could not be put together."},
+  "checkinSectionGoals": "Savings goals",
+  "@checkinSectionGoals": {"description": "Small heading above the savings goals page of the weekly check-in."},
+  "checkinWeekHeadline": "Here is your week together",
+  "@checkinWeekHeadline": {"description": "Headline of the first page of the weekly check-in, for a couple."},
+  "checkinWeekHeadlineSolo": "Here is your week",
+  "@checkinWeekHeadlineSolo": {"description": "Headline of the first page of the weekly check-in, for someone on their own."},
+  "checkinEvents": "{count, plural, =1{1 event} other{{count} events}} on the calendar",
+  "@checkinEvents": {"description": "Number of calendar events that happened in the past week.", "placeholders": {"count": {"type": "int"}}},
+  "checkinMore": "+{count} more",
+  "@checkinMore": {"description": "Shown after a short list of titles when there are more, e.g. +2 more.", "placeholders": {"count": {"type": "int"}}},
+  "checkinTicked": "{count, plural, =1{1 item ticked off} other{{count} items ticked off}}",
+  "@checkinTicked": {"description": "Number of list items ticked off in the past week.", "placeholders": {"count": {"type": "int"}}},
+  "checkinTickedSplit": "You: {me} · {name}: {partner}",
+  "@checkinTickedSplit": {"description": "Who ticked off how many items: the user first, then the partner by first name.", "placeholders": {"me": {"type": "int"}, "partner": {"type": "int"}, "name": {"type": "String"}}},
+  "checkinAdded": "{count, plural, =1{1 new item added} other{{count} new items added}}",
+  "@checkinAdded": {"description": "Number of new list items added in the past week.", "placeholders": {"count": {"type": "int"}}},
+  "checkinMoneyHeadline": "{amount} spent this week",
+  "@checkinMoneyHeadline": {"description": "Total spent in the past week.", "placeholders": {"amount": {"type": "String"}}},
+  "checkinMoneyExpenses": "across {count, plural, =1{1 expense} other{{count} expenses}}",
+  "@checkinMoneyExpenses": {"description": "How many expenses the weekly total is made of.", "placeholders": {"count": {"type": "int"}}},
+  "checkinMoneyTop": "Biggest category: {category} ({amount})",
+  "@checkinMoneyTop": {"description": "The category with the most spending in the past week.", "placeholders": {"category": {"type": "String"}, "amount": {"type": "String"}}},
+  "checkinBudgetLeft": "{amount} left for the rest of {month}, ≈ {perDay} a day",
+  "@checkinBudgetLeft": {"description": "Position against the monthly spending limit while money is left; month is the full month name.", "placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}, "perDay": {"type": "String"}}},
+  "checkinBudgetLeftOnly": "{amount} left for the rest of {month}",
+  "@checkinBudgetLeftOnly": {"description": "Position against the monthly spending limit when too little is left for a daily figure.", "placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
+  "checkinBudgetOver": "{amount} over your limit for {month}",
+  "@checkinBudgetOver": {"description": "Shown when spending is above the monthly limit.", "placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
+  "checkinBudgetUsedUp": "Your limit for {month} is used up",
+  "@checkinBudgetUsedUp": {"description": "Shown when spending is exactly at the monthly limit.", "placeholders": {"month": {"type": "String"}}},
+  "checkinGoalsHeadline": "How your goals are doing",
+  "@checkinGoalsHeadline": {"description": "Headline of the savings goals page of the weekly check-in."},
+  "checkinGoalDelta": "{amount} this week",
+  "@checkinGoalDelta": {"description": "Signed amount a savings goal moved in the past week, e.g. +€20,00.", "placeholders": {"amount": {"type": "String"}}},
+  "checkinGoalProgress": "{percent}% of the way there",
+  "@checkinGoalProgress": {"description": "How far along a savings goal is.", "placeholders": {"percent": {"type": "int"}}},
+  "checkinGoalReached": "Goal reached",
+  "@checkinGoalReached": {"description": "A savings goal that has reached its target."},
+  "checkinGoalCrossed": "Goal reached this week",
+  "@checkinGoalCrossed": {"description": "A savings goal that reached its target during the past week."},
+  "checkinAheadHeadline": "A look at the week ahead",
+  "@checkinAheadHeadline": {"description": "Headline of the next-week page of the weekly check-in."},
+  "checkinAheadEvents": "Events",
+  "@checkinAheadEvents": {"description": "Label above next week’s calendar events."},
+  "checkinAheadPayments": "Payments due",
+  "@checkinAheadPayments": {"description": "Label above next week’s recurring payments."},
+  "checkinAheadItems": "Items due",
+  "@checkinAheadItems": {"description": "Label above next week’s list items that have a due date."},
+  "checkinQuietTitle": "A quiet week",
+  "@checkinQuietTitle": {"description": "Title of the weekly check-in page shown when almost nothing happened."},
+  "checkinQuietBody": "Not much to report, and that is perfectly fine. Enjoy the calm.",
+  "@checkinQuietBody": {"description": "Friendly line shown instead of zeros when almost nothing happened."},
+  "checkinDoneTitle": "All caught up",
+  "@checkinDoneTitle": {"description": "Title of the last page of the weekly check-in."},
+  "checkinDoneBody": "See you next Sunday.",
+  "@checkinDoneBody": {"description": "Closing line of the weekly check-in."},
+  "checkinNotificationTitle": "Your week together is ready",
+  "@checkinNotificationTitle": {"description": "Title of the Sunday notification that opens the weekly check-in, for a couple."},
+  "checkinNotificationTitleSolo": "Your week is ready",
+  "@checkinNotificationTitleSolo": {"description": "Title of the Sunday notification that opens the weekly check-in, for someone on their own."},
+  "checkinNotificationBody": "Take two minutes to look back and ahead.",
+  "@checkinNotificationBody": {"description": "Body of the Sunday weekly check-in notification."},
+  "notifWeeklyCheckin": "Weekly check-in on Sundays",
+  "@notifWeeklyCheckin": {"description": "Settings switch for the Sunday 19:00 weekly check-in reminder."},
+  "plusBenefitScan": "Scan receipts and shopping lists",
+  "@plusBenefitScan": {"description": "Paywall benefit row for scanning receipts and shopping lists from a photo."},
+  "plusBenefitReceipts": "Receipt archive and warranty reminders",
+  "@plusBenefitReceipts": {"description": "Paywall benefit row for the receipt archive and warranty reminders."},
+  "scanReceiptAction": "Scan receipt",
+  "@scanReceiptAction": {"description": "Button in the add-expense sheet (and the title of the camera or library chooser) that reads a receipt photo."},
+  "scanListAction": "Scan a list",
+  "@scanListAction": {"description": "Button inside a list (and the title of the camera or library chooser) that reads a photo of a paper list."},
+  "scanReading": "Reading…",
+  "@scanReading": {"description": "Shown while a photo is being read on the device."},
+  "scanReceiptFilledBoth": "Amount and date filled in from your receipt. Please check them before saving.",
+  "@scanReceiptFilledBoth": {"description": "Hint after a receipt scan filled in both the amount and the date."},
+  "scanReceiptFilledAmount": "Amount filled in from your receipt. Please check it before saving.",
+  "@scanReceiptFilledAmount": {"description": "Hint after a receipt scan filled in the amount only."},
+  "scanReceiptNoTotal": "We couldn't find the total on this receipt. Type it in; the photo stays with the expense.",
+  "@scanReceiptNoTotal": {"description": "Hint when a receipt scan could not find the total; the photo is still attached as the receipt."},
+  "scanListNoItems": "We couldn't find any items in this photo. Try a clearer one.",
+  "@scanListNoItems": {"description": "Message when a list photo contained no readable items."},
+  "scanListReviewTitle": "Items found",
+  "@scanListReviewTitle": {"description": "Title of the sheet that lists the items found in a photo of a paper list."},
+  "scanListReviewHint": "Edit or untick anything you don't need.",
+  "@scanListReviewHint": {"description": "Explains that the found items can be edited or unticked before adding."},
+  "scanListAddItems": "{count, plural, =1{Add 1 item} other{Add {count} items}}",
+  "@scanListAddItems": {"description": "Button that adds the ticked scanned items to the list.", "placeholders": {"count": {"type": "int"}}},
+  "scanFeedbackQuestion": "Did the scan get it right?",
+  "@scanFeedbackQuestion": {"description": "Asked under a receipt or list scan result, next to a thumbs up and a thumbs down."},
+  "scanFeedbackThanks": "Thanks for letting us know!",
+  "@scanFeedbackThanks": {"description": "Replaces the scan question after the user tapped a thumb."},
+  "scanFeedbackGood": "Yes, it got it right",
+  "@scanFeedbackGood": {"description": "Tooltip and screen reader label of the thumbs up under a scan result."},
+  "scanFeedbackBad": "No, it got it wrong",
+  "@scanFeedbackBad": {"description": "Tooltip and screen reader label of the thumbs down under a scan result."},
+  "scanFeedbackAddComment": "Add a comment",
+  "@scanFeedbackAddComment": {"description": "Link after rating a scan that opens a sheet for an optional comment."},
+  "scanFeedbackEditComment": "Edit comment",
+  "@scanFeedbackEditComment": {"description": "Same link once a comment was sent: opens it again to change it."},
+  "scanFeedbackCommentTitle": "Tell us more",
+  "@scanFeedbackCommentTitle": {"description": "Title of the sheet for an optional comment on a scan result."},
+  "scanFeedbackCommentHint": "What was right or wrong? The shop, handwriting, language…",
+  "@scanFeedbackCommentHint": {"description": "Placeholder of the comment field on a scan result, with examples of what helps."},
+  "scanFeedbackSend": "Send",
+  "@scanFeedbackSend": {"description": "Button that sends the comment on a scan result."},
+  "receiptAttachFailed": "Saved, but the receipt photo couldn't be attached.",
+  "@receiptAttachFailed": {"description": "SnackBar shown when an expense was saved but attaching one of its receipt photos failed."},
+  "receiptPhotoLoadFailed": "Couldn't load this photo. Check your connection and try again.",
+  "@receiptPhotoLoadFailed": {"description": "SnackBar shown when a receipt photo cannot be downloaded, for example offline."},
+  "receiptsTitle": "Receipts",
+  "@receiptsTitle": {"description": "Title of the receipt archive screen and tooltip for the entry buttons."},
+  "receiptsSearchHint": "Search receipts",
+  "@receiptsSearchHint": {"description": "Placeholder text in the receipt archive's local search field."},
+  "receiptsAllMonths": "All months",
+  "@receiptsAllMonths": {"description": "Month filter chip label when no specific month is selected."},
+  "receiptsMonthPickerTitle": "Filter by month",
+  "@receiptsMonthPickerTitle": {"description": "Title of the bottom sheet for picking a month in the receipt archive."},
+  "receiptsEmptyTitle": "No receipts yet",
+  "@receiptsEmptyTitle": {"description": "Empty-state headline when no expense has an attached receipt photo."},
+  "receiptsEmptyBody": "Photos you attach to expenses or capture by scanning a receipt will show up here.",
+  "@receiptsEmptyBody": {"description": "Empty-state explanation of where receipt photos come from."},
+  "receiptsFilteredEmptyTitle": "No matching receipts",
+  "@receiptsFilteredEmptyTitle": {"description": "Empty-state headline when active search or filters match no receipts."},
+  "receiptsFilteredEmptyBody": "Try clearing your search or filters.",
+  "@receiptsFilteredEmptyBody": {"description": "Empty-state body when active search or filters match no receipts."},
+  "receiptsClearFilters": "Clear filters",
+  "@receiptsClearFilters": {"description": "Button that resets the receipt archive's search and filter chips."},
+  "receiptsOpenExpense": "Open expense",
+  "@receiptsOpenExpense": {"description": "Action in the full-screen receipt viewer bottom bar to open the linked expense."},
+  "warrantiesTitle": "Warranties",
+  "@warrantiesTitle": {"description": "Section title for the warranties strip at the top of the receipt archive."},
+  "allWarrantiesRow": "All warranties ({count})",
+  "@allWarrantiesRow": {"description": "Row in the warranties strip that opens the full warranties list.", "placeholders": {"count": {"type": "int"}}},
+  "allWarrantiesTitle": "All warranties",
+  "@allWarrantiesTitle": {"description": "Title of the sheet showing every active and expired warranty."},
+  "warrantiesActiveSection": "Active",
+  "@warrantiesActiveSection": {"description": "Section header for active warranties in the All warranties list."},
+  "warrantiesExpiredSection": "Expired",
+  "@warrantiesExpiredSection": {"description": "Section header for expired warranties at the bottom of the All warranties list."},
+  "warrantyEndsToday": "Ends today",
+  "@warrantyEndsToday": {"description": "Status label for a warranty whose end date is today."},
+  "warrantyDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@warrantyDaysLeft": {"description": "Remaining calendar days until a warranty expires.", "placeholders": {"count": {"type": "int"}}},
+  "warrantyMonthsLeft": "{count, plural, =1{1 month left} other{{count} months left}}",
+  "@warrantyMonthsLeft": {"description": "Whole months until a warranty expires, shown instead of days when more than about 60 days remain.", "placeholders": {"count": {"type": "int"}}},
+  "warrantyYearsLeft": "{count, plural, =1{1 year left} other{{count} years left}}",
+  "@warrantyYearsLeft": {"description": "Whole years until a warranty expires, shown instead of months from 24 months on.", "placeholders": {"count": {"type": "int"}}},
+  "warrantyExpired": "Expired",
+  "@warrantyExpired": {"description": "Status label for a warranty whose end date has passed."},
+  "warrantyChip": "Warranty",
+  "@warrantyChip": {"description": "Chip label in the add/edit expense sheet when no warranty is set."},
+  "warrantyUntil": "Warranty until {date}",
+  "@warrantyUntil": {"description": "Chip label and subtitle showing the localized end date of an expense's warranty.", "placeholders": {"date": {"type": "String"}}},
+  "warrantyPickerTitle": "Warranty",
+  "@warrantyPickerTitle": {"description": "Title of the bottom sheet for setting or clearing an expense's warranty."},
+  "warrantyPreset1Year": "1 year",
+  "@warrantyPreset1Year": {"description": "Warranty duration preset adding 1 year to the expense date."},
+  "warrantyPreset2Years": "2 years",
+  "@warrantyPreset2Years": {"description": "Warranty duration preset adding 2 years to the expense date."},
+  "warrantyPreset3Years": "3 years",
+  "@warrantyPreset3Years": {"description": "Warranty duration preset adding 3 years to the expense date."},
+  "warrantyPickDate": "Pick a date",
+  "@warrantyPickDate": {"description": "Option in the warranty picker to choose a custom end date."},
+  "warrantyRemove": "Remove warranty",
+  "@warrantyRemove": {"description": "Option in the warranty picker to clear an existing warranty."},
+  "warrantyNotificationTitle": "Warranty ending soon",
+  "@warrantyNotificationTitle": {"description": "Title of the local notification reminding the user of an expiring warranty."},
+  "warrantyNotificationBody": "Warranty for {title} ends on {date}",
+  "@warrantyNotificationBody": {"description": "Body of the local notification reminding the user of an expiring warranty.", "placeholders": {"title": {"type": "String"}, "date": {"type": "String"}}},
+  "categoryActionRename": "Rename",
+  "@categoryActionRename": {"description": "Action in the category row sheet to rename the category."},
+  "categoryActionSetBudget": "Set monthly budget",
+  "@categoryActionSetBudget": {"description": "Action in the category row sheet to set a monthly budget."},
+  "categoryActionEditBudget": "Edit monthly budget",
+  "@categoryActionEditBudget": {"description": "Action in the category row sheet when the category already has a monthly budget."},
+  "categoryActionDelete": "Delete",
+  "@categoryActionDelete": {"description": "Action in the category row sheet to delete the category."},
+  "categoryBudgetSheetTitle": "Budget for {category}",
+  "@categoryBudgetSheetTitle": {"description": "Title of the sheet to set or edit a category's monthly budget.", "placeholders": {"category": {"type": "String"}}},
+  "categoryBudgetRemove": "Remove budget",
+  "@categoryBudgetRemove": {"description": "Button to clear a category's monthly budget."},
+  "categoryBudgetsTitle": "Category budgets",
+  "@categoryBudgetsTitle": {"description": "Title of the category budgets card on the Money tab and link in the monthly limit sheet."},
+  "categoryBudgetsSeeAll": "See all",
+  "@categoryBudgetsSeeAll": {"description": "Link on the category budgets card that opens the Categories screen."},
+  "categoryBudgetPreviewLeft": "{category}: {amount} left this month",
+  "@categoryBudgetPreviewLeft": {"description": "Live budget preview in the add-expense sheet when the chosen category has a budget and no amount is typed yet.", "placeholders": {"category": {"type": "String"}, "amount": {"type": "String"}}},
+  "categoryBudgetPreviewLeftAfter": "{category}: {amount} left after this",
+  "@categoryBudgetPreviewLeftAfter": {"description": "Live budget preview in the add-expense sheet showing how much of the category budget remains after this expense.", "placeholders": {"category": {"type": "String"}, "amount": {"type": "String"}}},
+  "categoryBudgetPreviewOver": "{category}: {amount} over",
+  "@categoryBudgetPreviewOver": {"description": "Live budget preview in the add-expense sheet when this expense puts the category over its budget.", "placeholders": {"category": {"type": "String"}, "amount": {"type": "String"}}},
+  "categoryBudgetAlertTitle": "Budget alert",
+  "@categoryBudgetAlertTitle": {"description": "Title of the local notification when a category reaches 80% or 100% of its monthly budget."},
+  "categoryBudgetAlert80": "{category}: 80% of this month's budget used",
+  "@categoryBudgetAlert80": {"description": "Body of the local notification when a category reaches 80% of its monthly budget.", "placeholders": {"category": {"type": "String"}}},
+  "categoryBudgetAlert100": "{category}: 100% of this month's budget reached",
+  "@categoryBudgetAlert100": {"description": "Body of the local notification when a category reaches or exceeds 100% of its monthly budget.", "placeholders": {"category": {"type": "String"}}},
+  "notifBudgetAlerts": "Budget alerts",
+  "@notifBudgetAlerts": {"description": "Settings switch for local category budget threshold alerts (80% and 100%)."},
+  "trendsTitle": "Trends",
+  "@trendsTitle": {"description": "Section header for the multi-month spending trends chart on the spending overview screen."},
+  "trendsRange6": "6 months",
+  "@trendsRange6": {"description": "Segmented control option for a 6-month trends range."},
+  "trendsRange12": "12 months",
+  "@trendsRange12": {"description": "Segmented control option for a 12-month trends range."},
+  "trendsAllCategories": "All",
+  "@trendsAllCategories": {"description": "Filter chip showing all categories in the trends chart."},
+  "trendsMoreThanAverage": "{amount} more than your {months}-month average",
+  "@trendsMoreThanAverage": {"description": "Caption below the trends chart when the shown month is above the range average.", "placeholders": {"amount": {"type": "String"}, "months": {"type": "int"}}},
+  "trendsLessThanAverage": "{amount} less than your {months}-month average",
+  "@trendsLessThanAverage": {"description": "Caption below the trends chart when the shown month is below the range average.", "placeholders": {"amount": {"type": "String"}, "months": {"type": "int"}}},
+  "trendsSameAsAverage": "Right on your {months}-month average",
+  "@trendsSameAsAverage": {"description": "Caption below the trends chart when the shown month equals the range average.", "placeholders": {"months": {"type": "int"}}},
+  "trendsAverageLabel": "Avg {amount}",
+  "@trendsAverageLabel": {"description": "Compact label for the dashed average line in the trends chart.", "placeholders": {"amount": {"type": "String"}}},
+  "trendsEmptyCaption": "No spending in the last {months} months",
+  "@trendsEmptyCaption": {"description": "Caption shown in the trends card when there are no expenses in the chosen range.", "placeholders": {"months": {"type": "int"}}},
+  "trendsBarSemantics": "{month}: {amount}",
+  "@trendsBarSemantics": {"description": "Screen reader label for one month bar in the trends chart.", "placeholders": {"month": {"type": "String"}, "amount": {"type": "String"}}},
+  "exportTransactionsAction": "Export transactions",
+  "@exportTransactionsAction": {"description": "Tooltip and sheet title for exporting transactions as CSV."},
+  "exportRangeThisMonth": "This month",
+  "@exportRangeThisMonth": {"description": "CSV export range option for the current calendar month."},
+  "exportRangeLast3Months": "Last 3 months",
+  "@exportRangeLast3Months": {"description": "CSV export range option for the last three calendar months."},
+  "exportRangeThisYear": "This year",
+  "@exportRangeThisYear": {"description": "CSV export range option for the current calendar year."},
+  "exportRangeEverything": "Everything",
+  "@exportRangeEverything": {"description": "CSV export range option for all recorded transactions."},
+  "exportFailed": "Couldn't create the export file. Try again.",
+  "@exportFailed": {"description": "SnackBar shown when CSV export fails."},
+  "csvColDate": "Date",
+  "@csvColDate": {"description": "CSV column header for transaction date."},
+  "csvColType": "Type",
+  "@csvColType": {"description": "CSV column header for transaction type."},
+  "csvColCategory": "Category",
+  "@csvColCategory": {"description": "CSV column header for category name."},
+  "csvColNote": "Title / Note",
+  "@csvColNote": {"description": "CSV column header for transaction title or note."},
+  "csvColAmount": "Amount",
+  "@csvColAmount": {"description": "CSV column header for transaction amount."},
+  "csvColCurrency": "Currency",
+  "@csvColCurrency": {"description": "CSV column header for currency code."},
+  "csvColPaidBy": "Paid by",
+  "@csvColPaidBy": {"description": "CSV column header for who paid."},
+  "csvColFund": "Fund",
+  "@csvColFund": {"description": "CSV column header for fund name."},
+  "csvColReceipt": "Receipt",
+  "@csvColReceipt": {"description": "CSV column header for whether a receipt is attached."},
+  "csvColWarrantyUntil": "Warranty until",
+  "@csvColWarrantyUntil": {"description": "CSV column header for warranty end date."},
+  "csvTypeExpense": "Expense",
+  "@csvTypeExpense": {"description": "CSV value for an expense transaction."},
+  "csvTypeIncome": "Income",
+  "@csvTypeIncome": {"description": "CSV value for an income transaction."},
+  "csvTypeFundDeposit": "Fund deposit",
+  "@csvTypeFundDeposit": {"description": "CSV value for a deposit into a fund."},
+  "csvTypeFundWithdrawal": "Fund withdrawal",
+  "@csvTypeFundWithdrawal": {"description": "CSV value for a withdrawal from a fund."},
+  "csvYes": "Yes",
+  "@csvYes": {"description": "CSV value when a receipt is attached."},
+  "csvNo": "No",
+  "@csvNo": {"description": "CSV value when no receipt is attached."},
+  "trendsTooNewCaption": "Your trend fills in as the months go by",
+  "@trendsTooNewCaption": {"description": "Caption below the trends chart when only one month of the range has spending, so there is nothing to compare with yet."},
+  "phoneExportNewCalendarNotGoogle": "Not shown in Google Calendar. To see Oboje's events there, pick a Google calendar below.",
+  "@phoneExportNewCalendarNotGoogle": {"description": "Caption under the 'New calendar' option when the phone has a Google account: a new calendar can't live in Google, so Google Calendar won't show it."},
+  "phoneExportNotInGoogle": "Oboje's events go to “{name}”, which Google Calendar doesn't show. Use a Google calendar to see them there too.",
+  "@phoneExportNotInGoogle": {"description": "Settings notice while Oboje's events go to a calendar outside the phone's Google account (e.g. the 'Oboje' calendar in iCloud). {name} is that calendar's name.", "placeholders": {"name": {"type": "String"}}},
+  "phoneExportMoveToGoogle": "Use a Google calendar",
+  "@phoneExportMoveToGoogle": {"description": "Button under phoneExportNotInGoogle: opens the calendar picker with the Google calendar selected."},
+  "calendarSyncTooltip": "Sync with your calendar",
+  "@calendarSyncTooltip": {"description": "Tooltip of the sync button in the Calendar tab's header."},
+  "calendarSyncSheetTitle": "Calendar sync",
+  "@calendarSyncSheetTitle": {"description": "Title of the sheet the Calendar tab's sync button opens (phone calendar settings)."},
+  "calendarSyncSheetHint": "Show your phone's calendars in Oboje, and add Oboje's events to Google, iCloud or another calendar on this phone. Changes made there come back to Oboje.",
+  "@calendarSyncSheetHint": {"description": "Caption at the top of the calendar sync sheet."}
 }

@@ -1,18 +1,25 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/util/money.dart';
+import 'package:oboje_app/features/attachments/domain/entities/attachment.dart';
+import 'package:oboje_app/features/attachments/domain/repositories/attachments_repository.dart';
 import 'package:oboje_app/shared/widgets/app_amount_numpad.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 import 'package:injectable/injectable.dart';
 import 'package:oboje_app/core/db/converters.dart'
-    show CategoryKind, Frequency, Payer, TransactionType;
+    show AttachmentParent, CategoryKind, Frequency, Payer, TransactionType;
 import 'package:oboje_app/core/di/injection.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_photo_picker.dart';
+import 'package:oboje_app/core/testing/fake_text_recognizer.dart';
+import 'package:oboje_app/features/scan/domain/recognized_line.dart';
+import 'package:oboje_app/features/scan/domain/text_recognizer.dart';
 import 'package:oboje_app/features/attachments/data/attachment_files.dart';
 import 'package:oboje_app/features/attachments/data/photo_picker.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
@@ -71,6 +78,7 @@ void main() {
   Future<void> pumpSheetOpener(
     WidgetTester tester, {
     AddTransactionPrefill? prefill,
+    bool? initialScanFromCamera,
     Size size = const Size(393, 852),
     double textScale = 1,
   }) async {
@@ -89,8 +97,11 @@ void main() {
           builder: (BuildContext context) => Scaffold(
             body: Center(
               child: ElevatedButton(
-                onPressed: () =>
-                    showAddTransactionSheet(context, prefill: prefill),
+                onPressed: () => showAddTransactionSheet(
+                  context,
+                  prefill: prefill,
+                  initialScanFromCamera: initialScanFromCamera,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -568,6 +579,282 @@ void main() {
     },
   );
 
+  group('scan receipt', () {
+    Future<void> useTempAttachments(WidgetTester tester) =>
+        tester.runAsync(() async {
+          final Directory tempDir = await Directory.systemTemp.createTemp(
+            'add_transaction_sheet_scan_',
+          );
+          getIt.unregister<AttachmentFiles>();
+          getIt.registerLazySingleton<AttachmentFiles>(
+            () => AttachmentFiles(dirProvider: () async => tempDir),
+          );
+        });
+
+    Future<void> scanAndWait(WidgetTester tester) async {
+      await tapChip(tester, 'scanReceiptChip');
+      expect(find.text('Take photo'), findsOneWidget);
+      await tester.tap(find.text('Take photo'));
+      await tester.pump();
+      for (
+        var i = 0;
+        i < 200 &&
+            find.byKey(const Key('receiptScanBanner')).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('fills the amount and date from the receipt', (tester) async {
+      usePlus(plus: true);
+      await useTempAttachments(tester);
+      final DateTime today = DateTime.now();
+      final String d = today.day.toString().padLeft(2, '0');
+      final String m = today.month.toString().padLeft(2, '0');
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines = <RecognizedLine>[
+        const RecognizedLine('ZA PLATITI 12,50 EUR'),
+        RecognizedLine('$d.$m.${today.year}. 12:30'),
+      ];
+      await pumpSheetOpener(tester);
+
+      await scanAndWait(tester);
+
+      expect(amountText('€12,50'), findsOneWidget);
+      expect(inChip('dateChip', 'Today'), findsOneWidget);
+      expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(
+        (getIt<PhotoPicker>() as FakePhotoPicker).lastSource,
+        ImageSource.camera,
+      );
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('no total found: hint, empty amount, photo kept', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      await useTempAttachments(tester);
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines = <RecognizedLine>[
+        const RecognizedLine('Hvala na posjetu'),
+      ];
+      await pumpSheetOpener(tester);
+
+      await scanAndWait(tester);
+
+      final AppLocalizations l10n = AppLocalizations.of(
+        tester.element(find.byType(AddTransactionSheet)),
+      );
+      expect(find.text(l10n.scanReceiptNoTotal), findsOneWidget);
+      expect(find.byKey(const Key('amountPlaceholder')), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('without Plus the paywall opens instead of the chooser', (
+      tester,
+    ) async {
+      usePlus(plus: false);
+      await pumpSheetOpener(tester);
+
+      await tapChip(tester, 'scanReceiptChip');
+
+      expect(find.byKey(const Key('plusHeroTitle')), findsOneWidget);
+      expect(find.text('Take photo'), findsNothing);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets('is not offered when editing or for income', (tester) async {
+      await pumpSheetOpener(tester);
+      expect(find.byKey(const Key('scanReceiptChip')), findsOneWidget);
+      await tester.tap(find.text('Income'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('scanReceiptChip')), findsNothing);
+      await disposeTree(tester);
+    });
+
+    testWidgets('Save is disabled while a scan is running', (tester) async {
+      usePlus(plus: true);
+      await seedCategory(tester, 'Groceries');
+      final ocrCompleter = Completer<List<RecognizedLine>>();
+      getIt.unregister<TextRecognizer>();
+      getIt.registerSingleton<TextRecognizer>(
+        _PausedTextRecognizer(ocrCompleter),
+      );
+
+      await pumpSheetOpener(tester);
+      await typeKeys(tester, ['5']);
+      expect(button(tester, 'Add expense').onPressed, isNotNull);
+
+      await tapChip(tester, 'scanReceiptChip');
+      await tester.tap(find.text('Take photo'));
+      // Let the chooser bottom sheet close and FakePhotoPicker's real file IO
+      // finish so the cubit enters `scanning: true`.
+      for (
+        var i = 0;
+        i < 100 && button(tester, 'Add expense').onPressed != null;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      expect(button(tester, 'Add expense').onPressed, isNull);
+
+      ocrCompleter.complete(const [RecognizedLine('TOTAL 12,50')]);
+      for (
+        var i = 0;
+        i < 100 && button(tester, 'Add expense').onPressed == null;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      expect(button(tester, 'Add expense').onPressed, isNotNull);
+
+      await disposeTree(tester);
+    });
+
+    testWidgets(
+      'dismissing without saving inserts no attachments and deletes temp file',
+      (tester) async {
+        usePlus(plus: true);
+        await useTempAttachments(tester);
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+        await pumpSheetOpener(tester);
+
+        await scanAndWait(tester);
+        final String tempPath =
+            (getIt<TextRecognizer>() as FakeTextRecognizer).lastPath!;
+        expect(File(tempPath).existsSync(), isTrue);
+
+        // No rows inserted into Drift before Save.
+        final List<AttachmentRow> beforeClose = await tester.runAsync(
+          () => getIt<AppDatabase>()
+              .select(getIt<AppDatabase>().attachments)
+              .get(),
+        ) as List<AttachmentRow>;
+        expect(beforeClose, isEmpty);
+
+        await tester.tap(find.byKey(const Key('closeTransactionButton')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Discard'));
+        await tester.pumpAndSettle();
+        for (var i = 0; i < 100 && File(tempPath).existsSync(); i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+        }
+
+        final List<AttachmentRow> afterClose = await tester.runAsync(
+          () => getIt<AppDatabase>()
+              .select(getIt<AppDatabase>().attachments)
+              .get(),
+        ) as List<AttachmentRow>;
+        expect(afterClose, isEmpty);
+        expect(File(tempPath).existsSync(), isFalse);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets(
+      'if attaching a receipt fails on save, the expense stays and the user is told',
+      (tester) async {
+        usePlus(plus: true);
+        await seedCategory(tester, 'Groceries');
+        final AttachmentsRepository realAttachments =
+            getIt<AttachmentsRepository>();
+        getIt.unregister<AttachmentsRepository>();
+        getIt.registerSingleton<AttachmentsRepository>(
+          _FailingAddFromFileAttachments(realAttachments),
+        );
+        (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+            const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+
+        await pumpSheetOpener(tester);
+        await scanAndWait(tester);
+
+        final AppLocalizations l10n = AppLocalizations.of(
+          tester.element(find.byType(AddTransactionSheet)),
+        );
+
+        await tester.tap(primaryButton('Add expense'));
+        for (
+          var i = 0;
+          i < 100 && find.byType(AddTransactionSheet).evaluate().isNotEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AddTransactionSheet), findsNothing);
+        expect(find.text(l10n.receiptAttachFailed), findsOneWidget);
+        final List<Transaction> txns = await savedTransactions(tester);
+        expect(txns, hasLength(1));
+        expect(txns.single.amount, 1250);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets(
+      'initialScanFromCamera picker error surfaces inline error instead of unhandled exception',
+      (tester) async {
+        getIt.unregister<PhotoPicker>();
+        getIt.registerSingleton<PhotoPicker>(_ThrowingSheetPhotoPicker());
+
+        await pumpSheetOpener(tester, initialScanFromCamera: true);
+
+        final AppLocalizations l10n = AppLocalizations.of(
+          tester.element(find.byType(AddTransactionSheet)),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('transactionError')), findsOneWidget);
+        expect(find.text(l10n.genericError), findsOneWidget);
+
+        await disposeTree(tester);
+      },
+    );
+
+    testWidgets('switching to Income hides the receipt scan banner', (
+      tester,
+    ) async {
+      usePlus(plus: true);
+      (getIt<TextRecognizer>() as FakeTextRecognizer).lines =
+          const <RecognizedLine>[RecognizedLine('ZA PLATITI 12,50 EUR')];
+      await pumpSheetOpener(tester);
+
+      await scanAndWait(tester);
+      expect(find.byKey(const Key('receiptScanBanner')), findsOneWidget);
+
+      await tester.tap(find.text('Income'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('receiptScanBanner')), findsNothing);
+
+      await disposeTree(tester);
+    });
+  });
+
   testWidgets('hides the system "Settle up" category from the picker', (
     tester,
   ) async {
@@ -947,6 +1234,78 @@ class _AlwaysInsufficientFunds implements AddTransactionUseCase {
     int user1ShareBps = 5000,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     Frequency? repeat,
   }) => Future<Transaction>.error(const FinanceFailure('insufficient_funds'));
+}
+
+class _PausedTextRecognizer implements TextRecognizer {
+  _PausedTextRecognizer(this.completer);
+
+  final Completer<List<RecognizedLine>> completer;
+
+  @override
+  Future<List<RecognizedLine>> recognize(String imagePath) => completer.future;
+
+  @override
+  Future<List<RecognizedLine>> recognizeList(String imagePath) =>
+      completer.future;
+}
+
+class _ThrowingSheetPhotoPicker implements PhotoPicker {
+  @override
+  Future<XFile?> pick(ImageSource source, {bool forScan = false}) =>
+      Future<XFile?>.error(StateError('camera permission denied'));
+}
+
+class _FailingAddFromFileAttachments implements AttachmentsRepository {
+  _FailingAddFromFileAttachments(this._delegate);
+
+  final AttachmentsRepository _delegate;
+
+  @override
+  Stream<List<Attachment>> watchForItem(String itemId) =>
+      _delegate.watchForItem(itemId);
+
+  @override
+  Stream<List<Attachment>> watchForTransaction(String transactionId) =>
+      _delegate.watchForTransaction(transactionId);
+
+  @override
+  Future<Attachment?> addFromPicker(
+    String itemId, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  }) => _delegate.addFromPicker(
+    itemId,
+    fromCamera: fromCamera,
+    parentType: parentType,
+  );
+
+  @override
+  Future<Attachment> addFromFile(
+    String parentId,
+    XFile photo, {
+    required bool fromCamera,
+    AttachmentParent parentType = AttachmentParent.listItem,
+  }) => Future<Attachment>.error(StateError('attach failed'));
+
+  @override
+  Future<void> reparentTransactionAttachments(
+    String fromTransactionId,
+    String toTransactionId,
+  ) => _delegate.reparentTransactionAttachments(
+    fromTransactionId,
+    toTransactionId,
+  );
+
+  @override
+  Future<void> removeAllForTransaction(String transactionId) =>
+      _delegate.removeAllForTransaction(transactionId);
+
+  @override
+  Future<void> remove(String id) => _delegate.remove(id);
+
+  @override
+  Future<File?> fileFor(Attachment attachment) => _delegate.fileFor(attachment);
 }

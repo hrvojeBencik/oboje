@@ -1,8 +1,10 @@
 import 'package:injectable/injectable.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/db/date_only.dart';
 import '../../../core/session/current_partnership.dart';
 import '../../finance/data/mappers/finance_mappers.dart';
+import '../../thanks/domain/thanks_repository.dart';
 import '../domain/partner_activity.dart';
 import '../domain/repositories/partner_activity_repository.dart';
 
@@ -13,10 +15,11 @@ import '../domain/repositories/partner_activity_repository.dart';
 /// partner (signed out, former partner) every stream is empty.
 @LazySingleton(as: PartnerActivityRepository)
 class DriftPartnerActivityRepository implements PartnerActivityRepository {
-  DriftPartnerActivityRepository(this._db, this._current);
+  DriftPartnerActivityRepository(this._db, this._current, this._thanks);
 
   final AppDatabase _db;
   final CurrentPartnership _current;
+  final ThanksRepository _thanks;
 
   @override
   Stream<List<PartnerActivity>> watchItemsAdded(
@@ -59,6 +62,7 @@ class DriftPartnerActivityRepository implements PartnerActivityRepository {
                 at: r.item.checkedAt!,
                 listName: r.listName,
                 itemText: r.item.itemText,
+                itemId: r.item.id,
               ),
           ],
         );
@@ -105,11 +109,42 @@ class DriftPartnerActivityRepository implements PartnerActivityRepository {
                 targetId: r.id,
                 at: r.createdAt,
                 eventTitle: r.title,
-                eventStartsAt: r.startsAt,
+                eventStartsAt: r.allDay
+                    ? calendarDateFromStorage(r.startsAt)
+                    : r.startsAt.toLocal(),
               ),
           ],
         );
   }
+
+  @override
+  Stream<List<PartnerActivity>> watchThanksReceived(
+    DateTime since, {
+    required int limit,
+  }) {
+    final (String, String)? ids = _ids();
+    final String? me = _current.userId;
+    if (ids == null || me == null) {
+      return Stream.value(const <PartnerActivity>[]);
+    }
+    return _db.thanksDao
+        .watchReceived(ids.$1, me, since, limit: limit)
+        .map(
+          (rows) => [
+            for (final r in rows)
+              if (r.createdBy == ids.$2)
+                PartnerActivity(
+                  kind: PartnerActivityKind.thanked,
+                  targetId: r.targetId,
+                  at: r.createdAt,
+                  thanksLabel: r.targetLabel,
+                ),
+          ],
+        );
+  }
+
+  @override
+  Stream<Set<String>> watchThankedKeys() => _thanks.watchSentKeys();
 
   /// `(partnershipId, partnerId)`, or null when there is no partner.
   (String, String)? _ids() {

@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/haptics/app_haptics.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/prefs/hint_store.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/fund_goal.dart';
+import '../../domain/goal_celebration_gate.dart';
 import 'fund_emoji.dart';
 import 'fund_goal_ring.dart';
 import 'fund_goal_text.dart';
@@ -43,6 +48,11 @@ class _FundGoalHeroState extends State<FundGoalHero> {
           target: widget.fund.targetAmount,
         )) {
       AppHaptics.success();
+      if (getIt.isRegistered<HintStore>()) {
+        unawaited(
+          getIt<HintStore>().claim(GoalCelebrationGate.keyFor(widget.fund.id)),
+        );
+      }
     }
   }
 

@@ -12,6 +12,7 @@ import 'app_action.dart';
 /// - `oboje://list?id=<listId>`
 /// - `oboje://expenses` and `oboje://settle` (the Money tab)
 /// - `oboje://calendar[?event=<eventId>]`
+/// - `oboje://home` (a thank-you)
 ///
 /// Anything else returns `null`, including the auth callback
 /// (`oboje://login-callback/`), which belongs to Supabase and is never
@@ -44,6 +45,12 @@ abstract final class DeepLinkParser {
       case 'expenses':
       case 'settle':
         return const OpenFinanceAction();
+      case 'home':
+        return const OpenHomeAction();
+      case 'checkin':
+        return const OpenCheckinAction();
+      case 'receipts':
+        return OpenReceiptsAction(transactionId: _param(uri, 'transaction'));
       case 'calendar':
         return OpenCalendarAction(eventId: _param(uri, 'event'));
       default:

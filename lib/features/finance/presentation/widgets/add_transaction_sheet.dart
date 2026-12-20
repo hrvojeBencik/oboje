@@ -13,19 +13,33 @@ import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_numpad.dart';
+import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_bottom_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_confirm_dialog.dart';
 import '../../../../shared/widgets/app_segmented_control.dart';
+import '../../../../core/plus/plus_feature.dart';
+import '../../../../shared/widgets/app_flash_highlight.dart';
 import '../../../attachments/presentation/widgets/add_photo_tile.dart';
 import '../../../attachments/presentation/widgets/attachment_gallery.dart';
+import '../../../thanks/domain/thanks_target.dart';
+import '../../../thanks/presentation/widgets/thanks_target_button.dart';
+import '../../domain/entities/category.dart';
+import '../../../scan/domain/scan_fill.dart';
+import '../../../scan/presentation/widgets/receipt_scan_banner.dart';
+import '../../../scan/presentation/widgets/scan_receipt_button.dart';
 import '../../domain/entities/transaction.dart';
+import '../../domain/monthly_budget.dart';
 import '../bloc/add_transaction_cubit.dart';
 import '../bloc/add_transaction_prefill.dart';
 import '../bloc/add_transaction_state.dart';
 import 'expense_amount_display.dart';
 import 'transaction_chip_row.dart';
 import 'transaction_title_field.dart';
+
+/// The flash trigger for the date chip: the scan's serial when it filled the
+/// date, otherwise 0 (no flash).
+int _dateFlash(ScanFill? fill) => (fill?.date ?? false) ? fill!.serial : 0;
 
 /// Opens the add/edit transaction screen. Resolves once it is dismissed,
 /// with the saved `Transaction` if Save succeeded (used by
@@ -42,6 +56,7 @@ import 'transaction_title_field.dart';
 Future<Transaction?> showAddTransactionSheet(
   BuildContext context, {
   AddTransactionPrefill? prefill,
+  bool? initialScanFromCamera,
 }) {
   final AddTransactionCubit cubit = getIt<AddTransactionCubit>(param1: prefill)
     ..start();
@@ -53,7 +68,9 @@ Future<Transaction?> showAddTransactionSheet(
     builder: (BuildContext sheetContext) =>
         BlocProvider<AddTransactionCubit>.value(
           value: cubit,
-          child: const AddTransactionSheet(),
+          child: AddTransactionSheet(
+            initialScanFromCamera: initialScanFromCamera,
+          ),
         ),
   ).whenComplete(() => unawaited(cubit.close()));
 }
@@ -109,6 +126,16 @@ bool _exceedsFundBalance(
   return amount != null && amount > state.fundBalance!;
 }
 
+/// What the partner's push calls the expense: its note, else its category.
+String? _thanksLabel(AddTransactionEditing state) {
+  final String note = state.note.trim();
+  if (note.isNotEmpty) return note;
+  for (final Category c in state.categories) {
+    if (c.id == state.categoryId) return c.name;
+  }
+  return null;
+}
+
 /// The amount-first add/edit transaction screen, top to bottom: a header
 /// (close, type segment, delete when editing), the big amount with the
 /// "What for?" line under it, the chip row, the app's own numpad and the
@@ -117,7 +144,11 @@ bool _exceedsFundBalance(
 /// itself with the saved transaction once `AddTransactionCubit` emits
 /// `saved`.
 class AddTransactionSheet extends StatefulWidget {
-  const AddTransactionSheet({super.key});
+  const AddTransactionSheet({super.key, this.initialScanFromCamera});
+
+  /// When non-null, immediately triggers a receipt scan from camera (`true`)
+  /// or library (`false`) once the sheet has mounted and subscribed to errors.
+  final bool? initialScanFromCamera;
 
   @override
   State<AddTransactionSheet> createState() => _AddTransactionSheetState();
@@ -131,6 +162,17 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   void initState() {
     super.initState();
     _titleFocus.addListener(_onFocusChanged);
+    final bool? fromCamera = widget.initialScanFromCamera;
+    if (fromCamera != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        unawaited(
+          context.read<AddTransactionCubit>().scanReceipt(
+            fromCamera: fromCamera,
+          ),
+        );
+      });
+    }
   }
 
   @override
@@ -145,8 +187,12 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   void _onState(BuildContext context, AddTransactionState state) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     switch (state) {
-      case AddTransactionSaved(:final transaction):
+      case AddTransactionSaved(:final transaction, :final receiptAttachFailed):
         AppHaptics.success();
+        if (receiptAttachFailed) {
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(l10n.receiptAttachFailed)));
+        }
         Navigator.of(context).pop(transaction);
       case AddTransactionDeleted():
         AppHaptics.success();
@@ -175,6 +221,17 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       confirmLabel: l10n.deleteTransactionAction,
     );
     if (confirmed) unawaited(cubit.delete());
+  }
+
+  /// Opens the camera / library chooser and lets the cubit read the receipt.
+  Future<void> _scanReceipt(AddTransactionCubit cubit) {
+    _titleFocus.unfocus();
+    return choosePhotoSource(
+      context,
+      (bool fromCamera) => cubit.scanReceipt(fromCamera: fromCamera),
+      feature: PlusFeature.scan,
+      title: AppLocalizations.of(context).scanReceiptAction,
+    );
   }
 
   void _submit(AddTransactionCubit cubit) {
@@ -210,6 +267,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
         amount > 0 &&
         (isFund ? state.fundId != null : state.categoryId != null) &&
         !state.submitting &&
+        !state.scanning &&
         !exceeds;
     final bool keyboardMode = _titleFocus.hasFocus;
     final String saveLabel = cubit.isEditing
@@ -247,11 +305,33 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   ),
                   child: Column(
                     children: [
-                      ExpenseAmountDisplay(
-                        amountInput: state.amountInput,
-                        currency: currency,
-                        onTap: _titleFocus.unfocus,
+                      AppFlashHighlight(
+                        trigger: (state.scanFill?.amount ?? false)
+                            ? state.scanFill!.serial
+                            : 0,
+                        child: ExpenseAmountDisplay(
+                          amountInput: state.amountInput,
+                          currency: currency,
+                          onTap: _titleFocus.unfocus,
+                        ),
                       ),
+                      _BudgetPreviewLine(
+                        preview: state.budgetPreview,
+                        currency: currency,
+                      ),
+                      if (!cubit.isEditing &&
+                          state.type == AddTransactionType.expense) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.space1,
+                          ),
+                          child: ScanReceiptButton(
+                            scanning: state.scanning,
+                            onPressed: () => unawaited(_scanReceipt(cubit)),
+                          ),
+                        ),
+                        ReceiptScanBanner(fill: state.scanFill),
+                      ],
                       TransactionTitleField(
                         initialValue: state.note,
                         onChanged: cubit.noteChanged,
@@ -275,11 +355,26 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   state: state,
                   cubit: cubit,
                   currency: currency,
+                  dateFlash: _dateFlash(state.scanFill),
                   onReceiptTap: () => choosePhotoSource(
                     context,
                     (fromCamera) => cubit.addReceipt(fromCamera: fromCamera),
                   ),
                 ),
+                if (cubit.canThankPartner)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space6,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: ThanksTargetButton(
+                        kind: ThanksKind.transaction,
+                        targetId: cubit.prefill!.editing!.id,
+                        label: _thanksLabel(state),
+                      ),
+                    ),
+                  ),
                 if (state.receipts.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -421,6 +516,75 @@ class _Header extends StatelessWidget {
             const SizedBox(width: AppSizing.tapTarget),
         ],
       ),
+    );
+  }
+}
+
+/// Live monthly budget line shown under the amount while entering or editing
+/// an expense dated in the current calendar month.
+class _BudgetPreviewLine extends StatelessWidget {
+  const _BudgetPreviewLine({required this.preview, required this.currency});
+
+  final MonthlyBudgetPreview? preview;
+  final String currency;
+
+  String _label(AppLocalizations l10n, MonthlyBudgetPreview p) {
+    final String? category = p.categoryName;
+    if (category != null) {
+      return p.isOver
+          ? l10n.categoryBudgetPreviewOver(
+              category,
+              formatMoney(p.overBy, currency: currency),
+            )
+          : p.hasTypedAmount
+          ? l10n.categoryBudgetPreviewLeftAfter(
+              category,
+              formatMoney(p.remaining, currency: currency),
+            )
+          : l10n.categoryBudgetPreviewLeft(
+              category,
+              formatMoney(p.remaining, currency: currency),
+            );
+    }
+    return p.isOver
+        ? l10n.monthlyBudgetOverTheLimit(
+            formatMoney(p.overBy, currency: currency),
+          )
+        : p.hasTypedAmount
+        ? l10n.monthlyBudgetLeftAfterThis(
+            formatMoney(p.remaining, currency: currency),
+          )
+        : l10n.monthlyBudgetLeftThisMonth(
+            formatMoney(p.remaining, currency: currency),
+          );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final AppColorTokens c = context.colors;
+    final MonthlyBudgetPreview? p = preview;
+
+    return AnimatedSize(
+      duration: AppMotion.resolve(context, AppMotion.durationFast),
+      curve: AppMotion.easeStandard,
+      alignment: Alignment.topCenter,
+      child: p == null
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.space1),
+              child: AppTabularText(
+                _label(l10n, p),
+                key: const Key('addTransactionBudgetPreview'),
+                style: context.textStyles.caption.copyWith(
+                  color: switch (p.tone) {
+                    MonthlyBudgetTone.normal => c.textMuted,
+                    MonthlyBudgetTone.warning => c.warning,
+                    MonthlyBudgetTone.over => c.negative,
+                  },
+                ),
+              ),
+            ),
     );
   }
 }

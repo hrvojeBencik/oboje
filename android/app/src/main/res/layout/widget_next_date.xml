@@ -83,7 +83,9 @@
             android:id="@+id/countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="26dp"
             android:background="@drawable/widget_pill"
+            android:ellipsize="end"
             android:fontFamily="@font/schibsted_grotesk"
             android:includeFontPadding="false"
             android:maxLines="1"
@@ -92,7 +94,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
             android:textColor="@color/widget_on_cobalt"
-            android:textSize="12sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -111,7 +113,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="2"
                 android:textColor="@color/widget_text"
-                android:textSize="17sp"
+                android:textSize="16.5sp"
                 android:textStyle="bold" />
 
             <LinearLayout style="@style/WidgetRow">
@@ -126,8 +128,39 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/location_row"
+                android:id="@+id/time_row"
                 style="@style/WidgetRow">
+
+                <ImageView
+                    style="@style/WidgetDetailIcon"
+                    android:src="@drawable/ic_widget_clock" />
+
+                <TextView
+                    android:id="@+id/time_line"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/schibsted_grotesk"
+                    android:maxLines="1"
+                    android:textColor="@color/widget_text_muted"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:id="@+id/personal_icon"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_widget_person"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/location_row"
+                style="@style/WidgetRow"
+                android:visibility="gone">
 
                 <ImageView
                     style="@style/WidgetDetailIcon"

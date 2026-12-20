@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/l10n/app_localizations.dart';
 import 'package:oboje_app/core/theme/app_theme.dart';
 import 'package:oboje_app/features/finance/domain/entities/month_summary.dart';
+import 'package:oboje_app/features/finance/domain/monthly_budget.dart';
 import 'package:oboje_app/features/home/presentation/widgets/home_spend_hero.dart';
 import 'package:oboje_app/shared/widgets/app_amount_text.dart';
 
@@ -11,6 +12,7 @@ Future<void> _pump(
   MonthSummary summary, {
   Locale locale = const Locale('en'),
   VoidCallback? onTap,
+  MonthlyBudget? budget,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -19,7 +21,12 @@ Future<void> _pump(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: HomeSpendHero(summary: summary, currency: 'EUR', onTap: onTap),
+        body: HomeSpendHero(
+          summary: summary,
+          currency: 'EUR',
+          onTap: onTap,
+          budget: budget,
+        ),
       ),
     ),
   );
@@ -30,6 +37,52 @@ Finder _amount(String text) =>
     find.byWidgetPredicate((Widget w) => w is AppAmountText && w.text == text);
 
 void main() {
+  final MonthSummary november = MonthSummary(
+    month: DateTime(2026, 11),
+    spend: 30000,
+    income: 0,
+    expenseCount: 3,
+  );
+
+  testWidgets('without a monthly limit there is no budget line', (
+    tester,
+  ) async {
+    await _pump(tester, november);
+    expect(find.byKey(const Key('homeSpendHeroBudget')), findsNothing);
+  });
+
+  testWidgets('with a monthly limit it shows what is left of it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      november,
+      budget: MonthlyBudget(
+        month: DateTime(2026, 11),
+        limit: 50000,
+        spent: 30000,
+        daysLeft: 10,
+      ),
+    );
+    expect(find.byKey(const Key('homeSpendHeroBudget')), findsOneWidget);
+    expect(find.text('€200,00 left'), findsOneWidget);
+    expect(find.text('of €500,00'), findsOneWidget);
+  });
+
+  testWidgets('over the monthly limit it says by how much', (tester) async {
+    await _pump(
+      tester,
+      november,
+      budget: MonthlyBudget(
+        month: DateTime(2026, 11),
+        limit: 20000,
+        spent: 30000,
+        daysLeft: 10,
+      ),
+    );
+    expect(find.text('€100,00 over'), findsOneWidget);
+  });
+
   testWidgets('names the month, the total and the expense count', (
     tester,
   ) async {

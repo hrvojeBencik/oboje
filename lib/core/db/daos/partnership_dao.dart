@@ -20,7 +20,7 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
 
   /// [userId]'s current (pending or active) partnership, live — the
   /// newest by `createdAt`, same pick `SupabasePartnershipRepository
-  /// .watchCurrent`'s `_pickCurrent` makes remotely. Archived partnerships
+  /// .watchCurrent`'s `pickCurrentPartnership` makes remotely. Archived partnerships
   /// never count as "current". Used by `SessionCubit` to derive its
   /// landing state from Drift alone, before any remote read answers.
   Stream<PartnershipRow?> watchActiveForUser(String userId) {
@@ -68,7 +68,9 @@ class PartnershipDao extends DatabaseAccessor<AppDatabase>
         !row.updatedAt.isAfter(existing.updatedAt)) {
       return;
     }
-    await into(partnerships).insertOnConflictUpdate(row);
+    // `toCompanion(false)` keeps explicit `null` values (e.g. clearing
+    // `monthlyBudgetCents` or `archivedAt`) instead of omitting them on update.
+    await into(partnerships).insertOnConflictUpdate(row.toCompanion(false));
   }
 
   /// Writes [c] and enqueues an upsert of the resulting row.

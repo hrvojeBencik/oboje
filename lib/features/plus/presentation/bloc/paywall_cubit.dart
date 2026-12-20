@@ -1,16 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/analytics/analytics.dart';
+import '../../../../core/plus/plus_feature.dart';
 import '../../../../core/plus/purchase_service.dart';
 import 'paywall_state.dart';
-import '../../../../core/analytics/analytics.dart';
 
 /// Drives the paywall: the plans from the [PurchaseService], which one is
 /// selected, and the outcome of a purchase or restore. It never grants
 /// Plus itself; the entitlement arrives through the partnership row.
 class PaywallCubit extends Cubit<PaywallState> {
-  PaywallCubit(this._service) : super(const PaywallState());
+  PaywallCubit(this._service, {this.feature}) : super(const PaywallState());
 
   final PurchaseService _service;
+
+  /// The feature whose gate opened the paywall, or `null` for a general open.
+  final PlusFeature? feature;
 
   Future<void> load() async {
     if (!_service.isAvailable) {
@@ -54,16 +58,21 @@ class PaywallCubit extends Cubit<PaywallState> {
     if (!state.available || state.busy) return;
     emit(state.copyWith(busy: true, notice: null));
     final String product = state.selected;
+    final String featureName = feature?.name ?? 'none';
     Analytics.track(
       AnalyticsEvent.purchaseStarted,
-      props: <String, Object?>{'product': product},
+      props: <String, Object?>{'product': product, 'feature': featureName},
     );
     final PurchaseOutcome outcome = await _run(
       () => _service.purchase(product),
     );
     Analytics.track(
       AnalyticsEvent.purchaseResult,
-      props: <String, Object?>{'product': product, 'outcome': outcome.name},
+      props: <String, Object?>{
+        'product': product,
+        'outcome': outcome.name,
+        'feature': featureName,
+      },
     );
     if (isClosed) return;
     emit(

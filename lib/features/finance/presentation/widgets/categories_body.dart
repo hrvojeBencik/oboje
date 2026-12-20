@@ -26,9 +26,11 @@ class CategoriesBody extends StatelessWidget {
             child: CircularProgressIndicator(),
           ),
           CategoriesError() => Center(child: Text(l10n.genericError)),
-          CategoriesLoaded(:final categories) => _CategoriesList(
-            categories: categories,
-          ),
+          CategoriesLoaded(:final categories, :final spentByCategory) =>
+            _CategoriesList(
+              categories: categories,
+              spentByCategory: spentByCategory,
+            ),
         };
       },
     );
@@ -36,9 +38,13 @@ class CategoriesBody extends StatelessWidget {
 }
 
 class _CategoriesList extends StatelessWidget {
-  const _CategoriesList({required this.categories});
+  const _CategoriesList({
+    required this.categories,
+    required this.spentByCategory,
+  });
 
   final List<Category> categories;
+  final Map<String, int> spentByCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -56,20 +62,30 @@ class _CategoriesList extends StatelessWidget {
       children: [
         AppSectionHeader(title: l10n.kindExpense),
         const SizedBox(height: AppSpacing.space2),
-        _CategoryGroupCard(categories: expense),
+        _CategoryGroupCard(
+          categories: expense,
+          spentByCategory: spentByCategory,
+        ),
         const SizedBox(height: AppSpacing.space6),
         AppSectionHeader(title: l10n.kindIncome),
         const SizedBox(height: AppSpacing.space2),
-        _CategoryGroupCard(categories: income),
+        _CategoryGroupCard(
+          categories: income,
+          spentByCategory: spentByCategory,
+        ),
       ],
     );
   }
 }
 
 class _CategoryGroupCard extends StatelessWidget {
-  const _CategoryGroupCard({required this.categories});
+  const _CategoryGroupCard({
+    required this.categories,
+    required this.spentByCategory,
+  });
 
   final List<Category> categories;
+  final Map<String, int> spentByCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +95,11 @@ class _CategoryGroupCard extends StatelessWidget {
       child: Column(
         children: [
           for (int i = 0; i < count; i++)
-            CategoryRow(category: categories[i], showDivider: i < count - 1),
+            CategoryRow(
+              category: categories[i],
+              spentMinor: spentByCategory[categories[i].id] ?? 0,
+              showDivider: i < count - 1,
+            ),
         ],
       ),
     );

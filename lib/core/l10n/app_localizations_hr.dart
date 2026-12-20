@@ -371,7 +371,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String pairingInviteMessage(String appName, String code) {
-    return 'Pridruži mi se na aplikaciji $appName! Instaliraj aplikaciju, odaberi „Imam kod” i unesi $code.';
+    return 'Pridruži mi se na aplikaciji $appName! Preuzmi je ovdje: https://oboje.app/get\nZatim odaberi „Imam kod” i unesi $code.';
   }
 
   @override
@@ -521,6 +521,132 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsPhoneCalendarsNone => 'Na ovom mobitelu nema kalendara.';
 
   @override
+  String get phoneExport => 'Dodaj događaje iz Oboje u moj kalendar';
+
+  @override
+  String get phoneExportHint =>
+      'Tvoji se događaji pojavljuju u kalendaru na mobitelu i usklađuju u oba smjera.';
+
+  @override
+  String get phoneExportExplainerTitle =>
+      'Tvoji događaji iz Oboje, u tvom kalendaru';
+
+  @override
+  String get phoneExportExplainerShared =>
+      'Oboje dodaje vaše zajedničke događaje i tvoje „samo ja” događaje u kalendar na ovom mobitelu. Partnerovi „samo ja” događaji ostaju privatni.';
+
+  @override
+  String get phoneExportExplainerBothWays =>
+      'Promijeni naslov, vrijeme ili mjesto ondje i Oboje to ažurira za vas dvoje. Obrišeš li događaj ondje, briše se i u Oboje, a imaš trenutak da to poništiš.';
+
+  @override
+  String get phoneExportExplainerOff =>
+      'Isključi kad god želiš i Oboje će ukloniti svoje događaje iz tvog kalendara.';
+
+  @override
+  String get phoneExportContinue => 'Nastavi';
+
+  @override
+  String get phoneExportPickTitle => 'Odaberi kalendar';
+
+  @override
+  String get phoneExportNewCalendar => 'Novi kalendar „Oboje”';
+
+  @override
+  String get phoneExportNewCalendarHint =>
+      'Drži događaje iz Oboje na jednom mjestu';
+
+  @override
+  String get phoneExportNewCalendarLocal => 'Samo na ovom mobitelu';
+
+  @override
+  String get phoneExportUseCalendar => 'Koristi ovaj kalendar';
+
+  @override
+  String get phoneExportCreateFailed =>
+      'Ovaj mobitel nije mogao napraviti novi kalendar. Odaberi jedan od svojih.';
+
+  @override
+  String get phoneExportUnavailable =>
+      'U taj kalendar ne mogu se dodavati događaji. Odaberi drugi.';
+
+  @override
+  String get phoneExportAccountLocal => 'Na ovom mobitelu';
+
+  @override
+  String get phoneExportAccountOther => 'Ostalo';
+
+  @override
+  String phoneExportStatus(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja',
+      few: '$count događaja',
+      one: '$count događaj',
+    );
+    return 'Kalendar: $name · $_temp0';
+  }
+
+  @override
+  String phoneExportSynced(String time) {
+    return 'usklađeno $time';
+  }
+
+  @override
+  String get phoneExportSyncing => 'Usklađivanje…';
+
+  @override
+  String get phoneExportSyncNow => 'Uskladi sada';
+
+  @override
+  String get phoneExportChangeHint => 'Odaberi drugi kalendar';
+
+  @override
+  String get phoneExportPausedMassDelete =>
+      'Pauzirano: puno događaja iz Oboje odjednom je nestalo iz tvog kalendara. U Oboje ništa nije obrisano.';
+
+  @override
+  String get phoneExportPausedCalendarMissing =>
+      'Pauzirano: kalendar koji je Oboje koristio više ne postoji. Odaberi drugi za nastavak.';
+
+  @override
+  String get phoneExportPausedPermission =>
+      'Pauzirano: Oboje više ne može pristupiti tvom kalendaru.';
+
+  @override
+  String get phoneExportResume => 'Vrati ih';
+
+  @override
+  String get phoneExportChooseCalendar => 'Odaberi kalendar';
+
+  @override
+  String get phoneExportAllowAccess => 'Dopusti pristup';
+
+  @override
+  String get phoneExportPlusLapsed =>
+      'Čeka se Plus. Tvoji događaji ostaju u kalendaru kakvi jesu.';
+
+  @override
+  String get phoneExportNeedsAccess =>
+      'Oboje treba puni pristup tvojim kalendarima da bi dodavao događaje. Možeš ga dopustiti u postavkama mobitela.';
+
+  @override
+  String get phoneExportRemoved =>
+      'Događaji iz Oboje uklonjeni su iz tvog kalendara.';
+
+  @override
+  String phoneExportDeletedInPhone(String title) {
+    return '„$title” je obrisan u kalendaru na mobitelu';
+  }
+
+  @override
+  String get phoneExportBannerTitle => 'Usklađivanje kalendara pauzirano';
+
+  @override
+  String get phoneExportBannerReview => 'Pogledaj';
+
+  @override
   String get fromYourPhone => 'S tvog mobitela';
 
   @override
@@ -589,7 +715,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner se vraća u svoj osobni prostor. Ono što ste dijelili ostaje pohranjeno bez tvog imena, ali ga aplikacija više ne prikazuje.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
+    return 'Time se trajno brišu tvoj račun za $appName i tvoj profil te se odjavljuješ sa svih uređaja. Ovo se ne može poništiti.\n\nTvoj partner zadržava prostor koji ste dijelili, sa svim vašim popisima, novcem i datumima, kao svoj. Sve što je bilo samo tvoje briše se.\n\nPromjene koje još nisu sinkronizirane mogu se izgubiti.';
   }
 
   @override
@@ -1400,6 +1526,7 @@ class AppLocalizationsHr extends AppLocalizations {
       other: '$days dana',
       few: '$days dana',
       one: '$days dan',
+      zero: 'Danas',
     );
     return 'ISTAKNUTO · $_temp0';
   }
@@ -1517,6 +1644,15 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get partnerJoinedGeneric => 'Tvoj partner je tu';
+
+  @override
+  String partnerDeletedAccount(String name) {
+    return 'Račun osobe $name je izbrisan. Tvoji popisi, novac i datumi i dalje su ovdje.';
+  }
+
+  @override
+  String get partnerDeletedAccountGeneric =>
+      'Račun tvog partnera je izbrisan. Tvoji popisi, novac i datumi i dalje su ovdje.';
 
   @override
   String get pinHintTitle => 'Istakni događaj';
@@ -2005,10 +2141,10 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusBenefitPhotos => 'Fotografije uz stavke i računi';
 
   @override
-  String get plusBenefitBudgets => 'Budžeti lista';
+  String get plusBenefitBudgets => 'Budžeti za popise i kategorije';
 
   @override
-  String get plusBenefitOverview => 'Mjesečni pregled potrošnje';
+  String get plusBenefitOverview => 'Pregled potrošnje, trendovi i izvoz u CSV';
 
   @override
   String get plusBenefitGoals => 'Više od jednog cilja štednje';
@@ -2017,7 +2153,8 @@ class AppLocalizationsHr extends AppLocalizations {
   String get plusBenefitWidgets => 'Widgeti na početnom zaslonu';
 
   @override
-  String get plusBenefitPhoneCalendars => 'Kalendari s telefona';
+  String get plusBenefitPhoneCalendars =>
+      'Dvosmjerna sinkronizacija s kalendarom na mobitelu';
 
   @override
   String get plusBenefitAppIcons => 'Alternativne ikone aplikacije';
@@ -2112,4 +2249,910 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get widgetLocked => 'Otključaj uz Oboje Plus';
+
+  @override
+  String get monthlyBudgetTitle => 'Budžet za ovaj mjesec';
+
+  @override
+  String get monthlyBudgetEmptyPrompt => 'Postavi mjesečni limit';
+
+  @override
+  String get monthlyBudgetSheetTitle => 'Mjesečni limit';
+
+  @override
+  String get monthlyBudgetRemove => 'Ukloni limit';
+
+  @override
+  String monthlyBudgetOfLimit(String limit) {
+    return 'od $limit';
+  }
+
+  @override
+  String monthlyBudgetLeft(String amount) {
+    return 'još $amount';
+  }
+
+  @override
+  String monthlyBudgetOver(String amount) {
+    return '$amount previše';
+  }
+
+  @override
+  String monthlyBudgetDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count dana',
+      few: 'Još $count dana',
+      one: 'Još $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthlyBudgetPerDay(String amount) {
+    return '≈ $amount dnevno';
+  }
+
+  @override
+  String monthlyBudgetLeftThisMonth(String amount) {
+    return 'Još $amount ovaj mjesec';
+  }
+
+  @override
+  String monthlyBudgetLeftAfterThis(String amount) {
+    return 'Još $amount nakon ovoga';
+  }
+
+  @override
+  String monthlyBudgetOverTheLimit(String amount) {
+    return '$amount preko limita';
+  }
+
+  @override
+  String get monthlyBudgetOffline =>
+      'Nisi na mreži. Poveži se s internetom da promijeniš mjesečni limit.';
+
+  @override
+  String monthlyBudgetSemantics(String spent, String limit, String status) {
+    return 'Budžet za ovaj mjesec: potrošeno $spent od $limit, $status';
+  }
+
+  @override
+  String get settingsAboutSection => 'O APLIKACIJI';
+
+  @override
+  String get whatsNewTitle => 'Što je novo';
+
+  @override
+  String whatsNewSheetTitle(String version) {
+    return 'Što je novo u $version';
+  }
+
+  @override
+  String get whatsNewGotIt => 'U redu';
+
+  @override
+  String whatsNewVersionLabel(String version) {
+    return 'Verzija $version';
+  }
+
+  @override
+  String get whatsNew110CalendarSyncTitle =>
+      'Sinkronizacija s kalendarom na mobitelu';
+
+  @override
+  String get whatsNew110CalendarSyncBody =>
+      'Zajednički događaji idu u kalendar koji odabereš, a promjene koje ondje napraviš vraćaju se u Oboje.';
+
+  @override
+  String get whatsNew110MoneyToolsTitle => 'Pametniji novac';
+
+  @override
+  String get whatsNew110MoneyToolsBody =>
+      'Budžeti po kategoriji s upozorenjem na 80 % i 100 %, trendovi kroz mjesece i izvoz u CSV.';
+
+  @override
+  String get whatsNew110ReceiptArchiveTitle => 'Arhiva računa';
+
+  @override
+  String get whatsNew110ReceiptArchiveBody =>
+      'Svi računi na jednom mjestu, uz rok garancije i podsjetnik mjesec dana prije isteka.';
+
+  @override
+  String get whatsNew110BudgetTitle => 'Mjesečni limit potrošnje';
+
+  @override
+  String get whatsNew110BudgetBody =>
+      'Postavi mjesečni limit u Novcu i odmah vidi koliko je ostalo dok dodaješ troškove.';
+
+  @override
+  String get whatsNew110ReceiptTitle => 'Skeniraj račune';
+
+  @override
+  String get whatsNew110ReceiptBody =>
+      'Fotografiraj račun pa ćemo ispuniti iznos i datum, a slika ostaje uz trošak.';
+
+  @override
+  String get whatsNew110ScanListTitle => 'Skeniraj popis za kupovinu';
+
+  @override
+  String get whatsNew110ScanListBody =>
+      'Fotografiraj rukom pisani popis i njegove će se stavke dodati u tvoj popis.';
+
+  @override
+  String get whatsNew110CalendarWidgetsTitle => 'Widgeti za kalendar';
+
+  @override
+  String get whatsNew110CalendarWidgetsBody =>
+      'Sljedeći datum na malom widgetu ili nadolazeći tjedan na većem.';
+
+  @override
+  String get whatsNew110WeeklyCheckInTitle => 'Tjedni pregled';
+
+  @override
+  String get whatsNew110WeeklyCheckInBody =>
+      'Kratak pogled na vaš zajednički tjedan, svake nedjelje.';
+
+  @override
+  String get whatsNew110MomentsTitle => 'Male zahvale i mjesečni sažetak';
+
+  @override
+  String get whatsNew110MomentsBody =>
+      'Pošalji malu zahvalu i podsjeti se zajedničkih trenutaka u mjesečnom sažetku.';
+
+  @override
+  String get whatsNew110CalendarFixesTitle => 'Popravci kalendara';
+
+  @override
+  String get whatsNew110CalendarFixesBody =>
+      'Događaji čuvaju datum koji odabereš, a odbrojavanja su točna.';
+
+  @override
+  String get widgetNothingPlanned => 'Ništa nije planirano';
+
+  @override
+  String get widgetAddDateHint => 'Dodaj datum';
+
+  @override
+  String get thanksAction => 'Hvala';
+
+  @override
+  String get thanksDone => 'Zahvaljeno';
+
+  @override
+  String activityThankedYou(String name, String what) {
+    return '$name: zahvala za „$what”';
+  }
+
+  @override
+  String activityThankedYouPlain(String name) {
+    return '$name ti zahvaljuje';
+  }
+
+  @override
+  String get notifThanks => 'Zahvale';
+
+  @override
+  String recapTitleTogether(String month) {
+    return 'Vaš $month zajedno';
+  }
+
+  @override
+  String recapTitleSolo(String month) {
+    return 'Tvoj $month';
+  }
+
+  @override
+  String get recapCardSubtitle => 'Pogledajte kako je prošlo';
+
+  @override
+  String get recapCardSubtitleSolo => 'Pogledaj kako je prošlo';
+
+  @override
+  String get recapDismiss => 'Sakrij pregled';
+
+  @override
+  String get recapIntroBody => 'Pogled unatrag samo za vas dvoje.';
+
+  @override
+  String get recapIntroBodySolo => 'Pogled unatrag samo za tebe.';
+
+  @override
+  String recapDatesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'termina u kalendaru',
+      one: 'termin u kalendaru',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapTickedLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'označenih stavki',
+      few: 'označene stavke',
+      one: 'označena stavka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapListsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'dovršenih popisa',
+      few: 'dovršena popisa',
+      one: 'dovršen popis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recapSpentTogether => 'potrošeno zajedno';
+
+  @override
+  String get recapSpent => 'potrošeno';
+
+  @override
+  String get recapWhereItWent => 'Na što je otišlo';
+
+  @override
+  String recapChangeLess(int percent) {
+    return '$percent% manje nego prethodni mjesec';
+  }
+
+  @override
+  String recapChangeMore(int percent) {
+    return '$percent% više nego prethodni mjesec';
+  }
+
+  @override
+  String get recapChangeSame => 'Otprilike kao i prethodni mjesec';
+
+  @override
+  String recapGoalAt(String name, int percent) {
+    return '$name: $percent% ostvareno';
+  }
+
+  @override
+  String recapGoalSaved(String amount) {
+    return '$amount ušteđeno u mjesecu';
+  }
+
+  @override
+  String recapGoalReached(String name) {
+    return 'Cilj postignut: $name';
+  }
+
+  @override
+  String recapThanksLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'zahvala razmijenjeno',
+      few: 'zahvale razmijenjene',
+      one: 'zahvala razmijenjena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recapHighlightBusiestWeek(String range) {
+    return 'Najživlji tjedan bio je $range';
+  }
+
+  @override
+  String recapHighlightTopList(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki',
+      few: '$count stavke',
+      one: '$count stavka',
+    );
+    return 'Najviše označeno: $name ($_temp0)';
+  }
+
+  @override
+  String get recapYou => 'Ti';
+
+  @override
+  String get recapDone => 'Gotovo';
+
+  @override
+  String get goalCelebrationTitle => 'Cilj postignut!';
+
+  @override
+  String goalCelebrationBody(String name) {
+    return 'Zajedno ste ostvarili cilj: $name.';
+  }
+
+  @override
+  String goalCelebrationBodySolo(String name) {
+    return 'Ostvaren cilj: $name.';
+  }
+
+  @override
+  String get goalCelebrationButton => 'Odlično';
+
+  @override
+  String get checkinCardTitle => 'Vaš tjedan zajedno';
+
+  @override
+  String get checkinCardTitleSolo => 'Tvoj tjedan';
+
+  @override
+  String get checkinCardBody =>
+      'Pogledaj tjedan iza sebe i onaj pred sobom. Treba samo dvije minute.';
+
+  @override
+  String get checkinCardAction => 'Započni';
+
+  @override
+  String get checkinSkip => 'Preskoči';
+
+  @override
+  String get checkinLoadError =>
+      'Nije bilo moguće sastaviti tvoj tjedan. Pokušaj ponovno za trenutak.';
+
+  @override
+  String get checkinSectionGoals => 'Ciljevi štednje';
+
+  @override
+  String get checkinWeekHeadline => 'Evo vašeg tjedna zajedno';
+
+  @override
+  String get checkinWeekHeadlineSolo => 'Evo tvog tjedna';
+
+  @override
+  String checkinEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count događaja',
+      few: '$count događaja',
+      one: '$count događaj',
+    );
+    return '$_temp0 u kalendaru';
+  }
+
+  @override
+  String checkinMore(int count) {
+    return '+$count više';
+  }
+
+  @override
+  String checkinTicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stavki označeno',
+      few: '$count stavke označene',
+      one: '$count stavka označena',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinTickedSplit(int me, int partner, String name) {
+    return 'Ti: $me · $name: $partner';
+  }
+
+  @override
+  String checkinAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novih stavki dodano',
+      few: '$count nove stavke dodane',
+      one: '$count nova stavka dodana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkinMoneyHeadline(String amount) {
+    return '$amount potrošeno ovaj tjedan';
+  }
+
+  @override
+  String checkinMoneyExpenses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count troškova',
+      few: '$count troška',
+      one: '$count trošak',
+    );
+    return 'kroz $_temp0';
+  }
+
+  @override
+  String checkinMoneyTop(String category, String amount) {
+    return 'Najveća kategorija: $category ($amount)';
+  }
+
+  @override
+  String checkinBudgetLeft(String amount, String month, String perDay) {
+    return '$month: još $amount do kraja mjeseca, ≈ $perDay dnevno';
+  }
+
+  @override
+  String checkinBudgetLeftOnly(String amount, String month) {
+    return '$month: još $amount do kraja mjeseca';
+  }
+
+  @override
+  String checkinBudgetOver(String amount, String month) {
+    return '$month: $amount preko limita';
+  }
+
+  @override
+  String checkinBudgetUsedUp(String month) {
+    return '$month: limit je potrošen';
+  }
+
+  @override
+  String get checkinGoalsHeadline => 'Kako napreduju tvoji ciljevi';
+
+  @override
+  String checkinGoalDelta(String amount) {
+    return '$amount ovaj tjedan';
+  }
+
+  @override
+  String checkinGoalProgress(int percent) {
+    return '$percent % postignuto';
+  }
+
+  @override
+  String get checkinGoalReached => 'Cilj postignut';
+
+  @override
+  String get checkinGoalCrossed => 'Postignut ovaj tjedan';
+
+  @override
+  String get checkinAheadHeadline => 'Pogled na idući tjedan';
+
+  @override
+  String get checkinAheadEvents => 'Događaji';
+
+  @override
+  String get checkinAheadPayments => 'Predstojeća plaćanja';
+
+  @override
+  String get checkinAheadItems => 'Stavke s rokom';
+
+  @override
+  String get checkinQuietTitle => 'Miran tjedan';
+
+  @override
+  String get checkinQuietBody =>
+      'Nema puno toga za izvijestiti, i to je sasvim u redu. Uživaj u miru.';
+
+  @override
+  String get checkinDoneTitle => 'Sve je pregledano';
+
+  @override
+  String get checkinDoneBody => 'Vidimo se iduće nedjelje.';
+
+  @override
+  String get checkinNotificationTitle => 'Vaš zajednički tjedan je spreman';
+
+  @override
+  String get checkinNotificationTitleSolo => 'Tvoj tjedan je spreman';
+
+  @override
+  String get checkinNotificationBody =>
+      'Odvoji dvije minute za pogled unazad i unaprijed.';
+
+  @override
+  String get notifWeeklyCheckin => 'Tjedni pregled nedjeljom';
+
+  @override
+  String get plusBenefitScan => 'Skeniranje računa i popisa';
+
+  @override
+  String get plusBenefitReceipts => 'Arhiva računa i podsjetnici za garanciju';
+
+  @override
+  String get scanReceiptAction => 'Skeniraj račun';
+
+  @override
+  String get scanListAction => 'Skeniraj popis';
+
+  @override
+  String get scanReading => 'Čitam…';
+
+  @override
+  String get scanReceiptFilledBoth =>
+      'Iznos i datum popunjeni su s računa. Provjeri ih prije spremanja.';
+
+  @override
+  String get scanReceiptFilledAmount =>
+      'Iznos je popunjen s računa. Provjeri ga prije spremanja.';
+
+  @override
+  String get scanReceiptNoTotal =>
+      'Na računu nismo pronašli ukupni iznos. Upiši ga ručno; slika ostaje uz trošak.';
+
+  @override
+  String get scanListNoItems =>
+      'Na slici nismo pronašli nijednu stavku. Pokušaj s jasnijom slikom.';
+
+  @override
+  String get scanListReviewTitle => 'Pronađene stavke';
+
+  @override
+  String get scanListReviewHint => 'Uredi ili odznači sve što ti ne treba.';
+
+  @override
+  String scanListAddItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodaj $count stavki',
+      few: 'Dodaj $count stavke',
+      one: 'Dodaj $count stavku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scanFeedbackQuestion => 'Je li skeniranje uspjelo?';
+
+  @override
+  String get scanFeedbackThanks => 'Hvala na povratnoj informaciji!';
+
+  @override
+  String get scanFeedbackGood => 'Da, točno je';
+
+  @override
+  String get scanFeedbackBad => 'Ne, nije točno';
+
+  @override
+  String get scanFeedbackAddComment => 'Dodaj komentar';
+
+  @override
+  String get scanFeedbackEditComment => 'Uredi komentar';
+
+  @override
+  String get scanFeedbackCommentTitle => 'Reci nam više';
+
+  @override
+  String get scanFeedbackCommentHint =>
+      'Što je bilo dobro ili loše? Trgovina, rukopis, jezik…';
+
+  @override
+  String get scanFeedbackSend => 'Pošalji';
+
+  @override
+  String get receiptAttachFailed =>
+      'Spremljeno, ali slika računa nije mogla biti priložena.';
+
+  @override
+  String get receiptPhotoLoadFailed =>
+      'Slika se nije mogla učitati. Provjeri vezu i pokušaj ponovno.';
+
+  @override
+  String get receiptsTitle => 'Računi';
+
+  @override
+  String get receiptsSearchHint => 'Pretraži račune';
+
+  @override
+  String get receiptsAllMonths => 'Svi mjeseci';
+
+  @override
+  String get receiptsMonthPickerTitle => 'Filtriraj po mjesecu';
+
+  @override
+  String get receiptsEmptyTitle => 'Još nema računa';
+
+  @override
+  String get receiptsEmptyBody =>
+      'Slike koje priložiš troškovima ili snimiš skeniranjem računa pojavit će se ovdje.';
+
+  @override
+  String get receiptsFilteredEmptyTitle => 'Nema odgovarajućih računa';
+
+  @override
+  String get receiptsFilteredEmptyBody =>
+      'Pokušaj očistiti pretragu ili filtre.';
+
+  @override
+  String get receiptsClearFilters => 'Očisti filtre';
+
+  @override
+  String get receiptsOpenExpense => 'Otvori trošak';
+
+  @override
+  String get warrantiesTitle => 'Garancije';
+
+  @override
+  String allWarrantiesRow(int count) {
+    return 'Sve garancije ($count)';
+  }
+
+  @override
+  String get allWarrantiesTitle => 'Sve garancije';
+
+  @override
+  String get warrantiesActiveSection => 'Aktivne';
+
+  @override
+  String get warrantiesExpiredSection => 'Istekle';
+
+  @override
+  String get warrantyEndsToday => 'Istječe danas';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count dana',
+      few: 'Još $count dana',
+      one: 'Još $count dan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count mjeseci',
+      few: 'Još $count mjeseca',
+      one: 'Još $count mjesec',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYearsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Još $count godina',
+      few: 'Još $count godine',
+      one: 'Još $count godina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyExpired => 'Istekla';
+
+  @override
+  String get warrantyChip => 'Garancija';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Garancija do $date';
+  }
+
+  @override
+  String get warrantyPickerTitle => 'Garancija';
+
+  @override
+  String get warrantyPreset1Year => '1 godina';
+
+  @override
+  String get warrantyPreset2Years => '2 godine';
+
+  @override
+  String get warrantyPreset3Years => '3 godine';
+
+  @override
+  String get warrantyPickDate => 'Odaberi datum';
+
+  @override
+  String get warrantyRemove => 'Ukloni garanciju';
+
+  @override
+  String get warrantyNotificationTitle => 'Garancija uskoro istječe';
+
+  @override
+  String warrantyNotificationBody(String title, String date) {
+    return 'Garancija za $title istječe $date';
+  }
+
+  @override
+  String get categoryActionRename => 'Preimenuj';
+
+  @override
+  String get categoryActionSetBudget => 'Postavi mjesečni budžet';
+
+  @override
+  String get categoryActionEditBudget => 'Uredi mjesečni budžet';
+
+  @override
+  String get categoryActionDelete => 'Obriši';
+
+  @override
+  String categoryBudgetSheetTitle(String category) {
+    return 'Budžet za $category';
+  }
+
+  @override
+  String get categoryBudgetRemove => 'Ukloni budžet';
+
+  @override
+  String get categoryBudgetsTitle => 'Budžeti po kategorijama';
+
+  @override
+  String get categoryBudgetsSeeAll => 'Prikaži sve';
+
+  @override
+  String categoryBudgetPreviewLeft(String category, String amount) {
+    return '$category: preostalo $amount ovaj mjesec';
+  }
+
+  @override
+  String categoryBudgetPreviewLeftAfter(String category, String amount) {
+    return '$category: preostaje $amount nakon ovoga';
+  }
+
+  @override
+  String categoryBudgetPreviewOver(String category, String amount) {
+    return '$category: prekoračeno za $amount';
+  }
+
+  @override
+  String get categoryBudgetAlertTitle => 'Upozorenje za budžet';
+
+  @override
+  String categoryBudgetAlert80(String category) {
+    return '$category: iskorišteno 80 % mjesečnog budžeta';
+  }
+
+  @override
+  String categoryBudgetAlert100(String category) {
+    return '$category: dosegnuto 100 % mjesečnog budžeta';
+  }
+
+  @override
+  String get notifBudgetAlerts => 'Upozorenja za budžet';
+
+  @override
+  String get trendsTitle => 'Trendovi';
+
+  @override
+  String get trendsRange6 => '6 mjeseci';
+
+  @override
+  String get trendsRange12 => '12 mjeseci';
+
+  @override
+  String get trendsAllCategories => 'Sve';
+
+  @override
+  String trendsMoreThanAverage(String amount, int months) {
+    return '$amount više od $months-mjesečnog prosjeka';
+  }
+
+  @override
+  String trendsLessThanAverage(String amount, int months) {
+    return '$amount manje od $months-mjesečnog prosjeka';
+  }
+
+  @override
+  String trendsSameAsAverage(int months) {
+    return 'Točno na $months-mjesečnom prosjeku';
+  }
+
+  @override
+  String trendsAverageLabel(String amount) {
+    return 'Prosj. $amount';
+  }
+
+  @override
+  String trendsEmptyCaption(int months) {
+    return 'Nema troškova u zadnjih $months mjeseci';
+  }
+
+  @override
+  String trendsBarSemantics(String month, String amount) {
+    return '$month: $amount';
+  }
+
+  @override
+  String get exportTransactionsAction => 'Izvezi transakcije';
+
+  @override
+  String get exportRangeThisMonth => 'Ovaj mjesec';
+
+  @override
+  String get exportRangeLast3Months => 'Zadnja 3 mjeseca';
+
+  @override
+  String get exportRangeThisYear => 'Ova godina';
+
+  @override
+  String get exportRangeEverything => 'Sve';
+
+  @override
+  String get exportFailed =>
+      'Nije moguće stvoriti datoteku za izvoz. Pokušaj ponovno.';
+
+  @override
+  String get csvColDate => 'Datum';
+
+  @override
+  String get csvColType => 'Vrsta';
+
+  @override
+  String get csvColCategory => 'Kategorija';
+
+  @override
+  String get csvColNote => 'Naziv / Bilješka';
+
+  @override
+  String get csvColAmount => 'Iznos';
+
+  @override
+  String get csvColCurrency => 'Valuta';
+
+  @override
+  String get csvColPaidBy => 'Platio/la';
+
+  @override
+  String get csvColFund => 'Fond';
+
+  @override
+  String get csvColReceipt => 'Račun';
+
+  @override
+  String get csvColWarrantyUntil => 'Garancija do';
+
+  @override
+  String get csvTypeExpense => 'Trošak';
+
+  @override
+  String get csvTypeIncome => 'Prihod';
+
+  @override
+  String get csvTypeFundDeposit => 'Uplata u fond';
+
+  @override
+  String get csvTypeFundWithdrawal => 'Isplata iz fonda';
+
+  @override
+  String get csvYes => 'Da';
+
+  @override
+  String get csvNo => 'Ne';
+
+  @override
+  String get trendsTooNewCaption => 'Trend će se popuniti kako mjeseci prolaze';
+
+  @override
+  String get phoneExportNewCalendarNotGoogle =>
+      'Ne vidi se u Google kalendaru. Za to odaberi Google kalendar ispod.';
+
+  @override
+  String phoneExportNotInGoogle(String name) {
+    return 'Događaji iz Oboje idu u „$name”, koji Google kalendar ne prikazuje. Odaberi Google kalendar da ih vidiš i tamo.';
+  }
+
+  @override
+  String get phoneExportMoveToGoogle => 'Koristi Google kalendar';
+
+  @override
+  String get calendarSyncTooltip => 'Sinkroniziraj s kalendarom';
+
+  @override
+  String get calendarSyncSheetTitle => 'Sinkronizacija kalendara';
+
+  @override
+  String get calendarSyncSheetHint =>
+      'Prikaži kalendare s mobitela u Oboje i dodaj događaje iz Oboje u Google, iCloud ili drugi kalendar na ovom mobitelu. Promjene napravljene tamo vraćaju se u Oboje.';
 }

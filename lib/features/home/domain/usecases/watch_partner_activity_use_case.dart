@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/util/clock.dart';
 import '../../../../core/util/combine_latest.dart';
+import '../../../thanks/domain/thanks_target.dart';
 import '../partner_activity.dart';
 import '../repositories/partner_activity_repository.dart';
 
@@ -30,7 +31,7 @@ class WatchPartnerActivityUseCase {
 
   Stream<List<PartnerActivity>> call() {
     final DateTime since = _clock.now().subtract(kActivityWindow);
-    return combineLatest4(
+    final Stream<List<PartnerActivity>> actions = combineLatest4(
       _repository.watchItemsAdded(since, limit: kActivitySourceLimit),
       _repository.watchItemsChecked(since, limit: kActivitySourceLimit),
       _repository.watchExpensesLogged(since, limit: kActivitySourceLimit),
@@ -40,9 +41,66 @@ class WatchPartnerActivityUseCase {
         List<PartnerActivity> checked,
         List<PartnerActivity> expenses,
         List<PartnerActivity> events,
-      ) => mergePartnerActivity([...items, ...checked, ...expenses, ...events]),
+      ) => [...items, ...checked, ...expenses, ...events],
+    );
+    return combineLatest3(
+      actions,
+      _repository.watchThanksReceived(since, limit: kActivitySourceLimit),
+      _repository.watchThankedKeys(),
+      (
+        List<PartnerActivity> actions,
+        List<PartnerActivity> thanks,
+        Set<String> thankedKeys,
+      ) => markThanked(
+        mergePartnerActivity([...actions, ...thanks]),
+        thankedKeys,
+      ),
     );
   }
+}
+
+/// What a thank-you for [a] would be about, or `null` for rows that can't
+/// be thanked (added items, a thank-you from the partner).
+({ThanksKind kind, String id, String? label})? thanksTargetOf(
+  PartnerActivity a,
+) {
+  switch (a.kind) {
+    case PartnerActivityKind.itemsChecked:
+      final String? itemId = a.itemId;
+      return itemId == null
+          ? null
+          : (kind: ThanksKind.listItems, id: itemId, label: a.listName);
+    case PartnerActivityKind.expenseLogged:
+      final String note = (a.transaction?.note ?? '').trim();
+      return (
+        kind: ThanksKind.transaction,
+        id: a.targetId,
+        label: note.isEmpty ? a.categoryName : note,
+      );
+    case PartnerActivityKind.eventAdded:
+      return (kind: ThanksKind.event, id: a.targetId, label: a.eventTitle);
+    case PartnerActivityKind.itemsAdded:
+    case PartnerActivityKind.thanked:
+      return null;
+  }
+}
+
+/// Marks the rows the user already thanked for ([thankedKeys] holds
+/// `thanksKey`s).
+List<PartnerActivity> markThanked(
+  List<PartnerActivity> rows,
+  Set<String> thankedKeys,
+) {
+  if (thankedKeys.isEmpty) return rows;
+  return [
+    for (final PartnerActivity a in rows)
+      if (thanksTargetOf(a) case final target?)
+        a.copyWith(
+          thanked: thankedKeys.contains(thanksKey(target.kind, target.id)),
+        )
+      else
+        a,
+  ];
 }
 
 /// Sorts [all] newest first, collapses each burst of `itemsAdded` (and, separately,

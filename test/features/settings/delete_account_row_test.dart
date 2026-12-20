@@ -59,7 +59,7 @@ void main() {
 
     expect(find.text('Delete your account?'), findsOneWidget);
     expect(
-      find.textContaining('Your partner goes back to their own space'),
+      find.textContaining('Your partner keeps the space you shared'),
       findsOneWidget,
     );
     expect(find.textContaining('Oboje account'), findsOneWidget);

@@ -6,13 +6,16 @@ import 'package:injectable/injectable.dart';
 
 import '../../../../core/db/converters.dart' show RepeatRule;
 import '../../../../core/db/date_only.dart';
+import '../../../../core/session/current_partnership.dart';
 import '../../../../core/util/undo_snackbar.dart';
 import '../../../../core/util/clock.dart';
+import '../../data/phone_sync/phone_calendar_link_store.dart';
 import '../../domain/agenda_group.dart';
 import '../../domain/device_calendar_source.dart';
 import '../../domain/device_events.dart';
 import '../../domain/entities/event.dart';
 import '../../domain/event_occurrences.dart';
+import '../../domain/phone_sync/phone_event_mapping.dart';
 import '../../domain/usecases/delete_event_use_case.dart';
 import '../../domain/usecases/set_pinned_use_case.dart';
 import '../../domain/usecases/watch_past_events_use_case.dart';
@@ -30,7 +33,9 @@ import 'device_calendar_cubit.dart';
 /// Events from the phone's own calendars (Settings > Phone calendars) are
 /// read through [DeviceEventsCache], only for the months on show, and
 /// merged in for display. They never touch the repository, so they are
-/// never stored, synced, reminded or counted down.
+/// never stored, synced, reminded or counted down. The calendar Oboje
+/// exports to, and Oboje's copies in any other calendar, are left out: by
+/// their url or marker, or by their link (a copy can lose both).
 @injectable
 class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
   CalendarCubit(
@@ -42,6 +47,8 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     this._deviceCalendars,
     DeviceCalendarSource deviceSource,
     this._selectedDayStore,
+    this._phoneLinks,
+    this._current,
   ) : _deviceCache = DeviceEventsCache(deviceSource),
       super(const CalendarState.loading());
 
@@ -53,6 +60,8 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
   final DeviceCalendarCubit _deviceCalendars;
   final DeviceEventsCache _deviceCache;
   final SelectedCalendarDayStore _selectedDayStore;
+  final PhoneCalendarLinkStore _phoneLinks;
+  final CurrentPartnership _current;
 
   /// Delay before a pending delete is actually sent to the repository.
   /// See `ListsCubit.undoDelay` for why this is mutable.
@@ -137,7 +146,7 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     if (isClosed) return;
     final DeviceCalendarState device = _deviceCalendars.state;
     List<DeviceEvent> events = const <DeviceEvent>[];
-    if (device.active && device.selectedIds.isNotEmpty) {
+    if (device.active && device.shownIds.isNotEmpty) {
       final DateTime now = _clock.now().toLocal();
       final DateTime today = dateOnly(now);
       final DateTime selected = _selectedDay ?? today;
@@ -150,13 +159,19 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
         for (final DateTime a in anchors)
           (DateTime(a.year, a.month - 1), DateTime(a.year, a.month + 2)),
       ];
+      final Set<String> linked = await _linkedCopies();
       final Map<String, DeviceEvent> unique = <String, DeviceEvent>{};
       for (final (DateTime from, DateTime to) in windows) {
         for (final DeviceEvent e in await _deviceCache.range(
           from,
           to,
-          device.selectedIds,
+          device.shownIds,
         )) {
+          // Oboje's own copies (the export) are already on show as Oboje
+          // events: wherever they ended up, never twice.
+          if (obojeEventIdOf(e) != null) continue;
+          if (linked.contains(e.eventId) || linked.contains(e.id)) continue;
+
           unique[e.id] = e;
         }
       }
@@ -170,6 +185,18 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     }
     _deviceEvents = events;
     if (state is CalendarLoaded) emit(_buildState());
+  }
+
+  /// The phone ids of this space's exported copies (empty when unknown).
+  Future<Set<String>> _linkedCopies() async {
+    final String? partnershipId = _current.partnershipId;
+    if (partnershipId == null) return const <String>{};
+    try {
+      return await _phoneLinks.deviceEventIdsOf(partnershipId);
+    } catch (error) {
+      debugPrint('CalendarCubit: reading phone links failed: $error');
+      return const <String>{};
+    }
   }
 
   /// Subscribes to the last [earlierLimit] past events, expanding the
@@ -265,15 +292,24 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
     );
     final DateTime horizon = from.add(repeatHorizon);
     final DateTime farFuture = DateTime(now.year + 100);
-    final List<Event> upcoming = <Event>[
-      for (final Event event in visible)
-        for (final EventOccurrence o in occurrencesInRange(
-          event,
-          from,
-          event.repeatRule == RepeatRule.never ? farFuture : horizon,
-        ))
-          o.toEvent(),
-    ];
+    final List<Event> upcoming = <Event>[];
+    for (final Event event in visible) {
+      final List<EventOccurrence> occs = occurrencesInRange(
+        event,
+        from,
+        event.repeatRule == RepeatRule.never ? farFuture : horizon,
+      );
+      if (occs.isNotEmpty) {
+        for (final EventOccurrence o in occs) {
+          upcoming.add(o.toEvent());
+        }
+      } else if (event.repeatRule == RepeatRule.yearly) {
+        // Yearly events more than 90 days away would otherwise vanish from the
+        // agenda and fall through to "Earlier" as a past event.
+        final EventOccurrence? next = nextOccurrence(event, from);
+        if (next != null) upcoming.add(next.toEvent());
+      }
+    }
     final Map<String, DeviceEvent> deviceById = <String, DeviceEvent>{};
     for (final DeviceEvent e in _deviceEvents) {
       final Event stand = deviceEventAsEvent(e);
@@ -314,7 +350,10 @@ class CalendarCubit extends Cubit<CalendarState> with WidgetsBindingObserver {
       showEarlier: _showEarlier,
       earlierEvents: [
         for (final Event event in _earlierEvents)
-          if (!upcomingIds.contains(event.id)) event,
+          if (!upcomingIds.contains(event.id) &&
+              (event.repeatRule == RepeatRule.never ||
+                  nextOccurrence(event, from) == null))
+            event,
       ],
       today: now,
       events: visible,

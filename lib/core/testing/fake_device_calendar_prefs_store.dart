@@ -12,4 +12,9 @@ class FakeDeviceCalendarPrefsStore implements DeviceCalendarPrefsStore {
 
   @override
   Future<void> write(DeviceCalendarPrefs prefs) async => saved = prefs;
+
+  @override
+  Future<DeviceCalendarPrefs> update(
+    DeviceCalendarPrefs Function(DeviceCalendarPrefs current) change,
+  ) async => saved = change(saved);
 }

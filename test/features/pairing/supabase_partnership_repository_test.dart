@@ -110,6 +110,90 @@ void main() {
     );
   });
 
+  group('setMonthlyBudget', () {
+    Map<String, dynamic> budgetRow({
+      int? cents,
+      String updatedAt = '2026-12-10T00:00:00Z',
+    }) => <String, dynamic>{
+      'id': 'p1',
+      'user1_id': 'u1',
+      'user2_id': 'u2',
+      'invite_code': 'ABC123',
+      'invite_expires_at': '2026-09-12T00:00:00Z',
+      'status': 'active',
+      'currency': 'EUR',
+      'connected_at': '2026-09-11T00:00:00Z',
+      'archived_at': null,
+      'monthly_budget_cents': cents,
+      'created_at': '2026-09-11T00:00:00Z',
+      'updated_at': updatedAt,
+    };
+
+    test('sets the limit via RPC and mirrors the row into Drift', () async {
+      rpcReturns(() async => budgetRow(cents: 150000));
+
+      await repository.setMonthlyBudget(150000);
+
+      verify(
+        () => client.rpc<Map<String, dynamic>>(
+          'set_partnership_monthly_budget',
+          params: <String, Object?>{'p_cents': 150000},
+        ),
+      ).called(1);
+      final PartnershipRow? row = await (db.select(
+        db.partnerships,
+      )..where((t) => t.id.equals('p1'))).getSingleOrNull();
+      expect(row?.monthlyBudgetCents, 150000);
+    });
+
+    test('clears the limit when passed null', () async {
+      rpcReturns(() async => budgetRow(cents: 150000));
+      await repository.setMonthlyBudget(150000);
+
+      rpcReturns(
+        () async => budgetRow(cents: null, updatedAt: '2026-12-10T00:05:00Z'),
+      );
+      await repository.setMonthlyBudget(null);
+
+      verify(
+        () => client.rpc<Map<String, dynamic>>(
+          'set_partnership_monthly_budget',
+          params: <String, Object?>{'p_cents': null},
+        ),
+      ).called(1);
+      final PartnershipRow? row = await (db.select(
+        db.partnerships,
+      )..where((t) => t.id.equals('p1'))).getSingleOrNull();
+      expect(row?.monthlyBudgetCents, isNull);
+    });
+
+    for (final String code in <String>[
+      'invalid_budget',
+      'no_active_partnership',
+      'not_authenticated',
+    ]) {
+      test('maps the "$code" error', () async {
+        rpcReturns(
+          () => Future<Map<String, dynamic>>.error(
+            PostgrestException(message: code),
+          ),
+        );
+        await expectLater(
+          repository.setMonthlyBudget(150000),
+          throwsA(isA<PairingFailure>().having((e) => e.code, 'code', code)),
+        );
+      });
+    }
+
+    test('an unreachable server maps to "offline"', () async {
+      rpcReturns(() => Future<Map<String, dynamic>>.error(Exception('socket')));
+      await expectLater(
+        repository.setMonthlyBudget(150000),
+        throwsA(isA<PairingFailure>().having((e) => e.code, 'code', 'offline')),
+      );
+    });
+  });
+
   group('joining and refreshing a code', () {
     Map<String, dynamic> row({String status = 'active'}) => <String, dynamic>{
       'id': 'p2',
@@ -200,6 +284,77 @@ void main() {
             'no_pending_partnership',
           ),
         ),
+      );
+    });
+  });
+
+  group('pickCurrentPartnership', () {
+    Map<String, dynamic> row(
+      String id,
+      String status, {
+      required String created,
+      required String updated,
+    }) => <String, dynamic>{
+      'id': id,
+      'status': status,
+      'created_at': created,
+      'updated_at': updated,
+    };
+
+    test('an outdated copy of an archived space does not win', () {
+      final Map<String, dynamic>? current = pickCurrentPartnership([
+        row(
+          'old',
+          'archived',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-12-10T10:00:00+00:00',
+        ),
+        row(
+          'new',
+          'active',
+          created: '2026-10-01T10:00:00+00:00',
+          updated: '2026-12-10T10:00:00+00:00',
+        ),
+        // Still in the `user2_id` stream from before the partner left.
+        row(
+          'old',
+          'active',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-11-02T10:00:00+00:00',
+        ),
+      ]);
+      expect(current?['id'], 'new');
+    });
+
+    test('the latest version of a kept space is used', () {
+      final Map<String, dynamic>? current = pickCurrentPartnership([
+        row(
+          'p',
+          'active',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-11-02T10:00:00+00:00',
+        ),
+        row(
+          'p',
+          'pending',
+          created: '2026-11-01T10:00:00+00:00',
+          updated: '2026-12-01T10:00:00.5+00:00',
+        ),
+      ]);
+      expect(current?['status'], 'pending');
+    });
+
+    test('nothing current when every space is archived', () {
+      expect(
+        pickCurrentPartnership([
+          row(
+            'p',
+            'archived',
+            created: '2026-11-01T10:00:00+00:00',
+            updated: '2026-12-01T10:00:00+00:00',
+          ),
+        ]),
+        isNull,
       );
     });
   });

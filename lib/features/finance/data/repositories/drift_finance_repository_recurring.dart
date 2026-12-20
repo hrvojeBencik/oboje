@@ -66,6 +66,7 @@ mixin _RecurringMixin {
     required DateTime occurredOn,
     String? note,
     String? sourceItemId,
+    DateTime? warrantyUntil,
     required Frequency frequency,
   }) async {
     assert(
@@ -105,6 +106,9 @@ mixin _RecurringMixin {
           note: Value(note),
           recurringRuleId: Value(rule.id),
           sourceItemId: Value(sourceItemId),
+          warrantyUntil: Value(
+            warrantyUntil == null ? null : dateOnly(warrantyUntil),
+          ),
         ),
       );
       return id;

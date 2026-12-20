@@ -17,6 +17,9 @@ abstract class Category with _$Category {
     required String icon,
     required String color,
     required CategoryKind kind,
+
+    /// Monthly budget in minor units, `null` for none (Oboje Plus).
+    int? monthlyBudgetMinor,
   }) = _Category;
 
   /// Whether this is the system "Settle up" category 1.0 created for its
