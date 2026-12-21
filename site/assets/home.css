@@ -151,3 +151,9 @@ main#main{padding:0}
 @media (min-width:1000px){.extras{grid-template-columns:repeat(4,1fr)}}
 .final h2{font-size:clamp(2rem,5.4vw,3.2rem);line-height:1.08;letter-spacing:-.03em;margin:.2rem 0 .7rem}
 .final .lead{margin-left:auto;margin-right:auto}
+
+/* QR for desktop visitors: hidden on touch devices and narrow screens */
+.qr{display:none;margin:1.6rem auto 0;text-align:center}
+.qr img{display:block;margin:0 auto .5rem;border-radius:10px;background:#fff;padding:6px}
+.qr figcaption{font-size:.9rem;opacity:.8}
+@media (hover:hover) and (pointer:fine) and (min-width:880px){.qr{display:block}}

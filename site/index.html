@@ -24,7 +24,10 @@
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="stylesheet" href="/assets/home.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MobileApplication","name":"Oboje","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","description":"Shared lists, expenses, savings goals and a calendar for couples, in sync on both phones.","url":"https://oboje.app/","image":"https://oboje.app/img/og-en.png","inLanguage":["en","hr","de","es","fr","it","pt","tr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Hrvoje Bencik"}}
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://oboje.app/#org","name":"Oboje","url":"https://oboje.app/","logo":"https://oboje.app/img/og-en.png","email":"support@oboje.app","founder":{"@type":"Person","name":"Hrvoje Bencik"},"sameAs":["https://www.instagram.com/oboje.app/","https://www.tiktok.com/@oboje.app","https://www.youtube.com/@obojeapp","https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"]},
+{"@type":"MobileApplication","@id":"https://oboje.app/#app","name":"Oboje","alternateName":"Oboje: Couples Lists & Money","operatingSystem":"iOS, Android","applicationCategory":"LifestyleApplication","description":"Oboje is a shared app for couples: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. No ads.","url":"https://oboje.app/","image":"https://oboje.app/img/og-en.png","screenshot":["https://oboje.app/img/en/01-home.webp","https://oboje.app/img/en/03-shopping.webp","https://oboje.app/img/en/04-money.webp","https://oboje.app/img/en/07-calendar.webp","https://oboje.app/img/en/08-goal.webp"],"installUrl":["https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"],"inLanguage":["en","hr","de","es","fr","it","pt","tr"],"publisher":{"@id":"https://oboje.app/#org"},"author":{"@type":"Person","name":"Hrvoje Bencik"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus monthly (covers both partners)","price":"3.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus yearly (covers both partners)","price":"29.99","priceCurrency":"EUR"}]}
+]}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
@@ -202,14 +205,16 @@
 <a class="store" data-os="android" href="/get/android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Get it for Android</small><b>Google Play</b></span></a>
 </div>
 <button class="btn ghost" type="button" data-share data-share-title="Oboje" data-share-text="Let’s use this for our lists, money and plans:" data-share-done="Link copied" style="color:#fff;border-color:#2c3660">Send to your partner</button>
+<figure class="qr"><img src="/img/qr-get.svg" width="132" height="132" alt="QR code that opens Oboje in the App Store or Google Play"><figcaption>On a computer? Scan with your phone’s camera.</figcaption></figure>
 </div></section>
 
 </main>
 
 <footer class="site"><div class="wide">
-<ul><li><a href="/support/">Support</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/delete-account/">Delete account</a></li></ul>
+<ul><li><a href="/support/">Support</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/delete-account/">Delete account</a></li><li><a href="https://www.instagram.com/oboje.app/" rel="me">Instagram</a></li><li><a href="https://www.tiktok.com/@oboje.app" rel="me">TikTok</a></li><li><a href="https://www.youtube.com/@obojeapp" rel="me">YouTube</a></li></ul>
 <p>Oboje is made by Hrvoje Bencik, Serbia. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a></p>
 </div></footer>
 <script src="/assets/home.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59ec0dd25d28436bbdf415316afa9aa0"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
