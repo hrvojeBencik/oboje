@@ -1,19 +1,63 @@
 # Oboje
 
-A local-first Flutter app for exactly two people (a couple) to run their
-shared life: shared lists (simple and complex, with images), shared money
-(transactions, funds, recurring rules, settle-up), and a shared calendar
-(agenda with pinned countdowns). Marking a complex-list item as purchased
-can create a linked expense in one tap, so a renovation plan and its budget
-never drift apart.
+**Shared lists, money and calendar for couples.** One app for two people, kept in sync on both phones and
+fully usable offline. Flutter for iOS and Android, Supabase backend, 8 languages.
 
-The UI reads and writes only against a local Drift (SQLite) database; a
-background sync engine pushes an outbox to Supabase and pulls remote
-changes via Realtime plus a periodic poll, so the app is fully usable
-offline and catches up when connectivity returns.
+[oboje.app](https://oboje.app/) · launching on the App Store and Google Play
 
-Architecture and product decisions live in
-[`../docs/superpowers/specs/2026-09-10-twogether-v1-design.md`](../docs/superpowers/specs/2026-09-10-twogether-v1-design.md).
+<p>
+  <img src="store/screens/en/01-home.png" width="160" alt="Home">
+  <img src="store/screens/en/04-money.png" width="160" alt="Shared expenses">
+  <img src="store/screens/en/02-list.png" width="160" alt="Shared list">
+  <img src="store/screens/en/07-calendar.png" width="160" alt="Shared calendar">
+  <img src="store/screens/en/08-goal.png" width="160" alt="Savings goal">
+</p>
+
+## What it does
+
+- **Lists**: simple and detailed lists with photos, templates, a full-screen shopping mode, and who ticked what.
+  Marking a detailed item as bought can log the expense in one tap, so a renovation plan and its budget stay together.
+- **Money**: shared expenses with categories, savings goals, recurring payments and subscriptions, and a monthly
+  spending overview.
+- **Calendar**: a shared agenda with pinned countdowns and reminders.
+- **Together**: pairing by code, partner push notifications ("Ana added 4 items to Groceries"), an iOS home screen
+  widget, and Oboje Plus, one subscription that covers both partners.
+
+## Engineering highlights
+
+- **About 75k lines of Dart in 558 files, 209 test files.** CI runs code generation, a format check,
+  `flutter analyze` and the full test suite on every push.
+- **Local-first sync.** The UI only ever reads and writes a local Drift (SQLite) database. See below.
+- **Postgres with row-level security on every table.** 22 SQL migrations in `supabase/migrations/` define the
+  schema, the RLS policies (a user can only reach rows of their own partnership) and the Postgres functions.
+- **Five Deno edge functions with unit tests**: Sign in with Apple token handling, the RevenueCat webhook,
+  Plus re-sync after re-pairing, cleanup of orphaned data, and partner push notifications.
+- **Push without slowing writes.** Database triggers queue changes in a `push_outbox` table; `pg_cron` runs a
+  function every minute that groups bursts into one notification, respects each partner's preferences and quiet
+  hours in their time zone, and sends through FCM. Details in [`supabase/functions/README.md`](supabase/functions/README.md).
+- **Clean Architecture per feature** with BLoC/Cubit, `get_it` + `injectable`, `auto_route` and `freezed`,
+  plus a shared `App*` component library and design tokens.
+
+## How sync works
+
+```
+ UI ──reads/writes──▶ Drift (SQLite) ──outbox row──▶ SyncEngine ──▶ Supabase (Postgres + RLS)
+  ▲                         ▲                                            │
+  └──── streams ────────────┴──── applyRemote ◀── Realtime channel ◀─────┤
+                                              ◀── 60 s pull (safety net) ┘
+```
+
+1. Every write lands in Drift first, together with an outbox row, so the UI updates instantly and works offline.
+2. `SyncEngine` ([`lib/core/sync/`](lib/core/sync/)) drains the outbox to Supabase with exponential backoff.
+   Rows that keep failing or that the server rejects are dead-lettered instead of blocking the queue.
+3. Remote changes arrive through one Realtime channel per table, managed by `RealtimeChannelManager` with
+   automatic reconnect.
+4. A pull every 60 seconds, filtered by `updated_at`, heals anything the socket missed during a reconnect. It
+   costs one no-op query per table when nothing changed.
+5. Conflicts resolve last-write-wins on a server-stamped `updated_at`, which a database trigger sets.
+
+The remote side sits behind a `RemoteStore` interface with an in-memory fake, so the engine and every feature
+are tested without a network.
 
 ## Requirements
 
@@ -34,7 +78,7 @@ Architecture and product decisions live in
    `env/dev.json` holds `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and the Google
    OAuth client ids (`GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`); see
    `lib/core/config/app_config.dart` for how each key is read. This file is
-   git-ignored and must never be edited by an agent or committed.
+   git-ignored; never commit it.
 3. Link and migrate your Supabase project:
    ```bash
    supabase link --project-ref <your-project-ref>
@@ -118,21 +162,19 @@ lib/
     ├── session/          # SessionCubit: bootstraps auth + partnership state
     ├── lists/            # simple/complex lists, items, images
     ├── attachments/      # image capture/upload for list items
-    ├── finance/          # transactions, categories, funds, recurring rules, settle-up
+    ├── finance/          # expenses, categories, savings goals (funds), recurring rules, spending overview
     ├── calendar/         # agenda, pinned countdowns
     ├── home/             # dashboard combining the above
+    ├── plus/             # Oboje Plus paywall (RevenueCat), shared by both partners
+    ├── push/             # FCM token registration, notification preferences
+    ├── widgets/          # home screen widget data (iOS WidgetKit target in ios/ObojeWidgets)
+    ├── shortcuts/        # app shortcuts
     └── settings/         # partner/account management
 ```
 
 Each feature follows domain (entities, repository interfaces, use cases) →
 data (Drift-backed repository implementations) → presentation (Cubits +
 `@RoutePage()` screens + widgets), mirrored under `test/features/<name>`.
-
-Sync model: every write lands in Drift first, then an outbox row; a
-`SyncEngine` drains the outbox to Supabase with backoff, listens on a
-`RealtimeChannelManager`-managed channel per table (auto-reconnect with
-exponential backoff), and falls back to a 60-second periodic pull so drops
-in the realtime socket self-heal.
 
 ## Release builds
 
@@ -189,3 +231,8 @@ otherwise — fine for internal testing, not for a store submission.
 - **Sign-in redirect fails**: confirm `oboje://login-callback/` is
   registered both in the Supabase dashboard and in the iOS/Android URL
   scheme configuration.
+
+## License
+
+Copyright 2026 Hrvoje Bencik. All rights reserved. The source is public to show how the app is built;
+it is not licensed for reuse.
