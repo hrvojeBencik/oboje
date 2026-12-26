@@ -11,9 +11,10 @@ import '../domain/repositories/auth_repository.dart';
 /// Turns anything a sign-in attempt can throw into an [AuthFailure] with a
 /// short [AuthFailure.reason] for analytics.
 ///
-/// Only readable provider texts (Google, Supabase) become [AuthFailure.message]. A raw network
-/// or platform exception can contain backend details like a hostname, so it
-/// gets a `null` message and the screen shows a localized one instead.
+/// Only readable provider texts (Google, Supabase) become
+/// [AuthFailure.message]. A raw network or platform exception can contain
+/// backend details like a hostname, so it gets a `null` message and the
+/// screen shows a localized one instead.
 AuthFailure toAuthFailure(Object error) => switch (error) {
   AuthFailure() => error,
   SignInWithAppleAuthorizationException(
