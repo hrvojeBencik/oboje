@@ -69,7 +69,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 | Title | 30 | 28 | Oboje: Produktivnost u dvoje |
 | Short description | 80 | 77 | Produktivnost u dvoje: zajednički popisi, troškovi, štednja i jedan kalendar. |
 
-**Full description** (3154/4000 characters; same text as the App Store description)
+**Full description** (3145/4000 characters; same text as the App Store description, without Apple sign-in)
 
 ```
 Oboje je produktivnost u dvoje: jedno mirno i jednostavno mjesto za sve što dvoje ljudi zajedno vodi.
@@ -98,7 +98,7 @@ RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
 
 JEDNOSTAVAN POČETAK
-Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
+Prijavite se Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
 
 VAŠI PODACI POD BRIGOM
 Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo vas dvoje. Račun možete izbrisati bilo kada iz aplikacije.

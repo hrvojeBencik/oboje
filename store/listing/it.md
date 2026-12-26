@@ -69,7 +69,7 @@ Informativa sulla privacy: https://oboje.app/privacy
 | Title | 30 | 27 | Oboje: Produttività per Due |
 | Short description | 80 | 71 | Produttività per due: liste, spese, risparmi e un calendario condivisi. |
 
-**Full description** (3449/4000 characters; same text as the App Store description)
+**Full description** (3442/4000 characters; same text as the App Store description, without Apple sign-in)
 
 ```
 Oboje è produttività per due: un posto tranquillo e semplice per tutto ciò che due persone gestiscono insieme.
@@ -98,7 +98,7 @@ FUNZIONA ANCHE SENZA SEGNALE
 Oboje conserva una copia sul tuo telefono, quindi puoi usarlo nel seminterrato del supermercato o in aereo, e si sincronizza quando torni online.
 
 FACILE DA INIZIARE
-Accedi con Apple, Google o email. Uno di voi crea un codice di invito, l’altro lo inserisce e siete collegati. Disponibile in italiano, inglese, croato, tedesco, francese, spagnolo, portoghese e turco.
+Accedi con Google o email. Uno di voi crea un codice di invito, l’altro lo inserisce e siete collegati. Disponibile in italiano, inglese, croato, tedesco, francese, spagnolo, portoghese e turco.
 
 I TUOI DATI, TRATTATI CON CURA
 Niente pubblicità, niente tracciamento, nessuna vendita di dati. Tutto ciò che condividete è visibile solo a voi due. Puoi eliminare il tuo account in qualsiasi momento dall’interno dell’app.

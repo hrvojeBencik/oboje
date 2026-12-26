@@ -13,6 +13,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../profile/data/avatar_storage.dart';
 import '../../../push/data/push_registrar.dart';
 import '../apple_auth_api.dart';
+import '../auth_failure_mapper.dart';
 import '../sign_in_nonce.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -79,7 +80,10 @@ class SupabaseAuthRepository implements AuthRepository {
           );
       final String? idToken = credential.identityToken;
       if (idToken == null) {
-        throw const AuthFailure('Apple sign-in failed');
+        throw const AuthFailure(
+          'Apple sign-in failed',
+          reason: 'apple_no_token',
+        );
       }
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.apple,
@@ -92,21 +96,8 @@ class SupabaseAuthRepository implements AuthRepository {
         storeAppleAuthorizationCode(_apple, credential.authorizationCode),
       );
       await _saveAppleDisplayName(credential);
-    } on SignInWithAppleAuthorizationException catch (e) {
-      if (e.code == AuthorizationErrorCode.canceled) {
-        throw const AuthFailure('cancelled', cancelled: true);
-      }
-      throw AuthFailure(e.message);
-    } on AuthException catch (e) {
-      throw AuthFailure(e.message);
-    } on AuthFailure {
-      rethrow;
-    } catch (_) {
-      // Anything else (e.g. a ClientException/SocketException from a
-      // network failure) must never surface raw to the UI — it can
-      // contain backend details like a hostname. Map to a generic
-      // failure; the screen falls back to a localized message.
-      throw const AuthFailure(null);
+    } catch (e) {
+      throw toAuthFailure(e);
     }
   }
 
@@ -138,7 +129,10 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     if (!AppConfig.isGoogleConfigured) {
-      throw const AuthFailure('Google sign-in is not configured');
+      throw const AuthFailure(
+        'Google sign-in is not configured',
+        reason: 'google_not_configured',
+      );
     }
     try {
       await _ensureGoogleInitialized();
@@ -146,24 +140,18 @@ class SupabaseAuthRepository implements AuthRepository {
           .authenticate();
       final String? idToken = account.authentication.idToken;
       if (idToken == null) {
-        throw const AuthFailure('Google sign-in failed');
+        throw const AuthFailure(
+          'Google sign-in failed',
+          reason: 'google_no_token',
+        );
       }
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
         nonce: _googleNonce.raw,
       );
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const AuthFailure('cancelled', cancelled: true);
-      }
-      throw AuthFailure(e.description ?? 'Google sign-in failed');
-    } on AuthException catch (e) {
-      throw AuthFailure(e.message);
-    } on AuthFailure {
-      rethrow;
-    } catch (_) {
-      throw const AuthFailure(null);
+    } catch (e) {
+      throw toAuthFailure(e);
     }
   }
 
@@ -174,10 +162,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
-    } on AuthException catch (e) {
-      throw AuthFailure(e.message);
-    } catch (_) {
-      throw const AuthFailure(null);
+    } catch (e) {
+      throw toAuthFailure(e);
     }
   }
 
@@ -188,10 +174,8 @@ class SupabaseAuthRepository implements AuthRepository {
   }) async {
     try {
       await _client.auth.signUp(email: email, password: password);
-    } on AuthException catch (e) {
-      throw AuthFailure(e.message);
-    } catch (_) {
-      throw const AuthFailure(null);
+    } catch (e) {
+      throw toAuthFailure(e);
     }
   }
 

@@ -69,7 +69,7 @@ Privacy Policy: https://oboje.app/privacy
 | Title | 30 | 27 | Oboje: Productivity for Two |
 | Short description | 80 | 77 | Productivity for two: shared lists, expenses, savings goals and one calendar. |
 
-**Full description** (3079/4000 characters; same text as the App Store description)
+**Full description** (3072/4000 characters; same text as the App Store description, without Apple sign-in)
 
 ```
 Oboje is productivity for two: one calm, simple place for everything two people run together.
@@ -98,7 +98,7 @@ WORKS WHEN YOUR SIGNAL DOESN'T
 Oboje keeps a copy on your phone, so you can use it in the shop's basement or on a plane, and it syncs when you are back online.
 
 SIMPLE TO START
-Sign in with Apple, Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English, Croatian, German, French, Spanish, Italian, Portuguese and Turkish.
+Sign in with Google or email. One of you creates an invite code, the other enters it, and you are connected. Available in English, Croatian, German, French, Spanish, Italian, Portuguese and Turkish.
 
 YOUR DATA, TREATED WITH CARE
 No ads, no tracking, no selling of data. Everything you share is visible only to the two of you. You can delete your account at any time from inside the app.

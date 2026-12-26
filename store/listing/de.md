@@ -69,7 +69,7 @@ Datenschutzerklärung: https://oboje.app/privacy
 | Title | 30 | 25 | Oboje: Produktiv zu zweit |
 | Short description | 80 | 76 | Produktiv zu zweit: gemeinsame Listen, Ausgaben, Sparziele und ein Kalender. |
 
-**Full description** (3394/4000 characters; same text as the App Store description)
+**Full description** (3387/4000 characters; same text as the App Store description, without Apple sign-in)
 
 ```
 Mit Oboje seid ihr produktiv zu zweit: ein ruhiger, einfacher Ort für alles, was zwei Menschen gemeinsam organisieren.
@@ -98,7 +98,7 @@ FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.
 
 EINFACH STARTEN
-Melde dich mit Apple, Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
+Melde dich mit Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
 
 DEINE DATEN IN GUTEN HÄNDEN
 Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur ihr beide. Dein Konto kannst du jederzeit in der App löschen.
