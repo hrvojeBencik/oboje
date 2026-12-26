@@ -33,9 +33,9 @@ void main() {
   });
 
   test('a Supabase rejection is named by its code, then its status', () {
-    const Object coded = AuthException('No', statusCode: '400', code: 'bad_jwt');
+    const Object coded = AuthException('No', statusCode: '400', code: 'bad');
     const Object plain = AuthException('No', statusCode: '400');
-    expect(toAuthFailure(coded).reason, 'supabase_bad_jwt');
+    expect(toAuthFailure(coded).reason, 'supabase_bad');
     expect(toAuthFailure(plain).reason, 'supabase_400');
   });
 
