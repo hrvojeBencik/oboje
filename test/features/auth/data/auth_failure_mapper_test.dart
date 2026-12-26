@@ -56,7 +56,7 @@ void main() {
     for (final (Object error, String reason) in <(Object, String)>[
       (AuthRetryableFetchException(message: 'host x.supabase.co'), 'network'),
       (const SocketException('host x.supabase.co'), 'network'),
-      (PlatformException(code: 'not_ready', message: 'x'), 'platform_not_ready'),
+      (PlatformException(code: 'busy', message: 'x'), 'platform_busy'),
       (StateError('x'), 'unexpected'),
     ]) {
       final AuthFailure failure = toAuthFailure(error);
