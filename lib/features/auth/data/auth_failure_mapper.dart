@@ -11,7 +11,7 @@ import '../domain/repositories/auth_repository.dart';
 /// Turns anything a sign-in attempt can throw into an [AuthFailure] with a
 /// short [AuthFailure.reason] for analytics.
 ///
-/// Only provider-reported texts become [AuthFailure.message]. A raw network
+/// Only readable provider texts (Google, Supabase) become [AuthFailure.message]. A raw network
 /// or platform exception can contain backend details like a hostname, so it
 /// gets a `null` message and the screen shows a localized one instead.
 AuthFailure toAuthFailure(Object error) => switch (error) {
@@ -20,8 +20,10 @@ AuthFailure toAuthFailure(Object error) => switch (error) {
     code: AuthorizationErrorCode.canceled,
   ) =>
     const AuthFailure('cancelled', cancelled: true),
+  // Apple's text is technical ("AuthorizationError error 1000"), and iOS has
+  // already explained the usual case, a phone with no Apple Account.
   SignInWithAppleAuthorizationException() => AuthFailure(
-    error.message,
+    null,
     reason: 'apple_${error.code.name}',
   ),
   GoogleSignInException(code: GoogleSignInExceptionCode.canceled) =>

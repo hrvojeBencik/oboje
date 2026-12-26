@@ -9,13 +9,13 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  test('Apple errors keep their text and name the code', () {
+  test('Apple errors hide their technical text and name the code', () {
     const Object error = SignInWithAppleAuthorizationException(
       code: AuthorizationErrorCode.unknown,
       message: 'Error 1000',
     );
     final AuthFailure failure = toAuthFailure(error);
-    expect(failure.message, 'Error 1000');
+    expect(failure.message, isNull);
     expect(failure.reason, 'apple_unknown');
     expect(failure.cancelled, isFalse);
   });
