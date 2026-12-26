@@ -198,6 +198,22 @@ void main() {
 
       expect(recorded.last.type, AnalyticsEvent.authCancelled);
     });
+
+    test('a failed sign-in is recorded with its reason only', () async {
+      final _MockSignInWithApple apple = _MockSignInWithApple();
+      when(
+        apple.call,
+      ).thenThrow(const AuthFailure('Some text', reason: 'apple_unknown'));
+
+      await build(apple).signInWithApple();
+
+      expect(recorded.last.type, AnalyticsEvent.authFailed);
+      expect(recorded.last.props, <String, Object?>{
+        'method': 'apple',
+        'mode': 'sign_in',
+        'reason': 'apple_unknown',
+      });
+    });
   });
 
   test('app actions are named without runtimeType', () {

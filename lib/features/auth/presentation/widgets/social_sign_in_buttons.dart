@@ -1,4 +1,6 @@
 import 'package:auto_route/auto_route.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,7 +14,8 @@ import 'brand_logos.dart';
 import 'terms_caption.dart';
 
 /// Apple / Google / email entry points shown on [WelcomeScreen], each with
-/// its provider's mark.
+/// its provider's mark. Apple is left out on Android, where it has no native
+/// sheet and would need a web flow the backend is not set up for.
 class SocialSignInButtons extends StatelessWidget {
   const SocialSignInButtons({super.key});
 
@@ -25,13 +28,15 @@ class SocialSignInButtons extends StatelessWidget {
         final bool submitting = state is AuthSubmitting;
         return Column(
           children: [
-            AppButton(
-              label: l10n.continueWithApple,
-              icon: const AppleLogo(),
-              variant: AppButtonVariant.dark,
-              onPressed: submitting ? null : cubit.signInWithApple,
-            ),
-            const SizedBox(height: AppSpacing.space3),
+            if (defaultTargetPlatform != TargetPlatform.android) ...[
+              AppButton(
+                label: l10n.continueWithApple,
+                icon: const AppleLogo(),
+                variant: AppButtonVariant.dark,
+                onPressed: submitting ? null : cubit.signInWithApple,
+              ),
+              const SizedBox(height: AppSpacing.space3),
+            ],
             AppButton(
               label: l10n.continueWithGoogle,
               icon: const GoogleLogo(),

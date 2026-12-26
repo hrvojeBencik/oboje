@@ -97,7 +97,9 @@ class AuthCubit extends Cubit<AuthState> {
     } on AuthFailure catch (e) {
       Analytics.track(
         e.cancelled ? AnalyticsEvent.authCancelled : AnalyticsEvent.authFailed,
-        props: props,
+        props: e.cancelled
+            ? props
+            : <String, Object?>{...props, 'reason': e.reason ?? 'unknown'},
       );
       emit(
         e.cancelled
@@ -110,7 +112,10 @@ class AuthCubit extends Cubit<AuthState> {
       // the repository's own mapping) still never puts raw exception text
       // — which can contain backend details like a hostname — in front of
       // the user.
-      Analytics.track(AnalyticsEvent.authFailed, props: props);
+      Analytics.track(
+        AnalyticsEvent.authFailed,
+        props: <String, Object?>{...props, 'reason': 'unexpected'},
+      );
       emit(const AuthState.failure(AuthErrorCode.provider, message: null));
     }
   }
