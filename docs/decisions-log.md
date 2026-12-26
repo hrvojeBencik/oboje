@@ -2,6 +2,7 @@
 
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
+- 2026-12-26 — Apple sign-in hidden on Android — it needs a web flow (Services ID, callback) that is not set up, so every attempt failed
 - 2026-12-19 — Orchestrator model = Opus 5.5 (`claude-opus-5-5`) — owner choice at kickoff
 - 2026-12-19 — `scripts/ai/gemini.sh` uses `agy --mode plan` (Gemini Neon) when installed; Gemini CLI not installed — see ADR 0005
 - 2026-12-19 — Added `mobile` worker — native iOS/Android work (widgets, App Intents, signing) needs its own checklist

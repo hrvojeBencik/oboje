@@ -7,20 +7,25 @@ import '../entities/auth_user.dart';
 /// treat that as a silent return to [AuthState.idle] rather than a
 /// user-facing error.
 ///
-/// [message] is `null` for a generic/network failure (a raw
+/// [message] is `null` for an Apple, generic or network failure (a raw
 /// `ClientException`/`SocketException` etc. that reached the repository) so
 /// that never surfaces backend details like a hostname to the user; the UI
 /// falls back to [AppLocalizations.genericError] in that case. It is always
-/// non-null for a provider-reported failure (Apple/Google/Supabase Auth),
+/// non-null for a provider-reported failure (Google/Supabase Auth),
 /// whose text is safe and meaningful to show as-is.
+///
+/// [reason] is a short stable code (`apple_unknown`, `supabase_401`,
+/// `network`) for analytics only. It never holds free text or user data.
 class AuthFailure implements Exception {
-  const AuthFailure(this.message, {this.cancelled = false});
+  const AuthFailure(this.message, {this.cancelled = false, this.reason});
 
   final String? message;
   final bool cancelled;
+  final String? reason;
 
   @override
-  String toString() => 'AuthFailure($message, cancelled: $cancelled)';
+  String toString() =>
+      'AuthFailure($message, cancelled: $cancelled, reason: $reason)';
 }
 
 /// Thrown by [AuthRepository.deleteAccount] when the account was not
