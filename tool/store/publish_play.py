@@ -23,8 +23,8 @@ def app_version():
 
 
 def release_notes():
-    """Each language's "What's New in <major.minor>" block from store/listing/<code>.md (Play allows 500)."""
-    short = ".".join(app_version().split(".")[:2])
+    """Each language's "What's New in <version>" block ("1.1" for 1.1.0, "1.1.1" for 1.1.1) from store/listing/<code>.md (Play allows 500)."""
+    short = re.sub(r"^(\d+\.\d+)\.0$", r"\1", app_version())
     notes = {}
     for code, lang in LANGS.items():
         text = open(os.path.join(ROOT, "store", "listing", code + ".md"), encoding="utf-8").read()

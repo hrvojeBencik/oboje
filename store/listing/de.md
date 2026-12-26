@@ -4,17 +4,17 @@
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Name | 30 | 30 | Oboje: Listen & Geld für Paare |
-| Subtitle | 30 | 29 | Gemeinsamer Kalender & Budget |
-| Promotional text | 170 | 159 | Einkaufslisten, wer was bezahlt hat, Sparziele und ein Kalender, geteilt zwischen zwei Handys und immer synchron. Ohne Werbung. Für Paare und Zweier-Haushalte. |
-| Keywords | 100 | 99 | `partner,einkauf,ausgaben,sparen,haushalt,rechnungen,planer,zusammen,wunschliste,checkliste,aufgaben` |
+| Name | 30 | 25 | Oboje: Produktiv zu zweit |
+| Subtitle | 30 | 25 | Listen, Budget & Kalender |
+| Promotional text | 170 | 158 | Einkaufslisten, wer was bezahlt hat, Sparziele und ein Kalender, geteilt zwischen zwei Handys und immer synchron. Ohne Werbung. Für alle, die zu zweit planen. |
+| Keywords | 100 | 97 | `paare,partner,wg,einkauf,ausgaben,sparen,haushalt,rechnungen,planer,gemeinsam,checkliste,aufgaben` |
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3328/4000 characters)
+**Description** (3394/4000 characters)
 
 ```
-Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
+Mit Oboje seid ihr produktiv zu zweit: ein ruhiger, einfacher Ort für alles, was zwei Menschen gemeinsam organisieren.
 
 Statt Chatnachrichten, Notizen und Tabellen zu jonglieren, habt ihr Einkaufslisten, Ausgaben, Erspartes und Pläne an einem Ort. Du trägst etwas auf deinem Handy ein, und es erscheint auf dem anderen.
 
@@ -31,7 +31,7 @@ SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen. Ein Sparziel ist kostenlos, mit Plus spart ihr auf so viele, wie ihr wollt.
 
 EIN KALENDER
-Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Mit Plus zeigt Oboje Termine aus dem Kalender deines Handys neben euren an und trägt eure gemeinsamen Termine (und deine Termine nur für dich) in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
+Plant Termine, Reisen und Aufgaben in einem gemeinsamen Kalender. Mit Plus zeigt Oboje Termine aus dem Kalender deines Handys neben euren an und trägt eure gemeinsamen Termine (und deine Termine nur für dich) in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje zurück, für euch beide. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
 Lass dich an Wichtiges erinnern und trage mit einem Widget auf dem Home-Bildschirm eine Ausgabe mit einem Tippen ein. Mit Plus haben die Widgets auch die Einkaufsliste und eure nächsten Termine im Blick.
@@ -45,7 +45,7 @@ Melde dich mit Apple, Google oder E-Mail an. Einer erstellt einen Einladungscode
 DEINE DATEN IN GUTEN HÄNDEN
 Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur ihr beide. Dein Konto kannst du jederzeit in der App löschen.
 
-Oboje ist für zwei gemacht. Lade es herunter, lade deinen Partner ein und mach die kleinen Dinge leichter.
+Nutze es in der Partnerschaft, in der WG, in der Familie oder mit Freunden. Lade Oboje herunter, lade eine Person ein und schafft mehr zusammen.
 
 Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Apple-ID-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deiner Apple-ID.
 
@@ -53,31 +53,26 @@ Nutzungsbedingungen (EULA): https://oboje.app/terms
 Datenschutzerklärung: https://oboje.app/privacy
 ```
 
-**What's New in 1.1** (475/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (231/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
-• Kalender mit dem Handy in beide Richtungen abgleichen (Plus)
-• Budgets pro Kategorie, Ausgabentrends und CSV-Export (Plus)
-• Belegarchiv mit Erinnerung vor Garantieende (Plus)
-• Monatliches Ausgabenlimit: sieh beim Eintragen, was übrig ist
-• Belege und Papierlisten scannen (Plus)
-• Kalender-Widgets (Plus)
-• Wochen-Check-in, Danke mit einem Tipp, Monatsrückblick
-• Löscht dein Partner sein Konto, bleibt dir der gemeinsame Bereich
-• Kalender: richtige Daten und Countdowns
+• Klarer Fokus: Oboje macht euch produktiv zu zweit, egal ob ihr Zuhause, Geld oder Pläne teilt
+• Einfachere Texte und Symbole in der ganzen App
+• Klarere Meldung, wenn die Anmeldung fehlschlägt
+• Kleine Korrekturen und Feinschliff
 ```
 
 ### Google Play
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Title | 30 | 30 | Oboje: Listen & Geld für Paare |
-| Short description | 80 | 77 | Gemeinsame Listen, Ausgaben, Sparziele und Kalender für zwei, immer synchron. |
+| Title | 30 | 25 | Oboje: Produktiv zu zweit |
+| Short description | 80 | 76 | Produktiv zu zweit: gemeinsame Listen, Ausgaben, Sparziele und ein Kalender. |
 
-**Full description** (3328/4000 characters; same text as the App Store description)
+**Full description** (3394/4000 characters; same text as the App Store description)
 
 ```
-Oboje ist ein ruhiges, einfaches Zuhause für alles, was zwei Menschen teilen.
+Mit Oboje seid ihr produktiv zu zweit: ein ruhiger, einfacher Ort für alles, was zwei Menschen gemeinsam organisieren.
 
 Statt Chatnachrichten, Notizen und Tabellen zu jonglieren, habt ihr Einkaufslisten, Ausgaben, Erspartes und Pläne an einem Ort. Du trägst etwas auf deinem Handy ein, und es erscheint auf dem anderen.
 
@@ -94,7 +89,7 @@ SPARZIELE
 Erstellt Sparziele für alles, worauf ihr hinspart: Urlaub, Sofa, Notgroschen. Und seht zusammen, wie sie wachsen. Ein Sparziel ist kostenlos, mit Plus spart ihr auf so viele, wie ihr wollt.
 
 EIN KALENDER
-Plant Verabredungen, Termine und Aufgaben in einem gemeinsamen Kalender. Mit Plus zeigt Oboje Termine aus dem Kalender deines Handys neben euren an und trägt eure gemeinsamen Termine (und deine Termine nur für dich) in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje und zu deinem Partner zurück. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
+Plant Termine, Reisen und Aufgaben in einem gemeinsamen Kalender. Mit Plus zeigt Oboje Termine aus dem Kalender deines Handys neben euren an und trägt eure gemeinsamen Termine (und deine Termine nur für dich) in einen Kalender auf deinem Handy ein, den du selbst wählst, etwa deinen Google- oder iCloud-Kalender oder einen neuen Oboje-Kalender, und bringt Änderungen und Löschungen von dort zu Oboje zurück, für euch beide. Jeder wählt für sein eigenes Handy. Eine Google-Anmeldung ist nicht nötig, und die Termine deines Handys werden nie zu Oboje hochgeladen.
 
 ERINNERUNGEN UND WIDGETS
 Lass dich an Wichtiges erinnern und trage mit einem Widget auf dem Home-Bildschirm eine Ausgabe mit einem Tippen ein. Mit Plus haben die Widgets auch die Einkaufsliste und eure nächsten Termine im Blick.
@@ -108,7 +103,7 @@ Melde dich mit Apple, Google oder E-Mail an. Einer erstellt einen Einladungscode
 DEINE DATEN IN GUTEN HÄNDEN
 Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur ihr beide. Dein Konto kannst du jederzeit in der App löschen.
 
-Oboje ist für zwei gemacht. Lade es herunter, lade deinen Partner ein und mach die kleinen Dinge leichter.
+Nutze es in der Partnerschaft, in der WG, in der Familie oder mit Freunden. Lade Oboje herunter, lade eine Person ein und schafft mehr zusammen.
 
 Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Apple-ID-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deiner Apple-ID.
 

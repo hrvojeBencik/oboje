@@ -2,6 +2,8 @@
 
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
+- 2026-12-26 — Spanish says "la otra persona", not "tu pareja" (which only means a romantic partner); Thanks uses a thumbs-up, not a heart — see ADR 0006
+- 2026-12-26 — Store category Productivity first, Lifestyle second; "couples" stays only in the hidden App Store keywords — people still search for it
 - 2026-12-19 — Orchestrator model = Opus 5.5 (`claude-opus-5-5`) — owner choice at kickoff
 - 2026-12-19 — `scripts/ai/gemini.sh` uses `agy --mode plan` (Gemini Neon) when installed; Gemini CLI not installed — see ADR 0005
 - 2026-12-19 — Added `mobile` worker — native iOS/Android work (widgets, App Intents, signing) needs its own checklist

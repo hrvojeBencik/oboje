@@ -108,7 +108,7 @@
   "syncWaiting": "Waiting to sync",
   "syncError": "Some changes could not be saved. We will keep trying.",
   "offlineBar": "Offline · changes will sync later",
-  "welcomeTagline": "Lists, money and dates for the two of you.",
+  "welcomeTagline": "Productivity for two. Lists, money and plans in one place.",
   "continueWithApple": "Continue with Apple",
   "continueWithGoogle": "Continue with Google",
   "continueWithEmail": "Continue with email",
@@ -192,7 +192,7 @@
   "settingsPrivacy": "Privacy policy",
   "settingsAnalytics": "Share anonymous usage data",
   "@settingsAnalytics": {"description": "Settings switch: opt in/out of anonymous product analytics (MightyS Pulse)."},
-  "settingsAnalyticsHint": "Helps us see which features couples use. No ads, nothing you write, no device IDs.",
+  "settingsAnalyticsHint": "Helps us see which features people use. No ads, nothing you write, no device IDs.",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
   "settingsThemeDark": "Dark",
@@ -738,7 +738,7 @@
       }
     }
   },
-  "homeInviteTitle": "Better together",
+  "homeInviteTitle": "Made for two",
   "homeInviteBody": "Invite your partner and share everything you have added here.",
   "homeInviteAction": "Invite",
   "homeInviteDismiss": "Dismiss",
@@ -1317,7 +1317,7 @@
   "@whatsNew110WeeklyCheckInTitle": {
     "description": "Release 1.1.0 highlight title for the Sunday weekly check-in."
   },
-  "whatsNew110WeeklyCheckInBody": "A short look at your week together, every Sunday.",
+  "whatsNew110WeeklyCheckInBody": "A short look at your shared week, every Sunday.",
   "@whatsNew110WeeklyCheckInBody": {
     "description": "Release 1.1.0 highlight description for the Sunday weekly check-in."
   },
@@ -1325,7 +1325,7 @@
   "@whatsNew110MomentsTitle": {
     "description": "Release 1.1.0 highlight title for little thank-yous and monthly recap."
   },
-  "whatsNew110MomentsBody": "Send little thank-yous and look back on a monthly recap of your time together.",
+  "whatsNew110MomentsBody": "Send a quick thank-you and see what you got done together in a monthly recap.",
   "@whatsNew110MomentsBody": {
     "description": "Release 1.1.0 highlight description for little thank-yous and monthly recap."
   },
@@ -1347,7 +1347,7 @@
   },
   "thanksAction": "Thanks",
   "@thanksAction": {
-    "description": "Small heart button that sends the partner a thank-you."
+    "description": "Small thumbs-up button that sends the partner a thank-you."
   },
   "thanksDone": "Thanked",
   "@thanksDone": {
@@ -1408,7 +1408,7 @@
   "@recapDismiss": {
     "description": "Accessibility label of the button that hides the recap card."
   },
-  "recapIntroBody": "A look back, just for the two of you.",
+  "recapIntroBody": "Here is what the two of you got done.",
   "@recapIntroBody": {
     "description": "Intro slide of the recap (couple)."
   },
@@ -1567,11 +1567,11 @@
       }
     }
   },
-  "goalCelebrationButton": "Lovely",
+  "goalCelebrationButton": "Great",
   "@goalCelebrationButton": {
     "description": "Dismiss button of the goal celebration."
   },
-  "checkinCardTitle": "Your week together",
+  "checkinCardTitle": "Your shared week",
   "@checkinCardTitle": {"description": "Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple."},
   "checkinCardTitleSolo": "Your week",
   "@checkinCardTitleSolo": {"description": "Title of the Home card that opens the weekly check-in, for someone using the app on their own."},
@@ -1585,7 +1585,7 @@
   "@checkinLoadError": {"description": "Shown in the weekly check-in when the week could not be put together."},
   "checkinSectionGoals": "Savings goals",
   "@checkinSectionGoals": {"description": "Small heading above the savings goals page of the weekly check-in."},
-  "checkinWeekHeadline": "Here is your week together",
+  "checkinWeekHeadline": "Here is your shared week",
   "@checkinWeekHeadline": {"description": "Headline of the first page of the weekly check-in, for a couple."},
   "checkinWeekHeadlineSolo": "Here is your week",
   "@checkinWeekHeadlineSolo": {"description": "Headline of the first page of the weekly check-in, for someone on their own."},
@@ -1639,7 +1639,7 @@
   "@checkinDoneTitle": {"description": "Title of the last page of the weekly check-in."},
   "checkinDoneBody": "See you next Sunday.",
   "@checkinDoneBody": {"description": "Closing line of the weekly check-in."},
-  "checkinNotificationTitle": "Your week together is ready",
+  "checkinNotificationTitle": "Your shared week is ready",
   "@checkinNotificationTitle": {"description": "Title of the Sunday notification that opens the weekly check-in, for a couple."},
   "checkinNotificationTitleSolo": "Your week is ready",
   "@checkinNotificationTitleSolo": {"description": "Title of the Sunday notification that opens the weekly check-in, for someone on their own."},

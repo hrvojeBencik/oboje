@@ -58,7 +58,7 @@ All under **Policy and programs → App content** unless noted.
 
 - **Privacy policy:** `https://oboje.app/privacy`
 - **App access:** choose "All or some functionality is restricted" and add one instruction:
-  name "Demo couple", username `review@oboje.app`, password (the review account's),
+  name "Demo account", username `review@oboje.app`, password (the review account's),
   instructions: "Tap 'Sign in with email' on the first screen. The account is already
   connected to a partner with sample lists, expenses, a savings goal and calendar events.
   A new account also works on its own; inviting a partner is optional."
@@ -74,7 +74,7 @@ All under **Policy and programs → App content** unless noted.
 - **News app:** No. **Government app:** No. **COVID-19:** not a tracing/status app.
 - **Health apps:** My app does not have any health features.
 - **Financial features:** My app doesn't provide any financial features (it records what the
-  couple enters; no banking, payments, loans, investing or crypto).
+  two people enter; no banking, payments, loans, investing or crypto).
 - **Data safety:**
   - Collects data: **Yes**. Shares data: **No** (Supabase, Sentry, MightyS Pulse, Firebase and RevenueCat are
     service providers acting for us).

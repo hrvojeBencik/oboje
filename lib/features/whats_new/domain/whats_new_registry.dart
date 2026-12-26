@@ -77,7 +77,7 @@ abstract final class WhatsNewRegistry {
                   l10n.whatsNew110WeeklyCheckInBody,
             ),
             WhatsNewEntry(
-              icon: Icons.favorite_outline_rounded,
+              icon: Icons.thumb_up_alt_outlined,
               tone: WhatsNewTone.partner,
               title: (AppLocalizations l10n) => l10n.whatsNew110MomentsTitle,
               description: (AppLocalizations l10n) =>

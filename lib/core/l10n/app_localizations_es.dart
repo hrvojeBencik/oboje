@@ -57,7 +57,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emptyListsBody =>
-      'Crea una y aparecerá también en el móvil de tu pareja.';
+      'Crea una y aparecerá también en el móvil de la otra persona.';
 
   @override
   String get emptyListsBodySolo => 'Crea una y empieza a tachar cosas.';
@@ -189,7 +189,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get sharedWithPartner => 'compartida con tu pareja';
+  String get sharedWithPartner => 'compartida con la otra persona';
 
   @override
   String get renameList => 'Cambiar nombre';
@@ -258,7 +258,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin conexión · los cambios se sincronizarán después';
 
   @override
-  String get welcomeTagline => 'Listas, dinero y fechas para los dos.';
+  String get welcomeTagline =>
+      'Productividad para dos. Listas, dinero y planes en un solo sitio.';
 
   @override
   String get continueWithApple => 'Continuar con Apple';
@@ -351,11 +352,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get genericError => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
-  String get pairingTitle => 'Invita a tu pareja';
+  String get pairingTitle => 'Invita a alguien';
 
   @override
   String get pairingInviteSubtitle =>
-      'Comparte este código con tu pareja. Cuando lo introduzca, los dos veréis todo lo que hay aquí. Vale 24 horas.';
+      'Comparte este código con quien quieras invitar. Cuando lo introduzca, los dos veréis todo lo que hay aquí. Vale 24 horas.';
 
   @override
   String pairingExpiresCaption(String date) {
@@ -405,7 +406,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pairingEnterSubtitle =>
-      'Introduce el código de 6 caracteres que te compartió tu pareja.';
+      'Introduce el código de 6 caracteres que te han compartido.';
 
   @override
   String get pairingConnect => 'Conectar';
@@ -424,7 +425,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pairingCurrencyMismatch =>
-      'Tu espacio y el de tu pareja usan monedas distintas, así que tu dinero no puede pasar. Puedes empezar de cero.';
+      'Tu espacio y el de la otra persona usan monedas distintas, así que tu dinero no puede pasar. Puedes empezar de cero.';
 
   @override
   String get pairingSyncIncomplete =>
@@ -454,10 +455,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsProfileSection => 'PERFIL';
 
   @override
-  String get settingsPartnerSection => 'PAREJA';
+  String get settingsPartnerSection => 'COMPARTIR';
 
   @override
-  String get settingsInvitePartner => 'Invita a tu pareja';
+  String get settingsInvitePartner => 'Invita a alguien';
 
   @override
   String get settingsInvitePartnerHint =>
@@ -489,7 +490,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Nos ayuda a ver qué funciones usan las parejas. Sin anuncios, nada de lo que escribes y sin ID del dispositivo.';
+      'Nos ayuda a ver qué funciones se usan. Sin anuncios, nada de lo que escribes y sin ID del dispositivo.';
 
   @override
   String get settingsThemeSystem => 'Sistema';
@@ -537,7 +538,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneExportExplainerShared =>
-      'Oboje añade vuestros eventos compartidos, y los tuyos de «Solo yo», a un calendario de este móvil. Los eventos «Solo yo» de tu pareja siguen siendo privados.';
+      'Oboje añade vuestros eventos compartidos, y los tuyos de «Solo yo», a un calendario de este móvil. Los eventos «Solo yo» de la otra persona siguen siendo privados.';
 
   @override
   String get phoneExportExplainerBothWays =>
@@ -717,7 +718,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String settingsDeleteAccountBody(String appName) {
-    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nTu pareja se queda con el espacio que compartían, con todas sus listas, dinero y fechas, como suyo. Lo que era solo tuyo se borra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
+    return 'Esto elimina de forma permanente tu cuenta de $appName y tu perfil, y cierra sesión en todos tus dispositivos. No se puede deshacer.\n\nLa otra persona se queda con el espacio que compartíais, con todas sus listas, dinero y fechas, como suyo. Lo que era solo tuyo se borra.\n\nLos cambios que aún no se hayan sincronizado podrían perderse.';
   }
 
   @override
@@ -780,10 +781,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assigneeMe => 'Tú';
 
   @override
-  String get assigneePartner => 'Pareja';
+  String get assigneePartner => 'La otra persona';
 
   @override
-  String get formerPartner => 'Expareja';
+  String get formerPartner => 'Persona desconectada';
 
   @override
   String get assigneeNobody => 'Nadie';
@@ -1554,11 +1555,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Mejor en compañía';
+  String get homeInviteTitle => 'Hecho para dos';
 
   @override
   String get homeInviteBody =>
-      'Invita a tu pareja y comparte todo lo que has añadido aquí.';
+      'Invita a alguien y comparte todo lo que has añadido aquí.';
 
   @override
   String get homeInviteAction => 'Invitar';
@@ -1628,7 +1629,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get partnerJoinedGeneric => 'Tu pareja se ha unido';
+  String get partnerJoinedGeneric => 'La otra persona se ha unido';
 
   @override
   String partnerDeletedAccount(String name) {
@@ -1637,7 +1638,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get partnerDeletedAccountGeneric =>
-      'Tu pareja eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
+      'La otra persona eliminó su cuenta. Tus listas, tu dinero y tus fechas siguen aquí.';
 
   @override
   String get pinHintTitle => 'Fija un evento';
@@ -2056,7 +2057,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pushPrimerTitleNoName =>
-      '¿Quieres un aviso cuando tu pareja añada algo?';
+      '¿Quieres un aviso cuando la otra persona añada algo?';
 
   @override
   String get pushPrimerBody =>
@@ -2106,7 +2107,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plusHeroSubtitle => 'para los dos';
 
   @override
-  String get plusHeroSubtitleSolo => 'para ti, y para tu pareja cuando se una';
+  String get plusHeroSubtitleSolo => 'para ti, y para quien se una contigo';
 
   @override
   String get plusBadge => 'Plus';
@@ -2186,7 +2187,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plusReassuranceSolo =>
-      'Cuando tu pareja se una, Plus cubre a los dos';
+      'Cuando alguien se una, Plus os cubrirá a los dos';
 
   @override
   String get plusNoticeUnavailable => 'Las compras aún no están disponibles.';
@@ -2370,7 +2371,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNew110WeeklyCheckInBody =>
-      'Un vistazo breve a vuestra semana juntos, cada domingo.';
+      'Un vistazo breve a vuestra semana compartida, cada domingo.';
 
   @override
   String get whatsNew110MomentsTitle =>
@@ -2378,7 +2379,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNew110MomentsBody =>
-      'Envía pequeños agradecimientos y revive vuestro tiempo juntos en un resumen mensual.';
+      'Envía un agradecimiento rápido y mira en el resumen mensual lo que habéis logrado juntos.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Correcciones en el calendario';
@@ -2432,7 +2433,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recapDismiss => 'Ocultar resumen';
 
   @override
-  String get recapIntroBody => 'Un repaso solo para vosotros dos.';
+  String get recapIntroBody => 'Esto es lo que habéis logrado entre los dos.';
 
   @override
   String get recapIntroBodySolo => 'Un repaso solo para ti.';
@@ -2557,7 +2558,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get goalCelebrationButton => '¡Genial!';
 
   @override
-  String get checkinCardTitle => 'Vuestra semana juntos';
+  String get checkinCardTitle => 'Vuestra semana compartida';
 
   @override
   String get checkinCardTitleSolo => 'Tu semana';
@@ -2580,7 +2581,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get checkinSectionGoals => 'Metas de ahorro';
 
   @override
-  String get checkinWeekHeadline => 'Así fue vuestra semana juntos';
+  String get checkinWeekHeadline => 'Así fue vuestra semana compartida';
 
   @override
   String get checkinWeekHeadlineSolo => 'Así fue tu semana';
@@ -2714,7 +2715,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get checkinDoneBody => 'Hasta el próximo domingo.';
 
   @override
-  String get checkinNotificationTitle => 'Vuestra semana juntos está lista';
+  String get checkinNotificationTitle => 'Vuestra semana compartida está lista';
 
   @override
   String get checkinNotificationTitleSolo => 'Tu semana está lista';

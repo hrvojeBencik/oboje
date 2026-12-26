@@ -92,7 +92,7 @@ void main() {
 
     testWidgets('shows on Sunday and Monday', (tester) async {
       await pumpCard(tester, _sunday);
-      expect(find.text('Your week together'), findsOneWidget);
+      expect(find.text('Your shared week'), findsOneWidget);
       expect(find.text('Start'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await pumpCard(tester, _monday);
@@ -121,7 +121,7 @@ void main() {
     testWidgets('uses solo wording on its own', (tester) async {
       await pumpCard(tester, _sunday, solo: true);
       expect(find.text('Your week'), findsOneWidget);
-      expect(find.text('Your week together'), findsNothing);
+      expect(find.text('Your shared week'), findsNothing);
     });
 
     testWidgets('the close mark hides it and remembers the week', (
@@ -354,7 +354,7 @@ void main() {
       int finished = 0;
       await pumpFlow(tester, summary(), onFinished: () => finished++);
 
-      expect(find.text('Here is your week together'), findsOneWidget);
+      expect(find.text('Here is your shared week'), findsOneWidget);
       expect(find.text('1 event on the calendar'), findsOneWidget);
       expect(find.text('Dinner at Marta'), findsOneWidget);
       expect(find.text('2 items ticked off'), findsOneWidget);
@@ -430,7 +430,7 @@ void main() {
 
     testWidgets('renders in the light theme too', (tester) async {
       await pumpFlow(tester, summary(), theme: AppTheme.light);
-      expect(find.text('Here is your week together'), findsOneWidget);
+      expect(find.text('Here is your shared week'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
