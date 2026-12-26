@@ -201,9 +201,8 @@ void main() {
 
     test('a failed sign-in is recorded with its reason only', () async {
       final _MockSignInWithApple apple = _MockSignInWithApple();
-      when(
-        apple.call,
-      ).thenThrow(const AuthFailure('Some text', reason: 'apple_unknown'));
+      const AuthFailure failure = AuthFailure('Text', reason: 'apple_unknown');
+      when(apple.call).thenThrow(failure);
 
       await build(apple).signInWithApple();
 
