@@ -201,4 +201,19 @@ void main() {
       expect(secondRan, isTrue);
     });
   });
+
+  test(
+    'resume hooks run without a sync session, with no network step',
+    () async {
+      var hookRuns = 0;
+      lifecycleSync.addResumeHook(() async => hookRuns++);
+
+      lifecycleSync.start();
+      await settle();
+      await resume();
+
+      expect(hookRuns, 2);
+      expect(remote.calls, isEmpty);
+    },
+  );
 }

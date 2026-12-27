@@ -860,6 +860,120 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again.'**
   String get pairingUnknownError;
 
+  /// Main button on the welcome screen: use the app right away, nothing leaves the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without an account'**
+  String get guestStart;
+
+  /// Small divider text on the welcome screen between the guest button and the sign-in buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign in'**
+  String get guestOrSignIn;
+
+  /// Title of the screen where someone using the app without an account creates one or signs in.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get guestAccountTitle;
+
+  /// Under guestAccountTitle, when the person wanted to invite someone.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an account to invite someone. Your lists, money and dates come with you.'**
+  String get guestAccountBodyInvite;
+
+  /// Under guestAccountTitle, when the person wanted to buy Oboje Plus.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an account for Oboje Plus. Your lists, money and dates come with you.'**
+  String get guestAccountBodyPlus;
+
+  /// Under guestAccountTitle, when opened from Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lists, money and dates come with you, and stay safe if you lose this phone.'**
+  String get guestAccountBodySettings;
+
+  /// After signing in to an account that already has a space: whether to add the things entered before signing in.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you entered on this phone?'**
+  String get guestDataTitle;
+
+  /// Under guestDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has a space. We can add your lists, money and dates to it. Everyone in the space will see them.'**
+  String get guestDataBody;
+
+  /// Extra note when the currencies differ. {currency} is a code such as EUR.
+  ///
+  /// In en, this message translates to:
+  /// **'Your expenses and income can\'t be added, because that space uses {currency}. They will be deleted.'**
+  String guestDataMoneyStays(String currency);
+
+  /// Primary button on the guestDataTitle screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them'**
+  String get guestDataBring;
+
+  /// Secondary button on the guestDataTitle screen: what was entered before signing in is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them'**
+  String get guestDataLeave;
+
+  /// Confirmation after tapping guestDataLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered on this phone before signing in will be deleted. This can\'t be undone.'**
+  String get guestDataLeaveConfirmBody;
+
+  /// Settings: the person uses the app without an account.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet'**
+  String get settingsGuestTitle;
+
+  /// Under settingsGuestTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is only on this phone. Create an account to keep it safe and share it.'**
+  String get settingsGuestHint;
+
+  /// Settings row that opens the account screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account or sign in'**
+  String get settingsGuestAccount;
+
+  /// Destructive Settings row for someone without an account.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything on this phone'**
+  String get settingsGuestErase;
+
+  /// Confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything?'**
+  String get settingsGuestEraseTitle;
+
+  /// Confirmation body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lists, money and dates will be deleted from this phone. This can\'t be undone.'**
+  String get settingsGuestEraseBody;
+
+  /// Confirmation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get settingsGuestEraseConfirm;
+
   /// No description provided for @bringDataTitle.
   ///
   /// In en, this message translates to:

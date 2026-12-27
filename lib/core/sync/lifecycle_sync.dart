@@ -20,8 +20,8 @@ import 'sync_engine.dart';
 /// [RemoteStore] to reconnect its realtime channel if it isn't already.
 ///
 /// `SessionCubit` calls [start] right after `SyncEngine.start` and [stop]
-/// alongside `SyncEngine.stop` — this never runs without an active sync
-/// session.
+/// alongside `SyncEngine.stop`. In a guest space it runs without a sync
+/// session, for the resume hooks only.
 @lazySingleton
 class LifecycleSync with WidgetsBindingObserver {
   LifecycleSync(this._syncEngine, this._remote);
@@ -70,13 +70,17 @@ class LifecycleSync with WidgetsBindingObserver {
   }
 
   Future<void> _resync() async {
-    if (!_syncEngine.isStarted) return;
-    final partnershipId = _syncEngine.activePartnershipId;
-    if (partnershipId == null) return;
-    await _syncEngine.pullAllSafely(partnershipId);
-    await _guard('drain', _syncEngine.drain);
-    await _guard('reconnect', _remote.ensureConnected);
-    for (final hook in _resumeHooks) {
+    final partnershipId = _syncEngine.isStarted
+        ? _syncEngine.activePartnershipId
+        : null;
+    // The network steps need a sync session; the hooks are local and also
+    // run without one (a guest space).
+    if (partnershipId != null) {
+      await _syncEngine.pullAllSafely(partnershipId);
+      await _guard('drain', _syncEngine.drain);
+      await _guard('reconnect', _remote.ensureConnected);
+    }
+    for (final hook in List.of(_resumeHooks)) {
       await _guard('resume hook', hook);
     }
   }

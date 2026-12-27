@@ -8,15 +8,18 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_large_title_scroll_view.dart';
 import '../../../auth/domain/repositories/auth_repository.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
+import '../../../session/data/guest_space_service.dart';
 import '../../../session/presentation/bloc/session_cubit.dart';
 import '../../../session/presentation/bloc/session_state.dart';
 import '../widgets/settings_about_section.dart';
 import '../widgets/settings_account_section.dart';
 import '../widgets/settings_appearance_section.dart';
+import '../widgets/settings_guest_section.dart';
 import '../widgets/settings_invite_section.dart';
 import '../widgets/settings_language_section.dart';
 import '../widgets/settings_currency_section.dart';
@@ -45,17 +48,29 @@ class SettingsData {
     required this.mine,
     required this.partnership,
     required this.partner,
+    this.isGuest = false,
   });
 
   final Profile? mine;
   final Partnership? partnership;
   final Profile? partner;
+  final bool isGuest;
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late Future<SettingsData> _future = _load();
 
   Future<SettingsData> _load() async {
+    // A guest has no profile or partnership on the server to ask for.
+    if (isGuestSpace) {
+      final GuestSpace? guest = await getIt<GuestSpaceService>().current();
+      return SettingsData(
+        mine: null,
+        partnership: guest?.partnership,
+        partner: null,
+        isGuest: true,
+      );
+    }
     final ProfileRepository profiles = getIt<ProfileRepository>();
     final Profile? mine = await profiles.getMine();
     final Partnership? partnership = await getIt<PartnershipRepository>()
@@ -133,7 +148,10 @@ class _SettingsList extends StatelessWidget {
       ),
       sliver: SliverList(
         delegate: SliverChildListDelegate([
-          SettingsProfileSection(profile: data.mine, email: email),
+          if (data.isGuest)
+            const SettingsGuestSection()
+          else
+            SettingsProfileSection(profile: data.mine, email: email),
           const SizedBox(height: AppSpacing.space4),
           const SettingsPlusSection(),
           const SizedBox(height: AppSpacing.space4),
@@ -168,8 +186,10 @@ class _SettingsList extends StatelessWidget {
           const SizedBox(height: AppSpacing.space4),
           const SettingsLegalSection(),
           const SizedBox(height: AppSpacing.space4),
-          const SettingsAccountSection(),
-          const SizedBox(height: AppSpacing.space4),
+          if (!data.isGuest) ...[
+            const SettingsAccountSection(),
+            const SizedBox(height: AppSpacing.space4),
+          ],
           Text(
             l10n.settingsVersion(AppConfig.appVersion),
             textAlign: TextAlign.center,

@@ -137,7 +137,10 @@ class CategoryBudgetWatcher with WidgetsBindingObserver {
     switch (state) {
       case SessionReady() || SessionInvite():
         unawaited(_enqueue(_attach));
-      case SessionSignedOut() || SessionSettingUp() || SessionNeedsProfile():
+      case SessionSignedOut() ||
+          SessionSettingUp() ||
+          SessionNeedsProfile() ||
+          SessionGuestData():
         unawaited(_enqueue(_detach));
       case SessionLoading() || SessionOffline():
         break;

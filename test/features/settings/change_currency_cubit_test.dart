@@ -5,9 +5,12 @@ import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
 import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_currency_use_case.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/session/data/guest_space_service.dart';
 import 'package:oboje_app/features/settings/presentation/bloc/change_currency_cubit.dart';
 
 class _MockSession extends Mock implements SessionCubit {}
+
+class _MockGuestSpace extends Mock implements GuestSpaceService {}
 
 void main() {
   late FakePartnershipRepository repository;
@@ -15,7 +18,7 @@ void main() {
   late _MockSession session;
 
   ChangeCurrencyCubit build() => ChangeCurrencyCubit(
-    SetPartnershipCurrencyUseCase(repository, current),
+    SetPartnershipCurrencyUseCase(repository, current, _MockGuestSpace()),
     session,
     current,
   );

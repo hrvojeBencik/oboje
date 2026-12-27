@@ -432,6 +432,72 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pairingUnknownError => 'Bir şeyler ters gitti. Tekrar dene.';
 
   @override
+  String get guestStart => 'Hesap olmadan başla';
+
+  @override
+  String get guestOrSignIn => 'veya giriş yap';
+
+  @override
+  String get guestAccountTitle => 'Hesabını oluştur';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Birini davet etmek için hesap gerekiyor. Listelerin, paran ve tarihlerin seninle gelir.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Oboje Plus için hesap gerekiyor. Listelerin, paran ve tarihlerin seninle gelir.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Listelerin, paran ve tarihlerin seninle gelir; bu telefonu kaybetsen de güvende kalır.';
+
+  @override
+  String get guestDataTitle => 'Bu telefonda girdiklerin eklensin mi?';
+
+  @override
+  String get guestDataBody =>
+      'Bu hesapta zaten bir alan var. Listelerini, paranı ve tarihlerini oraya ekleyebiliriz. Alandaki herkes onları görür.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Harcamaların ve gelirlerin eklenemiyor, çünkü o alan $currency kullanıyor. Bunlar silinecek.';
+  }
+
+  @override
+  String get guestDataBring => 'Ekle';
+
+  @override
+  String get guestDataLeave => 'Sil';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'Giriş yapmadan önce bu telefonda girdiklerin silinecek. Bu geri alınamaz.';
+
+  @override
+  String get settingsGuestTitle => 'Henüz hesabın yok';
+
+  @override
+  String get settingsGuestHint =>
+      'Her şey yalnızca bu telefonda. Güvende tutmak ve paylaşmak için bir hesap oluştur.';
+
+  @override
+  String get settingsGuestAccount => 'Hesap oluştur veya giriş yap';
+
+  @override
+  String get settingsGuestErase => 'Bu telefondaki her şeyi sil';
+
+  @override
+  String get settingsGuestEraseTitle => 'Her şey silinsin mi?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Listelerin, paran ve tarihlerin bu telefondan silinecek. Bu geri alınamaz.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Sil';
+
+  @override
   String get bringDataTitle =>
       'Listelerini, paranı ve tarihlerini ortak alana taşımak ister misin?';
 

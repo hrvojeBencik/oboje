@@ -231,6 +231,18 @@ void main() {
       );
     });
 
+    test("a guest space's id is never sent", () async {
+      partnership.set(
+        partnershipId: 'guest-space',
+        userId: 'guest',
+        partnerId: null,
+        currency: 'EUR',
+        isGuest: true,
+      );
+      await signInAndStart();
+      expect(client.calls, <String>['configure', 'logIn:ana-id']);
+    });
+
     test('an id known before login is sent right after it', () async {
       pair('p1');
       await signInAndStart();

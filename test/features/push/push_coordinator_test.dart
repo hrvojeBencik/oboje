@@ -6,7 +6,9 @@ import 'package:oboje_app/core/config/app_config.dart';
 import 'package:oboje_app/features/push/data/push_registrar.dart';
 import 'package:oboje_app/features/push/domain/push_message.dart';
 import 'package:oboje_app/features/push/domain/push_viewing.dart';
+import 'package:oboje_app/features/session/presentation/bloc/session_state.dart';
 
+import '../shortcuts/shortcuts_fakes.dart';
 import 'push_fakes.dart';
 
 void main() {
@@ -294,5 +296,22 @@ void main() {
         isFalse,
       );
     });
+  });
+
+  test('a guest registers no token and sees no primer', () async {
+    h.gateway.permissionState = PushPermission.granted;
+    h.coordinator.start();
+    final guest = SessionState.ready(
+      testUser.copyWith(isGuest: true),
+      testPartnership,
+    );
+    h.session.set(guest);
+    h.gateway.simulateTokenRefresh('token-2');
+    await h.locale.select(const Locale('hr'));
+    await h.settle();
+
+    expect(h.tokens.calls, isEmpty);
+    h.gateway.permissionState = PushPermission.notDetermined;
+    expect(await h.coordinator.shouldShowPrimer(), isFalse);
   });
 }

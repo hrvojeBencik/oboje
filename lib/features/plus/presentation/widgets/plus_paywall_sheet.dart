@@ -14,6 +14,7 @@ import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../auth/presentation/widgets/oboje_logo_mark.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 import '../bloc/paywall_cubit.dart';
 import '../bloc/paywall_state.dart';
 import 'plus_benefit_list.dart';
@@ -260,6 +261,13 @@ class _Footer extends StatelessWidget {
   final PaywallCubit cubit;
   final Future<void> Function(String url) onOpenLink;
 
+  /// Plus belongs to an account: a guest is taken to create one instead.
+  VoidCallback _orAccount(BuildContext context, VoidCallback action) => () {
+    if (!isGuestSpace) return action();
+    Navigator.of(context).pop();
+    unawaited(openGuestAccount(GuestAccountSource.plus));
+  };
+
   String? _notice(AppLocalizations l10n) => switch (state.notice) {
     PaywallNotice.unavailable => l10n.plusNoticeUnavailable,
     PaywallNotice.restored => l10n.plusNoticeRestored,
@@ -313,7 +321,7 @@ class _Footer extends StatelessWidget {
                   ? l10n.plusStartTrial
                   : l10n.plusSubscribe,
               loading: state.busy,
-              onPressed: canBuy ? cubit.purchase : null,
+              onPressed: canBuy ? _orAccount(context, cubit.purchase) : null,
             ),
             Text(
               l10n.plusSmallPrint,
@@ -326,7 +334,9 @@ class _Footer extends StatelessWidget {
               children: <Widget>[
                 TextButton(
                   key: const Key('plusRestoreButton'),
-                  onPressed: state.busy ? null : cubit.restore,
+                  onPressed: state.busy
+                      ? null
+                      : _orAccount(context, cubit.restore),
                   child: Text(l10n.plusRestore),
                 ),
                 TextButton(

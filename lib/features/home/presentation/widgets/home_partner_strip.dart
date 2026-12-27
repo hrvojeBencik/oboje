@@ -6,6 +6,8 @@ import '../../../../core/theme/theme.dart';
 import '../../../../core/util/relative_time.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_avatar_pair.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
+import '../../../auth/presentation/widgets/oboje_logo_mark.dart';
 import '../../domain/home_data.dart';
 import '../../../../core/util/first_name.dart';
 
@@ -20,6 +22,7 @@ class HomePartnerStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isGuestSpace) return const _GuestStrip();
     if (context.isSolo) {
       return Row(
         children: [
@@ -66,4 +69,24 @@ class HomePartnerStrip extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Without an account there is no name or photo to show: the app's own mark
+/// and name take their place.
+class _GuestStrip extends StatelessWidget {
+  const _GuestStrip();
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const ObojeLogoMark(width: AppSizing.avatarLarge),
+      const SizedBox(width: AppSpacing.space3),
+      Expanded(
+        child: Text(
+          AppLocalizations.of(context).appName,
+          style: context.textStyles.heading,
+        ),
+      ),
+    ],
+  );
 }

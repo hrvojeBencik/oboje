@@ -20,6 +20,7 @@ import 'package:oboje_app/features/finance/presentation/bloc/monthly_budget_stat
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
 import 'package:oboje_app/features/pairing/domain/usecases/set_partnership_monthly_budget_use_case.dart';
 import 'package:oboje_app/features/session/presentation/bloc/session_cubit.dart';
+import 'package:oboje_app/features/session/data/guest_space_service.dart';
 
 class _MockWatchMonth extends Mock implements WatchMonthTransactionsUseCase {}
 
@@ -62,6 +63,8 @@ Transaction _txn(
   createdBy: 'u1',
   updatedAt: DateTime(2026, 3, 10),
 );
+
+class _MockGuestSpace extends Mock implements GuestSpaceService {}
 
 void main() {
   setUpAll(() {
@@ -358,7 +361,11 @@ void main() {
     late CurrentPartnership current;
 
     EditMonthlyBudgetCubit buildCubit() => EditMonthlyBudgetCubit(
-      SetPartnershipMonthlyBudgetUseCase(repository, current),
+      SetPartnershipMonthlyBudgetUseCase(
+        repository,
+        current,
+        _MockGuestSpace(),
+      ),
       session,
       current,
     );

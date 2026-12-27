@@ -431,6 +431,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pairingUnknownError => 'Something went wrong. Try again.';
 
   @override
+  String get guestStart => 'Start without an account';
+
+  @override
+  String get guestOrSignIn => 'or sign in';
+
+  @override
+  String get guestAccountTitle => 'Create your account';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'You need an account to invite someone. Your lists, money and dates come with you.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'You need an account for Oboje Plus. Your lists, money and dates come with you.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Your lists, money and dates come with you, and stay safe if you lose this phone.';
+
+  @override
+  String get guestDataTitle => 'Add what you entered on this phone?';
+
+  @override
+  String get guestDataBody =>
+      'This account already has a space. We can add your lists, money and dates to it. Everyone in the space will see them.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Your expenses and income can\'t be added, because that space uses $currency. They will be deleted.';
+  }
+
+  @override
+  String get guestDataBring => 'Add them';
+
+  @override
+  String get guestDataLeave => 'Delete them';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'What you entered on this phone before signing in will be deleted. This can\'t be undone.';
+
+  @override
+  String get settingsGuestTitle => 'No account yet';
+
+  @override
+  String get settingsGuestHint =>
+      'Everything is only on this phone. Create an account to keep it safe and share it.';
+
+  @override
+  String get settingsGuestAccount => 'Create account or sign in';
+
+  @override
+  String get settingsGuestErase => 'Delete everything on this phone';
+
+  @override
+  String get settingsGuestEraseTitle => 'Delete everything?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Your lists, money and dates will be deleted from this phone. This can\'t be undone.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Delete';
+
+  @override
   String get bringDataTitle =>
       'Bring your lists, money and dates into the shared space?';
 

@@ -56,7 +56,7 @@ extension SessionStatePatterns on SessionState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SessionLoading value)?  loading,TResult Function( SessionSignedOut value)?  signedOut,TResult Function( SessionOffline value)?  offline,TResult Function( SessionNeedsProfile value)?  needsProfile,TResult Function( SessionSettingUp value)?  settingUp,TResult Function( SessionInvite value)?  invite,TResult Function( SessionReady value)?  ready,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SessionLoading value)?  loading,TResult Function( SessionSignedOut value)?  signedOut,TResult Function( SessionOffline value)?  offline,TResult Function( SessionNeedsProfile value)?  needsProfile,TResult Function( SessionSettingUp value)?  settingUp,TResult Function( SessionInvite value)?  invite,TResult Function( SessionGuestData value)?  guestData,TResult Function( SessionReady value)?  ready,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SessionLoading() when loading != null:
@@ -65,7 +65,8 @@ return signedOut(_that);case SessionOffline() when offline != null:
 return offline(_that);case SessionNeedsProfile() when needsProfile != null:
 return needsProfile(_that);case SessionSettingUp() when settingUp != null:
 return settingUp(_that);case SessionInvite() when invite != null:
-return invite(_that);case SessionReady() when ready != null:
+return invite(_that);case SessionGuestData() when guestData != null:
+return guestData(_that);case SessionReady() when ready != null:
 return ready(_that);case _:
   return orElse();
 
@@ -84,7 +85,7 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SessionLoading value)  loading,required TResult Function( SessionSignedOut value)  signedOut,required TResult Function( SessionOffline value)  offline,required TResult Function( SessionNeedsProfile value)  needsProfile,required TResult Function( SessionSettingUp value)  settingUp,required TResult Function( SessionInvite value)  invite,required TResult Function( SessionReady value)  ready,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SessionLoading value)  loading,required TResult Function( SessionSignedOut value)  signedOut,required TResult Function( SessionOffline value)  offline,required TResult Function( SessionNeedsProfile value)  needsProfile,required TResult Function( SessionSettingUp value)  settingUp,required TResult Function( SessionInvite value)  invite,required TResult Function( SessionGuestData value)  guestData,required TResult Function( SessionReady value)  ready,}){
 final _that = this;
 switch (_that) {
 case SessionLoading():
@@ -93,7 +94,8 @@ return signedOut(_that);case SessionOffline():
 return offline(_that);case SessionNeedsProfile():
 return needsProfile(_that);case SessionSettingUp():
 return settingUp(_that);case SessionInvite():
-return invite(_that);case SessionReady():
+return invite(_that);case SessionGuestData():
+return guestData(_that);case SessionReady():
 return ready(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -108,7 +110,7 @@ return ready(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SessionLoading value)?  loading,TResult? Function( SessionSignedOut value)?  signedOut,TResult? Function( SessionOffline value)?  offline,TResult? Function( SessionNeedsProfile value)?  needsProfile,TResult? Function( SessionSettingUp value)?  settingUp,TResult? Function( SessionInvite value)?  invite,TResult? Function( SessionReady value)?  ready,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SessionLoading value)?  loading,TResult? Function( SessionSignedOut value)?  signedOut,TResult? Function( SessionOffline value)?  offline,TResult? Function( SessionNeedsProfile value)?  needsProfile,TResult? Function( SessionSettingUp value)?  settingUp,TResult? Function( SessionInvite value)?  invite,TResult? Function( SessionGuestData value)?  guestData,TResult? Function( SessionReady value)?  ready,}){
 final _that = this;
 switch (_that) {
 case SessionLoading() when loading != null:
@@ -117,7 +119,8 @@ return signedOut(_that);case SessionOffline() when offline != null:
 return offline(_that);case SessionNeedsProfile() when needsProfile != null:
 return needsProfile(_that);case SessionSettingUp() when settingUp != null:
 return settingUp(_that);case SessionInvite() when invite != null:
-return invite(_that);case SessionReady() when ready != null:
+return invite(_that);case SessionGuestData() when guestData != null:
+return guestData(_that);case SessionReady() when ready != null:
 return ready(_that);case _:
   return null;
 
@@ -135,15 +138,16 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function()?  signedOut,TResult Function( AuthUser user)?  offline,TResult Function( AuthUser user)?  needsProfile,TResult Function( AuthUser user)?  settingUp,TResult Function( AuthUser user,  Partnership partnership)?  invite,TResult Function( AuthUser user,  Partnership partnership)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( bool canStartGuest)?  signedOut,TResult Function( AuthUser user)?  offline,TResult Function( AuthUser user)?  needsProfile,TResult Function( AuthUser user)?  settingUp,TResult Function( AuthUser user,  Partnership partnership)?  invite,TResult Function( AuthUser user,  Partnership partnership,  bool moneyStays)?  guestData,TResult Function( AuthUser user,  Partnership partnership)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SessionLoading() when loading != null:
 return loading();case SessionSignedOut() when signedOut != null:
-return signedOut();case SessionOffline() when offline != null:
+return signedOut(_that.canStartGuest);case SessionOffline() when offline != null:
 return offline(_that.user);case SessionNeedsProfile() when needsProfile != null:
 return needsProfile(_that.user);case SessionSettingUp() when settingUp != null:
 return settingUp(_that.user);case SessionInvite() when invite != null:
-return invite(_that.user,_that.partnership);case SessionReady() when ready != null:
+return invite(_that.user,_that.partnership);case SessionGuestData() when guestData != null:
+return guestData(_that.user,_that.partnership,_that.moneyStays);case SessionReady() when ready != null:
 return ready(_that.user,_that.partnership);case _:
   return orElse();
 
@@ -162,15 +166,16 @@ return ready(_that.user,_that.partnership);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function()  signedOut,required TResult Function( AuthUser user)  offline,required TResult Function( AuthUser user)  needsProfile,required TResult Function( AuthUser user)  settingUp,required TResult Function( AuthUser user,  Partnership partnership)  invite,required TResult Function( AuthUser user,  Partnership partnership)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( bool canStartGuest)  signedOut,required TResult Function( AuthUser user)  offline,required TResult Function( AuthUser user)  needsProfile,required TResult Function( AuthUser user)  settingUp,required TResult Function( AuthUser user,  Partnership partnership)  invite,required TResult Function( AuthUser user,  Partnership partnership,  bool moneyStays)  guestData,required TResult Function( AuthUser user,  Partnership partnership)  ready,}) {final _that = this;
 switch (_that) {
 case SessionLoading():
 return loading();case SessionSignedOut():
-return signedOut();case SessionOffline():
+return signedOut(_that.canStartGuest);case SessionOffline():
 return offline(_that.user);case SessionNeedsProfile():
 return needsProfile(_that.user);case SessionSettingUp():
 return settingUp(_that.user);case SessionInvite():
-return invite(_that.user,_that.partnership);case SessionReady():
+return invite(_that.user,_that.partnership);case SessionGuestData():
+return guestData(_that.user,_that.partnership,_that.moneyStays);case SessionReady():
 return ready(_that.user,_that.partnership);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -185,15 +190,16 @@ return ready(_that.user,_that.partnership);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function()?  signedOut,TResult? Function( AuthUser user)?  offline,TResult? Function( AuthUser user)?  needsProfile,TResult? Function( AuthUser user)?  settingUp,TResult? Function( AuthUser user,  Partnership partnership)?  invite,TResult? Function( AuthUser user,  Partnership partnership)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( bool canStartGuest)?  signedOut,TResult? Function( AuthUser user)?  offline,TResult? Function( AuthUser user)?  needsProfile,TResult? Function( AuthUser user)?  settingUp,TResult? Function( AuthUser user,  Partnership partnership)?  invite,TResult? Function( AuthUser user,  Partnership partnership,  bool moneyStays)?  guestData,TResult? Function( AuthUser user,  Partnership partnership)?  ready,}) {final _that = this;
 switch (_that) {
 case SessionLoading() when loading != null:
 return loading();case SessionSignedOut() when signedOut != null:
-return signedOut();case SessionOffline() when offline != null:
+return signedOut(_that.canStartGuest);case SessionOffline() when offline != null:
 return offline(_that.user);case SessionNeedsProfile() when needsProfile != null:
 return needsProfile(_that.user);case SessionSettingUp() when settingUp != null:
 return settingUp(_that.user);case SessionInvite() when invite != null:
-return invite(_that.user,_that.partnership);case SessionReady() when ready != null:
+return invite(_that.user,_that.partnership);case SessionGuestData() when guestData != null:
+return guestData(_that.user,_that.partnership,_that.moneyStays);case SessionReady() when ready != null:
 return ready(_that.user,_that.partnership);case _:
   return null;
 
@@ -238,33 +244,69 @@ String toString() {
 
 
 class SessionSignedOut implements SessionState {
-  const SessionSignedOut();
+  const SessionSignedOut({this.canStartGuest = true});
   
 
+@JsonKey() final  bool canStartGuest;
 
-
+/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SessionSignedOutCopyWith<SessionSignedOut> get copyWith => _$SessionSignedOutCopyWithImpl<SessionSignedOut>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionSignedOut);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionSignedOut&&(identical(other.canStartGuest, canStartGuest) || other.canStartGuest == canStartGuest));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,canStartGuest);
+}
 
 @override
 String toString() {
-    return 'SessionState.signedOut()';
+    return 'SessionState.signedOut(canStartGuest: $canStartGuest)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $SessionSignedOutCopyWith<$Res> implements $SessionStateCopyWith<$Res> {
+  factory $SessionSignedOutCopyWith(SessionSignedOut value, $Res Function(SessionSignedOut) _then) = _$SessionSignedOutCopyWithImpl;
+@useResult
+$Res call({
+ bool canStartGuest
+});
 
 
+
+
+}
+/// @nodoc
+class _$SessionSignedOutCopyWithImpl<$Res>
+    implements $SessionSignedOutCopyWith<$Res> {
+  _$SessionSignedOutCopyWithImpl(this._self, this._then);
+
+  final SessionSignedOut _self;
+  final $Res Function(SessionSignedOut) _then;
+
+/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? canStartGuest = null,}) {
+  return _then(SessionSignedOut(
+canStartGuest: null == canStartGuest ? _self.canStartGuest : canStartGuest // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
@@ -561,6 +603,96 @@ class _$SessionInviteCopyWithImpl<$Res>
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as AuthUser,null == partnership ? _self.partnership : partnership // ignore: cast_nullable_to_non_nullable
 as Partnership,
+  ));
+}
+
+/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthUserCopyWith<$Res> get user {
+  
+  return $AuthUserCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PartnershipCopyWith<$Res> get partnership {
+  
+  return $PartnershipCopyWith<$Res>(_self.partnership, (value) {
+    return _then(_self.copyWith(partnership: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class SessionGuestData implements SessionState {
+  const SessionGuestData(this.user, this.partnership, {required this.moneyStays});
+  
+
+ final  AuthUser user;
+ final  Partnership partnership;
+ final  bool moneyStays;
+
+/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SessionGuestDataCopyWith<SessionGuestData> get copyWith => _$SessionGuestDataCopyWithImpl<SessionGuestData>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SessionGuestData&&(identical(other.user, user) || other.user == user)&&(identical(other.partnership, partnership) || other.partnership == partnership)&&(identical(other.moneyStays, moneyStays) || other.moneyStays == moneyStays));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,user,partnership,moneyStays);
+}
+
+@override
+String toString() {
+    return 'SessionState.guestData(user: $user, partnership: $partnership, moneyStays: $moneyStays)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SessionGuestDataCopyWith<$Res> implements $SessionStateCopyWith<$Res> {
+  factory $SessionGuestDataCopyWith(SessionGuestData value, $Res Function(SessionGuestData) _then) = _$SessionGuestDataCopyWithImpl;
+@useResult
+$Res call({
+ AuthUser user, Partnership partnership, bool moneyStays
+});
+
+
+$AuthUserCopyWith<$Res> get user;$PartnershipCopyWith<$Res> get partnership;
+
+}
+/// @nodoc
+class _$SessionGuestDataCopyWithImpl<$Res>
+    implements $SessionGuestDataCopyWith<$Res> {
+  _$SessionGuestDataCopyWithImpl(this._self, this._then);
+
+  final SessionGuestData _self;
+  final $Res Function(SessionGuestData) _then;
+
+/// Create a copy of SessionState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? partnership = null,Object? moneyStays = null,}) {
+  return _then(SessionGuestData(
+null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AuthUser,null == partnership ? _self.partnership : partnership // ignore: cast_nullable_to_non_nullable
+as Partnership,moneyStays: null == moneyStays ? _self.moneyStays : moneyStays // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

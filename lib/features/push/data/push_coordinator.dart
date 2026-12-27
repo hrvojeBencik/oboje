@@ -46,7 +46,11 @@ class PushCoordinator {
   final List<StreamSubscription<Object?>> _subs =
       <StreamSubscription<Object?>>[];
 
-  bool get _ready => _session.state is SessionReady;
+  bool get _ready => _isReady(_session.state);
+
+  /// A guest has no account to register a device for.
+  static bool _isReady(SessionState state) =>
+      state is SessionReady && !state.isGuest;
 
   void start() {
     if (_subs.isNotEmpty) return;
@@ -67,7 +71,7 @@ class PushCoordinator {
   }
 
   void _onSession(SessionState state) {
-    if (state is SessionReady) unawaited(_registrar.registerIfPermitted());
+    if (_isReady(state)) unawaited(_registrar.registerIfPermitted());
   }
 
   void _onTokenRefresh(String token) {

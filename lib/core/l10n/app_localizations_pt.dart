@@ -434,6 +434,72 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pairingUnknownError => 'Algo deu errado. Tente novamente.';
 
   @override
+  String get guestStart => 'Começar sem conta';
+
+  @override
+  String get guestOrSignIn => 'ou entre';
+
+  @override
+  String get guestAccountTitle => 'Crie sua conta';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Você precisa de uma conta para convidar alguém. Suas listas, dinheiro e datas vão com você.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Você precisa de uma conta para o Oboje Plus. Suas listas, dinheiro e datas vão com você.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Suas listas, dinheiro e datas vão com você e continuam a salvo se você perder este celular.';
+
+  @override
+  String get guestDataTitle => 'Adicionar o que você anotou neste celular?';
+
+  @override
+  String get guestDataBody =>
+      'Esta conta já tem um espaço. Podemos adicionar nele suas listas, dinheiro e datas. Todos no espaço vão ver.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Suas despesas e receitas não podem ser adicionadas porque esse espaço usa $currency. Elas serão excluídas.';
+  }
+
+  @override
+  String get guestDataBring => 'Adicionar';
+
+  @override
+  String get guestDataLeave => 'Excluir';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'O que você anotou neste celular antes de entrar será excluído. Não dá para desfazer.';
+
+  @override
+  String get settingsGuestTitle => 'Ainda sem conta';
+
+  @override
+  String get settingsGuestHint =>
+      'Tudo está só neste celular. Crie uma conta para guardar com segurança e compartilhar.';
+
+  @override
+  String get settingsGuestAccount => 'Criar conta ou entrar';
+
+  @override
+  String get settingsGuestErase => 'Excluir tudo deste celular';
+
+  @override
+  String get settingsGuestEraseTitle => 'Excluir tudo?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Suas listas, dinheiro e datas serão excluídos deste celular. Não dá para desfazer.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Excluir';
+
+  @override
   String get bringDataTitle =>
       'Levar suas listas, dinheiro e datas para o espaço compartilhado?';
 
