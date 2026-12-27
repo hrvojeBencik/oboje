@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3154/4000 characters)
+**Description** (3236/4000 characters)
 
 ```
 Oboje je produktivnost u dvoje: jedno mirno i jednostavno mjesto za sve što dvoje ljudi zajedno vodi.
@@ -40,7 +40,7 @@ RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
 
 JEDNOSTAVAN POČETAK
-Prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
+Počnite bez računa; ono što dodate ostaje na vašem mobitelu. Kad želite dijeliti, prijavite se Appleom, Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
 
 VAŠI PODACI POD BRIGOM
 Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo vas dvoje. Račun možete izbrisati bilo kada iz aplikacije.
@@ -53,10 +53,11 @@ Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
 ```
 
-**What's New in 1.1.1** (217/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (282/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 • Jasniji fokus: Oboje je produktivnost u dvoje, za dvoje ljudi koji dijele dom, novac ili planove
+• Počni bez računa: prvo isprobaj, prijavi se kad želiš dijeliti
 • Jednostavniji tekstovi i ikone u cijeloj aplikaciji
 • Jasnija poruka kad prijava ne uspije
 • Sitni popravci i dorade
@@ -69,7 +70,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 | Title | 30 | 28 | Oboje: Produktivnost u dvoje |
 | Short description | 80 | 77 | Produktivnost u dvoje: zajednički popisi, troškovi, štednja i jedan kalendar. |
 
-**Full description** (3145/4000 characters; same text as the App Store description, without Apple sign-in)
+**Full description** (3231/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 Oboje je produktivnost u dvoje: jedno mirno i jednostavno mjesto za sve što dvoje ljudi zajedno vodi.
@@ -98,14 +99,14 @@ RADI I KAD NEMA SIGNALA
 Oboje drži kopiju na vašem mobitelu pa ga možete koristiti i u trgovini bez signala ili u zrakoplovu, a sinkronizira se kad se vratite na mrežu.
 
 JEDNOSTAVAN POČETAK
-Prijavite se Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
+Počnite bez računa; ono što dodate ostaje na vašem mobitelu. Kad želite dijeliti, prijavite se Googleom ili e-poštom. Jedno izradi pozivni kod, drugo ga unese i povezani ste. Dostupno na hrvatskom, engleskom, njemačkom, francuskom, španjolskom, talijanskom, portugalskom i turskom.
 
 VAŠI PODACI POD BRIGOM
 Bez oglasa, bez praćenja, bez prodaje podataka. Sve što dijelite vidite samo vas dvoje. Račun možete izbrisati bilo kada iz aplikacije.
 
 Koristite ga s partnerom, cimerom, članom obitelji ili prijateljem. Preuzmite Oboje, pozovite jednu osobu i obavite više zajedno.
 
-Oboje je za osobe od 16 godina nadalje. Oboje Plus je neobvezna pretplata s automatskom obnovom (mjesečna ili godišnja) koja otključava dodatne značajke. Naplata se tereti na vaš Apple ID račun i automatski se obnavlja osim ako je otkažete najmanje 24 sata prije kraja trenutnog razdoblja. Pretplatom upravljate ili je otkazujete u postavkama Apple ID računa.
+Oboje je za osobe od 16 godina nadalje. Oboje Plus je neobvezna pretplata s automatskom obnovom (mjesečna ili godišnja) koja otključava dodatne značajke. Naplata se tereti na vaš Google Play račun i automatski se obnavlja osim ako je otkažete najmanje 24 sata prije kraja trenutnog razdoblja. Pretplatom upravljate ili je otkazujete u pretplatama na Google Playu.
 
 Uvjeti korištenja (EULA): https://oboje.app/hr/terms
 Politika privatnosti: https://oboje.app/hr/privacy
