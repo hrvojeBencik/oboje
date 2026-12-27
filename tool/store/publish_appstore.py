@@ -37,6 +37,8 @@ REVIEW_NOTES = """Oboje is a shared productivity app for two people.
 
 Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
 
+The app also works without an account: tap "Start without an account" on the first screen. Lists, money and calendar then work on the device only. An account is needed only for what depends on it: sharing a space with another person, and Oboje Plus, because one Plus subscription belongs to the shared space and unlocks the features on both people's phones.
+
 Oboje Plus is an optional auto-renewing subscription that unlocks extra features for both partners. It can be bought from Settings > Oboje Plus.
 
 Account deletion: Settings > Account > Delete account.
@@ -228,6 +230,7 @@ def review_details(vid):
     assert len(REVIEW_NOTES) < 4000
     cur = get("/v1/appStoreVersions/%s/appStoreReviewDetail" % vid)["data"]
     if cur:
+        del attrs["demoAccountPassword"]  # typed in App Store Connect by hand; an empty value would erase it
         r = write("PATCH", "/v1/appStoreReviewDetails/" + cur["id"], {"data": {
             "type": "appStoreReviewDetails", "id": cur["id"], "attributes": attrs}}, "review detail", soft=True)
     else:
