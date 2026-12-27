@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3319/4000 characters)
+**Description** (3320/4000 characters)
 
 ```
 Oboje je produktivnost u dvoje: popis za kupnju, zajednički troškovi, kućni budžet i kalendar na jednom mirnom i jednostavnom mjestu.
@@ -19,7 +19,7 @@ Oboje je produktivnost u dvoje: popis za kupnju, zajednički troškovi, kućni b
 Umjesto poruka, bilješki i tablica, vas dvoje držite popise za kupnju, troškove, štednju i planove na jednom mjestu. Dodate nešto na svom mobitelu, a pojavi se i na drugom.
 
 ZAJEDNIČKI POPIS ZA KUPNJU I OBVEZE
-Popis za kupnju, popis obveza, popisi želja, pakiranje za put. Označavajte stavke zajedno i dodajte cijene. Uz Plus postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
+Popis za kupnju, popis obveza, popisi želja, pakiranje za put. Označavajte stavke zajedno i dodajte cijene. Uz Plus postavite budžet popisa i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
 ZAJEDNIČKI TROŠKOVI I KUĆNI BUDŽET
 Bilježite što zajedno trošite, odaberite kategoriju, zabilježite tko je platio i dodajte ponavljajuće troškove poput stanarine ili pretplata. Uz Plus pratite kamo vam svaki mjesec odlazi novac, priložite fotografiju računa, postavite mjesečne budžete po kategorijama s upozorenjima na 80 % i 100 %, pratite trendove potrošnje kroz 6 ili 12 mjeseci i izvezite transakcije u CSV datoteku.
@@ -70,7 +70,7 @@ Politika privatnosti: https://oboje.app/hr/privacy
 | Title | 30 | 30 | Oboje: Popis za kupnju, budžet |
 | Short description | 80 | 74 | Produktivnost u dvoje: popis za kupnju, troškovi, kućni budžet i kalendar. |
 
-**Full description** (3314/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
+**Full description** (3315/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 Oboje je produktivnost u dvoje: popis za kupnju, zajednički troškovi, kućni budžet i kalendar na jednom mirnom i jednostavnom mjestu.
@@ -78,7 +78,7 @@ Oboje je produktivnost u dvoje: popis za kupnju, zajednički troškovi, kućni b
 Umjesto poruka, bilješki i tablica, vas dvoje držite popise za kupnju, troškove, štednju i planove na jednom mjestu. Dodate nešto na svom mobitelu, a pojavi se i na drugom.
 
 ZAJEDNIČKI POPIS ZA KUPNJU I OBVEZE
-Popis za kupnju, popis obveza, popisi želja, pakiranje za put. Označavajte stavke zajedno i dodajte cijene. Uz Plus postavite budžet liste i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
+Popis za kupnju, popis obveza, popisi želja, pakiranje za put. Označavajte stavke zajedno i dodajte cijene. Uz Plus postavite budžet popisa i priložite fotografije. Više nitko ne mora pitati "jesmo li to već kupili?".
 
 ZAJEDNIČKI TROŠKOVI I KUĆNI BUDŽET
 Bilježite što zajedno trošite, odaberite kategoriju, zabilježite tko je platio i dodajte ponavljajuće troškove poput stanarine ili pretplata. Uz Plus pratite kamo vam svaki mjesec odlazi novac, priložite fotografiju računa, postavite mjesečne budžete po kategorijama s upozorenjima na 80 % i 100 %, pratite trendove potrošnje kroz 6 ili 12 mjeseci i izvezite transakcije u CSV datoteku.

@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3536/4000 characters)
+**Description** (3534/4000 characters)
 
 ```
 Oboje es productividad para dos: lista del súper compartida, gastos compartidos, presupuesto y calendario en un lugar tranquilo y sencillo.
@@ -19,10 +19,10 @@ Oboje es productividad para dos: lista del súper compartida, gastos compartidos
 En lugar de malabarear con mensajes, notas y hojas de cálculo, ustedes dos guardan en un solo lugar las listas del súper, los gastos, los ahorros y los planes. Añade algo en tu celular y aparece en el otro.
 
 LISTA DEL SÚPER COMPARTIDA Y TAREAS
-Lista del súper, lista de tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos y añade precios. Con Plus, define un presupuesto para una lista y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
+Lista del súper, lista de tareas, listas de deseos, la maleta del viaje. Marquen cosas juntos y añadan precios. Con Plus, define un presupuesto para una lista y adjunta fotos. Ninguno de los dos tendrá que volver a preguntar "¿ya lo compramos?".
 
 GASTOS COMPARTIDOS Y PRESUPUESTO
-Registra lo que gastan juntos, elige una categoría, indica quién pagó y añade gastos recurrentes como el alquiler o las suscripciones. Con Plus pueden ver cada mes adónde va su dinero, adjuntar una foto del recibo, fijar presupuestos mensuales por categoría con avisos al 80 % y al 100 %, ver la evolución de los gastos en 6 o 12 meses y exportar las transacciones a un archivo CSV.
+Registra lo que gastan juntos, elige una categoría, indica quién pagó y añade gastos recurrentes como la renta o las suscripciones. Con Plus pueden ver cada mes adónde va su dinero, adjuntar una foto del recibo, fijar presupuestos mensuales por categoría con avisos al 80 % y al 100 %, ver la evolución de los gastos en 6 o 12 meses y exportar las transacciones a un archivo CSV.
 
 ARCHIVO DE RECIBOS Y GARANTÍAS
 Con Plus, todas las fotos de recibos están en un solo archivo con búsqueda y filtros. Añade a un gasto la fecha de fin de la garantía y los dos recibirán un aviso un mes antes.
@@ -37,7 +37,7 @@ RECORDATORIOS Y WIDGETS
 Recibe recordatorios de lo importante y añade un gasto con un toque desde un widget en la pantalla de inicio. Con Plus, los widgets también tienen a la vista tu lista del súper y sus próximas citas.
 
 FUNCIONA CUANDO NO HAY SEÑAL
-Oboje guarda una copia en tu celular, así que puedes usarlo en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
+Oboje guarda una copia en tu celular, así que puedes usarla en el sótano del supermercado o en un avión, y se sincroniza cuando vuelves a tener conexión.
 
 FÁCIL DE EMPEZAR
 Empieza sin cuenta; lo que añadas se queda en tu celular. Cuando quieras compartir, inicia sesión con Apple, Google o correo. Uno de los dos crea un código de invitación, el otro lo introduce y listo. Disponible en español, inglés, croata, alemán, francés, italiano, portugués y turco.

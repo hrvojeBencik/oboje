@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3617/4000 characters)
+**Description** (3621/4000 characters)
 
 ```
 Oboje è produttività per due: lista della spesa condivisa, spese condivise, budget e calendario in un posto tranquillo e semplice.
@@ -19,7 +19,7 @@ Oboje è produttività per due: lista della spesa condivisa, spese condivise, bu
 Invece di destreggiarvi tra messaggi, note e fogli di calcolo, voi due tenete liste della spesa, spese, risparmi e programmi in un unico posto. Aggiungi qualcosa sul tuo telefono e compare sull’altro.
 
 LISTA DELLA SPESA CONDIVISA E COSE DA FARE
-Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
+Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungete i prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
 SPESE CONDIVISE E BUDGET DI CASA
 Registra quello che spendete insieme, scegli una categoria, indica chi ha pagato e aggiungi spese ricorrenti come l’affitto o gli abbonamenti. Con Plus guardi ogni mese dove vanno i vostri soldi, alleghi la foto della ricevuta, imposti budget mensili per categoria con avvisi all’80% e al 100%, segui l’andamento delle spese su 6 o 12 mesi ed esporti le transazioni in un file CSV.
@@ -70,7 +70,7 @@ Informativa sulla privacy: https://oboje.app/privacy
 | Title | 30 | 28 | Oboje: Lista spesa condivisa |
 | Short description | 80 | 78 | Produttività per due: lista della spesa condivisa, spese, budget e calendario. |
 
-**Full description** (3602/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
+**Full description** (3606/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 Oboje è produttività per due: lista della spesa condivisa, spese condivise, budget e calendario in un posto tranquillo e semplice.
@@ -78,7 +78,7 @@ Oboje è produttività per due: lista della spesa condivisa, spese condivise, bu
 Invece di destreggiarvi tra messaggi, note e fogli di calcolo, voi due tenete liste della spesa, spese, risparmi e programmi in un unico posto. Aggiungi qualcosa sul tuo telefono e compare sull’altro.
 
 LISTA DELLA SPESA CONDIVISA E COSE DA FARE
-Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
+Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungete i prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
 SPESE CONDIVISE E BUDGET DI CASA
 Registra quello che spendete insieme, scegli una categoria, indica chi ha pagato e aggiungi spese ricorrenti come l’affitto o gli abbonamenti. Con Plus guardi ogni mese dove vanno i vostri soldi, alleghi la foto della ricevuta, imposti budget mensili per categoria con avvisi all’80% e al 100%, segui l’andamento delle spese su 6 o 12 mesi ed esporti le transazioni in un file CSV.

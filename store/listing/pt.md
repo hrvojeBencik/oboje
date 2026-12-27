@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3539/4000 characters)
+**Description** (3528/4000 characters)
 
 ```
 O Oboje é produtividade a dois: lista de compras compartilhada, controle de gastos, orçamento e agenda em um lugar calmo e simples.
@@ -21,7 +21,7 @@ Em vez de se virar com mensagens, notas e planilhas, você e a outra pessoa reú
 LISTA DE COMPRAS COMPARTILHADA E TAREFAS
 Lista de compras do mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos e adicionem preços. Com o Plus, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
 
-CONTROLE DE GASTOS E DESPESAS COMPARTILHADAS
+CONTROLE DE GASTOS COMPARTILHADOS
 Registre o que vocês gastam juntos, escolha uma categoria, anote quem pagou e adicione despesas recorrentes, como aluguel e assinaturas. Com o Plus, veja para onde vai o dinheiro a cada mês, anexe a foto do comprovante, defina orçamentos mensais por categoria com alertas aos 80% e 100%, acompanhe as tendências de gastos em 6 ou 12 meses e exporte as transações em um arquivo CSV.
 
 ARQUIVO DE RECIBOS E GARANTIAS
@@ -70,7 +70,7 @@ Política de Privacidade: https://oboje.app/privacy
 | Title | 30 | 30 | Oboje: Lista de Compras a Dois |
 | Short description | 80 | 68 | Produtividade a dois: lista de compras, controle de gastos e agenda. |
 
-**Full description** (3540/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
+**Full description** (3529/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 O Oboje é produtividade a dois: lista de compras compartilhada, controle de gastos, orçamento e agenda em um lugar calmo e simples.
@@ -80,7 +80,7 @@ Em vez de se virar com mensagens, notas e planilhas, você e a outra pessoa reú
 LISTA DE COMPRAS COMPARTILHADA E TAREFAS
 Lista de compras do mercado, tarefas, lista de desejos, mala de viagem. Marquem os itens juntos e adicionem preços. Com o Plus, definam um orçamento para a lista e anexem fotos. Ninguém mais precisa perguntar "será que a gente já comprou?".
 
-CONTROLE DE GASTOS E DESPESAS COMPARTILHADAS
+CONTROLE DE GASTOS COMPARTILHADOS
 Registre o que vocês gastam juntos, escolha uma categoria, anote quem pagou e adicione despesas recorrentes, como aluguel e assinaturas. Com o Plus, veja para onde vai o dinheiro a cada mês, anexe a foto do comprovante, defina orçamentos mensais por categoria com alertas aos 80% e 100%, acompanhe as tendências de gastos em 6 ou 12 meses e exporte as transações em um arquivo CSV.
 
 ARQUIVO DE RECIBOS E GARANTIAS
