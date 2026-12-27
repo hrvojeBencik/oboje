@@ -4,33 +4,33 @@
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Name | 30 | 27 | Oboje: Productivity for Two |
-| Subtitle | 30 | 30 | Shared lists, budget, calendar |
+| Name | 30 | 28 | Oboje: Shared Lists & Budget |
+| Subtitle | 30 | 27 | Expenses & calendar for two |
 | Promotional text | 170 | 169 | Shopping lists, who paid what, savings goals and one calendar, shared between two phones and always in sync. No ads. For any two people who share a home, money or plans. |
-| Keywords | 100 | 95 | `couples,partner,roommate,shopping,grocery,expenses,savings,receipts,planner,household,checklist` |
+| Keywords | 100 | 99 | `couples,grocery,shopping,todo,tracker,planner,household,savings,goal,roommate,joint,finance,receipt` |
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3163/4000 characters)
+**Description** (3259/4000 characters)
 
 ```
-Oboje is productivity for two: one calm, simple place for everything two people run together.
+Oboje is productivity for two: a shared grocery list, expense tracker, budget and calendar in one calm, simple place.
 
 Instead of juggling chat messages, notes and spreadsheets, the two of you keep your shopping lists, expenses, savings and plans in one place. Add something on your phone and it shows up on the other.
 
-SHARED LISTS
-Groceries, to-dos, wish lists, trip packing. Check things off together and add prices. With Plus, set a budget for a list and attach photos. Neither of you has to ask "did we already buy it?" again.
+SHARED GROCERY LISTS AND TO-DO LISTS
+A shared shopping list, a shared to-do list, wish lists, trip packing. Check things off together and add prices. With Plus, set a budget for a list and attach photos. Neither of you has to ask "did we already buy it?" again.
 
-EXPENSES, TOGETHER
+SHARED EXPENSES AND BUDGET
 Log what you spend together, pick a category and note who paid, and add recurring expenses like rent or subscriptions. With Plus, see where your money goes each month, attach a photo of the receipt, set monthly budgets per category with alerts at 80% and 100%, follow spending trends over 6 or 12 months and export your transactions as a CSV file.
 
 RECEIPTS AND WARRANTIES
 With Plus, every receipt photo lives in one archive you can search and filter. Add a warranty end date to an expense and you both get a reminder a month before it ends.
 
-SAVINGS GOALS
+SAVINGS GOAL TRACKER
 Create funds for the things you are saving towards, a holiday, a sofa, a rainy day, and watch them grow together. One savings goal is free; with Plus, save towards as many as you like.
 
-ONE CALENDAR
+ONE SHARED CALENDAR
 Plan appointments, trips and chores on a shared calendar. With Plus, Oboje can show events from your phone's calendar next to your own, and add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje for both of you. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS
@@ -67,29 +67,29 @@ Privacy Policy: https://oboje.app/privacy
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Title | 30 | 27 | Oboje: Productivity for Two |
-| Short description | 80 | 77 | Productivity for two: shared lists, expenses, savings goals and one calendar. |
+| Title | 30 | 28 | Oboje: Shared Lists & Budget |
+| Short description | 80 | 80 | Productivity for two: shared grocery list, expense tracker, budget and calendar. |
 
-**Full description** (3159/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
+**Full description** (3255/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
-Oboje is productivity for two: one calm, simple place for everything two people run together.
+Oboje is productivity for two: a shared grocery list, expense tracker, budget and calendar in one calm, simple place.
 
 Instead of juggling chat messages, notes and spreadsheets, the two of you keep your shopping lists, expenses, savings and plans in one place. Add something on your phone and it shows up on the other.
 
-SHARED LISTS
-Groceries, to-dos, wish lists, trip packing. Check things off together and add prices. With Plus, set a budget for a list and attach photos. Neither of you has to ask "did we already buy it?" again.
+SHARED GROCERY LISTS AND TO-DO LISTS
+A shared shopping list, a shared to-do list, wish lists, trip packing. Check things off together and add prices. With Plus, set a budget for a list and attach photos. Neither of you has to ask "did we already buy it?" again.
 
-EXPENSES, TOGETHER
+SHARED EXPENSES AND BUDGET
 Log what you spend together, pick a category and note who paid, and add recurring expenses like rent or subscriptions. With Plus, see where your money goes each month, attach a photo of the receipt, set monthly budgets per category with alerts at 80% and 100%, follow spending trends over 6 or 12 months and export your transactions as a CSV file.
 
 RECEIPTS AND WARRANTIES
 With Plus, every receipt photo lives in one archive you can search and filter. Add a warranty end date to an expense and you both get a reminder a month before it ends.
 
-SAVINGS GOALS
+SAVINGS GOAL TRACKER
 Create funds for the things you are saving towards, a holiday, a sofa, a rainy day, and watch them grow together. One savings goal is free; with Plus, save towards as many as you like.
 
-ONE CALENDAR
+ONE SHARED CALENDAR
 Plan appointments, trips and chores on a shared calendar. With Plus, Oboje can show events from your phone's calendar next to your own, and add your shared events (and your own "just me" events) to a calendar you pick on your phone, such as your Google or iCloud calendar or a new Oboje one, and bring changes and deletions back to Oboje for both of you. Each of you chooses for your own phone. There is no Google sign-in, and your phone's own events are never uploaded to Oboje.
 
 REMINDERS AND WIDGETS

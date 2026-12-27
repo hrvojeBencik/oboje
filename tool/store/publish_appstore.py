@@ -15,7 +15,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 APP_ID = "6835644050"
 VERSION = "1.1.1"
 DISPLAY_TYPE = "APP_IPHONE_67"  # the API has no APP_IPHONE_69; 1320x2868 is accepted as 67
-LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR"}
+LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR",
+           "en-GB": "en-GB", "es-MX": "es-MX"}
+# App Store only locales for search (docs/aso.md): own listing file, screenshots and Plus text of the base language
+BASE = {"en-GB": "en", "es-MX": "es"}
 LIMITS = dict(name=30, subtitle=30, promo=170, description=4000, keywords=100)
 PRIVACY = "https://oboje.app/privacy"
 MARKETING = "https://oboje.app"
@@ -288,7 +291,7 @@ def subscriptions():
         have = {x["attributes"]["locale"]: x["id"] for x in get(
             "/v1/subscriptions/%s/subscriptionLocalizations?limit=200" % s["id"])["data"]}
         for code, loc in LOCALES.items():
-            desc = SUB_DESC[code]
+            desc = SUB_DESC[BASE.get(code, code)]
             assert len(desc) <= 55, desc
             attrs = dict(name=SUB_NAME, description=desc)
             if loc in have:
@@ -368,7 +371,7 @@ def screenshots():
     for code, loc in LOCALES.items():
         if loc not in locs:
             sys.exit("no version localization for %s; run metadata first" % loc)
-        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", code, "[0-9][0-9]-*.png")))
+        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", BASE.get(code, code), "[0-9][0-9]-*.png")))
         sets = get("/v1/appStoreVersionLocalizations/%s/appScreenshotSets" % locs[loc])["data"]
         mine = [s for s in sets if s["attributes"]["screenshotDisplayType"] == DISPLAY_TYPE]
         if mine:
