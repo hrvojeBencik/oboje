@@ -59,7 +59,7 @@ All under **Policy and programs → App content** unless noted.
 - **Privacy policy:** `https://oboje.app/privacy`
 - **App access:** choose "All or some functionality is restricted" and add one instruction:
   name "Demo account", username `review@oboje.app`, password (the review account's),
-  instructions: "Tap 'Sign in with email' on the first screen. The account is already
+  instructions: "On the first screen tap 'Sign in', then 'Continue with email'. The account is already
   connected to a partner with sample lists, expenses, a savings goal and calendar events.
   A new account also works on its own; inviting a partner is optional."
   The same demo account goes into App Store Connect → App Review Information.
