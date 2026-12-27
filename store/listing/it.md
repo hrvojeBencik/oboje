@@ -4,24 +4,24 @@
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Name | 30 | 27 | Oboje: Produttività per Due |
-| Subtitle | 30 | 25 | Liste, spese e calendario |
+| Name | 30 | 28 | Oboje: Lista spesa condivisa |
+| Subtitle | 30 | 28 | Calendario condiviso e spese |
 | Promotional text | 170 | 162 | Liste della spesa, chi ha pagato cosa, obiettivi di risparmio e un unico calendario, condivisi tra due telefoni e sempre sincronizzati. Senza pubblicità. Per due. |
-| Keywords | 100 | 96 | `coppia,partner,coinquilino,supermercato,risparmio,bollette,planner,casa,insieme,budget,scontrini` |
+| Keywords | 100 | 97 | `coppia,condivise,budget,bilancio,familiare,gestione,casa,risparmio,coinquilini,partner,agenda,due` |
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3537/4000 characters)
+**Description** (3617/4000 characters)
 
 ```
-Oboje è produttività per due: un posto tranquillo e semplice per tutto ciò che due persone gestiscono insieme.
+Oboje è produttività per due: lista della spesa condivisa, spese condivise, budget e calendario in un posto tranquillo e semplice.
 
 Invece di destreggiarvi tra messaggi, note e fogli di calcolo, voi due tenete liste della spesa, spese, risparmi e programmi in un unico posto. Aggiungi qualcosa sul tuo telefono e compare sull’altro.
 
-LISTE CONDIVISE
-Spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
+LISTA DELLA SPESA CONDIVISA E COSE DA FARE
+Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
-SPESE CONDIVISE
+SPESE CONDIVISE E BUDGET DI CASA
 Registra quello che spendete insieme, scegli una categoria, indica chi ha pagato e aggiungi spese ricorrenti come l’affitto o gli abbonamenti. Con Plus guardi ogni mese dove vanno i vostri soldi, alleghi la foto della ricevuta, imposti budget mensili per categoria con avvisi all’80% e al 100%, segui l’andamento delle spese su 6 o 12 mesi ed esporti le transazioni in un file CSV.
 
 ARCHIVIO RICEVUTE E GARANZIE
@@ -30,7 +30,7 @@ Con Plus tutte le foto delle ricevute sono in un unico archivio, con ricerca e f
 OBIETTIVI DI RISPARMIO
 Crea fondi per le cose per cui state risparmiando, una vacanza, un divano, un salvadanaio per gli imprevisti, e guardateli crescere insieme. Un obiettivo di risparmio è gratuito; con Plus risparmiate per tutti quelli che volete.
 
-UN UNICO CALENDARIO
+UN CALENDARIO CONDIVISO
 Organizzate appuntamenti, viaggi e commissioni su un calendario condiviso. Con Plus Oboje mostra gli eventi del calendario del tuo telefono accanto ai vostri e aggiunge i vostri eventi condivisi (e i tuoi eventi personali) a un calendario che scegli sul telefono, come il tuo calendario Google o iCloud o un nuovo calendario Oboje, e riporta a Oboje, per entrambi, modifiche ed eliminazioni. Ognuno sceglie per il proprio telefono. Non serve l’accesso con Google e gli eventi del tuo telefono non vengono mai caricati su Oboje.
 
 PROMEMORIA E WIDGET
@@ -67,20 +67,20 @@ Informativa sulla privacy: https://oboje.app/privacy
 
 | Field | Limit | Chars | Text |
 |---|---|---|---|
-| Title | 30 | 27 | Oboje: Produttività per Due |
-| Short description | 80 | 71 | Produttività per due: liste, spese, risparmi e un calendario condivisi. |
+| Title | 30 | 28 | Oboje: Lista spesa condivisa |
+| Short description | 80 | 78 | Produttività per due: lista della spesa condivisa, spese, budget e calendario. |
 
-**Full description** (3522/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
+**Full description** (3602/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
-Oboje è produttività per due: un posto tranquillo e semplice per tutto ciò che due persone gestiscono insieme.
+Oboje è produttività per due: lista della spesa condivisa, spese condivise, budget e calendario in un posto tranquillo e semplice.
 
 Invece di destreggiarvi tra messaggi, note e fogli di calcolo, voi due tenete liste della spesa, spese, risparmi e programmi in un unico posto. Aggiungi qualcosa sul tuo telefono e compare sull’altro.
 
-LISTE CONDIVISE
-Spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
+LISTA DELLA SPESA CONDIVISA E COSE DA FARE
+Lista della spesa, cose da fare, liste dei desideri, valigia per il viaggio. Spuntate le voci insieme e aggiungi prezzi. Con Plus imposta un budget per una lista e allega foto. Nessuno dei due dovrà più chiedere "l’abbiamo già comprato?".
 
-SPESE CONDIVISE
+SPESE CONDIVISE E BUDGET DI CASA
 Registra quello che spendete insieme, scegli una categoria, indica chi ha pagato e aggiungi spese ricorrenti come l’affitto o gli abbonamenti. Con Plus guardi ogni mese dove vanno i vostri soldi, alleghi la foto della ricevuta, imposti budget mensili per categoria con avvisi all’80% e al 100%, segui l’andamento delle spese su 6 o 12 mesi ed esporti le transazioni in un file CSV.
 
 ARCHIVIO RICEVUTE E GARANZIE
@@ -89,7 +89,7 @@ Con Plus tutte le foto delle ricevute sono in un unico archivio, con ricerca e f
 OBIETTIVI DI RISPARMIO
 Crea fondi per le cose per cui state risparmiando, una vacanza, un divano, un salvadanaio per gli imprevisti, e guardateli crescere insieme. Un obiettivo di risparmio è gratuito; con Plus risparmiate per tutti quelli che volete.
 
-UN UNICO CALENDARIO
+UN CALENDARIO CONDIVISO
 Organizzate appuntamenti, viaggi e commissioni su un calendario condiviso. Con Plus Oboje mostra gli eventi del calendario del tuo telefono accanto ai vostri e aggiunge i vostri eventi condivisi (e i tuoi eventi personali) a un calendario che scegli sul telefono, come il tuo calendario Google o iCloud o un nuovo calendario Oboje, e riporta a Oboje, per entrambi, modifiche ed eliminazioni. Ognuno sceglie per il proprio telefono. Non serve l’accesso con Google e gli eventi del tuo telefono non vengono mai caricati su Oboje.
 
 PROMEMORIA E WIDGET
