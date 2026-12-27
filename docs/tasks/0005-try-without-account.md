@@ -1,6 +1,6 @@
 ---
 title: Let people use Oboje without an account
-status: doing
+status: done
 size: L
 agent: developer
 blocked-by:

@@ -38,7 +38,7 @@ SUB_DESC = {
 }
 REVIEW_NOTES = """Oboje is a shared productivity app for two people.
 
-Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
+Sign in with the email and password demo account (on the first screen tap "Sign in", then "Continue with email"). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
 
 The app also works without an account: tap "Start without an account" on the first screen. Lists, money and calendar then work on the device only. An account is needed only for what depends on it: sharing a space with another person, and Oboje Plus, because one Plus subscription belongs to the shared space and unlocks the features on both people's phones.
 
