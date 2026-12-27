@@ -33,6 +33,7 @@ Future<void> seedGuestRows(
           icon: 'heart',
           color: '#000000',
           kind: CategoryKind.expense,
+          deletedAt: gone,
         ),
       );
   await db

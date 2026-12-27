@@ -1,5 +1,7 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:injectable/injectable.dart';
 
 import '../../../core/db/app_database.dart';
@@ -115,14 +117,29 @@ class GuestSpaceService {
 
   /// Whether the guest space holds anything worth bringing along: a list, a
   /// transaction, a recurring rule, a savings goal or an event that is not
-  /// deleted. The default categories do not count.
+  /// deleted, or a category that is not one of the default ones.
   Future<bool> hasData() async {
     final String? id = (await _partnershipRow())?.id;
     if (id == null) return false;
     return await _hasLiveRows(_db.lists, id) ||
         await hasMoney() ||
         await _hasLiveRows(_db.funds, id) ||
-        await _hasLiveRows(_db.events, id);
+        await _hasLiveRows(_db.events, id) ||
+        await _hasOwnCategory(id);
+  }
+
+  Future<bool> _hasOwnCategory(String partnershipId) async {
+    final List<CategoryRow> rows =
+        await (_db.select(_db.categories)..where(
+              (t) =>
+                  t.partnershipId.equals(partnershipId) & t.deletedAt.isNull(),
+            ))
+            .get();
+    return rows.any(
+      (row) => !guestDefaultCategories.any(
+        (c) => c.name == row.name && c.kind == row.kind,
+      ),
+    );
   }
 
   /// Whether it holds live transactions or recurring rules, which carry no
@@ -172,6 +189,25 @@ class GuestSpaceService {
     await (_db.update(_db.partnerships)..where((t) => t.id.equals(id))).write(
       changes.copyWith(updatedAt: Value(_clock.now().toUtc())),
     );
+  }
+
+  /// Deletes the photos the guest added from this phone, before their rows go.
+  /// Best effort.
+  Future<void> deletePhotos() async {
+    final String? id = (await _partnershipRow())?.id;
+    if (id == null) return;
+    final List<AttachmentRow> photos = await (_db.select(
+      _db.attachments,
+    )..where((t) => t.partnershipId.equals(id))).get();
+    for (final AttachmentRow photo in photos) {
+      final String? path = photo.localPath;
+      if (path == null) continue;
+      try {
+        await File(path).delete();
+      } on FileSystemException catch (error) {
+        debugPrint('GuestSpaceService: deleting a photo failed: $error');
+      }
+    }
   }
 
   /// Removes the guest's rows and markers, in one transaction, leaving

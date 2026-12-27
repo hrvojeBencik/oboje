@@ -428,6 +428,69 @@ void main() {
       verify(() => engine.start('host')).called(1);
     });
 
+    test('the budget waits for the network with the rest', () async {
+      final SessionCubit c = await asGuest();
+      await guest.setMonthlyBudget(7000);
+      when(() => partnerships.setMonthlyBudget(any()))
+          .thenThrow(const PairingFailure('offline'));
+
+      await signIn(space());
+      expect(c.state, const SessionState.offline(user));
+      expect(await db.syncStateDao.guestUserId(), isNotNull);
+
+      when(() => partnerships.setMonthlyBudget(any())).thenAnswer((_) async {});
+      c.retry();
+      await _flush();
+      expect(c.state, isA<SessionReady>());
+      expect(current.monthlyBudgetCents, 7000);
+    });
+
+    test('an answer counts only for the space it was given for', () async {
+      await serverHasData();
+      final SessionCubit c = await asGuest();
+      await signIn(space());
+      expect(c.state, isA<SessionGuestData>());
+      remote.pullError = Exception('offline');
+      await c.resolveGuestData(bring: true);
+      await _flush();
+      expect(c.state, const SessionState.offline(user));
+
+      // Meanwhile the account joined someone's space on another phone.
+      remote.pullError = null;
+      final Partnership shared = space(
+        user1: 'partner',
+        user2: 'real',
+      ).copyWith(id: 'other');
+      spaces.add(shared);
+      await _flush();
+
+      expect(c.state, SessionState.guestData(user, shared, moneyStays: false));
+      expect(await db.syncStateDao.guestUserId(), isNotNull);
+    });
+
+    test('cancelling signs out and returns to the guest space', () async {
+      when(() => auth.signOut()).thenAnswer((_) async => authChanges.add(null));
+      await serverHasData();
+      final SessionCubit c = await asGuest();
+      expect(c.canCancelGuestSignIn, isFalse);
+      await signIn(space());
+      expect(c.canCancelGuestSignIn, isTrue);
+
+      await c.cancelGuestSignIn();
+      await _flush();
+
+      expect((c.state as SessionReady).isGuest, isTrue);
+      expect(c.canCancelGuestSignIn, isFalse);
+      expect(await db.select(db.lists).get(), hasLength(1));
+
+      // Nothing to cancel any more: the session is left alone.
+      await signIn(space());
+      await c.resolveGuestData(bring: true);
+      await _flush();
+      await c.cancelGuestSignIn();
+      verify(() => auth.signOut()).called(1);
+    });
+
     test('no answer at all turns the splash into offline', () async {
       final Duration saved = SessionCubit.remoteTimeout;
       SessionCubit.remoteTimeout = const Duration(milliseconds: 20);

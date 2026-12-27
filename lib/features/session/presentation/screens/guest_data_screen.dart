@@ -11,7 +11,8 @@ import '../bloc/session_cubit.dart';
 import '../bloc/session_state.dart';
 
 /// A guest signed in to an account that already has a space: asks whether
-/// what they entered on this phone is added to it or deleted. The answer goes
+/// what they entered on this phone is added to it or deleted. Cancel signs
+/// out again and changes nothing. The answer goes
 /// to [SessionCubit.resolveGuestData]; `SessionNavigator` moves on.
 @RoutePage()
 class GuestDataScreen extends StatelessWidget {
@@ -53,6 +54,13 @@ class GuestDataScreen extends StatelessWidget {
                 label: l10n.guestDataLeave,
                 variant: AppButtonVariant.ghost,
                 onPressed: () => _leave(context),
+              ),
+              const SizedBox(height: AppSpacing.space2),
+              AppButton(
+                key: const Key('guestDataCancel'),
+                label: l10n.settingsCancel,
+                variant: AppButtonVariant.ghost,
+                onPressed: () => getIt<SessionCubit>().cancelGuestSignIn(),
               ),
             ],
           ),

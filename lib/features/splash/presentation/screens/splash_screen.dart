@@ -78,6 +78,17 @@ class SplashScreen extends StatelessWidget {
                           ),
                           child: Text(l10n.splashRetry),
                         ),
+                        // Back to what they had without an account.
+                        if (getIt<SessionCubit>().canCancelGuestSignIn)
+                          TextButton(
+                            key: const Key('splashCancel'),
+                            onPressed: () =>
+                                getIt<SessionCubit>().cancelGuestSignIn(),
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
+                            ),
+                            child: Text(l10n.settingsCancel),
+                          ),
                       ],
                     ),
                   );

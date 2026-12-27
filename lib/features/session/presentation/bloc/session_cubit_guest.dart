@@ -50,6 +50,7 @@ extension _GuestSession on SessionCubit {
     if (_currentUser != null || !_guestRunning) return;
     await _leaveGuestSpace();
     await _removePhoneCopies(signOut: true);
+    await _guest.deletePhotos();
     unawaited(_exports.pruneTempExports());
     await _db.clearAll();
     Analytics.track(AnalyticsEvent.guestErased);
@@ -58,9 +59,19 @@ extension _GuestSession on SessionCubit {
 
   void _resetAdoption() {
     _guestTarget = null;
-    _bringGuestData = null;
+    _guestAnswer = null;
     _createdSpaceNow = false;
     _adoptionFailed = false;
+  }
+
+  Future<void> _cancelGuestSignIn() async {
+    if (!_signingInFromGuest) return;
+    try {
+      await _authRepository.signOut();
+    } catch (error) {
+      // The session on this phone ends without the server too.
+      debugPrint('SessionCubit: cancelling the sign-in failed: $error');
+    }
   }
 
   void _retryAdoption(AuthUser user) {
@@ -73,7 +84,11 @@ extension _GuestSession on SessionCubit {
   Future<void> _resolveGuestData({required bool bring}) async {
     final SessionState current = state;
     if (current is! SessionGuestData) return;
-    _bringGuestData = bring;
+    _guestAnswer = (
+      bring: bring,
+      spaceId: current.partnership.id,
+      moneyStays: current.moneyStays,
+    );
     _safeEmit(SessionState.settingUp(current.user));
     _enqueuePartnership(
       current.user,
@@ -119,10 +134,29 @@ extension _GuestSession on SessionCubit {
           (_createdSpaceNow || await _guest.isRemoteSpaceEmpty(target.id));
       if (!stillWanted()) return null;
 
-      final bool? answer = _bringGuestData;
+      // Only for what was asked: the account may have joined another space, or
+      // its currency may have changed, before a retry.
+      final given = _guestAnswer;
+      final bool? answer =
+          given != null &&
+              given.spaceId == target.id &&
+              given.moneyStays == moneyStays
+          ? given.bring
+          : null;
       if (hasData && answer == null && (!isNew || moneyStays)) {
         _safeEmit(SessionState.guestData(user, target, moneyStays: moneyStays));
         return null;
+      }
+
+      // First, while a retry still finds the guest space.
+      final int? budget = guest.partnership.monthlyBudgetCents;
+      Partnership settled = target;
+      if (isNew &&
+          sameCurrency &&
+          budget != null &&
+          target.monthlyBudgetCents == null) {
+        settled = await _copyMonthlyBudget(target, budget);
+        if (!stillWanted()) return null;
       }
 
       final bool bring = hasData && (answer ?? true);
@@ -131,9 +165,13 @@ extension _GuestSession on SessionCubit {
           return null;
         }
       } else {
+        await _removePhoneCopies(signOut: true);
+        if (!stillWanted()) return null;
+        await _guest.deletePhotos();
         if (!await _guest.discard(stillWanted: stillWanted)) return null;
         await _db.syncStateDao.setOwnerUserId(user.id);
       }
+      _signingInFromGuest = false;
       Analytics.track(
         AnalyticsEvent.guestConverted,
         props: <String, Object?>{
@@ -141,14 +179,7 @@ extension _GuestSession on SessionCubit {
           'data': !hasData ? 'none' : (bring ? 'brought' : 'left'),
         },
       );
-      final int? budget = guest.partnership.monthlyBudgetCents;
-      if (!isNew ||
-          !sameCurrency ||
-          budget == null ||
-          target.monthlyBudgetCents != null) {
-        return target;
-      }
-      return await _copyMonthlyBudget(target, budget);
+      return settled;
     } catch (error) {
       debugPrint('SessionCubit: moving the guest space failed: $error');
       if (!stillWanted()) return null;
@@ -160,15 +191,17 @@ extension _GuestSession on SessionCubit {
     }
   }
 
-  /// Best effort: the data is moved already.
+  /// Throws when the server was not reached, for the whole move to be tried
+  /// again; goes on without the budget when the server refuses it.
   Future<Partnership> _copyMonthlyBudget(Partnership target, int cents) async {
     try {
       await _partnershipRepository
           .setMonthlyBudget(cents)
           .timeout(SessionCubit.remoteTimeout);
       return target.copyWith(monthlyBudgetCents: cents);
-    } catch (error) {
-      debugPrint('SessionCubit: copying the monthly budget failed: $error');
+    } on PairingFailure catch (error) {
+      if (error.code == 'offline') rethrow;
+      debugPrint('SessionCubit: the monthly budget was refused: $error');
       return target;
     }
   }

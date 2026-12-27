@@ -11,14 +11,14 @@ spec: docs/adr/0007-guest-space-on-device.md
 A new user taps "Start without an account" on the welcome screen and lands in a working solo space (lists, money, calendar) that lives only on the phone. An account is asked for when they invite someone or buy Plus, or from Settings, and what they entered comes along.
 
 ## Done when
-- [ ] Welcome offers starting without an account; Home, lists, money, calendar, reminders and recurring rules work with no network and no Supabase call.
-- [ ] The guest space survives an app restart, also when `authState` emits `null` more than once.
-- [ ] Inviting (Home card, Settings) and buying/restoring Plus lead a guest to the account screen.
-- [ ] Signing in to a **new** account moves everything over with no question, keeping the guest's currency and monthly budget.
-- [ ] Signing in to an account that **already has a space** asks: bring it along, or leave it behind. With an empty guest space nothing is asked.
-- [ ] A crash, lost network or expired session at any point between sign-in and adoption loses nothing.
-- [ ] Settings lets a guest create an account / sign in, and delete the trial data from the phone.
-- [ ] Analytics events fire and are tested. All 8 languages.
+- [x] Welcome offers starting without an account; Home, lists, money, calendar, reminders and recurring rules work with no network and no Supabase call.
+- [x] The guest space survives an app restart, also when `authState` emits `null` more than once.
+- [x] Inviting (Home card, Settings) and buying/restoring Plus lead a guest to the account screen.
+- [x] Signing in to a **new** account moves everything over with no question, keeping the guest's currency and monthly budget.
+- [x] Signing in to an account that **already has a space** asks: bring it along, or leave it behind. With an empty guest space nothing is asked.
+- [x] A crash, lost network or expired session at any point between sign-in and adoption loses nothing.
+- [x] Settings lets a guest create an account / sign in, and delete the trial data from the phone.
+- [x] Analytics events fire and are tested. All 8 languages.
 
 ## Notes
 ### Core

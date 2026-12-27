@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart';
@@ -146,6 +148,29 @@ void main() {
     expect(await service.hasMoney(), isTrue);
   });
 
+  test('hasData: a renamed category counts', () async {
+    await start();
+    await (db.update(db.categories)..where((t) => t.name.equals('Fun'))).write(
+      const CategoriesCompanion(name: Value('Hobbies')),
+    );
+    expect(await service.hasData(), isTrue);
+    expect(await service.hasMoney(), isFalse);
+  });
+
+  test('deletePhotos removes the files, missing ones are no problem', () async {
+    final GuestSpace space = await start();
+    await seedGuestRows(db, space);
+    final Directory dir = await Directory.systemTemp.createTemp('guest');
+    addTearDown(() => dir.delete(recursive: true));
+    final File photo = await File('${dir.path}/a.jpg').writeAsString('x');
+    await (db.update(db.attachments)..where((t) => t.id.equals('att-tx')))
+        .write(AttachmentsCompanion(localPath: Value(photo.path)));
+
+    await service.deletePhotos();
+
+    expect(photo.existsSync(), isFalse);
+  });
+
   test('currency and budget change the partnership row only', () async {
     await start();
     await service.setCurrency('USD');
@@ -185,6 +210,12 @@ void main() {
           payload: {'id': 'list'},
         );
         await db.syncStateDao.setLastPulledAt('lists', guestT);
+        service = GuestSpaceService(
+          db,
+          remote,
+          hints,
+          FixedClock(DateTime.utc(2027, 5)),
+        );
 
         expect(await service.adopt(user, target()), isTrue);
 
@@ -198,7 +229,8 @@ void main() {
           expect(row['partnership_id'], 'host');
           expect(row.values, isNot(contains(space.user.id)));
           expect(row['created_by'], 'real');
-          expect(row['updated_at'], guestT.toIso8601String());
+          // Newer than the partner's last pull, or they never get it.
+          expect(row['updated_at'], DateTime.utc(2027, 5).toIso8601String());
         }
         expect(rows['list_items/item']!['checked_by'], 'real');
         expect(rows['list_items/item']!['assigned_to'], 'real');

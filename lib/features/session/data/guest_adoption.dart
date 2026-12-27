@@ -188,6 +188,10 @@ extension GuestAdoption on GuestSpaceService {
             for (final row in entry.value) row['id']! as String,
     };
     await _db.delete(_db.outbox).go();
+    // The server keeps the time a new row comes with, and other devices only
+    // ask for rows changed since their last pull: with the original time a
+    // partner would never get them.
+    final String now = _clock.now().toUtc().toIso8601String();
     for (final MapEntry(key: table, value: tableRows) in rows.entries) {
       for (final Map<String, Object?> row in tableRows) {
         final String id = row['id']! as String;
@@ -208,6 +212,7 @@ extension GuestAdoption on GuestSpaceService {
         final Map<String, Object?> moved = <String, Object?>{
           ...row,
           'partnership_id': target.id,
+          'updated_at': now,
           for (final String column in _userColumns)
             if (row[column] == guest.user1Id) column: user.id,
           if (categoryIds[row['category_id']] case final String categoryId)

@@ -243,11 +243,21 @@ void main() {
       await tearDownTree(tester);
     });
 
+    testWidgets('Cancel returns to the guest space', (tester) async {
+      await signIn(tester);
+      await tester.tap(find.byKey(const Key('guestDataCancel')));
+      await settle(tester);
+
+      expect(getIt<CurrentPartnership>().isGuest, isTrue);
+      expect(find.text('Add what you entered on this phone?'), findsNothing);
+      await tearDownTree(tester);
+    });
+
     testWidgets('deletes it only after a confirmation', (tester) async {
       await signIn(tester);
       await tester.tap(find.byKey(const Key('guestDataLeave')));
       await settle(tester);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('Cancel').last);
       await settle(tester);
       expect(getIt<SessionCubit>().state, isA<SessionGuestData>());
 

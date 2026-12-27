@@ -128,11 +128,12 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void>? _guestStart;
 
   /// While signing in from a guest space: the account's space as last seen,
-  /// the answer to [SessionState.guestData], whether this sign-in created
+  /// the answer to [SessionState.guestData] and what it was about, whether this sign-in created
   /// the space, and whether moving the data failed and must be retried.
   Partnership? _guestTarget;
-  bool? _bringGuestData;
+  ({bool bring, String spaceId, bool moneyStays})? _guestAnswer;
   bool _createdSpaceNow = false;
+  bool _signingInFromGuest = false;
   bool _adoptionFailed = false;
 
   /// Runs partnership updates one after the other: handling one awaits the
@@ -233,6 +234,14 @@ class SessionCubit extends Cubit<SessionState> {
   Future<void> resolveGuestData({required bool bring}) =>
       _resolveGuestData(bring: bring);
 
+  /// Whether the user signed in from a guest space that has not been moved
+  /// yet, so [cancelGuestSignIn] can take them back to it.
+  bool get canCancelGuestSignIn => _signingInFromGuest;
+
+  /// Signs out again and returns to the guest space, which is untouched: the
+  /// wrong account, or no network to finish with.
+  Future<void> cancelGuestSignIn() => _cancelGuestSignIn();
+
   /// Manually re-attempts the remote reads, e.g. from `SplashScreen`'s
   /// "Retry" button while [offline] is `true`. No-op when signed out.
   void retry() {
@@ -257,6 +266,7 @@ class SessionCubit extends Cubit<SessionState> {
     _cancelRemoteTimeoutTimer();
     _cancelRetryTimer();
     _currentUser = user;
+    _signingInFromGuest = false;
     _noSpace = false;
     _inviteStepPending = false;
     _lastPartnership = null;
@@ -309,6 +319,7 @@ class SessionCubit extends Cubit<SessionState> {
     final bool fromGuest = await _claimLocalData(user);
     if (_currentUser?.id != user.id) return;
 
+    _signingInFromGuest = fromGuest;
     _remoteAnswered = false;
     if (fromGuest && state is! SessionGuestData) {
       _safeEmit(SessionState.settingUp(user));
