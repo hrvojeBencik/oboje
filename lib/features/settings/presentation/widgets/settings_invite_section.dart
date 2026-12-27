@@ -1,9 +1,8 @@
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/app_localizations.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 import 'settings_group.dart';
 
 /// The PARTNER group while the user is on their own: one row that opens the
@@ -19,7 +18,7 @@ class SettingsInviteSection extends StatelessWidget {
       rows: [
         SettingsRow(
           showChevron: true,
-          onTap: () => context.router.push(PairingRoute()),
+          onTap: () => openInvite(context),
           child: Row(
             children: [
               Icon(

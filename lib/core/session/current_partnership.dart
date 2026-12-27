@@ -19,6 +19,7 @@ class CurrentPartnership {
   final ValueNotifier<String?> _partnerId = ValueNotifier<String?>(null);
   final ValueNotifier<String?> _currency = ValueNotifier<String?>(null);
   String? _user1Id;
+  bool _isGuest = false;
   final ValueNotifier<DateTime?> _plusUntil = ValueNotifier<DateTime?>(null);
   final ValueNotifier<int?> _monthlyBudgetCents = ValueNotifier<int?>(null);
 
@@ -100,7 +101,10 @@ class CurrentPartnership {
     String? user1Id,
     DateTime? plusUntil,
     int? monthlyBudgetCents,
+    bool isGuest = false,
   }) {
+    // First, so that a listener of the fields below already sees it.
+    _isGuest = isGuest;
     _partnershipId.value = partnershipId;
     _userId = userId;
     _partnerId.value = partnerId;
@@ -119,7 +123,13 @@ class CurrentPartnership {
     _user1Id = null;
     _plusUntil.value = null;
     _monthlyBudgetCents.value = null;
+    // Last, for the same reason as in [set].
+    _isGuest = false;
   }
+
+  /// Whether the current space is a guest space, which lives only on this
+  /// device: nothing about it may be sent to the server.
+  bool get isGuest => _isGuest;
 
   /// [partnershipId], or throws a [StateError] if there is no active
   /// partnership.

@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:oboje_app/core/db/app_database.dart';
 import 'package:oboje_app/core/db/converters.dart';
+import 'package:oboje_app/core/prefs/hint_store.dart';
+import 'package:oboje_app/core/sync/fake_remote_store.dart';
+import 'package:oboje_app/core/util/clock.dart';
+import 'package:oboje_app/features/session/data/guest_space_service.dart';
 import 'package:oboje_app/core/session/current_partnership.dart';
 import 'package:oboje_app/core/sync/lifecycle_sync.dart';
 import 'package:oboje_app/core/sync/sync_engine.dart';
@@ -164,6 +168,7 @@ void main() {
     reminderScheduler,
     phoneCalendarSync,
     exports,
+    GuestSpaceService(db, FakeRemoteStore(), MemoryHintStore(), SystemClock()),
   );
 
   test('profile + active partnership already mirrored in Drift emit ready '

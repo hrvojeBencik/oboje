@@ -432,6 +432,72 @@ class AppLocalizationsHr extends AppLocalizations {
   String get pairingUnknownError => 'Nešto je pošlo po zlu. Pokušaj ponovno.';
 
   @override
+  String get guestStart => 'Počni bez računa';
+
+  @override
+  String get guestOrSignIn => 'ili se prijavi';
+
+  @override
+  String get guestAccountTitle => 'Napravi račun';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Za pozivanje nekoga treba ti račun. Tvoji popisi, novac i datumi idu s tobom.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Za Oboje Plus treba ti račun. Tvoji popisi, novac i datumi idu s tobom.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Tvoji popisi, novac i datumi idu s tobom i ostaju sigurni ako izgubiš ovaj mobitel.';
+
+  @override
+  String get guestDataTitle => 'Dodati unose s ovog mobitela?';
+
+  @override
+  String get guestDataBody =>
+      'Ovaj račun već ima prostor. Možemo u njega dodati tvoje popise, novac i datume. Vidjet će ih svi u tom prostoru.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Tvoji troškovi i prihodi ne mogu se dodati jer taj prostor koristi $currency. Bit će izbrisani.';
+  }
+
+  @override
+  String get guestDataBring => 'Dodaj ih';
+
+  @override
+  String get guestDataLeave => 'Izbriši ih';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'Sve što je na ovom mobitelu uneseno prije prijave bit će izbrisano. Ovo se ne može poništiti.';
+
+  @override
+  String get settingsGuestTitle => 'Još nemaš račun';
+
+  @override
+  String get settingsGuestHint =>
+      'Sve je samo na ovom mobitelu. Napravi račun da sve sačuvaš i podijeliš.';
+
+  @override
+  String get settingsGuestAccount => 'Napravi račun ili se prijavi';
+
+  @override
+  String get settingsGuestErase => 'Izbriši sve s ovog mobitela';
+
+  @override
+  String get settingsGuestEraseTitle => 'Izbrisati sve?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Tvoji popisi, novac i datumi izbrisat će se s ovog mobitela. Nigdje drugdje nema kopije.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Izbriši';
+
+  @override
   String get bringDataTitle =>
       'Prenijeti svoje popise, novac i datume u zajednički prostor?';
 

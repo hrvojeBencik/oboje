@@ -13,5 +13,9 @@ abstract class AuthUser with _$AuthUser {
     /// An https URL of the photo the sign-in provider (Google) has for the
     /// account, or `null`.
     String? avatarUrl,
+
+    /// Someone using Oboje without an account: the id was made on this
+    /// device and nothing of theirs is sent to the server.
+    @Default(false) bool isGuest,
   }) = _AuthUser;
 }

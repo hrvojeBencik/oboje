@@ -92,6 +92,47 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// Removes the owner record.
+  Future<void> clearOwnerUserId() => _deleteMarkers(_ownerPrefix);
+
+  /// Removes the record of which partnership the rows belong to.
+  Future<void> clearSyncedPartnershipId() => _deleteMarkers(_partnershipPrefix);
+
+  Future<void> _deleteMarkers(String prefix) async {
+    await (delete(
+      syncState,
+    )..where((t) => t.targetTable.like('$prefix%'))).go();
+  }
+
+  /// Marker row name for "the local data is a guest space" (no account yet);
+  /// the device-made user id follows. Same storage trick as [_ownerPrefix].
+  /// While it exists, only adopting, discarding or erasing the guest space
+  /// may remove its rows (see `GuestSpaceService`).
+  static const String _guestPrefix = '_guest:';
+
+  /// The id of the guest the local data belongs to, or null when it is not a
+  /// guest space.
+  Future<String?> guestUserId() async {
+    final rows = await (select(
+      syncState,
+    )..where((t) => t.targetTable.like('$_guestPrefix%'))).get();
+    if (rows.isEmpty) return null;
+    return rows.first.targetTable.substring(_guestPrefix.length);
+  }
+
+  /// Records that the local data is the guest space of [userId].
+  Future<void> setGuestUserId(String userId) {
+    return transaction(() async {
+      await clearGuestUserId();
+      await into(
+        syncState,
+      ).insert(SyncStateCompanion.insert(targetTable: '$_guestPrefix$userId'));
+    });
+  }
+
+  /// Removes the guest marker.
+  Future<void> clearGuestUserId() => _deleteMarkers(_guestPrefix);
+
   /// Marker row name for "the first full pull of this partnership has
   /// finished"; the partnership id follows the prefix. Removed together with
   /// the rest of the sync state when the partnership data is cleared.
@@ -107,6 +148,14 @@ class SyncStateDao extends DatabaseAccessor<AppDatabase>
       ),
       mode: InsertMode.insertOrIgnore,
     );
+  }
+
+  /// Forgets that [partnershipId] was ever pulled.
+  Future<void> clearInitialPull(String partnershipId) async {
+    await (delete(syncState)..where(
+          (t) => t.targetTable.equals('$_initialPullPrefix$partnershipId'),
+        ))
+        .go();
   }
 
   /// Whether a full pull of [partnershipId] has completed since the local

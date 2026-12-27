@@ -124,7 +124,9 @@ class RevenueCatPurchaseService implements PurchaseService {
 
   Future<void> _syncPartnership() async {
     if (!_enabled || _loggedInId == null) return;
-    final String? id = _partnership.partnershipId;
+    // A guest space exists only on this device: its id is never sent. (A
+    // sign-in can reach this before the session has left the guest space.)
+    final String? id = _partnership.isGuest ? null : _partnership.partnershipId;
     if (id == _sentPartnershipId) return;
     _sentPartnershipId = id;
     await _client.setPartnershipId(id);

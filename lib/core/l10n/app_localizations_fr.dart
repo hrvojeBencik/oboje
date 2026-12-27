@@ -434,6 +434,72 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pairingUnknownError => 'Un problème est survenu. Réessaie.';
 
   @override
+  String get guestStart => 'Commencer sans compte';
+
+  @override
+  String get guestOrSignIn => 'ou connecte-toi';
+
+  @override
+  String get guestAccountTitle => 'Crée ton compte';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Il te faut un compte pour inviter quelqu’un. Tes listes, ton argent et tes dates te suivent.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Il te faut un compte pour Oboje Plus. Tes listes, ton argent et tes dates te suivent.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Tes listes, ton argent et tes dates te suivent et restent en sécurité si tu perds ce téléphone.';
+
+  @override
+  String get guestDataTitle => 'Ajouter ce que tu as saisi sur ce téléphone ?';
+
+  @override
+  String get guestDataBody =>
+      'Ce compte a déjà un espace. Nous pouvons y ajouter tes listes, ton argent et tes dates. Tout le monde dans cet espace les verra.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Tes dépenses et revenus ne peuvent pas être ajoutés, car cet espace utilise $currency. Ils seront supprimés.';
+  }
+
+  @override
+  String get guestDataBring => 'Les ajouter';
+
+  @override
+  String get guestDataLeave => 'Les supprimer';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'Ce que tu as saisi sur ce téléphone avant de te connecter sera supprimé. Cette action est irréversible.';
+
+  @override
+  String get settingsGuestTitle => 'Pas encore de compte';
+
+  @override
+  String get settingsGuestHint =>
+      'Tout est uniquement sur ce téléphone. Crée un compte pour le mettre en sécurité et le partager.';
+
+  @override
+  String get settingsGuestAccount => 'Créer un compte ou se connecter';
+
+  @override
+  String get settingsGuestErase => 'Tout supprimer sur ce téléphone';
+
+  @override
+  String get settingsGuestEraseTitle => 'Tout supprimer ?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Tes listes, ton argent et tes dates seront supprimés de ce téléphone. Il n’en existe aucune copie ailleurs.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Supprimer';
+
+  @override
   String get bringDataTitle =>
       'Apporter tes listes, ton argent et tes dates dans l’espace partagé ?';
 

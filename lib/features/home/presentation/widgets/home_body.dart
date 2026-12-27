@@ -8,6 +8,7 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/session/solo_scope.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_empty_state.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 import '../../../recap/presentation/widgets/recap_home_card.dart';
 import '../../../checkin/presentation/widgets/weekly_checkin_card.dart';
 import '../../domain/home_data.dart';
@@ -58,7 +59,7 @@ class HomeBody extends StatelessWidget {
                 if (context.isSolo) const HomeInviteCard(),
                 Expanded(
                   child: AppEmptyState(
-                    myInitial: data.myInitial,
+                    myInitial: isGuestSpace ? null : data.myInitial,
                     partnerInitial: data.partnerInitial,
                     title: AppLocalizations.of(context).emptyHomeTitle,
                     body: AppLocalizations.of(context).emptyHomeBody,
@@ -73,7 +74,13 @@ class HomeBody extends StatelessWidget {
               HomePartnerStrip(data: data),
               const SizedBox(height: AppSpacing.space4),
               const HomeRecapSection(),
-              if (context.isSolo) const HomeInviteCard(),
+              // Always one child: when the space ends (sign-out, or signing
+              // in from a guest space) a missing one would shift the sections
+              // below and rebuild them without a space to read from.
+              if (context.isSolo)
+                const HomeInviteCard()
+              else
+                const SizedBox.shrink(),
               HomeSpendHeroSection(
                 summary: data.monthSpend,
                 currency: data.currency,

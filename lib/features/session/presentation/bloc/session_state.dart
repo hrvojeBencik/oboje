@@ -17,8 +17,10 @@ sealed class SessionState with _$SessionState {
 
   /// No signed-in user. The local database has been wiped, unless the
   /// session expired with unsynced changes, in which case it is kept for
-  /// the same user to sign back into (see `local_data_policy.dart`).
-  const factory SessionState.signedOut() = SessionSignedOut;
+  /// the same user to sign back into (see `local_data_policy.dart`) and
+  /// [canStartGuest] is false: a guest space would need that database.
+  const factory SessionState.signedOut({@Default(true) bool canStartGuest}) =
+      SessionSignedOut;
 
   /// Signed in, but nothing is mirrored locally yet (first launch on this
   /// device) and the remote profile/partnership read has failed or not
@@ -44,9 +46,21 @@ sealed class SessionState with _$SessionState {
   const factory SessionState.invite(AuthUser user, Partnership partnership) =
       SessionInvite;
 
+  /// Signed in to an account that already has a space while this device
+  /// holds a guest space with something in it: the user chooses whether to
+  /// bring it along ([SessionCubit.resolveGuestData]). [partnership] is the
+  /// account's space; [moneyStays] means the currencies differ, so the
+  /// guest's transactions and recurring rules cannot come along.
+  const factory SessionState.guestData(
+    AuthUser user,
+    Partnership partnership, {
+    required bool moneyStays,
+  }) = SessionGuestData;
+
   /// Signed in, profiled, in a space: solo ([Partnership.isSolo]) or shared
   /// with a partner. [SyncEngine.start] has been called (once) for
-  /// [partnership.id].
+  /// [partnership.id]. Also a guest ([AuthUser.isGuest]) in their guest
+  /// space, where nothing syncs.
   const factory SessionState.ready(AuthUser user, Partnership partnership) =
       SessionReady;
 }
@@ -54,4 +68,7 @@ sealed class SessionState with _$SessionState {
 extension SessionReadyX on SessionReady {
   /// Whether the user is on their own: no partner has joined the space yet.
   bool get isSolo => partnership.isSolo;
+
+  /// Whether this is a guest space: no account, data only on this device.
+  bool get isGuest => user.isGuest;
 }

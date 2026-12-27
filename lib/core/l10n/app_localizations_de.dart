@@ -437,6 +437,72 @@ class AppLocalizationsDe extends AppLocalizations {
       'Etwas ist schiefgelaufen. Versuche es erneut.';
 
   @override
+  String get guestStart => 'Ohne Konto starten';
+
+  @override
+  String get guestOrSignIn => 'oder anmelden';
+
+  @override
+  String get guestAccountTitle => 'Erstelle dein Konto';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Um jemanden einzuladen, brauchst du ein Konto. Deine Listen, dein Geld und deine Termine kommen mit.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Für Oboje Plus brauchst du ein Konto. Deine Listen, dein Geld und deine Termine kommen mit.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Deine Listen, dein Geld und deine Termine kommen mit und bleiben sicher, falls du dieses Handy verlierst.';
+
+  @override
+  String get guestDataTitle => 'Deine Einträge von diesem Handy hinzufügen?';
+
+  @override
+  String get guestDataBody =>
+      'Dieses Konto hat schon einen Bereich. Wir können deine Listen, dein Geld und deine Termine dort hinzufügen. Alle in diesem Bereich sehen sie dann.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Deine Ausgaben und Einnahmen können nicht hinzugefügt werden, weil dieser Bereich $currency verwendet. Sie werden gelöscht.';
+  }
+
+  @override
+  String get guestDataBring => 'Hinzufügen';
+
+  @override
+  String get guestDataLeave => 'Löschen';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'Was du vor dem Anmelden auf diesem Handy eingetragen hast, wird gelöscht. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get settingsGuestTitle => 'Noch kein Konto';
+
+  @override
+  String get settingsGuestHint =>
+      'Alles ist nur auf diesem Handy. Erstelle ein Konto, um es zu sichern und zu teilen.';
+
+  @override
+  String get settingsGuestAccount => 'Konto erstellen oder anmelden';
+
+  @override
+  String get settingsGuestErase => 'Alles auf diesem Handy löschen';
+
+  @override
+  String get settingsGuestEraseTitle => 'Alles löschen?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Deine Listen, dein Geld und deine Termine werden von diesem Handy gelöscht. Es gibt nirgendwo sonst eine Kopie.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Löschen';
+
+  @override
   String get bringDataTitle =>
       'Deine Listen, dein Geld und deine Termine in den gemeinsamen Bereich mitnehmen?';
 

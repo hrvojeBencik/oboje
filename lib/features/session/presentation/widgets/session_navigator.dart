@@ -163,5 +163,6 @@ PageRouteInfo? _targetRoute(SessionState state) => switch (state) {
   // Creating the user's space takes a moment: back to the splash screen.
   SessionSettingUp() => const SplashRoute(),
   SessionInvite() => PairingRoute(firstRun: true),
+  SessionGuestData() => const GuestDataRoute(),
   SessionReady() => const HomeShellRoute(),
 };

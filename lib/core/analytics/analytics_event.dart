@@ -30,13 +30,28 @@ abstract final class AnalyticsEvent {
   static const String onboardingChoice = 'onboarding.choice';
 
   /// Once per app run, when the session settles: prop `state`
-  /// (ready | invite | setting_up | needs_profile | signed_out | offline),
-  /// plus `plus` and `solo` (no partner yet) when ready.
+  /// (ready | invite | setting_up | needs_profile | guest_data | signed_out
+  /// | offline), plus `plus`, `solo` (no partner yet) and `guest` (no
+  /// account) when ready.
   static const String sessionResolved = 'session.resolved';
 
   /// A new solo space was created for a user who had none (first launch
   /// after the profile, or after leaving a partner).
   static const String soloStarted = 'solo.started';
+
+  // Guest space (Oboje without an account).
+  static const String guestStarted = 'guest.started';
+
+  /// A guest was asked to create an account: prop `source`
+  /// (`invite` | `plus` | `settings`).
+  static const String guestAccountPrompted = 'guest.account_prompted';
+
+  /// A guest signed in: props `account` (`new` | `existing`) and `data`
+  /// (`brought` | `left` | `none`).
+  static const String guestConverted = 'guest.converted';
+
+  /// A guest deleted their data from the phone.
+  static const String guestErased = 'guest.erased';
 
   // Pairing.
   /// The invite was shared: a solo user inviting their partner.

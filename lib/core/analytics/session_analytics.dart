@@ -41,6 +41,7 @@ class SessionAnalytics {
       SessionNeedsProfile() => 'needs_profile',
       SessionSettingUp() => 'setting_up',
       SessionInvite() => 'invite',
+      SessionGuestData() => 'guest_data',
       SessionReady() => 'ready',
     };
     if (name == null) return;
@@ -50,6 +51,7 @@ class SessionAnalytics {
       if (state is SessionReady) ...<String, Object?>{
         'plus': _plus.isPlus,
         'solo': state.isSolo,
+        'guest': state.isGuest,
       },
     };
     unawaited(_send(props));

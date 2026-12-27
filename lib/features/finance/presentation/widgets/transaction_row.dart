@@ -7,6 +7,7 @@ import '../../../../core/util/money.dart';
 import '../../../../shared/widgets/app_amount_text.dart';
 import '../../../../shared/widgets/app_avatar.dart';
 import '../../../../shared/widgets/app_pressable.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/fund.dart';
 import '../../domain/entities/transaction.dart';
@@ -59,7 +60,8 @@ class TransactionRow extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final AppColorTokens c = context.colors;
     final (Color tileBg, Color tileFg) = transaction.tileColors(c);
-    final AppAvatarTone? payer = transaction.payerTone;
+    // A guest has no name, and nobody else to be told apart from.
+    final AppAvatarTone? payer = isGuestSpace ? null : transaction.payerTone;
     return Column(
       children: [
         AppPressable(

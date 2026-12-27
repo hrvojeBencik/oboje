@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/prefs/hint_store.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../core/session/current_partnership.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_button.dart';
+import '../../../auth/presentation/guest_account_prompt.dart';
 
 /// A gentle nudge on Home while the user is on their own: invite your
 /// partner and everything added here is shared. Dismissible with the
@@ -157,7 +156,7 @@ class _InviteCardBody extends StatelessWidget {
                   label: l10n.homeInviteAction,
                   size: AppButtonSize.small,
                   expand: false,
-                  onPressed: () => context.router.push(PairingRoute()),
+                  onPressed: () => openInvite(context),
                 ),
               ),
             ],

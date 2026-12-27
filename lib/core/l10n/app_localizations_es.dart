@@ -434,6 +434,72 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pairingUnknownError => 'Algo salió mal. Inténtalo de nuevo.';
 
   @override
+  String get guestStart => 'Empezar sin cuenta';
+
+  @override
+  String get guestOrSignIn => 'o inicia sesión';
+
+  @override
+  String get guestAccountTitle => 'Crea tu cuenta';
+
+  @override
+  String get guestAccountBodyInvite =>
+      'Necesitas una cuenta para invitar a alguien. Tus listas, dinero y fechas van contigo.';
+
+  @override
+  String get guestAccountBodyPlus =>
+      'Necesitas una cuenta para Oboje Plus. Tus listas, dinero y fechas van contigo.';
+
+  @override
+  String get guestAccountBodySettings =>
+      'Tus listas, dinero y fechas van contigo y siguen a salvo si pierdes este móvil.';
+
+  @override
+  String get guestDataTitle => '¿Añadir lo que anotaste en este móvil?';
+
+  @override
+  String get guestDataBody =>
+      'Esta cuenta ya tiene un espacio. Podemos añadirle tus listas, tu dinero y tus fechas. Todas las personas del espacio lo verán.';
+
+  @override
+  String guestDataMoneyStays(String currency) {
+    return 'Tus gastos e ingresos no se pueden añadir porque ese espacio usa $currency. Se eliminarán.';
+  }
+
+  @override
+  String get guestDataBring => 'Añadirlo';
+
+  @override
+  String get guestDataLeave => 'Eliminarlo';
+
+  @override
+  String get guestDataLeaveConfirmBody =>
+      'Se eliminará lo que anotaste en este móvil antes de iniciar sesión. No se puede deshacer.';
+
+  @override
+  String get settingsGuestTitle => 'Aún no tienes cuenta';
+
+  @override
+  String get settingsGuestHint =>
+      'Todo está solo en este móvil. Crea una cuenta para guardarlo a salvo y compartirlo.';
+
+  @override
+  String get settingsGuestAccount => 'Crear cuenta o iniciar sesión';
+
+  @override
+  String get settingsGuestErase => 'Eliminar todo de este móvil';
+
+  @override
+  String get settingsGuestEraseTitle => '¿Eliminar todo?';
+
+  @override
+  String get settingsGuestEraseBody =>
+      'Tus listas, dinero y fechas se eliminarán de este móvil. No hay copia en ningún otro sitio.';
+
+  @override
+  String get settingsGuestEraseConfirm => 'Eliminar';
+
+  @override
   String get bringDataTitle =>
       '¿Llevar tus listas, dinero y fechas al espacio compartido?';
 

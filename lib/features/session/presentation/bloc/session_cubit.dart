@@ -25,8 +25,12 @@ import '../../../pairing/domain/entities/partnership.dart';
 import '../../../pairing/domain/repositories/partnership_repository.dart';
 import '../../../profile/domain/entities/profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
+import '../../data/guest_space_service.dart';
+import '../../data/partnership_from_row.dart';
 import '../../domain/local_data_policy.dart';
 import 'session_state.dart';
+
+part 'session_cubit_guest.dart';
 
 /// Decides which screen the app is showing and drives [SyncEngine]'s,
 /// [AttachmentUploader]'s and [ReminderScheduler]'s lifecycle (the latter
@@ -53,6 +57,10 @@ import 'session_state.dart';
 /// space, left a partner) the partnership-scoped local data is discarded
 /// and pulled again for the new one.
 ///
+/// Without an account there is the guest space ([startGuest]): `ready` with a
+/// guest user, nothing synced. Signing in from it moves it into the account's
+/// space first (see `session_cubit_guest.dart`).
+///
 /// A singleton (there is exactly one session): [start] is called once from
 /// `main.dart`, right after `configureDependencies()`; [SessionNavigator]
 /// only reads [state] / listens to changes, it never starts this cubit.
@@ -72,6 +80,7 @@ class SessionCubit extends Cubit<SessionState> {
     this._reminderScheduler,
     this._phoneCalendarSync,
     this._exports,
+    this._guest,
   ) : super(const SessionState.loading());
 
   final AuthRepository _authRepository;
@@ -87,6 +96,7 @@ class SessionCubit extends Cubit<SessionState> {
   final ReminderScheduler _reminderScheduler;
   final PhoneCalendarSyncService _phoneCalendarSync;
   final ExportTransactionsService _exports;
+  final GuestSpaceService _guest;
 
   /// How long a sign-out or a change of space waits for Oboje's copies to
   /// be removed from the phone calendar before wiping anyway.
@@ -109,6 +119,21 @@ class SessionCubit extends Cubit<SessionState> {
   bool _remoteAnswered = false;
   bool _isOffline = false;
   bool _userInitiatedSignOut = false;
+
+  /// Whether [_authSub] has delivered anything yet.
+  bool _authKnown = false;
+
+  /// The guest space's runtime (schedulers, [CurrentPartnership]) is on.
+  bool _guestRunning = false;
+  Future<void>? _guestStart;
+
+  /// While signing in from a guest space: the account's space as last seen,
+  /// the answer to [SessionState.guestData], whether this sign-in created
+  /// the space, and whether moving the data failed and must be retried.
+  Partnership? _guestTarget;
+  bool? _bringGuestData;
+  bool _createdSpaceNow = false;
+  bool _adoptionFailed = false;
 
   /// Runs partnership updates one after the other: handling one awaits the
   /// local database and may restart sync.
@@ -194,6 +219,20 @@ class SessionCubit extends Cubit<SessionState> {
     _handleProfile(user, profile);
   }
 
+  /// Starts using Oboje without an account. Only from a `signedOut` that
+  /// allows it; calls while one is running start one space.
+  Future<void> startGuest() =>
+      _guestStart ??= _startGuest().whenComplete(() => _guestStart = null);
+
+  /// Deletes the guest space from this phone and returns to `signedOut`.
+  Future<void> eraseGuest() => _eraseGuest();
+
+  /// Answers [SessionState.guestData]: [bring] the guest space along into the
+  /// account's space, or leave it behind (it is deleted). No-op in any other
+  /// state.
+  Future<void> resolveGuestData({required bool bring}) =>
+      _resolveGuestData(bring: bring);
+
   /// Manually re-attempts the remote reads, e.g. from `SplashScreen`'s
   /// "Retry" button while [offline] is `true`. No-op when signed out.
   void retry() {
@@ -204,6 +243,12 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> _onAuthChanged(AuthUser? user) async {
+    // Auth says "signed out" more than once; the first time did the work.
+    final bool repeated = user == null && _authKnown && _currentUser == null;
+    _authKnown = true;
+    if (repeated) return;
+    if (user?.id != _currentUser?.id) _resetAdoption();
+
     await _profileSub?.cancel();
     _profileSub = null;
     await _partnershipSub?.cancel();
@@ -231,13 +276,17 @@ class SessionCubit extends Cubit<SessionState> {
       await _reminderScheduler.stop();
       final bool userInitiated = _userInitiatedSignOut;
       _userInitiatedSignOut = false;
+      // A guest space is never wiped here: the app was restarted, or the
+      // session ended before the data was moved into the account.
+      if (await _enterGuestSpace()) return;
       final int pending = userInitiated
           ? 0
           : await _db.outboxDao.pendingCount();
-      if (shouldWipeOnSessionEnd(
+      final bool wipe = shouldWipeOnSessionEnd(
         userInitiated: userInitiated,
         pendingChanges: pending,
-      )) {
+      );
+      if (wipe) {
         await _removePhoneCopies(signOut: true);
         unawaited(_exports.pruneTempExports());
         await _db.clearAll();
@@ -252,15 +301,18 @@ class SessionCubit extends Cubit<SessionState> {
         );
       }
       _setOffline(false);
-      _safeEmit(const SessionState.signedOut());
+      _safeEmit(SessionState.signedOut(canStartGuest: wipe));
       return;
     }
 
     _userInitiatedSignOut = false;
-    await _claimLocalData(user);
+    final bool fromGuest = await _claimLocalData(user);
     if (_currentUser?.id != user.id) return;
 
     _remoteAnswered = false;
+    if (fromGuest && state is! SessionGuestData) {
+      _safeEmit(SessionState.settingUp(user));
+    }
     await _emitLocalState(user);
     _startRemoteTimeoutTimer(user);
     _subscribeProfile(user);
@@ -269,7 +321,15 @@ class SessionCubit extends Cubit<SessionState> {
   /// Makes sure the local database holds only [user]'s data before anything
   /// reads from it or syncs it: data retained from another account (kept
   /// after an expired session) is wiped, and [user] is recorded as owner.
-  Future<void> _claimLocalData(AuthUser user) async {
+  ///
+  /// A guest space is kept as it is (returning `true`): it is moved into the
+  /// account's space once that is known.
+  Future<bool> _claimLocalData(AuthUser user) async {
+    await _guestStart;
+    if (await _db.syncStateDao.guestUserId() != null) {
+      await _leaveGuestSpace();
+      return true;
+    }
     final String? owner = await _db.syncStateDao.ownerUserId();
     if (shouldWipeForSignIn(ownerUserId: owner, signedInUserId: user.id)) {
       await _stopSync();
@@ -279,6 +339,7 @@ class SessionCubit extends Cubit<SessionState> {
       await _db.clearAll();
     }
     if (owner != user.id) await _db.syncStateDao.setOwnerUserId(user.id);
+    return false;
   }
 
   void _subscribeProfile(AuthUser user) {
@@ -314,31 +375,10 @@ class SessionCubit extends Cubit<SessionState> {
     if (partnershipRow == null) return;
     _enqueuePartnership(
       user,
-      _toPartnership(partnershipRow),
+      partnershipFromRow(partnershipRow),
       fromRemote: false,
     );
   }
-
-  /// Drift decodes `DateTimeColumn`s back from their stored epoch as local
-  /// `DateTime`s (see `PartnershipDao`/`app_database.g.dart`), whereas
-  /// every remote-derived [Partnership] (`RemoteJson.toPartnershipRow`,
-  /// `SupabasePartnershipRepository._toEntity`) carries UTC ones. `.toUtc()`
-  /// here keeps a locally-derived [Partnership] `==`-equal to the
-  /// remote-derived one for the same row (same instant either way; this
-  /// only normalizes representation), so a later identical remote emission
-  /// doesn't look like a change.
-  Partnership _toPartnership(PartnershipRow row) => Partnership(
-    id: row.id,
-    user1Id: row.user1Id,
-    user2Id: row.user2Id,
-    inviteCode: row.inviteCode,
-    inviteExpiresAt: row.inviteExpiresAt.toUtc(),
-    status: row.status,
-    currency: row.currency,
-    connectedAt: row.connectedAt?.toUtc(),
-    archivedAt: row.archivedAt?.toUtc(),
-    monthlyBudgetCents: row.monthlyBudgetCents,
-  );
 
   void _handleProfile(AuthUser user, Profile? profile) {
     if (_currentUser?.id != user.id) return;
@@ -357,6 +397,7 @@ class SessionCubit extends Cubit<SessionState> {
         debugPrint('SessionCubit: partnership stream error: $error');
       },
     );
+    _retryAdoption(user);
   }
 
   void _enqueuePartnership(
@@ -386,6 +427,7 @@ class SessionCubit extends Cubit<SessionState> {
         partnership.status == PartnershipStatus.archived) {
       await _leaveSpace();
       _lastPartnership = null;
+      _guestTarget = null;
       if (!fromRemote) return;
       _noSpace = true;
       _safeEmit(SessionState.settingUp(user));
@@ -393,6 +435,14 @@ class SessionCubit extends Cubit<SessionState> {
       return;
     }
     _noSpace = false;
+
+    final Partnership? settled = await _settleGuestSpace(
+      user,
+      partnership,
+      fromRemote: fromRemote,
+    );
+    if (settled == null || _currentUser?.id != user.id) return;
+    partnership = settled;
 
     final String? partnerId = partnership.user1Id == user.id
         ? partnership.user2Id
@@ -437,16 +487,7 @@ class SessionCubit extends Cubit<SessionState> {
       _syncedPartnershipId = partnership.id;
       unawaited(_syncEngine.start(partnership.id));
       _attachmentUploader.start();
-      _lifecycleSync.start();
-      _reminderScheduler.start();
-      if (!_recurringHookRegistered) {
-        _recurringHookRegistered = true;
-        _lifecycleSync.addResumeHook(_recurringMaterializer.run);
-      }
-      if (!_reminderHookRegistered) {
-        _reminderHookRegistered = true;
-        _lifecycleSync.addResumeHook(_reminderScheduler.reschedule);
-      }
+      _startLocalServices();
     }
     unawaited(_recurringMaterializer.run());
 
@@ -468,6 +509,20 @@ class SessionCubit extends Cubit<SessionState> {
           ? SessionState.invite(user, partnership)
           : SessionState.ready(user, partnership),
     );
+  }
+
+  /// The services that work on the local database, with or without sync.
+  void _startLocalServices() {
+    if (!_recurringHookRegistered) {
+      _recurringHookRegistered = true;
+      _lifecycleSync.addResumeHook(_recurringMaterializer.run);
+    }
+    if (!_reminderHookRegistered) {
+      _reminderHookRegistered = true;
+      _lifecycleSync.addResumeHook(_reminderScheduler.reschedule);
+    }
+    _lifecycleSync.start();
+    _reminderScheduler.start();
   }
 
   /// Ends the first-run invite step and moves on to Home. No-op in any
@@ -496,12 +551,19 @@ class SessionCubit extends Cubit<SessionState> {
     _creatingSpace = true;
     _inviteStepPending = true;
     try {
-      await _partnershipRepository.create(currency: _defaultCurrency());
+      // A guest keeps their currency.
+      final GuestSpace? guest = await _guest.current();
+      _createdSpaceNow = true;
+      await _partnershipRepository.create(
+        currency: guest?.partnership.currency ?? _defaultCurrency(),
+      );
       Analytics.track(AnalyticsEvent.soloStarted);
     } on PairingFailure catch (e) {
+      _createdSpaceNow = false;
       _inviteStepPending = false;
       if (e.code != 'already_has_partnership') _onCreateFailed(user);
     } on Object {
+      _createdSpaceNow = false;
       _inviteStepPending = false;
       _onCreateFailed(user);
     } finally {
@@ -583,9 +645,9 @@ class SessionCubit extends Cubit<SessionState> {
   void _startRemoteTimeoutTimer(AuthUser user) {
     _remoteTimeoutTimer = Timer(remoteTimeout, () {
       if (_remoteAnswered || _currentUser?.id != user.id) return;
-      if (state is SessionLoading) {
-        // First launch on this device: nothing mirrored locally and the
-        // network never answered in time.
+      if (state is SessionLoading || state is SessionSettingUp) {
+        // First launch on this device (or a guest signing in): nothing
+        // mirrored locally and the network never answered in time.
         _safeEmit(SessionState.offline(user));
       }
       _setOffline(true);
