@@ -495,7 +495,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Tes listes, ton argent et tes dates seront supprimés de ce téléphone. Il n’en existe aucune copie ailleurs.';
+      'Tes listes, ton argent et tes dates seront supprimés de ce téléphone. Cette action est irréversible.';
 
   @override
   String get settingsGuestEraseConfirm => 'Supprimer';

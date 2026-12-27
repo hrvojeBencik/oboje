@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Konto erstellen oder anmelden",
   "settingsGuestErase": "Alles auf diesem Handy löschen",
   "settingsGuestEraseTitle": "Alles löschen?",
-  "settingsGuestEraseBody": "Deine Listen, dein Geld und deine Termine werden von diesem Handy gelöscht. Es gibt nirgendwo sonst eine Kopie.",
+  "settingsGuestEraseBody": "Deine Listen, dein Geld und deine Termine werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.",
   "settingsGuestEraseConfirm": "Löschen",
   "bringDataTitle": "Deine Listen, dein Geld und deine Termine in den gemeinsamen Bereich mitnehmen?",
   "bringDataBody": "Alles, was du allein angelegt hast, zieht um und ihr seht es beide. Oder du fängst neu an: deine eigenen Listen, dein Geld und deine Termine werden beiseitegelegt und kommen zurück, falls ihr die Verbindung jemals trennt.",

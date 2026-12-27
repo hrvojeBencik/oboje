@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Hesap oluştur veya giriş yap",
   "settingsGuestErase": "Bu telefondaki her şeyi sil",
   "settingsGuestEraseTitle": "Her şey silinsin mi?",
-  "settingsGuestEraseBody": "Listelerin, paran ve tarihlerin bu telefondan silinecek. Başka hiçbir yerde kopyası yok.",
+  "settingsGuestEraseBody": "Listelerin, paran ve tarihlerin bu telefondan silinecek. Bu geri alınamaz.",
   "settingsGuestEraseConfirm": "Sil",
   "bringDataTitle": "Listelerini, paranı ve tarihlerini ortak alana taşımak ister misin?",
   "bringDataBody": "Kendi alanına eklediğin her şey ortak alana taşınır ve ikiniz de görürsünüz. Ya da sıfırdan başla: kendi listelerin, paran ve tarihlerin ayrı tutulur; ileride bağlantıyı keserseniz geri gelir.",

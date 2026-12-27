@@ -74,6 +74,20 @@ extension _GuestSession on SessionCubit {
     }
   }
 
+  /// The profile answered, but the space or the move may still hang when the
+  /// network goes: the splash then offers "Retry" and "Cancel".
+  void _startGuestMoveTimer(AuthUser user) {
+    if (!_signingInFromGuest) return;
+    _cancelRemoteTimeoutTimer();
+    _remoteTimeoutTimer = Timer(SessionCubit.remoteTimeout, () {
+      if (_currentUser?.id != user.id || !_signingInFromGuest) return;
+      if (state is SessionGuestData || state is SessionOffline) return;
+      _safeEmit(SessionState.offline(user));
+      _setOffline(true);
+      _scheduleRetry(user);
+    });
+  }
+
   void _retryAdoption(AuthUser user) {
     final Partnership? target = _guestTarget;
     if (!_adoptionFailed || target == null) return;
@@ -90,6 +104,7 @@ extension _GuestSession on SessionCubit {
       moneyStays: current.moneyStays,
     );
     _safeEmit(SessionState.settingUp(current.user));
+    _startGuestMoveTimer(current.user);
     _enqueuePartnership(
       current.user,
       _guestTarget ?? current.partnership,
@@ -172,6 +187,7 @@ extension _GuestSession on SessionCubit {
         await _db.syncStateDao.setOwnerUserId(user.id);
       }
       _signingInFromGuest = false;
+      _cancelRemoteTimeoutTimer();
       Analytics.track(
         AnalyticsEvent.guestConverted,
         props: <String, Object?>{

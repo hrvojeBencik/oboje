@@ -492,7 +492,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Listelerin, paran ve tarihlerin bu telefondan silinecek. Başka hiçbir yerde kopyası yok.';
+      'Listelerin, paran ve tarihlerin bu telefondan silinecek. Bu geri alınamaz.';
 
   @override
   String get settingsGuestEraseConfirm => 'Sil';

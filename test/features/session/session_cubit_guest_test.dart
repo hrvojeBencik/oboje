@@ -428,6 +428,24 @@ void main() {
       verify(() => engine.start('host')).called(1);
     });
 
+    test('a space that never answers turns the splash into offline', () async {
+      final Duration saved = SessionCubit.remoteTimeout;
+      SessionCubit.remoteTimeout = const Duration(milliseconds: 20);
+      addTearDown(() => SessionCubit.remoteTimeout = saved);
+      final SessionCubit c = await asGuest();
+
+      authChanges.add(user);
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(c.state, const SessionState.offline(user));
+      expect(c.canCancelGuestSignIn, isTrue);
+
+      spaces.add(space());
+      await _flush();
+      expect(c.state, isA<SessionReady>());
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(c.state, isA<SessionReady>());
+    });
+
     test('the budget waits for the network with the rest', () async {
       final SessionCubit c = await asGuest();
       await guest.setMonthlyBudget(7000);

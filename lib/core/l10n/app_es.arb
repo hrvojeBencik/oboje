@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Crear cuenta o iniciar sesión",
   "settingsGuestErase": "Eliminar todo de este móvil",
   "settingsGuestEraseTitle": "¿Eliminar todo?",
-  "settingsGuestEraseBody": "Tus listas, dinero y fechas se eliminarán de este móvil. No hay copia en ningún otro sitio.",
+  "settingsGuestEraseBody": "Tus listas, dinero y fechas se eliminarán de este móvil. No se puede deshacer.",
   "settingsGuestEraseConfirm": "Eliminar",
   "bringDataTitle": "¿Llevar tus listas, dinero y fechas al espacio compartido?",
   "bringDataBody": "Todo lo que añadiste por tu cuenta pasa al espacio compartido y los dos lo veréis. O empieza de cero: tus listas, tu dinero y tus fechas se guardan aparte y vuelven si alguna vez te desvinculas.",

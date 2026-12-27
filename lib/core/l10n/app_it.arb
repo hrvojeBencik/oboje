@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Crea un account o accedi",
   "settingsGuestErase": "Elimina tutto da questo telefono",
   "settingsGuestEraseTitle": "Eliminare tutto?",
-  "settingsGuestEraseBody": "Le tue liste, i soldi e le date verranno eliminati da questo telefono. Non ne esiste una copia altrove.",
+  "settingsGuestEraseBody": "Le tue liste, i soldi e le date verranno eliminati da questo telefono. Non si può annullare.",
   "settingsGuestEraseConfirm": "Elimina",
   "bringDataTitle": "Portare le tue liste, i soldi e le date nello spazio condiviso?",
   "bringDataBody": "Tutto ciò che hai aggiunto nel tuo spazio passa in quello condiviso e lo vedete entrambi. Oppure ricomincia da zero: le tue liste, i tuoi soldi e le tue date vengono messi da parte e tornano se mai vi scollegherete.",

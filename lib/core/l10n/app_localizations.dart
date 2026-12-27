@@ -965,7 +965,7 @@ abstract class AppLocalizations {
   /// Confirmation body.
   ///
   /// In en, this message translates to:
-  /// **'Your lists, money and dates will be deleted from this phone. There is no copy anywhere else.'**
+  /// **'Your lists, money and dates will be deleted from this phone. This can\'t be undone.'**
   String get settingsGuestEraseBody;
 
   /// Confirmation button.
