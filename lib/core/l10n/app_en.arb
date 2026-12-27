@@ -207,7 +207,7 @@
   "@settingsGuestErase": {"description": "Destructive Settings row for someone without an account."},
   "settingsGuestEraseTitle": "Delete everything?",
   "@settingsGuestEraseTitle": {"description": "Confirmation title."},
-  "settingsGuestEraseBody": "Your lists, money and dates will be deleted from this phone. There is no copy anywhere else.",
+  "settingsGuestEraseBody": "Your lists, money and dates will be deleted from this phone. This can't be undone.",
   "@settingsGuestEraseBody": {"description": "Confirmation body."},
   "settingsGuestEraseConfirm": "Delete",
   "@settingsGuestEraseConfirm": {"description": "Confirmation button."},

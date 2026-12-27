@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Napravi račun ili se prijavi",
   "settingsGuestErase": "Izbriši sve s ovog mobitela",
   "settingsGuestEraseTitle": "Izbrisati sve?",
-  "settingsGuestEraseBody": "Tvoji popisi, novac i datumi izbrisat će se s ovog mobitela. Nigdje drugdje nema kopije.",
+  "settingsGuestEraseBody": "Tvoji popisi, novac i datumi izbrisat će se s ovog mobitela. Ovo se ne može poništiti.",
   "settingsGuestEraseConfirm": "Izbriši",
   "bringDataTitle": "Prenijeti svoje popise, novac i datume u zajednički prostor?",
   "bringDataBody": "Sve iz tvog osobnog prostora prelazi u zajednički i oboje to vidite. Ili počni ispočetka: tvoji popisi, novac i datumi ostaju sa strane i vraćaju se ako ikad prekinete vezu u aplikaciji.",

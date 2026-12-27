@@ -492,7 +492,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Tvoji popisi, novac i datumi izbrisat će se s ovog mobitela. Nigdje drugdje nema kopije.';
+      'Tvoji popisi, novac i datumi izbrisat će se s ovog mobitela. Ovo se ne može poništiti.';
 
   @override
   String get settingsGuestEraseConfirm => 'Izbriši';

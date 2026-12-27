@@ -142,7 +142,7 @@
   "settingsGuestAccount": "Criar conta ou entrar",
   "settingsGuestErase": "Excluir tudo deste celular",
   "settingsGuestEraseTitle": "Excluir tudo?",
-  "settingsGuestEraseBody": "Suas listas, dinheiro e datas serão excluídos deste celular. Não existe cópia em nenhum outro lugar.",
+  "settingsGuestEraseBody": "Suas listas, dinheiro e datas serão excluídos deste celular. Não dá para desfazer.",
   "settingsGuestEraseConfirm": "Excluir",
   "bringDataTitle": "Levar suas listas, dinheiro e datas para o espaço compartilhado?",
   "bringDataBody": "Tudo o que você adicionou no seu espaço passa para o compartilhado e vocês dois veem. Ou comece do zero: suas listas, dinheiro e datas ficam guardados à parte e voltam se vocês um dia se desconectarem.",

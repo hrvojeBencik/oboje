@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/session/solo_scope.dart';
 import '../../core/theme/theme.dart';
+import '../../features/auth/presentation/widgets/oboje_logo_mark.dart';
 import 'app_avatar.dart';
 import 'app_avatar_pair.dart';
 import 'app_button.dart';
@@ -13,7 +14,8 @@ import 'app_button.dart';
 /// that creates the first thing. `space-8` around it.
 ///
 /// [myInitial] / [partnerInitial] label the avatars when the screen knows
-/// the names; without them the pair shows the two person colours only.
+/// the names; without them the pair shows the two person colours only, and
+/// someone on their own sees the app's mark.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
@@ -49,16 +51,21 @@ class AppEmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: context.isSolo
-                    ? AppAvatar(
-                        initials: myInitial ?? '',
-                        size: AppSizing.avatarLarge,
-                      )
-                    : AppAvatarPair(
-                        first: myInitial ?? '',
-                        second: partnerInitial ?? '',
-                        size: AppSizing.avatarLarge,
-                      ),
+                child: switch ((context.isSolo, myInitial ?? '')) {
+                  // No name to show: an empty circle looks like a missing icon.
+                  (true, '') => const ObojeLogoMark(
+                    width: AppSizing.avatarLarge,
+                  ),
+                  (true, final String initial) => AppAvatar(
+                    initials: initial,
+                    size: AppSizing.avatarLarge,
+                  ),
+                  (false, final String initial) => AppAvatarPair(
+                    first: initial,
+                    second: partnerInitial ?? '',
+                    size: AppSizing.avatarLarge,
+                  ),
+                },
               ),
               const SizedBox(height: AppSpacing.space3),
               Text(

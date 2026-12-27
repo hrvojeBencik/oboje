@@ -497,7 +497,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Deine Listen, dein Geld und deine Termine werden von diesem Handy gelöscht. Es gibt nirgendwo sonst eine Kopie.';
+      'Deine Listen, dein Geld und deine Termine werden von diesem Handy gelöscht. Das lässt sich nicht rückgängig machen.';
 
   @override
   String get settingsGuestEraseConfirm => 'Löschen';

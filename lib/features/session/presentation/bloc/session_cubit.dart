@@ -394,6 +394,9 @@ class SessionCubit extends Cubit<SessionState> {
   void _handleProfile(AuthUser user, Profile? profile) {
     if (_currentUser?.id != user.id) return;
     _onRemoteAnswered();
+    if (profile != null && profile.displayName.isNotEmpty) {
+      _startGuestMoveTimer(user);
+    }
 
     if (profile == null || profile.displayName.isEmpty) {
       _partnershipSub?.cancel();

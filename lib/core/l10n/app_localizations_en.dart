@@ -490,7 +490,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Your lists, money and dates will be deleted from this phone. There is no copy anywhere else.';
+      'Your lists, money and dates will be deleted from this phone. This can\'t be undone.';
 
   @override
   String get settingsGuestEraseConfirm => 'Delete';

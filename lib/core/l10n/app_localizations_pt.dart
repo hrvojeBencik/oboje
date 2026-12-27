@@ -493,7 +493,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsGuestEraseBody =>
-      'Suas listas, dinheiro e datas serão excluídos deste celular. Não existe cópia em nenhum outro lugar.';
+      'Suas listas, dinheiro e datas serão excluídos deste celular. Não dá para desfazer.';
 
   @override
   String get settingsGuestEraseConfirm => 'Excluir';

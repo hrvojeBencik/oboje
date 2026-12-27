@@ -16,6 +16,7 @@ import 'package:oboje_app/core/testing/fake_partnership_repository.dart';
 import 'package:oboje_app/core/testing/fake_profile_repository.dart';
 import 'package:oboje_app/core/testing/test_services.dart';
 import 'package:oboje_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:oboje_app/features/auth/presentation/widgets/oboje_logo_mark.dart';
 import 'package:oboje_app/features/lists/domain/usecases/create_list_use_case.dart';
 import 'package:oboje_app/features/pairing/domain/entities/partnership.dart';
 import 'package:oboje_app/features/pairing/domain/repositories/partnership_repository.dart';
@@ -129,6 +130,7 @@ void main() {
 
     expect(getIt<CurrentPartnership>().isGuest, isTrue);
     expect(find.text('?'), findsNothing);
+    expect(find.byType(ObojeLogoMark), findsOneWidget);
     expect(find.byKey(const Key('homeInviteCard')), findsOneWidget);
     expect((getIt<RemoteStore>() as FakeRemoteStore).calls, isEmpty);
     expect(event(AnalyticsEvent.guestStarted), isNotNull);
