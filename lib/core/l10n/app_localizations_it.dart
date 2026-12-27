@@ -259,8 +259,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Offline · le modifiche verranno sincronizzate più tardi';
 
   @override
-  String get welcomeTagline =>
-      'Produttività per due. Liste, soldi e piani in un unico posto.';
+  String get welcomeHeadline => 'Produttività per due';
+
+  @override
+  String get welcomeTagline => 'Liste, soldi e piani in un unico posto.';
 
   @override
   String get continueWithApple => 'Continua con Apple';
@@ -434,9 +436,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guestStart => 'Inizia senza account';
-
-  @override
-  String get guestOrSignIn => 'o accedi';
 
   @override
   String get guestAccountTitle => 'Crea il tuo account';

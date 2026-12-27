@@ -12,6 +12,7 @@ import '../widgets/auth_backdrop.dart';
 import '../widgets/auth_failure_listener.dart';
 import '../widgets/email_auth_header.dart';
 import '../widgets/social_sign_in_buttons.dart';
+import '../widgets/terms_caption.dart';
 
 /// Where a guest creates an account or signs in: why it is needed now
 /// ([source]), then the same sign-in buttons as the welcome screen. Success
@@ -61,6 +62,8 @@ class GuestAccountScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.space8),
                     const AppEntrance(index: 1, child: SocialSignInButtons()),
+                    const SizedBox(height: AppSpacing.space4),
+                    const TermsCaption(),
                   ],
                 ),
               ),

@@ -257,8 +257,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get offlineBar => 'Çevrimdışı · değişiklikler sonra senkronize edilir';
 
   @override
-  String get welcomeTagline =>
-      'İki kişilik verimlilik. Listeler, para ve planlar tek yerde.';
+  String get welcomeHeadline => 'İki kişilik verimlilik';
+
+  @override
+  String get welcomeTagline => 'Listeler, para ve planlar tek yerde.';
 
   @override
   String get continueWithApple => 'Apple ile devam et';
@@ -433,9 +435,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestStart => 'Hesap olmadan başla';
-
-  @override
-  String get guestOrSignIn => 'veya giriş yap';
 
   @override
   String get guestAccountTitle => 'Hesabını oluştur';

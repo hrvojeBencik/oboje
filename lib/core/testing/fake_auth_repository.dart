@@ -37,11 +37,20 @@ class FakeAuthRepository implements AuthRepository {
   @override
   AuthUser? get currentUser => _user;
 
-  @override
-  Future<void> signInWithApple() async => setUser(defaultUser);
+  /// Set by tests to make Apple and Google sign-in fail.
+  AuthFailure? signInFailure;
+
+  Future<void> _signInWithProvider() async {
+    final AuthFailure? failure = signInFailure;
+    if (failure != null) throw failure;
+    setUser(defaultUser);
+  }
 
   @override
-  Future<void> signInWithGoogle() async => setUser(defaultUser);
+  Future<void> signInWithApple() => _signInWithProvider();
+
+  @override
+  Future<void> signInWithGoogle() => _signInWithProvider();
 
   @override
   Future<void> signInWithEmail({

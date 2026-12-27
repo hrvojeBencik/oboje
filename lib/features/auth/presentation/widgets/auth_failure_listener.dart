@@ -8,7 +8,8 @@ import '../bloc/auth_error_message.dart';
 import '../bloc/auth_state.dart';
 
 /// Shows a failed sign-in as a snack bar, for the screens that carry
-/// `SocialSignInButtons`.
+/// `SocialSignInButtons`. Under an open sheet only the haptic plays: the
+/// sign-in sheet shows the message itself.
 class AuthFailureListener extends StatelessWidget {
   const AuthFailureListener({super.key, required this.child});
 
@@ -21,6 +22,7 @@ class AuthFailureListener extends StatelessWidget {
       listener: (BuildContext context, AuthState state) => state.whenOrNull(
         failure: (AuthErrorCode code, String? message) {
           AppHaptics.error();
+          if (!(ModalRoute.isCurrentOf(context) ?? true)) return null;
           return ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(authErrorMessage(l10n, code, message))),
           );

@@ -11,13 +11,15 @@ import '../../../../shared/widgets/app_button.dart';
 import '../bloc/auth_cubit.dart';
 import '../bloc/auth_state.dart';
 import 'brand_logos.dart';
-import 'terms_caption.dart';
 
-/// Apple / Google / email entry points shown on [WelcomeScreen], each with
-/// its provider's mark. Apple is left out on Android, where it has no native
+/// Apple / Google / email entry points in the welcome screen's
+/// sign-in sheet and on `GuestAccountScreen`, each with its provider's mark. Apple is left out on Android, where it has no native
 /// sheet and would need a web flow the backend is not set up for.
 class SocialSignInButtons extends StatelessWidget {
-  const SocialSignInButtons({super.key});
+  const SocialSignInButtons({super.key, this.onEmail});
+
+  /// Defaults to opening the email screen.
+  final VoidCallback? onEmail;
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +52,9 @@ class SocialSignInButtons extends StatelessWidget {
               variant: AppButtonVariant.ghost,
               onPressed: submitting
                   ? null
-                  : () => context.router.push(const EmailAuthRoute()),
+                  : onEmail ??
+                        () => context.router.push(const EmailAuthRoute()),
             ),
-            const SizedBox(height: AppSpacing.space4),
-            const TermsCaption(),
           ],
         );
       },

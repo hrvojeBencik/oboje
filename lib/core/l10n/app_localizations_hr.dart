@@ -258,8 +258,10 @@ class AppLocalizationsHr extends AppLocalizations {
       'Izvan mreže · promjene će se sinkronizirati kasnije';
 
   @override
-  String get welcomeTagline =>
-      'Produktivnost u dvoje. Popisi, novac i planovi na jednom mjestu.';
+  String get welcomeHeadline => 'Produktivnost u dvoje';
+
+  @override
+  String get welcomeTagline => 'Popisi, novac i planovi na jednom mjestu.';
 
   @override
   String get continueWithApple => 'Nastavi s Appleom';
@@ -434,9 +436,6 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get guestStart => 'Počni bez računa';
-
-  @override
-  String get guestOrSignIn => 'ili se prijavi';
 
   @override
   String get guestAccountTitle => 'Napravi račun';

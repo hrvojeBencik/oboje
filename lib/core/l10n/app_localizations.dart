@@ -530,10 +530,16 @@ abstract class AppLocalizations {
   /// **'Offline · changes will sync later'**
   String get offlineBar;
 
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity for two'**
+  String get welcomeHeadline;
+
   /// No description provided for @welcomeTagline.
   ///
   /// In en, this message translates to:
-  /// **'Productivity for two. Lists, money and plans in one place.'**
+  /// **'Lists, money and plans in one place.'**
   String get welcomeTagline;
 
   /// No description provided for @continueWithApple.
@@ -865,12 +871,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start without an account'**
   String get guestStart;
-
-  /// Small divider text on the welcome screen between the guest button and the sign-in buttons.
-  ///
-  /// In en, this message translates to:
-  /// **'or sign in'**
-  String get guestOrSignIn;
 
   /// Title of the screen where someone using the app without an account creates one or signs in.
   ///
