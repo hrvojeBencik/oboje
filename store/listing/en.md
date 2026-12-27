@@ -53,11 +53,11 @@ Terms of Use (EULA): https://oboje.app/terms
 Privacy Policy: https://oboje.app/privacy
 ```
 
-**What's New in 1.1.1** (287/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (279/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 • A clearer focus: Oboje is productivity for two, for any two people who share a home, money or plans
-• Start without an account: try everything first, sign in when you want to share
+• Start without an account: try it first, sign in when you want to share
 • Simpler wording and icons across the app
 • Clearer message when sign-in fails
 • Small fixes and polish
