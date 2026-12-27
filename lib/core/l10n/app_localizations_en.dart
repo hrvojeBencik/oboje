@@ -256,8 +256,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineBar => 'Offline · changes will sync later';
 
   @override
-  String get welcomeTagline =>
-      'Productivity for two. Lists, money and plans in one place.';
+  String get welcomeHeadline => 'Productivity for two';
+
+  @override
+  String get welcomeTagline => 'Lists, money and plans in one place.';
 
   @override
   String get continueWithApple => 'Continue with Apple';
@@ -432,9 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestStart => 'Start without an account';
-
-  @override
-  String get guestOrSignIn => 'or sign in';
 
   @override
   String get guestAccountTitle => 'Create your account';

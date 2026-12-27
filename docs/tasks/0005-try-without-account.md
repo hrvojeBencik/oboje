@@ -30,7 +30,7 @@ A new user taps "Start without an account" on the welcome screen and lands in a 
 - `LifecycleSync` runs its resume hooks also when the sync engine is not started.
 - Not for guests: push registration and primer, Sentry user, RevenueCat partnership attribute.
 ### UI
-- Welcome: primary "Start without an account", then the sign-in buttons. `GuestAccountRoute` (why an account, sign-in buttons, close). `GuestDataRoute` (bring / leave behind). Settings: account group for guests.
+- Welcome: one filled button, "Start without an account", and a quiet "Sign in" that opens Apple / Google / email in a sheet. `GuestAccountRoute` (why an account, sign-in buttons, close). `GuestDataRoute` (bring / leave behind). Settings: account group for guests.
 ### Events
 `guest.started`; `guest.account_prompted` (`source`: invite | plus | settings); `guest.converted` (`account`: new | existing, `data`: brought | left | none); `guest.erased`; `session.resolved` gets `guest`.
 ### Out of scope

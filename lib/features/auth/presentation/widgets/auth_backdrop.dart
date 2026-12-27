@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/theme.dart';
 
-/// The welcome and sign-in background: a field of small line icons from a
-/// couple's life together (lists, money, plans, trips), like a messaging
-/// app's chat wallpaper, drifting slowly on the diagonal. A soft accent
-/// glow sits behind the logo, and the field fades into `bg` towards
+/// The sign-in background: a field of small line icons for what two people
+/// share (lists, money, plans, trips), like a messaging app's chat wallpaper, drifting slowly on the diagonal. A soft accent
+/// glow sits behind it, and the field fades into `bg` towards
 /// [fadeFrom] so whatever sits on top stays easy to read.
 ///
 /// The icons are painted once into their own layer; the drift only moves
@@ -17,7 +16,6 @@ class AuthBackdrop extends StatefulWidget {
     super.key,
     this.glowCenter = const Alignment(0, -0.35),
     this.fadeFrom = 0.55,
-    this.clearAt,
     this.child,
   });
 
@@ -26,10 +24,6 @@ class AuthBackdrop extends StatefulWidget {
 
   /// From this fraction of the height down, the icons fade out into `bg`.
   final double fadeFrom;
-
-  /// Where the field opens up so the logo and text on top of it stand on
-  /// a clean background; `null` keeps the field whole.
-  final Alignment? clearAt;
 
   final Widget? child;
 
@@ -112,22 +106,9 @@ class _AuthBackdropState extends State<AuthBackdrop>
               colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
               stops: [widget.fadeFrom, math.min(1, widget.fadeFrom + 0.3)],
             ).createShader(r),
-            child: switch (widget.clearAt) {
-              null => field,
-              final Alignment at => ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (Rect r) => RadialGradient(
-                  center: at,
-                  radius: 0.62,
-                  colors: const [Color(0x00FFFFFF), Color(0xFFFFFFFF)],
-                  stops: const [0.55, 1],
-                ).createShader(r),
-                child: field,
-              ),
-            },
+            child: field,
           ),
         ),
-        // The glow behind the logo.
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(

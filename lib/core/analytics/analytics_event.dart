@@ -14,6 +14,8 @@ abstract final class AnalyticsEvent {
   static const String installAttributed = 'install.attributed';
 
   // Auth: props `method` (apple | google | email), `mode` (sign_in | sign_up).
+  /// "Sign in" on the welcome screen opened the sign-in choices.
+  static const String authOptionsOpened = 'auth.options_opened';
   static const String authStarted = 'auth.started';
   static const String authSucceeded = 'auth.succeeded';
   static const String authCancelled = 'auth.cancelled';
