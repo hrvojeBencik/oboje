@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3394/4000 characters)
+**Description** (3472/4000 characters)
 
 ```
 Mit Oboje seid ihr produktiv zu zweit: ein ruhiger, einfacher Ort für alles, was zwei Menschen gemeinsam organisieren.
@@ -40,7 +40,7 @@ FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.
 
 EINFACH STARTEN
-Melde dich mit Apple, Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
+Starte ohne Konto; was du einträgst, bleibt auf deinem Handy. Zum Teilen meldest du dich mit Apple, Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
 
 DEINE DATEN IN GUTEN HÄNDEN
 Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur ihr beide. Dein Konto kannst du jederzeit in der App löschen.
@@ -53,10 +53,11 @@ Nutzungsbedingungen (EULA): https://oboje.app/terms
 Datenschutzerklärung: https://oboje.app/privacy
 ```
 
-**What's New in 1.1.1** (231/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (291/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 • Klarer Fokus: Oboje macht euch produktiv zu zweit, egal ob ihr Zuhause, Geld oder Pläne teilt
+• Starte ohne Konto: erst ausprobieren, zum Teilen anmelden
 • Einfachere Texte und Symbole in der ganzen App
 • Klarere Meldung, wenn die Anmeldung fehlschlägt
 • Kleine Korrekturen und Feinschliff
@@ -69,7 +70,7 @@ Datenschutzerklärung: https://oboje.app/privacy
 | Title | 30 | 25 | Oboje: Produktiv zu zweit |
 | Short description | 80 | 76 | Produktiv zu zweit: gemeinsame Listen, Ausgaben, Sparziele und ein Kalender. |
 
-**Full description** (3387/4000 characters; same text as the App Store description, without Apple sign-in)
+**Full description** (3458/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 Mit Oboje seid ihr produktiv zu zweit: ein ruhiger, einfacher Ort für alles, was zwei Menschen gemeinsam organisieren.
@@ -98,14 +99,14 @@ FUNKTIONIERT AUCH OHNE EMPFANG
 Oboje speichert eine Kopie auf deinem Handy. So nutzt du es im Supermarkt-Keller oder im Flugzeug, und es synchronisiert, sobald du wieder online bist.
 
 EINFACH STARTEN
-Melde dich mit Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
+Starte ohne Konto; was du einträgst, bleibt auf deinem Handy. Zum Teilen meldest du dich mit Google oder E-Mail an. Einer erstellt einen Einladungscode, der andere gibt ihn ein, und schon seid ihr verbunden. Verfügbar in mehreren Sprachen, auch auf Deutsch.
 
 DEINE DATEN IN GUTEN HÄNDEN
 Keine Werbung, kein Tracking, kein Datenverkauf. Alles, was ihr teilt, sehen nur ihr beide. Dein Konto kannst du jederzeit in der App löschen.
 
 Nutze es in der Partnerschaft, in der WG, in der Familie oder mit Freunden. Lade Oboje herunter, lade eine Person ein und schafft mehr zusammen.
 
-Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Apple-ID-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deiner Apple-ID.
+Oboje ist für Personen ab 16 Jahren. Oboje Plus ist ein optionales Abo mit automatischer Verlängerung (monatlich oder jährlich), das zusätzliche Funktionen freischaltet. Die Zahlung wird deinem Google-Play-Konto belastet und verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums kündigst. Verwalten oder kündigen kannst du es in deinen Google-Play-Abos.
 
 Nutzungsbedingungen (EULA): https://oboje.app/terms
 Datenschutzerklärung: https://oboje.app/privacy

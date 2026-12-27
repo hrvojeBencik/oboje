@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3353/4000 characters)
+**Description** (3440/4000 characters)
 
 ```
 O Oboje é produtividade a dois: um lugar calmo e simples para tudo o que duas pessoas organizam juntas.
@@ -40,7 +40,7 @@ FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.
 
 FÁCIL DE COMEÇAR
-Entre com Apple, Google ou e-mail. Uma pessoa cria um código de convite, a outra digita e pronto, vocês estão conectados. Disponível em português, inglês, croata, alemão, francês, espanhol, italiano e turco.
+Comece sem conta; o que você adiciona fica no seu celular. Quando quiser compartilhar, entre com Apple, Google ou e-mail. Uma pessoa cria um código de convite, a outra digita e pronto, vocês estão conectados. Disponível em português, inglês, croata, alemão, francês, espanhol, italiano e turco.
 
 SEUS DADOS COM CUIDADO
 Sem anúncios, sem rastreamento, sem venda de dados. Tudo o que vocês compartilham só é visível para os dois. Você pode excluir sua conta a qualquer momento dentro do aplicativo.
@@ -53,10 +53,11 @@ Termos de Uso (EULA): https://oboje.app/terms
 Política de Privacidade: https://oboje.app/privacy
 ```
 
-**What's New in 1.1.1** (216/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (292/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 • Um foco mais claro: o Oboje é produtividade a dois, para quem divide casa, dinheiro ou planos
+• Comece sem conta: experimente primeiro e entre quando quiser compartilhar
 • Textos e ícones mais simples em todo o app
 • Mensagem mais clara quando o login falha
 • Pequenas correções e melhorias
@@ -69,7 +70,7 @@ Política de Privacidade: https://oboje.app/privacy
 | Title | 30 | 27 | Oboje: Produtividade a Dois |
 | Short description | 80 | 78 | Produtividade a dois: listas, despesas, economias e uma agenda compartilhadas. |
 
-**Full description** (3346/4000 characters; same text as the App Store description, without Apple sign-in)
+**Full description** (3441/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 O Oboje é produtividade a dois: um lugar calmo e simples para tudo o que duas pessoas organizam juntas.
@@ -98,14 +99,14 @@ FUNCIONA ATÉ SEM SINAL
 O Oboje guarda uma cópia no seu celular, então dá para usar no subsolo do mercado ou no avião, e tudo sincroniza quando você voltar a ter internet.
 
 FÁCIL DE COMEÇAR
-Entre com Google ou e-mail. Uma pessoa cria um código de convite, a outra digita e pronto, vocês estão conectados. Disponível em português, inglês, croata, alemão, francês, espanhol, italiano e turco.
+Comece sem conta; o que você adiciona fica no seu celular. Quando quiser compartilhar, entre com Google ou e-mail. Uma pessoa cria um código de convite, a outra digita e pronto, vocês estão conectados. Disponível em português, inglês, croata, alemão, francês, espanhol, italiano e turco.
 
 SEUS DADOS COM CUIDADO
 Sem anúncios, sem rastreamento, sem venda de dados. Tudo o que vocês compartilham só é visível para os dois. Você pode excluir sua conta a qualquer momento dentro do aplicativo.
 
 Use com seu par, com quem divide a casa, com alguém da família ou com um amigo. Baixe o Oboje, convide uma pessoa e façam mais juntos.
 
-O Oboje é para maiores de 16 anos. O Oboje Plus é uma assinatura opcional com renovação automática (mensal ou anual) que libera recursos extras. O pagamento é cobrado na sua conta Apple ID e renova automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nos ajustes da sua conta Apple ID.
+O Oboje é para maiores de 16 anos. O Oboje Plus é uma assinatura opcional com renovação automática (mensal ou anual) que libera recursos extras. O pagamento é cobrado na sua conta do Google Play e renova automaticamente, a menos que seja cancelado pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele nas suas assinaturas do Google Play.
 
 Termos de Uso (EULA): https://oboje.app/terms
 Política de Privacidade: https://oboje.app/privacy

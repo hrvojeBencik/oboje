@@ -11,7 +11,7 @@
 
 Keywords contain no word already in the name or subtitle and no spaces after commas.
 
-**Description** (3202/4000 characters)
+**Description** (3277/4000 characters)
 
 ```
 Oboje, iki kişilik verimlilik demek: iki kişinin birlikte yürüttüğü her şey için sakin ve sade bir yer.
@@ -40,7 +40,7 @@ SİNYAL OLMADAN DA ÇALIŞIR
 Oboje telefonunda bir kopya tutar; marketin bodrumunda ya da uçakta kullanabilirsin, tekrar çevrimiçi olunca senkronize olur.
 
 BAŞLAMASI KOLAY
-Apple, Google veya e-postayla giriş yap. Biriniz davet kodu oluşturur, diğeri girer ve bağlanırsınız. Türkçe, İngilizce ve diğer dillerde kullanılabilir.
+Hesap açmadan başla; eklediklerin telefonunda kalır. Paylaşmak istediğinde Apple, Google veya e-postayla giriş yap. Biriniz davet kodu oluşturur, diğeri girer ve bağlanırsınız. Türkçe, İngilizce ve diğer dillerde kullanılabilir.
 
 VERİN ÖZENLE KORUNUR
 Reklam yok, takip yok, veri satışı yok. Paylaştığın her şeyi yalnızca ikiniz görürsünüz. Hesabını istediğin zaman uygulamanın içinden silebilirsin.
@@ -53,10 +53,11 @@ Kullanım Koşulları (EULA): https://oboje.app/terms
 Gizlilik Politikası: https://oboje.app/privacy
 ```
 
-**What's New in 1.1.1** (235/500; 500 is Google Play's limit, App Store allows 4000)
+**What's New in 1.1.1** (301/500; 500 is Google Play's limit, App Store allows 4000)
 
 ```
 • Daha net bir odak: Oboje, evi, parayı veya planları paylaşan iki kişi için verimlilik uygulaması
+• Hesap açmadan başla: önce dene, paylaşmak istediğinde giriş yap
 • Uygulama genelinde daha sade metinler ve simgeler
 • Giriş başarısız olduğunda daha net bir mesaj
 • Küçük düzeltmeler ve iyileştirmeler
@@ -69,7 +70,7 @@ Gizlilik Politikası: https://oboje.app/privacy
 | Title | 30 | 29 | Oboje: İki Kişilik Verimlilik |
 | Short description | 80 | 68 | İki kişilik verimlilik: ortak liste, harcama, birikim ve tek takvim. |
 
-**Full description** (3195/4000 characters; same text as the App Store description, without Apple sign-in)
+**Full description** (3274/4000 characters; same text as the App Store description, without Apple sign-in and with Google Play billing)
 
 ```
 Oboje, iki kişilik verimlilik demek: iki kişinin birlikte yürüttüğü her şey için sakin ve sade bir yer.
@@ -98,14 +99,14 @@ SİNYAL OLMADAN DA ÇALIŞIR
 Oboje telefonunda bir kopya tutar; marketin bodrumunda ya da uçakta kullanabilirsin, tekrar çevrimiçi olunca senkronize olur.
 
 BAŞLAMASI KOLAY
-Google veya e-postayla giriş yap. Biriniz davet kodu oluşturur, diğeri girer ve bağlanırsınız. Türkçe, İngilizce ve diğer dillerde kullanılabilir.
+Hesap açmadan başla; eklediklerin telefonunda kalır. Paylaşmak istediğinde Google veya e-postayla giriş yap. Biriniz davet kodu oluşturur, diğeri girer ve bağlanırsınız. Türkçe, İngilizce ve diğer dillerde kullanılabilir.
 
 VERİN ÖZENLE KORUNUR
 Reklam yok, takip yok, veri satışı yok. Paylaştığın her şeyi yalnızca ikiniz görürsünüz. Hesabını istediğin zaman uygulamanın içinden silebilirsin.
 
 Partnerinle, ev arkadaşınla, ailenden biriyle veya bir arkadaşınla kullan. Oboje’yi indir, bir kişiyi davet et ve birlikte daha çok iş bitirin.
 
-Oboje 16 yaş ve üzeri kişiler içindir. Oboje Plus, ek özelliklerin kilidini açan, otomatik yenilenen isteğe bağlı bir aboneliktir (aylık veya yıllık). Ödeme Apple ID hesabınızdan tahsil edilir ve mevcut dönemin bitmesinden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Aboneliği Apple ID hesap ayarlarınızdan yönetebilir veya iptal edebilirsiniz.
+Oboje 16 yaş ve üzeri kişiler içindir. Oboje Plus, ek özelliklerin kilidini açan, otomatik yenilenen isteğe bağlı bir aboneliktir (aylık veya yıllık). Ödeme Google Play hesabınızdan tahsil edilir ve mevcut dönemin bitmesinden en az 24 saat önce iptal edilmediği sürece otomatik olarak yenilenir. Aboneliği Google Play aboneliklerinizden yönetebilir veya iptal edebilirsiniz.
 
 Kullanım Koşulları (EULA): https://oboje.app/terms
 Gizlilik Politikası: https://oboje.app/privacy
