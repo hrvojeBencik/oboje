@@ -63,7 +63,7 @@ void main() {
         gateway.scheduled.every((s) => s.payload == checkinNotificationPayload),
         isTrue,
       );
-      expect(gateway.scheduled.first.title, 'Your week together is ready');
+      expect(gateway.scheduled.first.title, 'Your shared week is ready');
       // Never asks for permission by itself.
       expect(gateway.requestPermissionCallCount, 0);
     },
@@ -154,7 +154,7 @@ void main() {
 
       join();
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(gateway.scheduled.first.title, 'Your week together is ready');
+      expect(gateway.scheduled.first.title, 'Your shared week is ready');
 
       current.clear();
       await Future<void>.delayed(const Duration(milliseconds: 20));

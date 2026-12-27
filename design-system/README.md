@@ -1,13 +1,13 @@
 # Oboje
 
-Oboje is an app for exactly two people to run the practical side of a shared life: lists, money and dates. The name is the Croatian word for "both".
+Oboje is productivity for two: an app for exactly two people to run the practical side of what they share: lists, money and dates. The name is the Croatian word for "both".
 
 The system holds the tokens, type, scales and motion, and 28 components designed for the app's four areas: lists, money, calendar and home.
 
 ## What the brand is
 
 - **For two.** Everything belongs to the pair. The interface always shows both people.
-- **Practical, not romantic.** No hearts, no streaks, no confetti. The tone is a good banking app that happens to know you live with someone.
+- **Practical, not romantic.** No hearts, no streaks, no confetti. The tone is a good banking app that happens to know there are two of you. Never call it a couples app.
 - **Calm and exact.** Money is shown to the cent, dates to the day, and the app says plainly who paid and who owes.
 
 ## Voice

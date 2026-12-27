@@ -23,7 +23,7 @@ LOCALES = ["en"]
 WIDTH = 560  # shown at ~280 css px, so 2x for retina
 FONT = os.path.join(ROOT, "assets", "fonts", "SchibstedGrotesk-Variable.ttf")
 OG_TEXT = {
-    "en": ("Lists, money and plans,", "in sync for both of you."),
+    "en": ("Productivity for two.", "Lists, money and plans."),
 }
 DARK = (7, 10, 20)
 COBALT = (31, 75, 255)

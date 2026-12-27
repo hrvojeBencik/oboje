@@ -259,7 +259,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get offlineBar => 'Offline · as alterações serão sincronizadas depois';
 
   @override
-  String get welcomeTagline => 'Listas, dinheiro e datas para vocês dois.';
+  String get welcomeTagline =>
+      'Produtividade a dois. Listas, dinheiro e planos em um só lugar.';
 
   @override
   String get continueWithApple => 'Continuar com Apple';
@@ -488,7 +489,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Ajuda a ver quais recursos os casais usam. Sem anúncios, nada do que você escreve e sem ID do dispositivo.';
+      'Ajuda a ver quais recursos são usados. Sem anúncios, nada do que você escreve e sem ID do dispositivo.';
 
   @override
   String get settingsThemeSystem => 'Sistema';
@@ -1550,7 +1551,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Melhor juntos';
+  String get homeInviteTitle => 'Feito para dois';
 
   @override
   String get homeInviteBody =>
@@ -2371,7 +2372,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get whatsNew110MomentsBody =>
-      'Envie pequenos obrigados e relembre o tempo de vocês juntos no resumo mensal.';
+      'Envie um obrigado rápido e veja no resumo mensal o que vocês fizeram juntos.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Correções na agenda';
@@ -2425,7 +2426,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get recapDismiss => 'Ocultar resumo';
 
   @override
-  String get recapIntroBody => 'Um olhar para trás só para vocês dois.';
+  String get recapIntroBody => 'Veja o que vocês dois fizeram.';
 
   @override
   String get recapIntroBodySolo => 'Um olhar para trás só para você.';
@@ -2547,7 +2548,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get goalCelebrationButton => 'Maravilha';
+  String get goalCelebrationButton => 'Ótimo';
 
   @override
   String get checkinCardTitle => 'A semana de vocês';

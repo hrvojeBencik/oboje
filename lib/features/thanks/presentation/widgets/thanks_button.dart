@@ -8,8 +8,8 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../shared/widgets/app_pressable.dart';
 
-/// A small heart "Thanks" pill. One tap: a haptic, the heart pops and a few
-/// small hearts float up, and the pill turns into "Thanked". It is only a
+/// A small thumbs-up "Thanks" pill. One tap: a haptic, the thumb pops and a few
+/// small thumbs float up, and the pill turns into "Thanked". It is only a
 /// view: [thanked] comes from the caller (live from the database), [onThanks]
 /// does the work, and the pill flips at once on tap so it never waits for
 /// the write.
@@ -96,7 +96,7 @@ class _ThanksButtonState extends State<ThanksButton>
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      _PoppingHeart(controller: _burst, filled: _done),
+                      _PoppingThumb(controller: _burst, filled: _done),
                       AnimatedSwitcher(
                         duration: fast,
                         child: Text(
@@ -113,9 +113,9 @@ class _ThanksButtonState extends State<ThanksButton>
                 ),
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: _FloatingHearts(
+                    child: _FloatingThumbs(
                       controller: _burst,
-                      color: c.negative,
+                      color: c.accentText,
                     ),
                   ),
                 ),
@@ -128,10 +128,10 @@ class _ThanksButtonState extends State<ThanksButton>
   }
 }
 
-/// The heart in the pill: outline before, filled after, with a pop (grow
+/// The thumb in the pill: outline before, filled after, with a pop (grow
 /// and settle) while the burst plays.
-class _PoppingHeart extends StatelessWidget {
-  const _PoppingHeart({required this.controller, required this.filled});
+class _PoppingThumb extends StatelessWidget {
+  const _PoppingThumb({required this.controller, required this.filled});
 
   final Animation<double> controller;
   final bool filled;
@@ -158,22 +158,22 @@ class _PoppingHeart extends StatelessWidget {
     return ScaleTransition(
       scale: scale,
       child: Icon(
-        filled ? Icons.favorite : Icons.favorite_border,
+        filled ? Icons.thumb_up_alt : Icons.thumb_up_alt_outlined,
         size: AppSizing.iconSmall,
-        color: filled ? c.negative : c.textMuted,
+        color: filled ? c.accentText : c.textMuted,
       ),
     );
   }
 }
 
-/// Three small hearts that drift up and fade out over the pill.
-class _FloatingHearts extends StatelessWidget {
-  const _FloatingHearts({required this.controller, required this.color});
+/// Three small thumbs that drift up and fade out over the pill.
+class _FloatingThumbs extends StatelessWidget {
+  const _FloatingThumbs({required this.controller, required this.color});
 
   final Animation<double> controller;
   final Color color;
 
-  static const List<({double dx, double delay, double size})> _hearts = [
+  static const List<({double dx, double delay, double size})> _thumbs = [
     (dx: -14, delay: 0, size: 10),
     (dx: 4, delay: 0.12, size: 13),
     (dx: 16, delay: 0.24, size: 9),
@@ -189,7 +189,7 @@ class _FloatingHearts extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            for (final h in _hearts)
+            for (final h in _thumbs)
               Builder(
                 builder: (BuildContext context) {
                   final double p = ((t - h.delay) / (1 - h.delay)).clamp(0, 1);
@@ -203,7 +203,11 @@ class _FloatingHearts extends StatelessWidget {
                       offset: Offset(h.dx, -6 - 26 * eased),
                       child: Opacity(
                         opacity: math.max(0, 1 - p * p),
-                        child: Icon(Icons.favorite, size: h.size, color: color),
+                        child: Icon(
+                          Icons.thumb_up_alt,
+                          size: h.size,
+                          color: color,
+                        ),
                       ),
                     ),
                   );

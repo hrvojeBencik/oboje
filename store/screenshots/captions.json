@@ -1,37 +1,37 @@
 {
-  "_note": "Store order = impact order (first 3 are what search shows). Output files are NN-<screen>.png where NN is the position in 'order'; source captures are store/screens/<locale>/0X-<screen>.png. Headline: 2-4 words, sentence case. Sub: benefit line. App Store takes all screens; Play takes the first 8. First three (list, money, calendar) each open on one everyday moment that matches a reel; the English tagline matches the reels' end card.",
+  "_note": "Store order = impact order (first 3 are what search shows). Output files are NN-<screen>.png where NN is the position in 'order'; source captures are store/screens/<locale>/0X-<screen>.png. Headline: 2-4 words, sentence case. Sub: benefit line. App Store takes all screens; Play takes the first 8. First three (list, money, calendar) each open on one everyday moment that matches a reel. The tagline and the home headline carry the positioning (docs/adr/0006).",
   "order": ["list", "money", "calendar", "home", "shopping", "recurring", "templates", "goal", "overview", "expense"],
   "source": {"home": "01-home", "list": "02-list", "shopping": "03-shopping", "money": "04-money", "overview": "05-overview", "expense": "06-expense", "calendar": "07-calendar", "goal": "08-goal", "recurring": "09-recurring", "templates": "10-templates"},
   "locales": {
     "en": {
-      "tagline": "Made for two",
-      "home": ["Run life together", "Lists, money and plans in one place"],
+      "tagline": "Productivity for two",
+      "home": ["Productivity for two", "Lists, money and plans in one place"],
       "money": ["See who paid what", "Every shared expense in one place"],
       "list": ["No more three milks", "See who ticked what, live on both phones"],
       "calendar": ["See each other's week", "One calendar for both of you"],
       "shopping": ["Shop in sync", "See what is already in the cart"],
-      "goal": ["Save for your dream", "Reach goals as a team"],
+      "goal": ["Save for the big things", "Reach goals as a team"],
       "overview": ["Plus: see where it goes", "Monthly spending by category"],
       "expense": ["Log it in seconds", "Add an expense in a few taps"],
       "recurring": ["Track subscriptions", "See what goes out every month"],
       "templates": ["Lists in one tap", "Templates for trips, hosting and more"]
     },
     "hr": {
-      "tagline": "Za oboje",
-      "home": ["Život u dvoje", "Popisi, novac i planovi na jednom mjestu"],
+      "tagline": "Produktivnost u dvoje",
+      "home": ["Produktivnost u dvoje", "Popisi, novac i planovi na jednom mjestu"],
       "money": ["Tko je što platio", "Svi zajednički troškovi na jednom mjestu"],
       "list": ["Nema više tri mlijeka", "Vidite tko je što označio, odmah kod oboje"],
       "calendar": ["Oba tjedna na oku", "Jedan kalendar za oboje"],
       "shopping": ["Kupujte usklađeno", "Oboje vidite što je već u košari"],
-      "goal": ["Štedite za san", "Ciljeve ostvarujete zajedno"],
+      "goal": ["Štedite za veće ciljeve", "Ostvarujete ih zajedno"],
       "overview": ["Plus: znajte kamo ide novac", "Mjesečna potrošnja po kategorijama"],
       "expense": ["Unos u sekundi", "Trošak dodajte u nekoliko dodira"],
       "recurring": ["Pratite pretplate", "Vidite što odlazi svaki mjesec"],
       "templates": ["Popis jednim dodirom", "Predlošci za putovanja, goste i još"]
     },
     "de": {
-      "tagline": "Für euch beide",
-      "home": ["Zu zweit organisiert", "Listen, Geld und Pläne an einem Ort"],
+      "tagline": "Produktiv zu zweit",
+      "home": ["Produktiv zu zweit", "Listen, Geld und Pläne an einem Ort"],
       "money": ["Wer hat was bezahlt", "Alle gemeinsamen Ausgaben an einem Ort"],
       "list": ["Nie mehr dreimal Milch", "Seht live, wer was abgehakt hat"],
       "calendar": ["Eure Wochen im Blick", "Ein Kalender für euch beide"],
@@ -43,8 +43,8 @@
       "templates": ["Listen mit einem Tipp", "Vorlagen für Reisen, Gäste und mehr"]
     },
     "fr": {
-      "tagline": "Pour vous deux",
-      "home": ["La vie à deux", "Listes, argent et projets au même endroit"],
+      "tagline": "La productivité à deux",
+      "home": ["La productivité à deux", "Listes, argent et projets au même endroit"],
       "money": ["Qui a payé quoi", "Toutes vos dépenses communes"],
       "list": ["Fini le lait en double", "Voyez qui a coché quoi, en direct"],
       "calendar": ["La semaine de l’autre", "Un seul agenda pour vous deux"],
@@ -56,21 +56,21 @@
       "templates": ["Une liste en un geste", "Modèles pour voyages, invités et plus"]
     },
     "es": {
-      "tagline": "Para los dos",
-      "home": ["La vida en pareja", "Listas, dinero y planes en un solo sitio"],
+      "tagline": "Productividad para dos",
+      "home": ["Productividad para dos", "Listas, dinero y planes en un solo sitio"],
       "money": ["Quién pagó qué", "Todos los gastos compartidos en un solo sitio"],
       "list": ["¿Otra vez leche?", "Vean quién marcó qué, al instante"],
       "calendar": ["La semana del otro", "Un calendario para los dos"],
       "shopping": ["Compra sincronizada", "Los dos ven qué ya está en el carrito"],
-      "goal": ["Ahorra en pareja", "Metas cumplidas, depósito a depósito"],
+      "goal": ["Ahorren juntos", "Metas cumplidas, depósito a depósito"],
       "overview": ["Plus: mira adónde va", "Gastos del mes por categoría"],
       "expense": ["Anota en segundos", "Añade un gasto con unos toques"],
       "recurring": ["Controla tus suscripciones", "Lo que sale cada mes, de un vistazo"],
       "templates": ["Listas en un toque", "Plantillas para viajes, invitados y más"]
     },
     "it": {
-      "tagline": "Per voi due",
-      "home": ["La vita in due", "Liste, soldi e piani in un unico posto"],
+      "tagline": "Produttività per due",
+      "home": ["Produttività per due", "Liste, soldi e piani in un unico posto"],
       "money": ["Chi ha pagato cosa", "Tutte le spese comuni in un unico posto"],
       "list": ["Basta latte doppio", "Vedete chi ha spuntato cosa, in tempo reale"],
       "calendar": ["La settimana dell’altro", "Un calendario per tutti e due"],
@@ -82,8 +82,8 @@
       "templates": ["Liste in un tocco", "Modelli per viaggi, ospiti e altro"]
     },
     "tr": {
-      "tagline": "İkiniz için",
-      "home": ["İkiniz için hayat", "Listeler, para ve planlar tek yerde"],
+      "tagline": "İki kişilik verimlilik",
+      "home": ["İki kişilik verimlilik", "Listeler, para ve planlar tek yerde"],
       "money": ["Kim neyi ödedi", "Tüm ortak harcamalar tek yerde"],
       "list": ["Aynı şeyi iki kez almayın", "Kimin neyi işaretlediğini anında görün"],
       "calendar": ["Birbirinizin haftası", "İkiniz için tek takvim"],
@@ -95,9 +95,9 @@
       "templates": ["Tek dokunuşla liste", "Seyahat, misafir ve fazlası için şablonlar"]
     },
     "pt": {
-      "tagline": "Para vocês dois",
-      "home": ["A vida a dois", "Listas, dinheiro e planos em um só lugar"],
-      "money": ["Quem pagou o quê", "Todas as despesas do casal em um só lugar"],
+      "tagline": "Produtividade a dois",
+      "home": ["Produtividade a dois", "Listas, dinheiro e planos em um só lugar"],
+      "money": ["Quem pagou o quê", "Todas as despesas a dois em um só lugar"],
       "list": ["Chega de leite repetido", "Vejam quem marcou o quê, na hora"],
       "calendar": ["A semana de cada um", "Uma agenda para vocês dois"],
       "shopping": ["Compras em sintonia", "Vejam o que já está no carrinho"],

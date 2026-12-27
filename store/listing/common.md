@@ -6,8 +6,8 @@ Claims were checked against the code: lists with prices, budgets and photos; exp
 
 ## Category
 
-- **App Store:** primary **Lifestyle**, secondary **Productivity**. Recommended over Finance: Oboje is a household and couple tool, not a banking or money-management product, and Finance carries extra review expectations (and a user base that expects account aggregation). Productivity as secondary helps lists/calendar searches.
-- **Google Play:** **Lifestyle** (alternative: Productivity). Keep Finance out unless money features become the lead.
+- **App Store:** primary **Productivity**, secondary **Lifestyle** (since 1.1.1, `docs/adr/0006-productivity-for-two.md`). Not Finance: it carries extra review expectations and a user base that expects account aggregation.
+- **Google Play:** **Productivity**. The API cannot set it: Play Console → Grow users → Store presence → Store settings → App category.
 
 ## App Store: App Privacy ("nutrition label")
 

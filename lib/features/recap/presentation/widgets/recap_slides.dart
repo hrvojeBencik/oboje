@@ -332,9 +332,9 @@ class _RecapThanksSlide extends StatelessWidget {
 
     return RecapSlideFrame(
       key: const Key('recapSlideThanks'),
-      icon: Icons.favorite_rounded,
-      iconBackground: c.negativeSoft,
-      iconColor: c.negative,
+      icon: Icons.thumb_up_alt_rounded,
+      iconBackground: c.accentSoft,
+      iconColor: c.accentText,
       hero: RecapAnimatedInt(
         value: thanks.total,
         style: context.textStyles.amountXl,
