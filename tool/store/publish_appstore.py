@@ -15,7 +15,10 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 APP_ID = "6835644050"
 VERSION = "1.1.1"
 DISPLAY_TYPE = "APP_IPHONE_67"  # the API has no APP_IPHONE_69; 1320x2868 is accepted as 67
-LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR"}
+LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR",
+           "en-GB": "en-GB", "es-MX": "es-MX"}
+# App Store only locales for search (docs/aso.md): own listing file, screenshots and Plus text of the base language
+BASE = {"en-GB": "en", "es-MX": "es"}
 LIMITS = dict(name=30, subtitle=30, promo=170, description=4000, keywords=100)
 PRIVACY = "https://oboje.app/privacy"
 MARKETING = "https://oboje.app"
@@ -36,6 +39,8 @@ SUB_DESC = {
 REVIEW_NOTES = """Oboje is a shared productivity app for two people.
 
 Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
+
+The app also works without an account: tap "Start without an account" on the first screen. Lists, money and calendar then work on the device only. An account is needed only for what depends on it: sharing a space with another person, and Oboje Plus, because one Plus subscription belongs to the shared space and unlocks the features on both people's phones.
 
 Oboje Plus is an optional auto-renewing subscription that unlocks extra features for both partners. It can be bought from Settings > Oboje Plus.
 
@@ -228,6 +233,7 @@ def review_details(vid):
     assert len(REVIEW_NOTES) < 4000
     cur = get("/v1/appStoreVersions/%s/appStoreReviewDetail" % vid)["data"]
     if cur:
+        del attrs["demoAccountPassword"]  # typed in App Store Connect by hand; an empty value would erase it
         r = write("PATCH", "/v1/appStoreReviewDetails/" + cur["id"], {"data": {
             "type": "appStoreReviewDetails", "id": cur["id"], "attributes": attrs}}, "review detail", soft=True)
     else:
@@ -285,7 +291,7 @@ def subscriptions():
         have = {x["attributes"]["locale"]: x["id"] for x in get(
             "/v1/subscriptions/%s/subscriptionLocalizations?limit=200" % s["id"])["data"]}
         for code, loc in LOCALES.items():
-            desc = SUB_DESC[code]
+            desc = SUB_DESC[BASE.get(code, code)]
             assert len(desc) <= 55, desc
             attrs = dict(name=SUB_NAME, description=desc)
             if loc in have:
@@ -365,7 +371,7 @@ def screenshots():
     for code, loc in LOCALES.items():
         if loc not in locs:
             sys.exit("no version localization for %s; run metadata first" % loc)
-        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", code, "[0-9][0-9]-*.png")))
+        files = sorted(glob.glob(os.path.join(ROOT, "store", "screenshots", "appstore", BASE.get(code, code), "[0-9][0-9]-*.png")))
         sets = get("/v1/appStoreVersionLocalizations/%s/appScreenshotSets" % locs[loc])["data"]
         mine = [s for s in sets if s["attributes"]["screenshotDisplayType"] == DISPLAY_TYPE]
         if mine:

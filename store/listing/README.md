@@ -11,6 +11,9 @@ counts. Keep the same headings and tables so the files stay comparable.
 Portuguese: the app's `pt` is Brazilian Portuguese, so its store listing is
 "Portuguese (Brazil)" / `pt-BR` in App Store Connect and Play Console.
 
+`en-GB.md` and `es-MX.md` are App Store only (no Google Play part) and exist for
+search: see `docs/aso.md`. Update them together with `en.md` and `es.md`.
+
 ## Character limits (Unicode characters, spaces included)
 
 | Store | Field | Limit |

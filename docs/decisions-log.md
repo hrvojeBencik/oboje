@@ -3,6 +3,7 @@
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
 - 2026-12-27 — Welcome screen: one filled button (start without an account); Apple, Google and email live in a sheet behind "Sign in" — owner: too many buttons, must look clean and premium
+- 2026-12-27 — Store title is "Oboje: Shared Lists & Budget" (search terms per language), `en-GB` and `es-MX` added in the App Store — owner's choice, data in `docs/aso.md`
 - 2026-12-26 — Spanish says "la otra persona", not "tu pareja" (which only means a romantic partner); Thanks uses a thumbs-up, not a heart — see ADR 0006
 - 2026-12-26 — Store category Productivity first, Lifestyle second; "couples" stays only in the hidden App Store keywords — people still search for it
 - 2026-12-26 — Apple sign-in hidden on Android — it needs a web flow (Services ID, callback) that is not set up, so every attempt failed

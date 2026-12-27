@@ -19,4 +19,5 @@ Oboje is "productivity for two", for any two people who share a home, money or p
 - No hearts, "couples" or relationship talk in the UI, the stores or the site. Partners may be named as one example next to roommates, family and friends.
 - "Couples" stays only in the hidden App Store keywords, because people search for it.
 - The product does not change: a space still holds exactly two people. Code and database names (`partner`, `partnership`) stay.
+- Amended 2026-12-27 (owner's choice): the store title and subtitle carry search terms ("Oboje: Shared Lists & Budget"), because nobody searches for "productivity for two". The phrase leads the store descriptions, the images and the site. See `docs/aso.md`.
 - To reverse: restore the copy; nothing technical depends on it.
