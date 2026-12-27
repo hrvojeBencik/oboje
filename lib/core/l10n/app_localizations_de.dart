@@ -260,7 +260,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineBar => 'Offline · Änderungen werden später synchronisiert';
 
   @override
-  String get welcomeTagline => 'Listen, Geld und Termine für euch zwei.';
+  String get welcomeTagline =>
+      'Produktiv zu zweit. Listen, Geld und Pläne an einem Ort.';
 
   @override
   String get continueWithApple => 'Weiter mit Apple';
@@ -533,7 +534,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Teile einen Code, um gemeinsam zu planen';
 
   @override
-  String get settingsPartnershipSection => 'PARTNERSCHAFT';
+  String get settingsPartnershipSection => 'VERBINDUNG';
 
   @override
   String get settingsSpaceSection => 'DEIN BEREICH';
@@ -558,7 +559,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Hilft uns zu sehen, welche Funktionen Paare nutzen. Keine Werbung, nichts, was du schreibst, keine Geräte-IDs.';
+      'Hilft uns zu sehen, welche Funktionen genutzt werden. Keine Werbung, nichts, was du schreibst, keine Geräte-IDs.';
 
   @override
   String get settingsThemeSystem => 'System';
@@ -1613,7 +1614,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Zusammen ist es besser';
+  String get homeInviteTitle => 'Gemacht für zwei';
 
   @override
   String get homeInviteBody =>
@@ -2435,7 +2436,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get whatsNew110MomentsBody =>
-      'Schick kleine Dankeschöns und schau jeden Monat auf eure gemeinsame Zeit zurück.';
+      'Schick ein kurzes Dankeschön und sieh im Monatsrückblick, was ihr zusammen geschafft habt.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Kalender-Korrekturen';
@@ -2489,7 +2490,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recapDismiss => 'Rückblick ausblenden';
 
   @override
-  String get recapIntroBody => 'Ein Rückblick nur für euch beide.';
+  String get recapIntroBody => 'Das habt ihr beide geschafft.';
 
   @override
   String get recapIntroBodySolo => 'Ein Rückblick nur für dich.';
@@ -2611,10 +2612,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get goalCelebrationButton => 'Wunderbar';
+  String get goalCelebrationButton => 'Super';
 
   @override
-  String get checkinCardTitle => 'Eure Woche zusammen';
+  String get checkinCardTitle => 'Eure gemeinsame Woche';
 
   @override
   String get checkinCardTitleSolo => 'Deine Woche';
@@ -2637,7 +2638,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkinSectionGoals => 'Sparziele';
 
   @override
-  String get checkinWeekHeadline => 'So war eure Woche zusammen';
+  String get checkinWeekHeadline => 'So war eure gemeinsame Woche';
 
   @override
   String get checkinWeekHeadlineSolo => 'So war deine Woche';
@@ -2771,7 +2772,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get checkinDoneBody => 'Bis nächsten Sonntag.';
 
   @override
-  String get checkinNotificationTitle => 'Eure Woche zusammen ist bereit';
+  String get checkinNotificationTitle => 'Eure gemeinsame Woche ist bereit';
 
   @override
   String get checkinNotificationTitleSolo => 'Deine Woche ist bereit';

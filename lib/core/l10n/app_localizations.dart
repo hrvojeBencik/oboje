@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeTagline.
   ///
   /// In en, this message translates to:
-  /// **'Lists, money and dates for the two of you.'**
+  /// **'Productivity for two. Lists, money and plans in one place.'**
   String get welcomeTagline;
 
   /// No description provided for @continueWithApple.
@@ -1079,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAnalyticsHint.
   ///
   /// In en, this message translates to:
-  /// **'Helps us see which features couples use. No ads, nothing you write, no device IDs.'**
+  /// **'Helps us see which features people use. No ads, nothing you write, no device IDs.'**
   String get settingsAnalyticsHint;
 
   /// No description provided for @settingsThemeSystem.
@@ -2872,7 +2872,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeInviteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Better together'**
+  /// **'Made for two'**
   String get homeInviteTitle;
 
   /// No description provided for @homeInviteBody.
@@ -4167,7 +4167,7 @@ abstract class AppLocalizations {
   /// Release 1.1.0 highlight description for the Sunday weekly check-in.
   ///
   /// In en, this message translates to:
-  /// **'A short look at your week together, every Sunday.'**
+  /// **'A short look at your shared week, every Sunday.'**
   String get whatsNew110WeeklyCheckInBody;
 
   /// Release 1.1.0 highlight title for little thank-yous and monthly recap.
@@ -4179,7 +4179,7 @@ abstract class AppLocalizations {
   /// Release 1.1.0 highlight description for little thank-yous and monthly recap.
   ///
   /// In en, this message translates to:
-  /// **'Send little thank-yous and look back on a monthly recap of your time together.'**
+  /// **'Send a quick thank-you and see what you got done together in a monthly recap.'**
   String get whatsNew110MomentsBody;
 
   /// Release 1.1.0 highlight title for calendar date and countdown fixes.
@@ -4206,7 +4206,7 @@ abstract class AppLocalizations {
   /// **'Add a date'**
   String get widgetAddDateHint;
 
-  /// Small heart button that sends the partner a thank-you.
+  /// Small thumbs-up button that sends the partner a thank-you.
   ///
   /// In en, this message translates to:
   /// **'Thanks'**
@@ -4269,7 +4269,7 @@ abstract class AppLocalizations {
   /// Intro slide of the recap (couple).
   ///
   /// In en, this message translates to:
-  /// **'A look back, just for the two of you.'**
+  /// **'Here is what the two of you got done.'**
   String get recapIntroBody;
 
   /// Intro slide of the recap (solo).
@@ -4401,13 +4401,13 @@ abstract class AppLocalizations {
   /// Dismiss button of the goal celebration.
   ///
   /// In en, this message translates to:
-  /// **'Lovely'**
+  /// **'Great'**
   String get goalCelebrationButton;
 
   /// Title of the Home card offered on Sunday and Monday that opens the weekly check-in, for a couple.
   ///
   /// In en, this message translates to:
-  /// **'Your week together'**
+  /// **'Your shared week'**
   String get checkinCardTitle;
 
   /// Title of the Home card that opens the weekly check-in, for someone using the app on their own.
@@ -4449,7 +4449,7 @@ abstract class AppLocalizations {
   /// Headline of the first page of the weekly check-in, for a couple.
   ///
   /// In en, this message translates to:
-  /// **'Here is your week together'**
+  /// **'Here is your shared week'**
   String get checkinWeekHeadline;
 
   /// Headline of the first page of the weekly check-in, for someone on their own.
@@ -4611,7 +4611,7 @@ abstract class AppLocalizations {
   /// Title of the Sunday notification that opens the weekly check-in, for a couple.
   ///
   /// In en, this message translates to:
-  /// **'Your week together is ready'**
+  /// **'Your shared week is ready'**
   String get checkinNotificationTitle;
 
   /// Title of the Sunday notification that opens the weekly check-in, for someone on their own.

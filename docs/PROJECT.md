@@ -3,13 +3,13 @@
 > Filled by `/kickoff` on 2026-12-19. Keep each section short.
 
 ## One-liner
-Oboje ("both"): one local-first app where a couple runs their shared life — lists, money and dates — in sync on two phones.
+Oboje ("both"): **productivity for two**. One local-first app where two people run what they share — lists, money and dates — in sync on two phones. Positioning: `docs/adr/0006-productivity-for-two.md`.
 
 ## Problem
-Couples spread shared life over chat threads, notes apps, spreadsheets and two separate calendars. Shopping lists get lost, nobody knows who paid what, and dates are missed. Generic tools are built for teams or for one person, not for exactly two.
+Two people who share a home, money or plans spread them over chat threads, notes apps, spreadsheets and two separate calendars. Shopping lists get lost, nobody knows who paid what, and dates are missed. Generic tools are built for teams or for one person, not for exactly two.
 
 ## Users
-- Couples (two adults sharing a household or a relationship), iOS and Android, often one of each.
+- Any two people who share a home, money or plans: partners, roommates, family members, friends. iOS and Android, often one of each. Partners living together are still the largest group, but we do not market Oboje as a couples app.
 - One person alone in a **solo space** (before the partner joins, or after a disconnect).
 - Markets: English first, then de, fr, es, it, pt (Brazilian), tr, hr. Ranked by market potential, not by the owner's location.
 
@@ -36,7 +36,7 @@ Flutter 3.47.2 (Dart ^3.13.2), BLoC/Cubit, get_it + injectable, auto_route, free
 
 ## Success looks like
 - 1.1.0 live on both stores with no new Sentry crash groups in its first week.
-- Pulse shows couples (both partners active) retaining at D30, and Plus conversions growing release over release.
+- Pulse shows spaces with both people active retaining at D30, and Plus conversions growing release over release.
 - An agent can open the repo and ship a feature without asking the owner how things work.
 
 ## Open questions

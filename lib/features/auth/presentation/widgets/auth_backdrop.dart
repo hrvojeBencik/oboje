@@ -156,7 +156,7 @@ class _IconFieldPainter extends CustomPainter {
 
   static const List<IconData> _icons = <IconData>[
     Icons.shopping_cart_outlined,
-    Icons.favorite_border_rounded,
+    Icons.task_alt_rounded,
     Icons.calendar_today_outlined,
     Icons.flight_takeoff_rounded,
     Icons.card_giftcard_outlined,

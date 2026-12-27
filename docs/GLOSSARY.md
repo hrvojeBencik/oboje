@@ -22,7 +22,7 @@ Shared language for humans and agents. One term per line, alphabetical. Use exac
 | List item | One row in a list; `checked_by` records who ticked it | Transaction |
 | Orchestrator | The main AI session the human talks to; sizes, routes and verifies work | Worker |
 | Outbox | Local Drift table of pending writes; the sync engine drains it to Supabase | Sync state |
-| Partner | The other member of a space | User |
+| Partner | The other member of a space, whatever their relationship; UI and code term. Marketing copy says "the two of you" or "the other person" | Romantic partner |
 | Partnership | The DB row for a space: `pending` (solo space), `active` (two members), `archived` | Space |
 | Payer | Who paid a transaction: `user1`, `user2` or `shared` | Partner |
 | Plus | Oboje Plus, paid tier; one subscription covers both partners (`partnerships.plus_until`) | Pro |

@@ -1,6 +1,6 @@
 # oboje_app
 
-Oboje: local-first Flutter app for a couple's shared lists, money and calendar (iOS + Android, Supabase backend). Live in both stores since 2026-12-10.
+Oboje: productivity for two. Local-first Flutter app for two people's shared lists, money and calendar (iOS + Android, Supabase backend). Live in both stores since 2026-12-10.
 
 Full context: `docs/PROJECT.md`. Terms: `docs/GLOSSARY.md`. Decisions: `docs/adr/`.
 

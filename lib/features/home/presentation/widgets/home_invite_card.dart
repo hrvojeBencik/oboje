@@ -112,7 +112,7 @@ class _InviteCardBody extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Icon(
-                      Icons.favorite_outline_rounded,
+                      Icons.group_add_outlined,
                       size: AppSizing.icon,
                       color: c.accentText,
                     ),

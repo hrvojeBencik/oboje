@@ -258,7 +258,8 @@ class AppLocalizationsHr extends AppLocalizations {
       'Izvan mreže · promjene će se sinkronizirati kasnije';
 
   @override
-  String get welcomeTagline => 'Popisi, novac i datumi za vas dvoje.';
+  String get welcomeTagline =>
+      'Produktivnost u dvoje. Popisi, novac i planovi na jednom mjestu.';
 
   @override
   String get continueWithApple => 'Nastavi s Appleom';
@@ -527,7 +528,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get settingsInvitePartnerHint => 'Podijeli kod da planirate zajedno';
 
   @override
-  String get settingsPartnershipSection => 'VEZA';
+  String get settingsPartnershipSection => 'POVEZANOST';
 
   @override
   String get settingsSpaceSection => 'TVOJ PROSTOR';
@@ -552,7 +553,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Pomaže nam vidjeti koje značajke parovi koriste. Bez oglasa, bez onoga što pišeš i bez ID-a uređaja.';
+      'Pomaže nam vidjeti koje se značajke koriste. Bez oglasa, bez onoga što pišeš i bez ID-a uređaja.';
 
   @override
   String get settingsThemeSystem => 'Sustav';
@@ -1620,7 +1621,7 @@ class AppLocalizationsHr extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Zajedno je bolje';
+  String get homeInviteTitle => 'Napravljeno za dvoje';
 
   @override
   String get homeInviteBody =>
@@ -2465,7 +2466,7 @@ class AppLocalizationsHr extends AppLocalizations {
 
   @override
   String get whatsNew110MomentsBody =>
-      'Pošalji malu zahvalu i podsjeti se zajedničkih trenutaka u mjesečnom sažetku.';
+      'Pošalji brzu zahvalu i pogledaj u mjesečnom sažetku što ste zajedno obavili.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Popravci kalendara';
@@ -2519,7 +2520,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get recapDismiss => 'Sakrij pregled';
 
   @override
-  String get recapIntroBody => 'Pogled unatrag samo za vas dvoje.';
+  String get recapIntroBody => 'Evo što ste vas dvoje obavili.';
 
   @override
   String get recapIntroBodySolo => 'Pogled unatrag samo za tebe.';
@@ -2648,7 +2649,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get goalCelebrationButton => 'Odlično';
 
   @override
-  String get checkinCardTitle => 'Vaš tjedan zajedno';
+  String get checkinCardTitle => 'Vaš zajednički tjedan';
 
   @override
   String get checkinCardTitleSolo => 'Tvoj tjedan';
@@ -2671,7 +2672,7 @@ class AppLocalizationsHr extends AppLocalizations {
   String get checkinSectionGoals => 'Ciljevi štednje';
 
   @override
-  String get checkinWeekHeadline => 'Evo vašeg tjedna zajedno';
+  String get checkinWeekHeadline => 'Evo vašeg zajedničkog tjedna';
 
   @override
   String get checkinWeekHeadlineSolo => 'Evo tvog tjedna';

@@ -11,7 +11,7 @@ Goal: get the app onto TestFlight and Play internal testing. Not a public listin
 | Apple team | W8S6KJRW8C |
 | SKU (App Store Connect) | `oboje` |
 | Primary language | English (U.S.) |
-| Category | Lifestyle (secondary: Productivity) |
+| Category | Productivity (secondary: Lifestyle) |
 | Version / build | 1.0.0 / 1 |
 | Upload keystore | `~/.keys/oboje-upload.keystore`, details in `~/.keys/oboje-upload.txt` |
 | Upload key SHA-1 | `B1:60:74:4F:13:63:A1:5F:6F:78:C5:67:4D:9C:28:76:0D:0A:42:C1` |
@@ -47,8 +47,8 @@ If the console asks for an icon: `store/play-icon-512.png`.
 
 ## Placeholder listing text (only if a form insists)
 
-- Short description: `Shared lists, money and calendar for two.`
-- Full description: `Oboje keeps a couple's shared lists, expenses and calendar in one place, in sync on both phones.`
+- Short description: `Productivity for two: shared lists, money and calendar.`
+- Full description: `Oboje keeps two people's shared lists, expenses and calendar in one place, in sync on both phones.`
 - Privacy policy URL: `https://oboje.app/privacy` (page not published yet)
 
 ## Sign-in on the store builds
@@ -119,7 +119,7 @@ Test Store (simulated purchases, no store involved). What remains:
 
 `tool/store_screenshots.sh` captures App Store screenshots from the offline demo mode
 (`--dart-define=STORE_DEMO=true`, see `lib/features/store_demo/README.md`): a signed-in,
-paired demo couple with seeded data, no Supabase, nothing real read or written.
+paired demo pair with seeded data, no Supabase, nothing real read or written.
 
 ```
 xcrun simctl list devices booted                       # find the UDID of a booted simulator

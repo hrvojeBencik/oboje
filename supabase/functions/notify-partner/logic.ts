@@ -440,7 +440,7 @@ const DE: Words = {
 };
 
 const ES: Words = {
-  partner: "Tu pareja",
+  partner: "La otra persona",
   list: "lista",
   listAdd: (who, n, item, list) =>
     n === 1

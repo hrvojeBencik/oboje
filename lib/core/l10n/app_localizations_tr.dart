@@ -257,7 +257,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get offlineBar => 'Çevrimdışı · değişiklikler sonra senkronize edilir';
 
   @override
-  String get welcomeTagline => 'İkiniz için listeler, para ve tarihler.';
+  String get welcomeTagline =>
+      'İki kişilik verimlilik. Listeler, para ve planlar tek yerde.';
 
   @override
   String get continueWithApple => 'Apple ile devam et';
@@ -552,7 +553,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Çiftlerin hangi özellikleri kullandığını görmemize yardımcı olur. Reklam yok, yazdıkların yok, cihaz kimliği yok.';
+      'Hangi özelliklerin kullanıldığını görmemize yardımcı olur. Reklam yok, yazdıkların yok, cihaz kimliği yok.';
 
   @override
   String get settingsThemeSystem => 'Sistem';
@@ -1602,7 +1603,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Birlikte daha iyi';
+  String get homeInviteTitle => 'İki kişi için yapıldı';
 
   @override
   String get homeInviteBody =>
@@ -2416,14 +2417,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get whatsNew110WeeklyCheckInBody =>
-      'Her pazar, birlikte geçirdiğiniz haftaya kısa bir bakış.';
+      'Her pazar, ikinizin haftasına kısa bir bakış.';
 
   @override
   String get whatsNew110MomentsTitle => 'Küçük teşekkürler ve aylık özet';
 
   @override
   String get whatsNew110MomentsBody =>
-      'Küçük teşekkürler gönder ve birlikte geçirdiğiniz ayın özetine göz at.';
+      'Hızlıca teşekkür et ve aylık özette birlikte neler yaptığınızı gör.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Takvim düzeltmeleri';
@@ -2459,7 +2460,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String recapTitleTogether(String month) {
-    return 'Birlikte geçirdiğiniz $month ayı';
+    return 'İkinizin $month ayı';
   }
 
   @override
@@ -2477,7 +2478,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recapDismiss => 'Özeti gizle';
 
   @override
-  String get recapIntroBody => 'Sadece ikiniz için bir geri bakış.';
+  String get recapIntroBody => 'İşte ikinizin yaptıkları.';
 
   @override
   String get recapIntroBodySolo => 'Sadece senin için bir geri bakış.';
@@ -2597,7 +2598,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goalCelebrationButton => 'Harika';
 
   @override
-  String get checkinCardTitle => 'Birlikte geçen haftanız';
+  String get checkinCardTitle => 'İkinizin haftası';
 
   @override
   String get checkinCardTitleSolo => 'Haftan';
@@ -2619,7 +2620,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checkinSectionGoals => 'Birikim hedefleri';
 
   @override
-  String get checkinWeekHeadline => 'İşte birlikte geçen haftanız';
+  String get checkinWeekHeadline => 'İşte ikinizin haftası';
 
   @override
   String get checkinWeekHeadlineSolo => 'İşte haftan';
@@ -2753,7 +2754,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get checkinDoneBody => 'Gelecek pazar görüşürüz.';
 
   @override
-  String get checkinNotificationTitle => 'Birlikte geçen haftanız hazır';
+  String get checkinNotificationTitle => 'İkinizin haftası hazır';
 
   @override
   String get checkinNotificationTitleSolo => 'Haftan hazır';

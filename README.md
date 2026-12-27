@@ -1,6 +1,6 @@
 # Oboje
 
-**Shared lists, money and calendar for couples.** One app for two people, kept in sync on both phones and
+**Productivity for two: shared lists, money and calendar.** One app for two people, kept in sync on both phones and
 fully usable offline. Flutter for iOS and Android, Supabase backend, 8 languages.
 
 [oboje.app](https://oboje.app/) · launching on the App Store and Google Play

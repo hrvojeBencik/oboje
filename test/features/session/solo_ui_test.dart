@@ -158,7 +158,7 @@ void main() {
         space();
         await pump(tester, HomeInviteCard(hintStore: store, userId: 'u1'));
         expect(find.byKey(const Key('homeInviteCard')), findsOneWidget);
-        expect(find.text('Better together'), findsOneWidget);
+        expect(find.text('Made for two'), findsOneWidget);
 
         await tester.tap(find.byKey(const Key('homeInviteDismiss')));
         await tester.pumpAndSettle();

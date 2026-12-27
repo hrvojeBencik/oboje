@@ -1,8 +1,8 @@
 # Oboje
 
-> Oboje is a shared app for couples: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. Free on iPhone and Android, no ads. One Oboje Plus subscription covers both partners.
+> Oboje is a productivity app for two people: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. Free on iPhone and Android, no ads. One Oboje Plus subscription covers both people.
 
-Oboje is made by an independent developer, Hrvoje Bencik (Serbia). It works for any two people who share a home, money or plans: couples, roommates or family members. The app is available in English, Croatian, German, Spanish, French, Italian, Portuguese and Turkish.
+Oboje is made by an independent developer, Hrvoje Bencik (Serbia). It works for any two people who share a home, money or plans: partners, roommates, family members or friends. The app is available in English, Croatian, German, Spanish, French, Italian, Portuguese and Turkish.
 
 ## Main pages
 

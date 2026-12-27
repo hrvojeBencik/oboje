@@ -386,7 +386,7 @@ const PER_LANG: Record<
     expense1: "Ana registró un gasto de 12,50 EUR",
     expenseN: "Ana registró 2 gastos",
     settle: "Ana saldó cuentas: 40,00 EUR",
-    settleNoName: "Tu pareja saldó cuentas: 40,00 EUR",
+    settleNoName: "La otra persona saldó cuentas: 40,00 EUR",
     eventAdd1: "Ana añadió Dinner al calendario",
     eventAddN: "Ana añadió 2 eventos al calendario",
     eventMove1: "Ana cambió Dinner",

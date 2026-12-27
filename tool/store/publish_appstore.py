@@ -13,7 +13,7 @@ import asc
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 APP_ID = "6835644050"
-VERSION = "1.1"
+VERSION = "1.1.1"
 DISPLAY_TYPE = "APP_IPHONE_67"  # the API has no APP_IPHONE_69; 1320x2868 is accepted as 67
 LOCALES = {"en": "en-US", "hr": "hr", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "it": "it", "tr": "tr", "pt": "pt-BR"}
 LIMITS = dict(name=30, subtitle=30, promo=170, description=4000, keywords=100)
@@ -33,7 +33,7 @@ SUB_DESC = {
     "tr": "Bütçeler, fotoğraflar, genel bakış ve daha fazlası",
     "pt": "Orçamentos, fotos, visão geral e mais",
 }
-REVIEW_NOTES = """Oboje is a shared app for two partners.
+REVIEW_NOTES = """Oboje is a shared productivity app for two people.
 
 Sign in with the email and password demo account (tap "Sign in with email" on the first screen). The demo account is already connected to a partner account and contains sample lists, expenses, a savings goal and calendar events. A new account also works on its own; inviting a partner is optional.
 
@@ -94,7 +94,7 @@ def parse_listing(code):
     d = dict(name=row("Name"), subtitle=row("Subtitle"), promo=row("Promotional text"),
              keywords=row("Keywords"), description=desc)
     news = re.search(r"\*\*What's New in ([^*\n]+)\*\*[^\n]*\n\n```\n(.*?)\n```", app_store, re.S)
-    short = ".".join(VERSION.split(".")[:2])  # "1.1.0" -> "1.1"
+    short = re.sub(r"^(\d+\.\d+)\.0$", r"\1", VERSION)  # "1.1.0" -> "1.1", "1.1.1" stays
     if news and news.group(1).strip() == short:
         d["whats_new"] = news.group(2).strip()
         if len(d["whats_new"]) > 4000:
@@ -129,9 +129,9 @@ def app_level(info_id, data):
         "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}}, "content rights")
     # Categories
     write("PATCH", "/v1/appInfos/" + info_id, {"data": {"type": "appInfos", "id": info_id, "relationships": {
-        "primaryCategory": {"data": {"type": "appCategories", "id": "LIFESTYLE"}},
-        "secondaryCategory": {"data": {"type": "appCategories", "id": "PRODUCTIVITY"}}}}}, "categories")
-    print("categories LIFESTYLE / PRODUCTIVITY, content rights set")
+        "primaryCategory": {"data": {"type": "appCategories", "id": "PRODUCTIVITY"}},
+        "secondaryCategory": {"data": {"type": "appCategories", "id": "LIFESTYLE"}}}}}, "categories")
+    print("categories PRODUCTIVITY / LIFESTYLE, content rights set")
     # Name, subtitle, privacy URL per locale
     existing = {x["attributes"]["locale"]: x["id"] for x in get(
         "/v1/appInfos/%s/appInfoLocalizations?limit=200" % info_id)["data"]}

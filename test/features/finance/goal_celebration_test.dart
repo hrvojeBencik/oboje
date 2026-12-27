@@ -114,7 +114,7 @@ void main() {
       expect(find.text('Goal reached!'), findsOneWidget);
       expect(find.text('You reached Lisbon together.'), findsOneWidget);
       expect(find.text('€1.050,00'), findsOneWidget);
-      expect(find.text('Lovely'), findsOneWidget);
+      expect(find.text('Great'), findsOneWidget);
     });
 
     testWidgets('renders solo copy when solo', (WidgetTester tester) async {

@@ -256,7 +256,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineBar => 'Offline · changes will sync later';
 
   @override
-  String get welcomeTagline => 'Lists, money and dates for the two of you.';
+  String get welcomeTagline =>
+      'Productivity for two. Lists, money and plans in one place.';
 
   @override
   String get continueWithApple => 'Continue with Apple';
@@ -550,7 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAnalyticsHint =>
-      'Helps us see which features couples use. No ads, nothing you write, no device IDs.';
+      'Helps us see which features people use. No ads, nothing you write, no device IDs.';
 
   @override
   String get settingsThemeSystem => 'System';
@@ -1603,7 +1604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeInviteTitle => 'Better together';
+  String get homeInviteTitle => 'Made for two';
 
   @override
   String get homeInviteBody =>
@@ -2413,14 +2414,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNew110WeeklyCheckInBody =>
-      'A short look at your week together, every Sunday.';
+      'A short look at your shared week, every Sunday.';
 
   @override
   String get whatsNew110MomentsTitle => 'Thank-yous & monthly recap';
 
   @override
   String get whatsNew110MomentsBody =>
-      'Send little thank-yous and look back on a monthly recap of your time together.';
+      'Send a quick thank-you and see what you got done together in a monthly recap.';
 
   @override
   String get whatsNew110CalendarFixesTitle => 'Calendar fixes';
@@ -2474,7 +2475,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recapDismiss => 'Hide recap';
 
   @override
-  String get recapIntroBody => 'A look back, just for the two of you.';
+  String get recapIntroBody => 'Here is what the two of you got done.';
 
   @override
   String get recapIntroBodySolo => 'A look back, just for you.';
@@ -2596,10 +2597,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get goalCelebrationButton => 'Lovely';
+  String get goalCelebrationButton => 'Great';
 
   @override
-  String get checkinCardTitle => 'Your week together';
+  String get checkinCardTitle => 'Your shared week';
 
   @override
   String get checkinCardTitleSolo => 'Your week';
@@ -2622,7 +2623,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkinSectionGoals => 'Savings goals';
 
   @override
-  String get checkinWeekHeadline => 'Here is your week together';
+  String get checkinWeekHeadline => 'Here is your shared week';
 
   @override
   String get checkinWeekHeadlineSolo => 'Here is your week';
@@ -2756,7 +2757,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkinDoneBody => 'See you next Sunday.';
 
   @override
-  String get checkinNotificationTitle => 'Your week together is ready';
+  String get checkinNotificationTitle => 'Your shared week is ready';
 
   @override
   String get checkinNotificationTitleSolo => 'Your week is ready';
