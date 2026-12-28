@@ -23,6 +23,8 @@ Each script: `set -euo pipefail`, `--help`, dry-run flag if it changes files.
 | `tool/store_screenshots.sh` | Store screenshots from demo data |
 | `tool/setup_push.sh` | FCM / APNs setup |
 | `tool/setup_apple_revoke.sh` | Sign in with Apple revocation secrets |
+| `tool/site/build_pages.py` | Build oboje.app homepages (8 languages), feature pages and sitemap; `--check` reports stale pages |
+| `tool/site/build_images.py` | Website phone screens and link-preview images from the store captures |
 | `tool/add_siri_language.rb` | Add a language to the Siri / App Intents target |
 | `tool/review_account/` | Seed the App Review demo couple |
 

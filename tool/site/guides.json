@@ -1,0 +1,41 @@
+[
+{
+"slug":"shared-shopping-list","nav":"Shared shopping list","image":["03-shopping","Shopping mode in Oboje: what is left to buy and what is already in the cart"],
+"title":"Shared shopping list app for two (iPhone and Android) | Oboje",
+"desc":"One grocery list on both your phones. See what the other person added or ticked, shop without signal, and mix iPhone with Android. Free, no ads.",
+"h1":"A shared shopping list for two people",
+"lead":"One list, two phones. Whoever is in the shop sees what is missing, and whoever is at home sees what is already in the cart.",
+"sections":[
+{"h":"How to share a shopping list with one other person","ol":["Download Oboje on your phone. You can start your list before creating an account.","When you want to share, sign in with Apple, Google or email and create an invite code.","The other person installs Oboje, signs in and enters the code. It works once and expires after 24 hours.","From then on you both see the same lists. Items you added before inviting come along."]},
+{"h":"What it does in the shop","ul":["Shopping mode shows large text, what is left and what is already in the cart.","It works without signal. Oboje keeps the list on your phone and syncs it when you are back online.","Every tick shows who made it, so you don’t both buy the eggs.","Things you add often are one tap away, and a weekly groceries template gives you a head start."]},
+{"h":"What is free and what is in Plus","p":["Unlimited shared lists, templates, shopping mode and offline use are free. Oboje Plus (€3.99 a month or €29.99 a year for both of you) adds scanning a handwritten list with the camera, photos on items and a budget for a list."]},
+{"h":"When another app fits better","p":["Oboje connects exactly two people. If four of you share a kitchen, or you want recipes and supermarket offers next to your list, a dedicated grocery app will serve you better. Oboje makes sense when the shopping list is one of several things you run together, next to money and dates."]}],
+"faq":[["Can I share a shopping list between iPhone and Android?","Yes. Oboje runs on both and keeps the list in sync, so it does not matter which phone each of you has."],["Does the other person need the app?","Yes. You both install Oboje and connect once with an invite code. After that, every list you share is on both phones."],["Can I keep more than one list?","Yes. You can have as many shared lists as you like for free, for example groceries, the pharmacy and the hardware store."],["Can I use the list on my own first?","Yes. You can start without an account and invite the other person later."]]
+},
+{
+"slug":"shared-expenses","nav":"Shared expenses","image":["04-money","Shared expenses in Oboje, grouped by day with who paid"],
+"title":"Shared expenses app for two: see who paid what | Oboje",
+"desc":"Track shared expenses with one other person: rent, groceries, bills and subscriptions, with who paid each one. Free on iPhone and Android, no ads.",
+"h1":"Shared expenses for two people",
+"lead":"Write down what you spend together, note who paid, and look at the same numbers on both phones.",
+"sections":[
+{"h":"How it works","ol":["Add an expense: the amount, a category and who paid.","Set rent, bills and subscriptions as recurring once, and Oboje adds them when they are due.","Both of you see every expense by day, with the person who paid next to it."]},
+{"h":"Three common ways to split costs at home","ul":["Half and half. Simple, and fair when you earn about the same.","By income. Add both take-home pays together and each pay the same share. With €3,000 and €2,000, that is 60% and 40%, so a €1,000 rent becomes €600 and €400.","One shared pot. Everything for the home counts as shared, and you only keep an eye on the total."],"p":["Whichever you choose, it helps to agree which costs count as shared before you start counting."]},
+{"h":"What Oboje does not do","p":["Oboje records who paid. It does not calculate who owes whom, and it is made for two people. For a group trip where everyone needs to be paid back to the cent, use a bill-splitting app."]},
+{"h":"What is free and what is in Plus","p":["Expenses, categories, who paid, recurring bills and one savings goal are free. Oboje Plus (€3.99 a month or €29.99 a year for both of you) adds the monthly overview, budgets per category with alerts at 80% and 100%, spending trends over 6 or 12 months, CSV export, receipt scanning and a receipt archive with warranty reminders."]}],
+"faq":[["Do we have to connect a bank account?","No. Oboje does not connect to your bank. You add expenses yourselves, or scan a receipt with Plus."],["Can we track rent and subscriptions?","Yes. Set them up once as recurring payments, weekly, monthly or yearly. You can switch one off when you cancel it."],["Can roommates use it, or only partners?","Any two people can use it: roommates, partners, family members or friends."],["Can I export our expenses?","Yes, with Oboje Plus you can export transactions as a CSV file that opens in any spreadsheet."]]
+},
+{
+"slug":"shared-calendar","nav":"Shared calendar","image":["07-calendar","A shared week calendar in Oboje"],
+"title":"Shared calendar app for two people | Oboje",
+"desc":"One calendar for two: appointments, trips, chores and birthdays with reminders on both phones. Works across iPhone and Android. Free, no ads.",
+"h1":"A shared calendar for two people",
+"lead":"One place for dentist appointments, trips, bin day and dinner at your mum’s, with reminders on both phones.",
+"sections":[
+{"h":"How it works","ol":["Start a calendar on your own phone, without an account.","Invite one person with a one-time code.","Every shared event shows up for both of you, and changes appear on the other phone right away."]},
+{"h":"What you can put in it","ul":["Events that repeat daily, weekly, every two weeks, monthly or yearly, such as bin day or the gym.","Reminders from 15 minutes to a week before.","“Just me” events that the other person doesn’t see, for example a birthday present to pick up.","Countdowns for the dates you are both looking forward to."]},
+{"h":"Next to the calendar you already use","p":["With Oboje Plus, you can see events from your phone’s own calendar next to the shared ones, and Oboje can add your shared events to a calendar you choose, such as Google or iCloud. Changes and deletions you make there come back to Oboje. Your phone’s own events are never uploaded to Oboje, and there is no Google sign-in for this."]},
+{"h":"When a plain Google or Apple calendar is enough","p":["If you only need to see each other’s appointments and you both already use the same calendar service, sharing a calendar there is enough. Oboje helps when you want your dates next to your shopping list and expenses, or when one of you has an iPhone and the other an Android phone."]}],
+"faq":[["Does a shared calendar work between iPhone and Android?","Yes. Oboje runs on both and shows the same shared events on each phone."],["Can I keep some events private?","Yes. Mark an event as “just me” and only you will see it."],["Is the shared calendar free?","Yes, including repeating events and reminders. Sync with your phone’s own calendar and calendar widgets are part of Oboje Plus."],["Will Oboje read my phone calendar?","Only if you turn that on and allow it. Events from your phone’s own calendar are shown on your phone and never uploaded."]]
+}
+]

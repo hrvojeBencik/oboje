@@ -4,12 +4,11 @@ Writes site/img/<locale>/<screen>.webp (phone screens for the homepage) and
 site/img/og-<locale>.png (1200x630 link-preview image).
 
 Run from the app root:  python3 tool/site/build_images.py
-Needs Pillow and the `cwebp` binary (brew install webp).
+Needs Pillow.
 """
+import json
 import os
-import subprocess
 import sys
-import tempfile
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -19,12 +18,11 @@ from oboje_mark import mark  # noqa: E402
 
 SCREENS = ["01-home", "02-list", "03-shopping", "04-money", "05-overview",
            "07-calendar", "08-goal", "09-recurring", "10-templates"]
-LOCALES = ["en"]
+LOCALES = ["en", "hr", "de", "es", "fr", "it", "pt", "tr"]
+# The other languages only get the screens their homepage shows.
+HOME_SCREENS = ["01-home", "02-list", "03-shopping", "04-money", "07-calendar", "08-goal"]
 WIDTH = 560  # shown at ~280 css px, so 2x for retina
 FONT = os.path.join(ROOT, "assets", "fonts", "SchibstedGrotesk-Variable.ttf")
-OG_TEXT = {
-    "en": ("Productivity for two.", "Lists, money and plans."),
-}
 DARK = (7, 10, 20)
 COBALT = (31, 75, 255)
 
@@ -32,9 +30,7 @@ COBALT = (31, 75, 255)
 def webp(src, dst):
     im = Image.open(src).convert("RGB")
     h = round(im.height * WIDTH / im.width)
-    with tempfile.NamedTemporaryFile(suffix=".png") as tmp:
-        im.resize((WIDTH, h), Image.LANCZOS).save(tmp.name)
-        subprocess.run(["cwebp", "-quiet", "-q", "82", tmp.name, "-o", dst], check=True)
+    im.resize((WIDTH, h), Image.LANCZOS).save(dst, "WEBP", quality=82, method=6)
 
 
 def rounded(im, radius):
@@ -78,9 +74,13 @@ def og(locale, dst):
     im.alpha_composite(logo, (64, 64))
     d = ImageDraw.Draw(im)
     d.text((168, 88), "Oboje", font=font(44, 700), fill="white")
-    l1, l2 = OG_TEXT[locale]
-    d.text((70, 250), l1, font=font(58, 700), fill="white")
-    d.text((70, 322), l2, font=font(58, 700), fill=(143, 168, 255))
+    with open(os.path.join(ROOT, "tool", "site", "locales", locale + ".json"), encoding="utf-8") as f:
+        l1, l2 = json.load(f)["og_lines"]
+    size = 58
+    while max(d.textlength(t, font=font(size, 700)) for t in (l1, l2)) > 690:
+        size -= 2  # keep clear of the phones
+    d.text((70, 250), l1, font=font(size, 700), fill="white")
+    d.text((70, 322), l2, font=font(size, 700), fill=(143, 168, 255))
     d.text((70, 440), "iPhone & Android  ·  oboje.app", font=font(28, 500), fill=(185, 194, 224))
 
     src = os.path.join(ROOT, "store", "screens", locale)
@@ -95,7 +95,7 @@ def main():
     for loc in LOCALES:
         out = os.path.join(ROOT, "site", "img", loc)
         os.makedirs(out, exist_ok=True)
-        for s in SCREENS:
+        for s in SCREENS if loc == "en" else HOME_SCREENS:
             webp(os.path.join(ROOT, "store", "screens", loc, s + ".png"), os.path.join(out, s + ".webp"))
         og(loc, os.path.join(ROOT, "site", "img", f"og-{loc}.png"))
         print("built", loc)

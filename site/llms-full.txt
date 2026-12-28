@@ -2,7 +2,8 @@
 
 > Oboje is a productivity app for two people: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. Free on iPhone and Android, no ads. One Oboje Plus subscription covers both people.
 
-Website: https://oboje.app/
+Website: https://oboje.app/ (also /hr/, /de/, /es/, /fr/, /it/, /pt/, /tr/)
+Feature pages: https://oboje.app/shared-shopping-list/ https://oboje.app/shared-expenses/ https://oboje.app/shared-calendar/
 iPhone: https://apps.apple.com/app/id6835644050
 Android: https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje
 Contact: support@oboje.app
@@ -15,8 +16,8 @@ Two people who share a home run it in a chat: "Did you get milk?", "Who paid for
 
 ## How it works
 
-1. Each person downloads Oboje and signs in with Apple, Google or email.
-2. One person creates a one-time invite code; the other enters it. Codes work once and expire after 24 hours.
+1. Download Oboje and start without an account. What you add stays on your phone.
+2. To share, both people sign in with Apple, Google or email. One creates a one-time invite code; the other enters it. Codes work once and expire after 24 hours.
 3. Anything one person adds shows up on the other phone right away. iPhone and Android can be mixed.
 
 ## Features
@@ -26,12 +27,13 @@ Groceries, to-dos, wish lists, trip packing. When one person ticks something off
 - Shopping mode shows what is left and what is already in the cart
 - Templates for weekly groceries, trips and hosting
 - Often-added items, one tap away
+- Scan a handwritten list with the camera (Plus)
 
 ### Shared expenses
-Log what you spend together in a few taps. Pick a category, note who paid, and see where your money goes every month.
+Log what you spend together in a few taps. Pick a category and note who paid. Oboje does not calculate who owes whom and does not connect to a bank.
 - Rent, bills and subscriptions tracked as recurring payments
-- Monthly spending by category
-- Receipt photos (Plus)
+- Monthly spending overview, budgets per category with alerts at 80% and 100%, trends over 6 or 12 months, CSV export (Plus)
+- Receipt scanning, receipt photos, a receipt archive and warranty reminders (Plus)
 
 ### Savings goals
 A holiday, a new sofa, a rainy-day fund. Both people add deposits and watch the goal fill up.
@@ -41,12 +43,13 @@ A holiday, a new sofa, a rainy-day fund. Both people add deposits and watch the 
 ### Shared calendar
 Appointments, trips, chores and birthdays in one calendar, with reminders on both phones.
 - Repeating events (gym, bins, Sunday lunch)
-- Optionally shows the phone's own calendar alongside, read-only and never uploaded (Plus)
+- "Just me" events that only you see
+- Shows the phone's own events alongside (never uploaded) and adds Oboje events to a phone calendar you choose, with changes coming back to Oboje (Plus)
 
 ### Also
 - Works offline: in a shop basement or on a plane; syncs when back online
 - Recent activity: see what the other person added, ticked or paid
-- Home-screen widgets: shopping list, this month's spending, next dates (Plus)
+- Home-screen widgets: add an expense in one tap (free); shopping list and next dates (Plus)
 - Subscriptions in view: every bill and subscription that goes out each month
 
 ## Common uses
@@ -65,11 +68,13 @@ Free, forever, for both people:
 
 Oboje Plus, EUR 3.99 per month or EUR 29.99 per year, with a 7-day free trial. One subscription covers both people. Adds:
 - Photos on items and receipts
-- List budgets
-- Monthly spending overview
+- Scanning receipts and shopping lists
+- Spending overview, trends and CSV export
+- List and category budgets
+- Receipt archive and warranty reminders
 - More than one savings goal
 - Home-screen widgets
-- Phone calendars alongside
+- Two-way sync with the phone's calendar
 - Alternative app icons
 
 ## Privacy
@@ -82,8 +87,14 @@ Oboje Plus, EUR 3.99 per month or EUR 29.99 per year, with a 7-day free trial. O
 
 ## FAQ
 
+Do we need an account?
+Not to start. An account is needed to share with the other person or to buy Plus.
+
 Do we both need to install Oboje?
-Yes. Each person installs the app and signs in, then connects with a one-time invite code.
+Yes, to share. Each person installs the app and signs in, then connects with a one-time invite code.
+
+Can more than two people share a space?
+No. Oboje is built for exactly two people.
 
 Can one of us use iPhone and the other Android?
 Yes. Oboje keeps both phones in sync.

@@ -2,6 +2,8 @@
 
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
+- 2026-12-28 — Site homepages are built from `tool/site/` (template + one JSON per language), Plus benefits read from the ARB files — 8 languages can’t be kept in step by hand; support and legal pages stay English
+- 2026-12-28 — Feature pages say what Oboje does not do (more than two people, who owes whom) — honest fit keeps wrong installs and bad ratings away
 - 2026-12-27 — Welcome screen: one filled button (start without an account); Apple, Google and email live in a sheet behind "Sign in" — owner: too many buttons, must look clean and premium
 - 2026-12-27 — Store title is "Oboje: Shared Lists & Budget" (search terms per language), `en-GB` and `es-MX` added in the App Store — owner's choice, data in `docs/aso.md`
 - 2026-12-26 — Spanish says "la otra persona", not "tu pareja" (which only means a romantic partner); Thanks uses a thumbs-up, not a heart — see ADR 0006

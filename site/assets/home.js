@@ -1,4 +1,4 @@
-// Homepage: highlight the store for this phone, and the "send to your partner" button.
+// Homepage and feature pages: highlight the store for this phone, and the "send to your partner" button.
 (function () {
   var ua = navigator.userAgent || "";
   var os = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
@@ -11,10 +11,10 @@
     if (mine) box.insertBefore(mine, box.firstChild);
   });
 
-  var url = location.origin + "/";
   document.querySelectorAll("[data-share]").forEach(function (btn) {
     var label = btn.textContent;
     btn.addEventListener("click", function () {
+      var url = btn.dataset.shareUrl;
       var data = { title: btn.dataset.shareTitle, text: btn.dataset.shareText, url: url };
       if (navigator.share) {
         navigator.share(data).catch(function () {});
