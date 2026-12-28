@@ -9,7 +9,7 @@
 "skip":"İçeriğe geç","nav_label":"Ana menü","nav_features":"Özellikler","nav_pricing":"Fiyat","nav_faq":"Sorular","support":"Destek","nav_get":"İndir",
 "eyebrow":"İki kişilik verimlilik","h1":"<em>“Süt aldın mı?”</em> mesajlarına son",
 "lead":"Oboje iki kişi için tek uygulama: ortak alışveriş listesi, ortak harcamalar, birikim hedefleri ve takvim, iki telefonunuzda da senkron.",
-"dl_ios":"iPhone için indir","dl_android":"Android için indir","fine":["Ücretsiz indir","Reklam yok","Başlamak için hesap gerekmez","İnternetsiz çalışır"],
+"dl_ios":"iPhone için indir","dl_android":"Android için indir","fine":["İndirmesi ücretsiz","Reklam yok","Başlamak için hesap gerekmez","İnternetsiz çalışır"],
 "prob_eyebrow":"Tanıdık geldi mi?","prob_h":"Ortak bir evin işleri sohbette kaybolmamalı.","chat_label":"Örnek mesajlar",
 "chat":["Süt aldın mı? 🥛","Hayır, sen alacaktın ya?!","Bu arada cuma yemeğini kim ödedi?","Dur, annenlere bu cumartesi mi gidiyoruz?","Oboje ile <strong>ikiniz de bilirsiniz.</strong>"],
 "how_eyebrow":"Nasıl çalışır","how_h":"Önce tek başına dene, sonra diğer kişiyi davet et.",
@@ -19,15 +19,15 @@
 "features":[
 {"tag":"Listeler","h":"Tek bir ortak alışveriş listesi.","p":"Market, yapılacaklar, istek listeleri, bavul. Biriniz bir şeyi işaretlediğinde diğeri hemen görür, kimin yaptığını da.","points":["Alışveriş modu neyin kaldığını ve neyin sepette olduğunu gösterir","Haftalık alışveriş, seyahat ve misafir için şablonlar","Sık eklenen ürünler tek dokunuşta"],"alt":"Oboje’de ortak bir alışveriş listesi"},
 {"tag":"Para","h":"Ortak harcamalar ve kimin ne ödediği.","p":"Birlikte ne harcadığınızı birkaç dokunuşla girin. Kategoriyi ve kimin ödediğini seçin; ay sonunda tahmin yürütmeyin.","points":["Kira, faturalar ve abonelikler yinelenen harcama olarak","Plus ile: kategori bütçeleri, harcama eğilimleri ve CSV dışa aktarma","Plus ile: fişi tara ve fotoğrafını sakla"],"alt":"Oboje’de günlere göre ortak harcamalar ve kimin ödediği"},
-{"tag":"Birikim hedefleri","h":"Büyük şeyler için birlikte biriktirin.","p":"Bir tatil, yeni bir koltuk, kara gün parası. İkiniz de para ekler ve hedefin dolduğunu görürsünüz; tarihe kadar net bir planla.","points":["Tarihe yetişmek için her ay ne kadar gerektiğini görün","Her katkıda kimin eklediği yazar"],"alt":"Oboje’de bir seyahat için ortak birikim hedefi"},
-{"tag":"Takvim","h":"İkiniz için tek ortak takvim.","p":"Randevular, seyahatler, ev işleri ve doğum günleri tek ortak takvimde, iki telefonda da hatırlatmalarla.","points":["Spor, çöp günü ya da pazar yemeği için yinelenen etkinlikler","Yalnızca senin gördüğün “sadece ben” etkinlikleri","Plus ile: telefon takviminle iki yönlü senkronizasyon"],"alt":"Oboje’de ortak haftalık takvim"}],
-"extras":[["İnternetsiz çalışır","Marketin bodrumunda ya da uçakta kullanın. Yeniden çevrimiçi olunca senkronize olur."],["Son hareketler","Diğer kişinin ne eklediğini, işaretlediğini ya da ödediğini sormadan gör."],["Ana ekran widget’ları","Tek dokunuşla harcama ekle. Plus ile alışveriş listen ve sıradaki planlar da gözünün önünde."],["Abonelikler göz önünde","Her ay çıkan tüm fatura ve abonelikleri görün, iptal edince kapatın."]],
+{"tag":"Birikim hedefleri","h":"Büyük şeyler için birlikte biriktirin.","p":"Bir tatil, yeni bir koltuk, kara gün parası. İkiniz de para eklersiniz ve hedefin dolduğunu görürsünüz; hedefe ne zaman ulaşacağınızı gösteren net bir planla.","points":["Tarihe yetişmek için her ay ne kadar gerektiğini görün","Her katkıda kimin eklediği yazar"],"alt":"Oboje’de bir seyahat için ortak birikim hedefi"},
+{"tag":"Takvim","h":"İkiniz için tek ortak takvim.","p":"Randevular, seyahatler, ev işleri ve doğum günleri tek ortak takvimde, iki telefonda da hatırlatmalarla.","points":["Spor, çöp günü ya da pazar yemeği için yinelenen etkinlikler","“Sadece ben” etkinlikleri: diğer kişi görür ama yalnızca sen değiştirebilirsin","Plus ile: telefon takviminle iki yönlü senkronizasyon"],"alt":"Oboje’de ortak haftalık takvim"}],
+"extras":[["İnternetsiz çalışır","Marketin bodrumunda ya da uçakta kullanın. Yeniden çevrimiçi olunca senkronize olur."],["Son hareketler","Diğer kişinin ne eklediğini, işaretlediğini ya da ödediğini sormadan gör."],["Ana ekran widget’ları","Plus ile: tek dokunuşla harcama ekle, alışveriş listen ve sıradaki planlar gözünün önünde olsun."],["Abonelikler göz önünde","Her ay çıkan tüm fatura ve abonelikleri görün, iptal edince kapatın."]],
 "uses_eyebrow":"Gerçek hayat için","uses_h":"Birlikte yürüttüğünüz her şey için.","uses_p":"Günlük işler ve büyük planlar, bunları paylaşan iki kişi için.",
 "uses":["🛒 Haftalık alışveriş","📦 Birlikte eve çıkmak","✈️ Seyahat planı","🍝 Misafire yemek","💸 Aylık bütçe","🏖️ Tatil için birikim","🔧 Ev yenileme","🎁 Yılbaşı hediyeleri"],
 "privacy":"Gizlilik","priv_h":"Paylaştıklarınız kimseyi ilgilendirmez.","priv_p":"Oboje’nin geliri reklamverenlerden değil, Plus’ı seçen kişilerden gelir.",
 "promises":[["Reklam yok","Ne şimdi ne sonra. Uygulamada reklam SDK’sı yok."],["Verilerin satılmaz","Seni başka uygulama veya sitelerde izlemeyiz, verilerini asla satmaz ya da kiralamayız."],["Yalnızca ikiniz","Paylaştıklarınızı yalnızca ikiniz görürsünüz."],["İstediğin zaman sil","Hesabını dilediğin an doğrudan uygulamadan silebilirsin."]],
-"maker":"Oboje’yi bağımsız bir geliştirici yapıyor. <a href=\"mailto:support@oboje.app\">support@oboje.app</a> adresine gelen her e-postayı uygulamayı geliştiren kişi okur. <a href=\"/privacy/\">Gizlilik Politikası</a> (İngilizce).",
-"price_h":"İkiniz için de ücretsiz.","price_p":"Birlikte düzenli olmak için gereken her şey ücretsiz. Plus ekstraları getirir.",
+"maker":"Oboje’yi bağımsız bir yazılımcı geliştiriyor. <a href=\"mailto:support@oboje.app\">support@oboje.app</a> adresine gelen her e-postayı uygulamayı geliştiren kişi okur. <a href=\"/privacy/\">Gizlilik Politikası</a>’nı oku (İngilizce).",
+"price_h":"İkiniz için de ücretsiz.","price_p":"Birlikte organize olmak için gereken her şey ücretsiz. Plus ekstraları getirir.",
 "free":"Ücretsiz","free_note":"Her zaman, ikiniz için",
 "free_items":["Sınırsız ortak liste ve şablon","Ortak harcamalar, kategoriler ve kimin ödediği","Yinelenen faturalar ve abonelikler","Bir birikim hedefi","Ortak takvim ve hatırlatmalar","İnternetsiz çalışır"],
 "trial":"7 gün ücretsiz","price_month":"3,99 € <small>/ ay</small>","price_year":"ya da yılda 29,99 € (%37 tasarruf). Yerel fiyat mağazada görünür. Tek abonelik ikinizi de kapsar.","plus_all":"Ücretsiz sürümdeki her şey",
@@ -46,5 +46,5 @@
 "faq_more":"Başka bir şey mi var? <a href=\"/support/\">Destek</a> sayfasına (İngilizce) bak ya da <a href=\"mailto:support@oboje.app\">support@oboje.app</a> adresine yaz.",
 "final_h":"Küçük şeyleri birlikte kolaylaştırın.","final_p":"iPhone ve Android için ücretsiz. Tek başına başla, sonra paylaştığın kişiyi davet et.",
 "qr_alt":"Oboje’yi App Store veya Google Play’de açan QR kodu","qr":"Bilgisayarda mısın? Telefonunun kamerasıyla tara.",
-"terms":"Koşullar","delete":"Hesabı sil","lang_label":"Diller","made_by":"Oboje’yi Hrvoje Bencik (Sırbistan) yapıyor. İletişim:"
+"terms":"Koşullar","delete":"Hesabı sil","lang_label":"Diller","made_by":"Oboje’yi Hrvoje Bencik (Sırbistan) geliştiriyor. İletişim:"
 }

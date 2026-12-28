@@ -43,13 +43,13 @@ A holiday, a new sofa, a rainy-day fund. Both people add deposits and watch the 
 ### Shared calendar
 Appointments, trips, chores and birthdays in one calendar, with reminders on both phones.
 - Repeating events (gym, bins, Sunday lunch)
-- "Just me" events that only you see
+- "Just me" events: the other person sees them, only their creator can change them
 - Shows the phone's own events alongside (never uploaded) and adds Oboje events to a phone calendar you choose, with changes coming back to Oboje (Plus)
 
 ### Also
 - Works offline: in a shop basement or on a plane; syncs when back online
 - Recent activity: see what the other person added, ticked or paid
-- Home-screen widgets: add an expense in one tap (free); shopping list and next dates (Plus)
+- Home-screen widgets: add an expense in one tap, shopping list and next dates (Plus)
 - Subscriptions in view: every bill and subscription that goes out each month
 
 ## Common uses
@@ -75,7 +75,6 @@ Oboje Plus, EUR 3.99 per month or EUR 29.99 per year, with a 7-day free trial. O
 - More than one savings goal
 - Home-screen widgets
 - Two-way sync with the phone's calendar
-- Alternative app icons
 
 ## Privacy
 

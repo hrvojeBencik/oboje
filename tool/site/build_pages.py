@@ -23,7 +23,8 @@ SITE = ROOT / "site"
 BASE = "https://oboje.app"
 LANGS = ["en", "hr", "de", "es", "fr", "it", "pt", "tr"]
 HREFLANG = {"pt": "pt-BR"}
-PLUS = ["Photos", "Scan", "Overview", "Budgets", "Receipts", "Goals", "Widgets", "PhoneCalendars", "AppIcons"]
+# AppIcons is left out: not released yet (kUnreleasedPlusFeatures in the app).
+PLUS = ["Photos", "Scan", "Overview", "Budgets", "Receipts", "Goals", "Widgets", "PhoneCalendars"]
 STORES = ["https://apps.apple.com/app/id6835644050",
           "https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"]
 STATIC = ["/support/", "/privacy/", "/terms/", "/delete-account/"]
