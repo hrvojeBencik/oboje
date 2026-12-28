@@ -18,7 +18,7 @@ Shared language for humans and agents. One term per line, alphabetical. Use exac
 | Device event | An event read from the phone's own calendar (calendar import/sync, Plus); never stored as an Oboje event | Event |
 | Fund | A shared pot of money (deposits, withdrawals) with an optional savings goal | Category |
 | Guest space | A solo space used without an account: its ids are made on the phone and nothing in it is sent to the server until the user signs in (ADR 0007) | Solo space |
-| Just me event | An event only its creator sees (`events.is_personal`) | Shared event |
+| Just me event | An event the partner sees but only its creator can change; sends no push (`events.is_personal`) | Shared event |
 | List item | One row in a list; `checked_by` records who ticked it | Transaction |
 | Orchestrator | The main AI session the human talks to; sizes, routes and verifies work | Worker |
 | Outbox | Local Drift table of pending writes; the sync engine drains it to Supabase | Sync state |

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#070A14">
+<link rel="canonical" href="{{url}}">
+{{hreflang}}
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oboje">
+<meta property="og:url" content="{{url}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_desc}}">
+<meta property="og:image" content="https://oboje.app/img/og-{{lang}}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{og_alt}}">
+<meta property="og:locale" content="{{og_locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="apple-itunes-app" content="app-id=6835644050">
+<link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/home.css">
+{{schema}}
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<header class="site"><div class="wide">
+<a class="brand" href="{{home}}" aria-label="Oboje"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
+<nav aria-label="{{nav_label}}"><ul><li><a href="#features">{{nav_features}}</a></li><li><a href="#pricing">{{nav_pricing}}</a></li><li><a href="#faq">{{nav_faq}}</a></li><li><a href="/support/">{{support}}</a></li></ul><a class="nav-cta" href="/get/">{{nav_get}}</a></nav>
+</div></header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-title"><div class="wide">
+<div>
+<span class="eyebrow">{{eyebrow}}</span>
+<h1 id="hero-title">{{h1}}</h1>
+<p class="lead">{{lead}}</p>
+<div class="stores" data-stores>
+<a class="store" data-os="ios" href="/get/ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>{{dl_ios}}</small><b>App Store</b></span></a>
+<a class="store" data-os="android" href="/get/android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>{{dl_android}}</small><b>Google Play</b></span></a>
+</div>
+<p class="fine">{{fine}}</p>
+</div>
+<div class="phones" aria-hidden="true">
+<div class="phone"><img src="/img/{{lang}}/03-shopping.webp" width="560" height="1217" alt=""></div>
+<div class="phone"><img src="/img/{{lang}}/01-home.webp" width="560" height="1217" alt="" fetchpriority="high"></div>
+</div>
+</div></section>
+
+<section class="band center" aria-labelledby="problem-title"><div class="wide">
+<span class="eyebrow">{{prob_eyebrow}}</span>
+<h2 id="problem-title">{{prob_h}}</h2>
+<div class="chat" aria-label="{{chat_label}}">
+<p class="bubble them">{{chat.0}}</p>
+<p class="bubble me">{{chat.1}}</p>
+<p class="bubble them">{{chat.2}}</p>
+<p class="bubble me">{{chat.3}}</p>
+<p class="bubble fix">{{chat.4}}</p>
+</div>
+</div></section>
+
+<section class="band alt center" id="how" aria-labelledby="how-title"><div class="wide">
+<span class="eyebrow">{{how_eyebrow}}</span>
+<h2 id="how-title">{{how_h}}</h2>
+<ol class="steps">
+<li><h3>{{steps.0.0}}</h3><p>{{steps.0.1}}</p></li>
+<li><h3>{{steps.1.0}}</h3><p>{{steps.1.1}}</p></li>
+<li><h3>{{steps.2.0}}</h3><p>{{steps.2.1}}</p></li>
+</ol>
+<div class="share-row">
+<button class="btn" type="button" data-share data-share-url="{{url}}" data-share-title="Oboje" data-share-text="{{share_text}}" data-share-done="{{share_done}}">{{share}}</button>
+</div>
+</div></section>
+
+<section class="band" id="features" aria-labelledby="features-title"><div class="wide">
+<div class="center"><span class="eyebrow">{{nav_features}}</span>
+<h2 id="features-title">{{feat_h}}</h2></div>
+
+<div class="features">
+<article class="feature">
+<div class="phone"><img src="/img/{{lang}}/02-list.webp" width="560" height="1217" alt="{{features.0.alt}}" loading="lazy"></div>
+<div><span class="eyebrow">{{features.0.tag}}</span>
+<h3>{{features.0.h}}</h3>
+<p>{{features.0.p}}</p>
+<ul>{{features.0.points}}</ul>{{features.0.more}}</div>
+</article>
+
+<article class="feature">
+<div class="phone"><img src="/img/{{lang}}/04-money.webp" width="560" height="1217" alt="{{features.1.alt}}" loading="lazy"></div>
+<div><span class="eyebrow">{{features.1.tag}}</span>
+<h3>{{features.1.h}}</h3>
+<p>{{features.1.p}}</p>
+<ul>{{features.1.points}}</ul>{{features.1.more}}</div>
+</article>
+
+<article class="feature">
+<div class="phone"><img src="/img/{{lang}}/08-goal.webp" width="560" height="1217" alt="{{features.2.alt}}" loading="lazy"></div>
+<div><span class="eyebrow">{{features.2.tag}}</span>
+<h3>{{features.2.h}}</h3>
+<p>{{features.2.p}}</p>
+<ul>{{features.2.points}}</ul>{{features.2.more}}</div>
+</article>
+
+<article class="feature">
+<div class="phone"><img src="/img/{{lang}}/07-calendar.webp" width="560" height="1217" alt="{{features.3.alt}}" loading="lazy"></div>
+<div><span class="eyebrow">{{features.3.tag}}</span>
+<h3>{{features.3.h}}</h3>
+<p>{{features.3.p}}</p>
+<ul>{{features.3.points}}</ul>{{features.3.more}}</div>
+</article>
+</div>
+
+<div class="extras">
+<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg><h3>{{extras.0.0}}</h3><p>{{extras.0.1}}</p></div>
+<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><h3>{{extras.1.0}}</h3><p>{{extras.1.1}}</p></div>
+<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><h3>{{extras.2.0}}</h3><p>{{extras.2.1}}</p></div>
+<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><h3>{{extras.3.0}}</h3><p>{{extras.3.1}}</p></div>
+</div>
+</div></section>
+
+<section class="band alt center" aria-labelledby="uses-title"><div class="wide">
+<span class="eyebrow">{{uses_eyebrow}}</span>
+<h2 id="uses-title">{{uses_h}}</h2>
+<p class="lead">{{uses_p}}</p>
+<ul class="uses">
+{{uses}}
+</ul>
+</div></section>
+
+<section class="band dark" aria-labelledby="privacy-title"><div class="wide">
+<span class="eyebrow">{{privacy}}</span>
+<h2 id="privacy-title">{{priv_h}}</h2>
+<p class="lead">{{priv_p}}</p>
+<div class="promises">
+<div class="promise"><h3>{{promises.0.0}}</h3><p>{{promises.0.1}}</p></div>
+<div class="promise"><h3>{{promises.1.0}}</h3><p>{{promises.1.1}}</p></div>
+<div class="promise"><h3>{{promises.2.0}}</h3><p>{{promises.2.1}}</p></div>
+<div class="promise"><h3>{{promises.3.0}}</h3><p>{{promises.3.1}}</p></div>
+</div>
+<p class="fine" style="margin-top:1.6rem">{{maker}}</p>
+</div></section>
+
+<section class="band center" id="pricing" aria-labelledby="pricing-title"><div class="wide">
+<span class="eyebrow">{{nav_pricing}}</span>
+<h2 id="pricing-title">{{price_h}}</h2>
+<p class="lead">{{price_p}}</p>
+<div class="plans">
+<div class="plan">
+<h3>{{free}}</h3>
+<p class="price">€0</p>
+<p class="note">{{free_note}}</p>
+<ul>{{free_items}}</ul>
+</div>
+<div class="plan plus">
+<h3>Oboje Plus <span class="tag">{{trial}}</span></h3>
+<p class="price">{{price_month}}</p>
+<p class="note">{{price_year}}</p>
+<ul>{{plus_items}}</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="faq" aria-labelledby="faq-title"><div class="wide">
+<div class="center"><span class="eyebrow">{{nav_faq}}</span><h2 id="faq-title">{{faq_h}}</h2></div>
+<div class="faq">
+{{faq}}
+</div>
+<p class="center meta" style="margin-top:1.6rem">{{faq_more}}</p>
+</div></section>
+
+<section class="final dark" id="download" aria-labelledby="download-title"><div class="wide">
+<svg class="mark" viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg>
+<h2 id="download-title">{{final_h}}</h2>
+<p class="lead">{{final_p}}</p>
+<div class="stores" data-stores>
+<a class="store" data-os="ios" href="/get/ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>{{dl_ios}}</small><b>App Store</b></span></a>
+<a class="store" data-os="android" href="/get/android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>{{dl_android}}</small><b>Google Play</b></span></a>
+</div>
+<button class="btn ghost" type="button" data-share data-share-url="{{url}}" data-share-title="Oboje" data-share-text="{{share_text}}" data-share-done="{{share_done}}" style="color:#fff;border-color:#2c3660">{{share}}</button>
+<figure class="qr"><img src="/img/qr-get.svg" width="132" height="132" alt="{{qr_alt}}"><figcaption>{{qr}}</figcaption></figure>
+</div></section>
+
+</main>
+
+<footer class="site"><div class="wide">
+{{guides}}<ul><li><a href="/support/">{{support}}</a></li><li><a href="/terms/">{{terms}}</a></li><li><a href="/privacy/">{{privacy}}</a></li><li><a href="/delete-account/">{{delete}}</a></li><li><a href="https://www.instagram.com/oboje.app/" rel="me">Instagram</a></li><li><a href="https://www.tiktok.com/@oboje.app" rel="me">TikTok</a></li><li><a href="https://www.youtube.com/@obojeapp" rel="me">YouTube</a></li></ul>
+<ul class="langs" aria-label="{{lang_label}}">{{langs}}</ul>
+<p>{{made_by}} <a href="mailto:support@oboje.app">support@oboje.app</a></p>
+</div></footer>
+<script src="/assets/home.js" defer></script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "59ec0dd25d28436bbdf415316afa9aa0"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

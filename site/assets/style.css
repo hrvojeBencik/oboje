@@ -1,3 +1,4 @@
+@font-face{font-family:"Schibsted Grotesk";src:url(/assets/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
 :root{--cobalt:#1F4BFF;--dark:#070A14;--bg:#fff;--fg:#0e1426;--muted:#586079;--card:#f3f5fb;--line:#dfe3ef;--link:#1F4BFF;--arc:#1F4BFF}
 @media (prefers-color-scheme:dark){:root{--bg:#070A14;--fg:#eef0f8;--muted:#a3abc4;--card:#10152a;--line:#222a47;--link:#8fa8ff;--arc:#6f8dff}}
 *{box-sizing:border-box}

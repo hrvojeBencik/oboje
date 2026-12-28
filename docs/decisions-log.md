@@ -2,6 +2,9 @@
 
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
+- 2026-12-28 — Installed skills `social`, `ai-seo`, `directory-submissions` (coreyhaines31/marketingskills, MIT, without `evals/`) — owner said yes; organic reach work. Our own rules win over theirs: no mass "alternatives" pages, no cold outreach, posting only with the owner's yes
+- 2026-12-28 — Site homepages are built from `tool/site/` (template + one JSON per language), Plus benefits read from the ARB files — 8 languages can’t be kept in step by hand; support and legal pages stay English
+- 2026-12-28 — Feature pages say what Oboje does not do (more than two people, who owes whom) — honest fit keeps wrong installs and bad ratings away
 - 2026-12-28 — Private admin dashboard (`admin.oboje.app`, separate private repo `oboje-admin`) on Cloudflare Workers behind Cloudflare Access, reading Supabase only through `service_role`-only `admin_*` RPCs — owner visibility without exposing secrets or user content
 - 2026-12-27 — Welcome screen: one filled button (start without an account); Apple, Google and email live in a sheet behind "Sign in" — owner: too many buttons, must look clean and premium
 - 2026-12-27 — Store title is "Oboje: Shared Lists & Budget" (search terms per language), `en-GB` and `es-MX` added in the App Store — owner's choice, data in `docs/aso.md`

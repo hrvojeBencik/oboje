@@ -10,6 +10,13 @@
 /tt  https://xaykzunsgehgsuslbcnt.supabase.co/functions/v1/go/tiktok     302
 /yt  https://xaykzunsgehgsuslbcnt.supabase.co/functions/v1/go/youtube    302
 
-# The site is English only. Old Croatian URLs (also used in the HR store listing) go to the English page.
-/hr      /         301
-/hr/*    /:splat   301
+# The homepage exists in 8 languages; support and legal pages are English only.
+# Old Croatian URLs (used in the HR store listing) go to the English pages.
+/hr/terms    /terms/   301
+/hr/terms/   /terms/   301
+/hr/privacy    /privacy/   301
+/hr/privacy/   /privacy/   301
+/hr/support    /support/   301
+/hr/support/   /support/   301
+/hr/delete-account    /delete-account/   301
+/hr/delete-account/   /delete-account/   301

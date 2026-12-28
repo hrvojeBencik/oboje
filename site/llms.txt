@@ -6,8 +6,11 @@ Oboje is made by an independent developer, Hrvoje Bencik (Serbia). It works for 
 
 ## Main pages
 
-- [Home](https://oboje.app/): what Oboje does, features, pricing and FAQ
+- [Home](https://oboje.app/): what Oboje does, features, pricing and FAQ (also in [Croatian](https://oboje.app/hr/), [German](https://oboje.app/de/), [Spanish](https://oboje.app/es/), [French](https://oboje.app/fr/), [Italian](https://oboje.app/it/), [Portuguese](https://oboje.app/pt/) and [Turkish](https://oboje.app/tr/))
 - [Full description for AI assistants](https://oboje.app/llms-full.txt): every feature, the free and Plus plans, privacy and FAQ as plain text
+- [Shared shopping list](https://oboje.app/shared-shopping-list/): how two people share one grocery list
+- [Shared expenses](https://oboje.app/shared-expenses/): recording who paid what, and what Oboje does not do
+- [Shared calendar](https://oboje.app/shared-calendar/): one calendar across iPhone and Android
 - [Support](https://oboje.app/support/): help and contact (support@oboje.app)
 
 ## Download

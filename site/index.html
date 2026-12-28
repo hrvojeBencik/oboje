@@ -3,11 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oboje: productivity for two. Shared lists, money and calendar</title>
-<meta name="description" content="Productivity for two: shopping lists, shared expenses, savings goals and one calendar, in sync on both phones. Free on iPhone and Android. No ads.">
+<title>Oboje: shared lists, expenses and calendar for two</title>
+<meta name="description" content="One app for two people: a shared shopping list, shared expenses, savings goals and a calendar, in sync on iPhone and Android. Free, no ads, no account to start.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070A14">
 <link rel="canonical" href="https://oboje.app/">
+<link rel="alternate" hreflang="en" href="https://oboje.app/">
+<link rel="alternate" hreflang="hr" href="https://oboje.app/hr/">
+<link rel="alternate" hreflang="de" href="https://oboje.app/de/">
+<link rel="alternate" hreflang="es" href="https://oboje.app/es/">
+<link rel="alternate" hreflang="fr" href="https://oboje.app/fr/">
+<link rel="alternate" hreflang="it" href="https://oboje.app/it/">
+<link rel="alternate" hreflang="pt-BR" href="https://oboje.app/pt/">
+<link rel="alternate" hreflang="tr" href="https://oboje.app/tr/">
+<link rel="alternate" hreflang="x-default" href="https://oboje.app/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oboje">
 <meta property="og:url" content="https://oboje.app/">
@@ -20,32 +32,17 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6835644050">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="stylesheet" href="/assets/home.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"https://oboje.app/#org","name":"Oboje","url":"https://oboje.app/","logo":"https://oboje.app/img/og-en.png","email":"support@oboje.app","founder":{"@type":"Person","name":"Hrvoje Bencik"},"sameAs":["https://www.instagram.com/oboje.app/","https://www.tiktok.com/@oboje.app","https://www.youtube.com/@obojeapp","https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"]},
-{"@type":"MobileApplication","@id":"https://oboje.app/#app","name":"Oboje","alternateName":"Oboje: Shared Lists & Budget","operatingSystem":"iOS, Android","applicationCategory":"UtilitiesApplication","description":"Oboje is a productivity app for two people: shopping lists, who paid what, savings goals and one calendar, in sync on both phones. No ads.","url":"https://oboje.app/","image":"https://oboje.app/img/og-en.png","screenshot":["https://oboje.app/img/en/01-home.webp","https://oboje.app/img/en/03-shopping.webp","https://oboje.app/img/en/04-money.webp","https://oboje.app/img/en/07-calendar.webp","https://oboje.app/img/en/08-goal.webp"],"installUrl":["https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"],"inLanguage":["en","hr","de","es","fr","it","pt","tr"],"publisher":{"@id":"https://oboje.app/#org"},"author":{"@type":"Person","name":"Hrvoje Bencik"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus monthly (covers both partners)","price":"3.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus yearly (covers both partners)","price":"29.99","priceCurrency":"EUR"}]}
-]}
-</script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Do we both need to install Oboje?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each of you installs the app and signs in. One of you creates an invite code, the other enters it, and you are connected. Invite codes work once and expire after 24 hours."}},
-{"@type":"Question","name":"Can one of us use iPhone and the other Android?","acceptedAnswer":{"@type":"Answer","text":"Yes. Oboje works on iPhone and Android and keeps both phones in sync."}},
-{"@type":"Question","name":"Is Oboje free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Shared lists, expenses, a savings goal and the shared calendar are free. Oboje Plus is optional and adds extras such as photos, budgets and widgets. One Plus subscription covers both of you."}},
-{"@type":"Question","name":"Who can see what we add?","acceptedAnswer":{"@type":"Answer","text":"Only the two of you. Oboje has no ads, does not track you across apps or websites and never sells your data."}},
-{"@type":"Question","name":"Does Oboje work without internet?","acceptedAnswer":{"@type":"Answer","text":"Yes. Oboje keeps a copy on your phone, so it works in a shop basement or on a plane, and syncs when you are back online."}},
-{"@type":"Question","name":"Who is Oboje for?","acceptedAnswer":{"@type":"Answer","text":"Any two people who share a home, money or plans: partners, roommates, family members or friends."}},
-{"@type":"Question","name":"What happens if we disconnect?","acceptedAnswer":{"@type":"Answer","text":"You can disconnect in Settings. The shared data stays readable for both of you in the archived partnership, and you can connect with someone new."}},
-{"@type":"Question","name":"Which languages does Oboje support?","acceptedAnswer":{"@type":"Answer","text":"English, Croatian, German, Spanish, French, Italian, Portuguese and Turkish."}}
-]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://oboje.app/#org","name":"Oboje","url":"https://oboje.app/","logo":"https://oboje.app/icon-512.png","email":"support@oboje.app","founder":{"@type":"Person","name":"Hrvoje Bencik"},"sameAs":["https://www.instagram.com/oboje.app/","https://www.tiktok.com/@oboje.app","https://www.youtube.com/@obojeapp","https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"]},{"@type":"WebSite","@id":"https://oboje.app/#site","name":"Oboje","url":"https://oboje.app/","publisher":{"@id":"https://oboje.app/#org"}},{"@type":"MobileApplication","@id":"https://oboje.app/#app","name":"Oboje","operatingSystem":"iOS, Android","applicationCategory":"ProductivityApplication","description":"Oboje is a productivity app for two people: a shared shopping list, shared expenses, savings goals and one calendar, in sync on both phones. No ads.","url":"https://oboje.app/","image":"https://oboje.app/icon-512.png","screenshot":["https://oboje.app/img/en/01-home.webp","https://oboje.app/img/en/03-shopping.webp","https://oboje.app/img/en/04-money.webp","https://oboje.app/img/en/07-calendar.webp","https://oboje.app/img/en/08-goal.webp"],"installUrl":["https://apps.apple.com/app/id6835644050","https://play.google.com/store/apps/details?id=dev.hrvojebencik.oboje"],"inLanguage":["en","hr","de","es","fr","it","pt-BR","tr"],"publisher":{"@id":"https://oboje.app/#org"},"author":{"@type":"Person","name":"Hrvoje Bencik"},"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus monthly (covers both people)","price":"3.99","priceCurrency":"EUR"},{"@type":"Offer","name":"Oboje Plus yearly (covers both people)","price":"29.99","priceCurrency":"EUR"}]},{"@type":"FAQPage","inLanguage":"en","mainEntity":[{"@type":"Question","name":"Is there an app where two people can share a shopping list?","acceptedAnswer":{"@type":"Answer","text":"Yes, that is what Oboje does. You both see the same list, and when one of you adds or ticks something, it changes on the other phone right away."}},{"@type":"Question","name":"Do we need an account?","acceptedAnswer":{"@type":"Answer","text":"Not to start. You can try Oboje on your own without an account, and what you add stays on your phone. You sign in with Apple, Google or email when you want to share."}},{"@type":"Question","name":"Do we both need to install Oboje?","acceptedAnswer":{"@type":"Answer","text":"Yes, to share. One of you creates an invite code, the other enters it, and you are connected. Invite codes work once and expire after 24 hours."}},{"@type":"Question","name":"Can one of us use iPhone and the other Android?","acceptedAnswer":{"@type":"Answer","text":"Yes. Oboje works on iPhone and Android and keeps both phones in sync."}},{"@type":"Question","name":"Is Oboje free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Shared lists, expenses, a savings goal and the shared calendar are free. Oboje Plus is optional and adds extras such as scanning, budgets and phone calendar sync. One Plus subscription covers both of you."}},{"@type":"Question","name":"Can more than two people share a space?","acceptedAnswer":{"@type":"Answer","text":"No. Oboje is built for exactly two people: partners, roommates, family members or friends. For a bigger group, another app will suit you better."}},{"@type":"Question","name":"Who can see what we add?","acceptedAnswer":{"@type":"Answer","text":"Only the two of you. Oboje has no ads, does not track you across apps or websites and never sells your data. See the Privacy Policy."}},{"@type":"Question","name":"Does Oboje work without internet?","acceptedAnswer":{"@type":"Answer","text":"Yes. Oboje keeps a copy on your phone, so it works in a shop basement or on a plane, and syncs when you are back online."}},{"@type":"Question","name":"What happens if we disconnect?","acceptedAnswer":{"@type":"Answer","text":"You can disconnect in Settings. The shared data stays readable for both of you in an archive, and you can connect with someone new."}},{"@type":"Question","name":"Which languages does Oboje support?","acceptedAnswer":{"@type":"Answer","text":"English, Croatian, German, Spanish, French, Italian, Portuguese and Turkish."}}]}]}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wide">
-<a class="brand" href="/" aria-label="Oboje home"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
+<a class="brand" href="/" aria-label="Oboje"><svg viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg><span>Oboje</span></a>
 <nav aria-label="Main"><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li><li><a href="/support/">Support</a></li></ul><a class="nav-cta" href="/get/">Get the app</a></nav>
 </div></header>
 
@@ -55,12 +52,12 @@
 <div>
 <span class="eyebrow">Productivity for two</span>
 <h1 id="hero-title">Stop texting <em>“did you buy milk?”</em></h1>
-<p class="lead">Oboje keeps your shopping lists, shared expenses, savings goals and calendar in one place, in sync on both your phones.</p>
+<p class="lead">Oboje is one app for two people: a shared shopping list, shared expenses, savings goals and a calendar, in sync on both your phones.</p>
 <div class="stores" data-stores>
 <a class="store" data-os="ios" href="/get/ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Download for iPhone</small><b>App Store</b></span></a>
 <a class="store" data-os="android" href="/get/android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Get it for Android</small><b>Google Play</b></span></a>
 </div>
-<p class="fine"><span>Free to download</span> · <span>No ads</span> · <span>iPhone and Android</span> · <span>Works offline</span></p>
+<p class="fine"><span>Free to download</span> · <span>No ads</span> · <span>No account needed to start</span> · <span>Works offline</span></p>
 </div>
 <div class="phones" aria-hidden="true">
 <div class="phone"><img src="/img/en/03-shopping.webp" width="560" height="1217" alt=""></div>
@@ -82,14 +79,14 @@
 
 <section class="band alt center" id="how" aria-labelledby="how-title"><div class="wide">
 <span class="eyebrow">How it works</span>
-<h2 id="how-title">Set up together in a minute.</h2>
+<h2 id="how-title">Try it alone, then bring in the other person.</h2>
 <ol class="steps">
-<li><h3>Download Oboje</h3><p>Sign in with Apple, Google or email.</p></li>
-<li><h3>Invite one person</h3><p>Share a one-time code with your partner, roommate or whoever you plan with. They enter it and you are connected.</p></li>
+<li><h3>Download and start</h3><p>No account needed. Make a list or add an expense; it stays on your phone.</p></li>
+<li><h3>Invite one person</h3><p>Sign in with Apple, Google or email and share a one-time code with your partner, roommate or whoever you plan with.</p></li>
 <li><h3>Stay in sync</h3><p>Add something on your phone and it shows up on theirs, instantly.</p></li>
 </ol>
 <div class="share-row">
-<button class="btn" type="button" data-share data-share-title="Oboje" data-share-text="Let’s use this for our lists, money and plans:" data-share-done="Link copied">Share Oboje</button>
+<button class="btn" type="button" data-share data-share-url="https://oboje.app/" data-share-title="Oboje" data-share-text="Let’s use this for our lists, money and plans:" data-share-done="Link copied">Share Oboje</button>
 </div>
 </div></section>
 
@@ -101,17 +98,19 @@
 <article class="feature">
 <div class="phone"><img src="/img/en/02-list.webp" width="560" height="1217" alt="A shared grocery list in Oboje, with items ticked by the other person" loading="lazy"></div>
 <div><span class="eyebrow">Lists</span>
-<h3>Share every list. See every tick.</h3>
+<h3>One shared shopping list. See every tick.</h3>
 <p>Groceries, to-dos, wish lists, trip packing. When one of you ticks something off, the other sees it right away, along with who did it.</p>
-<ul><li>Shopping mode shows what is left and what is already in the cart</li><li>Templates for weekly groceries, trips and hosting</li><li>Often added items, one tap away</li></ul></div>
+<ul><li>Shopping mode shows what is left and what is already in the cart</li><li>Templates for weekly groceries, trips and hosting</li><li>Often added items, one tap away</li></ul>
+<p class="more"><a href="/shared-shopping-list/">More about shared shopping lists</a></p></div>
 </article>
 
 <article class="feature">
 <div class="phone"><img src="/img/en/04-money.webp" width="560" height="1217" alt="Shared expenses in Oboje, grouped by day with who paid" loading="lazy"></div>
 <div><span class="eyebrow">Money</span>
-<h3>Know who paid what, without the awkward maths.</h3>
-<p>Log what you spend together in a few taps. Pick a category, note who paid, and see where your money goes every month.</p>
-<ul><li>Rent, bills and subscriptions tracked as recurring payments</li><li>Monthly spending by category</li><li>Receipt photos, so nothing gets lost</li></ul></div>
+<h3>Shared expenses, and who paid what.</h3>
+<p>Log what you spend together in a few taps. Pick a category, note who paid, and stop guessing at the end of the month.</p>
+<ul><li>Rent, bills and subscriptions as recurring payments</li><li>With Plus: category budgets, spending trends and CSV export</li><li>With Plus: scan a receipt and keep its photo</li></ul>
+<p class="more"><a href="/shared-expenses/">More about shared expenses</a></p></div>
 </article>
 
 <article class="feature">
@@ -125,16 +124,17 @@
 <article class="feature">
 <div class="phone"><img src="/img/en/07-calendar.webp" width="560" height="1217" alt="A shared week calendar in Oboje" loading="lazy"></div>
 <div><span class="eyebrow">Calendar</span>
-<h3>One calendar for both of you.</h3>
+<h3>One shared calendar for both of you.</h3>
 <p>Appointments, trips, chores and birthdays in one shared calendar, with reminders on both phones.</p>
-<ul><li>Repeating events for the gym, bins or Sunday lunch</li><li>Optionally see your phone’s own calendar alongside, read-only and never uploaded</li></ul></div>
+<ul><li>Repeating events for the gym, bins or Sunday lunch</li><li>“Just me” events: the other person sees them, but only you can change them</li><li>With Plus: two-way sync with your phone’s calendar</li></ul>
+<p class="more"><a href="/shared-calendar/">More about the shared calendar</a></p></div>
 </article>
 </div>
 
 <div class="extras">
 <div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg><h3>Works offline</h3><p>Use it in the shop basement or on a plane. It syncs when you are back online.</p></div>
 <div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><h3>Recent activity</h3><p>See what the other person added, ticked or paid, without asking.</p></div>
-<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><h3>Home-screen widgets</h3><p>Your shopping list, this month’s spending or your next dates, one glance away.</p></div>
+<div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><h3>Home-screen widgets</h3><p>With Plus: add an expense in one tap and keep your shopping list and next dates in view.</p></div>
 <div class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><h3>Subscriptions in view</h3><p>See every bill and subscription that goes out each month, and switch them off when you cancel.</p></div>
 </div>
 </div></section>
@@ -176,7 +176,7 @@
 <h3>Oboje Plus <span class="tag">7 days free</span></h3>
 <p class="price">€3.99 <small>/ month</small></p>
 <p class="note">or €29.99 a year (save 37%). One subscription covers both of you.</p>
-<ul><li>Everything in Free</li><li>Photos on items and receipts</li><li>List budgets</li><li>Monthly spending overview</li><li>More than one savings goal</li><li>Home-screen widgets</li><li>Your phone calendars alongside</li><li>Alternative app icons</li></ul>
+<ul><li>Everything in Free</li><li>Photos on items and receipts</li><li>Scan receipts and shopping lists</li><li>Spending overview, trends and CSV export</li><li>List and category budgets</li><li>Receipt archive and warranty reminders</li><li>More than one savings goal</li><li>Home-screen widgets</li><li>Two-way sync with your phone's calendar</li></ul>
 </div>
 </div>
 </div></section>
@@ -184,13 +184,15 @@
 <section class="band alt" id="faq" aria-labelledby="faq-title"><div class="wide">
 <div class="center"><span class="eyebrow">FAQ</span><h2 id="faq-title">Questions, answered.</h2></div>
 <div class="faq">
-<details><summary>Do we both need to install Oboje?</summary><p>Yes. Each of you installs the app and signs in. One of you creates an invite code, the other enters it, and you are connected. Invite codes work once and expire after 24 hours.</p></details>
+<details><summary>Is there an app where two people can share a shopping list?</summary><p>Yes, that is what Oboje does. You both see the same list, and when one of you adds or ticks something, it changes on the other phone right away.</p></details>
+<details><summary>Do we need an account?</summary><p>Not to start. You can try Oboje on your own without an account, and what you add stays on your phone. You sign in with Apple, Google or email when you want to share.</p></details>
+<details><summary>Do we both need to install Oboje?</summary><p>Yes, to share. One of you creates an invite code, the other enters it, and you are connected. Invite codes work once and expire after 24 hours.</p></details>
 <details><summary>Can one of us use iPhone and the other Android?</summary><p>Yes. Oboje works on iPhone and Android and keeps both phones in sync.</p></details>
-<details><summary>Is Oboje free?</summary><p>Yes. Shared lists, expenses, a savings goal and the shared calendar are free. Oboje Plus is optional and adds extras such as photos, budgets and widgets. One Plus subscription covers both of you.</p></details>
+<details><summary>Is Oboje free?</summary><p>Yes. Shared lists, expenses, a savings goal and the shared calendar are free. Oboje Plus is optional and adds extras such as scanning, budgets and phone calendar sync. One Plus subscription covers both of you.</p></details>
+<details><summary>Can more than two people share a space?</summary><p>No. Oboje is built for exactly two people: partners, roommates, family members or friends. For a bigger group, another app will suit you better.</p></details>
 <details><summary>Who can see what we add?</summary><p>Only the two of you. Oboje has no ads, does not track you across apps or websites and never sells your data. See the <a href="/privacy/">Privacy Policy</a>.</p></details>
 <details><summary>Does Oboje work without internet?</summary><p>Yes. Oboje keeps a copy on your phone, so it works in a shop basement or on a plane, and syncs when you are back online.</p></details>
-<details><summary>Who is Oboje for?</summary><p>Any two people who share a home, money or plans: partners, roommates, family members or friends.</p></details>
-<details><summary>What happens if we disconnect?</summary><p>You can disconnect in Settings. The shared data stays readable for both of you in the archived partnership, and you can connect with someone new.</p></details>
+<details><summary>What happens if we disconnect?</summary><p>You can disconnect in Settings. The shared data stays readable for both of you in an archive, and you can connect with someone new.</p></details>
 <details><summary>Which languages does Oboje support?</summary><p>English, Croatian, German, Spanish, French, Italian, Portuguese and Turkish.</p></details>
 </div>
 <p class="center meta" style="margin-top:1.6rem">Something else? See <a href="/support/">Support</a> or write to <a href="mailto:support@oboje.app">support@oboje.app</a>.</p>
@@ -199,19 +201,21 @@
 <section class="final dark" id="download" aria-labelledby="download-title"><div class="wide">
 <svg class="mark" viewBox="30 158 964 708" fill="none" aria-hidden="true" focusable="false"><path class="arc" stroke-width="100" stroke-linecap="round" d="M298.5 639.5A213 213 0 1 1 511.5 426.5"/><path class="arc" stroke-width="100" stroke-linecap="round" d="M725.5 384.5A213 213 0 1 1 512.5 597.5"/></svg>
 <h2 id="download-title">Make the small stuff easier, together.</h2>
-<p class="lead">Free on iPhone and Android. Download it, then invite the person you share things with.</p>
+<p class="lead">Free on iPhone and Android. Start on your own, then invite the person you share things with.</p>
 <div class="stores" data-stores>
 <a class="store" data-os="ios" href="/get/ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Download for iPhone</small><b>App Store</b></span></a>
 <a class="store" data-os="android" href="/get/android"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Get it for Android</small><b>Google Play</b></span></a>
 </div>
-<button class="btn ghost" type="button" data-share data-share-title="Oboje" data-share-text="Let’s use this for our lists, money and plans:" data-share-done="Link copied" style="color:#fff;border-color:#2c3660">Share Oboje</button>
+<button class="btn ghost" type="button" data-share data-share-url="https://oboje.app/" data-share-title="Oboje" data-share-text="Let’s use this for our lists, money and plans:" data-share-done="Link copied" style="color:#fff;border-color:#2c3660">Share Oboje</button>
 <figure class="qr"><img src="/img/qr-get.svg" width="132" height="132" alt="QR code that opens Oboje in the App Store or Google Play"><figcaption>On a computer? Scan with your phone’s camera.</figcaption></figure>
 </div></section>
 
 </main>
 
 <footer class="site"><div class="wide">
+<ul><li><a href="/shared-shopping-list/">Shared shopping list</a></li><li><a href="/shared-expenses/">Shared expenses</a></li><li><a href="/shared-calendar/">Shared calendar</a></li></ul>
 <ul><li><a href="/support/">Support</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/delete-account/">Delete account</a></li><li><a href="https://www.instagram.com/oboje.app/" rel="me">Instagram</a></li><li><a href="https://www.tiktok.com/@oboje.app" rel="me">TikTok</a></li><li><a href="https://www.youtube.com/@obojeapp" rel="me">YouTube</a></li></ul>
+<ul class="langs" aria-label="Languages"><li><a href="/" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="/hr/" hreflang="hr" lang="hr">Hrvatski</a></li><li><a href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/es/" hreflang="es" lang="es">Español</a></li><li><a href="/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/pt/" hreflang="pt-BR" lang="pt-BR">Português</a></li><li><a href="/tr/" hreflang="tr" lang="tr">Türkçe</a></li></ul>
 <p>Oboje is made by Hrvoje Bencik, Serbia. Contact: <a href="mailto:support@oboje.app">support@oboje.app</a></p>
 </div></footer>
 <script src="/assets/home.js" defer></script>
