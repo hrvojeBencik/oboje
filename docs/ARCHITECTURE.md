@@ -17,6 +17,7 @@
 | Native | `ios/`, `android/` | WidgetKit / Glance widgets, App Intents, shortcuts, push entitlements |
 | Backend | `supabase/migrations`, `supabase/functions` | Postgres schema + RLS + RPCs; Edge Functions `notify-partner`, `plus-sync`, `revenuecat-webhook`, `apple-auth`, `purge-spaces` |
 | Site | `site/`, `wrangler.jsonc` | oboje.app (Cloudflare Worker `oboje-site`): landing, privacy, terms, support |
+| Admin dashboard | Separate private repo `oboje-admin` (`admin.oboje.app`) | Private Cloudflare Worker behind Cloudflare Access; reads stats and runs limited admin actions via `service_role`-only `admin_*` RPCs |
 | Store tooling | `tool/`, `store/` | Store builds, screenshots, listing text, review account |
 
 ## Diagram
@@ -57,5 +58,5 @@ flowchart LR
 - RevenueCat (subscriptions, App Store + Play).
 - Sentry (crashes; project `oboje`).
 - MightyS Pulse (product analytics).
-- Cloudflare Workers (site).
+- Cloudflare Workers (site `oboje-site`, private admin dashboard `oboje-admin` behind Cloudflare Access).
 - App Store Connect, Google Play Console.

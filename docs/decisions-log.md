@@ -2,6 +2,7 @@
 
 Small decisions and conventions, newest first. One line each: `YYYY-MM-DD — decision — why`. Hard-to-reverse choices go to `adr/` instead.
 
+- 2026-12-28 — Private admin dashboard (`admin.oboje.app`, separate private repo `oboje-admin`) on Cloudflare Workers behind Cloudflare Access, reading Supabase only through `service_role`-only `admin_*` RPCs — owner visibility without exposing secrets or user content
 - 2026-12-27 — Welcome screen: one filled button (start without an account); Apple, Google and email live in a sheet behind "Sign in" — owner: too many buttons, must look clean and premium
 - 2026-12-27 — Store title is "Oboje: Shared Lists & Budget" (search terms per language), `en-GB` and `es-MX` added in the App Store — owner's choice, data in `docs/aso.md`
 - 2026-12-26 — Spanish says "la otra persona", not "tu pareja" (which only means a romantic partner); Thanks uses a thumbs-up, not a heart — see ADR 0006
